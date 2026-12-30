@@ -530,12 +530,10 @@ describe('ログインの入口', () => {
       expect(signInWithOAuth).not.toHaveBeenCalled();
       expect(currentUrl()).toBe('/scenarios');
       // 案内を閉じたあとは、画面の操作を受け付ける
-      const [tone] = screen.getAllByRole('combobox', { name: '配色' });
-      if (isNil(tone)) throw new Error('配色の選択がありません');
-      await user.click(tone);
-      await waitFor(() =>
-        expect(tone).toHaveAttribute('aria-expanded', 'true'),
-      );
+      const [entry] = screen.getAllByRole('link', { name: 'ホーム' });
+      if (isNil(entry)) throw new Error('ホームのリンクがありません');
+      await user.click(entry);
+      await waitFor(() => expect(authPrompt()).toBeVisible());
     },
   );
 

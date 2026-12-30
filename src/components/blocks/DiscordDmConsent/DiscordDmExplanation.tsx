@@ -49,7 +49,8 @@ export const DiscordDmExplanation = ({
       ))}
     </ul>
     <p className={styles.note}>
-      受け取らなくても、すべての機能を使えます。設定の「通知」でいつでも変更できます。
+      受け取らなくても、すべての機能を使えます。アプリ設定の「Discord
+      DM通知」でいつでも変更できます。
     </p>
   </div>
 );

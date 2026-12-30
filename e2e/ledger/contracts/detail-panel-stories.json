@@ -132,7 +132,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:448ea7a211125dfa578124b49f6e3250c9895bfcdc28ff4863869bcaaf55ddf5",
+    "target": "surface:a6b5affe5f6d0992b214d1cd15430c1440e3781b16071432df8e43d568db6fd3",
     "classification": "support",
     "requirements": [
       {
@@ -206,6 +206,31 @@
             "project": "",
             "runtime": "storybook",
             "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4728177d6c00789206551d1378e7307ae378811a8f84d5776a13d11d78191975",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "本人のユーザー詳細Storyで、サイドメニューの出ない1023pxでは「アプリ設定」のリンクが見え、遷移先が /settings になる。サイドメニューの出る1024pxでは見えない。",
+        "basis": [
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/detail-panel-controls.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "widths",
             "actorBindings": []
           }
         ]

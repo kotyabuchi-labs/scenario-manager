@@ -9,7 +9,6 @@ import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { NotificationBellLink } from '@/components/blocks/NotificationBell';
-import { ToneToggle } from '@/components/blocks/ToneToggle';
 import { ViewerUnavailable } from '@/components/blocks/ViewerUnavailable';
 import { Avatar } from '@/components/elements/avatar';
 import { Button } from '@/components/elements/button/button';
@@ -107,8 +106,6 @@ export const GlobalHeader = () => {
 
       {/* ユーザー操作 */}
       <div className={styles.userArea}>
-        {/* 知らせと再試行を収める幅を空けるため、確認できないときは配色の切り替えを出さない */}
-        {isUnavailable ? null : <ToneToggle />}
         {isLoggedIn ? (
           <>
             {showScenarioRegisterButton && (

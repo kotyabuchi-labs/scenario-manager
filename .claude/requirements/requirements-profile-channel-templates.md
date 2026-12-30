@@ -64,7 +64,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 
 ## 4. 利用者の流れ
 
-1. GM が、プロフィール設定の「チャンネル構成」からチャンネル構成の画面を開く
+1. GM が、アプリ設定の「チャンネル構成」からチャンネル構成の画面を開く
 2. 既定のテンプレートの「複製」か「新しいテンプレートを作る」を押すと、編集の画面に内容が出る
 3. チャンネルを足す・消す・並べ替え、選んだチャンネルの名前・種類・権限・対象の PL を決める
    - 「作られるチャンネルの見本」で PL の人数を変え、実際にできるチャンネルと見られる人を確かめる
@@ -79,15 +79,15 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.list.entry
   kind: behavior
   status: active
-  statement: プロフィール設定に「チャンネル構成」の入口があり、押すとチャンネル構成の画面へ移る
+  statement: アプリ設定に「チャンネル構成」の入口があり、押すとチャンネル構成の画面へ移る
 - id: profile.channel-templates.list.entry-count
   kind: behavior
   status: active
-  statement: プロフィール設定の「チャンネル構成」の見出しの横に、自分のテンプレートの件数が表示される。件数を取得できなければ、件数を出さずに入口だけを表示する
+  statement: アプリ設定の「チャンネル構成」の見出しの横に、自分のテンプレートの件数が表示される。件数を取得できなければ、件数を出さずに入口だけを表示する
 - id: profile.channel-templates.list.back
   kind: behavior
   status: active
-  statement: チャンネル構成の画面の「設定に戻る」を押すと、プロフィール設定へ移る
+  statement: チャンネル構成の画面の「アプリ設定に戻る」を押すと、アプリ設定へ移る
 - id: profile.channel-templates.list.own
   kind: behavior
   status: active
@@ -376,8 +376,8 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 ```decisions
 - id: profile.decision.channel-templates-entry
   status: accepted
-  decision: 画面は /profile/channel-templates に置き、入口はプロフィール設定の中に作る
-  reason: 画面モックは設定の下の画面として描かれている（Issue 40、2026-12-25 の決定）
+  decision: 画面は /settings/channel-templates に置き、入口はアプリ設定の中に作る
+  reason: 画面モックは設定の下の画面として描かれている（Issue 40、2026-12-25 の決定）。設定をプロフィールと分けたときに一緒に移した（`settings.decision.split-from-profile`）
 - id: profile.decision.channel-templates-private
   status: accepted
   decision: テンプレートは作った本人だけが見て使える

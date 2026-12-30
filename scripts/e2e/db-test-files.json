@@ -62,7 +62,7 @@
       "reason": "所有fixtureと実利用者JWTで、対象・受け手の削除と180日の期限で通知が消えることを、実DBの連鎖と削除の関数で検証する。"
     },
     {
-      "path": "src/app/(main)/profile/__tests__/discordDm.integration.test.ts",
+      "path": "src/app/(main)/settings/__tests__/discordDm.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、Discord DM通知の設定のActionとRPCが本人の受信設定と回答日時だけを保存し、未ログイン・他人の指定・不正な値を拒否することを検証する。"
     },
     {
@@ -270,7 +270,7 @@
       "reason": "所有fixtureと専用DBで、Botが確認できない情報に基づくDMと、記録に失敗したDMの再送をしないことを検証する。Discord APIだけを偽物に置き換える。"
     },
     {
-      "path": "src/app/(main)/profile/channel-templates/__tests__/channelTemplates.integration.test.ts",
+      "path": "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、チャンネル構成のテンプレートを本人だけが読み書きできること、内容の規則と1人20件の上限、2つの画面での保存、利用者の削除と作成済みのチャンネルへの影響の無さを検証する。"
     }
   ],
@@ -372,6 +372,10 @@
       "reason": "認証の応答だけを持つクライアントと本人の行に差し替え、画面の表示と操作を検証する。"
     },
     {
+      "path": "src/app/(main)/settings/settingsPage.test.tsx",
+      "reason": "認証の応答だけを持つクライアントと本人の行に差し替え、画面の表示と操作を検証する。"
+    },
+    {
       "path": "src/lib/__tests__/currentUser.test.ts",
       "reason": "Supabaseクライアントをモックし、SDKのエラークラスだけを使って、利用者を確認できない理由の分類を検証する。"
     },
@@ -424,7 +428,7 @@
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに参加者を加える・外す操作の失敗を検証する。"
     },
     {
-      "path": "src/app/(main)/profile/channel-templates/__tests__/templateActions.test.ts",
+      "path": "src/app/(main)/settings/channel-templates/__tests__/templateActions.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにチャンネル構成のテンプレートの保存・削除の失敗を検証する。"
     },
     {

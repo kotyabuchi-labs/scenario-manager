@@ -11,9 +11,14 @@ const groups = [
         desktop: 'default',
       },
       {
+        label: 'アプリ設定を読み込み中',
+        story: 'pages-settings-アプリ設定-components-settingsloading',
+        desktop: 'default',
+      },
+      {
         label: 'チャンネル構成を読み込み中',
         story:
-          'pages-profile-チャンネル構成-components-channeltemplatesloading',
+          'pages-settings-チャンネル構成-components-channeltemplatesloading',
         desktop: 'default',
       },
       {

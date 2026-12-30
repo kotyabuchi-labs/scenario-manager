@@ -117,7 +117,7 @@
       "annotations": [],
       "key": "[\"app\",\"chromium\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未ログインのモバイルには検索・ログイン、PCには募集とフィードバックの入口がある\"],0]",
       "profile": "app",
-      "fingerprint": "2eccf6f88aa41044f903084d60ed68a8762f5a163c2345d0d2c9a936dbd4e229",
+      "fingerprint": "415c729b8349ec5dfb4dec90671d604e4350600042d8ea09b4e1298a4856eea5",
       "serialGroup": null,
       "caseId": "redesign-guest-navigation",
       "variant": "entries-by-device",
@@ -135,27 +135,9 @@
       "annotations": [],
       "key": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /profile を開くとログインを案内する\"],0]",
       "profile": "app",
-      "fingerprint": "a3c2f2e68d5fd1c2bcaa2b65ad47477aca4f20d89cb6bb182f1590d1140f8b03",
+      "fingerprint": "362243d4b4474b5855739b293039f4334592bc5474e774bf86543310e16f6d2f",
       "serialGroup": null,
       "caseId": "guest-profile-login-prompt",
-      "variant": "guest-direct-navigation",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/redirect.spec.ts",
-      "titlePath": [
-        "ログインが必要な画面の認証案内",
-        "未ログインで /profile/channel-templates を開くとログインを案内する"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /profile/channel-templates を開くとログインを案内する\"],0]",
-      "profile": "app",
-      "fingerprint": "a3c2f2e68d5fd1c2bcaa2b65ad47477aca4f20d89cb6bb182f1590d1140f8b03",
-      "serialGroup": null,
-      "caseId": "guest-channel-templates-login-prompt",
       "variant": "guest-direct-navigation",
       "binding": "main"
     },
@@ -171,7 +153,7 @@
       "annotations": [],
       "key": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /scenarios/new を開くとログインを案内する\"],0]",
       "profile": "app",
-      "fingerprint": "a3c2f2e68d5fd1c2bcaa2b65ad47477aca4f20d89cb6bb182f1590d1140f8b03",
+      "fingerprint": "362243d4b4474b5855739b293039f4334592bc5474e774bf86543310e16f6d2f",
       "serialGroup": null,
       "caseId": "guest-scenario-new-login-prompt",
       "variant": "guest-direct-navigation",
@@ -189,9 +171,45 @@
       "annotations": [],
       "key": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /sessions/new を開くとログインを案内する\"],0]",
       "profile": "app",
-      "fingerprint": "a3c2f2e68d5fd1c2bcaa2b65ad47477aca4f20d89cb6bb182f1590d1140f8b03",
+      "fingerprint": "362243d4b4474b5855739b293039f4334592bc5474e774bf86543310e16f6d2f",
       "serialGroup": null,
       "caseId": "guest-session-new-login-prompt",
+      "variant": "guest-direct-navigation",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/redirect.spec.ts",
+      "titlePath": [
+        "ログインが必要な画面の認証案内",
+        "未ログインで /settings を開くとログインを案内する"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /settings を開くとログインを案内する\"],0]",
+      "profile": "app",
+      "fingerprint": "362243d4b4474b5855739b293039f4334592bc5474e774bf86543310e16f6d2f",
+      "serialGroup": null,
+      "caseId": "guest-settings-login-prompt",
+      "variant": "guest-direct-navigation",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/redirect.spec.ts",
+      "titlePath": [
+        "ログインが必要な画面の認証案内",
+        "未ログインで /settings/channel-templates を開くとログインを案内する"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /settings/channel-templates を開くとログインを案内する\"],0]",
+      "profile": "app",
+      "fingerprint": "362243d4b4474b5855739b293039f4334592bc5474e774bf86543310e16f6d2f",
+      "serialGroup": null,
+      "caseId": "guest-channel-templates-login-prompt",
       "variant": "guest-direct-navigation",
       "binding": "main"
     },
@@ -1799,6 +1817,24 @@
       "file": "e2e/auth/navigation.spec.ts",
       "titlePath": [
         "認証済みナビゲーション",
+        "アバターからアプリ設定に遷移する"
+      ],
+      "project": "chromium-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"chromium-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバターからアプリ設定に遷移する\"],0]",
+      "profile": "app",
+      "fingerprint": "df96e2696bed98422976d0e086e39609274a9af8b2bb5da60cab224e027211b1",
+      "serialGroup": null,
+      "caseId": "redesign-auth-navigation",
+      "variant": "avatar-to-settings",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/navigation.spec.ts",
+      "titlePath": [
+        "認証済みナビゲーション",
         "アバターからプロフィール設定に遷移する"
       ],
       "project": "chromium-auth",
@@ -3037,7 +3073,7 @@
       "annotations": [],
       "key": "[\"app\",\"mobile-chrome\",\"e2e/navigation.spec.ts\",[\"グローバルナビゲーション\",\"未ログインのモバイルには検索・ログイン、PCには募集とフィードバックの入口がある\"],0]",
       "profile": "app",
-      "fingerprint": "2eccf6f88aa41044f903084d60ed68a8762f5a163c2345d0d2c9a936dbd4e229",
+      "fingerprint": "415c729b8349ec5dfb4dec90671d604e4350600042d8ea09b4e1298a4856eea5",
       "serialGroup": null,
       "caseId": "redesign-guest-navigation",
       "variant": "entries-by-device",
@@ -3055,27 +3091,9 @@
       "annotations": [],
       "key": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /profile を開くとログインを案内する\"],0]",
       "profile": "app",
-      "fingerprint": "a3c2f2e68d5fd1c2bcaa2b65ad47477aca4f20d89cb6bb182f1590d1140f8b03",
+      "fingerprint": "362243d4b4474b5855739b293039f4334592bc5474e774bf86543310e16f6d2f",
       "serialGroup": null,
       "caseId": "guest-profile-login-prompt",
-      "variant": "guest-direct-navigation",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/redirect.spec.ts",
-      "titlePath": [
-        "ログインが必要な画面の認証案内",
-        "未ログインで /profile/channel-templates を開くとログインを案内する"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /profile/channel-templates を開くとログインを案内する\"],0]",
-      "profile": "app",
-      "fingerprint": "a3c2f2e68d5fd1c2bcaa2b65ad47477aca4f20d89cb6bb182f1590d1140f8b03",
-      "serialGroup": null,
-      "caseId": "guest-channel-templates-login-prompt",
       "variant": "guest-direct-navigation",
       "binding": "main"
     },
@@ -3091,7 +3109,7 @@
       "annotations": [],
       "key": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /scenarios/new を開くとログインを案内する\"],0]",
       "profile": "app",
-      "fingerprint": "a3c2f2e68d5fd1c2bcaa2b65ad47477aca4f20d89cb6bb182f1590d1140f8b03",
+      "fingerprint": "362243d4b4474b5855739b293039f4334592bc5474e774bf86543310e16f6d2f",
       "serialGroup": null,
       "caseId": "guest-scenario-new-login-prompt",
       "variant": "guest-direct-navigation",
@@ -3109,9 +3127,45 @@
       "annotations": [],
       "key": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /sessions/new を開くとログインを案内する\"],0]",
       "profile": "app",
-      "fingerprint": "a3c2f2e68d5fd1c2bcaa2b65ad47477aca4f20d89cb6bb182f1590d1140f8b03",
+      "fingerprint": "362243d4b4474b5855739b293039f4334592bc5474e774bf86543310e16f6d2f",
       "serialGroup": null,
       "caseId": "guest-session-new-login-prompt",
+      "variant": "guest-direct-navigation",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/redirect.spec.ts",
+      "titlePath": [
+        "ログインが必要な画面の認証案内",
+        "未ログインで /settings を開くとログインを案内する"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /settings を開くとログインを案内する\"],0]",
+      "profile": "app",
+      "fingerprint": "362243d4b4474b5855739b293039f4334592bc5474e774bf86543310e16f6d2f",
+      "serialGroup": null,
+      "caseId": "guest-settings-login-prompt",
+      "variant": "guest-direct-navigation",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/redirect.spec.ts",
+      "titlePath": [
+        "ログインが必要な画面の認証案内",
+        "未ログインで /settings/channel-templates を開くとログインを案内する"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome\",\"e2e/redirect.spec.ts\",[\"ログインが必要な画面の認証案内\",\"未ログインで /settings/channel-templates を開くとログインを案内する\"],0]",
+      "profile": "app",
+      "fingerprint": "362243d4b4474b5855739b293039f4334592bc5474e774bf86543310e16f6d2f",
+      "serialGroup": null,
+      "caseId": "guest-channel-templates-login-prompt",
       "variant": "guest-direct-navigation",
       "binding": "main"
     },
@@ -4449,6 +4503,24 @@
       "file": "e2e/auth/navigation.spec.ts",
       "titlePath": [
         "認証済みナビゲーション",
+        "アバターからアプリ設定に遷移する"
+      ],
+      "project": "mobile-chrome-auth",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"app\",\"mobile-chrome-auth\",\"e2e/auth/navigation.spec.ts\",[\"認証済みナビゲーション\",\"アバターからアプリ設定に遷移する\"],0]",
+      "profile": "app",
+      "fingerprint": "df96e2696bed98422976d0e086e39609274a9af8b2bb5da60cab224e027211b1",
+      "serialGroup": null,
+      "caseId": "redesign-auth-navigation",
+      "variant": "avatar-to-settings",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/auth/navigation.spec.ts",
+      "titlePath": [
+        "認証済みナビゲーション",
         "アバターからプロフィール設定に遷移する"
       ],
       "project": "mobile-chrome-auth",
@@ -5474,7 +5546,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない\"],0]",
       "profile": "isolated",
-      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "fingerprint": "cfeeac243f5ab43e699e17f91eecc52e543d336508c46c6c021aae53572463df",
       "serialGroup": null,
       "caseId": "dm-prompt-decline",
       "variant": "recipient",
@@ -5491,7 +5563,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない\"],0]",
       "profile": "isolated",
-      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "fingerprint": "cfeeac243f5ab43e699e17f91eecc52e543d336508c46c6c021aae53572463df",
       "serialGroup": null,
       "caseId": "dm-prompt-accept",
       "variant": "recipient",
@@ -5508,7 +5580,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる\"],0]",
       "profile": "isolated",
-      "fingerprint": "1dfb09f278497768ab3f9bede899743a23464f18e1cbfa9a019a37badbfb5975",
+      "fingerprint": "c91265959df1d3b6b0fe1250762024ae2c69ad85e572127b2bc40a95c0140c13",
       "serialGroup": null,
       "caseId": "dm-prompt-signed-out",
       "variant": "recipient",
@@ -5563,6 +5635,40 @@
       "serialGroup": null,
       "caseId": "feedback-vote-round-trip",
       "variant": "voter",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/logout.spec.ts",
+      "titlePath": [
+        "PC のヘッダーのユーザーメニューからログアウトすると、トップへ移り、ログインの入口が出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/logout.spec.ts\",[\"PC のヘッダーのユーザーメニューからログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "db9cbe1d315478b3849a03718b4020e7f71e25f79b7287fcc40f226c703a0a22",
+      "serialGroup": null,
+      "caseId": "header-logout",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/logout.spec.ts",
+      "titlePath": [
+        "アプリ設定からログアウトすると、トップへ移り、ログインの入口が出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/logout.spec.ts\",[\"アプリ設定からログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "20d6173a2768bc50dda282a372739c7899bdb17860fb1e9b1f14c02b1a4cb4a5",
+      "serialGroup": null,
+      "caseId": "settings-logout",
+      "variant": "recipient",
       "binding": "main"
     },
     {
@@ -5630,57 +5736,6 @@
       "fingerprint": "cbe4d3bc0d9806ea6c36cd38dfc9d1745d1efaf90c5a62d819f4b5e37a9fa2a3",
       "serialGroup": null,
       "caseId": "notifications-open-marks-read-persists",
-      "variant": "recipient",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/isolated/profile-discord-dm.spec.ts",
-      "titlePath": [
-        "Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/profile-discord-dm.spec.ts\",[\"Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す\"],0]",
-      "profile": "isolated",
-      "fingerprint": "1a838a199d9fb764572197b9bcc8d40120344ae28391adce77f386da8cb7d76d",
-      "serialGroup": null,
-      "caseId": "profile-dm-persists",
-      "variant": "recipient",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/isolated/profile-logout.spec.ts",
-      "titlePath": [
-        "PC のヘッダーのユーザーメニューからログアウトすると、トップへ移り、ログインの入口が出る"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/profile-logout.spec.ts\",[\"PC のヘッダーのユーザーメニューからログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
-      "profile": "isolated",
-      "fingerprint": "2e8a06588b37a3f641e2a8a441457d0d15d6a23a3403f650ca290201d0de295c",
-      "serialGroup": null,
-      "caseId": "header-logout",
-      "variant": "recipient",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/isolated/profile-logout.spec.ts",
-      "titlePath": [
-        "プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る"
-      ],
-      "project": "chromium",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/profile-logout.spec.ts\",[\"プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
-      "profile": "isolated",
-      "fingerprint": "4d82e8617466e7e44ce68dfe0b555ad7dbc33c4c343cdbf4e32462c6f238f663",
-      "serialGroup": null,
-      "caseId": "profile-logout",
       "variant": "recipient",
       "binding": "main"
     },
@@ -6178,6 +6233,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/settings-discord-dm.spec.ts",
+      "titlePath": [
+        "Discord DM通知を切り替えたあとアプリ設定を開き直しても、最後に保存した状態を示す"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/settings-discord-dm.spec.ts\",[\"Discord DM通知を切り替えたあとアプリ設定を開き直しても、最後に保存した状態を示す\"],0]",
+      "profile": "isolated",
+      "fingerprint": "b0a608c69906a4b298d69bc9a5282e6ef0b344faad84eecad57ad16a7d585208",
+      "serialGroup": null,
+      "caseId": "settings-dm-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/user-follow.spec.ts",
       "titlePath": [
         "主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる"
@@ -6222,7 +6294,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取らない」と答えると再ログインしても出ない\"],0]",
       "profile": "isolated",
-      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "fingerprint": "cfeeac243f5ab43e699e17f91eecc52e543d336508c46c6c021aae53572463df",
       "serialGroup": null,
       "caseId": "dm-prompt-decline",
       "variant": "recipient",
@@ -6239,7 +6311,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"未回答の利用者には次にDiscordでログインしたときに確認が出て、「受け取る」と答えると再ログインしても出ない\"],0]",
       "profile": "isolated",
-      "fingerprint": "1229de42019d2612751c65db0edfaaa1f387a986dd55e31c08d0d459a55fcf9b",
+      "fingerprint": "cfeeac243f5ab43e699e17f91eecc52e543d336508c46c6c021aae53572463df",
       "serialGroup": null,
       "caseId": "dm-prompt-accept",
       "variant": "recipient",
@@ -6256,7 +6328,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/discord-dm-prompt.spec.ts\",[\"確認を開いたまま別のタブでログアウトして答えると、保存しなかったことを知らせ、閉じると未ログインの画面になる\"],0]",
       "profile": "isolated",
-      "fingerprint": "1dfb09f278497768ab3f9bede899743a23464f18e1cbfa9a019a37badbfb5975",
+      "fingerprint": "c91265959df1d3b6b0fe1250762024ae2c69ad85e572127b2bc40a95c0140c13",
       "serialGroup": null,
       "caseId": "dm-prompt-signed-out",
       "variant": "recipient",
@@ -6314,6 +6386,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/logout.spec.ts",
+      "titlePath": [
+        "アプリ設定からログアウトすると、トップへ移り、ログインの入口が出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/logout.spec.ts\",[\"アプリ設定からログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "20d6173a2768bc50dda282a372739c7899bdb17860fb1e9b1f14c02b1a4cb4a5",
+      "serialGroup": null,
+      "caseId": "settings-logout",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/notification-bell.spec.ts",
       "titlePath": [
         "画面を開いたあとに届いた通知は、別の画面へ移るとベルの未読の件数に出る"
@@ -6344,40 +6433,6 @@
       "fingerprint": "cbe4d3bc0d9806ea6c36cd38dfc9d1745d1efaf90c5a62d819f4b5e37a9fa2a3",
       "serialGroup": null,
       "caseId": "notifications-open-marks-read-persists",
-      "variant": "recipient",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/isolated/profile-discord-dm.spec.ts",
-      "titlePath": [
-        "Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/profile-discord-dm.spec.ts\",[\"Discord DM通知を切り替えたあとプロフィール設定を開き直しても、最後に保存した状態を示す\"],0]",
-      "profile": "isolated",
-      "fingerprint": "1a838a199d9fb764572197b9bcc8d40120344ae28391adce77f386da8cb7d76d",
-      "serialGroup": null,
-      "caseId": "profile-dm-persists",
-      "variant": "recipient",
-      "binding": "main"
-    },
-    {
-      "file": "e2e/isolated/profile-logout.spec.ts",
-      "titlePath": [
-        "プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る"
-      ],
-      "project": "mobile-chrome",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/profile-logout.spec.ts\",[\"プロフィール設定からログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
-      "profile": "isolated",
-      "fingerprint": "4d82e8617466e7e44ce68dfe0b555ad7dbc33c4c343cdbf4e32462c6f238f663",
-      "serialGroup": null,
-      "caseId": "profile-logout",
       "variant": "recipient",
       "binding": "main"
     },
@@ -6858,6 +6913,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/settings-discord-dm.spec.ts",
+      "titlePath": [
+        "Discord DM通知を切り替えたあとアプリ設定を開き直しても、最後に保存した状態を示す"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/settings-discord-dm.spec.ts\",[\"Discord DM通知を切り替えたあとアプリ設定を開き直しても、最後に保存した状態を示す\"],0]",
+      "profile": "isolated",
+      "fingerprint": "b0a608c69906a4b298d69bc9a5282e6ef0b344faad84eecad57ad16a7d585208",
+      "serialGroup": null,
+      "caseId": "settings-dm-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/user-follow.spec.ts",
       "titlePath": [
         "主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる"
@@ -6892,6 +6964,74 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/app-settings.spec.ts",
+      "titlePath": [
+        "PC のアプリ設定は、目次を左、設定の欄を右に並べ、目次から欄へ移れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"PC のアプリ設定は、目次を左、設定の欄を右に並べ、目次から欄へ移れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "853a27520df8360cf0a2ee7137025b9ddbebeb74eb4ea1f8f9b858ddc8385c03",
+      "serialGroup": null,
+      "caseId": "storybook-app-settings-layout-desktop",
+      "variant": "layout-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-settings.spec.ts",
+      "titlePath": [
+        "アプリ設定でDM通知を切り替え、ログアウトする"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"アプリ設定でDM通知を切り替え、ログアウトする\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2acac4c37d782a3c5ea25f8dcd4969fe7921dd346eaf46205867ffd48a184cd7",
+      "serialGroup": null,
+      "caseId": "storybook-app-settings-actions",
+      "variant": "actions-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-settings.spec.ts",
+      "titlePath": [
+        "スマホのアプリ設定は、目次を出さず、題名の下に設定の欄を1列に並べる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"スマホのアプリ設定は、目次を出さず、題名の下に設定の欄を1列に並べる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "4c73bb39a45da7bd9e4ed6e5f8a3ceca65752efad391690440ed58c4748fa91a",
+      "serialGroup": null,
+      "caseId": "storybook-app-settings-layout-mobile",
+      "variant": "layout-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-settings.spec.ts",
+      "titlePath": [
+        "配色の見本を選ぶと、画面の主色が変わり、見本の色は配色ごとに違う"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"配色の見本を選ぶと、画面の主色が変わり、見本の色は配色ごとに違う\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f5187205aabfa351b0243a605ddace8ef72eb6e19e609248de22449b7ad13c7d",
+      "serialGroup": null,
+      "caseId": "storybook-app-settings-tone",
+      "variant": "tone-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/channel-templates.spec.ts",
       "titlePath": [
         "PCでは一覧と並び・見本が横に並び、設定を手前に重ねて開き、ドラッグと設定の変更が並びと見本に反映される"
@@ -6902,10 +7042,27 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"PCでは一覧と並び・見本が横に並び、設定を手前に重ねて開き、ドラッグと設定の変更が並びと見本に反映される\"],0]",
       "profile": "storybook",
-      "fingerprint": "1f432df2c7bba92a5d6a62066617f8700c05a658c6680e61d90a0e58b85544d4",
+      "fingerprint": "7e4c0d4dedc41535f56ddca49ad03cfcf08e3214594ad05380e56a2c63a2ccc4",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-edit",
       "variant": "edit-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/channel-templates.spec.ts",
+      "titlePath": [
+        "アプリ設定から、チャンネル構成の編集へ移れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"アプリ設定から、チャンネル構成の編集へ移れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "9957950032ce3ad39941b0130badf621cf7c913d90b49e07314077178ac0260c",
+      "serialGroup": null,
+      "caseId": "storybook-channel-templates-entry",
+      "variant": "entry-1920",
       "binding": "main"
     },
     {
@@ -6919,7 +7076,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"スマホでは一覧と編集を別々の画面にし、チャンネルの設定をシートで開き、保存の段を画面の下に固定する\"],0]",
       "profile": "storybook",
-      "fingerprint": "fdb504a8482c95123913a4a48dc68e6b2d0f9df34fc21f11a8a782f84ac0b41a",
+      "fingerprint": "cd7525d04f6ff8493dd3c25d856fef9302be8d46244e360481b96cc725d727b9",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-sheet",
       "variant": "sheet-390",
@@ -6936,7 +7093,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"チャンネルを選ぶ・足す・消す・並べ替える・設定を変える・保存する操作を、キーボードだけで行える\"],0]",
       "profile": "storybook",
-      "fingerprint": "f4a8a1338070be885c64b39c7f0a97bd0d6f8d69f9eb2bffec80083f142bf32c",
+      "fingerprint": "e45abb3dfe8c5dfef2308ebd12520e89cd850e6b7a10f455c1c8b208f78b2373",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-keyboard",
       "variant": "keyboard-1920",
@@ -6953,7 +7110,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"チャンネル構成の一覧から、編集・新しく作る・複製・設定へ移れる\"],0]",
       "profile": "storybook",
-      "fingerprint": "66f3735b906d3c4d8ef2d24cef0a896b956b07b985b7bdaec60bf0b4ddb32b59",
+      "fingerprint": "e14aa558d9c128be0b8c7514a9c2b7d9a8bf6f56609df484d602d989ad279799",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-list",
       "variant": "list-1920",
@@ -6970,7 +7127,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"テンプレートが見つからないとき、スマホでは一覧に戻るリンクが出る\"],0]",
       "profile": "storybook",
-      "fingerprint": "bae20c4d3c8d923b0e1154d00311072242b99bf67c680079eba2dc5a65877304",
+      "fingerprint": "98a96f2d10064ae09f1b5b3878c1a3adb2d8d15788c8c6ccd7bc5e0ea11ce2d1",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-not-found",
       "variant": "not-found-390",
@@ -6987,27 +7144,10 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"テンプレートの削除は確認してから行い、消すと一覧に戻る\"],0]",
       "profile": "storybook",
-      "fingerprint": "55f34f56911d678eb679bd136d3ba05a04697a6a42ab6d15c285761ce7a928c0",
+      "fingerprint": "d6205f541130c719b1700904e958d5b20f32dd7679b9da0b9c1724719ea885ba",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-delete",
       "variant": "delete-1920",
-      "binding": "main"
-    },
-    {
-      "file": ".storybook/tests/channel-templates.spec.ts",
-      "titlePath": [
-        "プロフィール設定から、チャンネル構成の編集へ移れる"
-      ],
-      "project": "",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"プロフィール設定から、チャンネル構成の編集へ移れる\"],0]",
-      "profile": "storybook",
-      "fingerprint": "0cf83215dde6d8d42ee00986fcdda3c15954f87c691da1717814132809f027b6",
-      "serialGroup": null,
-      "caseId": "storybook-channel-templates-entry",
-      "variant": "entry-1920",
       "binding": "main"
     },
     {
@@ -7021,7 +7161,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"別の画面で先に変えられていたら保存せず、最新の内容を読み込める\"],0]",
       "profile": "storybook",
-      "fingerprint": "0153a312c626f979c0bf5e64794f1123b02928a5edcb10d25d241e925d480926",
+      "fingerprint": "41993e915c17031fc8723e2a8291a7897778bc7098c73ce6887bf3037c2433ab",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-conflict",
       "variant": "conflict-1920",
@@ -7038,7 +7178,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"変更を残したまま別のテンプレートへ移ろうとすると確認が出て、取りやめると変更が残る\"],0]",
       "profile": "storybook",
-      "fingerprint": "1d322d280baba1d2c5082967b59591b4d74be9f9802515c0cf83529cf14f2306",
+      "fingerprint": "5353202edf4764804029907598244b1a59c4919986593f07109a34708f831b93",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-leave",
       "variant": "leave-1920",
@@ -7246,6 +7386,23 @@
       "serialGroup": null,
       "caseId": "storybook-user-detail-toc-mobile",
       "variant": "user-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/detail-panel-controls.spec.ts",
+      "titlePath": [
+        "自分のユーザー詳細は、サイドメニューの出ない幅だけアプリ設定へのリンクを出す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/detail-panel-controls.spec.ts\",[\"自分のユーザー詳細は、サイドメニューの出ない幅だけアプリ設定へのリンクを出す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2aa58ead3093492844ec79b0663081d7a6149fcb362fc427ec7d5f443f271239",
+      "serialGroup": null,
+      "caseId": "storybook-user-detail-app-settings-link",
+      "variant": "widths",
       "binding": "main"
     },
     {
@@ -8171,15 +8328,15 @@
     {
       "file": ".storybook/tests/page-primary-actions.spec.ts",
       "titlePath": [
-        "プロフィールを編集して取り消し、更新し、ログアウトする"
+        "プロフィールを編集して取り消し、更新する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"プロフィールを編集して取り消し、更新し、ログアウトする\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/page-primary-actions.spec.ts\",[\"プロフィールを編集して取り消し、更新する\"],0]",
       "profile": "storybook",
-      "fingerprint": "8bbdd9942f6e795c8fa9c820b7b2ec47fa28bc5570eb12ed8a5b8916ab827ea7",
+      "fingerprint": "d402c49bc0ba62edd671b044ded0f19610f85c7882c66effb61e9505bed520b5",
       "serialGroup": null,
       "caseId": "storybook-profile-form-actions",
       "variant": "profile-1920",
@@ -8859,7 +9016,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/privacy-page.spec.ts\",[\"プライバシーポリシーと、そこへ移るリンクを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "447cdc10654ac8980e3e8a5715a11822cbce7ffda2fc5b7baceedfa6b4b9d262",
+      "fingerprint": "d88798657da8d2dc70aad238b64c4a5574bb6a29b67ce5517460fe25d68cf9a9",
       "serialGroup": null,
       "caseId": "storybook-privacy-page",
       "variant": "desktop",
@@ -8876,7 +9033,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/privacy-page.spec.ts\",[\"プライバシーポリシーと、そこへ移るリンクを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "447cdc10654ac8980e3e8a5715a11822cbce7ffda2fc5b7baceedfa6b4b9d262",
+      "fingerprint": "d88798657da8d2dc70aad238b64c4a5574bb6a29b67ce5517460fe25d68cf9a9",
       "serialGroup": null,
       "caseId": "storybook-privacy-page",
       "variant": "mobile",
@@ -9361,15 +9518,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "11画面のエラーと再試行を1920pxで確認する"
+        "12画面のエラーと再試行を1920pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"11画面のエラーと再試行を1920pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"12画面のエラーと再試行を1920pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "bfa79e8560e3b9a779323f605149f5fdfc0879cb5e31e846bba113cc700d38df",
+      "fingerprint": "98d201a5fdde41068eb905ab42ed49bfc11b139e8ee0b8752dc5babf1d30df78",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "desktop",
@@ -9378,15 +9535,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "11画面のエラーと再試行を390pxで確認する"
+        "12画面のエラーと再試行を390pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"11画面のエラーと再試行を390pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"12画面のエラーと再試行を390pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "bfa79e8560e3b9a779323f605149f5fdfc0879cb5e31e846bba113cc700d38df",
+      "fingerprint": "98d201a5fdde41068eb905ab42ed49bfc11b139e8ee0b8752dc5babf1d30df78",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "mobile",
@@ -9403,7 +9560,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"入力画面の読み込み案内を1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "96838fb84a22c213adbc003db6c9130cfacf58f69968c0e0c30e30a195d38819",
+      "fingerprint": "25b487f7e79b67b972c05dc9e337e7ad768e4daab1a086a52b5ea9a3c4a4ff65",
       "serialGroup": null,
       "caseId": "storybook-route-loading-forms",
       "variant": "desktop",
@@ -9420,7 +9577,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"入力画面の読み込み案内を390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "96838fb84a22c213adbc003db6c9130cfacf58f69968c0e0c30e30a195d38819",
+      "fingerprint": "25b487f7e79b67b972c05dc9e337e7ad768e4daab1a086a52b5ea9a3c4a4ff65",
       "serialGroup": null,
       "caseId": "storybook-route-loading-forms",
       "variant": "mobile",
@@ -9437,7 +9594,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"日程画面の読み込み案内を1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "96838fb84a22c213adbc003db6c9130cfacf58f69968c0e0c30e30a195d38819",
+      "fingerprint": "25b487f7e79b67b972c05dc9e337e7ad768e4daab1a086a52b5ea9a3c4a4ff65",
       "serialGroup": null,
       "caseId": "storybook-route-loading-schedule",
       "variant": "desktop",
@@ -9454,7 +9611,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"日程画面の読み込み案内を390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "96838fb84a22c213adbc003db6c9130cfacf58f69968c0e0c30e30a195d38819",
+      "fingerprint": "25b487f7e79b67b972c05dc9e337e7ad768e4daab1a086a52b5ea9a3c4a4ff65",
       "serialGroup": null,
       "caseId": "storybook-route-loading-schedule",
       "variant": "mobile",
@@ -9471,7 +9628,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"詳細画面の読み込み案内を1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "96838fb84a22c213adbc003db6c9130cfacf58f69968c0e0c30e30a195d38819",
+      "fingerprint": "25b487f7e79b67b972c05dc9e337e7ad768e4daab1a086a52b5ea9a3c4a4ff65",
       "serialGroup": null,
       "caseId": "storybook-route-loading-detail",
       "variant": "desktop",
@@ -9488,7 +9645,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/route-loading-stories.spec.ts\",[\"詳細画面の読み込み案内を390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "96838fb84a22c213adbc003db6c9130cfacf58f69968c0e0c30e30a195d38819",
+      "fingerprint": "25b487f7e79b67b972c05dc9e337e7ad768e4daab1a086a52b5ea9a3c4a4ff65",
       "serialGroup": null,
       "caseId": "storybook-route-loading-detail",
       "variant": "mobile",
@@ -11256,7 +11413,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "a07adf25e4552c8cfd9e5116762fff6bb3f61e33915abd18f275e38d294c220e",
+      "fingerprint": "b9b15ef0762f5367ba0af58ff0a173eccd0c6a0eed20e06d86ee461b5f02d715",
       "serialGroup": null,
       "caseId": "storybook-terms-page",
       "variant": "desktop",
@@ -11273,7 +11430,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/terms-page.spec.ts\",[\"利用規約と、そこへ移るリンクを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "a07adf25e4552c8cfd9e5116762fff6bb3f61e33915abd18f275e38d294c220e",
+      "fingerprint": "b9b15ef0762f5367ba0af58ff0a173eccd0c6a0eed20e06d86ee461b5f02d715",
       "serialGroup": null,
       "caseId": "storybook-terms-page",
       "variant": "mobile",

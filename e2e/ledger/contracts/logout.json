@@ -1,0 +1,86 @@
+[
+  {
+    "target": "action:src/app/(auth)/logout/actions.ts#logout",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser"],
+        "expectation": "アプリ設定の「ログアウト」を押すと、トップへ移ってログインの入口が出る。アプリ設定を開き直すとログインの案内になる。",
+        "basis": [
+          ".claude/requirements/requirements-settings.md",
+          "e2e/isolated/logout.spec.ts",
+          "src/app/(auth)/logout/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "authorization",
+        "reason": "呼んだ人自身のログインを消すだけで、ほかの利用者を指す引数を受け取らない。",
+        "reference": "src/app/(auth)/logout/actions.ts"
+      },
+      {
+        "aspect": "validation",
+        "reason": "引数を受け取らないので、規則に合わない入力が無い。",
+        "reference": "src/app/(auth)/logout/actions.ts"
+      }
+    ]
+  },
+  {
+    "target": "surface:7564702c9de26d0041999272b5ca5d1c533c100192e79ce5f3b8fa02fd7da90f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "PC のヘッダーのユーザーメニューで「ログアウト」を選ぶと、トップへ移ってログインの入口が出る。",
+        "basis": [
+          "e2e/isolated/logout.spec.ts",
+          "src/app/(main)/_components/DesktopHeader/UserMenu.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

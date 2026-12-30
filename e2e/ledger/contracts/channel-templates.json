@@ -1,6 +1,6 @@
 [
   {
-    "target": "action:src/app/(main)/profile/channel-templates/actions.ts#saveChannelTemplateAction",
+    "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
     "classification": "write",
     "requirements": [
       {
@@ -9,8 +9,8 @@
         "expectation": "本人が保存すると、名前とチャンネルの並びが本人の行に入り、読み直しても同じ内容で、2回目の保存は同じ行を書き換える。利用者の行が消えるとテンプレートも消える。保存しても、作成済みのチャンネルの記録は変わらない。",
         "basis": [
           ".claude/requirements/requirements-profile-channel-templates.md",
-          "src/app/(main)/profile/channel-templates/__tests__/channelTemplates.integration.test.ts",
-          "src/app/(main)/profile/channel-templates/actions.ts"
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
         ],
         "executions": [
           {
@@ -45,8 +45,8 @@
         "expectation": "未ログインで呼ぶと unauthenticated で拒否され、行は増えない。ほかの利用者は、他人のテンプレートを読むことも書き換えることもできない。",
         "basis": [
           ".claude/requirements/requirements-profile-channel-templates.md",
-          "src/app/(main)/profile/channel-templates/__tests__/channelTemplates.integration.test.ts",
-          "src/app/(main)/profile/channel-templates/actions.ts"
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
         ],
         "executions": [
           {
@@ -81,8 +81,8 @@
         "expectation": "名前・チャンネル名・対象のPC・作られる数・テキストチャンネルの有無が規則に合わない内容と、1人20件を超える保存は、DBに直接書き込んでも拒否される。別の画面で先に保存されていると、保存せずに最新の内容を返す。",
         "basis": [
           ".claude/requirements/requirements-profile-channel-templates.md",
-          "src/app/(main)/profile/channel-templates/__tests__/channelTemplates.integration.test.ts",
-          "src/app/(main)/profile/channel-templates/actions.ts"
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
         ],
         "executions": [
           {
@@ -103,7 +103,7 @@
     "notApplicable": []
   },
   {
-    "target": "action:src/app/(main)/profile/channel-templates/actions.ts#deleteChannelTemplateAction",
+    "target": "action:src/app/(main)/settings/channel-templates/actions.ts#deleteChannelTemplateAction",
     "classification": "write",
     "requirements": [
       {
@@ -112,8 +112,8 @@
         "expectation": "本人が削除すると本人の行だけが消え、もう消えているテンプレートの削除も成功として返る。作成済みのチャンネルの記録は変わらない。",
         "basis": [
           ".claude/requirements/requirements-profile-channel-templates.md",
-          "src/app/(main)/profile/channel-templates/__tests__/channelTemplates.integration.test.ts",
-          "src/app/(main)/profile/channel-templates/actions.ts"
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
         ],
         "executions": [
           {
@@ -136,8 +136,8 @@
         "expectation": "未ログインで呼ぶと unauthenticated で拒否され、ほかの利用者が呼んでも、他人のテンプレートは消えない。",
         "basis": [
           ".claude/requirements/requirements-profile-channel-templates.md",
-          "src/app/(main)/profile/channel-templates/__tests__/channelTemplates.integration.test.ts",
-          "src/app/(main)/profile/channel-templates/actions.ts"
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
         ],
         "executions": [
           {
@@ -171,7 +171,7 @@
       {
         "aspect": "validation",
         "reason": "受け取るのはテンプレートのIDだけで、本人の行に一致するものだけを消す。形の誤ったIDは、どの行にも一致せず何も消えない",
-        "reference": "src/app/(main)/profile/channel-templates/actions.ts"
+        "reference": "src/app/(main)/settings/channel-templates/actions.ts"
       }
     ]
   }

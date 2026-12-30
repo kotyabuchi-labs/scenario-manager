@@ -16,6 +16,7 @@ const routes = [
     name: 'プロフィール設定',
     message: 'プロフィールを取得できませんでした',
   },
+  { name: 'アプリ設定', message: 'アプリ設定を取得できませんでした' },
   {
     name: 'チャンネル構成',
     message: 'チャンネル構成を取得できませんでした',
@@ -45,7 +46,7 @@ const routes = [
 
 for (const { variant, viewport } of viewports) {
   test(
-    `11画面のエラーと再試行を${viewport.width}pxで確認する`,
+    `12画面のエラーと再試行を${viewport.width}pxで確認する`,
     {
       tag: [
         '@case:storybook-route-error-retry',

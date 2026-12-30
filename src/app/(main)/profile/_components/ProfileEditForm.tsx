@@ -5,32 +5,18 @@ import { useFormContext } from 'react-hook-form';
 import { isNil } from 'ramda';
 
 import { updateProfile } from '../actions';
-import { ChannelTemplatesEntry } from './ChannelTemplatesEntry';
-import { PolicyLinks } from './PolicyLinks';
-import { ProfileAccountSection } from './ProfileAccountSection';
 import { ProfileBasicSection } from './ProfileBasicSection';
-import { ProfileFormFooter } from './ProfileFormFooter';
-import { ProfileNotificationSection } from './ProfileNotificationSection';
 import { PROFILE_SAVE_FAILED_MESSAGE, profileFormSchema } from './schema';
-import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { FormFooter } from '@/components/blocks/FormFooter';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { isLoginExpired, saveFailureMessage } from '@/lib/saveFailureMessage';
+import { settings_editor, settings_sections } from '@/styles/settingsPage';
 
 import type { ComponentProps } from 'react';
-import type { UserRow } from '@/db/helpers';
-import type { ProfileAccount } from '../viewModel';
-import type { ProfileFormFooterProps } from './ProfileFormFooter';
+import type { FormFooterProps } from '@/components/blocks/FormFooter';
 import type { ProfileFormValues } from './schema';
-
-type ProfileEditFormProps = {
-  discordDmEnabled: UserRow['discordDmEnabled'];
-  channelTemplateCount: ComponentProps<
-    typeof ChannelTemplatesEntry
-  >['templateCount'];
-  account: ProfileAccount;
-};
 
 const parseProfileDraft = (value: unknown) =>
   profileFormSchema.safeParse(value).data;
@@ -42,7 +28,7 @@ const getStatus = (
   isDirty: boolean,
   isPending: boolean,
   feedback: Feedback | null,
-): ProfileFormFooterProps['status'] => {
+): FormFooterProps['status'] => {
   if (hasErrors) {
     return { tone: 'error', message: '入力内容を直すと更新できます' };
   }
@@ -62,11 +48,7 @@ const getStatus = (
 };
 
 /** 編集フォームの送信・取り消しを扱い、結果は下部に、欄が原因の失敗はその欄の下に表示する。 */
-export const ProfileEditForm = ({
-  discordDmEnabled,
-  channelTemplateCount,
-  account,
-}: ProfileEditFormProps) => {
+export const ProfileEditForm = () => {
   const {
     handleSubmit,
     reset,
@@ -140,11 +122,11 @@ export const ProfileEditForm = ({
   };
 
   return (
-    <div className={styles.editor}>
+    <div className={settings_editor}>
       <BrowsePanel
         layout="list"
         overlay={
-          <ProfileFormFooter
+          <FormFooter
             formId={formId}
             status={getStatus(hasErrors, isDirty, isPending, feedback)}
             isSaveBlocked={isSaveBlocked}
@@ -153,8 +135,7 @@ export const ProfileEditForm = ({
           />
         }
       >
-        <div className={styles.form_sections}>
-          {/* すぐ保存する通知とログアウトは、フォームの送信に巻き込まないよう外に置く */}
+        <div className={settings_sections}>
           <form
             id={formId}
             aria-label="プロフィールを編集"
@@ -164,10 +145,6 @@ export const ProfileEditForm = ({
           >
             <ProfileBasicSection isPending={isBusy} />
           </form>
-          <ProfileNotificationSection discordDmEnabled={discordDmEnabled} />
-          <ChannelTemplatesEntry templateCount={channelTemplateCount} />
-          <ProfileAccountSection {...account} isSaving={isBusy} />
-          <PolicyLinks />
         </div>
       </BrowsePanel>
     </div>

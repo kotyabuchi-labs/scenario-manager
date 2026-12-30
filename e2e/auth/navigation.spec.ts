@@ -62,6 +62,39 @@ test.describe('認証済みナビゲーション', () => {
   );
 
   test(
+    'アバターからアプリ設定に遷移する',
+    {
+      tag: [
+        '@case:redesign-auth-navigation',
+        '@variant:avatar-to-settings',
+        '@binding:main',
+      ],
+    },
+    async ({ page }) => {
+      await page.goto('/scenarios');
+      await page.waitForLoadState('domcontentloaded');
+      const control = userControl(page);
+      const isUserMenu = (
+        (await control.getAttribute('aria-label')) ?? ''
+      ).startsWith('ユーザーメニュー');
+      await control.click();
+      if (isUserMenu) {
+        await page.getByRole('menuitem', { name: 'アプリ設定' }).click();
+      } else {
+        // モバイルはアバターでマイページを開き、そこから設定へ進む
+        await page
+          .getByRole('main')
+          .getByRole('link', { name: 'アプリ設定', exact: true })
+          .click();
+      }
+      await expect(page).toHaveURL(/\/settings$/);
+      await expect(
+        page.getByRole('heading', { name: 'アプリ設定', level: 1 }),
+      ).toBeVisible();
+    },
+  );
+
+  test(
     'マイページは本人の公開プロフィールを開き、現在地になる',
     {
       tag: [

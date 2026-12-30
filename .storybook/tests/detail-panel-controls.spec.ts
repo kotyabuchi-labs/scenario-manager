@@ -143,6 +143,30 @@ test(
 );
 
 test(
+  '自分のユーザー詳細は、サイドメニューの出ない幅だけアプリ設定へのリンクを出す',
+  {
+    tag: [
+      '@case:storybook-user-detail-app-settings-link',
+      '@variant:widths',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const link = page
+      .getByRole('region', { name: 'しおり' })
+      .getByRole('link', { name: 'アプリ設定', exact: true });
+    await page.setViewportSize({ width: 1023, height: 1080 });
+    await openStory(page, 'pages-users-詳細--own-profile');
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', '/settings');
+
+    // サイドメニューが出る幅（lg）からは、そちらの「アプリ設定」を使う
+    await page.setViewportSize({ width: 1024, height: 1080 });
+    await expect(link).toBeHidden();
+  },
+);
+
+test(
   'PC のユーザー詳細はプロフィールを左、節を右に並べ、節の右に目次を出す',
   {
     tag: [

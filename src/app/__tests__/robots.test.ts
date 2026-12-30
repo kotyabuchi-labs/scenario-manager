@@ -20,7 +20,13 @@ describe('robots', () => {
 
     expect(rule?.allow).toBe('/');
     expect(rule?.disallow).toEqual(
-      expect.arrayContaining(['/api/', '/home', '/notifications', '/profile']),
+      expect.arrayContaining([
+        '/api/',
+        '/home',
+        '/notifications',
+        '/profile',
+        '/settings',
+      ]),
     );
   });
 

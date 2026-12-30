@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
 import FeedbackError from './feedback/[id]/error';
-import ChannelTemplatesError from './profile/channel-templates/error';
 import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
 import { ScenarioMasterError } from './scenarios/_components/ScenarioMasterError';
@@ -10,6 +9,8 @@ import ScenarioError from './scenarios/(browse)/[id]/error';
 import ScenarioEditError from './scenarios/[id]/edit/error';
 import ScenarioNewError from './scenarios/new/error';
 import SessionError from './sessions/error';
+import ChannelTemplatesError from './settings/channel-templates/error';
+import SettingsError from './settings/error';
 import UserError from './users/[id]/error';
 
 import { ViewerUnavailablePage } from '@/components/blocks/ViewerUnavailable';
@@ -32,6 +33,7 @@ const RouteErrorScreens = () => {
   const [scenarioListRetries, setScenarioListRetries] = useState(0);
   const [scenarioNewRetries, setScenarioNewRetries] = useState(0);
   const [sessionRetries, setSessionRetries] = useState(0);
+  const [settingsRetries, setSettingsRetries] = useState(0);
   const [userRetries, setUserRetries] = useState(0);
 
   // 作成ページとシナリオの一覧は error.tsx ではなく画面の中身として出すので、押すとルーターで取り直す
@@ -69,6 +71,12 @@ const RouteErrorScreens = () => {
         <ProfileError
           error={routeError}
           retry={() => setProfileRetries((count) => count + 1)}
+        />
+      </section>
+      <section aria-label="アプリ設定" data-retry-count={settingsRetries}>
+        <SettingsError
+          error={routeError}
+          retry={() => setSettingsRetries((count) => count + 1)}
         />
       </section>
       <section

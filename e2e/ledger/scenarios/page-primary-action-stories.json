@@ -40,7 +40,7 @@
       },
       {
         "caseId": "storybook-profile-form-actions",
-        "title": "プロフィールを編集して取り消し、更新し、ログアウトする",
+        "title": "プロフィールを編集して取り消し、更新する",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "page-primary-action-stories",
@@ -52,17 +52,12 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:d4c5ebb5c24c62c39d8e89e5aa679f83742cb6979b731d515c95eb9ce9ea266c",
+            "target": "surface:db24f013b6d3bf2b4a64e2732ad4e7b69b88b59affc313ed1033213b82b8bad0",
             "aspect": "render",
             "layer": "storybook"
           },
           {
             "target": "surface:a908cf5e404a3058a9a1488a4227dae796ffc04bb9c1c8cf5d01fd655f971b48",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
-            "target": "surface:80d8b68e1686986b67bf08f63a8013661698302b352ebbad2cd0d9e308ab2ac1",
             "aspect": "render",
             "layer": "storybook"
           }

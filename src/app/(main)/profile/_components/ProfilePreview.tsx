@@ -9,6 +9,7 @@ import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { Avatar } from '@/components/elements/avatar';
 import { DiscordIcon } from '@/components/elements/DiscordIcon';
 import { LinkButton } from '@/components/elements/link-button';
+import { settings_title } from '@/styles/settingsPage';
 
 import type { Control } from 'react-hook-form';
 import type { UserRow } from '@/db/helpers';
@@ -38,7 +39,7 @@ export const ProfilePreview = ({
   return (
     <BrowsePanel layout="list" aria-labelledby="profile-settings-title">
       <div className={styles.preview_body}>
-        <h1 id="profile-settings-title" className={styles.preview_title}>
+        <h1 id="profile-settings-title" className={settings_title}>
           プロフィール設定
         </h1>
         <h2 className={styles.preview_subtitle}>ほかの人からの見え方</h2>
