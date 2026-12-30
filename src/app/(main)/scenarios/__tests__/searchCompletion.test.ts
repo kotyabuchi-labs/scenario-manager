@@ -112,6 +112,24 @@ describe('検索欄の補完候補', () => {
     ]);
   });
 
+  it('表記の違いだけの名前が複数あるときは、書いた名前が指すものだけを候補から外す', () => {
+    const similar = {
+      systems: [],
+      tags: [
+        { tagId: 'hiragana', name: 'ほらー' },
+        { tagId: 'katakana', name: 'ホラー' },
+      ],
+    };
+    const labels = (text: string) =>
+      getSearchCompletions(text, text.length, similar).items.map(
+        ({ label }) => label,
+      );
+
+    expect(labels('tags:ほ')).toEqual(['ほらー', 'ホラー']);
+    expect(labels('tags:ほらー,ホ')).toEqual(['ホラー']);
+    expect(labels('tags:ホラー,ホ')).toEqual(['ほらー']);
+  });
+
   it('正規化で長さが変わる名前も元の文字の範囲へ下線を引く', () => {
     expect(complete('tags:メー').items).toMatchObject([
       { label: 'Ｘ㍍', match: [1, 2] },

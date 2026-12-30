@@ -648,11 +648,10 @@ const getNameCompletions = (
   names: readonly { name: string; description?: string }[],
   prefix: string,
   isAtEnd: boolean,
-  selectedNames: Iterable<string> = [],
+  selectedNames: ReadonlySet<string> = new Set(),
 ): SearchCompletionItem[] => {
   const startsWith: SearchCompletionItem[] = [];
   const includes: SearchCompletionItem[] = [];
-  const seen = new Set(selectedNames);
   const shouldHideExact = isAtEnd && prefix !== '';
 
   for (const { name, description } of names) {
@@ -660,10 +659,9 @@ const getNameCompletions = (
     // 書き終えた名前そのものは候補から外すが、それを含む長い名前（Cthulhu → Cthulhu神話）は残す
     if (shouldHideExact && normalized === prefix) continue;
     const offset = normalized.indexOf(prefix);
-    if (offset < 0 || seen.has(normalized)) continue;
+    if (offset < 0 || selectedNames.has(name)) continue;
     const matches = offset === 0 ? startsWith : includes;
     if (matches.length === MAX_NAME_COMPLETIONS) continue;
-    seen.add(normalized);
     matches.push({
       label: name,
       insertText: quoteValue(name),
@@ -742,13 +740,16 @@ export const getSearchCompletions = (
   const prefix = normalizeName(
     decodeQuotedValue(value.slice(itemStart, valueCaret)),
   );
+  const names: { name: string }[] = isTag ? tags : systems;
+  const namesByName = buildNameMap(names);
+  // 書かれた名前が指す項目だけを外す。表記の違いだけの別の項目は候補に残す
   const selectedNames = new Set(
     ranges
       .filter((range) => range !== itemRange)
-      .map((range) => normalizeName(decodeQuotedValue(value.slice(...range)))),
+      .map((range) => decodeQuotedValue(value.slice(...range)))
+      .map((name) => findByName(namesByName, name)?.name)
+      .filter(isNotNil),
   );
-
-  const names = isTag ? tags : systems;
   const isAtItemEnd = valueCaret === itemEnd;
   return {
     kind: isTag ? 'tag' : 'system',
