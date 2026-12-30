@@ -21,7 +21,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.access.guest-login-required
   kind: behavior
   status: active
-  statement: 未ログインの利用者がチャンネル構成の画面（/profile/channel-templates）を開くと、テンプレートの一覧の代わりに、ログインの案内が表示される
+  statement: 未ログインの利用者がチャンネル構成の画面（/settings/channel-templates）を開くと、テンプレートの一覧の代わりに、ログインの案内が表示される
 - id: profile.channel-templates.access.write-requires-login
   kind: authorization
   status: active
@@ -52,7 +52,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 
 ### 対象
 
-- チャンネル構成の画面（`/profile/channel-templates`）での、テンプレートの一覧・作成・複製・編集・削除
+- チャンネル構成の画面（`/settings/channel-templates`）での、テンプレートの一覧・作成・複製・編集・削除
 - テンプレートに入れられる内容の規則（名前・数・権限・対象の PL）
 
 ### 範囲外
