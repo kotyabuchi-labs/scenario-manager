@@ -104,7 +104,6 @@ describe.sequential('フォローの保存と権限', () => {
         'confirmed-player',
         async (fixture, evidence) => {
           const { idOf, pair, follow, read, as } = helpersOf(fixture);
-          const self = idOf('confirmed-player');
           const viewOf = async (viewer: Actor, person: Person) => {
             const result = await as(viewer, () =>
               getUserViewModel(idOf(person)),
@@ -132,8 +131,7 @@ describe.sequential('フォローの保存と権限', () => {
               ),
             ).toEqual(SAVED);
             expect(vi.mocked(revalidatePath).mock.calls).toEqual([
-              [`/users/${self}`],
-              [`/users/${idOf(person)}`],
+              ['/(main)/users/[id]', 'page'],
             ]);
           }
           expect(await ownPeople()).toEqual({

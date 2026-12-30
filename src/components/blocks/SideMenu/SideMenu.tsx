@@ -28,7 +28,7 @@ export const SideMenu = () => {
   const openAuthPrompt = useAuthPrompt();
 
   const items = getSideMenuItems(
-    !isLoading && isAuthenticated ? user?.userId : undefined,
+    !isLoading && isAuthenticated ? user?.userName : undefined,
   );
   const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (isAuthenticated) return;

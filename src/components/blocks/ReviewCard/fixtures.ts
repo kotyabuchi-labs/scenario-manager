@@ -3,7 +3,7 @@ import type { ReviewCardProps } from './ReviewCard';
 export const reviewByAuthor = {
   header: {
     kind: 'author',
-    user: { userId: 'shiori', nickname: 'しおり', image: null },
+    user: { userName: 'shiori_gm', nickname: 'しおり', image: null },
     role: 'PL',
   },
   review: {

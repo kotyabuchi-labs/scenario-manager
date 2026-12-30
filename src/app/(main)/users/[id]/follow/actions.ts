@@ -13,10 +13,6 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 
-const revalidateUserPages = (...userIds: string[]) => {
-  for (const userId of userIds) revalidatePath(`/users/${userId}`);
-};
-
 /** ログイン中の利用者が、userId の利用者をフォローする・やめる。 */
 export const setFollowAction = async (
   userId: string,
@@ -29,7 +25,7 @@ export const setFollowAction = async (
   const result = await (isFollowing ? createFollow(pair) : deleteFollow(pair));
   if (!result.success) return err({ message: FOLLOW_FAILED_SUMMARY });
 
-  revalidateUserPages(viewer.data, userId);
+  revalidatePath('/(main)/users/[id]', 'page');
   return ok(undefined);
 };
 
@@ -43,6 +39,6 @@ export const removeFollowerAction = async (
   const result = await deleteFollow({ followerId, followeeId: viewer.data });
   if (!result.success) return err({ message: REMOVE_FOLLOWER_FAILED_SUMMARY });
 
-  revalidateUserPages(viewer.data, followerId);
+  revalidatePath('/(main)/users/[id]', 'page');
   return ok(undefined);
 };

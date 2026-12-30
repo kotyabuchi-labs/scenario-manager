@@ -56,7 +56,7 @@
 
 ### 範囲外
 
-- 利用者のページ（`/users/[id]`）の表示（[requirements-users.md](requirements-users.md)）
+- 利用者のページ（`/users/@{ユーザーID}`）の表示（[requirements-users.md](requirements-users.md)）
 - 初回ログインのあとに登録のダイアログを出すこと、登録を終えたあとにどのページに留まるか（ログインの流れ。[requirements-auth.md](requirements-auth.md)）。登録を終えたあとのヘッダーとマイページの表示は、この文書の 5.4（profile.signup.after-complete）
 - プロフィール画像の取得と差し替え（Discord のアイコンをログインのたびに写す。[requirements-auth.md](requirements-auth.md)）
 - チャンネル構成テンプレートの一覧と編集（[requirements-profile-channel-templates.md](requirements-profile-channel-templates.md)）
@@ -560,7 +560,7 @@
 - id: profile.decision.note-to-ui
   status: accepted
   decision: 画面の説明文をやめ、画像に重ねる Discord のマーク・文字数・保存した直後の知らせで示す（`profile.view.avatar-discord-icon` を `profile.view.avatar-discord-mark` に、`profile.update.no-change` を `profile.update.unchanged` に、`profile.update.reset` を `profile.update.reset-to-saved` に置き換える）
-  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。ユーザーIDの「プロフィールのURLになります」も、今の URL はユーザーIDではないので消す
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。ユーザーIDの「プロフィールのURLになります」も消す。あとで URL はユーザーIDの形になったが（`users.decision.url-by-user-name`）、画面の文章では説明しない
 ```
 
 ## 10. 未決定事項

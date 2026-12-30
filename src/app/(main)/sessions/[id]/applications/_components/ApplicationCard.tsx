@@ -19,7 +19,6 @@ import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
 import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 
-import type { Route } from 'next';
 import type {
   ApplicationSessionSummary,
   ApplicationWithUser,
@@ -139,7 +138,7 @@ export const ApplicationCard = ({
           />
           <div className={styles.card_userInfo}>
             <Link
-              href={`/users/${userId}` as Route}
+              href={`/users/@${user.userName}`}
               className={`group ${styles.card_userName}`}
             >
               <span className={underlineLabel}>{displayName}</span>

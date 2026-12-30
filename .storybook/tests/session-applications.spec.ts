@@ -37,7 +37,7 @@ test(
     await test.step('申請者の名前は、その人のプロフィールへつながる', async () => {
       await expect(
         akane.getByRole('link', { name: 'あかね', exact: true }),
-      ).toHaveAttribute('href', '/users/01HUSER0000000000000000002');
+      ).toHaveAttribute('href', '/users/@akane');
     });
 
     await test.step('並び替えを選ぶと、申請の順番が変わる', async () => {

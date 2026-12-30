@@ -15,8 +15,9 @@ export class UserPage extends BasePage {
     });
   }
 
-  async goto(userId: string) {
-    await this.navigate(`/users/${userId}`);
+  /** URL の /users/ に続く部分（「@」とユーザーID、または内部の ID）で開く */
+  async goto(pageId: string) {
+    await this.navigate(`/users/${pageId}`);
   }
 
   /** 自分のページで、フォロー中かフォロワーの一覧を開く */

@@ -6,8 +6,9 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "存在しない利用者のIDで開くと、タブの題名が「ユーザーが見つかりません」になり、利用者のページの節の代わりに、見つからないことを伝える画面を表示する。",
+        "expectation": "存在しない利用者のIDで開くと、タブの題名が「ユーザーが見つかりません」になり、利用者のページの節の代わりに、見つからないことを伝える画面を表示する。「/users/@」にユーザーIDを続けた URL と、内部の ID の URL のどちらでも、その利用者のページを表示する。ユーザーIDを変えたあとの古い URL は、新しい URL へ移らず、見つからない画面になる。",
         "basis": [
+          "e2e/isolated/user-page-url.spec.ts",
           "e2e/users/detail.spec.ts",
           "src/app/(main)/users/[id]/page.tsx"
         ],
@@ -33,6 +34,30 @@
               {
                 "role": "visitor",
                 "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
               }
             ]
           }

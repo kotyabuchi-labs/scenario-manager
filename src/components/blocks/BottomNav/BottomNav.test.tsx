@@ -103,6 +103,7 @@ describe('BottomNav', () => {
       isLoading: false,
       user: {
         userId: 'my-id',
+        userName: 'haruka',
         discordId: 'd_1',
         nickname: 'はるか',
         avatar: null,

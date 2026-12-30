@@ -31,6 +31,7 @@ const emokloreSystem = {
 
 const gm = {
   userId: 'shiori',
+  userName: 'shiori_gm',
   displayName: 'しおり',
   image: '/storybook/avatar-haruka.jpg',
 };
