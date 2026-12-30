@@ -88,8 +88,12 @@
   statement: 履歴の年別集計を取得できない場合、集計の区画に取得できなかった旨と再試行が表示され、回数や時間が0として表示されない
 - id: sessions.history.error.review-load
   kind: behavior
-  status: active
+  status: retired
   statement: 自分のレビューの取得に失敗すると、「シナリオのレビュー」の節に「読み込めませんでした」と表示され、入力欄は表示されない。詳細のほかの内容は表示される
+- id: sessions.history.error.review-load-failed
+  kind: behavior
+  status: active
+  statement: 自分のレビューの取得に失敗すると、「シナリオのレビュー」の節に「レビューを読み込めませんでした」と表示され、入力欄は表示されない。詳細のほかの内容は表示される
 - id: sessions.history.error.review-save
   kind: behavior
   status: active

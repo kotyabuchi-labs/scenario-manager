@@ -58,8 +58,8 @@ const sections = [
   },
   {
     key: 'activities',
-    region: '最近のアクティビティ',
-    subject: 'アクティビティ',
+    region: '最近の動き',
+    subject: '最近の動き',
     loaded: () => screen.queryByText('最近の動きはありません'),
   },
   {

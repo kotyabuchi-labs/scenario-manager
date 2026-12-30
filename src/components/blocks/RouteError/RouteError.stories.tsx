@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta = {
   title: 'Blocks/RouteError',
   component: RouteError,
-  args: { message: 'セッションの取得に失敗しました', onRetry: fn() },
+  args: { message: 'セッションを取得できませんでした', onRetry: fn() },
 } satisfies Meta<typeof RouteError>;
 
 export default meta;
@@ -22,7 +22,7 @@ export const Pending: Story = {
   name: '再試行中',
   render: () => (
     <RouteError
-      message="セッションの取得に失敗しました"
+      message="セッションを取得できませんでした"
       onRetry={() => unfinishedRetry}
     />
   ),

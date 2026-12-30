@@ -145,7 +145,9 @@ test(
       page,
       'pages-scenarios-詳細-components-reviewsection--load-more-failed',
     );
-    await expect(page.getByRole('alert')).toContainText('読み込めませんでした');
+    await expect(page.getByRole('alert')).toContainText(
+      'レビューを読み込めませんでした',
+    );
     await expect(cards).toHaveCount(10);
 
     await page

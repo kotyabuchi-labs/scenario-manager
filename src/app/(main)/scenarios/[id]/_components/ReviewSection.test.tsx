@@ -368,7 +368,7 @@ describe('続きの読み込みと並び替え', () => {
 
   const expectLoadError = async () => {
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent(/^読み込めませんでした$/);
+    expect(alert).toHaveTextContent(/^レビューを読み込めませんでした$/);
     expect(retryButton()).toBeVisible();
     expect(screen.queryByText(/レビューがありません/)).toBeNull();
   };
@@ -377,7 +377,7 @@ describe('続きの読み込みと並び替え', () => {
     '続きか並び替えの読み込みに失敗しても、表示していたレビューを残し、もう一度読み込める',
     {
       meta: {
-        criteria: ['scenarios.review.list.more-failed'],
+        criteria: ['scenarios.review.list.more-failed-named'],
         commonEvidence: ['scenario-review-load-more-failure'],
       },
     },
@@ -488,7 +488,9 @@ describe('続きの読み込みと並び替え', () => {
     { meta: { criteria: ['scenarios.review.error.count-load'] } },
     () => {
       open({ firstPage: { ...firstPage, totalCount: null } });
-      expect(screen.getByText('件数を確認できませんでした')).toBeVisible();
+      expect(
+        screen.getByText('レビューの件数を確認できませんでした'),
+      ).toBeVisible();
       expect(screen.queryByText(/件$/)).toBeNull();
       expect(authors()).toEqual(names(1, 10));
       expect(loadMore()).toBeVisible();

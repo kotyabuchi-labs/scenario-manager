@@ -49,7 +49,7 @@ export const Failed: Story = {
   name: '失敗',
   beforeEach: () => {
     mocked(cancelApplicationAction).mockResolvedValueOnce(
-      err({ message: '申請の取り消しに失敗しました' }),
+      err({ message: '参加申請を取り消せませんでした' }),
     );
   },
   play: async ({ canvasElement, userEvent }) => {
@@ -62,7 +62,7 @@ export const Failed: Story = {
       within(dialog).getByRole('button', { name: '申請を取り消す' }),
     );
     await expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      '申請の取り消しに失敗しました',
+      '参加申請を取り消せませんでした',
     );
   },
 };

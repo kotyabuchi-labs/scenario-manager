@@ -10,6 +10,6 @@ export default function ErrorPage({
   retry: () => void;
 }) {
   return (
-    <RouteError message="プロフィールの取得に失敗しました" onRetry={retry} />
+    <RouteError message="プロフィールを取得できませんでした" onRetry={retry} />
   );
 }

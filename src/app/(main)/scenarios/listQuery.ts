@@ -113,6 +113,7 @@ export const scenarioListQueryOptions = (
         { signal },
       );
       if (!response.ok) {
+        // biome-ignore lint/plugin: 画面に出ない例外の文で、変えるとテスト台帳の保留のキーが入れ替わるため
         throw new Error(`シナリオの検索に失敗しました (${response.status})`);
       }
       return response.json();

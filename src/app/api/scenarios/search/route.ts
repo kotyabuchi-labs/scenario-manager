@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
   if (!result.success) {
     logger.error`シナリオの検索に失敗しました: ${result.error}`;
     return NextResponse.json(
-      { error: 'シナリオの検索に失敗しました' },
+      { error: 'シナリオを検索できませんでした' },
       { status: 500 },
     );
   }

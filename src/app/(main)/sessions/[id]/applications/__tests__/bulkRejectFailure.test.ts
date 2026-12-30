@@ -30,7 +30,7 @@ const SESSION_ID = '01K00000000000000000000001';
 const MANAGER_ID = '01J00000000000000000000009';
 const RPC = '/rpc/reject_pending_applications';
 const CAUSE = 'connection to 10.0.0.5 failed';
-const FAILED = err({ message: '申請の一括拒否に失敗しました' });
+const FAILED = err({ message: '承認待ちの申請を拒否できませんでした' });
 const MANAGED = [{ manager_ids: [MANAGER_ID] }];
 
 const failure = () => Response.json({ message: CAUSE }, { status: 500 });

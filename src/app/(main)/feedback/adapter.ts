@@ -416,7 +416,9 @@ export const toggleFeedbackVote = async (
     }
     return ok(true);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('投票の処理に失敗しました'));
+    return err(
+      e instanceof Error ? e : new Error('投票を処理できませんでした'),
+    );
   }
 };
 
@@ -451,7 +453,7 @@ export const createFeedbackComment = async (
     return ok({ commentId });
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('コメントの作成に失敗しました'),
+      e instanceof Error ? e : new Error('コメントを作成できませんでした'),
     );
   }
 };
@@ -514,7 +516,7 @@ export const updateFeedbackStatus = async (
     return ok(undefined);
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('ステータスの更新に失敗しました'),
+      e instanceof Error ? e : new Error('ステータスを更新できませんでした'),
     );
   }
 };
@@ -620,12 +622,14 @@ export const deleteFeedback = async (
 
     if (!isNil(error)) return err(new Error(error.message));
     if (isNil(deletedFeedback)) {
-      return err(new Error('フィードバックの削除に失敗しました'));
+      return err(new Error('フィードバックを削除できませんでした'));
     }
     return ok(undefined);
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('フィードバックの削除に失敗しました'),
+      e instanceof Error
+        ? e
+        : new Error('フィードバックを削除できませんでした'),
     );
   }
 };
@@ -706,7 +710,9 @@ export const createFeedback = async (
     );
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('フィードバックの保存に失敗しました'),
+      e instanceof Error
+        ? e
+        : new Error('フィードバックを保存できませんでした'),
     );
   }
 };
@@ -759,7 +765,7 @@ export const checkFeedbackRateLimit = async (
     });
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('レート制限の確認に失敗しました'),
+      e instanceof Error ? e : new Error('レート制限を確認できませんでした'),
     );
   }
 };
@@ -793,7 +799,7 @@ export const checkCommentRateLimit = async (
     });
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('レート制限の確認に失敗しました'),
+      e instanceof Error ? e : new Error('レート制限を確認できませんでした'),
     );
   }
 };

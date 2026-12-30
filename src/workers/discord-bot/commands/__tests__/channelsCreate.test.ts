@@ -270,7 +270,7 @@ describe('/channels での作成', () => {
       );
       expect(createdNames).toEqual([]);
       expect(replies).toEqual([
-        'Discord またはサーバーとの通信に失敗しました。時間をおいて再試行してください。',
+        'Discord またはサーバーと通信できませんでした。時間をおいてもう一度お試しください。',
       ]);
     },
   );

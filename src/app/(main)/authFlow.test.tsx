@@ -791,7 +791,7 @@ describe('認証のあと', () => {
 
 describe('認証を始めた画面への戻り', () => {
   const START = '/scenarios?system=coc&sort=rating#results';
-  const LOGIN_FAILURE = 'ログインに失敗しました。もう一度お試しください。';
+  const LOGIN_FAILURE = 'ログインできませんでした。もう一度お試しください。';
   /** Discord の同意画面の「キャンセル」で戻るときの URL */
   const CANCELED =
     'error=access_denied&error_description=The+resource+owner+denied+the+request';
@@ -996,7 +996,7 @@ describe('認証を始めた画面への戻り', () => {
     '認証を始められないか認証の処理に失敗すると、元の画面で1つだけ知らせ、もう一度ログインを始められる',
     {
       meta: {
-        criteria: ['auth.login.failure', 'common.notice.retry-replaces#login'],
+        criteria: ['auth.login.failed', 'common.notice.retry-replaces#login'],
       },
     },
     async () => {

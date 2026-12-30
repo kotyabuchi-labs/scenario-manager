@@ -11,7 +11,7 @@ const sections = [
   { region: '返事・提出待ち', subject: '返事や提出が必要な卓' },
   { region: '予定されているセッション', subject: '日程' },
   { region: '新着おすすめシナリオ', subject: '新着おすすめシナリオ' },
-  { region: '最近のアクティビティ', subject: 'アクティビティ' },
+  { region: '最近の動き', subject: '最近の動き' },
   { region: 'セッションカレンダー', subject: '開催日程' },
   { region: 'ホームを表示できませんでした', subject: '利用者情報' },
 ] as const;

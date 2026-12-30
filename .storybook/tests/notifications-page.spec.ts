@@ -170,7 +170,7 @@ for (const { variant, viewport } of devices) {
         await openStory(page, `${PAGE_STORY}--failed${suffix}`);
         const alert = page.getByRole('alert');
         await expect(
-          alert.getByText('通知の取得に失敗しました', { exact: true }),
+          alert.getByText('通知を取得できませんでした', { exact: true }),
         ).toBeVisible();
         const counter = page.locator('[data-retry-count]');
         await expect(counter).toHaveAttribute('data-retry-count', '0');

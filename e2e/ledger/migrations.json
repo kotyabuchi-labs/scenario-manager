@@ -3400,6 +3400,201 @@
       "base": "900c86db9ef7838865115593f4631a2f2388ca55",
       "policy": [
         {
+          "deltaId": "014f17150d00f8d8b95458ad569d516d668c6fc3e88768241cd5f3009f25d3d9",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.detail.error.sessions-load-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-detail.md"
+        },
+        {
+          "deltaId": "01c3b7fef77ef340fd90d087dda3dea504af74277f856269d03034510bf99190",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.list.error.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "034af90e6ce9ba73725cc96d755684e05a57d74e2778334e3be052cbf09566fb",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.access.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions.md"
+        },
+        {
+          "deltaId": "06ff14c82416f2c15737c3478dda4c2bbc165915c7a11c9162305cf3fdceb4c6",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.new.error.load-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "0b2568e0ea33cc3c9a6086df7fedc1b99d5d4c4c57d75d5e7fb2a8dfdd8b850b",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `profile.update.failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "0ec9658b64453d8ecd1d3f9cde975a9f34028b3a130328742ffd566ea885cf33",
+          "reason": "ホームの「最近のアクティビティ」を「最近の動き」に言い換えたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "0f0697b48594e472c34460e116474f61d6920302c8d84cb7937735a0ab097dda",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `profile.account.logout-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "113015923a71f2ed682bd6e5d671ce8a35cb48a1a97c983c2e9c80ad75176158",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.edit.error.upload-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-edit.md"
+        },
+        {
+          "deltaId": "1156899f2fe6e1675d93bc6bbc9c042940ca791c7943485f7d40dc7ac36a53c7",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `notifications.error.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "2d7116998f0c2e0445f3daf60ca4999a3af5c388daee8e2d37aa640b10979ae7",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "2f1e5887764123fb34c4b8ef12bd668164e5cd2e8e5c8f0187317e461b0cbef2",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `notifications.error.list-load-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "3c1d24cfdca58aecab84aeb6142a115d863de353dd4d47e74014023fdd3aa2c8",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "3d2b102771e2d46f58668b6668524710f300b51c8f73d999c3510c24611d3068",
+          "reason": "ホームの「最近のアクティビティ」を「最近の動き」に言い換えたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": "e2e/auth/home.spec.ts"
+        },
+        {
+          "deltaId": "3ed331cc19896319a78833296c9b1fd57447f415505544ee0b3f084fc0221a93",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.browse.a11y.fetch-failed-alert` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "42e234fe4ce630ca6f91acc4e5fa240facdfa140adaf3dc04e3e804e409f8ff6",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "437ec805831f4c3e03f2967c77db8c510c229a74745691e225587673fc923780",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.history.error.review-load-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-history.md"
+        },
+        {
+          "deltaId": "57af7f4fa0134d9bf683a601faa5e995ea3c70f63e7a0bcb54b350f43a6697b1",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "5d19b2b2a1b859723bc266fad68ec60df6a130ea77c50c68fe27d93138fa3560",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.video.list.load-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-video.md"
+        },
+        {
+          "deltaId": "62b1df3f629a39f70b90d1170408263cad46e22ae225c6931edda1bc26444b6c",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.participation.error.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "71c410ea719f5008a4108012f27ddc9914dfde91150b9ba4aba002862b361361",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "797b21c5258134c42576540bd57da650875b0ee743f9f57d55666415fe6779b6",
+          "reason": "ホームの「最近のアクティビティ」を「最近の動き」に言い換えたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-activity.spec.ts"
+        },
+        {
+          "deltaId": "7a6aa7dde59a481e5f2e717387ef24e40b1d758053c2162ece194a4e2d743530",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.new.error.save-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "98af32caa2c009cf49a4af0dfc8a4cdc5257c6282099bba9aff2d81d9a29d5be",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `users.page.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-users.md"
+        },
+        {
+          "deltaId": "9a39774899fd0f5a54ce3441844ea243c46969709cf38a55355de0f16ebf6a6a",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.new.error.upload-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "a0a1e9165a7910575001cf22032e035d78f3f3ad9955ee9a58c2abe935ed2094",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.review.list.more-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-review.md"
+        },
+        {
+          "deltaId": "b1d47bf352fa474a73c8ff6d96acde0bb8598672bd1f805a7b2f41824de1ecc6",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "b409e6eff72ca4073c3204dc7619d416d02195acfcd3455853654506714ff225",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `profile.signup.failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "b4fd2a041de450bfb03f904709d9fbd87d7335e0fa5f94e8689075b97ac76f19",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "bd6ce50447c405c99ef2efe9cee1d1d7c952eeb34a2e3248e2212c9474eba2ee",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.edit.error.load-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-edit.md"
+        },
+        {
+          "deltaId": "cae8970697220200e5cb5af9801275d29932b9df48d2610582e1c937175925dc",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.detail.view.load-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "caf9249e620ede7a76150d3e2a00dc93a833054bc6c90c407dbd6022657117e6",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `users.page.load-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-users.md"
+        },
+        {
+          "deltaId": "ccf39fe9216d85699edd85a5853854a41f31acd5ac63fc981c9fb6ab47d47cb4",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `auth.login.failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-auth.md"
+        },
+        {
+          "deltaId": "d206fd3d221b031e0e1bd8f0c94d0c99c1a540acfc0c91497c7c977270174944",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.schedule.error.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "e53b37193a3944f290b2c22a017111b63b23b8f02fdf391875953db4337c1c86",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "e63862676b80240b11d49fe4b3b20cd77e52f203ad64a07a185061315ad292ec",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.access.history-viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions.md"
+        },
+        {
+          "deltaId": "ed3840dcef9698768196149e660133f5f8b5db74ed07f35de38a6138043577f4",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.browse.error.fetch-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "f870426614ba25c9a7f81dac3c15a643274eb5ee6fc20ba7faabcac0e4e429a8",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.review.list.load-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-review.md"
+        },
+        {
+          "deltaId": "ffc3b35ee87a612550a92cd4127d6425c7e459dcbfa2e33af853531f85e52e77",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.edit.error.save-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-edit.md"
+        }
+      ]
+    },
+    {
+      "base": "afdf27f03035e9690cf5e6be7aa7ea7b12abc2fd",
+      "policy": [
+        {
           "deltaId": "3c73c874fb276b3f2280be6399370a59dfa9b083e8cd02873596a174a9edfc25",
           "reason": "利用者のページを /users/@ユーザーID で開けるようにしたので、期待する結果に、ユーザーIDの URL・内部の ID の URL・ユーザーIDを変えたあとの古い URL を書き足した。これまでの条件は残している。",
           "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"

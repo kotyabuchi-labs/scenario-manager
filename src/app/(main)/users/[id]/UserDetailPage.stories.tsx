@@ -120,7 +120,7 @@ export const LoadingMobile: Story = {
   globals: mobile,
 };
 
-const loadError = new Error('公開プロフィールの取得に失敗しました');
+const loadError = new Error('公開プロフィールを取得できませんでした');
 export const LoadError: Story = {
   name: 'エラー',
   render: () => <UserDetailError error={loadError} retry={() => {}} />,

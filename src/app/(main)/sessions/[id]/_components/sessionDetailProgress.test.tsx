@@ -369,7 +369,7 @@ describe('募集の再開', () => {
     },
     async () => {
       const user = userEvent.setup();
-      const message = 'フェーズの変更に失敗しました';
+      const message = 'セッションの状態を変更できませんでした';
       vi.mocked(updateSessionPhaseAction).mockResolvedValue(err({ message }));
       await openAsManager({ sessionPhase: 'PREPARATION' });
       const dialog = await openReopen(user);

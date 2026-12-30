@@ -161,7 +161,7 @@ export const BulkRejectFailed: Story = {
   name: '一括拒否失敗',
   beforeEach: () => {
     mocked(rejectAllApplicationsAction).mockResolvedValue(
-      err({ message: '申請の一括拒否に失敗しました' }),
+      err({ message: '承認待ちの申請を拒否できませんでした' }),
     );
   },
   play: async ({ canvasElement }) => {
@@ -173,7 +173,7 @@ export const BulkRejectFailed: Story = {
       await screen.findByRole('button', { name: 'すべて拒否する' }),
     );
     await expect(
-      await canvas.findByText('申請の一括拒否に失敗しました'),
+      await canvas.findByText('承認待ちの申請を拒否できませんでした'),
     ).toBeInTheDocument();
   },
 };

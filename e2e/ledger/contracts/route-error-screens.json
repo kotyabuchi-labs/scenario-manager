@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで募集の実エラー画面を表示すると、アラートに「セッションの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookで募集の実エラー画面を表示すると、アラートに「募集を取得できませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/recruitments/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
@@ -39,7 +39,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookでセッションの実エラー画面を表示すると、アラートに「セッションの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookでセッションの実エラー画面を表示すると、アラートに「セッションを取得できませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/sessions/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
@@ -72,7 +72,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで公開プロフィールの実エラー画面を表示すると、アラートに「公開プロフィールの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookで公開プロフィールの実エラー画面を表示すると、アラートに「公開プロフィールを取得できませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/users/[id]/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
@@ -207,7 +207,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookでプロフィール設定の実エラー画面を表示すると、アラートに「プロフィールの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookでプロフィール設定の実エラー画面を表示すると、アラートに「プロフィールを取得できませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/profile/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
@@ -442,7 +442,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookでシナリオの登録の実エラー画面を表示すると、アラートに「ゲームシステムとタグの取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookでシナリオの登録の実エラー画面を表示すると、アラートに「システムとタグの一覧を取得できませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/scenarios/new/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
@@ -509,7 +509,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookでシナリオの編集の実エラー画面を表示すると、アラートに「シナリオの編集に必要な情報の取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookでシナリオの編集の実エラー画面を表示すると、アラートに「シナリオの編集に必要な情報を取得できませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/scenarios/[id]/edit/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",
@@ -644,7 +644,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookでチャンネル構成の実エラー画面を表示すると、アラートに「チャンネル構成の取得に失敗しました」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
+        "expectation": "1920pxと390pxのStorybookでチャンネル構成の実エラー画面を表示すると、アラートに「チャンネル構成を取得できませんでした」が表示される。「再試行」を押すと、その画面に渡したretryが1回呼ばれる。",
         "basis": [
           "src/app/(main)/profile/channel-templates/error.tsx",
           "src/app/(main)/RouteErrorScreens.stories.tsx",

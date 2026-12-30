@@ -31,7 +31,7 @@ const loadImage = (file: File): Promise<HTMLImageElement> => {
     };
     img.onerror = () => {
       URL.revokeObjectURL(img.src);
-      reject(new Error('画像の読み込みに失敗しました'));
+      reject(new Error('画像を読み込めませんでした'));
     };
     img.src = URL.createObjectURL(file);
   });
@@ -50,7 +50,7 @@ const resizeWithCanvas = (
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    throw new Error('Canvas 2D context の取得に失敗しました');
+    throw new Error('Canvas 2D context を取得できませんでした');
   }
 
   // アスペクト比を維持してセンタークロップ
@@ -81,7 +81,7 @@ const canvasToBlob = (
         if (blob) {
           resolve(blob);
         } else {
-          reject(new Error('画像の変換に失敗しました'));
+          reject(new Error('画像を変換できませんでした'));
         }
       },
       format,
@@ -166,7 +166,7 @@ const drawScaled = (
 
   const ctx = canvas.getContext('2d');
   if (isNil(ctx)) {
-    throw new Error('Canvas 2D context の取得に失敗しました');
+    throw new Error('Canvas 2D context を取得できませんでした');
   }
 
   ctx.imageSmoothingEnabled = true;

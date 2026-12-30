@@ -241,12 +241,20 @@
 ```criteria
 - id: sessions.access.viewer-check-error
   kind: behavior
-  status: active
+  status: retired
   statement: 存在するセッションの詳細・募集の詳細・履歴の詳細の URL を開いたとき、見ている人の認証または利用者情報の取得に失敗すると、見つからない画面や未ログインの人向けの表示の代わりに、「セッションの取得に失敗しました」と再試行のボタンが表示される
-- id: sessions.access.history-viewer-check-error
+- id: sessions.access.viewer-check-failed
   kind: behavior
   status: active
+  statement: 存在するセッションの詳細・募集の詳細・履歴の詳細の URL を開いたとき、見ている人の認証または利用者情報の取得に失敗すると、見つからない画面や未ログインの人向けの表示の代わりに、「セッションを取得できませんでした」（募集の詳細では「募集を取得できませんでした」）と再試行のボタンが表示される
+- id: sessions.access.history-viewer-check-error
+  kind: behavior
+  status: retired
   statement: ログイン済みの利用者が過去のセッションの一覧を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
+- id: sessions.access.history-viewer-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が過去のセッションの一覧を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションを取得できませんでした」と再試行のボタンが表示される
 - id: sessions.invite.error
   kind: behavior
   status: active

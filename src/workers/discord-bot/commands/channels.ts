@@ -40,7 +40,7 @@ const logger = getAppLogger(['app', 'discord-bot']);
 const CHOICE_NAME_MAX_LENGTH = 100;
 const DEFAULT_TEMPLATE_ID: ChannelTemplatePresetId = 'standard';
 const UNAVAILABLE_MESSAGE =
-  '通信に失敗しました。時間をおいてもう一度お試しください。';
+  'サーバーと通信できませんでした。時間をおいてもう一度お試しください。';
 const NOT_LINKED_CHOICE_NAME =
   'Discord アカウントが未連携です（アプリに Discord でログインしてください）';
 const NOT_LINKED_CHOICE_VALUE = 'not-linked';

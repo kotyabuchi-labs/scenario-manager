@@ -307,7 +307,7 @@ describe('DesktopHeader', () => {
     });
 
     const LOGOUT_FAILED =
-      'ログアウトに失敗しました。時間をおいてもう一度お試しください';
+      'ログアウトできませんでした。時間をおいてもう一度お試しください';
     const selectLogout = async (user: ReturnType<typeof userEvent.setup>) => {
       await user.click(
         screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),

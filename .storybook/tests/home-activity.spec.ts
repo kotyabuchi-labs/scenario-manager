@@ -7,7 +7,7 @@ const viewports = [
 
 for (const { variant, viewport } of viewports) {
   test(
-    `ホームの最近のアクティビティを${viewport.width}pxで種類ごとに絞り込む`,
+    `ホームの最近の動きを${viewport.width}pxで種類ごとに絞り込む`,
     {
       tag: [
         '@case:storybook-home-activity-filter',
@@ -21,7 +21,7 @@ for (const { variant, viewport } of viewports) {
         '/iframe.html?id=pages-home-ホーム--default&viewMode=story',
       );
       const activity = page.getByRole('region', {
-        name: '最近のアクティビティ',
+        name: '最近の動き',
         exact: true,
       });
       const panel = activity.getByRole('tabpanel');

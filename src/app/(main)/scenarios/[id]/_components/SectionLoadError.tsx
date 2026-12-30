@@ -19,7 +19,7 @@ export const SectionLoadError = ({
     <div className={styles.section_empty}>
       <p className={styles.section_emptyText}>
         <Warning size={14} aria-hidden="true" />
-        読み込めませんでした
+        {title}を読み込めませんでした
       </p>
     </div>
   </div>

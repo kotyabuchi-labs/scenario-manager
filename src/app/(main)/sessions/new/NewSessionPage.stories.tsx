@@ -173,7 +173,7 @@ export const LoadFailed: Story = {
   name: '取得失敗',
   render: () => (
     <ErrorPage
-      error={new Error('システムの一覧の取得に失敗しました')}
+      error={new Error('システムの一覧を取得できませんでした')}
       retry={fn()}
     />
   ),

@@ -83,7 +83,7 @@ export const TodoLoadError: Story = {
 };
 
 export const ActivityLoadError: Story = {
-  name: 'アクティビティのみ読み込み失敗',
+  name: '最近の動きのみ読み込み失敗',
   args: { activities: null },
 };
 

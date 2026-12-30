@@ -3,7 +3,7 @@ export const SCENARIO_IMAGE_PREFIX = 'scenarios/';
 
 /** シナリオの画像を保存できなかったときの文言。サーバーの応答と、応答を読めなかった画面の両方で使う。 */
 export const SCENARIO_IMAGE_UPLOAD_FAILED_MESSAGE =
-  '画像のアップロードに失敗しました';
+  'サムネイル画像をアップロードできませんでした';
 
 /**
  * シナリオの画像を配信する URL の先頭（末尾の / は無し）。next.config.ts の許可リストでも使う。

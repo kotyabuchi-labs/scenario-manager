@@ -397,8 +397,8 @@ describe('Session Management Adapter', () => {
 
     // T-EM-003: 作成失敗エラー
     it('作成失敗エラーのメッセージが正しい', () => {
-      const errorMessage = 'セッションの作成に失敗しました';
-      expect(errorMessage).toBe('セッションの作成に失敗しました');
+      const errorMessage = 'セッションを作成できませんでした';
+      expect(errorMessage).toBe('セッションを作成できませんでした');
     });
 
     // T-EM-004: 権限エラー

@@ -13,7 +13,11 @@ import { SignupDetailsFooter } from './SignupDetailsFooter';
 import { SignupDetailsForm } from './SignupDetailsForm';
 import { SignupNotificationFooter } from './SignupNotificationFooter';
 import { SignupSteps } from './SignupSteps';
-import { signupFormSchema, signupStep2Schema } from './schema';
+import {
+  REGISTRATION_FAILED_MESSAGE,
+  signupFormSchema,
+  signupStep2Schema,
+} from './schema';
 import * as styles from './styles';
 
 import { DiscordDmExplanation } from '@/components/blocks/DiscordDmConsent';
@@ -153,7 +157,7 @@ export const SignupModal = ({
         });
         setStep(4);
       } catch {
-        setServerError('ユーザー登録に失敗しました');
+        setServerError(REGISTRATION_FAILED_MESSAGE);
       }
     });
   };

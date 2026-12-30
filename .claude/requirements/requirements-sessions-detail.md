@@ -238,8 +238,12 @@
   statement: 存在しないセッションの詳細を開くと、見つからないことを示すページが表示される
 - id: sessions.detail.view.load-error
   kind: behavior
-  status: active
+  status: retired
   statement: セッションの取得に失敗すると、「セッションの取得に失敗しました」と再試行のボタンが表示される
+- id: sessions.detail.view.load-failed
+  kind: behavior
+  status: active
+  statement: セッションの取得に失敗すると、「セッションを取得できませんでした」と再試行のボタンが表示される
 ```
 
 ### 5.2 基本情報と募集内容

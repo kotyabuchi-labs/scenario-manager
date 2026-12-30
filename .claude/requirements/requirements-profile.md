@@ -203,8 +203,12 @@
   statement: アカウントの欄の「ログアウト」を押すと、ログアウトしてトップ（/）へ移り、ヘッダーにログインの入口が表示される
 - id: profile.account.logout-failure
   kind: behavior
-  status: active
+  status: retired
   statement: ログアウトに失敗すると、プロフィール設定に留まり、「ログアウトに失敗しました」と表示され、もう一度「ログアウト」を押せる
+- id: profile.account.logout-failed
+  kind: behavior
+  status: active
+  statement: ログアウトに失敗すると、プロフィール設定に留まり、「ログアウトできませんでした。時間をおいてもう一度お試しください」と表示され、もう一度「ログアウト」を押せる
 ```
 
 ### 5.4 初回の登録
@@ -272,8 +276,12 @@
   statement: ほかの利用者が使っているユーザーIDで登録を押すと、1段目に戻り、ユーザーIDの欄に「このユーザーIDは既に使用されています」と表示され、ほかの欄の入力は残っている
 - id: profile.signup.failure
   kind: behavior
-  status: active
+  status: retired
   statement: ユーザーIDの重複以外の理由で最終手順の登録に失敗すると、通知の確認画面に留まり、「ユーザー登録に失敗しました」と表示され、入力を保ったまま、もう一度回答を選んで登録できる
+- id: profile.signup.failed
+  kind: behavior
+  status: active
+  statement: ユーザーIDの重複以外の理由で最終手順の登録に失敗すると、通知の確認画面に留まり、「ユーザー登録を完了できませんでした」と表示され、入力を保ったまま、もう一度回答を選んで登録できる
 - id: profile.signup.user-name-check-on-blur
   kind: behavior
   status: active
@@ -402,8 +410,12 @@
   statement: ほかの利用者が使っているユーザーIDにして「更新する」を押すと、ユーザーIDの欄の下に「このユーザーIDは既に使用されています」と表示されて欄へ移り、欄の入力は保たれ、直してもう一度更新できる。押す直前にほかの利用者が同じユーザーIDを取った場合も同じ表示になる
 - id: profile.update.failure
   kind: behavior
-  status: active
+  status: retired
   statement: ユーザーIDの重複とログインが切れていたこと以外の理由で更新に失敗すると、状態に「プロフィールの更新に失敗しました」と表示され、欄の入力は保たれ、もう一度更新できる。DB や通信のエラーの文はそのまま表示しない
+- id: profile.update.failed
+  kind: behavior
+  status: active
+  statement: ユーザーIDの重複とログインが切れていたこと以外の理由で更新に失敗すると、状態に「プロフィールを更新できませんでした」と表示され、欄の入力は保たれ、もう一度更新できる。DB や通信のエラーの文はそのまま表示しない
 - id: profile.dm.save-failure
   kind: behavior
   status: active
@@ -482,7 +494,7 @@
     - Server Action で守れば足りる: 直接の書き込みで規則が破れる
 - id: profile.decision.update-failure-message
   status: accepted
-  decision: 更新に失敗したときは、ユーザーIDの重複なら重複の文言、それ以外は「プロフィールの更新に失敗しました」を出し、入力を保つ。自分のプロフィールの読み込みに失敗したときは、利用者のページと同じく、失敗したことと再試行を出す
+  decision: 更新に失敗したときは、ユーザーIDの重複なら重複の文言、それ以外は「プロフィールを更新できませんでした」を出し、入力を保つ。自分のプロフィールの読み込みに失敗したときは、利用者のページと同じく、失敗したことと再試行を出す
   reason: DB の英語のエラー文は利用者に意味が通じず、何も言わずにトップへ移ると何が起きたか分からない（ユーザー確認 2026-12-19）
   rejected:
     - DB のエラー文をそのまま出す・読み込みの失敗でトップへ移る（今の実装）: 利用者が原因も次の操作も分からない

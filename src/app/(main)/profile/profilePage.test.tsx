@@ -171,7 +171,7 @@ describe('プロフィール設定を開く', () => {
         await openPage({ failing });
 
         expect(
-          screen.getByText('プロフィールの取得に失敗しました'),
+          screen.getByText('プロフィールを取得できませんでした'),
         ).toBeVisible();
         expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
         expect(screen.queryByRole('form')).toBeNull();
@@ -234,7 +234,7 @@ describe('アカウントの欄', () => {
 
   it(
     'ログアウトに失敗すると、プロフィール設定に留まって知らせ、もう一度押せる',
-    { meta: { criteria: ['profile.account.logout-failure'] } },
+    { meta: { criteria: ['profile.account.logout-failed'] } },
     async () => {
       vi.mocked(logout).mockResolvedValue(err(null));
       const user = await openPage();
@@ -243,18 +243,26 @@ describe('アカウントの欄', () => {
       await user.click(button);
 
       expect(
-        await screen.findByText(/^ログアウトに失敗しました/),
+        await screen.findByText(
+          'ログアウトできませんでした。時間をおいてもう一度お試しください',
+        ),
       ).toBeVisible();
       expect(nickname()).toHaveValue('あかね');
       const retry = Promise.withResolvers<never>();
       vi.mocked(logout).mockReturnValue(retry.promise);
       await user.click(button);
       await waitFor(() =>
-        expect(screen.queryByText(/^ログアウトに失敗しました/)).toBeNull(),
+        expect(
+          screen.queryByText(
+            'ログアウトできませんでした。時間をおいてもう一度お試しください',
+          ),
+        ).toBeNull(),
       );
       await act(async () => retry.reject(new Error('Failed to fetch')));
       expect(
-        await screen.findByText(/^ログアウトに失敗しました/),
+        await screen.findByText(
+          'ログアウトできませんでした。時間をおいてもう一度お試しください',
+        ),
       ).toBeVisible();
       expect(logout).toHaveBeenCalledTimes(2);
     },
@@ -565,14 +573,14 @@ describe('更新', () => {
 
   it(
     '応答が返らずに失敗しても、決まった文言を表示し、もう一度更新できる',
-    { meta: { criteria: ['profile.update.failure'] } },
+    { meta: { criteria: ['profile.update.failed'] } },
     () =>
       expectRetryAfter(
         () =>
           vi
             .mocked(updateProfile)
             .mockRejectedValue(new Error('TypeError: Failed to fetch')),
-        'プロフィールの更新に失敗しました',
+        'プロフィールを更新できませんでした',
       ),
   );
 
@@ -582,9 +590,9 @@ describe('更新', () => {
         vi
           .mocked(updateProfile)
           .mockResolvedValue(
-            err({ message: 'プロフィールの更新に失敗しました' }),
+            err({ message: 'プロフィールを更新できませんでした' }),
           ),
-      'プロフィールの更新に失敗しました',
+      'プロフィールを更新できませんでした',
     ));
 
   it(
@@ -656,7 +664,7 @@ describe('更新', () => {
             message: '利用者を確認できませんでした',
           }),
         ),
-      'プロフィールの更新に失敗しました。利用者を確認できませんでした',
+      'プロフィールを更新できませんでした。利用者を確認できませんでした',
     ));
 
   it(

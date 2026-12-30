@@ -38,7 +38,7 @@ vi.mock('../[id]/actions', () => ({
   setFavoriteForCurrentUserAction: vi.fn(),
 }));
 
-const FETCH_ERROR_MESSAGE = 'シナリオの取得に失敗しました';
+const FETCH_ERROR_MESSAGE = 'シナリオの一覧を取得できませんでした';
 
 const manyScenarios = Array.from({ length: 45 }, (_, index) =>
   createScenario({
@@ -471,7 +471,7 @@ describe('シナリオの取得の失敗', () => {
       meta: {
         criteria: [
           'scenarios.browse.error.retry',
-          'scenarios.browse.a11y.fetch-error-alert',
+          'scenarios.browse.a11y.fetch-failed-alert',
         ],
       },
     },
@@ -515,7 +515,7 @@ describe('シナリオの取得の失敗', () => {
 
   it(
     '並び順や条件を変えた取得に失敗しても、表示済みのカードを残して失敗を知らせる',
-    { meta: { criteria: ['scenarios.browse.error.fetch-failed'] } },
+    { meta: { criteria: ['scenarios.browse.error.fetch-failed-named'] } },
     async () => {
       let isFailing = false;
       vi.mocked(setFavoriteForCurrentUserAction).mockResolvedValue(

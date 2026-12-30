@@ -339,7 +339,9 @@ describe('参加申請の管理画面を開ける人', () => {
         SessionsErrorPage,
       );
 
-      expect(screen.getByRole('alert')).toHaveTextContent('取得に失敗しました');
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'セッションを取得できませんでした',
+      );
       expect(screen.getByRole('button', { name: '再試行' })).toBeEnabled();
     },
   );

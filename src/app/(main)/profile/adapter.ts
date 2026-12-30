@@ -36,7 +36,7 @@ export const updateUserProfile = async (
     throw error;
   } catch (error) {
     logger.error`プロフィールの更新に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('プロフィールの更新に失敗しました'));
+    return err(new Error('プロフィールを更新できませんでした'));
   }
 };
 
@@ -52,7 +52,7 @@ export const saveDiscordDmPreference = async (
     return isNil(error) ? ok(undefined) : err(new Error(error.message));
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('通知の設定の保存に失敗しました'),
+      e instanceof Error ? e : new Error('通知の設定を保存できませんでした'),
     );
   }
 };

@@ -7,7 +7,7 @@ import { PaperPlaneTilt } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { applyToSessionAction } from '../actions';
-import { APPLICATION_NOT_SENT_SUMMARY } from '../messages';
+import { APPLICATION_FAILED_MESSAGE } from '../messages';
 import {
   type ParticipationRequestValues,
   participationRequestSchema,
@@ -107,7 +107,7 @@ export const ParticipationRequestDialog = ({
         reset();
         onOpenChange({ open: false });
       } else if (isLoginExpired(result.error)) {
-        keepDraftForLogin(APPLICATION_NOT_SENT_SUMMARY, data);
+        keepDraftForLogin(APPLICATION_FAILED_MESSAGE, data);
       } else {
         setServerError(result.error.message);
       }

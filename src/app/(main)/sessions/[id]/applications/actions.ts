@@ -32,7 +32,7 @@ export const approveApplicationAction = async (
   applicantUserId: string,
   participantType: Enums<'participant_type'>,
 ): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = '申請の承認に失敗しました';
+  const failureMessage = '参加申請を承認できませんでした';
   if (!isValidUlid(sessionId)) {
     return err({ message: INVALID_SESSION_ID_MESSAGE });
   }
@@ -77,7 +77,7 @@ export const rejectApplicationAction = async (
   sessionId: string,
   applicantUserId: string,
 ): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = '申請の拒否に失敗しました';
+  const failureMessage = '参加申請を拒否できませんでした';
   if (!isValidUlid(sessionId)) {
     return err({ message: INVALID_SESSION_ID_MESSAGE });
   }
@@ -117,7 +117,7 @@ export const rejectAllApplicationsAction = async (
   sessionId: string,
   input: BulkRejectValues,
 ): Promise<Result<number, SaveFailure>> => {
-  const failureMessage = '申請の一括拒否に失敗しました';
+  const failureMessage = '承認待ちの申請を拒否できませんでした';
   if (!isValidUlid(sessionId)) {
     return err({ message: INVALID_SESSION_ID_MESSAGE });
   }
