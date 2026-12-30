@@ -8,7 +8,12 @@ test(
     tag: ['@case:user-page-renamed-url', '@variant:recipient', '@binding:main'],
   },
   async ({ seedNotificationInbox, asActor, actors }) => {
-    await seedNotificationInbox();
+    // 通知は使わないが、この fixture の照合が、受け手あての通知が1件以上あることを求める
+    await seedNotificationInbox({
+      notifications: [
+        { type: 'APPLICATION_APPROVED', isRead: true, minutesAgo: 5 },
+      ],
+    });
     const { appUserId } = actors.applicant.identity;
     const page = await (await asActor('applicant')).newPage();
     const profile = new ProfilePage(page);
