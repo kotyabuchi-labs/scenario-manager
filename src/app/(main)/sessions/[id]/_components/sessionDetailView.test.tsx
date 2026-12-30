@@ -340,10 +340,12 @@ describe('セッション詳細の開催の情報', () => {
 
   it(
     'セッションの取得に失敗すると、失敗の文と再試行のボタンを表示する',
-    { meta: { criteria: ['sessions.detail.view.load-error'] } },
+    { meta: { criteria: ['sessions.detail.view.load-failed'] } },
     async () => {
       await openSessionDetail({ result: err(new Error('接続できません')) });
-      expect(screen.getByText('セッションの取得に失敗しました')).toBeVisible();
+      expect(
+        screen.getByText('セッションを取得できませんでした'),
+      ).toBeVisible();
       expect(screen.getByRole('button', { name: '再試行' })).toBeEnabled();
       expect(screen.queryByText('接続できません')).toBeNull();
     },

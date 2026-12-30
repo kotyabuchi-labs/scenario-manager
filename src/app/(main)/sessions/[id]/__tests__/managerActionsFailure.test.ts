@@ -389,7 +389,7 @@ describe('招待の候補を読めないとき', () => {
         {
           session: tables(failure),
           rpc: invited,
-          log: 'フォロー中の取得に失敗しました',
+          log: 'フォロー中を取得できませんでした',
         },
         { session: tables(() => Response.json([])), rpc: failure, log: CAUSE },
       ]) {

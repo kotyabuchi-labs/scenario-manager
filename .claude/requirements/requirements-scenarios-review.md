@@ -127,16 +127,24 @@
   statement: 表示していないレビューが残っているときは「もっと見る」が表示され、押すと同じ並び順の続きが、1回に取得する件数（`scenarios.review.limit.page-size`）まで、今のレビューの下に足される。残りが無くなると「もっと見る」は表示されない
 - id: scenarios.review.list.load-failed
   kind: behavior
-  status: active
+  status: retired
   statement: レビューの読み込みに失敗すると、レビューの節に「読み込めませんでした」と表示され、0件のときの表示は出さない
+- id: scenarios.review.list.load-failed-named
+  kind: behavior
+  status: active
+  statement: レビューの読み込みに失敗すると、レビューの節に「レビューを読み込めませんでした」と表示され、0件のときの表示は出さない
 - id: scenarios.review.list.loading-more
   kind: behavior
   status: active
   statement: 「もっと見る」を押してから続きが表示されるまで、「もっと見る」は押せず、読み込み中であることが表示される。並び順を変えてから表示し直されるまで、レビューの一覧に読み込み中であることが表示される
 - id: scenarios.review.list.more-failed
   kind: behavior
-  status: active
+  status: retired
   statement: 「もっと見る」または並び順の変更で読み込みに失敗すると、表示していたレビューは消えずに残り、「読み込めませんでした」ともう一度読み込むボタンが表示される
+- id: scenarios.review.list.more-failed-named
+  kind: behavior
+  status: active
+  statement: 「もっと見る」または並び順の変更で読み込みに失敗すると、表示していたレビューは消えずに残り、「レビューを読み込めませんでした」ともう一度読み込むボタンが表示される
 - id: scenarios.review.list.load-focus
   kind: behavior
   status: active

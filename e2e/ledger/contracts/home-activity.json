@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookのホームで、「最近のアクティビティ」の「シナリオ」のタブを押すと、パネルが「すべて」から「シナリオ」に替わり、シナリオ更新とレビューの行だけが残り、参加とセッション完了の行が消える。",
+        "expectation": "1920pxと390pxのStorybookのホームで、「最近の動き」の「シナリオ」のタブを押すと、パネルが「すべて」から「シナリオ」に替わり、シナリオ更新とレビューの行だけが残り、参加とセッション完了の行が消える。",
         "basis": [
           "src/app/(main)/home/_components/ActivityTimeline.tsx",
           "src/app/(main)/home/_components/Dashboard.stories.tsx",

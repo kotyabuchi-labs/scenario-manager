@@ -42,11 +42,11 @@ describe('updateProfile の失敗', () => {
 
   it(
     'DB の失敗は、DB の文言を返さずに決まった文言で返す',
-    { meta: { criteria: ['profile.update.failure'] } },
+    { meta: { criteria: ['profile.update.failed'] } },
     async () => {
       await expectFixedMessage(
         { code: '57014', message: 'canceling statement due to timeout' },
-        'プロフィールの更新に失敗しました',
+        'プロフィールを更新できませんでした',
       );
     },
   );
@@ -63,7 +63,7 @@ describe('updateProfile の失敗', () => {
     );
     await expectFixedMessage(
       duplicate('users_auth_user_id_unique'),
-      'プロフィールの更新に失敗しました',
+      'プロフィールを更新できませんでした',
     );
   });
 

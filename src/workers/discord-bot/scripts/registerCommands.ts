@@ -35,7 +35,7 @@ const response = await fetch(
 
 if (!response.ok) {
   console.error(
-    `登録に失敗しました: ${response.status} ${await response.text()}`,
+    `コマンドを登録できませんでした: ${response.status} ${await response.text()}`,
   );
   process.exit(1);
 }

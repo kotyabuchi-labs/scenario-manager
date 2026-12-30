@@ -498,8 +498,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
       expectation: 詳細を開いている間の縮めた一覧の絞り込みで適用したときに、検索は行われず、理由が表示され、それまでの結果と選んだ条件が残る
 - id: scenarios.browse.error.fetch-failed
   kind: behavior
-  status: active
+  status: retired
   statement: シナリオの取得に失敗すると、「シナリオの取得に失敗しました」と「再試行」ボタンが表示され、既に表示しているカードは消えない
+- id: scenarios.browse.error.fetch-failed-named
+  kind: behavior
+  status: active
+  statement: シナリオの取得に失敗すると、「シナリオの一覧を取得できませんでした」と「再試行」ボタンが表示され、既に表示しているカードは消えない
 - id: scenarios.browse.error.retry
   kind: behavior
   status: active
@@ -579,8 +583,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 見つからないタグ・システムの知らせは、status としてスクリーンリーダーに読み上げられる
 - id: scenarios.browse.a11y.fetch-error-alert
   kind: constraint
-  status: active
+  status: retired
   statement: 「シナリオの取得に失敗しました」は、alert としてスクリーンリーダーに読み上げられる
+- id: scenarios.browse.a11y.fetch-failed-alert
+  kind: constraint
+  status: active
+  statement: 「シナリオの一覧を取得できませんでした」は、alert としてスクリーンリーダーに読み上げられる
 - id: scenarios.browse.a11y.query-too-long-alert
   kind: constraint
   status: active

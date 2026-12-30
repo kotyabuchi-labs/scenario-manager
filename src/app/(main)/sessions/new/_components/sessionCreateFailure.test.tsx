@@ -50,7 +50,7 @@ const INPUT = {
   scheduleType: undefined,
   scheduleCandidates: undefined,
 };
-const FAILED = 'セッションの作成に失敗しました';
+const FAILED = 'セッションを作成できませんでした';
 const created = ok({ gameSessionId: '01KD0000000000000000000001' });
 
 const setUp = () => {

@@ -2,6 +2,8 @@ import { addMinutes, min } from 'date-fns';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
+import { SESSION_CREATE_FAILED_MESSAGE } from './schema';
+
 import { THIRTY_MINUTES_MINUTES } from '@/lib/availability/timeBlockUtils';
 import { parseJstInput } from '@/lib/dateTime';
 import { createDbClient } from '@/lib/supabase/server';
@@ -67,7 +69,7 @@ export type CreateSessionResult = {
 const ERROR_MESSAGES = {
   USER_NOT_FOUND: 'ユーザーが見つかりません',
   SESSION_NOT_FOUND: 'セッションが見つかりません',
-  CREATE_FAILED: 'セッションの作成に失敗しました',
+  CREATE_FAILED: SESSION_CREATE_FAILED_MESSAGE,
   NO_PERMISSION: 'この操作を行う権限がありません',
 } as const;
 

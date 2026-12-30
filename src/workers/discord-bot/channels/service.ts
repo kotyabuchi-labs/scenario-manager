@@ -65,7 +65,7 @@ const fail = (code: ChannelErrorCode, message: string): ChannelError => ({
 const INVALID_INPUT = fail('INVALID_INPUT', '指定内容が正しくありません。');
 const UNAVAILABLE = fail(
   'UNAVAILABLE',
-  'Discord またはサーバーとの通信に失敗しました。時間をおいて再試行してください。',
+  'Discord またはサーバーと通信できませんでした。時間をおいてもう一度お試しください。',
 );
 const DISCORD_NOT_LINKED = fail(
   'DISCORD_NOT_LINKED',

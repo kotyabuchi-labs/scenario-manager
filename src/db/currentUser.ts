@@ -19,7 +19,7 @@ export const getCurrentUser = async (): Promise<Result<UserRow | null>> => {
     return ok(isNil(data) ? null : camelCaseKeys(data));
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('ユーザーの取得に失敗しました'),
+      e instanceof Error ? e : new Error('ユーザーを取得できませんでした'),
     );
   }
 };

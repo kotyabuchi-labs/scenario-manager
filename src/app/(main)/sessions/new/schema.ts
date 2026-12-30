@@ -25,7 +25,7 @@ const isValidDateTime = (val: string) =>
 export const SESSION_DESCRIPTION_MAX_LENGTH = 500;
 
 /** 文言の正本は requirements-sessions-new.md の sessions.new.error.save */
-export const SESSION_CREATE_FAILED_MESSAGE = 'セッションの作成に失敗しました';
+export const SESSION_CREATE_FAILED_MESSAGE = 'セッションを作成できませんでした';
 
 export const sessionFormSchema = z.object({
   // セッション名（必須）

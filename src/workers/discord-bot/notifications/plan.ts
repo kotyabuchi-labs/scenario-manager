@@ -225,7 +225,7 @@ export const planScheduleReminders = ({
 
     const submitContent = [
       `セッション「${session.session_name}」のスケジュールがまだ提出されていません。`,
-      '参加できる時間を提出してください。',
+      'スケジュール調整に参加してください。',
       linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/availability`),
     ].join('\n');
     const submitReminders = missing.flatMap(

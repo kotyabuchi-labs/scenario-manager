@@ -601,8 +601,12 @@
   statement: 日程の確定で、セッションの状態を読めなかったときは「日程の状態を確認できませんでした。時間を置いて再試行してください」、保存できなかったときは「日程を保存できませんでした。時間を置いて再試行してください」が理由として表示される
 - id: sessions.schedule.error.viewer-check
   kind: behavior
-  status: active
+  status: retired
   statement: ログイン済みの利用者がスケジュールの提出画面または日程の確定画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
+- id: sessions.schedule.error.viewer-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者がスケジュールの提出画面または日程の確定画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションを取得できませんでした」と再試行のボタンが表示される
 - id: sessions.schedule.error.viewer-reason
   kind: behavior
   status: active

@@ -620,12 +620,20 @@ GM（募集したセッションの作成者）:
   statement: キャラシの登録を促す操作が、権限が無い・利用者を確認できないのどちらかで失敗すると、送れなかったことを知らせる文に続けて、その理由が表示される
 - id: notifications.error.list-load
   kind: behavior
-  status: active
+  status: retired
   statement: 通知の画面で一覧を取得できなかった場合、通知がないときの表示の代わりに「通知の取得に失敗しました」と再試行の導線が表示される
-- id: notifications.error.viewer-check
+- id: notifications.error.list-load-failed
   kind: behavior
   status: active
+  statement: 通知の画面で一覧を取得できなかった場合、通知がないときの表示の代わりに「通知を取得できませんでした」と再試行の導線が表示される
+- id: notifications.error.viewer-check
+  kind: behavior
+  status: retired
   statement: ログイン済みの利用者が通知の画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「通知の取得に失敗しました」と再試行の導線が表示される
+- id: notifications.error.viewer-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が通知の画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「通知を取得できませんでした」と再試行の導線が表示される
 - id: notifications.error.bell-initial-load
   kind: behavior
   status: active

@@ -1,11 +1,11 @@
 [
   {
     "scenarioId": "home-activity",
-    "title": "ホームの最近のアクティビティの絞り込み",
+    "title": "ホームの「最近の動き」の絞り込み",
     "cases": [
       {
         "caseId": "storybook-home-activity-filter",
-        "title": "最近のアクティビティを種類のタブで絞り込む",
+        "title": "最近の動きを種類のタブで絞り込む",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "page-shell-stories",

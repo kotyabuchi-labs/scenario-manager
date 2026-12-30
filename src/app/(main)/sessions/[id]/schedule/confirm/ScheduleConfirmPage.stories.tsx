@@ -237,7 +237,7 @@ export const ConfirmSaveError: Story = {
         onConfirmTimeBlocks={() => {
           attempts.current += 1;
           return err({
-            message: `保存に失敗しました（${attempts.current}回目）`,
+            message: `日程を保存できませんでした（${attempts.current}回目）`,
           });
         }}
       />

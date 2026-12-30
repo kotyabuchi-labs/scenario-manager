@@ -7,6 +7,8 @@ import {
   userNameSchema,
 } from '@/lib/profileFields';
 
+export const REGISTRATION_FAILED_MESSAGE = 'ユーザー登録を完了できませんでした';
+
 export const signupFormSchema = z.object({
   userName: userNameSchema,
   nickname: nicknameSchema,

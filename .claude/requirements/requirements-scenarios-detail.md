@@ -309,8 +309,12 @@ GM をやりたい利用者:
   statement: シナリオの読み込みに失敗すると、ページが見つからない画面ではなく「シナリオを読み込めませんでした」と再読み込みの導線が表示される
 - id: scenarios.detail.error.sessions-load-failed
   kind: behavior
-  status: active
+  status: retired
   statement: 関連セッションの読み込みに失敗すると、関連セッションの節に「読み込めませんでした」と表示され、0件のときの表示は出さない
+- id: scenarios.detail.error.sessions-load-failed-named
+  kind: behavior
+  status: active
+  statement: 関連セッションの読み込みに失敗すると、関連セッションの節に「関連セッションを読み込めませんでした」と表示され、0件のときの表示は出さない
 - id: scenarios.detail.error.preference-load-failed
   kind: behavior
   status: active

@@ -86,7 +86,9 @@ const handleInteractionRequest = async (
   } catch (e) {
     logger.error`Interaction の処理で例外: ${e}`;
     return Response.json(
-      ephemeral('エラーが発生しました。時間をおいてもう一度お試しください。'),
+      ephemeral(
+        'コマンドを実行できませんでした。時間をおいてもう一度お試しください。',
+      ),
     );
   }
 };

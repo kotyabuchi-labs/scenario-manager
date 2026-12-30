@@ -254,7 +254,7 @@ describe('チャンネル構成の画面を開く', () => {
         />,
       );
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'チャンネル構成の取得に失敗しました',
+        'チャンネル構成を取得できませんでした',
       );
       expect(screen.queryByText(/10\.0\.0\.5/)).toBeNull();
       expect(
@@ -1171,12 +1171,12 @@ describe('削除', () => {
         resolve(
           err({
             message:
-              '削除できませんでした。時間をおいて、もう一度お試しください。',
+              'テンプレートを削除できませんでした。時間をおいて、もう一度お試しください。',
           }),
         ),
       );
       expect(await screen.findByRole('alert')).toHaveTextContent(
-        '削除できませんでした。時間をおいて、もう一度お試しください。',
+        'テンプレートを削除できませんでした。時間をおいて、もう一度お試しください。',
       );
       expect(
         screen.getByRole('link', { name: /いつもの CoC 卓/, hidden: true }),
@@ -1318,7 +1318,7 @@ describe('入力の検証と保存の失敗', () => {
         expect(save()).toHaveAttribute('aria-disabled', 'false');
       };
       const FAILED =
-        '保存できませんでした。編集の内容はそのままです。時間をおいて、もう一度お試しください。';
+        'テンプレートを保存できませんでした。編集の内容はそのままです。時間をおいて、もう一度お試しください。';
       vi.mocked(saveChannelTemplateAction).mockResolvedValueOnce(
         err({ message: FAILED }),
       );

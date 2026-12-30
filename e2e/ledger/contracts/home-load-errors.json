@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「最近のアクティビティ」の区画に「アクティビティを取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「最近の動き」の区画に「最近の動きを取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/ActivityTimeline.tsx",
           "src/app/(main)/home/_components/SectionLoadError.tsx",

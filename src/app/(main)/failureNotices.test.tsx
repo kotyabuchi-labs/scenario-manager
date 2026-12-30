@@ -310,7 +310,7 @@ describe('画面の上部の失敗の知らせ', () => {
           await waitFor(() =>
             expect(shownMessages()).toEqual([
               OTHER_FAILURE,
-              'シェアに失敗しました',
+              'リンクをシェアできませんでした',
             ]),
           );
 
@@ -324,7 +324,7 @@ describe('画面の上部の失敗の知らせ', () => {
           await waitFor(() =>
             expect(shownMessages()).toEqual([
               OTHER_FAILURE,
-              'シェアに失敗しました',
+              'リンクをシェアできませんでした',
             ]),
           );
         },

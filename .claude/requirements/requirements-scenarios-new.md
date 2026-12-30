@@ -353,12 +353,20 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   statement: アップロードできる画像は JPEG・PNG・WebP・GIF の5MB以下。それ以外のファイルをアップロードする操作を実行すると、サーバーは受け付けず、画像は保存されない
 - id: scenarios.new.error.save-failed
   kind: behavior
-  status: active
+  status: retired
   statement: DB の失敗でシナリオを保存できなかったとき、入力を保ったまま「シナリオの作成に失敗しました」と表示され、もう一度「登録する」を押せる
-- id: scenarios.new.error.upload-failed
+- id: scenarios.new.error.save-failed-named
   kind: behavior
   status: active
+  statement: DB の失敗でシナリオを保存できなかったとき、入力を保ったまま「シナリオを登録できませんでした」と表示され、もう一度「登録する」を押せる
+- id: scenarios.new.error.upload-failed
+  kind: behavior
+  status: retired
   statement: 表紙の画像のアップロードに失敗したとき、入力を保ったまま「画像のアップロードに失敗しました」と表示され、シナリオは作られない
+- id: scenarios.new.error.upload-failed-named
+  kind: behavior
+  status: active
+  statement: サムネイル画像のアップロードに失敗したとき、入力を保ったまま「サムネイル画像をアップロードできませんでした」と表示され、シナリオは作られない
 - id: scenarios.new.validation.duplicate-name
   kind: behavior
   status: active
@@ -385,11 +393,15 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   statement: 登録の回数の上限に達して受け付けられなかったとき、入力を保ったまま「しばらく時間をおいてから再度お試しください」と表示され、上限の数値と残りの回数は表示されない
 - id: scenarios.new.error.load-failed
   kind: behavior
-  status: active
+  status: retired
   statement: 登録の画面を開くときにゲームシステムかタグを読み込めないと、「ゲームシステムとタグの取得に失敗しました」と「再試行」のボタンが表示され、押すともう一度読み込む
+- id: scenarios.new.error.load-failed-named
+  kind: behavior
+  status: active
+  statement: 登録の画面を開くときにゲームシステムかタグを読み込めないと、「システムとタグの一覧を取得できませんでした」と「再試行」のボタンが表示され、押すともう一度読み込む
 ```
 
-失敗の表示の文言は、利用者が対処できる理由（ログイン・入力・重複・上限）はその理由を、それ以外（DB や通信の失敗）は固定の文言を出す。画面を開くときの失敗は、通知・セッションの画面と同じ「〜の取得に失敗しました」と「再試行」の形にそろえる。
+失敗の表示の文言は、利用者が対処できる理由（ログイン・入力・重複・上限）はその理由を、それ以外（DB や通信の失敗）は固定の文言を出す。画面を開くときの失敗は、通知・セッションの画面と同じ「〜を取得できませんでした」と「再試行」の形にそろえる。
 
 ## 8. 非機能要件
 

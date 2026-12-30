@@ -10,7 +10,11 @@ import { useAuthPrompt } from '../AuthPrompt';
 import { FeedbackModal } from '../FeedbackModal';
 import { isNavItemActive, MAIN_NAV_ITEMS } from '../SideMenu/navItems';
 import { SpeedDialPanel } from '../SpeedDialFAB/SpeedDialPanel';
-import { SHARE_OPERATION, shareCurrentPage } from '../SpeedDialFAB/share';
+import {
+  SHARE_FAILED_MESSAGE,
+  SHARE_OPERATION,
+  shareCurrentPage,
+} from '../SpeedDialFAB/share';
 import { useSpeedDial } from '../SpeedDialFAB/useSpeedDial';
 import * as styles from './styles';
 
@@ -77,7 +81,7 @@ export const BottomNav = () => {
         addMessage('success', 'リンクをコピーしました', SHARE_OPERATION);
       }
     } catch {
-      addMessage('danger', 'シェアに失敗しました', SHARE_OPERATION);
+      addMessage('danger', SHARE_FAILED_MESSAGE, SHARE_OPERATION);
     }
   }, [close, addMessage, clearOperation]);
 

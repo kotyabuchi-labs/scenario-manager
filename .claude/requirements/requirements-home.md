@@ -58,7 +58,7 @@
 - id: home.error.activity-load
   kind: behavior
   status: active
-  statement: ホームの最近のアクティビティを取得できなかった場合、その区画に取得できなかった旨が表示され、アクティビティがないときの文言は表示されない
+  statement: ホームの「最近の動き」を取得できなかった場合、その区画に取得できなかった旨が表示され、動きがないときの文言は表示されない
 - id: home.error.scenarios-load
   kind: behavior
   status: active

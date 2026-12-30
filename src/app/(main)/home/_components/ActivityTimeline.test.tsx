@@ -25,7 +25,7 @@ describe('ActivityTimeline', () => {
     () => {
       render(<LoadError />);
       expect(screen.getByRole('status')).toHaveTextContent(
-        'アクティビティを取得できませんでした',
+        '最近の動きを取得できませんでした',
       );
       expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
       expect(screen.queryByRole('tablist')).toBeNull();
@@ -33,14 +33,12 @@ describe('ActivityTimeline', () => {
     },
   );
 
-  it('見出しと、4種類のアクティビティのラベルを表示する', () => {
+  it('見出しと、4種類の動きのラベルを表示する', () => {
     render(<Default />);
 
-    const activity = within(
-      screen.getByRole('region', { name: '最近のアクティビティ' }),
-    );
+    const activity = within(screen.getByRole('region', { name: '最近の動き' }));
     const tablist = within(
-      activity.getByRole('tablist', { name: 'アクティビティの絞り込み' }),
+      activity.getByRole('tablist', { name: '動きの絞り込み' }),
     );
     const allTab = tablist.getByRole('tab', { name: 'すべて' });
     expect(allTab).toHaveAttribute('aria-selected', 'true');

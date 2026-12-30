@@ -288,12 +288,20 @@
   statement: 存在しない利用者のページを開くと、見つからないことを伝える画面が表示され、タブの題名は「ユーザーが見つかりません」になる
 - id: users.page.load-error
   kind: behavior
-  status: active
+  status: retired
   statement: 利用者のページの表示に要るデータ（プロフィール・遊んだセッション・主催中の募集・レビューのいずれか）の取得に失敗すると、「公開プロフィールの取得に失敗しました」と再試行のボタンが表示される
-- id: users.page.viewer-check-error
+- id: users.page.load-failed
   kind: behavior
   status: active
+  statement: 利用者のページの表示に要るデータ（プロフィール・遊んだセッション・主催中の募集・レビューのいずれか）の取得に失敗すると、「公開プロフィールを取得できませんでした」と再試行のボタンが表示される
+- id: users.page.viewer-check-error
+  kind: behavior
+  status: retired
   statement: 存在する利用者のページを開いたとき、見ている人の認証または利用者情報の取得に失敗すると、「公開プロフィールの取得に失敗しました」と再試行のボタンが表示される
+- id: users.page.viewer-check-failed
+  kind: behavior
+  status: active
+  statement: 存在する利用者のページを開いたとき、見ている人の認証または利用者情報の取得に失敗すると、「公開プロフィールを取得できませんでした」と再試行のボタンが表示される
 ```
 
 

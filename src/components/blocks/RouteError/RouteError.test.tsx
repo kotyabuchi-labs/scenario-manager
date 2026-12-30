@@ -7,9 +7,16 @@ import { RouteError } from './RouteError';
 describe('RouteError', () => {
   it('失敗の文言を alert で伝え、再試行で onRetry を呼ぶ', async () => {
     const onRetry = vi.fn();
-    render(<RouteError message="取得に失敗しました" onRetry={onRetry} />);
+    render(
+      <RouteError
+        message="セッションを取得できませんでした"
+        onRetry={onRetry}
+      />,
+    );
 
-    expect(screen.getByRole('alert')).toHaveTextContent('取得に失敗しました');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'セッションを取得できませんでした',
+    );
     await userEvent.click(screen.getByRole('button', { name: '再試行' }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
@@ -20,7 +27,12 @@ describe('RouteError', () => {
     async () => {
       const response = Promise.withResolvers<void>();
       const onRetry = vi.fn(() => response.promise);
-      render(<RouteError message="取得に失敗しました" onRetry={onRetry} />);
+      render(
+        <RouteError
+          message="セッションを取得できませんでした"
+          onRetry={onRetry}
+        />,
+      );
       const retry = screen.getByRole('button', { name: /再試行/ });
 
       await userEvent.click(retry);
@@ -46,7 +58,7 @@ describe('RouteError', () => {
       const response = Promise.withResolvers<void>();
       render(
         <RouteError
-          message="取得に失敗しました"
+          message="セッションを取得できませんでした"
           onRetry={() => response.promise}
         />,
       );

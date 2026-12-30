@@ -30,7 +30,7 @@ const renderPage = () =>
   );
 
 const expectLoadError = () => {
-  expect(screen.getByText('通知の取得に失敗しました')).toBeInTheDocument();
+  expect(screen.getByText('通知を取得できませんでした')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /再試行/ })).toBeInTheDocument();
 };
 
@@ -67,7 +67,7 @@ it(
 describe('通知の画面を取得できないとき', () => {
   it(
     '一覧の取得に失敗すると、通知がないときの表示の代わりに、取得できなかったことと再試行を出す',
-    { meta: { criteria: ['notifications.error.list-load'] } },
+    { meta: { criteria: ['notifications.error.list-load-failed'] } },
     async () => {
       listNotifications.mockResolvedValue(err(new Error('db')));
 
@@ -80,7 +80,7 @@ describe('通知の画面を取得できないとき', () => {
 
   it(
     '認証または利用者情報の取得に失敗すると、ログインの案内の代わりに、取得できなかったことと再試行を出す',
-    { meta: { criteria: ['notifications.error.viewer-check'] } },
+    { meta: { criteria: ['notifications.error.viewer-check-failed'] } },
     async () => {
       getUser.mockResolvedValueOnce({
         data: { user: null },

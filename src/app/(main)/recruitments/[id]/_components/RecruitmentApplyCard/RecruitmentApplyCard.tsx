@@ -9,10 +9,7 @@ import { RecruitmentApplyPending } from './RecruitmentApplyPending';
 import * as styles from './styles';
 
 import { getParticipantTypeOptions } from '@/app/(main)/sessions/[id]/_components/participantTypeOptions';
-import {
-  APPLICATION_FAILED_MESSAGE,
-  APPLICATION_NOT_SENT_SUMMARY,
-} from '@/app/(main)/sessions/[id]/messages';
+import { APPLICATION_FAILED_MESSAGE } from '@/app/(main)/sessions/[id]/messages';
 import {
   type ParticipationRequestValues,
   participationRequestSchema,
@@ -164,7 +161,7 @@ export const RecruitmentApplyCard = ({
           // 案内のダイアログにフォーカスを渡す
           nextFocus.current = null;
           keepDraftForLogin(
-            APPLICATION_NOT_SENT_SUMMARY,
+            APPLICATION_FAILED_MESSAGE,
             application,
             submitButtonRef,
           );

@@ -10,6 +10,9 @@ export default function ErrorPage({
   retry: () => void;
 }) {
   return (
-    <RouteError message="チャンネル構成の取得に失敗しました" onRetry={retry} />
+    <RouteError
+      message="チャンネル構成を取得できませんでした"
+      onRetry={retry}
+    />
   );
 }

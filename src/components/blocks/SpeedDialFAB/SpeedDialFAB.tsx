@@ -5,7 +5,11 @@ import { DotsThree, X } from '@phosphor-icons/react/ssr';
 
 import { FeedbackModal } from '../FeedbackModal';
 import { SpeedDialPanel } from './SpeedDialPanel';
-import { SHARE_OPERATION, shareCurrentPage } from './share';
+import {
+  SHARE_FAILED_MESSAGE,
+  SHARE_OPERATION,
+  shareCurrentPage,
+} from './share';
 import * as styles from './styles';
 import { useSpeedDial } from './useSpeedDial';
 
@@ -67,7 +71,7 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
         addMessage('success', 'リンクをコピーしました', SHARE_OPERATION);
       }
     } catch {
-      addMessage('danger', 'シェアに失敗しました', SHARE_OPERATION);
+      addMessage('danger', SHARE_FAILED_MESSAGE, SHARE_OPERATION);
     }
   }, [close, addMessage, clearOperation]);
 

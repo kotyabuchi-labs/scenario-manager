@@ -20,7 +20,7 @@ export const SessionReviewUnavailable = () => {
       </h2>
       <p className={styles.review_unavailable}>
         <Warning size={14} aria-hidden="true" />
-        読み込めませんでした
+        レビューを読み込めませんでした
       </p>
     </section>
   );

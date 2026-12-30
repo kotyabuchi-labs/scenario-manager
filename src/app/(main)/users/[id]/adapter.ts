@@ -80,7 +80,7 @@ export const getUserById = async (
     return ok(isNil(data) ? null : camelCaseKeys(data));
   } catch (error) {
     logger.error`ユーザーの取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('ユーザーの取得に失敗しました'));
+    return err(new Error('ユーザーを取得できませんでした'));
   }
 };
 
@@ -165,7 +165,7 @@ export const getUserPlayRecords = async (
     });
   } catch (error) {
     logger.error`プレイ記録の取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('プレイ記録の取得に失敗しました'));
+    return err(new Error('プレイ記録を取得できませんでした'));
   }
 };
 
@@ -205,7 +205,7 @@ export const getCompletedPlays = async (
     }
   } catch (error) {
     logger.error`完了したセッションの取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('完了したセッションの取得に失敗しました'));
+    return err(new Error('完了したセッションを取得できませんでした'));
   }
 };
 
@@ -231,7 +231,7 @@ export const getHostedRecruitments = async (
     return ok(sessions);
   } catch (error) {
     logger.error`主催中の募集の取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('主催中の募集の取得に失敗しました'));
+    return err(new Error('主催中の募集を取得できませんでした'));
   }
 };
 
@@ -273,6 +273,6 @@ export const getUserReviews = async (
     }
   } catch (error) {
     logger.error`レビューの取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('レビューの取得に失敗しました'));
+    return err(new Error('レビューを取得できませんでした'));
   }
 };

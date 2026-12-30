@@ -375,22 +375,25 @@ describe('ユーザー詳細データの空と取得失敗', () => {
   });
 
   it.each([
-    [getUserPlayRecords, 'プレイ記録の取得に失敗しました'],
-    [getCompletedPlays, '完了したセッションの取得に失敗しました'],
-    [getHostedRecruitments, '主催中の募集の取得に失敗しました'],
-    [getUserReviews, 'レビューの取得に失敗しました'],
-    [getUserById, 'ユーザーの取得に失敗しました'],
-  ] as const)('%p はDBエラー時に記録し固定文言を返す', async (getData, message) => {
+    [getUserPlayRecords, 'プレイ記録'],
+    [getCompletedPlays, '完了したセッション'],
+    [getHostedRecruitments, '主催中の募集'],
+    [getUserReviews, 'レビュー'],
+    [getUserById, 'ユーザー'],
+  ] as const)('%p はDBエラー時に記録し固定文言を返す', async (getData, subject) => {
     mockDb(() =>
       Response.json({ message: 'internal database error' }, { status: 400 }),
     );
 
     const result = await getData(userId);
 
-    expect(result).toMatchObject({ success: false, error: { message } });
+    expect(result).toMatchObject({
+      success: false,
+      error: { message: `${subject}を取得できませんでした` },
+    });
     // LogTape のタグ付きテンプレートなので、文字列の部分・userId・エラーの順で渡る
     expect(logError).toHaveBeenCalledWith(
-      expect.arrayContaining([`${message}（userId: `]),
+      expect.arrayContaining([`${subject}の取得に失敗しました（userId: `]),
       userId,
       expect.anything(),
     );

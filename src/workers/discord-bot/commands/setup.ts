@@ -82,7 +82,7 @@ export const handleSetupCommand = async (
   if (!result.success) {
     logger.error`サーバー設定の保存に失敗: ${result.error}`;
     return ephemeral(
-      '設定の保存に失敗しました。時間をおいてもう一度お試しください。',
+      'サーバーの設定を保存できませんでした。時間をおいてもう一度お試しください。',
     );
   }
 
