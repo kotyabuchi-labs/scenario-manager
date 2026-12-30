@@ -367,6 +367,21 @@ describe('fixture cleanup', () => {
     expect(value.deleted).toEqual([]);
   });
 
+  it('消す直前の読み直しに失敗した行を、不在とみなさず残留として報告する', async () => {
+    const value = setup();
+    // 最初の観測は通り、子を消し終えたあとからAuthを読めなくなる。
+    vi.mocked(value.journal.removed).mockImplementation(async () => {
+      value.observeErrors.add('auth-user');
+    });
+    const result = await cleanupFixture(value.connection, value.journal);
+    expect(result.status).toBe('incomplete');
+    expect(result.remaining).toEqual([auth]);
+    expect(result.issues).toEqual([
+      { code: 'OBSERVATION_FAILED', resource: `auth-user:${auth.id}` },
+    ]);
+    expect(value.deleted).not.toContain('auth-user');
+  });
+
   it('cleanup保存失敗を正常完了としない', async () => {
     const value = setup();
     vi.mocked(value.journal.finishCleanup).mockRejectedValue(
