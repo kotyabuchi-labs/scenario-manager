@@ -132,6 +132,8 @@ export const resolveSurfaceCallbacks = ({
   /**
    * `/sessions/${id}` のように、差し込みが区切り1つをまるごと占めるテンプレートを、
    * その位置だけが動的な区切り（[id]）のページ1つに対応づける。
+   * `/users/@${name}` の `@` は差し込みの一部とみなす。`@` で始まるフォルダーは URL に出ないスロットなので、
+   * `@` で始まる区切りに当たるのは動的なページだけになる。
    */
   const templateRoute = (template: ts.TemplateExpression) => {
     const SLOT = DYNAMIC_ROUTE_SEGMENT;
@@ -146,7 +148,10 @@ export const resolveSurfaceCallbacks = ({
       )
     )
       return undefined;
-    const pattern = texts.join(SLOT).split('/');
+    const pattern = texts
+      .join(SLOT)
+      .split('/')
+      .map((part) => (part === `@${SLOT}` ? SLOT : part));
     if (
       pattern[0] !== '' ||
       pattern.some((part) => part.includes(SLOT) && part !== SLOT)
