@@ -20,6 +20,8 @@ type NotificationListProps = {
   now: Date;
   /** 行を押したとき。未読なら既読にする（list.open-marks-read）。 */
   onOpen: (notification: NotificationItem) => void;
+  /** 一覧から外れて、閉じる動きをしている行 */
+  leavingIds?: ReadonlySet<string>;
 };
 
 // 一度に出す件数（list-all-show-in-pages）。「もっと見る」を押すたびにこの件数ずつ足す
@@ -30,6 +32,7 @@ export const NotificationList = ({
   notifications,
   now,
   onOpen,
+  leavingIds,
 }: NotificationListProps) => {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const visibleGroups = groupNotifications(notifications, now, visibleCount);
@@ -46,6 +49,9 @@ export const NotificationList = ({
                 notification={notification}
                 now={now}
                 onOpen={onOpen}
+                isLeaving={
+                  leavingIds?.has(notification.notification_id) ?? false
+                }
               />
             ))}
           </PlayHistoryMonth>

@@ -47,7 +47,7 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:8284e0fec32f0d2ddfbda7b6900cb46475b8607b8122320863aee0aca4322684",
+            "target": "surface:3d6258919e7f8b0fe654bbd37dd933c4336b215150a29af3ad1c826d1858f593",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -95,21 +95,6 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:10eab3c211de4b43ef7033b2afebfb152a74e484c0a6463532acf433b189902d",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
-            "target": "surface:712f528d9ca40eec54134c88af3709abbd6c2fb6a985fb0a8749598e376947a4",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
-            "target": "surface:e6aabe42d0c80deff4126485fc6ac0bc407000be08294967bcf793ed699daf5e",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
             "target": "surface:0c305a1e83c387f58fd001cc4b07a62fcaf5404a72636519701867d838d585a1",
             "aspect": "render",
             "layer": "storybook"
@@ -143,6 +128,71 @@
           "notifications.read.rollback-on-failure#page",
           "notifications.list.open-marks-read"
         ]
+      },
+      {
+        "caseId": "storybook-notifications-category",
+        "title": "通知の画面の左の列で、種類を選んで一覧を絞り込む",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:10eab3c211de4b43ef7033b2afebfb152a74e484c0a6463532acf433b189902d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:712f528d9ca40eec54134c88af3709abbd6c2fb6a985fb0a8749598e376947a4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e6aabe42d0c80deff4126485fc6ac0bc407000be08294967bcf793ed699daf5e",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-notifications-category-checks",
+        "title": "スマホの通知の画面で、種類のチェックボックスで一覧を絞り込む",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:d3278afaf0f84b53b3fa50f2980d5eb4f2bff08e6f4621a380297dc6b064ac83",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:bd53e6cf723aee5dda0cff95fded8d047751a10f24b49bae6244816b893ca491",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
       },
       {
         "caseId": "notifications-open-marks-read-persists",

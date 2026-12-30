@@ -38,7 +38,7 @@ export const tagsInputList = css({
   alignItems: 'center',
   gap: '1.5',
   padding: '2',
-  bg: 'bg.muted',
+  bg: 'bg.field',
   borderRadius: 'md',
   position: 'relative',
 });
@@ -56,20 +56,6 @@ export const tagsInputListError = css({
   borderRadius: 'md',
   // ほかの入力欄のエラーと同じく、赤い地と赤いリングで示す
   outline: 'errorRing',
-  position: 'relative',
-});
-
-/**
- * タグリストコンテナスタイル（disabled）
- */
-export const tagsInputListDisabled = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: '1.5',
-  padding: '2',
-  bg: 'bg.disabled',
-  borderRadius: 'md',
   position: 'relative',
 });
 
@@ -117,7 +103,7 @@ export const tagsInputField = css({
   fontSize: 'sm',
   '@media (pointer: coarse)': { fontSize: 'md' },
   color: 'text.body',
-  _placeholder: { color: 'text.placeholder' },
+  _placeholder: { color: 'text.fieldHint' },
   _disabled: { cursor: 'not-allowed' },
 });
 

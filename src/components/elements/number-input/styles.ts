@@ -5,7 +5,7 @@ import { css } from '@/styled-system/css';
  *
  * 設計書仕様:
  * - ラベル上部
- * - 白背景ボックスに影効果
+ * - 入力欄の共通の地（bg.field）
  * - 左側に値表示/入力エリア
  * - 右側に縦並びの上下ボタン（chevron-up/down）
  */
@@ -45,21 +45,21 @@ export const numberInput_button = css({
   flex: '1',
   w: '8',
   border: 'none',
-  bg: 'bg.sunken',
+  bg: 'transparent',
   color: 'icon.default',
   cursor: 'pointer',
   transitionProperty: 'common',
   transitionDuration: 'fast',
   transitionTimingFunction: 'ease-out',
   _hover: {
-    bg: 'bg.muted',
+    bg: 'bg.tint',
     color: 'text.body',
   },
   _disabled: {
     opacity: 'muted',
     cursor: 'not-allowed',
     _hover: {
-      bg: 'bg.sunken',
+      bg: 'transparent',
     },
   },
 });

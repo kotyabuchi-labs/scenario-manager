@@ -18,6 +18,8 @@ type NotificationRowProps = {
   onOpen: (notification: NotificationItem) => void;
   /** regular: 通知の画面。compact: ヘッダーのベルのパネル */
   density?: 'regular' | 'compact';
+  /** 一覧から外れて消えるところか。上に閉じる動きを付け、操作と読み上げの対象から外す */
+  isLeaving?: boolean;
 };
 
 type Tone = 'info' | 'success' | 'neutral';
@@ -48,6 +50,7 @@ export const NotificationRow = ({
   now,
   onOpen,
   density = 'regular',
+  isLeaving = false,
 }: NotificationRowProps) => {
   const view = buildNotificationView(notification);
   if (isNil(view)) return null;
@@ -94,12 +97,8 @@ export const NotificationRow = ({
           {formatNotificationTime(notification.created_at, now)}
         </time>
         {isUnread && (
-          <span className={styles.notificationRow_unread({ density })}>
-            <span
-              aria-hidden="true"
-              className={styles.notificationRow_unreadDot}
-            />
-            未読
+          <span className={styles.notificationRow_unread}>
+            <span className={styles.notificationRow_srOnly}>未読</span>
           </span>
         )}
       </span>
@@ -108,7 +107,10 @@ export const NotificationRow = ({
 
   if (isNil(view.href)) {
     return (
-      <li>
+      <li
+        className={styles.notificationRow_item({ isLeaving })}
+        inert={isLeaving}
+      >
         <div className={styles.notificationRow_content({ density })}>
           {content}
         </div>
@@ -117,7 +119,10 @@ export const NotificationRow = ({
   }
 
   return (
-    <li>
+    <li
+      className={styles.notificationRow_item({ isLeaving })}
+      inert={isLeaving}
+    >
       <Link
         href={view.href}
         className={styles.notificationRow_content({ density, linked: true })}

@@ -33,3 +33,8 @@ export const main_unread = css({
   fontSize: 'md',
   fontWeight: 'medium',
 });
+
+export const main_note = css({
+  color: 'text.secondary',
+  fontSize: 'xs-plus',
+});

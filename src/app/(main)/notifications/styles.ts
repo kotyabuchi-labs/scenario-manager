@@ -16,10 +16,13 @@ export const notificationsGrid = css({
   // 一覧と詳細の外枠（TwoPaneShell）を使わない画面なので、アプリ外枠に余白がない lg 未満だけ、面の周りに余白を取る。
   p: '6',
   lg: { p: '0' },
+  // 左の列は2列に並ぶ幅だけで出す。それより狭い幅では、種類を一覧の上のチェックボックスで選ぶ
+  '& > [data-browse-panel=filter]': { display: 'none' },
   '@container two-pane-shell (min-width: 1072px)': {
     gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
     gap: '5',
     height: 'desktopContentHeight',
+    '& > [data-browse-panel=filter]': { display: 'flex' },
   },
 });
 

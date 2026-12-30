@@ -2820,6 +2820,101 @@
           "reference": "e2e/ledger/contracts/session-schedule-stories.json"
         }
       ]
+    },
+    {
+      "base": "746778ce685ad2e6f51dfee04c63ae820da0083d",
+      "policy": [
+        {
+          "deltaId": "284e560be9773d4bef46c92d54b56403b7c7311c1662c91eab92d2c2fb23d62b",
+          "reason": "空の表示に「種類が選ばれていません」を足し、「すべての通知を見る」の操作のIDが変わった。同じcaseが新しいIDで確かめる。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "445306261c6f2db5abbd0312c651ea2091bb9997517522f27a4e517d1807c337",
+          "reason": "検索欄の右端をシナリオ一覧と同じ「検索欄をクリア」と「Enterで検索」にしたため、件数を見出しの右へ移した。新しい約束は feedback.list.result-count-in-heading。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "550bc94b37bd1f6fa44ec6ecfb1159faca7116e932202f0f78a02c0bad9828bc",
+          "reason": "検索をシナリオ一覧と同じくEnterで確定する形に変えた（利用者の決定）。新しい約束は feedback.list.search-on-enter。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "6a1c183e2d40ca04e4eab4774713dc110b10d784100a9620ec0a7cbdbbbfa499",
+          "reason": "未読は右上の点だけで示し、文字は読み上げにだけ残す（利用者の決定）。新しい約束は notifications.display.unread-dot。",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "8701ff8b06e84428db7582153e0a166ccba605a413011e054f7dfbec8ab1ba2a",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "8bcb629d479d612397bb7e6ac519b1067733bef2461ec1b7c2736f1635d14749",
+          "reason": "スマホでは種類の列を出さずチェックボックスにしたため、列の操作の確認をPCだけのcase storybook-notifications-category へ移した。スマホは storybook-notifications-category-checks が確かめる。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "8ef712e33084ccd81c4668e7142f93f97bc68d22fb63ca6073f87117a9567172",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "9cc10c3e105b7bcc58006396721c9b06b6170e2a5cc9b3d3e2d81000c4a67790",
+          "reason": "入力欄の地を、どの背景でも下地との差がそろう半透明の bg.field に変えた（利用者の決定）。フォーカスで地が変わりリングが出ることは同じcaseで確かめ続ける。",
+          "reference": ".storybook/tests/input-appearance.spec.ts"
+        },
+        {
+          "deltaId": "a17ab1eff11ac90dc8e9ca4293438517d53988d757ea31f4a6c4426e427dc090",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "a60bee3ce63b031bde35507c22d7981d3315afa97bc3efa2379dbdedc80c6d78",
+          "reason": "サービスについてのページの本文末尾の「シナリオを探す」は、上の「できること」の同じリンクと重なるため利用者の指摘で削除した。シナリオ一覧への入口は「できること」のカードに残る。",
+          "reference": "src/app/(main)/about/_components/AboutContent.test.tsx"
+        },
+        {
+          "deltaId": "a8fed26f6764d3709f7add384f8100636eded9d2126393ee004bf5f92f99a051",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "b0b057ecd3dd52dc5d73b9d26bf173cf81909847c635413a254e9711a391b4be",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "b2101c92b6aa529dc8b1a364d35ecc19f32313727b5834b31a6048f9ee8881de",
+          "reason": "本文末尾の「シナリオを探す」を削除したので、その確認だけを外した。フィードバックへの移動は引き続き確かめる。",
+          "reference": "e2e/landing-guest.spec.ts"
+        },
+        {
+          "deltaId": "b36c1c55c118d0a77db6d72d652e808176942e46e51e8ccec64349d41f296a76",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "c558a4da1bfae1582cd1c8d1d6a9b7bfad11d3ccbe057592397616ea22c1d003",
+          "reason": "検索欄を SearchField に置き換えて操作のIDが変わった。入力・送信・クリア・余白を押したときのフォーカスを、新しいIDで同じcaseから確かめる。",
+          "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        },
+        {
+          "deltaId": "dbaafbd34c8a072f3132297f7a7559cf28b01508e39d3b69895412a27a08d15c",
+          "reason": "空の表示に「種類が選ばれていません」を足し、「すべての通知を見る」の操作のIDが変わった。同じcaseが新しいIDで確かめる。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "e640f8d4584fd8475d5f715835a2b0855c0b17a8ea3cf8a64d05a847bc4f0d58",
+          "reason": "検索欄を SearchField に置き換えて操作のIDが変わった。同じcaseが新しいIDで、入力してもEnterまで変わらないこと・Enterでの検索・クリア・フォーカスを確かめる。",
+          "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        },
+        {
+          "deltaId": "efa783eafb3939e7a1b2b2570c401430da359bf412c89591503862b7ed5580a3",
+          "reason": "検索欄を SearchField に置き換えて操作のIDが変わった。同じcaseが新しいIDで、入力してもEnterまで変わらないこと・Enterでの検索・クリア・フォーカスを確かめる。",
+          "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        }
+      ]
     }
   ]
 }

@@ -78,14 +78,14 @@ export const ChannelList = ({
           チャンネルの並び
         </h3>
         <p className={`${styles.hint} ${styles.wideOnly}`}>
-          つまみをドラッグ、または右の「上へ・下へ」で並べ替え
+          つまみをドラッグするか、右の「上へ・下へ」で並べ替えます
         </p>
       </div>
       <p className={`${styles.category} ${styles.wideOnly}`}>
         <CaretDown size={14} weight="bold" aria-hidden="true" />
         カテゴリ: [12/19,20]セッション名
         <span className={styles.category_note}>
-          （日程とセッション名から自動で付ける）
+          （日程とセッション名から自動で付きます）
         </span>
       </p>
       <DragDropProvider

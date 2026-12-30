@@ -131,7 +131,6 @@ export const FeedbackDetailSkeleton = () => (
                   </div>
                   <div className={progressStyles.progress_stepContent}>
                     <Skeleton width={80} height={20} withA11y={false} />
-                    <Skeleton width={48} height={18} withA11y={false} />
                   </div>
                 </li>
               ))}

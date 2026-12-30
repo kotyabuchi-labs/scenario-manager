@@ -7,11 +7,6 @@ export const shell = css({
   flex: '1',
   flexDirection: 'column',
   minWidth: '0',
-  bg: 'bg.page',
-  // スマホでは一覧・詳細の面を外して地に直接並べる（BrowsePanel の phoneFlatSurface）。
-  // 地を面と同じ色にして、PC で面の中に見えていた色のまま表示する。
-  // bg.panel は半透明なので、外枠の bg.page の上に1枚だけ重ねる
-  mdDown: { bg: 'bg.panel' },
 });
 
 export const grid = css({

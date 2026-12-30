@@ -31,6 +31,7 @@ export const combobox = defineSlotRecipe({
       overflow: 'hidden',
       transition: 'all {durations.fast} {easings.standardOut}',
       _focusVisibleWithin: { outline: 'focusRing' },
+      _disabled: { opacity: 'disabled' },
     },
     input: {
       w: 'full',
@@ -43,10 +44,9 @@ export const combobox = defineSlotRecipe({
       fontFamily: 'body',
       outline: 'none',
       _placeholder: {
-        color: 'text.secondary',
+        color: 'text.fieldHint',
       },
       _disabled: {
-        opacity: 'disabled',
         cursor: 'not-allowed',
       },
     },
@@ -152,11 +152,10 @@ export const combobox = defineSlotRecipe({
     variant: {
       form: {
         control: {
-          bg: 'bg.subtle',
+          ...fieldSurface,
           _hover: {
-            '&:where(:not([data-disabled]))': { bg: 'bg.muted' },
+            '&:where(:not([data-disabled]))': { bg: 'bg.fieldHover' },
           },
-          _disabled: { bg: 'bg.disabled' },
         },
       },
       minimal: {
@@ -173,11 +172,7 @@ export const combobox = defineSlotRecipe({
       ring: { control: fieldGroupInvalid },
       field: {
         control: {
-          ...fieldSurface,
           ...fieldGroupInvalid,
-          _hover: {
-            '&:where(:not([data-disabled]))': { bg: 'bg.muted' },
-          },
           _focusVisibleWithin: fieldFocus,
         },
       },

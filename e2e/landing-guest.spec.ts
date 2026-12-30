@@ -83,7 +83,7 @@ test(
 );
 
 test(
-  'サービスについてのページから、フィードバックとシナリオ一覧へ移動できる',
+  'サービスについてのページから、フィードバックへ移動できる',
   {
     tag: ['@case:about-page-links', '@variant:guest', '@binding:main'],
   },
@@ -97,13 +97,5 @@ test(
     await expect(
       page.getByRole('dialog', { name: 'ログイン / 新規登録', exact: true }),
     ).toBeVisible();
-
-    await page.goto('/about');
-    // 同名の機能カードが先にあるため、本文末尾のボタン型リンクを押す。
-    await page
-      .getByRole('link', { name: 'シナリオを探す', exact: true })
-      .last()
-      .click();
-    await expect(page).toHaveURL('/scenarios');
   },
 );

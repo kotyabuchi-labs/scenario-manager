@@ -12,7 +12,6 @@ export default function ChannelTemplatesLoading() {
           <div className={styles.list}>
             <Skeleton width="40%" withA11y={false} />
             <Skeleton width="60%" height={24} withA11y={false} />
-            <Skeleton lines={2} withA11y={false} />
             {['first', 'second', 'third'].map((item) => (
               <Skeleton
                 key={item}

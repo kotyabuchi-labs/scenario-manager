@@ -33,7 +33,7 @@ const ACCESS_ITEMS = [
     value: 'everyone',
     label: '全員が閲覧・投稿できる',
     description: {
-      column: 'GM・PL全員・観戦者。観戦者が投稿できるのはここだけ',
+      column: 'GM・PL全員・観戦者。観戦者が投稿できるのはここだけです',
       sheet: 'GM・PL全員・観戦者',
     },
   },
@@ -41,8 +41,9 @@ const ACCESS_ITEMS = [
     value: 'read',
     label: '特定のPLだけ閲覧できる（投稿はできない）',
     description: {
-      column: 'GMが書いて対象のPLが読む（共通情報・HOなど）。ボイスは聞くだけ',
-      sheet: 'GMが書いて対象のPLが読む。ボイスは聞くだけ',
+      column:
+        'GMが書いて対象のPLが読みます（共通情報・HOなど）。ボイスは聞くだけです',
+      sheet: 'GMが書いて対象のPLが読みます。ボイスは聞くだけです',
     },
   },
   {
@@ -116,9 +117,9 @@ export const ChannelSettings = ({
 
   const getNameHint = () => {
     if (isPerPlayer) {
-      return `作るときは「${channel.name}1」「${channel.name}2」のように番号を付ける。テキストチャンネルの英字は Discord で小文字になる`;
+      return `作るときは「${channel.name}1」「${channel.name}2」のように番号が付きます。テキストチャンネルの英字は Discord で小文字になります`;
     }
-    return `テキストチャンネルの英字は Discord で小文字になり、空白は「-」になる。${CHANNEL_NAME_MAX_LENGTH}文字まで`;
+    return `テキストチャンネルの英字は Discord で小文字になり、空白は「-」になります。${CHANNEL_NAME_MAX_LENGTH}文字まで入力できます`;
   };
 
   const changeAccess = (value: string | null) => {
@@ -192,8 +193,8 @@ export const ChannelSettings = ({
         label="PLの数だけ作る"
         description={
           isSheet
-            ? '対象は、その番号を担当するPLだけになる'
-            : `PL 1人に1つずつ作り、番号を付ける。最大${MAX_PLAYER_SLOTS}つ。対象は番号ごとの担当のPLだけ`
+            ? '対象は、その番号を担当するPLだけになります'
+            : `PL 1人に1つずつ、番号を付けて作ります（最大${MAX_PLAYER_SLOTS}つ）。対象は番号ごとの担当のPLだけです`
         }
         checked={isPerPlayer}
         onCheckedChange={({ checked }) => changePerPlayer(checked)}
@@ -207,8 +208,8 @@ export const ChannelSettings = ({
         </span>
         {isSheet ? null : (
           <p id={accessHintId} className={styles.hint}>
-            GMはどのチャンネルでも閲覧・投稿できる。対象はセッションの参加者だけ（サーバーの管理者は
-            Discord 側の権限のまま）
+            GMはどのチャンネルでも閲覧・投稿できます。対象はセッションの参加者だけです（サーバーの管理者は
+            Discord 側の権限のままです）
           </p>
         )}
         <RadioGroup
@@ -240,7 +241,7 @@ export const ChannelSettings = ({
           {isSheet ? null : (
             <p id={slotsHintId} className={styles.hint}>
               特定のPC:
-              選んだ番号のPCのPLだけが対象。PLがその人数に届かない番号は無視する
+              選んだ番号のPCのPLだけが対象です。PLがその人数に届かない番号は無視します
             </p>
           )}
           {channel.audience === 'slots' ? (

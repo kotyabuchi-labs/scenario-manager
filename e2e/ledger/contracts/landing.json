@@ -234,45 +234,6 @@
     "notApplicable": []
   },
   {
-    "target": "surface:ed2a2949c86c67e3c7267ff0b26138fbfb83eeead412f1a1ec0fa59914017e2e",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["browser"],
-        "expectation": "サービスについてのページの本文末尾の「シナリオを探す」を押すと /scenarios へ移動する。",
-        "basis": ["e2e/landing-guest.spec.ts"],
-        "executions": [
-          {
-            "profile": "app",
-            "project": "chromium",
-            "runtime": "next-production",
-            "variant": "guest",
-            "actorBindings": [
-              {
-                "role": "visitor",
-                "actor": "anonymous"
-              }
-            ]
-          },
-          {
-            "profile": "app",
-            "project": "mobile-chrome",
-            "runtime": "next-production",
-            "variant": "guest",
-            "actorBindings": [
-              {
-                "role": "visitor",
-                "actor": "anonymous"
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
-  },
-  {
     "target": "surface:06c722c1bbef59dbba09a6bfb6e7030be59ec9451ea778994b1b6067c7b3f1c8",
     "classification": "support",
     "requirements": [

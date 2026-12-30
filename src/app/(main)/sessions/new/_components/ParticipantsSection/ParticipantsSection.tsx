@@ -106,11 +106,7 @@ export const ParticipantsSection = ({
             );
           })}
         </ul>
-      ) : (
-        <p className={styles.membersEmpty}>
-          追加した参加者がここに表示されます
-        </p>
-      )}
+      ) : null}
     </section>
   );
 };

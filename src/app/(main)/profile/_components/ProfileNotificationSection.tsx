@@ -52,7 +52,7 @@ export const ProfileNotificationSection = ({
       </h2>
       <LabeledSwitch
         label="Discord DM通知"
-        description="スケジュール提出・日程確定のリマインド（20時）と、セッション開始前のお知らせ（前日・1時間前）を、BotがDiscordのDMで送ります"
+        description="セッションの予定に関するお知らせを、BotがDiscordのDMで送ります"
         checked={enabled}
         onCheckedChange={({ checked }) => save(checked)}
       />

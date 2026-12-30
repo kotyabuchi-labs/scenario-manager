@@ -207,8 +207,8 @@ describe('一覧の絞り込み', () => {
   );
 
   it(
-    '検索欄に語を入れると、題名か詳細にその語を含む投稿だけが並ぶ',
-    { meta: { criteria: ['feedback.list.search'] } },
+    '検索欄に語を入れて Enter を押すと、題名か詳細にその語を含む投稿だけが並ぶ',
+    { meta: { criteria: ['feedback.list.search-on-enter'] } },
     async () => {
       const { user } = await setupFeedback({
         posts: [
@@ -222,11 +222,13 @@ describe('一覧の絞り込み', () => {
       await waitFor(() => expect(cards()).toHaveLength(5));
 
       await user.type(searchBox(), 'タグ');
+      expect(cards()).toHaveLength(5);
+      await user.keyboard('{Enter}');
       await waitForTitles(['別の題名', 'タグ検索を直してほしい']);
 
       // 記号は、検索の特別な文字としてではなく、そのままの文字として探す
       await user.clear(searchBox());
-      await user.type(searchBox(), '0%');
+      await user.type(searchBox(), '0%{Enter}');
       await waitForTitles(['割引を100%にしたい']);
     },
   );
@@ -248,7 +250,7 @@ describe('一覧の絞り込み', () => {
         () => user.click(bug()),
         () => user.click(done()),
         () => user.click(onlyMine()),
-        () => user.type(searchBox(), '壊れ'),
+        () => user.type(searchBox(), '壊れ{Enter}'),
       ];
       // どの条件も、1つだけ変えたときに戻せる
       for (const change of changes) {
@@ -299,7 +301,7 @@ describe('一覧の絞り込み', () => {
       await user.click(
         filterPanel().getByRole('switch', { name: '自分の投稿だけ' }),
       );
-      await user.type(searchBox(), 'タグ');
+      await user.type(searchBox(), 'タグ{Enter}');
       await user.click(chooseSort('新着順'));
       const expected = ['新しいタグの声', '古いタグの声'];
       await waitForTitles(expected);
@@ -416,11 +418,11 @@ describe('一覧の表示', () => {
   );
 
   it(
-    '検索欄の右に条件に合う件数を出し、変わると読み上げる',
+    '見出しの右に条件に合う件数を出し、変わると読み上げる',
     {
       meta: {
         criteria: [
-          'feedback.list.result-count',
+          'feedback.list.result-count-in-heading',
           'feedback.a11y.result-count-announced',
         ],
       },
@@ -430,13 +432,16 @@ describe('一覧の表示', () => {
       const count = await screen.findByText('41件', {
         selector: '[aria-live="polite"]',
       });
-      expect(count).toBeVisible();
-      expect(
-        searchBox().compareDocumentPosition(count) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
+      const headingRow = screen.getByRole('heading', {
+        level: 1,
+        name: 'みんなのフィードバック',
+      }).parentElement;
+      expect(headingRow).toContainElement(count);
+      expect(headingRow).toHaveTextContent(
+        /^みんなのフィードバック\s*41\s*41件$/,
+      );
 
-      await user.type(searchBox(), '声4');
+      await user.type(searchBox(), '声4{Enter}');
 
       // 読み上げられるよう、件数を入れる要素は作り直さずに中身だけを変える
       await waitFor(() => expect(count).toHaveTextContent(/^3件$/));
