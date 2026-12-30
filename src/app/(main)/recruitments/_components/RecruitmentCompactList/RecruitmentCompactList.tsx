@@ -189,7 +189,7 @@ export const RecruitmentCompactList = ({
         ) : null}
         {onRetry ? (
           <div role="alert" className={styles.compactList_notice}>
-            <p>募集の一覧を取得できませんでした。もう一度お試しください。</p>
+            <p>募集の一覧を取得できませんでした</p>
             <RetryButton onClick={onRetry} loading={isRetrying} />
           </div>
         ) : null}

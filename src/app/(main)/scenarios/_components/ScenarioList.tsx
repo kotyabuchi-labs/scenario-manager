@@ -3,6 +3,7 @@ import {
   MagnifyingGlassMinus,
   Plus,
 } from '@phosphor-icons/react/ssr';
+import { isNotNil } from 'ramda';
 
 import { ScenarioCard } from './ScenarioCard';
 import { ScenarioCardSkeletonGrid } from './ScenarioCardSkeletonGrid';
@@ -17,8 +18,8 @@ type ScenarioListWithActionsProps = ScenarioListProps & {
   /** 出しているカードを残したまま取得している */
   isFetching?: boolean;
   onReset?: () => void;
-  /** 未ログインで個人の分類がURLに指定されている空状態 */
-  requiresLogin?: boolean;
+  /** 未ログインで個人の分類がURLに指定されているときの、ログインの案内 */
+  loginMessage?: string | null;
   onRequireLogin?: () => void;
 };
 
@@ -27,7 +28,7 @@ export const ScenarioList = ({
   isLoading,
   isFetching = false,
   onReset,
-  requiresLogin = false,
+  loginMessage = null,
   onRequireLogin,
   listHref,
 }: ScenarioListWithActionsProps) => {
@@ -45,14 +46,7 @@ export const ScenarioList = ({
 
         {/* タイトル */}
         <span className={styles.scenarioListEmptyText}>
-          条件に一致するシナリオが見つかりませんでした
-        </span>
-
-        {/* サブテキスト */}
-        <span className={styles.scenarioListEmptySubtext}>
-          {requiresLogin
-            ? 'ログインするとお気に入りやプレイ記録で絞り込めます'
-            : '検索条件を変更するか、新しいシナリオを登録してみませんか？'}
+          {loginMessage ?? '条件に一致するシナリオが見つかりませんでした'}
         </span>
 
         {/* アクションボタン */}
@@ -66,7 +60,7 @@ export const ScenarioList = ({
             <ArrowCounterClockwise size={14} />
             条件をリセット
           </Button>
-          {requiresLogin ? (
+          {isNotNil(loginMessage) ? (
             <Button status="primary" size="md" onClick={onRequireLogin}>
               ログイン
             </Button>

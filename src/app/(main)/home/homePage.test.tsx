@@ -27,7 +27,7 @@ describe('HomePage', () => {
       render(await HomePage());
 
       expect(screen.getByRole('status')).toHaveTextContent(
-        '利用者情報を取得できませんでした。時間をおいて再度お試しください',
+        '利用者情報を取得できませんでした',
       );
       expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
       expect(screen.queryByText('ホームはログイン後に利用できます')).toBeNull();

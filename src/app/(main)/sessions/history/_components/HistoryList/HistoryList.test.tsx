@@ -142,9 +142,6 @@ describe('HistoryList', { timeout: 15_000 }, () => {
       await screen.findByText('条件に合うセッションはありません'),
     ).toBeVisible();
     expect(
-      screen.getByText('絞り込みを外すと、ほかの履歴も出ます'),
-    ).toBeVisible();
-    expect(
       screen.queryByText('参加履歴はまだありません'),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '条件をクリア' }));

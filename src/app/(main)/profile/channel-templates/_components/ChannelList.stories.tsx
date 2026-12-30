@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { fn } from 'storybook/test';
 
 import { cocTemplate } from '../__mocks__/templates';
@@ -15,6 +16,9 @@ const meta = {
     ids: channels.map((_, index) => `channel-${index}`),
     channels,
     selectedIndex: 0,
+    isSettingsOpen: false,
+    listRef: createRef(),
+    selectedRef: createRef(),
     announcement: '',
     issues: findTemplateIssues(cocTemplate),
     addChannel: fn(),
@@ -31,6 +35,10 @@ const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
 
 export const Default: Story = { name: '既定' };
 export const DefaultMobile: Story = { name: 'スマホ', globals: mobile };
+export const Editing: Story = {
+  name: '設定を開いている',
+  args: { selectedIndex: 1, isSettingsOpen: true },
+};
 
 const single = channels.slice(0, 1);
 export const Single: Story = {

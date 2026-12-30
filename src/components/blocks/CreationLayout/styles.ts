@@ -38,26 +38,6 @@ export const creationTitle = css({
   overflowWrap: 'anywhere',
 });
 
-export const creationHint = css({
-  display: 'grid',
-  gap: '2',
-  bg: 'bg.card',
-  borderRadius: '3xl',
-  p: '5',
-});
-
-export const creationHintTitle = css({
-  color: 'text.title',
-  fontSize: 'bodyCompact',
-  fontWeight: 'semibold',
-});
-
-export const creationHintDescription = css({
-  color: 'text.body',
-  fontSize: 'supporting',
-  lineHeight: 'supporting',
-});
-
 export const creationWorkspaceSurface = surface({ layout: 'detail' });
 
 export const creationWorkspace = css({
@@ -118,12 +98,7 @@ export const creationPreviewTitle = css({
   color: 'text.secondary',
 });
 
-export const creationPreviewNote = css({
-  px: '1',
-  fontSize: 'xs',
-  color: 'text.secondary',
-  lineHeight: 'supporting',
-});
+export const creationPreviewBadge = css({ alignSelf: 'flex-start' });
 
 export const creationSubmitBar = css({
   display: 'flex',

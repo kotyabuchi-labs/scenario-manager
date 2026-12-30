@@ -63,7 +63,8 @@ const Section = (props: SectionProps) => (
         userRole="manager"
         currentUserId="GMの人"
         maxPlayer={5}
-        isFull={false}
+        fullSeatLabel={null}
+        onEditCapacity={() => {}}
         remainingSeatCount={1}
         canAssignPlayerSlots
         creatorUserId="GMの人"
@@ -194,7 +195,7 @@ describe('PC 番号の欄', () => {
         (await screen.findAllByRole('option')).map(
           (option) => option.textContent,
         ),
-      ).toEqual(['未割り当て', 'PC1kuroが担当', 'PC2', 'PC3', 'PC4']);
+      ).toEqual(['自動', 'PC1kuroが担当', 'PC2', 'PC3', 'PC4']);
 
       rerender(<Section maxPlayer={0} remainingSeatCount={null} />);
       expect(screen.getAllByRole('option')).toHaveLength(9);
@@ -202,23 +203,20 @@ describe('PC 番号の欄', () => {
   );
 
   it(
-    '番号の使われ方と、見える人の説明を進行役に出す',
-    { meta: { criteria: ['sessions.pc-numbers.assign.hint'] } },
+    '番号がDiscordの権限と共通であることと、見える人を進行役に示す',
+    { meta: { criteria: ['sessions.pc-numbers.assign.badges'] } },
     () => {
       const { rerender } = render(<Section />);
-      const hint = screen.getByText(/担当するPC（HO）の番号を選びます/);
-      expect(hint).toHaveTextContent(
-        'DiscordのPC別・密談チャンネルの権限は、この番号で決まります',
+      const hint = 'GMと本人だけに表示';
+      expect(screen.getByText(hint)).toBeVisible();
+      expect(slotSelect('潮見')).toHaveAccessibleDescription(
+        expect.stringMatching(
+          /担当PC（Discordの権限と共通）\s*GMと本人だけに表示/,
+        ),
       );
-      expect(hint).toHaveTextContent(
-        '未割り当てのPLは、参加が確定した順に空いている番号へ入ります',
-      );
-      expect(hint).toHaveTextContent('番号はGMと本人にだけ見え');
 
       rerender(<Section userRole="participant" canAssignPlayerSlots={false} />);
-      expect(
-        screen.queryByText(/担当するPC（HO）の番号を選びます/),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(hint)).not.toBeInTheDocument();
     },
   );
 
@@ -246,7 +244,7 @@ describe('PC 番号の欄', () => {
   );
 
   it(
-    '「未割り当て」を選ぶと、応答を待たずにその人の番号を外して保存する',
+    '「自動」を選ぶと、応答を待たずにその人の番号を外して保存する',
     {
       meta: { criteria: ['sessions.pc-numbers.assign.clear#shown-at-once'] },
     },
@@ -254,9 +252,9 @@ describe('PC 番号の欄', () => {
       const finishSave = holdSave();
       render(<Section />);
 
-      await choose('雨宮', /未割り当て/);
+      await choose('雨宮', /自動/);
 
-      expect(slotSelect('雨宮')).toHaveTextContent('未割り当て');
+      expect(slotSelect('雨宮')).toHaveTextContent('自動');
       expect(savePlayerSlotsAction).toHaveBeenCalledExactlyOnceWith(
         'session-1',
         { base: saved({ 雨宮: 2, kuro: 1 }), slots: saved({ kuro: 1 }) },
@@ -373,9 +371,7 @@ describe('PC 番号を保存できないとき', () => {
       expect(
         await screen.findByText(PLAYER_SLOTS_FAILED_MESSAGE),
       ).toBeVisible();
-      await waitFor(() =>
-        expect(slotSelect('潮見')).toHaveTextContent('未割り当て'),
-      );
+      await waitFor(() => expect(slotSelect('潮見')).toHaveTextContent('自動'));
 
       const finishSave = holdSave();
       await choose('潮見', /^PC3/);
@@ -430,9 +426,7 @@ describe('PC 番号を保存できないとき', () => {
       await choose('潮見', /^PC3/);
       expect(await screen.findByText(UNKNOWN_SAVE_OUTCOME)).toBeVisible();
       expect(document.body).not.toHaveTextContent('fetch failed');
-      await waitFor(() =>
-        expect(slotSelect('潮見')).toHaveTextContent('未割り当て'),
-      );
+      await waitFor(() => expect(slotSelect('潮見')).toHaveTextContent('自動'));
     },
   );
 
@@ -453,7 +447,7 @@ describe('PC 番号を保存できないとき', () => {
         await screen.findByText(PLAYER_SLOTS_CONFLICT_MESSAGE),
       ).toBeVisible();
       await waitFor(() => {
-        expect(slotSelect('潮見')).toHaveTextContent('未割り当て');
+        expect(slotSelect('潮見')).toHaveTextContent('自動');
         expect(slotSelect('kuro')).toHaveTextContent('PC4');
       });
     },

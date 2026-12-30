@@ -381,7 +381,6 @@ describe('一覧の並び順', () => {
 });
 
 describe('一覧の表示', () => {
-  const END = 'すべてのフィードバックを表示しました';
   const manyPosts = Array.from({ length: 41 }, (_, index) =>
     createPost(index + 1, `声${index + 1}`),
   );
@@ -392,10 +391,10 @@ describe('一覧の表示', () => {
       .map(({ title }) => title);
 
   it(
-    '20件ずつ表示し、すべて表示し終えると、その旨を出す',
+    '20件ずつ表示し、すべて表示し終えると「もっと見る」が消える',
     {
       meta: {
-        criteria: ['feedback.list.load-more', 'feedback.list.load-end'],
+        criteria: ['feedback.list.load-more', 'feedback.list.load-all'],
       },
     },
     async () => {
@@ -403,14 +402,11 @@ describe('一覧の表示', () => {
       const more = () => screen.getByRole('button', { name: 'もっと見る' });
 
       await waitForTitles(newestTitles(20));
-      expect(screen.queryByText(END)).not.toBeInTheDocument();
       await user.click(more());
       await waitForTitles(newestTitles(40));
-      expect(screen.queryByText(END)).not.toBeInTheDocument();
       await user.click(more());
 
       await waitForTitles(newestTitles(41));
-      expect(await screen.findByText(END)).toBeVisible();
       expect(
         screen.queryByRole('button', { name: 'もっと見る' }),
       ).not.toBeInTheDocument();
@@ -471,6 +467,32 @@ describe('一覧の表示', () => {
         await screen.findByRole('heading', { name: filtered }),
       ).toBeVisible();
       expect(screen.queryByText(none)).not.toBeInTheDocument();
+    },
+  );
+
+  it(
+    '一覧が空なら「フィードバックを送る」から投稿の画面を開ける',
+    { meta: { criteria: ['feedback.list.empty-post'] } },
+    async () => {
+      const posts = [
+        [],
+        [createPost(1, '完了の声', { status: 'DONE' as const })],
+      ];
+      for (const [index, stored] of posts.entries()) {
+        if (index > 0) cleanup();
+        const { user } = await setupFeedback({
+          posts: stored,
+          withLayout: true,
+        });
+        await user.click(
+          await within(screen.getByRole('main')).findByRole('button', {
+            name: 'フィードバックを送る',
+          }),
+        );
+        expect(
+          await screen.findByRole('dialog', { name: 'フィードバックを送る' }),
+        ).toBeVisible();
+      }
     },
   );
 
@@ -538,7 +560,7 @@ describe('一覧の表示', () => {
 
   it(
     '取得に失敗すると再試行を出し、押すと取得し直す',
-    { meta: { criteria: ['feedback.error.list-fetch-failed-named#first'] } },
+    { meta: { criteria: ['feedback.error.list-fetch-failed-short#first'] } },
     async () => {
       let isDown = true;
       const { user } = await setupFeedback({
@@ -550,7 +572,7 @@ describe('一覧の表示', () => {
       });
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent(
-        'フィードバックの一覧を取得できませんでした。もう一度お試しください。',
+        'フィードバックの一覧を取得できませんでした',
       );
 
       isDown = false;
@@ -569,8 +591,7 @@ describe('利用者を確認できないとき', () => {
     async () => {
       const post = createPost(1, '届いた声');
       const failure = {
-        '/feedback':
-          'フィードバックの一覧を取得できませんでした。もう一度お試しください。',
+        '/feedback': 'フィードバックの一覧を取得できませんでした',
         [`/feedback/${post.feedbackId}`]:
           'フィードバックを取得できませんでした',
       };

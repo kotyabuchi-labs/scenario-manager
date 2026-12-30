@@ -312,13 +312,13 @@
     "notApplicable": []
   },
   {
-    "target": "surface:045de5cabc83148af9c1635c616ae2511e521e8d9962a16eb6ec68d61e604e66",
+    "target": "surface:98372fed9e35e99efab29be1032fa1b72ec1475dcd3f86945c41985c731a73c5",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで「開催日時を指定」を切り替えるとオンになり、開催日時の欄が出る。",
+        "expectation": "1920pxの空のセッション作成Storyで「開催日時」の「日時を指定」を選ぶと、開催日時の欄が出る。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -494,7 +494,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:ee984e33f4989efa61a61a5865764f6f6ae6cdcab145e6b83e0003babcf9d658",
+    "target": "surface:43d18e8bad204e9171c73c27d2040299fb4ca166a13f0a73c7455368ce680c18",
     "classification": "support",
     "requirements": [
       {
@@ -916,7 +916,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyで候補を選んで「選択」を押すとダイアログが閉じ、選んだシナリオがフォームに出て、募集のプレビューに公開範囲の説明が出る。",
+        "expectation": "1920pxの空のセッション作成Storyで候補を選んで「選択」を押すとダイアログが閉じ、選んだシナリオがフォームに出て、募集のプレビューから「募集一覧に非表示・シナリオ未設定」の札が消える。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",
@@ -1098,7 +1098,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの空のセッション作成Storyでシナリオを選んだあと公開範囲の「フォロワーのみ」を選ぶと、募集のプレビューの説明が「GMのフォロワーだけが見られます。」に変わる。",
+        "expectation": "1920pxの空のセッション作成Storyでシナリオを選んだあと公開範囲の「フォロワーのみ」を選ぶと、選択がそちらに移る。",
         "basis": [
           "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
           ".storybook/tests/session-new-form.spec.ts",

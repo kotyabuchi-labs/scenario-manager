@@ -239,8 +239,12 @@ GM をやりたい利用者:
   statement: 関連セッションの各行は、日付・セッション名・GM のニックネーム・フェーズを表示し、押すとそのセッションの詳細へ移動する。今後の日程の行は開始時刻を「{時刻}〜」で、それ以外の行は「{人数}人参加」を表示する
 - id: scenarios.detail.sessions.empty
   kind: behavior
-  status: active
+  status: retired
   statement: 表示できる関連セッションが無いときは「このシナリオで初めてのセッションを開催してみませんか？」と、このシナリオを指定した募集の作成画面への導線が表示される
+- id: scenarios.detail.sessions.none
+  kind: behavior
+  status: active
+  statement: 表示できる関連セッションが無いときは「関連セッションはまだありません」と、このシナリオを指定した募集の作成画面への導線が表示される
 - id: scenarios.detail.sessions.next
   kind: behavior
   status: active

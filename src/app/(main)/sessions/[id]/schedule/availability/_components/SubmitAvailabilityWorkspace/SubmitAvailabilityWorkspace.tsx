@@ -245,11 +245,7 @@ export const SubmitAvailabilityWorkspace = ({
             <AvailabilityTimeBlockEditor
               labelledBy={editorHeadingId}
               header={
-                <BrowsePanelHeader
-                  id={editorHeadingId}
-                  title={editorTitle}
-                  description="30分単位 / 日跨ぎ可"
-                />
+                <BrowsePanelHeader id={editorHeadingId} title={editorTitle} />
               }
               actionLabel="スケジュールを追加"
               actionPlacement="below"

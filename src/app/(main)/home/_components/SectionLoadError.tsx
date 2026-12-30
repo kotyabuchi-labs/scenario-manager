@@ -27,9 +27,7 @@ export const SectionLoadError = ({
       {/* 再試行がもう一度失敗したことも読み上げで伝わるよう、待つ間は文を入れ替える */}
       <output>
         <span id={messageId}>
-          {isRetrying
-            ? '読み込んでいます'
-            : `${subject}を取得できませんでした。時間をおいて再度お試しください`}
+          {isRetrying ? '読み込んでいます' : `${subject}を取得できませんでした`}
         </span>
       </output>
       <RetryButton

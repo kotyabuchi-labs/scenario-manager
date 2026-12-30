@@ -125,8 +125,12 @@
   statement: 参加者のキャラシの URL は、どの経路で読み出しても主催者とその参加者本人にだけ値が返り、ほかの利用者と未ログインの利用者には返らない
 - id: sessions.detail.links.non-member-hidden
   kind: behavior
-  status: active
+  status: retired
   statement: 主催者でも参加が確定した人でもない利用者（未ログイン・申請中を含む）のセッション詳細には、リンクは表示されず、「リンクは参加が確定した人にだけ表示されます」が表示される
+- id: sessions.detail.links.members-only-badge
+  kind: behavior
+  status: active
+  statement: 主催者でも参加が確定した人でもない利用者（未ログイン・申請中を含む）のセッション詳細には、リンクは表示されず、「参加者だけに表示」の札が表示される
 - id: sessions.detail.links.non-member-unreadable
   kind: authorization
   status: active
@@ -252,7 +256,11 @@
 - id: sessions.detail.info.edit
   kind: behavior
   status: active
-  statement: 主催者が基本情報の「編集」から、セッション名・募集文・参加上限数・初心者歓迎・公開範囲を変えて保存すると、サーバーの応答を待たずに表示が変わる
+  statement: 主催者が基本情報の「編集」から、セッション名・募集文・参加上限・初心者歓迎・公開範囲を変えて保存すると、サーバーの応答を待たずに表示が変わる
+- id: sessions.detail.info.max-switch
+  kind: behavior
+  status: active
+  statement: 基本情報の編集の「参加上限」のスイッチをオフにして保存すると上限の無いセッションになり、オンにすると人数の欄が表示されて1〜20人で決められる
 - id: sessions.detail.info.edit-persists
   kind: behavior
   status: active
@@ -376,8 +384,12 @@
   statement: 「募集を再開する」を押すと確認が開き、「再開する」を押すと募集中に変わり、「募集を再開しました」が表示される
 - id: sessions.detail.phase.reopen-full-note
   kind: behavior
-  status: active
+  status: retired
   statement: プレイヤーの席が埋まっているセッションで「募集を再開する」の確認を開くと、プレイヤーの席が埋まっていて、新しく迎えるには参加上限数を増やす必要があることが表示される
+- id: sessions.detail.phase.reopen-full
+  kind: behavior
+  status: active
+  statement: プレイヤーの席が埋まっているセッションで「募集を再開する」の確認を開くと、「満席 4 / 4」のように確定した人数と上限が表示され、「参加上限を変更」を押すと、確認が閉じて基本情報の編集が開き、参加上限の人数にフォーカスが移る
 - id: sessions.detail.phase.reopen-persists
   kind: behavior
   status: active
@@ -475,11 +487,11 @@
 - id: sessions.detail.info.max-not-below-confirmed
   kind: invariant
   status: active
-  statement: 参加上限数を、確定したプレイヤーの数より少なく変える保存は、「参加上限を現在の参加者数以下に設定できません」のエラーで受け付けず、上限は変わらない
+  statement: 参加上限を、確定したプレイヤーの数より少なく変える保存は、「参加上限を現在の参加者数以下に設定できません」のエラーで受け付けず、上限は変わらない
 - id: sessions.detail.info.seat-follows-max
   kind: invariant
   status: active
-  statement: 参加上限数を変えると、プレイヤーの残りの席は「新しい上限 − 確定したプレイヤーの数」になる
+  statement: 参加上限を変えると、プレイヤーの残りの席は「新しい上限 − 確定したプレイヤーの数」になる
 - id: sessions.detail.cancel.rule-completed
   kind: invariant
   status: active
@@ -530,7 +542,7 @@
 |---------|------|-------------------|
 | セッション名 | 必須、100文字まで | 「セッション名を入力してください」「セッション名は100文字以内で入力してください」 |
 | 募集文 | 必須、500文字まで | 「募集文を入力してください」「募集文は500文字以内で入力してください」 |
-| 参加上限数 | 0〜20の整数（0は制限なし） | 「参加上限数は0以上で入力してください」など |
+| 参加上限 | オフ（上限なし）か、1〜20の整数 | 「参加上限は1人以上で入力してください」など |
 | リンクの URL | 必須、http:// か https:// で始まる URL | 「有効なURLを入力してください」「http:// または https:// で始まるURLを入力してください」 |
 | リンクのラベル | 任意、100文字まで | 「ラベルは100文字以内で入力してください」 |
 | GMメモ | 任意、2000文字まで | 「メモは2000文字以内で入力してください」 |
@@ -560,7 +572,7 @@
 - id: sessions.detail.input.limit-max
   kind: constraint
   status: active
-  statement: 参加上限数は0〜20の整数で、範囲の外か整数でない値の保存はサーバーが受け付けず、セッションは変わらない
+  statement: 参加上限は0（上限なし）〜20の整数で、範囲の外か整数でない値の保存はサーバーが受け付けず、セッションは変わらない
 - id: sessions.detail.input.limit-link-label
   kind: constraint
   status: active
@@ -744,6 +756,10 @@
   reason: 2026-12-19 にユーザーが決めた。行わない処理を並べると、主催者に誤った期待を持たせる
   rejected:
     - 表示を残す: 行わない処理を行うと伝えてしまう
+- id: sessions.decision.detail-ui-over-text
+  status: accepted
+  decision: リンクを見られる人・満席・参加上限の有無は、説明文ではなく札とスイッチで示す
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。「0 = 制限なし」のように値の意味を覚えさせず、状態がそのまま見えるようにする
 ```
 
 ## 10. 未決定事項

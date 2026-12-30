@@ -9,7 +9,6 @@ import { creationSections } from '../creationSections';
 import { browseCompactBackLink } from '@/components/blocks/BrowsePanel/styles';
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { SectionToc } from '@/components/blocks/SectionToc';
-import { ParticipantTypes } from '@/db/enum';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { RefObject } from 'react';
@@ -25,17 +24,10 @@ export const SessionCreationSidebar = ({
   scrollViewportRef,
 }: SessionCreationSidebarProps) => {
   const { control } = useFormContext<SessionFormInput>();
-  const [name, description, scenarioId, participation] = useWatch({
+  const [name, description, scenarioId] = useWatch({
     control,
-    name: [
-      'sessionName',
-      'sessionDescription',
-      'scenarioId',
-      'creatorParticipantType',
-    ],
+    name: ['sessionName', 'sessionDescription', 'scenarioId'],
   });
-  const { label: participationLabel } =
-    ParticipantTypes[participation ?? 'KEEPER'];
 
   return (
     <aside
@@ -56,35 +48,15 @@ export const SessionCreationSidebar = ({
           scrollViewportRef={scrollViewportRef}
           details={{
             [creationSections.basic.id]: {
-              note: '必須',
+              isRequired: true,
               isComplete: Boolean(name?.trim() && description?.trim()),
             },
             [creationSections.scenario.id]: {
-              note: '任意',
               isComplete: Boolean(scenarioId),
             },
-            [creationSections.participants.id]: { note: '任意' },
-            [creationSections.settings.id]: { note: '任意' },
           }}
         />
       </div>
-      <section
-        className={creationLayout.creationHint}
-        aria-labelledby="creation-hint-title"
-      >
-        <h2
-          id="creation-hint-title"
-          className={creationLayout.creationHintTitle}
-        >
-          必須はセッション名と募集文だけ
-        </h2>
-        <p className={creationLayout.creationHintDescription}>
-          シナリオ・日程・人数は未定のままでも作れます。日程は、参加者のスケジュールを集めてから確定できます。
-        </p>
-        <p className={creationLayout.creationHintDescription}>
-          作成すると、あなたは{participationLabel}として参加します。
-        </p>
-      </section>
     </aside>
   );
 };

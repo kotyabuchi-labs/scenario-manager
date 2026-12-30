@@ -103,7 +103,6 @@ export const RecruitmentBrowseSkeleton = () => {
       ) : null}
       <SessionPagePanel
         title={RECRUITMENT_PAGE_HEADING.title}
-        description={RECRUITMENT_PAGE_HEADING.description}
         headingAction={
           <div className={browseStyles.browse_narrowOnly} aria-hidden="true">
             <Skeleton

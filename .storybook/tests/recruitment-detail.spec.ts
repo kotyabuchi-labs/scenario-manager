@@ -226,7 +226,7 @@ for (const { width, height, opensSheet } of [
           page.getByRole('heading', { name: 'GMメモ', exact: true }),
         ).toHaveCount(0);
       });
-      await test.step('参加までの流れの番号・タイトル・説明', async () => {
+      await test.step('参加までの流れの番号・タイトル', async () => {
         const steps = page
           .getByRole('region', { name: '参加までの流れ' })
           .getByRole('listitem');
@@ -238,25 +238,23 @@ for (const { width, height, opensSheet } of [
           'セッションの準備',
         ].entries()) {
           const step = steps.nth(index);
-          const [numberBox, titleBox, descriptionBox] = await Promise.all([
+          const [numberBox, titleBox] = await Promise.all([
             step.getByText(String(index + 1), { exact: true }).boundingBox(),
             step.getByText(title, { exact: true }).boundingBox(),
-            step.getByRole('paragraph').boundingBox(),
           ]);
-          if (!numberBox || !titleBox || !descriptionBox)
+          if (!numberBox || !titleBox)
             throw new Error('ステップが表示されていません');
-          expect(titleBox.x).toBeGreaterThanOrEqual(
-            numberBox.x + numberBox.width,
+          // 番号の丸の下に、中央をそろえてタイトルを置く
+          expect(titleBox.y).toBeGreaterThanOrEqual(
+            numberBox.y + numberBox.height,
           );
-          expect(titleBox.y).toBeLessThan(numberBox.y + numberBox.height);
-          expect(titleBox.y + titleBox.height).toBeGreaterThan(numberBox.y);
-          expect(descriptionBox.x).toBe(numberBox.x);
-          expect(descriptionBox.y).toBeGreaterThanOrEqual(
-            Math.max(
-              numberBox.y + numberBox.height,
-              titleBox.y + titleBox.height,
+          expect(
+            Math.abs(
+              titleBox.x +
+                titleBox.width / 2 -
+                (numberBox.x + numberBox.width / 2),
             ),
-          );
+          ).toBeLessThan(2);
         }
       });
     },
@@ -305,7 +303,7 @@ for (const width of [390, 1920]) {
       ],
     },
     async ({ page }) => {
-      await page.setViewportSize({ width, height: 520 });
+      await page.setViewportSize({ width, height: 440 });
       await openStory(page, 'pages-recruitments-一覧--detail-open');
       const detail = page.getByRole('region', { name: 'セッション詳細' });
       const detailViewport = detail.locator(
@@ -384,11 +382,11 @@ test(
       .getByRole('button', { name: 'プレイヤーとして申請する', exact: true })
       .click();
     await expect(
-      aside.getByRole('status', {
+      aside.getByRole('heading', {
         name: '参加申請の承認をお待ちください',
         exact: true,
       }),
-    ).toBeVisible();
+    ).toBeFocused();
   },
 );
 

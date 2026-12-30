@@ -30,8 +30,7 @@ describe('SectionLoadError', () => {
       // router.refresh() と同じく、取り直しが終わるまで画面の更新を待たせる
       refresh.mockImplementation(() => startTransition(() => promise));
       render(<SectionLoadError subject="日程" />);
-      const message =
-        '日程を取得できませんでした。時間をおいて再度お試しください';
+      const message = '日程を取得できませんでした';
       const status = screen.getByRole('status');
       const retry = screen.getByRole('button', { name: '再試行' });
       expect(status).toHaveTextContent(message);

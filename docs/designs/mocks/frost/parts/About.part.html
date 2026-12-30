@@ -20,17 +20,18 @@
 
           <section id="sec-what" aria-labelledby="h-what" style="display: flex; flex-direction: column; gap: 14px">
             <h2 id="h-what" style="margin: 0; font-size: 20px; font-weight: 600">できること</h2>
-            <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px">
               <sc-for list="{{features}}" as="f" hint-placeholder-count="4">
                 <li>
-                  <a href="{{f.href}}" class="surface u-host" style="height: 100%; box-sizing: border-box; padding: 18px 20px; border-radius: 22px; display: flex; gap: 14px; color: #151e18">
+                  <a href="{{f.href}}" class="surface u-host" style="height: 100%; box-sizing: border-box; padding: 18px 20px; border-radius: 22px; display: flex; align-items: center; gap: 14px; color: #151e18">
                     <span aria-hidden="true" style="flex: 0 0 40px; height: 40px; border-radius: 13px; background: #e6ebe8; color: #303d34; display: flex; align-items: center; justify-content: center">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{f.icon}}"></path></svg>
                     </span>
-                    <span style="display: flex; flex-direction: column; gap: 4px">
+                    <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
                       <strong class="u" style="font-size: 16px; font-weight: 600">{{f.title}}</strong>
                       <span style="font-size: 13px; line-height: 1.65; color: #3f4942">{{f.text}}</span>
                     </span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6962" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 18px"><path d="m9 6 6 6-6 6"></path></svg>
                   </a>
                 </li>
               </sc-for>
@@ -39,7 +40,7 @@
 
           <section id="sec-contact" aria-labelledby="h-contact" style="display: flex; flex-direction: column; gap: 14px">
             <h2 id="h-contact" style="margin: 0; font-size: 20px; font-weight: 600">ご意見・不具合の報告</h2>
-            <div class="surface" style="padding: 22px 24px; border-radius: 22px; display: flex; align-items: center; gap: 18px">
+            <div class="surface" style="padding: 22px 24px; border-radius: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px">
               <p style="margin: 0; flex-grow: 1; font-size: 15px; line-height: 1.8; color: #303d34">要望や不具合は「みんなのフィードバック」から送れます。同じ要望には投票でき、対応の状況もそこで確かめられます。</p>
               <a href="FeedbackMain.dc.html" class="ghost u-host" style="flex: 0 0 auto; display: inline-flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">フィードバックを見る</span></a>
             </div>
@@ -47,9 +48,9 @@
 
           <section id="sec-policies" aria-labelledby="h-policies" style="display: flex; flex-direction: column; gap: 14px">
             <h2 id="h-policies" style="margin: 0; font-size: 20px; font-weight: 600">利用規約とプライバシー</h2>
-            <div class="surface" style="padding: 22px 24px; border-radius: 22px; display: flex; align-items: center; gap: 18px">
+            <div class="surface" style="padding: 22px 24px; border-radius: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px">
               <p style="margin: 0; flex-grow: 1; font-size: 15px; line-height: 1.8; color: #303d34">利用の条件と禁止していることは利用規約に、集める情報と使いみち、削除を求める方法はプライバシーポリシーにまとめています。</p>
-              <div style="flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
                 <a href="Terms.dc.html" class="ghost u-host" style="display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">利用規約を見る</span></a>
                 <a href="Privacy.dc.html" class="ghost u-host" style="display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">プライバシーポリシーを見る</span></a>
               </div>
@@ -64,10 +65,6 @@
             </div>
           </section>
 
-          <a href="MainGreen.dc.html" class="u-host on-dark" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 16px; background: {{accent}}; color: #ffffff; font-size: 16px; font-weight: 600">
-            <span class="u">シナリオを探す</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-          </a>
         </article>
 
         <aside style="flex: 0 0 200px; position: sticky; top: 0">

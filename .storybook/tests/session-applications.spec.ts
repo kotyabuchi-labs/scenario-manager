@@ -63,6 +63,19 @@ test(
         ]);
     });
 
+    await test.step('名前に合う申請が無いときの「検索をクリア」で、一覧が戻る', async () => {
+      const search = page.getByRole('searchbox', { name: '申請者名で検索' });
+      await search.locator('xpath=..').click({ position: { x: 8, y: 8 } });
+      await expect(search).toBeFocused();
+      await search.fill('いない人');
+      await expect.poll(() => visibleCardNames(page)).toEqual([]);
+      await page
+        .getByRole('button', { name: '検索をクリア', exact: true })
+        .click();
+      await expect(search).toHaveValue('');
+      await expect.poll(() => visibleCardNames(page)).toHaveLength(4);
+    });
+
     await test.step('左の列で状態を選ぶと、その状態に絞り込まれる', async () => {
       const filter = page.getByRole('radiogroup', { name: '状態' });
       await filter.locator('label').filter({ hasText: 'すべて' }).click();

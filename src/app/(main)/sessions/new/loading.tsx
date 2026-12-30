@@ -23,10 +23,6 @@ export default function NewSessionLoading() {
               ))}
             </div>
           </div>
-          <div className={creationLayout.creationHint}>
-            <Skeleton width="85%" height={20} withA11y={false} />
-            <Skeleton lines={3} withA11y={false} />
-          </div>
         </div>
 
         <div className={creationLayout.creationWorkspaceSurface}>

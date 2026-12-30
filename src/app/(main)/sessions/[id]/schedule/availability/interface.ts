@@ -67,7 +67,6 @@ export type RecommendationItem = {
 export type RecommendationGroup = {
   group: RecommendationGroupType;
   title: string;
-  note?: string;
   items: RecommendationItem[];
 };
 

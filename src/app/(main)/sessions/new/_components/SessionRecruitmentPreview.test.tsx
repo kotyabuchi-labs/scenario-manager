@@ -3,25 +3,34 @@ import { render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 
 import { filledSessionValues } from '../__mocks__/sessionFormMocks';
-import { getRecruitmentPreviewNote } from '../recruitmentPreview';
 import { scenarioFixture } from './ScenarioSelectSection/fixtures';
 import { SessionRecruitmentPreview } from './SessionRecruitmentPreview';
 
 import { describeElement } from '@/components/blocks/FeedbackModal/elementPicker/describeElement';
 
+import type { ScenarioSummary } from '../interface';
 import type { SessionFormInput } from '../schema';
 
-const TestForm = () => {
+type TestFormProps = {
+  visibility?: SessionFormInput['visibility'];
+  scenario?: ScenarioSummary | null;
+};
+
+const TestForm = ({
+  visibility = 'PUBLIC',
+  scenario = scenarioFixture,
+}: TestFormProps) => {
   const form = useForm<SessionFormInput>({
-    defaultValues: { ...filledSessionValues, sessionName: '秘密の卓' },
+    defaultValues: {
+      ...filledSessionValues,
+      sessionName: '秘密の卓',
+      visibility,
+    },
   });
   return (
     <FormProvider {...form}>
       <p>作成の手順</p>
-      <SessionRecruitmentPreview
-        creatorName="あおい"
-        scenario={scenarioFixture}
-      />
+      <SessionRecruitmentPreview creatorName="あおい" scenario={scenario} />
     </FormProvider>
   );
 };
@@ -40,20 +49,31 @@ it(
   },
 );
 
-it.each([
-  ['PUBLIC', true, '誰でも募集一覧から見られます。'],
-  ['PUBLIC', false, 'シナリオを設定すると募集一覧に表示されます。'],
-  ['FOLLOWERS_ONLY', true, 'GMのフォロワーだけが見られます。'],
-  [
-    'FOLLOWERS_ONLY',
-    false,
-    'GMのフォロワーだけが見られます。シナリオを設定すると募集一覧に表示されます。',
-  ],
-  [
-    'LINK_ONLY',
-    false,
-    '募集の一覧や検索には表示されません。作成後に、招待かURLでメンバーを誘えます。',
-  ],
-] as const)('公開範囲が %s でシナリオの有無が %s なら、見え方の説明は「%s」', (visibility, hasScenario, note) => {
-  expect(getRecruitmentPreviewNote(visibility, hasScenario)).toBe(note);
-});
+const UNLISTED = '募集一覧に非表示・シナリオ未設定';
+
+it(
+  'シナリオが未設定のとき、URLを知っている人だけの公開範囲を除いて、一覧に出ない札を出す',
+  { meta: { criteria: ['sessions.new.preview.unlisted'] } },
+  () => {
+    for (const [visibility, shown] of [
+      ['PUBLIC', 1],
+      ['FOLLOWERS_ONLY', 1],
+      ['LINK_ONLY', 0],
+    ] as const) {
+      const { unmount } = render(
+        <TestForm visibility={visibility} scenario={null} />,
+      );
+      expect(screen.queryAllByText(UNLISTED)).toHaveLength(shown);
+      unmount();
+    }
+  },
+);
+
+it(
+  'シナリオを設定すると、一覧に出ない札を消す',
+  { meta: { criteria: ['sessions.new.preview.unlisted'] } },
+  () => {
+    render(<TestForm visibility="PUBLIC" />);
+    expect(screen.queryByText(UNLISTED)).not.toBeInTheDocument();
+  },
+);

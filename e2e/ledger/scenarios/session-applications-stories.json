@@ -65,6 +65,21 @@
             "target": "surface:08078da51542e2d324d400834ba87a16cbb8e77fb928361817d37989dac390ff",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:d2adea4a46fb26d694957e0b2cb38013ae1fe1bfa3937b9b9cdefaefc4d971bb",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3858e717cf08c13f23fe179bd43fdf4c09a4d4e53cf3102ee5b5efa916326f1d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f15ce18838de6a1d93e40b58c7146ed8bcc2cc9ffc9862542b682063383b1eb7",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ]
       },

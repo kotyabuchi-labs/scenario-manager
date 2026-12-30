@@ -274,7 +274,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの募集一覧の続きありStoryで、最初の2件の下の「もっと見る」を押すと残りを読み込んで4件になり、「すべての募集を表示しました」が出る。",
+        "expectation": "1920pxの募集一覧の続きありStoryで、最初の2件の下の「もっと見る」を押すと残りを読み込んで4件になり、「もっと見る」が消える。",
         "basis": [
           "src/app/(main)/recruitments/RecruitmentsPage.stories.tsx",
           ".storybook/tests/recruitment-list-operations.spec.ts",

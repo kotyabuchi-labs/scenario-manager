@@ -169,8 +169,12 @@
 ```criteria
 - id: scenarios.review.spoiler.hidden
   kind: behavior
-  status: active
+  status: retired
   statement: ネタバレを含む感想のあるレビューでは、感想の本文の代わりに「ネタバレを含むため隠しています」と「表示する」が表示される
+- id: scenarios.review.spoiler.badge-hidden
+  kind: behavior
+  status: active
+  statement: ネタバレを含む感想のあるレビューでは、感想の本文の代わりに「ネタバレ」の札と「表示する」が表示される
 - id: scenarios.review.spoiler.reveal
   kind: behavior
   status: active
@@ -178,11 +182,15 @@
 - id: scenarios.review.spoiler.hide-again
   kind: behavior
   status: planned
-  statement: 表示したネタバレを含む感想に「折りたたむ」が表示され、押すとまた「ネタバレを含むため隠しています」の表示に戻る
+  statement: 表示したネタバレを含む感想に「折りたたむ」が表示され、押すとまた「ネタバレ」の札と「表示する」だけの表示に戻る
 - id: scenarios.review.spoiler.label
   kind: behavior
-  status: active
+  status: retired
   statement: 表示したネタバレを含む感想の本文の上に「以下ネタバレ含む」と表示される
+- id: scenarios.review.spoiler.badge-revealed
+  kind: behavior
+  status: active
+  statement: 表示したネタバレを含む感想の本文の上に、隠しているときと同じ「ネタバレ」の札が表示される
 ```
 
 ### 5.4 他の人のレビューを非表示にする

@@ -7,6 +7,7 @@ import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { Avatar } from '@/components/elements/avatar';
+import { DiscordIcon } from '@/components/elements/DiscordIcon';
 import { LinkButton } from '@/components/elements/link-button';
 
 import type { Control } from 'react-hook-form';
@@ -41,12 +42,21 @@ export const ProfilePreview = ({
         </h1>
         <h2 className={styles.preview_subtitle}>ほかの人からの見え方</h2>
         <div className={styles.preview_card} data-user-value>
-          <Avatar
-            size="xl"
-            src={avatar ?? ''}
-            alt={`${displayName}のプロフィール画像`}
-            initial={Array.from(nickname.trim())[0] ?? '?'}
-          />
+          <div className={styles.preview_avatar}>
+            <Avatar
+              size="xl"
+              src={avatar ?? ''}
+              alt={`${displayName}のプロフィール画像`}
+              initial={Array.from(nickname.trim())[0] ?? '?'}
+            />
+            <span
+              role="img"
+              aria-label="Discordのアイコン"
+              className={styles.preview_avatarSource}
+            >
+              <DiscordIcon size={18} aria-hidden />
+            </span>
+          </div>
           <strong className={styles.preview_name}>{displayName}</strong>
           <span className={styles.preview_handle}>@{userName}</span>
           <p className={styles.preview_bio} data-empty={isBioEmpty}>
@@ -62,9 +72,6 @@ export const ProfilePreview = ({
           公開プロフィールを開く
           <ArrowRight aria-hidden="true" />
         </LinkButton>
-        <p className={styles.field_hint}>
-          プロフィール画像には Discord のアイコンが表示されます。
-        </p>
       </div>
     </BrowsePanel>
   );

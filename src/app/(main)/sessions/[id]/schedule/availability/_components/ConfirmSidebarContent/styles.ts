@@ -100,3 +100,15 @@ export const recommendationError = css({
   color: 'error.text',
   borderColor: 'border.error',
 });
+
+export const submissionProgress = css({
+  display: 'grid',
+  gap: '2',
+  fontSize: 'sm',
+  color: 'text.secondary',
+});
+
+export const submissionProgress_label = css({
+  fontWeight: 'semibold',
+  color: 'text.title',
+});

@@ -218,6 +218,7 @@ describe('利用者を確認できないときのセッションの操作', () =
             <SessionActions
               session={mockSession}
               userRole="manager"
+              onEditCapacity={() => {}}
               currentUserId={mockSession.creator.userId}
             />
           ),

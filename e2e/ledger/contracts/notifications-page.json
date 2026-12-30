@@ -599,5 +599,31 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:8284e0fec32f0d2ddfbda7b6900cb46475b8607b8122320863aee0aca4322684",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの通知のStoryで、種類を1つも選んでいないときの「すべての種類を選択」を押すと、フィードバックとセッションの両方が選ばれて通知が出る。",
+        "basis": [
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/_components/NotificationsEmpty/NotificationsEmpty.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

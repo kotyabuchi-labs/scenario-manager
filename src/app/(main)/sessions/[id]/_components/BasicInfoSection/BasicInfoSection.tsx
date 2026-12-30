@@ -32,6 +32,8 @@ const CHANGED_NOTE =
   '基本情報はその間に変わっています。確かめてから保存してください';
 
 type BasicInfoSectionProps = {
+  /** 変わるたびに編集を開き、参加上限の人数にフォーカスする */
+  capacityEditKey?: number;
   session: SessionDetailView;
   onUpdate?: typeof updateBasicInfoAction;
   showEditButton?: boolean;
@@ -41,6 +43,7 @@ type BasicInfoSectionProps = {
 };
 
 export const BasicInfoSection = ({
+  capacityEditKey = 0,
   session,
   onUpdate = updateBasicInfoAction,
   showEditButton = false,
@@ -49,6 +52,14 @@ export const BasicInfoSection = ({
   onOptimisticUpdate,
 }: BasicInfoSectionProps) => {
   const [isEditing, setIsEditing] = useState(false);
+  const [capacityFocusKey, setCapacityFocusKey] = useState(0);
+  const [openedCapacityEditKey, setOpenedCapacityEditKey] =
+    useState(capacityEditKey);
+  if (capacityEditKey !== openedCapacityEditKey) {
+    setOpenedCapacityEditKey(capacityEditKey);
+    setIsEditing(true);
+    setCapacityFocusKey(capacityEditKey);
+  }
   const [draft, setDraft] = useState<BasicInfoDraft>();
   const { keepDraftForLogin, removeDraft } = useFormDraft({
     name: `session-basic-info:${session.gameSessionId}`,
@@ -63,6 +74,7 @@ export const BasicInfoSection = ({
   /** 編集を閉じる。戻した入力は、次に開いたときには使わない */
   const closeEditing = () => {
     setIsEditing(false);
+    setCapacityFocusKey(0);
     setDraft(undefined);
   };
   /** 保存の間だけ true。フォームの transition が終わると戻る */
@@ -183,6 +195,7 @@ export const BasicInfoSection = ({
             }}
             scenario={session.scenario}
             systems={canEditScenario ? systems : undefined}
+            capacityFocusKey={capacityFocusKey}
           />
         ) : null}
         {(!isEditing || isSaving) && (

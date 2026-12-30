@@ -9,7 +9,7 @@ const meta = {
   title: 'Pages/Feedback/詳細/Components/FeedbackElementInfo',
   component: FeedbackElementInfo,
   parameters: { layout: 'padded' },
-  args: { element: mockFeedbackElement },
+  args: { element: mockFeedbackElement, pickedAt: '2026-12-20T05:03:00Z' },
 } satisfies Meta<typeof FeedbackElementInfo>;
 
 export default meta;

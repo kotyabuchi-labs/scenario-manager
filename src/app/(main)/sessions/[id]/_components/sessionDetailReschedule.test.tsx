@@ -49,6 +49,8 @@ type User = ReturnType<typeof userEvent.setup>;
 const ENTRY = '日程を再調整する';
 const PLAYED = '3月7日（土）20:00〜23:00';
 const LAPSED = '3月14日（土）20:00〜23:00';
+/** 選んでいない日の名前には「取り消し」が付くので、日時の始まりで探す */
+const named = (date: string) => (name: string) => name.startsWith(date);
 const UPCOMING = '3月21日（土）20:00〜23:00';
 const createBlock = (
   id: string,
@@ -176,7 +178,6 @@ describe('日程の再調整', () => {
       ).toEqual([UPCOMING]);
       expect(message(dialog)).toHaveValue('');
       expect(message(dialog)).not.toBeRequired();
-      expect(dialog.getByText('任意')).toBeVisible();
       expect(
         dialog.getByRole('button', { name: '再調整を始める' }),
       ).toHaveAccessibleDescription(
@@ -195,7 +196,7 @@ describe('日程の再調整', () => {
 
   it(
     '開始時刻を過ぎた日程から、遊んだ日を選んで残せる',
-    { meta: { criteria: ['sessions.schedule.reschedule.played-choice'] } },
+    { meta: { criteria: ['sessions.schedule.reschedule.played-dates'] } },
     async () => {
       const user = userEvent.setup();
       vi.mocked(rescheduleSessionAction).mockResolvedValue(ok(undefined));
@@ -210,23 +211,19 @@ describe('日程の再調整', () => {
       );
       const [played, lapsed, ...rest] = choices.getAllByRole('checkbox');
       expect(rest).toEqual([]);
-      expect(played).toHaveAccessibleName(PLAYED);
-      expect(lapsed).toHaveAccessibleName(LAPSED);
+      expect(played).toHaveAccessibleName(`${PLAYED}取り消し`);
+      expect(lapsed).toHaveAccessibleName(`${LAPSED}取り消し`);
       expect(played).not.toBeChecked();
       expect(lapsed).not.toBeChecked();
-      expect(
-        dialog.getByText(
-          '選ばなかった日程は取り消され、提出済みのスケジュールは残ります。',
-        ),
-      ).toBeVisible();
       // まだ来ていない日程は残せないので、取り消す日程に並べる
       expect(
         dialog.getAllByRole('listitem').map(({ textContent }) => textContent),
       ).toEqual([UPCOMING]);
 
-      await user.click(choices.getByRole('checkbox', { name: PLAYED }));
-      await user.click(choices.getByRole('checkbox', { name: LAPSED }));
-      await user.click(choices.getByRole('checkbox', { name: LAPSED }));
+      await user.click(choices.getByRole('checkbox', { name: named(PLAYED) }));
+      expect(played).toHaveAccessibleName(PLAYED);
+      await user.click(choices.getByRole('checkbox', { name: named(LAPSED) }));
+      await user.click(choices.getByRole('checkbox', { name: named(LAPSED) }));
       await submit(user, dialog);
 
       await waitFor(() =>
@@ -300,7 +297,7 @@ describe('日程の再調整', () => {
         session: createDetail(started),
       });
       const dialog = await openDialog(user);
-      await user.click(dialog.getByRole('checkbox', { name: PLAYED }));
+      await user.click(dialog.getByRole('checkbox', { name: named(PLAYED) }));
       await user.type(message(dialog), '人数が揃わなかったため');
 
       for (const reason of [
@@ -311,9 +308,11 @@ describe('日程の再調整', () => {
         await waitFor(() =>
           expect(dialog.getByRole('alert')).toHaveTextContent(reason),
         );
-        expect(dialog.getByRole('checkbox', { name: PLAYED })).toBeChecked();
         expect(
-          dialog.getByRole('checkbox', { name: LAPSED }),
+          dialog.getByRole('checkbox', { name: named(PLAYED) }),
+        ).toBeChecked();
+        expect(
+          dialog.getByRole('checkbox', { name: named(LAPSED) }),
         ).not.toBeChecked();
         expect(message(dialog)).toHaveValue('人数が揃わなかったため');
       }

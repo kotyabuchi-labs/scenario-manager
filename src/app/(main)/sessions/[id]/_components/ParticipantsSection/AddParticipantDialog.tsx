@@ -38,8 +38,9 @@ type AddParticipantDialogProps = {
   sessionId: string;
   participants: SessionParticipantView[];
   hasKeeper: boolean;
-  /** プレイヤーの席が埋まっているか。GM と観戦者は席を使わない */
-  isFull: boolean;
+  /** プレイヤーの席が埋まっているときに出す札。GM と観戦者は席を使わない */
+  fullSeatLabel: string | null;
+  onEditCapacity: () => void;
 };
 
 const NOT_SELECTED: string = '';
@@ -49,15 +50,17 @@ export const AddParticipantDialog = ({
   sessionId,
   participants,
   hasKeeper,
-  isFull,
+  fullSeatLabel,
+  onEditCapacity,
 }: AddParticipantDialogProps) => {
   const formId = useId();
+  const isFull = !isNil(fullSeatLabel);
   const seatId = `${formId}-seat`;
-  const seatFullId = `${formId}-seat-full`;
-  const noteId = `${formId}-note`;
   const router = useRouter();
   const { addMessage } = useSystemMessageActions();
   const [isOpen, setIsOpen] = useState(false);
+  // 閉じ終わってから編集を開く（閉じるときのフォーカスの戻りに負けないように）
+  const [opensCapacity, setOpensCapacity] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   // ログインし直して戻した利用者。検索し直さなくても候補に出す
@@ -118,7 +121,9 @@ export const AddParticipantDialog = ({
     ({ label, value }) => ({
       label,
       value,
-      disabled: isFull && value === ParticipantTypes.PLAYER.value,
+      ...(!isNil(fullSeatLabel) && value === ParticipantTypes.PLAYER.value
+        ? { disabled: true, description: fullSeatLabel }
+        : {}),
     }),
   );
 
@@ -189,6 +194,11 @@ export const AddParticipantDialog = ({
       title="参加者を追加"
       size="md"
       dismissible={!isPending}
+      onExitComplete={() => {
+        if (!opensCapacity) return;
+        setOpensCapacity(false);
+        onEditCapacity();
+      }}
       alert={serverError}
       trigger={
         <Button
@@ -216,9 +226,8 @@ export const AddParticipantDialog = ({
             loading={isPending}
             loadingText="追加しています..."
             form={formId}
-            aria-describedby={noteId}
           >
-            追加する
+            参加を確定
           </Button>
         </>
       }
@@ -262,21 +271,27 @@ export const AddParticipantDialog = ({
                 value={field.value}
                 onValueChange={({ value }) => field.onChange(value)}
                 aria-labelledby={seatId}
-                aria-describedby={isFull ? seatFullId : undefined}
                 variant="card"
                 orientation="horizontal"
               />
             )}
           />
           {isFull ? (
-            <p id={seatFullId} className={styles.dialog_note}>
-              プレイヤーの席が埋まっています。基本情報の参加上限数を増やすと追加できます
-            </p>
+            <Button
+              type="button"
+              variant="subtle"
+              status="secondary"
+              size="sm"
+              className={styles.dialog_inlineAction}
+              onClick={() => {
+                setOpensCapacity(true);
+                setIsOpen(false);
+              }}
+            >
+              参加上限を変更
+            </Button>
           ) : null}
         </div>
-        <p id={noteId} className={styles.dialog_note}>
-          申請や承認なしで、すぐに参加が確定します。
-        </p>
       </form>
     </Modal>
   );

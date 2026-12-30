@@ -2,7 +2,7 @@ import { css, cva } from '@/styled-system/css';
 
 // PandaCSS が静的抽出できるよう、コンテナクエリのキーはリテラルで書く。
 // 設定をシートで開くかの判定は編集の面の幅で行う。shell が 768px のとき、周りの余白を除いて 720px になる。
-export const SIDE_BY_SIDE_MIN_WIDTH = 720;
+export const SETTINGS_PANEL_MIN_WIDTH = 720;
 
 export const srOnly = css({ srOnly: true });
 
@@ -39,7 +39,7 @@ export const narrowOnly = css({
   '@container two-pane-shell (min-width: 1072px)': { display: 'none' },
 });
 
-/** 設定を横に並べない幅（スマホ）では出さない */
+/** 設定をシートで開く幅（スマホ）では出さない */
 export const wideOnly = css({
   '@container two-pane-shell (max-width: 767.98px)': { display: 'none' },
 });
@@ -184,8 +184,6 @@ export const list_preset = css({
 });
 
 export const list_empty = css({
-  display: 'grid',
-  gap: '1',
   px: '4',
   py: '4',
   borderWidth: 'hairline',
@@ -195,7 +193,6 @@ export const list_empty = css({
   color: 'text.title',
   fontSize: 'sm',
   fontWeight: 'semibold',
-  '& > p + p': { fontWeight: 'normal' },
 });
 
 /** 編集と並べる幅では、面のいちばん下に置く */
@@ -217,8 +214,12 @@ export const list_limit = css({
 // 編集
 // ------------------------------------------------------------
 
+/** 編集の面と、その手前に重ねる設定の面を入れる枠 */
+export const editorPane = css({ position: 'relative' });
+
 export const form = css({
   display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
   gap: '5',
 });
 
@@ -261,18 +262,6 @@ export const editor_name = css({
   '@container two-pane-shell (min-width: 768px)': { maxW: 'lg' },
 });
 
-export const columns = css({
-  display: 'grid',
-  alignItems: 'start',
-  gap: '5',
-  '@container two-pane-shell (min-width: 768px)': {
-    gridTemplateColumns: 'minmax(0, 1fr) 300px',
-  },
-  '@container two-pane-shell (min-width: 1400px)': {
-    gridTemplateColumns: 'minmax(0, 1fr) 400px',
-  },
-});
-
 const surface = {
   p: '4',
   borderRadius: '3xl',
@@ -282,7 +271,7 @@ const surface = {
 const wideSurface = { ...surface, p: '6' } as const;
 
 /** 並びと見本。スマホでは面で囲まず、行と見本をそれぞれのカードにする */
-export const columns_main = css({
+export const channelsAndPreview = css({
   display: 'grid',
   gap: '3.5',
   minW: '0',
@@ -292,13 +281,54 @@ export const columns_main = css({
   },
 });
 
-export const columns_settings = css({
-  ...wideSurface,
-  display: 'grid',
-  gap: '4.5',
-  minW: '0',
-  '@container two-pane-shell (max-width: 767.98px)': { display: 'none' },
+/** 編集の面の右側に、保存の段も含めて手前に重ねる。中の面だけを押せるようにする */
+export const settingsPanel_positioner = css({
+  position: 'absolute',
+  insetY: '0',
+  right: '0',
+  zIndex: 'localOverlay',
+  w: 'dialogWidth.sm',
 });
+
+// 編集の面が画面より長い幅（一覧と並べない幅）では、画面の高さに収めて、ページを動かしてもついてこさせる
+export const settingsPanel = css({
+  position: 'sticky',
+  top: '6',
+  display: 'flex',
+  flexDirection: 'column',
+  h: '[min(100%, token(sizes.desktopContentHeight))]',
+  borderRadius: '3xl-plus',
+  bg: 'bg.raised',
+  boxShadow: 'card.hover',
+  outline: 'none',
+  overflow: 'hidden',
+  animationDuration: 'normal',
+  _open: {
+    animationName: 'slideInFromRight',
+    animationTimingFunction: 'standardOut',
+  },
+  _closed: {
+    animationName: 'fadeOut',
+    animationTimingFunction: 'standardIn',
+  },
+});
+
+export const settingsPanel_header = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '2.5',
+  flexShrink: '0',
+  px: '6',
+  pt: '5',
+  pb: '2',
+});
+
+export const settingsPanel_body = css({ flex: '1', minH: '0' });
+
+// 左右は、ScrollArea が取るスクロールバーの幅の空き（12px）と合わせて見出しにそろえる。
+// 下は、画面右下に固定した FAB が「上へ」「下へ」に重ならない高さを空ける
+export const settingsPanel_viewport = css({ px: '3', pt: '2', pb: '20' });
 
 export const channels = css({ display: 'grid', gap: '3.5', minW: '0' });
 
@@ -334,11 +364,6 @@ export const category = css({
   fontWeight: 'bold',
 });
 
-export const category_note = css({
-  color: 'text.secondary',
-  fontWeight: 'medium',
-});
-
 export const rows = css({
   display: 'grid',
   gap: '1.5',
@@ -372,8 +397,8 @@ export const row = css({
     pe: '1.5',
     borderRadius: 'xl-plus',
     bg: 'bg.sunken',
-    // 右に設定を並べているときだけ、どの行の設定かを示す
-    '&[data-selected]': { borderColor: 'primary.text', bg: 'bg.cardHover' },
+    // 右に設定を重ねている間だけ、どの行の設定かを示す
+    '&[data-editing]': { borderColor: 'primary.text', bg: 'bg.cardHover' },
   },
 });
 
@@ -443,12 +468,27 @@ export const row_labels = css({
   '@container two-pane-shell (min-width: 768px)': { flex: 'auto', gap: '2.5' },
 });
 
+/** 押すと設定が開くことを示す、行の右端の矢印。スマホでは札が下に並ぶので出さない */
+export const row_open = css({
+  flexShrink: '0',
+  order: '1',
+  color: 'icon.muted',
+  '@container two-pane-shell (max-width: 767.98px)': { display: 'none' },
+});
+
 /** 対象の人と投稿できるかの札。広い幅では行の右端に寄せる */
 export const row_access = css({
   display: 'flex',
   flexWrap: 'wrap',
   gap: '1',
   '@container two-pane-shell (min-width: 768px)': { order: '1', ms: 'auto' },
+});
+
+/** 設定を重ねている間はその下に隠れるので、フォーカスも止まらないようにする */
+export const row_remove = css({
+  '@container two-pane-shell (min-width: 768px)': {
+    '[data-settings-open] &': { visibility: 'hidden' },
+  },
 });
 
 export const row_issue = css({
@@ -581,7 +621,7 @@ export const preview_access = css({
 
 export const settings = cva({
   base: { display: 'grid' },
-  variants: { layout: { column: { gap: '4.5' }, sheet: { gap: '3' } } },
+  variants: { layout: { panel: { gap: '4.5' }, sheet: { gap: '3' } } },
 });
 
 export const settings_group = css({
@@ -593,6 +633,97 @@ export const settings_label = css({
   color: 'text.title',
   fontSize: 'sm',
   fontWeight: 'semibold',
+});
+
+export const name_hint = css({
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: '3',
+  color: 'text.secondary',
+  fontSize: 'xs',
+});
+
+export const name_discord = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+  minW: '0',
+  overflowWrap: 'anywhere',
+});
+
+export const name_count = css({
+  flexShrink: '0',
+  ms: 'auto',
+  '&[data-invalid="true"]': { color: 'error.text' },
+});
+
+export const access = css({ display: 'grid', gap: '1' });
+
+/** 見出しと選択肢の行で、列の位置をそろえる */
+const accessColumns = {
+  display: 'grid',
+  gridTemplateColumns: '[minmax(0, 1fr) repeat(3, 3.25rem)]',
+  alignItems: 'center',
+  columnGap: '1',
+} as const;
+
+export const access_header = css({
+  ...accessColumns,
+  color: 'text.secondary',
+  fontSize: 'xs',
+  textAlign: 'center',
+});
+
+export const access_row = css({
+  ...accessColumns,
+  minH: '12',
+  borderRadius: 'lg',
+  cursor: 'pointer',
+  '&:has(input:focus-visible)': { outline: 'focusRing' },
+});
+
+export const access_name = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
+  color: 'text.title',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+});
+
+export const access_mark = css({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: '0',
+  w: '5',
+  h: '5',
+  borderRadius: 'full',
+  borderWidth: 'thin',
+  borderStyle: 'solid',
+  borderColor: 'text.placeholder',
+  color: 'transparent',
+  _checked: {
+    bg: 'primary.default',
+    borderColor: 'primary.default',
+    color: 'text.white',
+  },
+});
+
+export const access_ability = cva({
+  base: {
+    display: 'grid',
+    justifyItems: 'center',
+    gap: '0.5',
+    fontSize: 'xs',
+    whiteSpace: 'nowrap',
+  },
+  variants: {
+    ability: {
+      write: { color: 'text.body' },
+      read: { color: 'text.body' },
+      hidden: { color: 'text.secondary' },
+    },
+  },
 });
 
 export const position = css({

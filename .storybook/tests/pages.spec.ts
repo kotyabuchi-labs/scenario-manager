@@ -390,7 +390,9 @@ test(
   },
   async ({ page }) => {
     await openPageStory(page, 'pages-sessions-一覧--failed');
-    await expect(page.getByText('一覧を取得できませんでした。')).toBeVisible();
+    await expect(
+      page.getByText('セッションの一覧を取得できませんでした'),
+    ).toBeVisible();
   },
 );
 

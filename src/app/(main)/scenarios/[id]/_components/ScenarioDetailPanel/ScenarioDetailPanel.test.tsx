@@ -168,9 +168,7 @@ describe('ScenarioDetailPanel', () => {
     expect(reviews).toHaveAttribute('id', SCENARIO_DETAIL_SECTION_IDS.reviews);
     expect(reviews).toHaveAttribute('aria-labelledby', reviewHeading.id);
     expect(
-      within(reviews).getByText(
-        'まだレビューがありません。最初の感想を書いてみませんか？',
-      ),
+      within(reviews).getByText('まだレビューがありません'),
     ).toBeInTheDocument();
   });
 
@@ -277,7 +275,7 @@ describe('ScenarioDetailPanel', () => {
     ).not.toBeInTheDocument();
     const reviews = within(screen.getByRole('region', { name: 'レビュー' }));
     expect(reviews.getByRole('img', { name: '評価 5 / 5' })).toBeVisible();
-    expect(reviews.getByText('ネタバレを含むため隠しています')).toBeVisible();
+    expect(reviews.getByText('ネタバレ')).toBeVisible();
     const reveal = reviews.getByRole('button', { name: /^表示する$/ });
     await user.click(reveal);
 

@@ -6,7 +6,11 @@ import * as styles from './styles';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Input } from '@/components/elements/input';
 import { Textarea } from '@/components/elements/textarea';
-import { PROFILE_TEXT_MAX_LENGTH, USER_NAME_RULE } from '@/lib/profileFields';
+import {
+  NICKNAME_MAX_LENGTH,
+  PROFILE_TEXT_MAX_LENGTH,
+  USER_NAME_RULE,
+} from '@/lib/profileFields';
 
 import type { ProfileFormValues } from './schema';
 
@@ -23,7 +27,8 @@ export const ProfileBasicSection = ({
     register,
     formState: { errors },
   } = useFormContext<ProfileFormValues>();
-  const bio = useWatch({ control, name: 'bio' });
+  const [nickname, bio] = useWatch({ control, name: ['nickname', 'bio'] });
+  const nicknameHasError = !isNil(errors.nickname);
   const bioHasError = !isNil(errors.bio);
 
   return (
@@ -43,18 +48,27 @@ export const ProfileBasicSection = ({
             id="nickname"
             required
             readOnly={isPending}
-            aria-invalid={!isNil(errors.nickname)}
-            aria-describedby="nickname-hint"
+            aria-invalid={nicknameHasError}
+            aria-describedby={
+              nicknameHasError
+                ? 'nickname-count nickname-error'
+                : 'nickname-count'
+            }
             focusStyle="field"
             {...register('nickname')}
           />
-          <div id="nickname-hint" className={styles.field_hint}>
-            {isNil(errors.nickname) ? (
-              'セッションや募集に表示される名前です。50文字まで'
-            ) : (
+          <span
+            id="nickname-count"
+            className={styles.field_count}
+            data-invalid={nicknameHasError}
+          >
+            {nickname.length} / {NICKNAME_MAX_LENGTH}
+          </span>
+          {nicknameHasError ? (
+            <div id="nickname-error">
               <FieldError error={errors.nickname} />
-            )}
-          </div>
+            </div>
+          ) : null}
         </div>
 
         <div className={styles.field}>
@@ -75,7 +89,7 @@ export const ProfileBasicSection = ({
           />
           <div id="userName-hint" className={styles.field_hint}>
             {isNil(errors.userName) ? (
-              `${USER_NAME_RULE}。プロフィールのURLになります`
+              USER_NAME_RULE
             ) : (
               <FieldError error={errors.userName} />
             )}
@@ -96,7 +110,7 @@ export const ProfileBasicSection = ({
           hasError={bioHasError}
           aria-describedby={bioHasError ? 'bio-count bio-error' : 'bio-count'}
           focusStyle="field"
-          placeholder="遊んでいるシステムや、好きな卓の雰囲気など"
+          placeholder="例: エモクロアをよく遊びます。まったり進む卓が好きです。"
           {...register('bio')}
         />
         <span

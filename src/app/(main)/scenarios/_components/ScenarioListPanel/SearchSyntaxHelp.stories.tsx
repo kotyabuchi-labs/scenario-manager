@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { SearchSyntaxHelp } from './SearchSyntaxHelp';
 
@@ -7,7 +7,11 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta = {
   title: 'Pages/Scenarios/一覧/Components/SearchSyntaxHelp',
   component: SearchSyntaxHelp,
-  args: { id: 'search-syntax-help' },
+  args: {
+    id: 'search-syntax-help',
+    onSelectExample: fn(),
+    getSearchInput: () => null,
+  },
 } satisfies Meta<typeof SearchSyntaxHelp>;
 
 export default meta;
@@ -34,9 +38,8 @@ export const Opened: Story = {
       name: '検索の書き方の本文',
     });
     await expect(body).toHaveAttribute('tabindex', '0');
-    await expect(within(body).getByText('author:作者名')).toBeInTheDocument();
     await expect(
-      within(body).getByRole('heading', { name: '入力中の操作' }),
+      within(body).getByRole('button', { name: 'author:霧島' }),
     ).toBeInTheDocument();
   },
 };

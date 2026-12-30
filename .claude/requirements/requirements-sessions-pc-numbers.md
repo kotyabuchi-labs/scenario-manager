@@ -70,7 +70,7 @@
 - id: sessions.pc-numbers.assign.options
   kind: behavior
   status: active
-  statement: 進行役がプレイヤーの番号の欄を開くと、「未割り当て」と、PC1 から、確定したプレイヤーと空いている席の合計（8を超えるか制限なしなら8）までの番号が並び、ほかのプレイヤーが担当している番号には「〇〇が担当」と添えられる
+  statement: 進行役がプレイヤーの番号の欄を開くと、「自動」と、PC1 から、確定したプレイヤーと空いている席の合計（8を超えるか制限なしなら8）までの番号が並び、ほかのプレイヤーが担当している番号には「〇〇が担当」と添えられる
 - id: sessions.pc-numbers.assign.save
   kind: behavior
   status: active
@@ -83,12 +83,12 @@
 - id: sessions.pc-numbers.assign.clear
   kind: behavior
   status: active
-  statement: 進行役が「未割り当て」を選ぶと、その人の番号が外れ、再読み込みしても「未割り当て」のまま表示される
+  statement: 進行役が「自動」を選ぶと、その人の番号が外れ、再読み込みしても「自動」のまま表示される
   conditions:
     - id: shown-at-once
-      expectation: 「未割り当て」を選ぶと、サーバーの応答を待たずに「未割り当て」と表示される
+      expectation: 「自動」を選ぶと、サーバーの応答を待たずに「自動」と表示される
     - id: persists
-      expectation: 外した番号が、再読み込みしたセッション詳細でも「未割り当て」のまま表示される
+      expectation: 外した番号が、再読み込みしたセッション詳細でも「自動」のまま表示される
 - id: sessions.pc-numbers.assign.overlap
   kind: behavior
   status: active
@@ -99,8 +99,12 @@
   statement: 重なりを選び直して解消すると、エラーが消え、重なっていた間に選んだ番号もまとめて保存される
 - id: sessions.pc-numbers.assign.hint
   kind: behavior
-  status: active
+  status: retired
   statement: 進行役の参加者の欄に、番号が Discord の PC 別・密談チャンネルの権限を決めること、未割り当ての人は参加が確定した順に空いている番号へ入ること、番号が進行役と本人にだけ見えることが表示される
+- id: sessions.pc-numbers.assign.badges
+  kind: behavior
+  status: active
+  statement: 進行役の参加者の欄に、番号が Discord の権限と共通であることを示す「担当PC（Discordの権限と共通）」と、「GMと本人だけに表示」の札が表示される
 - id: sessions.pc-numbers.assign.ended
   kind: behavior
   status: active
@@ -194,6 +198,10 @@
   status: accepted
   decision: プレイヤーが抜けたら番号をすぐ空ける。戻っても元の番号には戻さない
   reason: 代わりに入った人が、空いた PC をそのまま引き継げるようにする
+- id: sessions.decision.pc-numbers-auto-label
+  status: accepted
+  decision: 番号を選んでいないプレイヤーの選択肢は「自動」とし、どの番号に入るかは画面に出さない
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。番号は参加が確定した順に空いているところへ入るが、Discord のチャンネルを作ったあとは前に入った番号も引き継ぐため、画面では確かな番号を言えない
 ```
 
 ## 10. 未決定事項

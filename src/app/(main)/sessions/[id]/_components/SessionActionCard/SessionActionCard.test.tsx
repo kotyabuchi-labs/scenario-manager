@@ -34,6 +34,7 @@ const props = {
   session: mockSession,
   userRole: 'guest',
   currentUserId: '01HPLAYER000000000000000001',
+  onEditCapacity: () => {},
 } satisfies SessionActionCardProps;
 
 describe('SessionActionCard', () => {
@@ -46,9 +47,6 @@ describe('SessionActionCard', () => {
       card.getByRole('heading', { level: 2, name: '参加を申請する' }),
     ).toBeVisible();
     expect(card.getByText('あと3人募集中')).toBeVisible();
-    expect(
-      card.getByText('募集内容をご確認のうえお申し込みください'),
-    ).toBeVisible();
     await user.click(card.getByRole('button', { name: '参加申請' }));
     expect(
       await screen.findByRole('dialog', { name: 'セッションに参加申請' }),
@@ -100,7 +98,6 @@ describe('SessionActionCard', () => {
     expect(
       card.getByRole('heading', { level: 2, name: '承認待ち' }),
     ).toBeVisible();
-    expect(card.getByText('参加申請の承認をお待ちください')).toBeVisible();
     await user.click(card.getByRole('button', { name: '申請取り消し' }));
 
     const dialog = within(
@@ -122,17 +119,14 @@ describe('SessionActionCard', () => {
   it.each([
     {
       hasAvailabilitySubmission: false,
-      description: 'スケジュールを提出してください',
       linkName: 'スケジュールを提出',
     },
     {
       hasAvailabilitySubmission: true,
-      description: 'スケジュールは提出済みです。日程の確定をお待ちください',
       linkName: 'スケジュールを更新',
     },
   ])('$linkNameを案内し、辞退ダイアログを開ける', async ({
     hasAvailabilitySubmission,
-    description,
     linkName,
   }) => {
     const user = userEvent.setup();
@@ -151,7 +145,9 @@ describe('SessionActionCard', () => {
     expect(
       card.getByRole('heading', { level: 2, name: '参加中のセッション' }),
     ).toBeVisible();
-    expect(card.getByText(description)).toBeVisible();
+    expect(card.queryAllByText('スケジュール提出済み')).toHaveLength(
+      hasAvailabilitySubmission ? 1 : 0,
+    );
     expect(card.getByRole('link', { name: linkName })).toHaveAttribute(
       'href',
       expect.stringContaining(
@@ -166,7 +162,7 @@ describe('SessionActionCard', () => {
     ).toBeVisible();
   });
 
-  it('日程確定後は開催を案内し、辞退だけを表示する', () => {
+  it('日程確定後は辞退だけを表示する', () => {
     render(
       <SessionActionCard
         {...props}
@@ -179,7 +175,6 @@ describe('SessionActionCard', () => {
     const card = within(
       screen.getByRole('region', { name: '参加中のセッション' }),
     );
-    expect(card.getByText('開催をお待ちください')).toBeVisible();
     expect(card.queryByRole('link')).not.toBeInTheDocument();
     expect(card.getByRole('button', { name: '辞退する' })).toBeEnabled();
   });

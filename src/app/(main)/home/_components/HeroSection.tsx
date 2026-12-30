@@ -10,15 +10,6 @@ type HeroSectionProps = Pick<
   'userName' | 'today' | 'todayLabel' | 'nextSession'
 >;
 
-const getSubtitle = (nextSession: HeroSectionProps['nextSession']) => {
-  if (nextSession === 'unavailable') {
-    return '次のセッションの日程を取得できませんでした。';
-  }
-  return nextSession
-    ? '次のセッションの準備はできていますか？'
-    : '今日も素晴らしい冒険を始めましょう。';
-};
-
 export const HeroSection = ({
   userName,
   today,
@@ -33,7 +24,11 @@ export const HeroSection = ({
       <h2 id="home-greeting" className={styles.greetingTitle}>
         ようこそ、{userName}さん
       </h2>
-      <p className={styles.greetingSubtitle}>{getSubtitle(nextSession)}</p>
+      {nextSession === 'unavailable' ? (
+        <p className={styles.greetingSubtitle}>
+          次のセッションの日程を取得できませんでした。
+        </p>
+      ) : null}
     </div>
 
     {nextSession && nextSession !== 'unavailable' ? (

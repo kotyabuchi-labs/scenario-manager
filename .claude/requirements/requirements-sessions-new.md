@@ -35,6 +35,22 @@
   kind: behavior
   status: active
   statement: 作成画面の「募集での見え方」には、作成者が GM なら作成者の名前が、作成者が GM でなければ招待の並びで最初の GM の名前が、GM がいなければ作成者の名前が表示される
+- id: sessions.new.preview.unlisted
+  kind: behavior
+  status: active
+  statement: 全体公開かフォロワーのみでシナリオを選んでいない間は、「募集での見え方」に「募集一覧に非表示・シナリオ未設定」の札が表示され、シナリオを選ぶと消える
+- id: sessions.new.schedule.mode
+  kind: behavior
+  status: active
+  statement: 作成画面の「開催日時」は「スケジュール調整」と「日時を指定」から選べ、開いたときは「スケジュール調整」で、日時の欄は「日時を指定」を選んだときにだけ表示される
+- id: sessions.new.schedule.keep-dates
+  kind: behavior
+  status: active
+  statement: 「日時を指定」で入れた日時は、「スケジュール調整」に切り替えても消えず、「日時を指定」に戻すとまた表示される。「スケジュール調整」のまま作成すると、入れた日時は保存されない
+- id: sessions.new.scenario.latest
+  kind: behavior
+  status: active
+  statement: シナリオを選ぶ画面を開くと、検索する前から、登録の新しいシナリオが「新着シナリオ」として並ぶ
 ```
 
 ## 6. 業務ルールと不変条件
@@ -101,6 +117,10 @@
   status: accepted
   decision: 作成のときに GM として招待した人は、2人以上いても全員をセッションの主催者にする。一覧などに1人だけ出す GM は、招待の並びで最初の人にする
   reason: 2026-12-26 にユーザーが、2人目以降の GM も GM と同じ権限にすると決めた。同じ GM の枠なのに、申請の承認や日程の確定ができる人とできない人がいた
+- id: sessions.decision.new-schedule-mode
+  status: accepted
+  decision: 開催日時はスイッチではなくタブの「スケジュール調整」「日時を指定」で選び、切り替えても入れた日時を消さない
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。2つの進め方が並んで見えるので説明が要らない。切り替えで入力が消えると、見比べただけで入れ直しになる
 ```
 
 ## 10. 未決定事項

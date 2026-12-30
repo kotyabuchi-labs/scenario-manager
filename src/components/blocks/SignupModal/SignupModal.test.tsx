@@ -467,13 +467,13 @@ describe('SignupModal', () => {
   it('追加情報に自己紹介と好きなシナリオだけを表示する', () => {
     render(<Step2Default />);
 
-    const bio = screen.getByLabelText('自己紹介（500文字以内）');
+    const bio = screen.getByLabelText('自己紹介');
     expect(bio).toHaveAttribute(
       'placeholder',
       '例: TRPGが大好きです。CoC7版をメインに遊んでいます。',
     );
     expect(bio).toHaveAccessibleDescription('0 / 500文字');
-    const scenarios = screen.getByLabelText('好きなシナリオ（500文字以内）');
+    const scenarios = screen.getByLabelText('好きなシナリオ');
     expect(scenarios).toHaveAttribute('placeholder', '例: 狂気山脈、悪霊の家');
     expect(scenarios).toHaveAccessibleDescription('0 / 500文字');
     expect(screen.queryByText('好きなシステム')).not.toBeInTheDocument();
@@ -538,7 +538,7 @@ describe('SignupModal', () => {
       meta: {
         criteria: [
           'profile.signup.dm-choice-completes',
-          'profile.signup.success',
+          'profile.signup.completed',
           'profile.a11y.signup-focus',
         ],
       },
@@ -559,9 +559,6 @@ describe('SignupModal', () => {
         discordDmEnabled: true,
       });
       const dialog = screen.getByRole('dialog');
-      expect(
-        within(dialog).getByText('プロフィールはいつでも編集できます'),
-      ).toBeVisible();
       expect(
         within(dialog).getAllByText('登録が完了しました！').at(-1),
       ).toBeVisible();

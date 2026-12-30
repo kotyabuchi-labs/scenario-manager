@@ -23,12 +23,6 @@ export const card_title = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const card_hint = css({
-  color: 'text.secondary',
-  fontSize: 'sm',
-  fontWeight: 'normal',
-});
-
 export const card_form = css({
   display: 'grid',
   gap: '4',
@@ -73,11 +67,6 @@ export const pending_icon = css({
   borderRadius: 'xl-plus',
   bg: 'info.subtle',
   color: 'info.text',
-});
-
-export const pending_description = css({
-  fontSize: 'sm',
-  lineHeight: 'relaxed',
 });
 
 export const pending_cancel = css({

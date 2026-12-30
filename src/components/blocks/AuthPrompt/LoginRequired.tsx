@@ -10,14 +10,11 @@ import { LinkButton } from '@/components/elements/link-button';
 
 type LoginRequiredProps = {
   message: string;
-  title?: string;
+  title: string;
 };
 
 /** 認証が必要な画面にログインの案内と操作を表示する。 */
-export const LoginRequired = ({
-  message,
-  title = 'ログインが必要です',
-}: LoginRequiredProps) => {
+export const LoginRequired = ({ message, title }: LoginRequiredProps) => {
   const headingId = useId();
   const openAuthPrompt = useAuthPrompt();
   const hasOpened = useRef(false);

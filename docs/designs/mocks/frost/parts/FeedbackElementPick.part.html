@@ -41,7 +41,7 @@
 
         <label class="field" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 16px">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6962" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
-          <input type="search" aria-label="キーワード" placeholder="セッション名・募集文" style="flex-grow: 1; min-width: 0; font-size: 15px">
+          <input type="search" aria-label="キーワード" placeholder="例: 初心者歓迎、夜明けのない図書館" style="flex-grow: 1; min-width: 0; font-size: 15px">
         </label>
 
         <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
@@ -81,7 +81,6 @@
             <input type="date" aria-label="開催日の終了" style="flex-grow: 1; min-width: 0">
             <span style="flex: 0 0 auto; color: #5f6962">まで</span>
           </label>
-          <span style="padding: 0 4px; font-size: 12px; line-height: 1.6; color: #5f6962">日程が未定の募集は、開催日を指定すると外れます</span>
         </fieldset>
       </section>
 
@@ -89,7 +88,6 @@
       <main class="panel" style="flex: 1 1 0; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 32px; border-radius: 28px; display: flex; flex-direction: column; gap: 22px">
         <div style="display: flex; align-items: center; gap: 12px">
           <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">募集</h1>
-          <span style="font-size: 14px; color: #5f6962">参加するセッションを見つける</span>
           <div style="flex-grow: 1"></div>
           <span aria-live="polite" style="font-size: 14px; color: #3f4942">{{resultCount}}件</span>
           <div role="group" aria-label="並び替え" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #ebefec">
@@ -114,7 +112,6 @@
         <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
           <div class="surface" style="padding: 48px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
             <strong style="font-size: 17px">条件に合う募集はありません</strong>
-            <span style="font-size: 14px; color: #5f6962">状態やゲームシステムの条件を外してみてください</span>
           </div>
         </sc-if>
 
@@ -159,7 +156,6 @@
             </article>
           </sc-for>
         </div>
-        <p style="margin: 0; text-align: center; font-size: 13px; color: #5f6962">すべての募集を表示しました</p>
       </main>
     </div>
   </div>
@@ -223,8 +219,8 @@ class Component extends DCLogic {
     }));
 
     const phaseOpts = [
-      { id: 'RECRUITING', name: '募集中', hint: '席が空いている' },
-      { id: 'PREPARATION', name: '準備中', hint: '補欠・追加募集' },
+      { id: 'RECRUITING', name: '募集中', hint: '' },
+      { id: 'PREPARATION', name: '準備中', hint: '申請締め切り後' },
     ].map((p) => {
       const on = !!this.state.phases[p.id];
       return {

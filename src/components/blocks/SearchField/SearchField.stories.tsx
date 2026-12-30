@@ -9,7 +9,7 @@ const meta = {
   component: SearchField,
   args: {
     label: 'フィードバックを検索',
-    placeholder: '同じ要望がないか探す',
+    placeholder: '例: 募集の絞り込み',
     value: '',
     onChange: () => {},
     onSubmit: () => {},

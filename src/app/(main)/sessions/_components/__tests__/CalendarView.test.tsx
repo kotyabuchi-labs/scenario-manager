@@ -531,9 +531,6 @@ describe('CalendarView', () => {
 
     const toggle = screen.getByRole('switch', { name: OVERLAY_LABEL });
     const table = within(screen.getByRole('table', { name: DECEMBER }));
-    expect(toggle).toHaveAccessibleDescription(
-      '日程を調整中の卓に出した空き時間',
-    );
     expect(toggle).not.toBeChecked();
     expect(await table.findByRole('link')).toBeVisible();
     expect(fetcher).toHaveBeenCalledExactlyOnceWith(

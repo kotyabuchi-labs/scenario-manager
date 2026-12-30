@@ -1,4 +1,4 @@
-import { css, cva, cx } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 import type { RecipeVariantProps } from '@/styled-system/css';
 
@@ -86,8 +86,6 @@ export const hint = css({
   color: 'text.secondary',
   fontSize: 'xs',
 });
-
-export const dateHint = cx(hint, css({ px: '1' }));
 
 export const fieldError = css({
   px: '1',

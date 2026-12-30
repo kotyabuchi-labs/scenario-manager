@@ -7,7 +7,7 @@ import {
   useFormContext,
   useWatch,
 } from 'react-hook-form';
-import { PlusIcon, TrashIcon } from '@phosphor-icons/react/ssr';
+import { Heart, PlusIcon, TrashIcon } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
@@ -21,45 +21,43 @@ import { FormField } from '@/components/elements/form-field';
 import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input';
 import { NumberInput } from '@/components/elements/number-input';
+import { RadioGroup } from '@/components/elements/radio-group';
 import { Switch } from '@/components/elements/switch';
 
 import type { SessionFormInput } from '../schema';
 
 const emptySchedule = { from: '', to: '' };
 
+const SCHEDULE_TYPE_ITEMS = [
+  { label: 'スケジュール調整', value: 'later' },
+  { label: '日時を指定', value: 'specify' },
+];
+
 type OtherSectionProps = {
   id?: string;
-  /** 選んだ公開範囲の説明を書いた要素の id */
-  visibilityNoteId?: string | undefined;
 };
 
-export const OtherSection = ({ id, visibilityNoteId }: OtherSectionProps) => {
+export const OtherSection = ({ id }: OtherSectionProps) => {
   const headingId = useId();
   const dateLabelId = useId();
-  const dateDescriptionId = useId();
   const beginnerLabelId = useId();
-  const beginnerDescriptionId = useId();
   const {
     control,
     getValues,
     register,
-    setValue,
     formState: { errors },
   } = useFormContext<SessionFormInput>();
   const scheduleType = useWatch({ name: 'scheduleType', control });
   const scheduleCandidates = useWatch({ name: 'scheduleCandidates', control });
-  const { fields, append, remove, replace } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'scheduleCandidates',
   });
   const lastAutoAppendId = useRef<string | null>(null);
 
   useEffect(() => {
-    if (scheduleType !== 'specify') {
-      if (fields.length > 0) replace([]);
-      lastAutoAppendId.current = null;
-      return;
-    }
+    // 入力した日時は、切り替えて戻したときのために残す
+    if (scheduleType !== 'specify') return;
 
     const lastField = fields.at(-1);
     if (isNil(lastField)) {
@@ -75,7 +73,7 @@ export const OtherSection = ({ id, visibilityNoteId }: OtherSectionProps) => {
       lastAutoAppendId.current = lastField.id;
       append(emptySchedule, { shouldFocus: false });
     }
-  }, [append, fields, getValues, replace, scheduleCandidates, scheduleType]);
+  }, [append, fields, getValues, scheduleCandidates, scheduleType]);
 
   return (
     <section
@@ -90,26 +88,20 @@ export const OtherSection = ({ id, visibilityNoteId }: OtherSectionProps) => {
 
       <div className={styles.settingSurface}>
         <div className={styles.settingRow}>
-          <div className={styles.settingText}>
-            <span id={dateLabelId} className={styles.settingTitle}>
-              開催日時を指定
-            </span>
-            <p id={dateDescriptionId} className={styles.settingDescription}>
-              オフにすると、参加者のスケジュールを集めてから日程を決めます
-            </p>
-          </div>
+          <span id={dateLabelId} className={styles.settingTitle}>
+            開催日時
+          </span>
           <Controller
             name="scheduleType"
             control={control}
             render={({ field }) => (
-              <Switch
-                checked={field.value === 'specify'}
-                onCheckedChange={({ checked }) => {
-                  field.onChange(checked ? 'specify' : 'later');
-                  if (!checked) setValue('scheduledAt', null);
-                }}
-                ariaLabelledBy={dateLabelId}
-                ariaDescribedBy={dateDescriptionId}
+              <RadioGroup
+                variant="segment"
+                aria-labelledby={dateLabelId}
+                name={field.name}
+                items={SCHEDULE_TYPE_ITEMS}
+                value={field.value ?? 'later'}
+                onValueChange={({ value }) => field.onChange(value)}
               />
             )}
           />
@@ -237,18 +229,14 @@ export const OtherSection = ({ id, visibilityNoteId }: OtherSectionProps) => {
 
       <div className={styles.settingSurface}>
         <div className={styles.settingRow}>
-          <div className={styles.settingText}>
-            <div className={styles.beginnerTitle}>
-              <span id={beginnerLabelId} className={styles.settingTitle}>
-                初心者歓迎
-              </span>
-              <Badge size="xs" variant="muted">
-                おすすめ
-              </Badge>
-            </div>
-            <p id={beginnerDescriptionId} className={styles.settingDescription}>
-              募集一覧で目印が付きます
-            </p>
+          <div className={styles.beginnerTitle}>
+            <span id={beginnerLabelId} className={styles.beginnerLabel}>
+              <Heart size={14} aria-hidden="true" />
+              初心者歓迎
+            </span>
+            <Badge size="xs" variant="muted">
+              おすすめ
+            </Badge>
           </div>
           <Controller
             name="isBeginnerFriendly"
@@ -258,7 +246,6 @@ export const OtherSection = ({ id, visibilityNoteId }: OtherSectionProps) => {
                 checked={field.value ?? false}
                 onCheckedChange={({ checked }) => field.onChange(checked)}
                 ariaLabelledBy={beginnerLabelId}
-                ariaDescribedBy={beginnerDescriptionId}
               />
             )}
           />
@@ -273,8 +260,6 @@ export const OtherSection = ({ id, visibilityNoteId }: OtherSectionProps) => {
             <SessionVisibilityField
               value={field.value}
               onChange={(visibility) => field.onChange(visibility)}
-              orientation="horizontal"
-              describedBy={visibilityNoteId}
             />
           )}
         />

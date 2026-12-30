@@ -521,5 +521,213 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:2bf55027369da017466510496862670e99a3a8d39181aa2fd953dd652b443184",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック詳細Storyでフィードバックを送ると、完了の表示に送った投稿へのリンク「投稿を見る」が出る。",
+        "basis": [
+          "src/components/blocks/FeedbackModal/FeedbackModal.tsx",
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sent-post-link-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0d28bd1858cda53692fb8b9e96fa8f04fe6834a9ad48de4e7f543cabb4520af2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのフィードバック詳細Storyでフィードバックを送ると、送った投稿の詳細へ移る「投稿を見る」が表示される。",
+        "basis": [
+          "src/components/blocks/FeedbackModal/FeedbackModal.tsx",
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sent-post-link-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4bd3e101a220e3c1ea3095faa77fd4069915c09dbad2678b94f44d5abf16d597",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「サービスについて」Storyで目次の「権利表記」の項目が、権利表記の節へのリンク（#sec-copyright）になっている。",
+        "basis": [
+          "src/components/blocks/SectionToc/SectionToc.tsx",
+          "src/app/(main)/about/AboutPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "about-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2bd85e558d01aeee9da1421409b9ccc8b1d0260276f2411f9d0ac1759754e0b3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「サービスについて」Storyで目次の「権利表記」を押すと、その項目が今いる節（aria-current=location）になる。",
+        "basis": [
+          "src/components/blocks/SectionToc/SectionToc.tsx",
+          "src/app/(main)/about/AboutPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "about-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:800c5617eeb51a80de738abe467209feaa9d998f00197f36e9f5f98e5756083b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのマイページStoryで目次の「書いたレビュー」の項目が、その節へのリンク（#sec-review）になっている。",
+        "basis": [
+          "src/components/blocks/SectionToc/SectionToc.tsx",
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "user-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f9c144ac572f95e2cd7fba8aa388aa6077db91030c1f81a567eeb2491b9a61f7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのマイページStoryで目次の「書いたレビュー」を押すと、その項目が今いる節（aria-current=location）になる。",
+        "basis": [
+          "src/components/blocks/SectionToc/SectionToc.tsx",
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "user-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bb18801e91545f83fb302939e33b9e5d52fef667c6c89bfa38c3e429ba436514",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのマイページStoryで「目次」のダイアログの「遊んだセッション」が、その節へのリンク（#sec-history）になっている。",
+        "basis": [
+          "src/components/blocks/SectionToc/SectionToc.tsx",
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "user-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:79dbd7972c2bf494eb01eb8bc38401d00765773166232e83703077612d7bf596",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのマイページStoryで「目次」のダイアログの「遊んだセッション」を押すとダイアログが閉じ、開き直すとその項目が今いる節になっている。",
+        "basis": [
+          "src/components/blocks/SectionToc/SectionToc.tsx",
+          "src/app/(main)/users/[id]/UserDetailPage.stories.tsx",
+          ".storybook/tests/page-primary-actions.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "user-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

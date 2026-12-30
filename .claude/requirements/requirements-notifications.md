@@ -171,6 +171,10 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 種類のチェックをすべて外すと、通知は1件も表示されず、「通知の種類が選ばれていません」と表示される
+- id: notifications.list.filter-category-select-all
+  kind: behavior
+  status: active
+  statement: 「通知の種類が選ばれていません」の表示の「すべての種類を選択」を押すと、すべての種類にチェックが入り、通知が表示される
 - id: notifications.list.default-unread
   kind: behavior
   status: active

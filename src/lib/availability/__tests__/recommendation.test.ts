@@ -54,7 +54,6 @@ describe('buildScheduleRecommendations', () => {
       'all_users',
       'required_users_only',
     ]);
-    expect(groups[1]?.note).toBe('ここから下は観戦者が参加できない候補です');
 
     const allUsersFirst = groups[0]?.items[0];
     expect(allUsersFirst?.timeBlocks).toEqual([

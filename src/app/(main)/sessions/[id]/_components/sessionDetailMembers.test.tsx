@@ -173,11 +173,7 @@ describe('参加者を外す', () => {
       await waitFor(() => expect(message).toHaveFocus());
       expect(message).not.toBeRequired();
       expect(message).toHaveAttribute('maxlength', '200');
-      expect(
-        within(dialog).getByText(
-          'メッセージを書かなくても、外したことは本人に通知されます。',
-        ),
-      ).toBeVisible();
+      expect(within(dialog).getByText('本人に通知されます')).toBeVisible();
       expect(within(dialog).queryByText(/GMがいなくなります/)).toBeNull();
 
       await press(user, dialog, 'キャンセル');
@@ -365,8 +361,7 @@ describe('参加者を外す', () => {
 });
 
 const ADD_FAILED = '参加者を追加できませんでした';
-const SEAT_FULL =
-  'プレイヤーの席が埋まっています。基本情報の参加上限数を増やすと追加できます';
+const SEAT_FULL = '満席 1 / 1';
 const toSummary = (userId: string, nickname: string): UserSummary => ({
   user_id: userId,
   user_name: `user-${nickname}`,
@@ -550,7 +545,7 @@ describe('参加者を追加する', () => {
     const user = userEvent.setup();
     await openAsManager();
     const dialog = await openAdd(user);
-    await press(user, dialog, '追加する');
+    await press(user, dialog, '参加を確定');
     expect(
       await within(dialog).findByText('追加する利用者を選んでください'),
     ).toBeVisible();
@@ -567,7 +562,7 @@ describe('参加者を追加する', () => {
     expect(
       await within(dialog).findByRole('radio', { name: /代役の人/ }),
     ).not.toBeChecked();
-    await press(user, dialog, '追加する');
+    await press(user, dialog, '参加を確定');
     expect(
       await within(dialog).findByText('追加する利用者を選んでください'),
     ).toBeVisible();
@@ -578,7 +573,7 @@ describe('参加者を追加する', () => {
     '追加すると、保存中は押せなくなり、閉じて参加者の欄に加わり、追加したことを伝える',
     {
       meta: {
-        criteria: ['sessions.participation.add.done'],
+        criteria: ['sessions.participation.add.confirm-done'],
         commonEvidence: ['session-add-participant-pending'],
       },
     },
@@ -586,13 +581,10 @@ describe('参加者を追加する', () => {
       const user = userEvent.setup();
       const page = await openAsManager();
       const dialog = await openAdd(user);
-      expect(
-        within(dialog).getByText('申請や承認なしで、すぐに参加が確定します。'),
-      ).toBeVisible();
       await selectNewcomer(user, dialog);
       await user.click(seatOption(dialog, '観戦者'));
       const { respond } = holdResponse(addParticipantAction);
-      await press(user, dialog, '追加する');
+      await press(user, dialog, '参加を確定');
       await user.keyboard('{Escape}');
       await user.click(within(dialog).getByText('追加しています...'));
       expect(dialog).toBeVisible();
@@ -628,8 +620,15 @@ describe('参加者を追加する', () => {
   );
 
   it(
-    'プレイヤーの席が埋まっていると、プレイヤーを選べず、増やし方を伝える',
-    { meta: { criteria: ['sessions.participation.add.seat-full'] } },
+    'プレイヤーの席が埋まっていると、プレイヤーを選べず、参加上限を変える欄へ移れる',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.add.full-badge',
+          'sessions.participation.add.raise-max',
+        ],
+      },
+    },
     async () => {
       const user = userEvent.setup();
       for (const { maxParticipantCount, remainingSeatCount, isFull } of [
@@ -644,7 +643,14 @@ describe('参加者を追加する', () => {
           expect(seat).toBeDisabled();
           expect(seat).not.toBeChecked();
           expect(seatOption(dialog, '観戦者')).toBeChecked();
-          expect(within(dialog).getByText(SEAT_FULL)).toBeVisible();
+          expect(seat).toHaveAccessibleDescription(SEAT_FULL);
+          await press(user, dialog, '参加上限を変更');
+          await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+          const capacity = await region('基本情報').findByRole('spinbutton', {
+            name: '参加上限の人数',
+          });
+          expect(capacity).toHaveValue('1');
+          await waitFor(() => expect(capacity).toHaveFocus());
         } else {
           expect(seat).toBeChecked();
           expect(within(dialog).queryByText(SEAT_FULL)).toBeNull();
@@ -670,7 +676,7 @@ describe('参加者を追加する', () => {
       const dialog = await openAdd(user);
       await selectNewcomer(user, dialog);
       await user.click(seatOption(dialog, '観戦者'));
-      await press(user, dialog, '追加する');
+      await press(user, dialog, '参加を確定');
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
         ADD_FAILED,
       );
@@ -695,7 +701,7 @@ describe('参加者を追加する', () => {
       await openAsManager();
       const dialog = await openAdd(user);
       await selectNewcomer(user, dialog);
-      await press(user, dialog, '追加する');
+      await press(user, dialog, '参加を確定');
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
         '結果を確認できませんでした。ページを再読み込みして、参加者を確かめてください',
       );

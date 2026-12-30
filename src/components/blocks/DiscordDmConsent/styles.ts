@@ -6,13 +6,6 @@ export const explanation = css({
   gap: '4.5',
 });
 
-export const intro = css({
-  display: 'grid',
-  gap: '1',
-  fontSize: 'supporting',
-  color: 'text.secondary',
-});
-
 export const question = css({
   fontSize: 'bodyCompact',
   fontWeight: 'semibold',
@@ -31,7 +24,9 @@ export const noticeList = css({
 export const notice = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '3.5',
+  flexWrap: 'wrap',
+  columnGap: '3',
+  rowGap: '1',
   px: '1',
   py: '3',
   '& + &': {
@@ -51,34 +46,18 @@ export const noticeIcon = css({
   color: 'text.body',
 });
 
-export const noticeText = css({
-  display: 'grid',
-  gap: '0.5',
-  fontSize: 'xs',
-  color: 'text.body',
-});
-
 export const noticeTitle = css({
   fontSize: 'sm',
   fontWeight: 'semibold',
   color: 'text.title',
 });
 
+export const noticeTime = css({ ms: 'auto' });
+
 export const note = css({
-  display: 'flex',
-  gap: '2',
   fontSize: 'supporting',
   lineHeight: 'supporting',
   color: 'text.body',
-});
-
-export const noteIcon = css({
-  flexShrink: '0',
-  mt: '1',
-});
-
-export const noteStrong = css({
-  fontWeight: 'semibold',
 });
 
 export const answerButtons = css({

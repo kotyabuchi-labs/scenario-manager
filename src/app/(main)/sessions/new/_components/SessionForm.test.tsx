@@ -28,10 +28,11 @@ describe('SessionForm', () => {
         screen.getByRole('heading', { name: /シナリオ/i }),
       ).toBeInTheDocument();
 
-      // 未定の案内が表示されること
+      // シナリオを探すボタンが表示されること
       expect(
-        within(screen.getByRole('region', { name: 'シナリオ' })).getByText(
-          '未定でも作成できます',
+        within(screen.getByRole('region', { name: 'シナリオ' })).getByRole(
+          'button',
+          { name: 'シナリオを検索' },
         ),
       ).toBeInTheDocument();
     });
@@ -78,9 +79,9 @@ describe('SessionForm', () => {
       const user = userEvent.setup();
       render(<Default />);
 
-      // 「開催日時を指定」スイッチをオン
-      const scheduleSwitch = screen.getByRole('checkbox', {
-        name: /開催日時を指定/i,
+      // 開催日時を「日時を指定」に切り替える
+      const scheduleSwitch = screen.getByRole('radio', {
+        name: '日時を指定',
       });
       await user.click(scheduleSwitch);
 
@@ -277,7 +278,6 @@ describe('SessionForm', () => {
 
       const toc = within(screen.getByRole('navigation', { name: '目次' }));
       const scenario = within(toc.getByRole('link', { name: /シナリオ/ }));
-      expect(scenario.getByText('任意')).toBeInTheDocument();
       expect(scenario.queryByText('完了')).not.toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: 'シナリオを検索' }));
@@ -298,7 +298,7 @@ describe('SessionForm', () => {
       expect(scenario.queryByText('完了')).not.toBeInTheDocument();
     });
 
-    it('参加者と日程と募集の設定は入力後も任意とだけ示す', async () => {
+    it('参加者と日程と募集の設定は、入力後も必須・完了の印を出さない', async () => {
       const user = userEvent.setup();
       render(<Filled />);
 
@@ -311,7 +311,7 @@ describe('SessionForm', () => {
           'aria-hidden',
           'true',
         );
-        expect(section.getByText('任意')).toBeInTheDocument();
+        expect(section.queryByText('必須')).not.toBeInTheDocument();
         expect(section.queryByText('完了')).not.toBeInTheDocument();
       }
     });
@@ -331,7 +331,7 @@ describe('SessionForm', () => {
     );
   });
 
-  it('参加種別を矢印キーで選ぶと左の案内の文言と送信値が変わる', async () => {
+  it('参加種別を矢印キーで選ぶと送信値が変わる', async () => {
     const user = userEvent.setup();
     const handleSubmit = vi.fn();
     render(<Filled onSubmit={handleSubmit} />);
@@ -343,22 +343,13 @@ describe('SessionForm', () => {
     const player = roles.getByRole('radio', { name: 'プレイヤー' });
     const spectator = roles.getByRole('radio', { name: '観戦者' });
     expect(keeper).toBeChecked();
-    expect(
-      screen.getByText('作成すると、あなたはキーパーとして参加します。'),
-    ).toBeInTheDocument();
 
     keeper.focus();
     await user.keyboard('{ArrowRight}');
     expect(player).toBeChecked();
-    expect(
-      screen.getByText('作成すると、あなたはプレイヤーとして参加します。'),
-    ).toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(spectator).toBeChecked();
-    expect(
-      screen.getByText('作成すると、あなたは観戦者として参加します。'),
-    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'セッションを作成' }));
 
     await waitFor(() => {

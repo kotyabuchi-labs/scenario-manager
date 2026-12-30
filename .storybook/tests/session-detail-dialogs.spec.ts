@@ -119,14 +119,17 @@ test(
       await expect(visibility('全体公開')).toBeChecked();
       await detail.getByText('フォロワーのみ', { exact: true }).click();
       await expect(visibility('フォロワーのみ')).toBeChecked();
-      await expect(
-        detail.getByText('GMのフォロワーだけが見られます。'),
-      ).toBeVisible();
       await page.keyboard.press('ArrowDown');
       await expect(visibility('URLを知っている人だけ')).toBeChecked();
-      await expect(
-        detail.getByText('募集の一覧や検索には表示されません。'),
-      ).toBeVisible();
+      for (const description of [
+        '募集一覧に表示されます',
+        'GMのフォロワーにだけ表示されます',
+        '募集一覧には表示されません',
+      ]) {
+        await expect(
+          detail.getByText(description, { exact: true }),
+        ).toBeVisible();
+      }
 
       await detail
         .getByRole('button', { name: 'シナリオを変更', exact: true })

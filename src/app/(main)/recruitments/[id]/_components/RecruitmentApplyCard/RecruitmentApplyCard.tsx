@@ -243,7 +243,6 @@ export const RecruitmentApplyCard = ({
           >
             参加を申請する
           </h2>
-          <p className={styles.card_hint}>GMが承認すると参加が決まります</p>
         </div>
 
         <form className={styles.card_form} onSubmit={handleSubmit(handleApply)}>
@@ -268,7 +267,7 @@ export const RecruitmentApplyCard = ({
 
           <div className={styles.card_message}>
             <label className={styles.card_label} htmlFor={messageId}>
-              GMへのメッセージ <span className={styles.card_hint}>任意</span>
+              GMへのメッセージ
             </label>
             <Textarea
               id={messageId}
@@ -277,7 +276,7 @@ export const RecruitmentApplyCard = ({
                 registerMessageRef(element);
                 focusRequestedElement('message', element);
               }}
-              placeholder="経験や、楽しみにしていることなど"
+              placeholder="例: エモクロアは3回目です。探索が好きなので楽しみにしています！"
               maxLength={MESSAGE_MAX_LENGTH}
               rows={4}
               aria-invalid={Boolean(errors.applicationMessage)}

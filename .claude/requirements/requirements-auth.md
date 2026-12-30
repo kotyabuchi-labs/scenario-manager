@@ -193,8 +193,12 @@
   statement: 機能の公開時点ですでにログイン中の未回答の利用者には、同じ認証状態でページの閲覧や再読み込みをしてもDM確認のダイアログは表示されず、次にDiscordでログインしたときに表示される
 - id: auth.dm.explanation
   kind: behavior
-  status: active
+  status: retired
   statement: 新規・既存いずれのDM確認でも、スケジュール提出のリマインドと日程確定のリマインド（日本時間20時）、セッション開始前のお知らせ（前日と1時間前）の説明が表示される
+- id: auth.dm.notice-times
+  kind: behavior
+  status: active
+  statement: 新規・既存いずれのDM確認でも、届くお知らせとして「スケジュール未提出」（日本時間20時）、「日程未確定」（GMと作成者に、日本時間20時）、「開催」（前日と1時間前）の名前と時刻が表示される
 - id: auth.dm.optional-consent
   kind: behavior
   status: active
@@ -205,7 +209,7 @@
   statement: DM確認には、設定の「通知」で受け取るかどうかを後から変更できることが表示される
 - id: auth.dm.delivery-caveat
   kind: behavior
-  status: active
+  status: retired
   statement: DM確認には、Discordのプライバシー設定によってDMが届かないことがある旨が表示される
 - id: auth.dm.existing-cannot-dismiss
   kind: behavior
@@ -451,6 +455,10 @@
   reason: DiscordのアイコンのURLにはDiscordのアカウントIDが入る。画像は誰でも読めるので、URLのまま保存すると users.access.private-account-fields を守れない。写したパスに残るアイコンのハッシュからは、アカウントIDを逆算できない
   rejected:
     - 写せなかったときだけDiscordのURLを保存する: その間、アカウントIDを誰でも読める
+- id: auth.decision.dm-short-notice
+  status: accepted
+  decision: DM確認では、届くお知らせを名前・対象・時刻の札で並べ、下の文は「受け取らなくても、すべての機能を使えます。設定の「通知」でいつでも変更できます。」だけにする（`auth.dm.delivery-caveat` をやめる）
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。受け取らなくても使えることは、同意を決めるための約束（`auth.decision.dm-explicit-opt-in`）なので残す
 ```
 
 ## 10. 未決定事項

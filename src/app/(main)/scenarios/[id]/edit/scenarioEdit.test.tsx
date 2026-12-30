@@ -380,13 +380,18 @@ describe('入力欄', () => {
   );
 
   it(
-    '「保存する」のそばで、規約への同意と使ってよい画像を示す',
-    { meta: { criteria: ['scenarios.edit.form.terms-note'] } },
+    '「保存する」のそばで規約への同意を、画像の欄で使ってよい画像を示す',
+    { meta: { criteria: ['scenarios.edit.form.terms-agreement'] } },
     async () => {
       await openPage();
       expect(save()).toHaveAccessibleDescription(
-        /保存すると、\s*利用規約\s*（新しいタブで開く）\s*に同意したものとみなされます。.*画像は、ご自身で作成したもの、または権利者がWebサイトへの掲載を許可しているものを利用してください。/,
+        /保存すると、\s*利用規約\s*（新しいタブで開く）\s*に同意したものとみなされます。/,
       );
+      expect(
+        screen.getByText(
+          'ご自身で作成した画像か、掲載を許可された画像を使用してください。',
+        ),
+      ).toBeVisible();
     },
   );
 });

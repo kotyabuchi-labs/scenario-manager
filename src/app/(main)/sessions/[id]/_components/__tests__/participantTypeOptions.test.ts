@@ -8,12 +8,11 @@ describe('参加申請の参加タイプ', () => {
       {
         value: 'PLAYER',
         label: 'プレイヤー',
-        description: 'キャラクターを操作して参加します',
       },
       {
         value: 'SPECTATOR',
         label: '観戦者',
-        description: '席は使わず、観戦者として参加します',
+        description: '参加人数に含まれません',
       },
     ]);
   });
@@ -23,7 +22,6 @@ describe('参加申請の参加タイプ', () => {
       {
         value: 'KEEPER',
         label: 'GM',
-        description: 'このセッションの GM を担当します',
       },
       ...getParticipantTypeOptions(true),
     ]);

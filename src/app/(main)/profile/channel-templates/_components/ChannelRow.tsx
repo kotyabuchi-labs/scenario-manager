@@ -2,6 +2,7 @@
 
 import { useSortable } from '@dnd-kit/react/sortable';
 import {
+  CaretRight,
   DotsSixVertical,
   Repeat,
   Trash,
@@ -25,6 +26,8 @@ type ChannelRowProps = {
   index: number;
   channel: TemplateChannel;
   isSelected: boolean;
+  /** 設定を重ねて開いているか */
+  isEditing: boolean;
   hasIssue: boolean;
   /** 最後の1つは消せない */
   isRemovable: boolean;
@@ -32,13 +35,14 @@ type ChannelRowProps = {
   onRemove: () => void;
 };
 
-/** 並びの1行。押すと設定の欄に出し、つまみのドラッグで動かす。 */
+/** 並びの1行。押すと設定を開き、つまみのドラッグで動かす。 */
 export const ChannelRow = ({
   id,
   selectRef,
   index,
   channel,
   isSelected,
+  isEditing,
   hasIssue,
   isRemovable,
   onSelect,
@@ -51,7 +55,7 @@ export const ChannelRow = ({
     <li
       ref={ref}
       className={styles.row}
-      data-selected={isSelected || undefined}
+      data-editing={isEditing || undefined}
       data-dragging={isDragging || undefined}
     >
       {/* キーボードでは設定の「上へ」「下へ」で動かすので、つまみは指とマウスだけのものにする */}
@@ -95,10 +99,12 @@ export const ChannelRow = ({
             </span>
           ) : null}
         </span>
+        <CaretRight size={16} className={styles.row_open} aria-hidden="true" />
       </button>
       <IconButton
         type="button"
         size="sm"
+        className={styles.row_remove}
         variant="ghost"
         status="secondary"
         aria-label={`${name}を削除`}

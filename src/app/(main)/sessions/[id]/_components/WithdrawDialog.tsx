@@ -3,7 +3,7 @@
 import { useId, useRef, useState, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Warning } from '@phosphor-icons/react/ssr';
+import { LockSimple } from '@phosphor-icons/react/ssr';
 
 import { withdrawFromSessionAction } from '../actions';
 import { KEEPER_LEAVES_WARNING } from '../messages';
@@ -12,6 +12,7 @@ import { parseWithdrawDraft } from '../sessionFormDrafts';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
@@ -159,29 +160,24 @@ export const WithdrawDialog = ({
         className={styles.dialog_form}
         noValidate
       >
-        {isLastKeeper ? null : (
-          <div className={styles.dialog_warningBox} role="note">
-            <Warning
-              size={16}
-              className={styles.dialog_warningBox_icon}
-              aria-hidden
-            />
-            <div className={styles.dialog_warningBox_content}>
-              <strong>GMに参加辞退の連絡を送ります。</strong>
-              <p className={styles.dialog_warningBox_description}>
-                円滑なセッション運営のため、無断欠席は避けましょう。辞退の理由はGMにのみ通知されます。
-              </p>
-            </div>
-          </div>
-        )}
-
         <div className={styles.dialog_field}>
-          <label htmlFor={reasonId} className={styles.dialog_label}>
-            辞退の理由
-            <span className={styles.dialog_requiredBadge} aria-hidden>
-              必須
-            </span>
-          </label>
+          <div className={styles.dialog_labelRow}>
+            <label htmlFor={reasonId} className={styles.dialog_label}>
+              辞退の理由
+              <span className={styles.dialog_requiredBadge} aria-hidden>
+                必須
+              </span>
+            </label>
+            {isLastKeeper ? null : (
+              <Badge
+                size="xs"
+                variant="muted"
+                icon={<LockSimple size={12} aria-hidden="true" />}
+              >
+                GMだけに通知
+              </Badge>
+            )}
+          </div>
           <Textarea
             id={reasonId}
             {...reasonField}
@@ -189,7 +185,7 @@ export const WithdrawDialog = ({
               reasonRef.current = node;
               registerReasonRef(node);
             }}
-            placeholder="体調不良のため、参加が難しくなりました..."
+            placeholder="例: 体調不良のため、参加が難しくなりました"
             rows={4}
             maxLength={MAX_REASON_LENGTH}
             required

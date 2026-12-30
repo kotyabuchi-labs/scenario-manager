@@ -69,7 +69,7 @@ const describeAccess = (
 };
 
 /** テキストチャンネルの名前は、Discord が小文字とハイフンの形に変える */
-const toDiscordName = (kind: TemplateChannel['kind'], name: string) =>
+export const toDiscordName = (kind: TemplateChannel['kind'], name: string) =>
   kind === 'text'
     ? name.trim().toLowerCase().replaceAll(/\s+/g, '-')
     : name.trim();

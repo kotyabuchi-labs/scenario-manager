@@ -4230,5 +4230,26 @@
         "conditions": []
       }
     ]
+  },
+  {
+    "target": "surface:0d28bd1858cda53692fb8b9e96fa8f04fe6834a9ad48de4e7f543cabb4520af2",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:2bf55027369da017466510496862670e99a3a8d39181aa2fd953dd652b443184",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+    }
   }
 ]

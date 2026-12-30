@@ -261,7 +261,9 @@ export class SessionDetailPage extends BasePage {
     await expect(
       dialog.getByRole('radio', { name: 'プレイヤー', exact: true }),
     ).toBeChecked();
-    await dialog.getByRole('button', { name: '追加する', exact: true }).click();
+    await dialog
+      .getByRole('button', { name: '参加を確定', exact: true })
+      .click();
     await expect(dialog).toBeHidden();
   }
 

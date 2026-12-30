@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Accessibility } from '@dnd-kit/dom';
 import { DragDropProvider, PointerSensor } from '@dnd-kit/react';
 import { isSortable } from '@dnd-kit/react/sortable';
@@ -10,6 +10,7 @@ import { isNil } from 'ramda';
 import { ChannelRow } from './ChannelRow';
 import * as styles from './styles';
 
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import {
   countCreatedChannels,
@@ -17,7 +18,7 @@ import {
 } from '@/lib/channelTemplates/schema';
 import { MAX_PLAYER_SLOTS } from '@/lib/playerSlots';
 
-import type { ComponentProps } from 'react';
+import type { ComponentProps, RefObject } from 'react';
 import type { TemplateIssues } from './templateIssues';
 import type { TemplateChannels } from './useTemplateChannels';
 
@@ -32,6 +33,11 @@ type ChannelListProps = Pick<
   | 'moveChannel'
 > & {
   issues: TemplateIssues;
+  /** 選んだチャンネルの設定を、並びに重ねて開いているか */
+  isSettingsOpen: boolean;
+  listRef: RefObject<HTMLElement | null>;
+  /** 選んだチャンネルの行のボタン */
+  selectedRef: RefObject<HTMLButtonElement | null>;
   onSelect: (index: number) => void;
 };
 
@@ -45,9 +51,11 @@ export const ChannelList = ({
   removeChannel,
   moveChannel,
   issues,
+  isSettingsOpen,
+  listRef,
+  selectedRef,
   onSelect,
 }: ChannelListProps) => {
-  const selectedRef = useRef<HTMLButtonElement>(null);
   const [isRemoved, setIsRemoved] = useState(false);
 
   // 押した削除のボタンは行ごと消えるので、選ばれている行にフォーカスを移す
@@ -55,7 +63,7 @@ export const ChannelList = ({
     if (!isRemoved) return;
     selectedRef.current?.focus();
     setIsRemoved(false);
-  }, [isRemoved]);
+  }, [isRemoved, selectedRef]);
 
   const handleRemove = (index: number) => {
     if (channels.length === 1) return;
@@ -72,21 +80,23 @@ export const ChannelList = ({
   };
 
   return (
-    <section className={styles.channels} aria-labelledby="template-channels">
+    <section
+      ref={listRef}
+      className={styles.channels}
+      data-settings-open={isSettingsOpen || undefined}
+      aria-labelledby="template-channels"
+    >
       <div className={styles.section_header}>
         <h3 id="template-channels" className={styles.section_title}>
           チャンネルの並び
         </h3>
-        <p className={`${styles.hint} ${styles.wideOnly}`}>
-          つまみをドラッグするか、右の「上へ・下へ」で並べ替えます
-        </p>
       </div>
       <p className={`${styles.category} ${styles.wideOnly}`}>
         <CaretDown size={14} weight="bold" aria-hidden="true" />
         カテゴリ: [12/19,20]セッション名
-        <span className={styles.category_note}>
-          （日程とセッション名から自動で付きます）
-        </span>
+        <Badge size="xs" variant="subtle">
+          自動
+        </Badge>
       </p>
       <DragDropProvider
         sensors={[PointerSensor]}
@@ -111,6 +121,7 @@ export const ChannelList = ({
                 index={index}
                 channel={channel}
                 isSelected={index === selectedIndex}
+                isEditing={isSettingsOpen && index === selectedIndex}
                 hasIssue={
                   !isNil(
                     issues.channels[index]?.name ??

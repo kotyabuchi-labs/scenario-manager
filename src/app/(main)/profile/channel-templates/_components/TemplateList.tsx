@@ -80,12 +80,7 @@ export const TemplateList = ({
           </ul>
         </nav>
       ) : (
-        <div className={styles.list_empty}>
-          <p>自分のテンプレートはまだありません</p>
-          <p className={styles.hint}>
-            既定のテンプレートを複製するか、新しく作れます。
-          </p>
-        </div>
+        <p className={styles.list_empty}>自分のテンプレートはまだありません</p>
       )}
 
       {isLimitReached ? (

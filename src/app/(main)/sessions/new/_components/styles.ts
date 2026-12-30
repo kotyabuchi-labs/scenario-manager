@@ -17,25 +17,14 @@ export const settingRow = css({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
+  flexWrap: 'wrap',
   gap: '4',
-});
-
-export const settingText = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
 });
 
 export const settingTitle = css({
   fontSize: 'bodyCompact',
   fontWeight: 'medium',
   color: 'text.title',
-});
-
-export const settingDescription = css({
-  fontSize: 'supporting',
-  color: 'text.secondary',
-  lineHeight: 'supporting',
 });
 
 export const scheduleList = css({
@@ -108,6 +97,16 @@ export const recruitmentCount = css({
   gap: '2',
   fontSize: 'sm',
   color: 'text.secondary',
+});
+
+/** 募集一覧に付く目印と同じ見た目（sessionCard_beginner） */
+export const beginnerLabel = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+  fontSize: 'bodyCompact',
+  fontWeight: 'semibold',
+  color: 'text.success',
 });
 
 export const beginnerTitle = css({

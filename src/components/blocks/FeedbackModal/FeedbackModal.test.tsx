@@ -20,6 +20,7 @@ import { captureElementImage } from './elementPicker/captureElementImage';
 import { FeedbackModal } from './FeedbackModal';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+import { handleNavigation } from '@/__tests__/helpers/nextServerMocks';
 import { FeedbackCategories } from '@/db/enum';
 import { FeedbackElementKinds } from '@/lib/feedbackElement';
 import { resizeImageKeepAspect } from '@/lib/image';
@@ -35,6 +36,12 @@ vi.mock('./actions', () => ({
 vi.mock('./elementPicker/captureElementImage', () => ({
   captureElementImage: vi.fn(),
 }));
+
+vi.mock('next/link', async (importOriginal) =>
+  (await import('@/__tests__/helpers/nextServerMocks')).createLinkMock(
+    await importOriginal(),
+  ),
+);
 
 vi.mock('@/lib/image', () => ({
   resizeImageKeepAspect: vi.fn(),
@@ -221,7 +228,7 @@ describe('FeedbackModal', () => {
     expect(
       dialog.getByRole('textbox', { name: /^詳細/ }),
     ).toHaveAccessibleDescription(
-      '送ると「みんなのフィードバック」に公開され、ほかの人も投票やコメントができます',
+      '全体に公開タイトル・詳細・スクリーンショット',
     );
 
     for (const label of ['不具合', '画面・操作性', '機能要望', 'その他']) {
@@ -382,13 +389,15 @@ describe('FeedbackModal', () => {
   it('送信フォームからみんなのフィードバックを見られる', async () => {
     const dialog = await renderDialog();
 
-    expect(dialog.getByText('似た声がないか覗いてみませんか？')).toBeVisible();
     expect(
       dialog.getByRole('link', { name: 'みんなのフィードバックを見る' }),
     ).toHaveAttribute('href', '/feedback');
-    expect(
-      dialog.getByText('現在のページURLやブラウザの情報が自動で送信されます'),
-    ).toBeVisible();
+    const [, staffOnly] = within(
+      dialog.getByRole('list', { name: '送る内容の公開範囲' }),
+    ).getAllByRole('listitem');
+    expect(staffOnly).toHaveTextContent(
+      '運営だけに公開ページのURL・ブラウザ・選んだ要素',
+    );
   });
 
   it('投稿上限に達したときは案内を表示し、見出しの閉じるボタンにフォーカスする', async () => {
@@ -445,7 +454,7 @@ describe('FeedbackModal', () => {
     expect(dialog.getByRole('textbox', { name: /^詳細/ })).toHaveValue(
       editTarget.description,
     );
-    expect(dialog.queryByText(/似た声|公開され|自動で送信されます/)).toBeNull();
+    expect(dialog.queryByText(/に公開$/)).toBeNull();
     expect(dialog.queryByRole('link')).toBeNull();
     expect(
       dialog.queryByRole('button', { name: 'スクリーンショットを添付' }),
@@ -488,11 +497,12 @@ describe('FeedbackModal', () => {
     const completion = dialog.getByRole('status');
     await waitFor(() =>
       expect(completion).toHaveTextContent(
-        'ご意見・ご要望をお送りいただきありがとうございます。',
+        'フィードバックを送信しました。ありがとうございます。',
       ),
     );
-    expect(completion).toHaveTextContent(
-      '対応の状況は、投稿の詳細ページで確認できます。',
+    expect(dialog.getByRole('link', { name: '投稿を見る' })).toHaveAttribute(
+      'href',
+      '/feedback/test-feedback',
     );
     expect(completion).not.toHaveTextContent('通知');
     expect(onSuccess).toHaveBeenCalledTimes(1);
@@ -508,6 +518,29 @@ describe('FeedbackModal', () => {
       `${navigator.userAgent} | ${window.innerWidth}x${window.innerHeight}`,
     );
     expect(formData?.has('screenshot')).toBe(false);
+  });
+
+  it('送信後の「投稿を見る」を押すと、ダイアログを閉じて投稿の詳細へ移る', async () => {
+    const follow = vi.fn<(href: string) => void>();
+    handleNavigation({ push: vi.fn(), follow, revalidatePath: vi.fn() });
+    const onOpenChange = vi.fn();
+    const user = userEvent.setup();
+    render(<FeedbackModal open onOpenChange={onOpenChange} />);
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.type(
+      dialog.getByRole('textbox', { name: /^タイトル/ }),
+      '一覧で表示が崩れる',
+    );
+    await user.type(
+      dialog.getByRole('textbox', { name: /^詳細/ }),
+      '検索条件を変えると表示が崩れます。',
+    );
+    await user.click(dialog.getByRole('button', { name: '送信する' }));
+
+    await user.click(await dialog.findByRole('link', { name: '投稿を見る' }));
+
+    expect(follow).toHaveBeenCalledWith('/feedback/test-feedback');
+    expect(onOpenChange).toHaveBeenLastCalledWith({ open: false });
   });
 
   it('縮小後の画像を FormData に入れて送信する', async () => {
@@ -625,7 +658,7 @@ describe('FeedbackModal', () => {
     await user.click(retry);
     expect(
       await dialog.findByText(
-        'ご意見・ご要望をお送りいただきありがとうございます。',
+        'フィードバックを送信しました。ありがとうございます。',
       ),
     ).toBeVisible();
     expect(createFeedbackAction).toHaveBeenCalledTimes(2);
@@ -681,9 +714,6 @@ describe('FeedbackModal', () => {
         const submit = dialog.getByRole('button', { name: '送信する' });
         expect(submit).toBeDisabled();
         expect(submit).toHaveAccessibleDescription('見た目を準備しています');
-        expect(
-          dialog.getByText(/選んだ要素の画像と情報は、運営だけに届きます/),
-        ).toBeVisible();
         await fillText(user, dialog);
         // ボタンを通らない送信も止める
         const form = submit.closest('[role="dialog"]')?.querySelector('form');

@@ -160,12 +160,12 @@ export const rowCheck = css({
 
 export const rowCheckLabel = css({ srOnly: true });
 
-export const rowNote = css({
+export const rowRequired = css({
   marginInlineStart: 'auto',
   flexShrink: '0',
   fontSize: 'xs',
   fontWeight: 'normal',
-  color: 'text.secondary',
+  color: 'text.error',
 });
 
 export const surfaceNav = css({

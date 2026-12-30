@@ -702,19 +702,16 @@ describe('遊んだセッション', () => {
   );
 
   it(
-    '100件を超えるときだけ、新しい100件を表示していることを一覧の下に表示する',
-    { meta: { criteria: ['users.history.limit-notice'] } },
+    '100件を超えるときだけ、見出しの横に「直近100件」と表示する',
+    { meta: { criteria: ['users.history.limit-badge'] } },
     async () => {
-      const message = '新しい100件を表示しています';
+      const message = '直近100件';
       const rows = Array.from({ length: 101 }, (_, index) =>
         playRow(`卓${index}`, '2026-11-01T03:00:00+00:00', 'PLAYER'),
       );
       await openPage({ history: rows });
       expect(historyTitles()).toHaveLength(100);
-      const last = history().getAllByRole('link').at(-1);
-      expect(last?.compareDocumentPosition(history().getByText(message))).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      );
+      expect(history().getByText(message)).toBeVisible();
 
       await forEachCase([100, 1, 0], async (count) => {
         await openPage({ history: rows.slice(0, count) });

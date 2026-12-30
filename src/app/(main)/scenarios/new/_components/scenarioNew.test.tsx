@@ -402,7 +402,14 @@ describe('入力とプレビュー', () => {
 
   it(
     '「登録する」のそばで、規約への同意と使ってよい画像を示し、入力を残したまま規約を新しいタブで開ける',
-    { meta: { criteria: ['scenarios.new.submit.terms-note'] } },
+    {
+      meta: {
+        criteria: [
+          'scenarios.new.submit.terms-agreement',
+          'scenarios.new.submit.image-usage-note',
+        ],
+      },
+    },
     async () => {
       const user = await openForm();
       await fillName(user);
@@ -413,8 +420,13 @@ describe('入力とプレビュー', () => {
         .find((element) => element?.textContent?.includes('利用規約'));
       expect(note).toBeVisible();
       expect(note).toHaveTextContent(
-        '登録すると、利用規約（新しいタブで開く）に同意したものとみなされます。画像は、ご自身で作成したもの、または権利者がWebサイトへの掲載を許可しているものを利用してください。',
+        '登録すると、利用規約（新しいタブで開く）に同意したものとみなされます。',
       );
+      expect(
+        screen.getByText(
+          'ご自身で作成した画像か、掲載を許可された画像を使用してください。',
+        ),
+      ).toBeVisible();
 
       const terms = screen.getByRole('link', {
         name: '利用規約（新しいタブで開く）',
@@ -1049,7 +1061,9 @@ describe('入力の検証', () => {
           expect(imagePreview()).toBeNull();
           expect(
             screen.getByRole('button', { name: /画像を選ぶ/ }),
-          ).toHaveAccessibleDescription(IMAGE_REJECTED);
+          ).toHaveAccessibleDescription(
+            `ご自身で作成した画像か、掲載を許可された画像を使用してください。 ${IMAGE_REJECTED}`,
+          );
         },
       ),
   );

@@ -23,7 +23,6 @@ export class ScheduleConfirmPage extends BasePage {
   readonly backLink: Locator;
   readonly calendarTitle: Locator;
   readonly emptyConfirmedMessage: Locator;
-  readonly emptyRecommendationMessage: Locator;
   readonly actionBar: Locator;
   readonly confirmButton: Locator;
   private readonly candidatesToggle: Locator;
@@ -61,9 +60,6 @@ export class ScheduleConfirmPage extends BasePage {
     this.emptyConfirmedMessage = page.getByText(
       '日程がまだ選択されていません。',
       { exact: true },
-    );
-    this.emptyRecommendationMessage = page.getByText(
-      'スケジュールが不足しています',
     );
     this.actionBar = page.getByRole('region', {
       name: '選択内容と操作',

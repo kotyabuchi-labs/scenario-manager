@@ -1,20 +1,27 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 export const selectedTimeBlocksPanel = css({
   display: 'grid',
   gap: '3',
 });
 
-export const timeBlockListItemLabel = css({
-  display: 'grid',
-  gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto minmax(0, 1fr)' },
-  alignItems: 'baseline',
-  columnGap: '3',
-  rowGap: '1',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'text.title',
-  lineHeight: 'tight',
+export const timeBlockListItemLabel = cva({
+  base: {
+    display: 'grid',
+    gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto minmax(0, 1fr)' },
+    alignItems: 'baseline',
+    columnGap: '3',
+    rowGap: '1',
+    fontSize: 'sm',
+    fontWeight: 'semibold',
+    lineHeight: 'tight',
+  },
+  variants: {
+    isPast: {
+      true: { color: 'text.secondary', fontWeight: 'normal' },
+      false: { color: 'text.title' },
+    },
+  },
 });
 
 export const timeBlockListItemTimeGroup = css({

@@ -20,14 +20,14 @@ test(
 
     await test.step('オンにして開き直すと、オンのまま', async () => {
       await profile.discordDmLabel.click();
-      await expect(profile.discordDmStatus).toContainText('オンにしました');
+      await expect(profile.discordDmStatus).toContainText('保存しました');
       await profile.goto();
       await expect(profile.discordDmSwitch).toBeChecked();
     });
 
     await test.step('オフにして開き直すと、オフのまま', async () => {
       await profile.discordDmLabel.click();
-      await expect(profile.discordDmStatus).toContainText('オフにしました');
+      await expect(profile.discordDmStatus).toContainText('保存しました');
       await profile.goto();
       await expect(profile.discordDmSwitch).not.toBeChecked();
     });

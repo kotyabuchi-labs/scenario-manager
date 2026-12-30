@@ -178,11 +178,6 @@ export const statusTitle = css({
   color: 'text.title',
 });
 
-export const statusDescription = css({
-  color: 'text.secondary',
-  lineHeight: 'relaxed',
-});
-
 export const mainSection = css({
   display: 'flex',
   flexDirection: 'column',

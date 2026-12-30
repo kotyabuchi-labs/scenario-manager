@@ -278,9 +278,9 @@ test(
     await test.step('GMがセッションを取り消す', async () => {
       await gmDetail.goto(session.sessionId);
       await gmDetail.cancelSession('体調不良のため');
-      await expect(gmDetail.phaseSection).toContainText(
-        'このセッションはキャンセルされました。',
-      );
+      await expect(
+        gm.getByRole('main').getByText('中止', { exact: true }),
+      ).toBeVisible();
     });
 
     await test.step('PLが中止の通知を受け取る', async () => {
@@ -409,7 +409,7 @@ test(
       await expect(detail.participationDialog).toBeHidden();
       await expect(
         newcomer.getByRole('region', { name: '承認待ち', exact: true }),
-      ).toContainText('参加申請の承認をお待ちください');
+      ).toBeVisible();
     });
 
     await test.step('GMに、登録した表示名とメッセージで申請が届く', async () => {

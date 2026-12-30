@@ -9,7 +9,7 @@ const meta = {
   component: ProfileFormFooter,
   args: {
     formId: 'profile-form',
-    status: { tone: 'neutral', message: '変更はありません' },
+    status: null,
     isSaveBlocked: true,
     isResetBlocked: true,
     onReset: fn(),

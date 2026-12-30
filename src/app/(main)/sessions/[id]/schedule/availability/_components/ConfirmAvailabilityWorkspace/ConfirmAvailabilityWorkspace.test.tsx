@@ -136,11 +136,13 @@ describe('日程の確定の作業面', () => {
     ).toBeVisible();
   });
 
-  it('候補なしと未選択の文言を表示し、日程の確定を無効にする', () => {
+  it('候補が無いことと未選択を示し、日程の確定を無効にする', () => {
     render(<ScheduleConfirmContent {...meta.args} {...NoCandidates.args} />);
 
     expect(
-      getRecommendations().getByText(/スケジュールが不足しています/),
+      getRecommendations().getByRole('progressbar', {
+        name: 'スケジュールの提出',
+      }),
     ).toBeVisible();
     expect(
       getSelectedSchedule().getByText('日程がまだ選択されていません。'),

@@ -140,7 +140,7 @@
 - id: feedback.element.selected.summary
   kind: behavior
   status: active
-  statement: 要素を選んで送るダイアログに戻ると、「画面の要素を選ぶ」の代わりに、選んだ要素の文言と種類、画像の右上の「選んだ要素を外す」（×）が表示され、ダイアログの下の注意書きに、画像を含めて運営だけに届くことが加わる
+  statement: 要素を選んで送るダイアログに戻ると、「画面の要素を選ぶ」の代わりに、選んだ要素の文言と種類、画像の右上の「選んだ要素を外す」（×）が表示される
 - id: feedback.element.selected.preview
   kind: behavior
   status: active
@@ -182,8 +182,12 @@
   statement: 要素の画像が付いていないか、画像を読み込めないとき、「管理者設定」には画像の代わりに「見た目の画像を表示できません」と表示され、要素のほかの情報は表示される
 - id: feedback.element.admin.snapshot-notice
   kind: behavior
-  status: active
+  status: retired
   statement: 「管理者設定」の要素の情報には、「選んだ時点の情報です。今の画面とは異なることがあります」と表示される
+- id: feedback.element.admin.snapshot-time
+  kind: behavior
+  status: active
+  statement: 「管理者設定」の要素の情報の見出しの横に、要素を選んで送った日時が「12/20 14:03 時点」の形で表示される
 - id: feedback.element.admin.copy-selector
   kind: behavior
   status: active

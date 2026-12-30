@@ -47,34 +47,38 @@ vi.setConfig({ testTimeout: 15_000 });
 const { Default: SessionForm } = composeStories(sessionFormStories);
 
 const CHOICES = ['全体公開', 'フォロワーのみ', 'URLを知っている人だけ'];
-const FOLLOWERS_NOTE = /GMのフォロワーだけが見られます。/;
-const LINK_NOTE = /募集の一覧や検索には表示されません。/;
+const DESCRIPTIONS = [
+  '募集一覧に表示されます',
+  'GMのフォロワーにだけ表示されます',
+  '募集一覧には表示されません',
+];
 
 type Scope = ReturnType<typeof within>;
 
 const visibilityGroup = (scope: Scope) =>
   within(scope.getByRole('radiogroup', { name: '公開範囲' }));
 
-/** 3つのうち選んだ1つだけがオンになり、選んだ範囲の見え方が note の場所に出る */
-const expectChoices = async (form: Scope, note: Scope) => {
+/** 3つのうち選んだ1つだけがオンになり、それぞれの選択肢に見え方が出る */
+const expectChoices = async (form: Scope) => {
   const user = userEvent.setup();
   const group = visibilityGroup(form);
   expect(
     group.getAllByRole('radio').map((radio) => radio.closest('label')),
   ).toEqual(CHOICES.map((name) => group.getByText(name).closest('label')));
 
-  for (const [choice, shown, hidden] of [
-    ['フォロワーのみ', FOLLOWERS_NOTE, LINK_NOTE],
-    ['URLを知っている人だけ', LINK_NOTE, FOLLOWERS_NOTE],
-  ] as const) {
+  for (const [index, name] of CHOICES.entries()) {
+    expect(group.getByRole('radio', { name })).toHaveAccessibleDescription(
+      DESCRIPTIONS[index],
+    );
+  }
+
+  for (const choice of ['フォロワーのみ', 'URLを知っている人だけ']) {
     await user.click(group.getByRole('radio', { name: choice }));
     expect(
       CHOICES.filter(
         (name) => group.getByRole<HTMLInputElement>('radio', { name }).checked,
       ),
     ).toEqual([choice]);
-    expect(note.getByText(shown)).toBeVisible();
-    expect(note.queryByText(hidden)).not.toBeInTheDocument();
   }
 };
 
@@ -88,21 +92,18 @@ beforeEach(() => {
 
 describe('公開範囲の入力', () => {
   it(
-    '作成画面と基本情報の編集で、3つから1つ選べて、選んだ範囲の見え方が表示される',
-    { meta: { criteria: ['sessions.visibility.choices'] } },
+    '作成画面と基本情報の編集で、3つから1つ選べて、それぞれの見え方が選択肢の中に表示される',
+    { meta: { criteria: ['sessions.visibility.choice-cards'] } },
     async () => {
       const { unmount } = render(<SessionForm />);
-      await expectChoices(
-        within(document.body),
-        within(screen.getByRole('complementary', { name: '募集での見え方' })),
-      );
+      await expectChoices(within(document.body));
       unmount();
 
       await openAsManager();
       await userEvent.click(
         screen.getByRole('button', { name: '基本情報を編集' }),
       );
-      await expectChoices(region('基本情報'), region('基本情報'));
+      await expectChoices(region('基本情報'));
     },
   );
 

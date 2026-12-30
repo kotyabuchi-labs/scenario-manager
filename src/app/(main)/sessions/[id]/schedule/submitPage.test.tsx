@@ -608,13 +608,16 @@ describe('日程の再調整中の提出画面', () => {
   /** 画面の見出しの横の案内 */
   const guide = () =>
     screen.getByRole('heading', { level: 1 }).parentElement?.parentElement;
-  const RESCHEDULING = '日程の再調整中です。';
-  const ADD_NEW =
-    '前に提出した日時はすべて過ぎているので、新しいスケジュールを追加してください';
+  const RESCHEDULING = '日程の再調整中';
+  /** 「終了」の札が付いた、過ぎた時間帯 */
+  const past = () =>
+    screen
+      .queryAllByText('終了', { selector: 'li *' })
+      .map((badge) => badge.closest('li')?.textContent);
 
   it(
-    'これからの時間帯を提出済みなら、前の時間帯を出し、変更があれば直して保存するよう伝える',
-    { meta: { criteria: ['sessions.schedule.reschedule.review-guide'] } },
+    'これからの時間帯を提出済みなら、見出しに再調整中の札を出し、過ぎた時間帯だけに「終了」を付ける',
+    { meta: { criteria: ['sessions.schedule.reschedule.badge'] } },
     async () => {
       const submissions = [
         [PLAYER, '12-05T19:00', '12-05T22:00'],
@@ -622,10 +625,9 @@ describe('日程の再調整中の提出画面', () => {
       ] as const;
       await open({ isRescheduling: true, submissions });
 
-      expect(guide()).toHaveTextContent(
-        `${RESCHEDULING}参加できる日時に変更があれば、直して保存してください`,
-      );
+      expect(guide()).toHaveTextContent(RESCHEDULING);
       expect(mine()).toHaveLength(2);
+      expect(past()).toEqual([expect.stringContaining('12/5')]);
       // 過ぎた日ではなく、これからの日を選んだ状態で開く
       expect(
         screen.getByRole('region', { name: '12月19日（土）に追加' }),
@@ -637,12 +639,13 @@ describe('日程の再調整中の提出画面', () => {
   );
 
   it(
-    '提出した時間帯がすべて過ぎていたら、新しいスケジュールを追加するよう促す',
-    { meta: { criteria: ['sessions.schedule.reschedule.future-hint'] } },
+    '提出した時間帯がすべて過ぎていたら、どれにも「終了」を付け、今日の日付で追加の欄を開く',
+    { meta: { criteria: ['sessions.schedule.reschedule.past-blocks'] } },
     async () => {
-      const past = [PLAYER, '12-09T19:00', '12-09T22:00'] as const;
-      await open({ isRescheduling: true, submissions: [past] });
-      expect(guide()).toHaveTextContent(`${RESCHEDULING}${ADD_NEW}`);
+      const ended = [PLAYER, '12-09T19:00', '12-09T22:00'] as const;
+      await open({ isRescheduling: true, submissions: [ended] });
+      expect(guide()).toHaveTextContent(RESCHEDULING);
+      expect(past()).toEqual([expect.stringContaining('12/9')]);
       expect(
         screen.getByRole('region', { name: '12月10日（木）に追加' }),
       ).toBeVisible();
@@ -650,19 +653,18 @@ describe('日程の再調整中の提出画面', () => {
       // いま続いている時間帯は、まだ過ぎていない
       await open({
         isRescheduling: true,
-        submissions: [past, [PLAYER, '12-10T11:00', '12-10T13:00']],
+        submissions: [ended, [PLAYER, '12-10T11:00', '12-10T13:00']],
       });
-      expect(guide()).not.toHaveTextContent(ADD_NEW);
+      expect(past()).toEqual([expect.stringContaining('12/9')]);
     },
   );
 
-  it('まだ提出していない人には、再調整中であることだけを添える', async () => {
+  it('まだ提出していない人には、再調整中の札だけを出す', async () => {
     await open({
       isRescheduling: true,
       submissions: [[GM, '12-19T19:00', '12-19T22:00']],
     });
-    expect(guide()).toHaveTextContent(
-      `${RESCHEDULING}参加できる時間を出すと、GMが日程を決めやすくなります`,
-    );
+    expect(guide()).toHaveTextContent(RESCHEDULING);
+    expect(past()).toEqual([]);
   });
 });

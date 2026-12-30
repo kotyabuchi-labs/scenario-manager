@@ -152,7 +152,7 @@ const openDialog = async (options: SetupOptions = {}) => {
   await page.user.click(screen.getByRole('button', DIALOG));
   return { ...page, ...(await getDialog()) };
 };
-const THANKS = 'ご意見・ご要望をお送りいただきありがとうございます。';
+const THANKS = 'フィードバックを送信しました。ありがとうございます。';
 
 it(
   '送るときにログインが切れていたら案内を開き、ログインし直すと入力の入ったダイアログが開いて送れる',
@@ -332,10 +332,7 @@ describe('送るダイアログの入口', () => {
     '自動で送る情報を伝え、「みんなのフィードバックを見る」で一覧に移れる',
     {
       meta: {
-        criteria: [
-          'feedback.post.context-notice',
-          'feedback.post.see-list-link',
-        ],
+        criteria: ['feedback.post.disclosure', 'feedback.post.see-list-link'],
       },
     },
     async () => {
@@ -350,7 +347,7 @@ describe('送るダイアログの入口', () => {
       );
       const { dialog } = await getDialog();
       expect(
-        dialog.getByText('現在のページURLやブラウザの情報が自動で送信されます'),
+        dialog.getByText('ページのURL・ブラウザ・選んだ要素'),
       ).toBeVisible();
 
       await follow(
@@ -367,7 +364,7 @@ describe('フィードバックを送る', () => {
     '送るとお礼を出し、一覧の新着順の先頭に「新規」で並ぶ',
     {
       meta: {
-        criteria: ['feedback.post.success', 'feedback.post.appears-in-list'],
+        criteria: ['feedback.post.sent', 'feedback.post.appears-in-list'],
       },
     },
     async () => {

@@ -1,7 +1,7 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useEffect, useId, useState, useTransition } from 'react';
+import { Controller, useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MagnifyingGlass, Trash } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
@@ -16,11 +16,9 @@ import { useFocusOnSaveError } from '../useFocusOnSaveError';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ScenarioSearchModal } from '@/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal';
-import {
-  SESSION_VISIBILITY_NOTES,
-  SessionVisibilityField,
-} from '@/components/blocks/SessionVisibilityField';
+import { SessionVisibilityField } from '@/components/blocks/SessionVisibilityField';
 import { Button } from '@/components/elements/button/button';
+import { FieldError } from '@/components/elements/field-error/field-error';
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Input } from '@/components/elements/input';
 import { NumberInput } from '@/components/elements/number-input';
@@ -56,7 +54,13 @@ type BasicInfoEditFormProps = {
   scenario?: SessionDetailView['scenario'];
   /** シナリオ変更可能な場合にシステム一覧を渡す */
   systems?: ScenarioSystem[] | undefined;
+  /** 1以上で、変わるたびに参加上限の人数にフォーカスする（満席のダイアログから来たとき） */
+  capacityFocusKey?: number;
 };
+
+/** 参加上限なし */
+const NO_CAPACITY = 0;
+const DEFAULT_CAPACITY = 4;
 
 export const BasicInfoEditForm = ({
   sessionId,
@@ -70,8 +74,10 @@ export const BasicInfoEditForm = ({
   onOptimisticUpdate,
   scenario,
   systems,
+  capacityFocusKey = 0,
 }: BasicInfoEditFormProps) => {
-  const visibilityNoteId = useId();
+  const capacityInputId = useId();
+  const capacityErrorId = `${capacityInputId}-error`;
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   const saveButtonRef = useFocusOnSaveError(isPending, serverError);
@@ -96,6 +102,18 @@ export const BasicInfoEditForm = ({
     defaultValues: draft?.values ?? initialValues,
   });
 
+  const { field: capacityField, fieldState: capacityState } = useController({
+    name: 'maxParticipantCount',
+    control,
+  });
+  /** 参加上限をオフにして戻したときに入れる人数 */
+  const [lastCapacity, setLastCapacity] = useState(
+    initialValues.maxParticipantCount || DEFAULT_CAPACITY,
+  );
+  useEffect(() => {
+    if (capacityFocusKey > 0) document.getElementById(capacityInputId)?.focus();
+  }, [capacityFocusKey, capacityInputId]);
+
   const watchedScenarioId = watch('scenarioId');
 
   const handleScenarioSelect = (selected: ScenarioSummary) => {
@@ -115,7 +133,6 @@ export const BasicInfoEditForm = ({
   };
 
   const watchedDescription = watch('sessionDescription');
-  const watchedVisibility = watch('visibility');
 
   const onSubmit = (data: SessionBasicInfoValues) => {
     setServerError(null);
@@ -217,31 +234,48 @@ export const BasicInfoEditForm = ({
         </span>
       </FormField>
 
-      <FormField
-        label="参加上限数"
-        error={errors.maxParticipantCount}
-        hint="0 = 制限なし"
-      >
-        <div className={styles.basicInfoEdit_narrowNumber}>
-          <Controller
-            name="maxParticipantCount"
-            control={control}
-            render={({ field }) => (
+      <div className={styles.basicInfoEdit_capacity}>
+        <div className={styles.basicInfoEdit_switchRow}>
+          <Switch
+            role="switch"
+            checked={capacityField.value !== NO_CAPACITY}
+            onCheckedChange={({ checked }) =>
+              capacityField.onChange(checked ? lastCapacity : NO_CAPACITY)
+            }
+          >
+            参加上限
+          </Switch>
+        </div>
+        {capacityField.value === NO_CAPACITY ? null : (
+          <>
+            <div className={styles.basicInfoEdit_narrowNumber}>
               <NumberInput
-                aria-label="参加上限数"
-                value={field.value != null ? String(field.value) : ''}
-                onValueChange={(d) => {
-                  field.onChange(
-                    Number.isNaN(d.valueAsNumber) ? 0 : d.valueAsNumber,
-                  );
+                ids={{ input: capacityInputId }}
+                aria-label="参加上限の人数"
+                aria-describedby={
+                  isNil(capacityState.error) ? undefined : capacityErrorId
+                }
+                invalid={!isNil(capacityState.error)}
+                value={
+                  Number.isNaN(capacityField.value)
+                    ? ''
+                    : String(capacityField.value)
+                }
+                onValueChange={({ valueAsNumber }) => {
+                  capacityField.onChange(valueAsNumber);
+                  if (valueAsNumber > 0) setLastCapacity(valueAsNumber);
                 }}
-                min={0}
+                min={1}
                 max={20}
               />
+              <span aria-hidden="true">人</span>
+            </div>
+            {isNil(capacityState.error) ? null : (
+              <FieldError id={capacityErrorId} error={capacityState.error} />
             )}
-          />
-        </div>
-      </FormField>
+          </>
+        )}
+      </div>
 
       <div className={styles.basicInfoEdit_switchRow}>
         <Controller
@@ -265,14 +299,9 @@ export const BasicInfoEditForm = ({
           <SessionVisibilityField
             value={field.value}
             onChange={(visibility) => field.onChange(visibility)}
-            describedBy={visibilityNoteId}
           />
         )}
       />
-
-      <p id={visibilityNoteId} className={styles.basicInfoEdit_note}>
-        {SESSION_VISIBILITY_NOTES[watchedVisibility]}
-      </p>
 
       {!isNil(serverError) && (
         <p role="alert" className={styles.basicInfoEdit_error}>

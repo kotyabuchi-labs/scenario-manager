@@ -304,3 +304,102 @@ test(
     });
   },
 );
+
+test(
+  'フィードバックを送ったあと、送った投稿へのリンク「投稿を見る」が出る',
+  {
+    tag: [
+      '@case:storybook-feedback-sent-post-link',
+      '@variant:sent-post-link-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-feedback-詳細--as-author');
+    await page
+      .getByRole('button', { name: 'フィードバックを送る', exact: true })
+      .filter({ visible: true })
+      .first()
+      .click();
+    const dialog = page.getByRole('dialog', {
+      name: 'フィードバックを送る',
+      exact: true,
+    });
+    await dialog
+      .getByRole('textbox', { name: 'タイトル必須', exact: true })
+      .fill('募集の一覧で残り席数を見分けたい');
+    await dialog
+      .getByRole('textbox', { name: '詳細必須', exact: true })
+      .fill('満席の募集も同じ色で並ぶので、開くまで分かりません。');
+    await dialog.getByRole('button', { name: '送信する', exact: true }).click();
+
+    const link = dialog.getByRole('link', { name: '投稿を見る', exact: true });
+    await expect(link).toHaveAttribute('href', /^\/feedback\/\w+$/);
+    await expect(link).toBeVisible();
+  },
+);
+
+test(
+  'サービスについての目次の項目は節へのリンクで、押すと今いる節になる',
+  {
+    tag: [
+      '@case:storybook-about-toc-link',
+      '@variant:about-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-about-サービスについて--default');
+    const item = page
+      .getByRole('navigation', { name: '目次', exact: true })
+      .getByRole('link', { name: '権利表記' });
+    await expect(item).toHaveAttribute('href', '#sec-copyright');
+    await item.click();
+    await expect(item).toHaveAttribute('aria-current', 'location');
+  },
+);
+
+test(
+  'マイページの目次の項目は節へのリンクで、押すと今いる節になる',
+  {
+    tag: [
+      '@case:storybook-user-toc-link',
+      '@variant:user-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-users-詳細--own-profile');
+    const item = page
+      .getByRole('navigation', { name: '目次', exact: true })
+      .getByRole('link', { name: '書いたレビュー' });
+    await expect(item).toHaveAttribute('href', '#sec-review');
+    await item.click();
+    await expect(item).toHaveAttribute('aria-current', 'location');
+  },
+);
+
+test(
+  'スマホのマイページは目次のダイアログから節へ移ると、ダイアログが閉じる',
+  {
+    tag: [
+      '@case:storybook-user-toc-link-mobile',
+      '@variant:user-390',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-users-詳細--own-profile-mobile', mobile);
+    const open = page
+      .getByRole('button', { name: '目次', exact: true })
+      .filter({ visible: true });
+    const toc = page.getByRole('dialog', { name: '目次' });
+    const item = toc.getByRole('link', { name: '遊んだセッション' });
+    await open.click();
+    await expect(item).toHaveAttribute('href', '#sec-history');
+    await item.click();
+    await expect(toc).toBeHidden();
+    await open.click();
+    await expect(item).toHaveAttribute('aria-current', 'location');
+  },
+);

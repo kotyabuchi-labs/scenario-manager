@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import { Users } from '@phosphor-icons/react/ssr';
+import { LockSimple, Users } from '@phosphor-icons/react/ssr';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { countConfirmedParticipants } from '../../../participantCount';
@@ -27,6 +27,7 @@ import { SessionParticipantCard } from './SessionParticipantCard';
 import { usePlayerSlots } from './usePlayerSlots';
 
 import { ParticipantCard } from '@/components/blocks/ParticipantCard';
+import { Badge } from '@/components/elements/badge';
 import { LinkButton } from '@/components/elements/link-button';
 import { ParticipantStatuses, SessionPhases } from '@/db/enum';
 import { countPlayerSlots } from '@/lib/playerSlots';
@@ -44,8 +45,11 @@ type ParticipantsSectionProps = {
   keeperUserId: string | null;
   sessionId: string;
   sessionPhase: SessionPhase;
-  isFull: boolean;
+  /** 満席のときに出す札 */
+  fullSeatLabel: string | null;
   remainingSeatCount: number | null;
+  /** 基本情報の編集を開き、参加上限の人数に移る */
+  onEditCapacity: () => void;
   /** プレイヤーの PC 番号を選べる人（進行役）か */
   canAssignPlayerSlots: boolean;
 };
@@ -61,8 +65,9 @@ export const ParticipantsSection = ({
   keeperUserId,
   sessionId,
   sessionPhase,
-  isFull,
+  fullSeatLabel,
   remainingSeatCount,
+  onEditCapacity,
   canAssignPlayerSlots,
 }: ParticipantsSectionProps) => {
   const titleId = useId();
@@ -168,16 +173,24 @@ export const ParticipantsSection = ({
               sessionId={sessionId}
               participants={participants}
               hasKeeper={keeperUserId !== null}
-              isFull={isFull}
+              fullSeatLabel={fullSeatLabel}
+              onEditCapacity={onEditCapacity}
             />
           </div>
         )}
       </div>
 
       {canSelectSlots && (
-        <p id={slotHintId} className={styles.participants_slotHint}>
-          PLごとに、担当するPC（HO）の番号を選びます。DiscordのPC別・密談チャンネルの権限は、この番号で決まります。未割り当てのPLは、参加が確定した順に空いている番号へ入ります。同じ番号は1人だけで、重なっているあいだは保存されません。番号はGMと本人にだけ見え、ほかのPLや観戦者には見えません。
-        </p>
+        <div id={slotHintId} className={styles.participants_slotHint}>
+          担当PC（Discordの権限と共通）
+          <Badge
+            size="xs"
+            variant="muted"
+            icon={<LockSimple size={12} aria-hidden="true" />}
+          >
+            GMと本人だけに表示
+          </Badge>
+        </div>
       )}
 
       {sortedParticipants.length > 0 || vacantSeats.length > 0 ? (

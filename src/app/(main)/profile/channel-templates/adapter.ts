@@ -56,6 +56,28 @@ export const getOwnChannelTemplates = async (
   }
 };
 
+/** 自分のテンプレートの数を返す */
+export const countOwnChannelTemplates = async (
+  userId: string,
+): Promise<Result<number>> => {
+  try {
+    const supabase = await createDbClient();
+    const { count, error } = await supabase
+      .from('discord_channel_templates')
+      .select('template_id', { count: 'exact' })
+      .eq('owner_user_id', userId)
+      .limit(0);
+
+    if (!isNil(error) || isNil(count)) throw error;
+    return ok(count);
+  } catch (error) {
+    logger.error`チャンネル構成のテンプレートの数の取得に失敗しました（userId: ${userId}）: ${error}`;
+    return err(
+      new Error('チャンネル構成のテンプレートの数の取得に失敗しました'),
+    );
+  }
+};
+
 /** 自分のテンプレートを1件返す。消えたものと他人のものは、どちらも null を返す */
 export const getOwnChannelTemplate = async (
   userId: string,

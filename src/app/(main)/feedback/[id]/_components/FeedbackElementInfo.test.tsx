@@ -107,14 +107,12 @@ describe('選ばれた要素', () => {
   );
 
   it(
-    '選んだ時点の情報であることを知らせる',
-    { meta: { criteria: ['feedback.element.admin.snapshot-notice'] } },
+    '見出しの横に、要素を選んで送った日時を表示する',
+    { meta: { criteria: ['feedback.element.admin.snapshot-time'] } },
     () => {
-      expect(
-        renderElement().getByText(
-          '選んだ時点の情報です。今の画面とは異なることがあります',
-        ),
-      ).toBeVisible();
+      const time = renderElement().getByText('11/18 11:00');
+      expect(time).toBeVisible();
+      expect(time.parentElement).toHaveTextContent('11/18 11:00 時点');
     },
   );
 

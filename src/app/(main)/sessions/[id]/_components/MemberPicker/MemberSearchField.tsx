@@ -66,7 +66,7 @@ export const MemberSearchField = ({
         focusStyle="field"
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
-        placeholder="表示名かユーザーID"
+        placeholder="例: はなこ、hanako_trpg"
         autoComplete="off"
         prefix={<MagnifyingGlass aria-hidden="true" />}
         suffix={

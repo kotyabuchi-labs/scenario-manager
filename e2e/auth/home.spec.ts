@@ -80,7 +80,7 @@ test.describe('ホームダッシュボード', () => {
   );
 
   test(
-    '「あなたの番」セクションが表示される',
+    '「返事・提出待ち」セクションが表示される',
     {
       tag: [
         '@case:redesign-home-sections',

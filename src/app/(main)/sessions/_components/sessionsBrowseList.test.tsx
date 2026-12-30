@@ -30,8 +30,7 @@ vi.setConfig({ testTimeout: 15_000 });
 
 const SCHEDULED = '参加予定';
 const UNSCHEDULED = '日程調整・募集中';
-const FETCH_ERROR =
-  'セッションの一覧を取得できませんでした。もう一度お試しください。';
+const FETCH_ERROR = 'セッションの一覧を取得できませんでした';
 
 const decided = createScheduledSession('決まった卓', [
   { date: '2026-12-12', from: '13:00', to: '17:00' },
@@ -401,7 +400,7 @@ describe('続きの読み込み', () => {
 
   it(
     '続きの取得に失敗すると、出ているカードを残して失敗を知らせ、再試行できる',
-    { meta: { criteria: ['sessions.list.error.load-more-named'] } },
+    { meta: { criteria: ['sessions.list.error.load-more-short'] } },
     async () => {
       let isFailing = true;
       const { user } = setupSessionsBrowse({
@@ -655,7 +654,7 @@ describe('取得の途中・失敗・空', () => {
     {
       meta: {
         criteria: [
-          'sessions.list.error.section-fetch-named',
+          'sessions.list.error.section-fetch-short',
           'sessions.list.error.section-retry',
           'sessions.list.a11y.errors-announced',
         ],

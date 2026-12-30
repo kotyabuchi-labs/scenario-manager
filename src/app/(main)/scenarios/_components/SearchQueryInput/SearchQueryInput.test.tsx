@@ -30,9 +30,7 @@ const setup = (initialValue = '') => {
           onSubmit={onSubmit}
           tags={tags}
           systems={systems}
-          describedBy="syntax"
         />
-        <p id="syntax">検索構文の例</p>
         <button type="button">次の操作</button>
       </>
     );
@@ -75,7 +73,7 @@ describe('SearchQueryInput', () => {
     const { input, user } = setup();
     await user.type(input, 's');
 
-    expect(input).toHaveAccessibleDescription('検索構文の例');
+    expect(input).toHaveAccessibleDescription('検索の書き方');
     expect(input).toHaveAttribute('aria-autocomplete', 'list');
     expect(input).toHaveAttribute('aria-expanded', 'true');
     expect(input).toHaveAttribute(
@@ -213,10 +211,14 @@ describe('SearchQueryInput', () => {
       expect(input).not.toHaveAttribute('aria-activedescendant');
       expect(input).toHaveValue('is:');
       expect(onSubmit).not.toHaveBeenCalled();
-      // 入力があるので、入力欄の次はクリアボタン、その次が外の操作
+      // 入力があるので、入力欄の次はクリアボタン、検索の書き方、その次が外の操作
       await user.tab();
       expect(
         screen.getByRole('button', { name: '検索欄をクリア' }),
+      ).toHaveFocus();
+      await user.tab();
+      expect(
+        screen.getByRole('button', { name: '検索の書き方' }),
       ).toHaveFocus();
       await user.tab();
       const next = screen.getByRole('button', { name: '次の操作' });
@@ -312,7 +314,6 @@ describe('SearchQueryInput', () => {
           onSubmit={query.submit}
           systems={systems}
           tags={tags}
-          describedBy="syntax"
         />
       );
     };
@@ -342,7 +343,6 @@ describe('SearchQueryInput', () => {
       onSubmit: vi.fn(),
       tags,
       systems,
-      describedBy: 'syntax',
     };
     const { rerender } = render(<SearchQueryInput {...props} value="is:p" />);
     const input = screen.getByRole('combobox', { name: 'フリーワード検索' });
@@ -377,7 +377,7 @@ describe('SearchQueryInput', () => {
     () => {
       const { container } = setup('深海 tags:ホラー');
       expect(describeElement(container).label).toBe(
-        'Enter で検索 検索構文の例 次の操作',
+        'Enter で検索 検索の書き方 次の操作',
       );
     },
   );

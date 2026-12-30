@@ -2940,6 +2940,461 @@
           "reference": "src/app/(main)/sessions/[id]/__tests__/sessionDetailSave.integration.test.ts"
         }
       ]
+    },
+    {
+      "base": "cedae733e336895c55fb7c352696fcc87c92e77c",
+      "policy": [
+        {
+          "deltaId": "0364870e90dfe63fcf146bca4c3acf27ab2315c8489c6c86a48ce61778624fd9",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.detail.sessions.none` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-detail.md"
+        },
+        {
+          "deltaId": "0614aa8a051952d58dd514afe209bebe2473175b97f28f23ec2980511868a238",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "0e468e2f3ef7f14bec43f1eeae0ccfe699c345933ef7022f14b160a4793d7db9",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.update.reset-to-saved` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "121df47d16f5d656ac7b7283adbba7c2bca20cc27363cef24e4d05955c7b1d12",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/scenario-compact-search.spec.ts"
+        },
+        {
+          "deltaId": "1ad96169510c5fe16265c7b81a03546d3d37e6c0b8a191f8bd0e65eb96289c47",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.channel-templates.save.unchanged` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "1fe08e7aa64dbea84d9ada3e0ecf7ff065be34c8d6a862b27837ce98cc47d890",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "2084a45bf9e0ff099980d15eb8951e93972bc936d181dd17a33ed627715a7537",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:98372fed… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-new-form.spec.ts"
+        },
+        {
+          "deltaId": "28e7abf70073ddd4b518bae96434a45b36fa2994100e7a53bb823c9e3d6d4a15",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "2b6495862515f6ad7229f90eec961a35e50713ec1c2a769de356855c7985804a",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/feedback-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "33fb4503a1aaceedcd80d3dcdbd27f0874e4d1936521af4c3d4f228702128f57",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.schedule.reschedule.past-blocks` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "3573f878ca9602af9553d5db3f0e0eeca1384242d426cbf58b8958cdff2e9ba8",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:9eccf860… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "3590f353f3dadbb05cf4b2cf74d41aa8cb87e9e9363ddc48fbb9fc1bb7c78aa2",
+          "reason": "同意の判断に要らない補足の文をなくした（`auth.dm` の decisions）。届くお知らせは名前・対象・時刻の札で示し、`auth.dm.notice-times` で確かめる。",
+          "reference": ".claude/requirements/requirements-auth.md"
+        },
+        {
+          "deltaId": "3c699f2d23664f94c918b24cc35dbed6272c4bba620fbc61fb647b5bef502f8a",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "3f3532565fc9854bf22b5284c6441619e83de2875d8bce2708d83523274f461d",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.participation.add.confirm-done` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "3f6b1504c4d0666e84d2313cfa4f1e1f550e7a45e92834ed468611207807eeb9",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "40e69c93d4b010ee69ab05a41d7f8219cab4caaba67b9ac9864389945a9080f4",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.pc-numbers.assign.badges` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-pc-numbers.md"
+        },
+        {
+          "deltaId": "4124668f22965f8c50a876e2295faac95d76df8ede940bc7060ef72b98019dc4",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `feedback.post.sent` で確かめる。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "429f457839e5477884b0d846a582d605fc6175e1390947651e65ea82f2d89569",
+          "reason": "公開範囲の説明を、プレビューの文から選択肢のカードの中へ移したので、選択が移ることを確かめる。",
+          "reference": ".storybook/tests/session-new-form.spec.ts"
+        },
+        {
+          "deltaId": "453be2b1dae97e979f5dbb267c67859bede2818a5902b53fdf0ee6604eb09566",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.review.spoiler.badge-revealed` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-review.md"
+        },
+        {
+          "deltaId": "4b4a3d71d49c8e514c9958f6b658b96dab2f91041525ec4cbe72ce72956222d9",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:7f01a83e… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenarios-browse.spec.ts"
+        },
+        {
+          "deltaId": "4b6bad031bded3cc714a0aabd63c0eae736f9f949edf7da2845411d5dfa63f0c",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "500b3b4802bad944bcfea78076879dc7b0e17c93e6106398a77675087c21ad86",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.view.avatar-discord-mark` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "581c433c3234d7a6f6b19c20e560b9faf9c07f1f5b832540f51c4e4cdddc1c47",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:612d2d16… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/channel-templates.spec.ts"
+        },
+        {
+          "deltaId": "5b8026427caa6b146a0f869dc4e9ce14259ab3e37d13191f68ff4cf8851149f5",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:9d965215… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/channel-templates.spec.ts"
+        },
+        {
+          "deltaId": "5f6c30752b4fbbb6aae9ee171dcf97e3241f29b43fceac979376b0ec8a602f62",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "6830943c624a76566755b5f5d835dd6319792b4de27a5e60ce7aacc5e1f2d333",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `feedback.post.disclosure` で確かめる。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "69e11154d7890e35f1101b56917c5a6fe2782fc90e8910e1d40008499f626631",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.browse.access.guest-category-login` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "6a470960063fe0079111ef6fc8b581cddd5c55eeff763262683bddfafe7f3fb1",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.schedule.reschedule.played-dates` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "705c4d6053c634ef1953f4c73c886d83777e5a25bff3a05600d82eb8aacf627e",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:0535c1ef… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenario-compact-search.spec.ts"
+        },
+        {
+          "deltaId": "70ec2dcf927bb9b109cd0cf4bfb8571fc57a251b85a98f56f3e54c38f719c322",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/channel-templates.spec.ts"
+        },
+        {
+          "deltaId": "724132fc9971c5332c797b62e95b26b05f993c19436c20c1626e88aa741a164f",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/session-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "765a76e5bf48a79ebf1c031ea96f4dc85710fac569a9147b1c56450f4b1c1c1d",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.channel-templates.edit.access-choices` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "783a885e0513d11480f5de34f8603ade85a13d5f031fbc8bd746eb758ba1ceb7",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/feedback-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "7a06d7f763a117a20e5180f119735ba4fa1800c1029d4d4f1ec9a7b1022a7d57",
+          "reason": "PC の設定を、並びの横の狭い列から、押したときに広く重ねて開く面に変えたので、旧 ID を retired にし、profile.channel-templates.layout.pc-overlay を足した。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "7a39a251ae1fafa474b4bdd6280d247d52dfe9be92eb04bc497cf7cebd268f83",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.schedule.reschedule.badge` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "7c81e51cab64110e490d87eb4ef6d558585dee704e769ff4d1cd4d21029730af",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "7cbe88804a19e3481b2d9c9cb1dd2bce1c95933393f3fbb62155b23008d8c6d2",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。区画の見出しも「返事・提出待ち」に変えた。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "7ce110eb40082c25dee6f422e9fe55f0a92c2ba64c384f525e0ec0766a788e5c",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "7e8b3e86b62a56ca718801512c19e6448a2508e89e92ed05eacb6e41d87bd3c6",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/feedback-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "7fa32080480ff41c73166c42041b8c3a4413bb3e9a253797c65b2272fe760315",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:cb57fe4b… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "89043215f636c35d95591ad91af8ba15e024219486142e5c93d11910896244e9",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:9c79def1… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-review-write.spec.ts"
+        },
+        {
+          "deltaId": "8a87f8d0226781c02e92a84cefa9d7d5f3b0449f4b9c6bed0a9a4b33adb84791",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/session-new-form.spec.ts"
+        },
+        {
+          "deltaId": "8c3c56a846e41d178b85b96f98bd527717429c9ad8213794c001293347633253",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `users.history.limit-badge` で確かめる。",
+          "reference": ".claude/requirements/requirements-users.md"
+        },
+        {
+          "deltaId": "8d7b559b80bdf23816d233092959abf5b04fbbfdb1ceba4d6f41b95bdc97cd15",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "8e0aebcb5b295ac897e0b8fcafde856d666abf31330c08af628498a67dc3ce0f",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "9153995fe03fd4771adef53aeea4b37e267ac3c9a5022a6438dcccf32119578e",
+          "reason": "区画の見出しを「返事・提出待ち」に変えたので、期待を合わせた。",
+          "reference": "e2e/auth/home.spec.ts"
+        },
+        {
+          "deltaId": "95bc97f68847f6907f93b0396f273ce32a78b6f194457f968faa11d2afa7e96f",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "95f1f175c28343704b031bb3aba154c10ca5dd617c44e99e27f846c80ab4fb83",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.schedule.recommend.group-title` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "9c1eaace453510854e7df24c46a674fe801f769edefec9ce8b2b7c7de1f896bd",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.channel-templates.edit.per-player-access` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "a09b55c0a201ae46247156d16f030ebf980645c0ca9b5b27954f9e05fb21ddd4",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.review.spoiler.badge-hidden` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-review.md"
+        },
+        {
+          "deltaId": "a16cbcfe1d4e9738e1f604d25d8797489bf87d839740b6763a26ff8b90975ed4",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "a1eb68927e4369e6a5dab552567578c3c7837566cdeff404d9809c5b76462f4c",
+          "reason": "一覧の終わりの文をなくし、「もっと見る」が消えることで示すようにしたので、期待を合わせた。",
+          "reference": ".storybook/tests/recruitment-list-operations.spec.ts"
+        },
+        {
+          "deltaId": "a2214e20b259cdfeb0467edb382d1f8c9118a830a48dc7a5b0d710b6a94cbf65",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:ef635f98… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenario-review-write.spec.ts"
+        },
+        {
+          "deltaId": "a31a96a18647f99263d34ff725c9064ec2889147a625011b9cfd38fb15992f65",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.detail.links.members-only-badge` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "aa6a3295dfa9228bf600a25f67f45c027c97612e77b0600e308d9117cda3591e",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:1676e901… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenario-compact-search.spec.ts"
+        },
+        {
+          "deltaId": "aaf7366b9b7a697a3646b35bf76741dfb0e4e8dced9f054090aa2f60c58eba9e",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.participation.add.full-badge` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "ab82f0a3490b97f934d18fcf6b19a62e3ce6838f50055c792b08b8da791c906e",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/session-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "aeaa51c53aea9acb73a50facfc85690ad7b52a298df543a06663c9f9597d2c49",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "af500bf50342f5585ed77902f5e45f3f3cc104ba933b5449a9217ba3c6b317bc",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.detail.phase.reopen-full` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "af901a0bcb754b11fb3f3e714dbda712c74b23927b063eb3f1637005230d4173",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.list.error.section-fetch-short` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "b16bd1af546a4a11bdf36c85d652836e9712a1d41a9eb9f9c72cf03bf04950d6",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "b507cfe56c8e5d81bf87a6702cbd133a730f455b26a286fc766677159d9f923b",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.update.unchanged` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "b8234ac88d44db6a032dc5ea35512c9ffc6521d3079461594526d24bd0333293",
+          "reason": "一覧の終わりの文をなくし、「もっと見る」が消えることで示すようにしたので、期待を合わせた。",
+          "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        },
+        {
+          "deltaId": "ba9d8bd1515886095ed3f6c3c6949358cf6020a8098ffd7c3b75492190e895d8",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.new.submit.terms-agreement` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "bad1d92c38e66bb79cf11ffa44ea63c42cad3e59cb87a677524ee28bf415608f",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.channel-templates.list.none-yet` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "bc940231ad81f93fd54f19455e0e57f3fc3e435b9941824596a10face28b15d2",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:0683e73b… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/channel-templates.spec.ts"
+        },
+        {
+          "deltaId": "be59f46472c3e1afcfde6b06cbc0118f1adee861529330a4e48043a85a7ed61b",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/scenarios-browse.spec.ts"
+        },
+        {
+          "deltaId": "c08acea0814df43ca525de06b608302893ea9c95a9c73819c2bdff4c81fcd3b8",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:bf80753c… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-review-write.spec.ts"
+        },
+        {
+          "deltaId": "c0b1b7810a40e2f03668d0f7de3d97c7de9355f4df109cdd0cc3dcf8599fe696",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `auth.dm.notice-times` で確かめる。",
+          "reference": ".claude/requirements/requirements-auth.md"
+        },
+        {
+          "deltaId": "c136d537220447383b30b5822bd116ff590b24b67c7657bcabc2706dcc92f123",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/session-review-write.spec.ts"
+        },
+        {
+          "deltaId": "c9f9a6dcf1544a0b12f990776f7322066af4af74707e6387389bd624903919c0",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.schedule.confirm.submission-progress` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "cbeb44fc5884b39de03db30c9cb92fc8d5c8bd2d2b52b9dd4f9360bbaa94d25e",
+          "reason": "一覧の終わりは「もっと見る」が消えることで伝わるので、終わりの文をなくした。すべて読み込めることは `feedback.list.load-all` で確かめる。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "cd5be697a66ecc4de0e854f29407a5b736c06a0660265193656b3319d2045aff",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `feedback.element.admin.snapshot-time` で確かめる。",
+          "reference": ".claude/requirements/requirements-feedback-element.md"
+        },
+        {
+          "deltaId": "d06e7d5d5b02765081ed3432c1ae516aa503f103f78780e97cf9980f00098ff7",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.signup.completed` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "d30d8e6ef133e126e970e95bd765b2b753e2b0092905873fd70618ed6c5fc92f",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:d23b8c0c… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenario-review-write.spec.ts"
+        },
+        {
+          "deltaId": "d71cd26cebe3e82745bbd3140cc9dc3503afd45cb300fbd8c12cc38935204998",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "dd2a74e2eedc66a6ec5d330ebbf0b81acba732fdff01516b4c621d4796788d17",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.edit.form.terms-agreement` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-edit.md"
+        },
+        {
+          "deltaId": "decf04a2bef92b953ff67653d09a7348c6c016759e1586fc7f75fba3792830a5",
+          "reason": "プレビューの説明を「募集一覧に非表示・シナリオ未設定」の札に置き換えたので、札が消えることを確かめる。",
+          "reference": ".storybook/tests/session-new-form.spec.ts"
+        },
+        {
+          "deltaId": "df07e1a2d59ecd64348c0907a6283ba32b8fd4f1757818b2eda92cc5ef82f5da",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:7c3b907e… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/channel-templates.spec.ts"
+        },
+        {
+          "deltaId": "df7072ee2a0c9d6803104f5825de04c29dbc8b8d6409dec5f499317465fe806a",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `first` で確かめる。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "e4b6ebcc2afd06e5664dc032b5686320196c060ba448e0478f165de7b9245eb7",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:062d40c7… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "e5926e33244452a02dad20cd88b0ae7b12ad7211d655e40e9118025d4c3ec31a",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.list.error.load-more-short` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "e9c2e32e1294fab1a5861b088c83809e60a75151fc896bd246a93080454044ae",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "ea9d85c1ca4d70f71ac0c292d96f63ac65dfe9f320e4cb3f5f42778a05fe9a95",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.browse.keyword.syntax-examples` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "eb36c3cf3f65ed73dc96adc6351ae3d7cf0132d0eeee6c276e08408a557d659e",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "efdd978b4eecf166591db2e3458c72c6949b6933739a69ab51611a1763ed9bb5",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.channel-templates.save.unsaved` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "f1738788ada7a5a163494e14e9c6a58fdfad14dc03b337d2d8ec73e80e9fac3b",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:43d18e8b… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-new-form.spec.ts"
+        },
+        {
+          "deltaId": "f519cf7cb430deb5e075d3e594d774eb5e3ce1a5ffcfd54ddef577c7f57049dd",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/scenario-review-write.spec.ts"
+        },
+        {
+          "deltaId": "fa72be0b45d923ac9d4e9ee2667c6c23616dabb73229e3cd0fd7684e9f6be5bc",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.visibility.choice-cards` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions.md"
+        },
+        {
+          "deltaId": "fb30debecb6dd6f9900dd82bf90e9f01268894210ecf9dcbecac9f53cbdb2b38",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:78f34d3f… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenarios-browse.spec.ts"
+        }
+      ]
     }
   ]
 }

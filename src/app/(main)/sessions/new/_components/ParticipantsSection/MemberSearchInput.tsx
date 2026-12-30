@@ -118,7 +118,7 @@ export const MemberSearchInput = ({
             value={query}
             onChange={(e) => changeQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="表示名かユーザーID"
+            placeholder="例: はなこ、hanako_trpg"
             aria-expanded={isExpanded}
             role="combobox"
             aria-controls={isExpanded ? listboxId : undefined}

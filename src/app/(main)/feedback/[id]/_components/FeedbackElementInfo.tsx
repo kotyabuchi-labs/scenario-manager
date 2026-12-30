@@ -9,13 +9,17 @@ import { useImageLoadError } from './useImageLoadError';
 
 import { ElementSummary } from '@/components/blocks/FeedbackElement';
 import * as elementStyles from '@/components/blocks/FeedbackElement/styles';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { formatMonthDayTimeJst } from '@/lib/formatters';
 
 import type { FeedbackElementDetail } from '../../interface';
 
 type FeedbackElementInfoProps = {
   element: FeedbackElementDetail;
+  /** 要素を選んで送った日時（ISO） */
+  pickedAt: string;
 };
 
 /** 投稿に添えられた、画面の要素の見た目と場所。運営だけに見せる。 */
@@ -30,6 +34,7 @@ export const FeedbackElementInfo = ({
     height,
     imageUrl,
   },
+  pickedAt,
 }: FeedbackElementInfoProps) => {
   const headingId = useId();
   const { hasLoadError, imageRef, handleError } = useImageLoadError();
@@ -39,9 +44,15 @@ export const FeedbackElementInfo = ({
 
   return (
     <section aria-labelledby={headingId} className={styles.adminInfo}>
-      <h3 id={headingId} className={styles.adminInfo_title}>
-        選ばれた要素
-      </h3>
+      <div className={styles.adminInfo_header}>
+        <h3 id={headingId} className={styles.adminInfo_title}>
+          選ばれた要素
+        </h3>
+        <Badge size="xs" variant="subtle">
+          <time dateTime={pickedAt}>{formatMonthDayTimeJst(pickedAt)}</time>{' '}
+          時点
+        </Badge>
+      </div>
       <div className={elementStyles.elementFrame}>
         {isNil(imageUrl) || hasLoadError ? (
           <span className={elementStyles.elementPlaceholder}>
@@ -101,9 +112,6 @@ export const FeedbackElementInfo = ({
           </Button>
         </div>
       </div>
-      <p className={styles.adminInfo_label}>
-        選んだ時点の情報です。今の画面とは異なることがあります
-      </p>
     </section>
   );
 };

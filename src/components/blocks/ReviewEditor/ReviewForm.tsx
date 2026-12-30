@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { EyeSlash } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
@@ -12,6 +13,7 @@ import {
   type ReviewFormValues,
   reviewFormSchema,
 } from '@/app/(main)/scenarios/[id]/schema';
+import { Badge } from '@/components/elements/badge';
 import { FormField } from '@/components/elements/form-field';
 import { RatingInput } from '@/components/elements/rating-input';
 import { Textarea } from '@/components/elements/textarea';
@@ -61,18 +63,13 @@ export const ReviewForm = ({
       noValidate
     >
       <RatingInput
-        label={
-          <>
-            評価<span className={styles.reviewForm_optional}>任意</span>
-          </>
-        }
+        label="評価"
         value={rating.value ?? null}
         onChange={rating.onChange}
       />
       <FormField
         id={openCommentId}
         label="公開コメント"
-        labelAside={<span className={styles.reviewForm_optional}>任意</span>}
         error={errors.openComment}
         errorId={openCommentErrorId}
       >
@@ -81,7 +78,7 @@ export const ReviewForm = ({
           id={openCommentId}
           focusStyle="field"
           rows={4}
-          placeholder="雰囲気・難しさ・おすすめしたい人など。ネタバレは下の欄に書いてください。"
+          placeholder="例: 探索が多めで、初めてでも3時間ほどで遊べました"
           aria-invalid={!isNil(errors.openComment)}
           aria-describedby={
             isNil(errors.openComment) ? undefined : openCommentErrorId
@@ -91,7 +88,15 @@ export const ReviewForm = ({
       <FormField
         id={spoilerCommentId}
         label="ネタバレを含む感想"
-        labelAside={<span className={styles.reviewForm_optional}>任意</span>}
+        labelAside={
+          <Badge
+            size="xs"
+            variant="muted"
+            icon={<EyeSlash size={12} aria-hidden="true" />}
+          >
+            初期状態は非表示
+          </Badge>
+        }
         error={errors.spoilerComment}
         errorId={spoilerCommentErrorId}
       >
@@ -100,7 +105,7 @@ export const ReviewForm = ({
           id={spoilerCommentId}
           focusStyle="field"
           rows={4}
-          placeholder="読む人が「表示する」を押すまで隠れます。"
+          placeholder="例: 司書の正体が分かる場面で鳥肌が立ちました"
           aria-invalid={!isNil(errors.spoilerComment)}
           aria-describedby={
             isNil(errors.spoilerComment) ? undefined : spoilerCommentErrorId

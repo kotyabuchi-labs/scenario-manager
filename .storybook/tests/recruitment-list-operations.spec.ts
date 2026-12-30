@@ -147,8 +147,8 @@ test(
         .click();
       await expect(cards).toHaveCount(4);
       await expect(
-        page.getByText('すべての募集を表示しました', { exact: true }),
-      ).toBeVisible();
+        page.getByRole('button', { name: 'もっと見る', exact: true }),
+      ).toHaveCount(0);
     });
 
     await test.step('取得に失敗したときは、再試行で一覧を取り直す', async () => {

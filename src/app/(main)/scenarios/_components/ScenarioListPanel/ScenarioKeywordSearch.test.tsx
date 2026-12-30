@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -8,7 +9,7 @@ describe('ScenarioKeywordSearch', () => {
   it(
     '検索欄の下に例を並べず、押すと検索の書き方のヘルプを開く',
     {
-      meta: { criteria: ['scenarios.browse.keyword.syntax-help'] },
+      meta: { criteria: ['scenarios.browse.keyword.syntax-examples'] },
     },
     async () => {
       const user = userEvent.setup();
@@ -27,7 +28,7 @@ describe('ScenarioKeywordSearch', () => {
         'placeholder',
         'シナリオ名・作者・タグで検索',
       );
-      expect(screen.queryByText(/author:作者名/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/author:霧島/)).not.toBeInTheDocument();
       // 入力欄の説明はヘルプの入口を指す
       expect(input).toHaveAccessibleDescription('検索の書き方');
 
@@ -36,24 +37,53 @@ describe('ScenarioKeywordSearch', () => {
       const dialog = await screen.findByRole('dialog', {
         name: '検索の書き方',
       });
-      const keys = within(dialog)
-        .getAllByRole('term')
-        .map(({ textContent }) => textContent?.split(':')[0]);
-      expect(keys).toEqual([
-        'author',
-        'tags',
-        'system',
-        'players',
-        'time',
-        'is',
+      const rows = within(dialog)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) =>
+          within(row)
+            .getAllByRole('cell')
+            .map(({ textContent }) => textContent),
+        );
+      expect(rows).toContainEqual([
+        'tags:ホラー,短編',
+        '「ホラー」と「短編」の両方のタグ付き',
       ]);
-      const sectionOf = (name: string) =>
-        within(dialog).getByRole('heading', { name }).parentElement;
-      expect(sectionOf('除外')).toHaveTextContent('先頭に - を付けると');
-      expect(sectionOf('空白を含む名前')).toHaveTextContent('" で囲みます');
-      expect(sectionOf('入力中の操作')).toHaveTextContent(
-        '↑ ↓ で選び、Tab で補完、Enter で検索します',
+      expect(rows).toContainEqual(['-tags:ホラー', '「ホラー」のタグなし']);
+      expect(rows).toContainEqual(['is:fav', 'お気に入り登録済み']);
+    },
+  );
+
+  it(
+    '書き方の例を押すと、検索を確定せずに検索欄へ入れ、検索欄にフォーカスを移す',
+    { meta: { criteria: ['scenarios.browse.keyword.example-fill'] } },
+    async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      const Search = () => {
+        const [value, setValue] = useState('図書館');
+        return (
+          <ScenarioKeywordSearch
+            value={value}
+            onChange={setValue}
+            onSubmit={onSubmit}
+            systems={[]}
+            tags={[]}
+          />
+        );
+      };
+      render(<Search />);
+
+      await user.click(screen.getByRole('button', { name: '検索の書き方' }));
+      await user.click(
+        await screen.findByRole('button', { name: 'players:3-4' }),
       );
+
+      const input = screen.getByRole('combobox', { name: 'フリーワード検索' });
+      await waitFor(() => expect(input).toHaveFocus());
+      expect(input).toHaveValue('players:3-4');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(onSubmit).not.toHaveBeenCalled();
     },
   );
 

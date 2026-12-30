@@ -19,7 +19,8 @@ type ConfirmDialogBaseProps = {
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
   title: string;
-  description: ReactNode;
+  /** 見出しだけでは分からない結果。無ければ書かない */
+  description?: ReactNode;
   confirmLabel: string;
   cancelLabel?: '戻る' | 'キャンセル';
   confirmIcon?: ReactNode;

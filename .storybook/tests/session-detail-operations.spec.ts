@@ -124,7 +124,7 @@ test(
       .getByRole('button', { name: '基本情報を編集', exact: true })
       .click();
 
-    await test.step('セッション名・募集文・参加上限数を書き換える', async () => {
+    await test.step('セッション名・募集文・参加上限を書き換える', async () => {
       const name = detail.getByRole('textbox', { name: /セッション名/ });
       await name.fill('深夜の探索');
       await expect(name).toHaveValue('深夜の探索');
@@ -132,9 +132,21 @@ test(
       await description.fill('初めての方も歓迎します');
       await expect(description).toHaveValue('初めての方も歓迎します');
       await expect(detail.getByText('11 / 500')).toBeVisible();
-      const limit = detail.getByRole('spinbutton', { name: '参加上限数' });
+      const limit = detail.getByRole('spinbutton', { name: '参加上限の人数' });
       await limit.fill('6');
       await limit.press('Tab');
+      await expect(limit).toHaveValue('6');
+
+      // 参加上限をオフにすると人数の欄が消え、オンに戻すと入れた人数で出る
+      const limitSwitch = detail.getByRole('switch', { name: '参加上限' });
+      const limitLabel = detail
+        .locator('[data-scope="switch"][data-part="root"]')
+        .filter({ hasText: '参加上限' });
+      await limitLabel.click();
+      await expect(limitSwitch).not.toBeChecked();
+      await expect(limit).toHaveCount(0);
+      await limitLabel.click();
+      await expect(limitSwitch).toBeChecked();
       await expect(limit).toHaveValue('6');
     });
 
@@ -170,8 +182,11 @@ test(
       await clearFor('scenario-search-input').click();
       await expect(nameInput).toHaveValue('');
       await expect(nameInput).toBeFocused();
-      // 名前・ID・システムのどれも無いときは候補を出さない
-      await expect(candidates).toHaveCount(0);
+      // 名前もIDも入れていないときは、新着のシナリオを並べる
+      await expect(
+        search.getByRole('heading', { name: '新着シナリオ' }),
+      ).toBeVisible();
+      await expect(candidates).toHaveCount(3);
     });
 
     await test.step('IDで探すと名前の欄が使えなくなり、入力を消すと戻る', async () => {
@@ -188,7 +203,7 @@ test(
       await expect(idInput).toHaveValue('');
       await expect(idInput).toBeFocused();
       await expect(nameInput).toBeEnabled();
-      await expect(candidates).toHaveCount(0);
+      await expect(candidates).toHaveCount(3);
     });
 
     await test.step('システムを選ぶと絞り込みの欄に表示される', async () => {

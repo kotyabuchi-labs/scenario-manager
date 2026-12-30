@@ -198,6 +198,13 @@ export const adminSection_divider = css({ my: '4' });
 
 export const adminInfo = css({ display: 'grid', gap: '2.5', minW: '0' });
 
+export const adminInfo_header = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+});
+
 export const adminInfo_title = css({
   fontSize: 'sm',
   fontWeight: 'semibold',

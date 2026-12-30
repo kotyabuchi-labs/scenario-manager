@@ -31,7 +31,7 @@ export const PlayerSlotSelect = ({
 }: PlayerSlotSelectProps) => {
   const slots = Array.from({ length: slotCount }, (_, index) => index + 1);
   const items = [
-    { label: '未割り当て', value: UNASSIGNED },
+    { label: '自動', value: UNASSIGNED },
     ...slots.map((number) => {
       const names = owners
         .filter((owner) => owner.slot === number)

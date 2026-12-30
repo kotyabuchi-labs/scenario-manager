@@ -7,7 +7,12 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta = {
   title: 'Pages/Notifications/一覧/Components/NotificationsEmpty',
   component: NotificationsEmpty,
-  args: { view: 'unread', isCategorySelected: true, onShowAll: fn() },
+  args: {
+    view: 'unread',
+    isCategorySelected: true,
+    onShowAll: fn(),
+    onSelectAllCategories: fn(),
+  },
 } satisfies Meta<typeof NotificationsEmpty>;
 
 export default meta;

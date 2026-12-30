@@ -65,14 +65,13 @@ describe('RecruitmentFilters', () => {
     ).toBeVisible();
     expect(
       panel.getByRole('searchbox', { name: 'キーワード' }),
-    ).toHaveAttribute('placeholder', 'セッション名・募集文・シナリオ名');
+    ).toHaveAttribute('placeholder', '例: 初心者歓迎、夜明けのない図書館');
 
     const phases = within(panel.getByRole('group', { name: '状態' }));
     expect(phases.getAllByRole('checkbox')).toHaveLength(2);
     expect(phases.getByRole('checkbox', { name: /募集中/ })).toBeChecked();
     expect(phases.getByRole('checkbox', { name: /準備中/ })).toBeChecked();
-    expect(phases.getByText('参加を申請できる')).toBeVisible();
-    expect(phases.getByText('募集を締め切り、準備中')).toBeVisible();
+    expect(phases.getByText('申請締め切り後')).toBeVisible();
 
     const systemsGroup = within(
       panel.getByRole('group', { name: 'ゲームシステム' }),
@@ -84,9 +83,6 @@ describe('RecruitmentFilters', () => {
     const dates = within(panel.getByRole('group', { name: '開催日' }));
     expect(dates.getByRole('textbox', { name: /開催日の開始/ })).toBeVisible();
     expect(dates.getByRole('textbox', { name: /開催日の終了/ })).toBeVisible();
-    expect(
-      dates.getByText('日程が未定の募集は、開催日を指定すると外れます'),
-    ).toBeVisible();
     expect(
       panel.queryByRole('button', { name: '条件をクリア' }),
     ).not.toBeInTheDocument();

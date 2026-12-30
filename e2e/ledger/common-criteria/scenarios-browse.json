@@ -589,7 +589,7 @@
     }
   },
   {
-    "target": "surface:7612960f5866d0cc22173cabfe5eb70b30ce929a36ad07f3d42dc9d4b4d449cc",
+    "target": "surface:1676e901eaa77c99f4b18d16a44119bfc82d55a638485e19d04adb37d7dd6929",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
@@ -729,7 +729,7 @@
     }
   },
   {
-    "target": "surface:802eec99e44c7f49488ed49df7814801f2aeecfb8cb5152a64fcf827f626e13e",
+    "target": "surface:78f34d3f094baf7f354f40774d06a3ea01cf799c019badb03979b068409f993d",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/modal.tsx"
@@ -941,7 +941,7 @@
     }
   },
   {
-    "target": "surface:92df3d99a1cb25fd191c1ac855879658194366aa829044b73dc49cd70ea42a55",
+    "target": "surface:7f01a83e2b5edeada95160cf523f43ee58be4e9adf2cdb7c9e8514bca96fb047",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
@@ -1682,7 +1682,7 @@
     ]
   },
   {
-    "target": "surface:dc19312634e8efc0e8097cbced6b723e0ad9fef54bd1083daffa03c92bb61e1a",
+    "target": "surface:0535c1ef3e9d36d82627cb5dfbd7ef2733a2b45e2394084894ae39730a9e2228",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/modal.tsx"
@@ -1923,6 +1923,174 @@
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
+    }
+  },
+  {
+    "target": "surface:03831ba9bc1c310bcc179c9ca2c09f3f125c13bae83c69605a034697412ea402",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:03ffab888226f94dba663e7e58ce1df6d44eca52820fb9680b99b57446ad964d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:0968fe16d2129b2cf9d00e42c9134389ba6e0abd5e0daf7ccb7da663392708aa",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:1be4afaece35250226b10240fe95e086be58e13cdaee1be3e99543e4f64f10f4",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:1d8929f0b34fd172304f38f019158c7dfc74c21905a029022ae96b7b328bff67",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:341a4c974c6b08c58342208c5746da42e9b9914ec0a9b88cdeab343d87810e49",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:346328f74ec2af459b9260cba1fb0e25c73b2be0556d9a7a8cd14e5870702a8a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:498f367cc5c0d89d6b5a1f168c089e645f5898a62ea85fd8a42e95b3755a2e8c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:64686a3c7227da1a7bef27f58513db072285c8c1c5c64ad9461d0a0543e34570",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:6d1618db61e9d71e2c953a943241c731c39fa8ee18d3942dd17ec2cad90a3fc7",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:6f2fb937a08cd8f96bcbb81b1445b2871d34fd43be9a858f4d183db3c3933e00",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:7de275b53c2920b1ead3c9277167a0c23ce783c14c69a213166f461f14d0ff3c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:997313618efa70bf0a597839b0ae6f73554e8bfd1a00635af698fbc1d0d90ae1",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:9d01b842bf8da9cca5a3e78ea7de143e431c5d00ec4369a676e20d27defc239f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:b05b29bd59bdf835e1e78ae7ce3ce7dbf3585837dc0cbe86f31b88b44e367c9f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:b41d97b5758c1952ea35ec8dbe313e7f7d5fa565032688d21c5c38d9d8c2aa09",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:c19128f84da92b31faeba6448e2ff54eca680a71903653bea32645dabcf7838b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:cc3ddc669f278a4e24ef7761186cb422e14c827891b6d2294d631a4aaa2d2471",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:cea60950152e8363b7c7870d582ce3a0f51a864498b0d00a4ad5acd511370351",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:cf188e16dbf7c48a6241213df9657ba410fb1b1d70cf58c8e003e8e33a5b866f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:d15e12eba42086a6b318195e23dba1b49665dc4f9e89d263b2dc5782601f7594",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:faab80bf4b87b35b1473de6793d7f33c3668ce5b111cec8bb0b014a4ef34114a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:fc8fb8e827b777c100ee49ae2a0d965f8384b0510960147184f6c83f8c10c9f3",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
+    }
+  },
+  {
+    "target": "surface:fec6aff96d9787b2fde5c7b93f31d803aab46f7e6ddb3065fcfc6da000303581",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
     }
   }
 ]

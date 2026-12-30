@@ -57,9 +57,7 @@ export const DeleteConfirmation: Story = {
   args: { links: [link] },
   play: async (context) => {
     const dialog = await openDeleteDialog(context);
-    await expect(dialog).toHaveAccessibleDescription(
-      'このリンクをセッションから外します。',
-    );
+    await expect(dialog).toBeVisible();
   },
 };
 

@@ -12,9 +12,9 @@ import type { ComponentProps } from 'react';
 const LABEL = 'ハンドアウト形式';
 
 const OPTIONS = [
-  { ...HandoutTypes.NONE, description: 'ハンドアウトを使わない' },
-  { ...HandoutTypes.PUBLIC, description: '全員が同じ内容を読む' },
-  { ...HandoutTypes.SECRET, description: 'PLごとに秘密がある' },
+  HandoutTypes.NONE,
+  { ...HandoutTypes.PUBLIC, description: '全員が同じ内容を読みます' },
+  { ...HandoutTypes.SECRET, description: 'PLごとに秘密があります' },
 ] as const;
 
 type HandoutType = (typeof OPTIONS)[number]['value'];
@@ -34,13 +34,7 @@ export const HandoutTypeField = ({
   const errorId = useId();
 
   return (
-    <FormField
-      label={LABEL}
-      required
-      requiredText="必須"
-      error={error}
-      errorId={errorId}
-    >
+    <FormField label={LABEL} required error={error} errorId={errorId}>
       <RadioGroup
         aria-label={LABEL}
         aria-invalid={Boolean(error?.message)}

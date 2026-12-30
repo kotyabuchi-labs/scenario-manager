@@ -308,7 +308,7 @@ export const ReviewSection = ({
         <div className={styles.section_empty}>
           <p className={styles.section_emptyText}>
             <FileText size={14} aria-hidden="true" />
-            まだレビューがありません。最初の感想を書いてみませんか？
+            まだレビューがありません
           </p>
         </div>
       ) : (

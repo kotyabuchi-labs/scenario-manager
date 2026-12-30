@@ -1107,14 +1107,12 @@ describe('関連セッションと次回の開催', () => {
 
   it(
     '関連セッションが無ければ、このシナリオを指定した募集の作成へ案内する',
-    { meta: { criteria: ['scenarios.detail.sessions.empty'] } },
+    { meta: { criteria: ['scenarios.detail.sessions.none'] } },
     async () => {
       await openDetail();
       const sessions = section('関連セッション');
       expect(
-        sessions.getByText(
-          'このシナリオで初めてのセッションを開催してみませんか？',
-        ),
+        sessions.getByText('関連セッションはまだありません'),
       ).toBeVisible();
       expect(sessions.getByRole('link')).toHaveAttribute(
         'href',

@@ -35,7 +35,6 @@ export const PlayedConfirmDialog = ({
       }}
       onExitComplete={onExitComplete}
       title="プレイ済みにしますか？"
-      description="このシナリオは、まだプレイ済みになっていません。"
       showCloseButton={false}
       initialFocus={() => postRef.current}
     >

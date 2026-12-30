@@ -18,6 +18,7 @@ import { parseRescheduleDraft } from '../sessionFormDrafts';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Checkbox } from '@/components/elements/checkbox/checkbox';
 import { FieldError } from '@/components/elements/field-error/field-error';
@@ -212,10 +213,7 @@ export const RescheduleDialog = ({
           </div>
         ) : null}
         {hasStarted ? (
-          <fieldset
-            className={styles.reschedule_played}
-            aria-describedby={noteId}
-          >
+          <fieldset className={styles.reschedule_played}>
             <legend className={styles.dialog_label}>実際に遊んだ日</legend>
             {startedBlocks.map((block) => {
               const id = block.gameScheduleTimeBlockId;
@@ -233,7 +231,20 @@ export const RescheduleDialog = ({
                     )
                   }
                 >
-                  {toScheduleLabels([block], null).join('')}
+                  <span className={styles.reschedule_playedDate}>
+                    <span
+                      className={styles.reschedule_playedLabel({
+                        cancelled: !keptField.value.includes(id),
+                      })}
+                    >
+                      {toScheduleLabels([block], null).join('')}
+                    </span>
+                    {keptField.value.includes(id) ? null : (
+                      <Badge size="xs" variant="error">
+                        取り消し
+                      </Badge>
+                    )}
+                  </span>
                 </Checkbox>
               );
             })}
@@ -242,9 +253,6 @@ export const RescheduleDialog = ({
         <div className={styles.dialog_field}>
           <label htmlFor={messageId} className={styles.dialog_label}>
             参加者へのメッセージ
-            <span className={styles.optionalBadge} aria-hidden>
-              任意
-            </span>
           </label>
           <Textarea
             id={messageId}
@@ -276,9 +284,7 @@ export const RescheduleDialog = ({
           ) : null}
         </div>
         <p id={noteId} className={styles.dialog_note}>
-          {hasStarted
-            ? '選ばなかった日程は取り消され、提出済みのスケジュールは残ります。'
-            : '提出済みのスケジュールを残したまま、参加者に見直しを依頼します。'}
+          提出済みのスケジュールを残したまま、参加者に見直しを依頼します。
         </p>
       </form>
     </Modal>

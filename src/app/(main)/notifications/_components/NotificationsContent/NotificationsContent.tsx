@@ -63,6 +63,11 @@ export const NotificationsContent = ({
     titleRef.current?.focus();
   };
 
+  const handleSelectAllCategories = () => {
+    setParams({ category: 'all' });
+    titleRef.current?.focus();
+  };
+
   return (
     <div className={notificationsShell}>
       <div className={notificationsGrid}>
@@ -116,6 +121,7 @@ export const NotificationsContent = ({
                 view={view}
                 isCategorySelected={category !== 'none'}
                 onShowAll={handleShowAll}
+                onSelectAllCategories={handleSelectAllCategories}
               />
             )}
             {/* 空の表示の下に離れて出ないよう、一覧があるときだけ添える */}

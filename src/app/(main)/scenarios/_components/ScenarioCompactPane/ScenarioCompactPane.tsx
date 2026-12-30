@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@ark-ui/react/dialog';
 import { ArrowLeft, CaretDown, Minus, X } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { isNotNil } from 'ramda';
 
-import { requiresCategoryLogin } from '../../searchParams';
+import { getCategoryLoginMessage } from '../../searchParams';
 import { formatCommittedSearchQuery } from '../../searchQuery';
 import { ScenarioKeywordSearch } from '../ScenarioListPanel/ScenarioKeywordSearch';
 import { getActiveFilterChips } from './activeFilters';
@@ -114,7 +115,7 @@ export const ScenarioCompactPane = ({
   const queryLengthAlert = (
     <SearchQueryLengthAlert failureId={draftState.queryLengthErrorId} />
   );
-  const requiresLogin = requiresCategoryLogin(
+  const loginMessage = getCategoryLoginMessage(
     draftState.committed,
     categoryCounts,
   );
@@ -284,11 +285,10 @@ export const ScenarioCompactPane = ({
           </SkeletonStatus>
         ) : scenarios.length === 0 && !errorNotice ? (
           <div className={styles.empty}>
-            <span>条件に一致するシナリオが見つかりませんでした</span>
-            {requiresLogin && (
-              <span>ログインするとお気に入りやプレイ記録で絞り込めます</span>
-            )}
-            {requiresLogin && (
+            <span>
+              {loginMessage ?? '条件に一致するシナリオが見つかりませんでした'}
+            </span>
+            {isNotNil(loginMessage) && (
               <Button
                 variant="outline"
                 status="secondary"

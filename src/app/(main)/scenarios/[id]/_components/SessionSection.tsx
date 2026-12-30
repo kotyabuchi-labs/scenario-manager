@@ -47,7 +47,7 @@ export const SessionSection = ({
         <div className={styles.section_empty}>
           <p className={styles.section_emptyText}>
             <DiceFive size={14} aria-hidden="true" />
-            このシナリオで初めてのセッションを開催してみませんか？
+            関連セッションはまだありません
           </p>
           <Button asChild size="sm">
             <Link

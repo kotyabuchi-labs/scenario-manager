@@ -237,9 +237,7 @@ export const HistoryCompactList = ({
         ) : null}
         {hasError ? (
           <div role="alert" className={styles.compactList_notice}>
-            <p>
-              参加履歴の一覧を取得できませんでした。もう一度お試しください。
-            </p>
+            <p>参加履歴の一覧を取得できませんでした</p>
             <RetryButton onClick={handleRetry} loading={isRetrying} />
           </div>
         ) : null}

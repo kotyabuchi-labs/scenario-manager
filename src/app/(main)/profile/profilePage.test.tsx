@@ -180,8 +180,8 @@ describe('プロフィール設定を開く', () => {
   );
 
   it(
-    'プロフィール画像は Discord のアイコンで、変える欄は無く、Discord のアイコンを使う案内がある',
-    { meta: { criteria: ['profile.view.avatar-discord-icon'] } },
+    'プロフィール画像は Discord のアイコンで、変える欄は無く、Discord のマークが重なる',
+    { meta: { criteria: ['profile.view.avatar-discord-mark'] } },
     async () => {
       await openPage();
 
@@ -191,9 +191,7 @@ describe('プロフィール設定を開く', () => {
           .getAttribute('src'),
       ).toContain(encodeURIComponent('/api/avatars/akane.webp'));
       expect(
-        preview().getByText(
-          /プロフィール画像には Discord のアイコンが表示されます/,
-        ),
+        preview().getByRole('img', { name: 'Discordのアイコン' }),
       ).toBeVisible();
       expect(document.querySelector('input[type="file"]')).toBeNull();
       expect(
@@ -302,8 +300,12 @@ describe('ほかの人からの見え方', () => {
 
 describe('入力の検証', () => {
   it(
-    '自己紹介の文字数と上限を、入力するたびに数え直して表示する',
-    { meta: { criteria: ['profile.view.bio-count'] } },
+    '表示名と自己紹介の文字数と上限を、入力するたびに数え直して表示する',
+    {
+      meta: {
+        criteria: ['profile.view.nickname-count', 'profile.view.bio-count'],
+      },
+    },
     async () => {
       const user = await openPage({
         user: { bio: '月に二回ほど遊んでいます' },
@@ -312,6 +314,10 @@ describe('入力の検証', () => {
 
       await user.type(bio(), '。');
       expect(form().getByText('13 / 500')).toBeVisible();
+
+      expect(form().getByText('3 / 50')).toBeVisible();
+      await user.type(nickname(), 'ゆ');
+      expect(form().getByText('4 / 50')).toBeVisible();
     },
   );
 
@@ -325,10 +331,10 @@ describe('入力の検証', () => {
     async () => {
       const user = await openPage();
       const cases = [
-        [nickname(), /50文字まで/, '表示名を入力してください'],
+        [nickname(), /^3 \/ 50$/, '表示名を入力してください'],
         [
           userName(),
-          /^英数字・アンダースコア・ドット、2〜32文字/,
+          '英数字・アンダースコア・ドット、2〜32文字',
           'ユーザーIDは2文字以上で入力してください',
         ],
         [bio(), /^\d+ \/ 500$/, '自己紹介は500文字以内で入力してください'],
@@ -346,7 +352,11 @@ describe('入力の検証', () => {
 
         await waitFor(() =>
           expect(input).toHaveAccessibleDescription(
-            input === bio() ? `501 / 500 ${message}` : message,
+            {
+              nickname: `0 / 50 ${message}`,
+              userName: message,
+              bio: `501 / 500 ${message}`,
+            }[input.id],
           ),
         );
         expect(input).toHaveAttribute('aria-invalid', 'true');
@@ -356,9 +366,7 @@ describe('入力の検証', () => {
         await user.click(
           screen.getByRole('button', { name: '変更を取り消す' }),
         );
-        await waitFor(() =>
-          expect(status()).toHaveTextContent('変更はありません'),
-        );
+        await waitFor(() => expect(status()).toBeEmptyDOMElement());
       }
       expect(updateProfile).not.toHaveBeenCalled();
     },
@@ -408,24 +416,28 @@ describe('入力の検証', () => {
 describe('更新', () => {
   it(
     '開いてから何も変えていない間は、更新も取り消しもできない',
-    { meta: { criteria: ['profile.update.no-change'] } },
+    { meta: { criteria: ['profile.update.unchanged'] } },
     async () => {
       const user = await openPage();
       const reset = screen.getByRole('button', { name: '変更を取り消す' });
 
-      expect(status()).toHaveTextContent('変更はありません');
+      expect(status()).toBeEmptyDOMElement();
       for (const button of [save(), reset]) {
         expect(button).toHaveAttribute('aria-disabled', 'true');
         await user.click(button);
       }
       expect(updateProfile).not.toHaveBeenCalled();
-      expect(status()).toHaveTextContent('変更はありません');
+      expect(status()).toBeEmptyDOMElement();
     },
   );
 
   it(
     '値を変えると未保存になり、取り消すと最後に保存した値に戻る',
-    { meta: { criteria: ['profile.update.dirty', 'profile.update.reset'] } },
+    {
+      meta: {
+        criteria: ['profile.update.dirty', 'profile.update.reset-to-saved'],
+      },
+    },
     async () => {
       const user = await openPage();
       const reset = screen.getByRole('button', { name: '変更を取り消す' });
@@ -447,7 +459,7 @@ describe('更新', () => {
       ).toBeVisible();
       expect(preview().getByText('@akane_trpg')).toBeVisible();
       expect(preview().getByText('週末に遊んでいます。')).toBeVisible();
-      expect(status()).toHaveTextContent('変更はありません');
+      expect(status()).toBeEmptyDOMElement();
     },
   );
 
@@ -667,7 +679,7 @@ describe('更新', () => {
           expect(announced).toHaveTextContent(message);
         });
 
-      await expectAnnounced('変更はありません');
+      expect(announced).toBeEmptyDOMElement();
       await user.clear(nickname());
       await expectAnnounced('入力内容を直すと更新できます');
       await user.type(nickname(), 'ゆず');

@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Question } from '@phosphor-icons/react/ssr';
 
-import { EXCLUSION_PREFIX, scenarioCategoryLabels } from '../../searchParams';
 import * as styles from './styles';
 
 import { Modal } from '@/components/elements/modal';
@@ -11,42 +10,55 @@ import { Modal } from '@/components/elements/modal';
 type SearchSyntaxHelpProps = {
   /** 入口のボタンの id（検索欄の aria-describedby から参照する） */
   id: string;
+  /** 選んだ例を検索欄に入れる */
+  onSelectExample: (example: string) => void;
+  /** 例を選んで閉じたあとに、フォーカスを移す検索欄 */
+  getSearchInput: () => HTMLElement | null;
 };
 
-const SEARCH_KEY_GUIDES = [
-  { example: 'author:作者名', target: '作者', how: '作者名の一部で探します' },
+const SEARCH_EXAMPLES = [
+  { example: '図書館', result: 'シナリオ名に「図書館」を含む' },
+  { example: 'author:霧島', result: '作者名に「霧島」を含む' },
   {
-    example: 'tags:ホラー,初心者向け',
-    target: 'タグ',
-    how: 'カンマ（,）で区切ると、すべてのタグを持つものに絞ります',
+    example: 'tags:ホラー,短編',
+    result: '「ホラー」と「短編」の両方のタグ付き',
+  },
+  { example: 'system:エモクロアTRPG,シノビガミ', result: 'どちらかのシステム' },
+  { example: 'players:3-4', result: 'プレイ人数 3〜4人' },
+  { example: 'time:-3', result: 'プレイ時間 3時間以内' },
+  { example: 'is:fav', result: 'お気に入り登録済み' },
+  { example: 'is:played', result: 'プレイ済み' },
+  { example: 'is:unplayed', result: '未プレイ' },
+  { example: '-tags:ホラー', result: '「ホラー」のタグなし' },
+  {
+    example: 'ホラー players:4',
+    result: 'シナリオ名に「ホラー」を含み、4人で遊べる',
   },
   {
-    example: 'system:クトゥルフ神話TRPG',
-    target: 'システム',
-    how: 'カンマ（,）で区切ると、いずれかのシステムのものに絞ります',
-  },
-  {
-    example: 'players:3-4',
-    target: 'プレイ人数',
-    how: '数字ひとつ、または「最小-最大」の範囲で指定します（片側は省略できます）',
-  },
-  {
-    example: 'time:2-4',
-    target: 'プレイ時間',
-    how: '時間単位で、players: と同じ書き方で指定します',
-  },
-  {
-    example: 'is:fav',
-    target: '分類',
-    how: Object.entries(scenarioCategoryLabels)
-      .map(([value, label]) => `${value}（${label}）`)
-      .join('・'),
+    example: 'author:"霧島 あお"',
+    result: '作者名に、空白の入った「霧島 あお」を含む',
   },
 ] as const;
 
 /** 検索欄の下に置く「検索の書き方」の入口と、構文を解説するダイアログ */
-export const SearchSyntaxHelp = ({ id }: SearchSyntaxHelpProps) => {
+export const SearchSyntaxHelp = ({
+  id,
+  onSelectExample,
+  getSearchInput,
+}: SearchSyntaxHelpProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const isSelectedRef = useRef(false);
+
+  const handleOpen = () => {
+    isSelectedRef.current = false;
+    setIsOpen(true);
+  };
+
+  const handleSelect = (example: string) => {
+    isSelectedRef.current = true;
+    onSelectExample(example);
+    setIsOpen(false);
+  };
 
   return (
     <>
@@ -54,7 +66,7 @@ export const SearchSyntaxHelp = ({ id }: SearchSyntaxHelpProps) => {
         id={id}
         type="button"
         className={styles.searchHelpTriggerClassName}
-        onClick={() => setIsOpen(true)}
+        onClick={handleOpen}
       >
         <Question size={14} aria-hidden="true" />
         <span className={styles.searchHelpTriggerLabel}>検索の書き方</span>
@@ -66,6 +78,7 @@ export const SearchSyntaxHelp = ({ id }: SearchSyntaxHelpProps) => {
         size="md"
         closeOnInteractOutside
         initialFocus="close"
+        finalFocus={() => (isSelectedRef.current ? getSearchInput() : null)}
       >
         <section
           aria-label="検索の書き方の本文"
@@ -73,56 +86,31 @@ export const SearchSyntaxHelp = ({ id }: SearchSyntaxHelpProps) => {
           // biome-ignore lint/a11y/noNoninteractiveTabindex: 本文をキーボードでスクロールできるようにする
           tabIndex={0}
         >
-          <section className={styles.searchHelpSection}>
-            <h3 className={styles.searchHelpHeading}>基本</h3>
-            <p>
-              言葉を入れるとシナリオ名から探します。<code>キー:値</code>
-              の形で書くと、その項目で絞り込みます。空白で区切って並べた条件は、すべてを満たすものに絞ります。
-            </p>
-          </section>
-
-          <section className={styles.searchHelpSection}>
-            <h3 className={styles.searchHelpHeading}>使えるキー</h3>
-            <dl className={styles.searchHelpKeys}>
-              {SEARCH_KEY_GUIDES.map(({ example, target, how }) => (
-                <div key={example} className={styles.searchHelpKeyRow}>
-                  <dt>
-                    <code>{example}</code>
-                  </dt>
-                  <dd>
-                    <strong className={styles.searchHelpKeyTarget}>
-                      {target}
-                    </strong>
-                    。{how}
-                  </dd>
-                </div>
+          <p>例を選ぶと、検索欄に入力されます。</p>
+          <table className={styles.searchHelpTable}>
+            <thead>
+              <tr>
+                <th scope="col">書き方</th>
+                <th scope="col">絞り込まれるシナリオ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SEARCH_EXAMPLES.map(({ example, result }) => (
+                <tr key={example}>
+                  <td>
+                    <button
+                      type="button"
+                      className={styles.searchHelpExample}
+                      onClick={() => handleSelect(example)}
+                    >
+                      {example}
+                    </button>
+                  </td>
+                  <td>{result}</td>
+                </tr>
               ))}
-            </dl>
-          </section>
-
-          <section className={styles.searchHelpSection}>
-            <h3 className={styles.searchHelpHeading}>除外</h3>
-            <p>
-              条件の先頭に <code>{EXCLUSION_PREFIX}</code>{' '}
-              を付けると、それに当てはまるものを除きます。言葉・作者・タグ・システム・分類に使えます。
-            </p>
-          </section>
-
-          <section className={styles.searchHelpSection}>
-            <h3 className={styles.searchHelpHeading}>空白を含む名前</h3>
-            <p>
-              値に空白やカンマが入るときは、<code>"</code> で囲みます。
-            </p>
-          </section>
-
-          <section className={styles.searchHelpSection}>
-            <h3 className={styles.searchHelpHeading}>入力中の操作</h3>
-            <p>
-              キーや値の候補が出ます。<kbd>↑</kbd> <kbd>↓</kbd> で選び、
-              <kbd>Tab</kbd> で補完、<kbd>Enter</kbd> で検索します。
-              左の絞り込みで選んだ条件も、この欄に反映されます。
-            </p>
-          </section>
+            </tbody>
+          </table>
         </section>
       </Modal>
     </>
