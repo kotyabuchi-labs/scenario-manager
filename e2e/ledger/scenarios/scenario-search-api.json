@@ -70,6 +70,40 @@
         "satisfies": ["scenarios.browse.keyword.words-all"]
       },
       {
+        "caseId": "scenario-search-normalized",
+        "title": "かなとカナ、全角と半角の違いを区別せずに、シナリオ名・作者・タグ・システムを探す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "api:src/app/api/scenarios/search/route.ts#GET",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.browse.keyword.normalized-name",
+          "scenarios.browse.keyword.normalized-key-values"
+        ]
+      },
+      {
         "caseId": "scenario-search-selections",
         "title": "システムはどれか、タグはすべてに当てはまるものに絞り、除いたタグを持つものは外す",
         "status": "implemented",

@@ -1443,6 +1443,7 @@ export type Database = {
           error: true;
         } & 'the function public.left_session_name with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
+      normalize_search_text: { Args: { p_value: string }; Returns: string };
       record_current_user_login: { Args: never; Returns: undefined };
       register_current_user: {
         Args: {
