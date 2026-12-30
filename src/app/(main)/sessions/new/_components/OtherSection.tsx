@@ -260,7 +260,6 @@ export const OtherSection = ({ id }: OtherSectionProps) => {
             <SessionVisibilityField
               value={field.value}
               onChange={(visibility) => field.onChange(visibility)}
-              orientation="horizontal"
             />
           )}
         />

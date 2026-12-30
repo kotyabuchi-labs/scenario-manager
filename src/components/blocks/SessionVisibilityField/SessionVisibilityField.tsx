@@ -25,21 +25,18 @@ const OPTIONS = Object.values(SessionVisibilities).map((option) => ({
 type SessionVisibilityFieldProps = {
   value: Enums<'session_visibility'> | undefined;
   onChange: (value: Enums<'session_visibility'>) => void;
-  /** 選択肢の並べ方。horizontal はスマホの幅では縦に並ぶ */
-  orientation?: 'horizontal' | 'vertical';
 };
 
 /** セッションの公開範囲を選ぶ入力欄。見え方は、選択肢ごとに書く。 */
 export const SessionVisibilityField = ({
   value,
   onChange,
-  orientation = 'vertical',
 }: SessionVisibilityFieldProps) => (
   <FormField label={LABEL}>
     <RadioGroup
       aria-label={LABEL}
       variant="card"
-      orientation={orientation}
+      orientation="vertical"
       items={OPTIONS}
       value={value ?? ''}
       onValueChange={({ value: nextValue }) => {

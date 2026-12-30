@@ -142,7 +142,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.edit.add
   kind: behavior
   status: active
-  statement: 「テキストチャンネルを足す」「ボイスチャンネルを足す」を押すと、PL全員が閲覧・投稿できるその種類のチャンネルが並びの最後に加わり、設定の欄に選ばれる
+  statement: 「テキストチャンネルを足す」「ボイスチャンネルを足す」を押すと、PL全員が閲覧・投稿できるその種類のチャンネルが並びの最後に加わり、その設定が開く
 - id: profile.channel-templates.edit.remove
   kind: behavior
   status: active
@@ -162,7 +162,15 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.edit.settings
   kind: behavior
   status: active
-  statement: 並びのチャンネルを押すと、設定の欄にその名前・種類・PLの数だけ作るか・権限・対象の PL が表示され、変えた内容が並びと見本に反映される
+  statement: 並びのチャンネルを押すと、設定が開いてその名前・種類・PLの数だけ作るか・権限・対象の PL が表示され、変えた内容が並びと見本に反映される
+- id: profile.channel-templates.edit.settings-switch
+  kind: behavior
+  status: active
+  statement: PC で設定を開いている間は、並びのその行に印が付き、設定を閉じずにほかのチャンネルを押して切り替えられる
+- id: profile.channel-templates.edit.settings-close
+  kind: behavior
+  status: active
+  statement: PC で開いた設定は、閉じるボタンか Escape で閉じてその行にフォーカスが戻り、見本など、並びと保存の段のほかを押すか、そこへフォーカスを移しても閉じる
 - id: profile.channel-templates.edit.discord-name
   kind: behavior
   status: active
@@ -351,8 +359,12 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   statement: 保存の状態（未保存・保存中・成功・失敗・入力エラー）の文言は、変わるたびに支援技術に読み上げられる
 - id: profile.channel-templates.layout.pc
   kind: constraint
-  status: active
+  status: retired
   statement: PC では、左にテンプレートの一覧、中央にチャンネルの並びと見本、右に選んだチャンネルの設定が並ぶ
+- id: profile.channel-templates.layout.pc-overlay
+  kind: constraint
+  status: active
+  statement: PC では、左にテンプレートの一覧、右にチャンネルの並びと見本が並ぶ。チャンネルを押すか足すと、その設定が編集の面の右側に重なって開き、権限の名前が折り返さずに読める
 - id: profile.channel-templates.layout.mobile
   kind: constraint
   status: active
@@ -413,6 +425,12 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   status: accepted
   decision: 権限は、GM・対象のPL・観戦者ができることの表から選ぶ。選択中はチェックマークだけで示し、地の色は変えない。名前・PLの数だけ作る・保存の状態の説明文は、実際にできる名前と短い状態の表示に替える
   reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）
+- id: profile.decision.channel-templates-settings-overlay
+  status: accepted
+  decision: PC の設定は、並びの横に狭い列で並べず、押したときに編集の面の右側へ広く重ねて開く。背景は覆わず、並びは開いたまま操作できる
+  reason: 狭い列では権限の名前が折り返した。重なってもよいので見やすい幅を確保する（ユーザー指示 2026-12-30）。どの行の設定かを見ながら編集できるように、背景は覆わない
+  rejected:
+    - 右の列を広げる: 並びの行が狭くなり、名前と札が折り返す
 ```
 
 ## 10. 未決定事項

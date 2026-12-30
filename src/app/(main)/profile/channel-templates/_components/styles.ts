@@ -2,7 +2,7 @@ import { css, cva } from '@/styled-system/css';
 
 // PandaCSS が静的抽出できるよう、コンテナクエリのキーはリテラルで書く。
 // 設定をシートで開くかの判定は編集の面の幅で行う。shell が 768px のとき、周りの余白を除いて 720px になる。
-export const SIDE_BY_SIDE_MIN_WIDTH = 720;
+export const SETTINGS_PANEL_MIN_WIDTH = 720;
 
 export const srOnly = css({ srOnly: true });
 
@@ -39,7 +39,7 @@ export const narrowOnly = css({
   '@container two-pane-shell (min-width: 1072px)': { display: 'none' },
 });
 
-/** 設定を横に並べない幅（スマホ）では出さない */
+/** 設定をシートで開く幅（スマホ）では出さない */
 export const wideOnly = css({
   '@container two-pane-shell (max-width: 767.98px)': { display: 'none' },
 });
@@ -214,8 +214,13 @@ export const list_limit = css({
 // 編集
 // ------------------------------------------------------------
 
+/** 上に見出しと名前、下に並びと見本を置く。広い幅では、その2段の右側に設定の面を重ねる */
 export const form = css({
   display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  // 設定の面のほうが長くても、並びの位置は動かさない
+  gridTemplateRows: 'auto 1fr',
+  alignItems: 'start',
   gap: '5',
 });
 
@@ -227,6 +232,7 @@ export const editor_backLink = css({
 
 // 戻るリンク・見出し・名前・削除を並べる。スマホでは見出しを読み上げだけにして、戻ると削除を1段目に置く
 export const editor_header = css({
+  gridArea: '[1 / 1]',
   position: 'relative',
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr) auto',
@@ -258,18 +264,6 @@ export const editor_name = css({
   '@container two-pane-shell (min-width: 768px)': { maxW: 'lg' },
 });
 
-export const columns = css({
-  display: 'grid',
-  alignItems: 'start',
-  gap: '5',
-  '@container two-pane-shell (min-width: 768px)': {
-    gridTemplateColumns: 'minmax(0, 1fr) 300px',
-  },
-  '@container two-pane-shell (min-width: 1400px)': {
-    gridTemplateColumns: 'minmax(0, 1fr) 400px',
-  },
-});
-
 const surface = {
   p: '4',
   borderRadius: '3xl',
@@ -279,7 +273,8 @@ const surface = {
 const wideSurface = { ...surface, p: '6' } as const;
 
 /** 並びと見本。スマホでは面で囲まず、行と見本をそれぞれのカードにする */
-export const columns_main = css({
+export const channelsAndPreview = css({
+  gridArea: '[2 / 1]',
   display: 'grid',
   gap: '3.5',
   minW: '0',
@@ -289,12 +284,39 @@ export const columns_main = css({
   },
 });
 
-export const columns_settings = css({
+/** 編集の面の右側に上から重ね、画面を動かしても見えている範囲に残す */
+export const settingsPanel_positioner = css({
+  gridArea: '[1 / 1 / span 2]',
+  justifySelf: 'end',
+  position: 'sticky',
+  top: '0',
+  zIndex: 'localOverlay',
+  w: 'dialogWidth.sm',
+});
+
+export const settingsPanel = css({
   ...wideSurface,
   display: 'grid',
   gap: '4.5',
-  minW: '0',
-  '@container two-pane-shell (max-width: 767.98px)': { display: 'none' },
+  bg: 'bg.raised',
+  boxShadow: 'card.hover',
+  outline: 'none',
+  animationDuration: 'normal',
+  _open: {
+    animationName: 'slideInFromRight',
+    animationTimingFunction: 'standardOut',
+  },
+  _closed: {
+    animationName: 'fadeOut',
+    animationTimingFunction: 'standardIn',
+  },
+});
+
+export const settingsPanel_header = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '2.5',
 });
 
 export const channels = css({ display: 'grid', gap: '3.5', minW: '0' });
@@ -364,8 +386,8 @@ export const row = css({
     pe: '1.5',
     borderRadius: 'xl-plus',
     bg: 'bg.sunken',
-    // 右に設定を並べているときだけ、どの行の設定かを示す
-    '&[data-selected]': { borderColor: 'primary.text', bg: 'bg.cardHover' },
+    // 右に設定を重ねている間だけ、どの行の設定かを示す
+    '&[data-editing]': { borderColor: 'primary.text', bg: 'bg.cardHover' },
   },
 });
 
@@ -435,12 +457,27 @@ export const row_labels = css({
   '@container two-pane-shell (min-width: 768px)': { flex: 'auto', gap: '2.5' },
 });
 
+/** 押すと設定が開くことを示す、行の右端の矢印。スマホでは札が下に並ぶので出さない */
+export const row_open = css({
+  flexShrink: '0',
+  order: '1',
+  color: 'icon.muted',
+  '@container two-pane-shell (max-width: 767.98px)': { display: 'none' },
+});
+
 /** 対象の人と投稿できるかの札。広い幅では行の右端に寄せる */
 export const row_access = css({
   display: 'flex',
   flexWrap: 'wrap',
   gap: '1',
   '@container two-pane-shell (min-width: 768px)': { order: '1', ms: 'auto' },
+});
+
+/** 設定を重ねている間はその下に隠れるので、フォーカスも止まらないようにする */
+export const row_remove = css({
+  '@container two-pane-shell (min-width: 768px)': {
+    '[data-settings-open] &': { visibility: 'hidden' },
+  },
 });
 
 export const row_issue = css({
@@ -573,7 +610,7 @@ export const preview_access = css({
 
 export const settings = cva({
   base: { display: 'grid' },
-  variants: { layout: { column: { gap: '4.5' }, sheet: { gap: '3' } } },
+  variants: { layout: { panel: { gap: '4.5' }, sheet: { gap: '3' } } },
 });
 
 export const settings_group = css({

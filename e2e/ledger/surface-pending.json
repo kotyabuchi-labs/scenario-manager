@@ -4340,7 +4340,9 @@
         "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
         "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
         "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
-        "surface-site:0802e8cdeee2093558a664759ab8804703df0946c0a7191ded9c42aed08f4641",
+        "surface-site:4b0b6ec1ef4da683d389d7ea55e47b20fbd38fbdd4f226a3e9ddc71050a5bd5f",
+        "surface-site:815d3e02aa71e8199814d527736820a76d1d2cdb37ccbe21afebccfef8afdfb3",
+        "surface-site:c7b3030df25a866085b824d7c66be7dd9ed726693bc189507a4e5b06ae52ee1a",
         "surface-site:01a26aa47d1adad9b5d4fae8a2905226669d5fb01f6bf87650e58b8b509f6108",
         "surface-site:26b32990297138eae6cd0de770d6de76998ed5e5e0a20cc7a4084c489b4dbd67",
         "surface-site:134cf72e4544e07af65c13900f96124007a461888698664b1a4268e573481d40",
@@ -4351,6 +4353,31 @@
       "anchor": {
         "ownerId": "function:src/components/elements/toggle-group/toggle-group.tsx#ToggleGroup",
         "syntaxHash": "ed6f7777bd157d1931694e632302c9574bdb83d9a3eff52b89cabdbd21db28e8",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "render-diagnostic",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/profile/channel-templates/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:be613004f3e3f1784dfdb84f908dbf08fd95ccdd343eeeda3aca2acef3ccdd43",
+        "surface-site:16d49d5e13ce2788e0a528194690fe12f68d0df026084bf0af7a31bf5d008570",
+        "surface-site:905beac04bd2e2e89a61cb72fbc89adc0862227af1b78a41c40244d5fd1c02a8",
+        "surface-site:680ab83e490702a8098f1659fb8b7451673ceafbc4c81c25149cbbcda40916c0",
+        "surface-site:8affd2a93d229adec88c23cf179010b43a44065a228a427609eb06e9159669b9",
+        "surface-site:d1b9bc03e560fd4dbfde8edea3b38f1b5b6f9b8f55d6830a3684211b0b5e5f1e",
+        "surface-site:d9241bfc8807e84fac8a7fe217b976f3872089e7a9ad4704f508e600cb749f8a",
+        "surface-site:dd650865f1965230572813727003625d12e3fe5106ab4ff678971f799ae11a92",
+        "surface-site:58aa88f0fb9462e9c60cf08fef2edb3ae4db345a0a4d03e63238458a1c1cc862",
+        "surface-site:3caebe6eb3d08eb77a32c2b8989e9aa604489ad81cea5b93c0c68f203c352c2c"
+      ],
+      "code": "SURFACE_UNRESOLVED_COMPONENT",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/profile/channel-templates/_components/ChannelRow.tsx#ChannelRow",
+        "syntaxHash": "bfae39faa0a3b608e86827c7cb027eba8775dc8279048796025bb907c8e95b7b",
         "occurrence": 0
       }
     },

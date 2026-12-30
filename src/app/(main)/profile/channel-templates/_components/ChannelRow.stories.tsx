@@ -19,6 +19,7 @@ const meta = {
       slots: [],
     },
     isSelected: false,
+    isEditing: false,
     hasIssue: false,
     isRemovable: true,
     onSelect: fn(),
@@ -40,7 +41,10 @@ const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
 
 export const Default: Story = { name: '既定' };
 export const DefaultMobile: Story = { name: 'スマホ', globals: mobile };
-export const Selected: Story = { name: '選択中', args: { isSelected: true } };
+export const Editing: Story = {
+  name: '設定を開いている',
+  args: { isSelected: true, isEditing: true },
+};
 export const PerPlayer: Story = {
   name: 'PLの数だけ作る',
   args: {

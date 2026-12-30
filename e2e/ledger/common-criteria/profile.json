@@ -628,7 +628,7 @@
     }
   },
   {
-    "target": "surface:239839993d57a2a29c01b184d026298eba9569cb415ae88d5e4c1c4b80aa7913",
+    "target": "surface:40bfd512fdcb1a31fa8db75530683be01e0d16551147e0251adf60b2ac49dbbb",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/profile/channel-templates/_components/ChannelList.tsx"
@@ -738,7 +738,7 @@
     }
   },
   {
-    "target": "surface:3f815158ddaaaa439394fd5f104a50084c504450a22576dc8ff455007d0fe26b",
+    "target": "surface:72a739e8dfb8cc19dfe13536c3c0a1b8bf54f741c4dcf31298480d2c913667b1",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/profile/channel-templates/_components/ChannelSettings.tsx"
@@ -752,7 +752,7 @@
     }
   },
   {
-    "target": "surface:4271010ea2e330f5a95e2bdb71bc6746762004567f18bc0b08cf4d7d0b66cc2a",
+    "target": "surface:d01037b955b928c94dec07d347a659af265fb43b4113b219f150c6f5c53df709",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/toggle-group/toggle-group.tsx"
@@ -766,21 +766,21 @@
     }
   },
   {
-    "target": "surface:4c8d66ed4cb8fb4f85892f9991d07e48498cf7036c779847c2871f3cfb0546e4",
+    "target": "surface:201153ff3b0bc8fac82c13c5f49cb481481cddfbacf50b559d70c3dc3685a4ee",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/input/input.tsx"
     }
   },
   {
-    "target": "surface:af652a1692b233c3f7df9d024993dcd890be76bb9576906741735df80a8b9405",
+    "target": "surface:61b7a9565959f9e2771b97c3ac2935eb8d20e98ab5504713d7a631a13edafb45",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/profile/channel-templates/_components/ChannelList.tsx"
     }
   },
   {
-    "target": "surface:4f361d5df95358e2e7fee41c02edbcc58df8f03012a484b285d19ab54ef0ae4f",
+    "target": "surface:21605a5484af22cab5acb868842408c4175995169c3b8ae9813cd67fa28bccc2",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/profile/channel-templates/_components/ChannelSettings.tsx"
@@ -967,7 +967,7 @@
     }
   },
   {
-    "target": "surface:7d34e89e451066d61518e71059f4ba590395e0e526a2f436ef4442f46ab8eff3",
+    "target": "surface:22118fe0910b6aa0eafaa649d80db15cd086b42e194fc998c6d46c9882d1fc9a",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/profile/channel-templates/_components/ChannelRow.tsx"
@@ -1059,7 +1059,7 @@
     ]
   },
   {
-    "target": "surface:8548d861ede48f98463edc36c5059049edbd13c51ac968aeb51cb2c29105ca0a",
+    "target": "surface:e2190e425cf895a665ed31214def8e9a4c7401dc53096e53302c36b21484b0dc",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/number-input/number-input.tsx"
@@ -1094,7 +1094,7 @@
     }
   },
   {
-    "target": "surface:0683e73bddc99f0e1d3005888712f688e363ac3eec17e0e5ba8778b656eb88f9",
+    "target": "surface:87de51fb33b2187c35b2ca6dface38703141f4b9448d9ccb7494a508a3390b48",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -1169,7 +1169,7 @@
     ]
   },
   {
-    "target": "surface:9d9652150a06e97b1898611f6553cebe4b370a1c74860d3c39db9237f5069ff5",
+    "target": "surface:e72c93800ce7939d5051e53c4c8949e6f89feae76c7ea0481738afdb1853f66b",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -1286,7 +1286,7 @@
     ]
   },
   {
-    "target": "surface:bc1d101f0a09748a7b492aac281941373d900c8e66e4851ccf0db76eb670718d",
+    "target": "surface:245b750b1705ccff5933c1885ae72cf3b06ab7b83242e32b5cf1ea9ed081e490",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/switch/switch.tsx"
@@ -1300,17 +1300,24 @@
     }
   },
   {
-    "target": "surface:c8f6881b0a3e6ae339791d526f78e499c66a39328e5e4cbfdb0109c926cf4f99",
+    "target": "surface:a947c366658804c121c4e6361a2fd881267e09e938d57ba1c50be787298cd56f",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/radio-group/radio-group.tsx"
     }
   },
   {
-    "target": "surface:ca1344ebd1b225d460ddb915d9348274fa3b345cb8055b59286ccbe4ec24861c",
+    "target": "surface:952c4e7969a81cb083e7b9b186a8c7b0da3164203d7c0d4e90e5db0e7709ec93",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/icon-button/icon-button.tsx"
+    }
+  },
+  {
+    "target": "surface:a66a60e8c5cfcf97594d8e966df74afbf50ed2cc3f6c9da8dece49ff2adf7609",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/profile/channel-templates/_components/ChannelSettingsPanel.tsx"
     }
   },
   {
@@ -1438,7 +1445,7 @@
     ]
   },
   {
-    "target": "surface:3f3c7d83ab49258ef3a697f8325216d3a32780d23e0b5d957e95abad2ef93388",
+    "target": "surface:0c1a7cc8c1a9797b72617bbb8489a438540c79704a9ad3e4aa0b6010f60ec161",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/profile/channel-templates/_components/ChannelList.tsx"

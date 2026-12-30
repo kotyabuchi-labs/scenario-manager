@@ -2,9 +2,10 @@ import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
 
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 type ProfileFormFooterProps = {
+  ref?: Ref<HTMLDivElement>;
   /** 保存のボタンで送信するフォームの id。フッターはフォームの外に置かれる。 */
   formId: string;
   /** 知らせる状態。変更も結果も無い間は null */
@@ -22,6 +23,7 @@ type ProfileFormFooterProps = {
 
 /** 設定のフォームの状態を通知し、保存と変更の取り消しを行う。 */
 export const ProfileFormFooter = ({
+  ref,
   formId,
   status,
   saveLabel = '更新する',
@@ -30,7 +32,7 @@ export const ProfileFormFooter = ({
   onReset,
   statusAction,
 }: ProfileFormFooterProps) => (
-  <div className={styles.footer}>
+  <div ref={ref} className={styles.footer}>
     {/* 状態が出たときに読み上げられるよう、何も無い間も置いておく */}
     <output className={styles.footer_status({ tone: status?.tone })}>
       {status?.message}

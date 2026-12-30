@@ -21,8 +21,8 @@ import type { TemplateChannel } from '@/lib/channelTemplates/schema';
 import type { ChannelAccess } from './ChannelAccessField';
 import type { ChannelIssues } from './templateIssues';
 
-/** 並びの横に出す欄か、狭い幅で開くシートか */
-type SettingsLayout = 'column' | 'sheet';
+/** 並びに重ねて開く面か、狭い幅で開くシートか */
+type SettingsLayout = 'panel' | 'sheet';
 
 const KIND_ITEMS = [
   { value: 'text', label: 'テキスト' },
@@ -49,7 +49,7 @@ type ChannelSettingsProps = {
   count: number;
   onChange: (patch: Partial<TemplateChannel>) => void;
   onMove: (from: number, to: number) => void;
-  /** @default 'column' */
+  /** @default 'panel' */
   layout?: SettingsLayout;
 };
 
@@ -61,7 +61,7 @@ export const ChannelSettings = ({
   count,
   onChange,
   onMove,
-  layout = 'column',
+  layout = 'panel',
 }: ChannelSettingsProps) => {
   const id = useId();
   const nameHintId = `${id}-name-hint`;

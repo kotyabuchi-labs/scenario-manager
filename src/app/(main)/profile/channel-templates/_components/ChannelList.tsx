@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Accessibility } from '@dnd-kit/dom';
 import { DragDropProvider, PointerSensor } from '@dnd-kit/react';
 import { isSortable } from '@dnd-kit/react/sortable';
@@ -18,7 +18,7 @@ import {
 } from '@/lib/channelTemplates/schema';
 import { MAX_PLAYER_SLOTS } from '@/lib/playerSlots';
 
-import type { ComponentProps } from 'react';
+import type { ComponentProps, RefObject } from 'react';
 import type { TemplateIssues } from './templateIssues';
 import type { TemplateChannels } from './useTemplateChannels';
 
@@ -33,6 +33,11 @@ type ChannelListProps = Pick<
   | 'moveChannel'
 > & {
   issues: TemplateIssues;
+  /** 選んだチャンネルの設定を、並びに重ねて開いているか */
+  isSettingsOpen: boolean;
+  listRef: RefObject<HTMLElement | null>;
+  /** 選んだチャンネルの行のボタン */
+  selectedRef: RefObject<HTMLButtonElement | null>;
   onSelect: (index: number) => void;
 };
 
@@ -46,9 +51,11 @@ export const ChannelList = ({
   removeChannel,
   moveChannel,
   issues,
+  isSettingsOpen,
+  listRef,
+  selectedRef,
   onSelect,
 }: ChannelListProps) => {
-  const selectedRef = useRef<HTMLButtonElement>(null);
   const [isRemoved, setIsRemoved] = useState(false);
 
   // 押した削除のボタンは行ごと消えるので、選ばれている行にフォーカスを移す
@@ -56,7 +63,7 @@ export const ChannelList = ({
     if (!isRemoved) return;
     selectedRef.current?.focus();
     setIsRemoved(false);
-  }, [isRemoved]);
+  }, [isRemoved, selectedRef]);
 
   const handleRemove = (index: number) => {
     if (channels.length === 1) return;
@@ -73,7 +80,12 @@ export const ChannelList = ({
   };
 
   return (
-    <section className={styles.channels} aria-labelledby="template-channels">
+    <section
+      ref={listRef}
+      className={styles.channels}
+      data-settings-open={isSettingsOpen || undefined}
+      aria-labelledby="template-channels"
+    >
       <div className={styles.section_header}>
         <h3 id="template-channels" className={styles.section_title}>
           チャンネルの並び
@@ -109,6 +121,7 @@ export const ChannelList = ({
                 index={index}
                 channel={channel}
                 isSelected={index === selectedIndex}
+                isEditing={isSettingsOpen && index === selectedIndex}
                 hasIssue={
                   !isNil(
                     issues.channels[index]?.name ??

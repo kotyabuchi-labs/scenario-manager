@@ -132,7 +132,7 @@ const selectedRow = () =>
     .find((row) => within(row).queryByRole('button', { pressed: true }))
     ?.querySelector('[data-user-value]')?.textContent;
 const settings = (name: string) =>
-  within(screen.getByRole('region', { name: `「${name}」の設定` }));
+  within(screen.getByRole('dialog', { name: `「${name}」の設定` }));
 const preview = () =>
   within(screen.getByRole('list', { name: /のときに作られるチャンネル$/ }))
     .getAllByRole('listitem')
@@ -652,6 +652,7 @@ describe('チャンネルの編集', () => {
     },
     async () => {
       const { user } = await openCoc();
+      await user.click(selectRow('一般'));
       expect(button('上へ')).toHaveAttribute('aria-disabled', 'true');
       expect(button('下へ')).toHaveAttribute('aria-disabled', 'false');
       await user.click(button('上へ'));
@@ -733,6 +734,7 @@ describe('チャンネルの編集', () => {
     { meta: { criteria: ['profile.channel-templates.edit.discord-name'] } },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
+      await user.click(selectRow('一般'));
       const name = () => screen.getByRole('textbox', { name: /^名前/ });
 
       await setText(user, name(), 'PC Memo');
@@ -758,7 +760,8 @@ describe('チャンネルの編集', () => {
     '権限の選択肢ごとに、GM・対象のPL・観戦者ができることを示す',
     { meta: { criteria: ['profile.channel-templates.edit.access-table'] } },
     async () => {
-      await open(templateUrl(mysteryTemplate));
+      const { user } = await open(templateUrl(mysteryTemplate));
+      await user.click(selectRow('一般'));
       const access = within(
         settings('一般').getByRole('radiogroup', { name: '権限' }),
       );
@@ -786,6 +789,7 @@ describe('チャンネルの編集', () => {
     },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
+      await user.click(selectRow('一般'));
       const general = settings('一般');
       const access = within(general.getByRole('radiogroup', { name: '権限' }));
       expect(
@@ -838,6 +842,7 @@ describe('チャンネルの編集', () => {
     },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
+      await user.click(selectRow('一般'));
       const general = settings('一般');
       await user.click(general.getByText('全員が投稿'));
       const perPlayer = general.getByRole('switch', {
@@ -903,6 +908,7 @@ describe('チャンネルの編集', () => {
       ]);
 
       // テキストの名前は Discord での形にする
+      await user.click(selectRow('一般'));
       await setText(
         user,
         settings('一般').getByRole('textbox', { name: /^名前/ }),
@@ -920,6 +926,7 @@ describe('チャンネルの編集', () => {
       expect(
         screen.getByText('PLが8人のとき 2 / 25 チャンネル'),
       ).toBeInTheDocument();
+      await user.click(selectRow('一般'));
       await user.click(
         settings('一般').getByRole('switch', { name: 'PLの数だけ作る' }),
       );
@@ -957,6 +964,7 @@ describe('保存と取り消し', () => {
 
       await setText(user, templateName(), '新しい卓');
       await user.click(button('一般を削除'));
+      await user.click(selectRow('共通情報'));
       await user.click(button('下へ'));
       expect(status()).toHaveTextContent(DIRTY);
       expect(save()).toHaveAttribute('aria-disabled', 'false');
@@ -1036,6 +1044,7 @@ describe('保存と取り消し', () => {
     vi.mocked(saveChannelTemplateAction).mockReturnValueOnce(promise);
     const perPlayer = () =>
       screen.getByRole('switch', { name: 'PLの数だけ作る' });
+    await user.click(selectRow('一般'));
     await user.click(perPlayer());
     await user.click(save());
     await user.click(perPlayer());
@@ -1245,6 +1254,7 @@ describe('入力の検証と保存の失敗', () => {
       );
       await setText(user, templateName(), '卓');
 
+      await user.click(selectRow('一般'));
       const channelName = () => screen.getByRole('textbox', { name: /^名前/ });
       await user.clear(channelName());
       expect(channelName()).toBeInvalid();
@@ -1425,11 +1435,87 @@ describe('ログインし直したとき', () => {
   });
 });
 
+describe('広い幅での編集', () => {
+  const panel = () => screen.queryByRole('dialog', { name: /」の設定$/ });
+  const editingRows = () =>
+    rows()
+      .filter((row) => row.hasAttribute('data-editing'))
+      .map((row) => row.querySelector('[data-user-value]')?.textContent);
+
+  it(
+    '設定を開いたまま別のチャンネルに切り替えられ、並びのその行に印が付く',
+    {
+      meta: {
+        criteria: ['profile.channel-templates.edit.settings-switch'],
+      },
+    },
+    async () => {
+      const { user } = await open(templateUrl(cocTemplate));
+      expect(panel()).toBeNull();
+      expect(editingRows()).toEqual([]);
+
+      await user.click(selectRow('共通情報'));
+      expect(panel()).toHaveAccessibleName('「共通情報」の設定');
+      expect(editingRows()).toEqual(['共通情報']);
+      await user.click(selectRow('観戦'));
+      expect(panel()).toHaveAccessibleName('「観戦」の設定');
+      expect(editingRows()).toEqual(['観戦']);
+
+      // 開いたまま足すと、足したチャンネルの設定に替わる
+      await user.click(button('テキストチャンネルを足す'));
+      expect(panel()).toHaveAccessibleName('「新しいチャンネル」の設定');
+      await user.click(selectRow('観戦'));
+
+      // 保存の段を押しても、直している途中の設定は閉じない
+      await user.click(save());
+      expect(panel()).toHaveAccessibleName('「観戦」の設定');
+    },
+  );
+
+  it(
+    '閉じるボタンか Escape で閉じると行にフォーカスが戻り、見本を押しても閉じる',
+    {
+      meta: {
+        criteria: ['profile.channel-templates.edit.settings-close'],
+      },
+    },
+    async () => {
+      const { user } = await open(templateUrl(cocTemplate));
+      const close = () =>
+        within(screen.getByRole('dialog')).getByRole('button', {
+          name: '閉じる',
+        });
+      const expectClosed = async () => {
+        await waitFor(() => expect(panel()).toBeNull());
+        expect(editingRows()).toEqual([]);
+      };
+
+      await user.click(selectRow('共通情報'));
+      await user.click(selectRow('観戦'));
+      await user.click(close());
+      await expectClosed();
+      await waitFor(() => expect(selectRow('観戦')).toHaveFocus());
+
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(close()).toHaveFocus());
+      await user.keyboard('{Escape}');
+      await expectClosed();
+      await waitFor(() => expect(selectRow('観戦')).toHaveFocus());
+
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(close()).toHaveFocus());
+      await user.click(playerCount());
+      await expectClosed();
+      expect(playerCount()).toHaveFocus();
+    },
+  );
+});
+
 describe('狭い幅での編集', () => {
   it('チャンネルを押すか足すと、その設定がシートで開く', async () => {
     layout.isWide = false;
     const { user } = await open(templateUrl(mysteryTemplate));
-    expect(screen.queryByRole('region', { name: '「一般」の設定' })).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
     await user.click(selectRow('全体会議'));
     const sheet = await screen.findByRole('dialog', {
       name: '「全体会議」の設定',

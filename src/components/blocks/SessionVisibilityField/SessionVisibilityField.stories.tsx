@@ -35,8 +35,3 @@ export const LinkOnly: Story = {
   name: 'URLを知っている人だけ',
   args: { value: SessionVisibilities.LINK_ONLY.value },
 };
-
-export const Horizontal: Story = {
-  name: '横並び',
-  args: { orientation: 'horizontal' },
-};

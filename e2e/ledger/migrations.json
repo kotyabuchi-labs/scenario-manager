@@ -2945,6 +2945,11 @@
           "reference": ".claude/requirements/requirements-profile-channel-templates.md"
         },
         {
+          "deltaId": "1fe08e7aa64dbea84d9ada3e0ecf7ff065be34c8d6a862b27837ce98cc47d890",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
           "deltaId": "2084a45bf9e0ff099980d15eb8951e93972bc936d181dd17a33ed627715a7537",
           "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:98372fed… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
           "reference": ".storybook/tests/session-new-form.spec.ts"
@@ -2983,6 +2988,11 @@
           "deltaId": "3f3532565fc9854bf22b5284c6441619e83de2875d8bce2708d83523274f461d",
           "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.participation.add.confirm-done` で確かめる。",
           "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "3f6b1504c4d0666e84d2313cfa4f1e1f550e7a45e92834ed468611207807eeb9",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
         },
         {
           "deltaId": "40e69c93d4b010ee69ab05a41d7f8219cab4caaba67b9ac9864389945a9080f4",
@@ -3030,6 +3040,11 @@
           "reference": ".storybook/tests/channel-templates.spec.ts"
         },
         {
+          "deltaId": "5f6c30752b4fbbb6aae9ee171dcf97e3241f29b43fceac979376b0ec8a602f62",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
           "deltaId": "6830943c624a76566755b5f5d835dd6319792b4de27a5e60ce7aacc5e1f2d333",
           "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `feedback.post.disclosure` で確かめる。",
           "reference": ".claude/requirements/requirements-feedback.md"
@@ -3070,9 +3085,9 @@
           "reference": ".storybook/tests/feedback-detail-operations.spec.ts"
         },
         {
-          "deltaId": "793a1c34861ba19c00918315a1da6fab7c17cef488f9adb2db477e5c763895b1",
-          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
-          "reference": ".storybook/tests/channel-templates.spec.ts"
+          "deltaId": "7a06d7f763a117a20e5180f119735ba4fa1800c1029d4d4f1ec9a7b1022a7d57",
+          "reason": "PC の設定を、並びの横の狭い列から、押したときに広く重ねて開く面に変えたので、旧 ID を retired にし、profile.channel-templates.layout.pc-overlay を足した。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
         },
         {
           "deltaId": "7a39a251ae1fafa474b4bdd6280d247d52dfe9be92eb04bc497cf7cebd268f83",
@@ -3080,9 +3095,19 @@
           "reference": ".claude/requirements/requirements-sessions-schedule.md"
         },
         {
+          "deltaId": "7c81e51cab64110e490d87eb4ef6d558585dee704e769ff4d1cd4d21029730af",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
           "deltaId": "7cbe88804a19e3481b2d9c9cb1dd2bce1c95933393f3fbb62155b23008d8c6d2",
           "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。区画の見出しも「返事・提出待ち」に変えた。",
           "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "7ce110eb40082c25dee6f422e9fe55f0a92c2ba64c384f525e0ec0766a788e5c",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
         },
         {
           "deltaId": "7e8b3e86b62a56ca718801512c19e6448a2508e89e92ed05eacb6e41d87bd3c6",
@@ -3110,9 +3135,24 @@
           "reference": ".claude/requirements/requirements-users.md"
         },
         {
+          "deltaId": "8d7b559b80bdf23816d233092959abf5b04fbbfdb1ceba4d6f41b95bdc97cd15",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "8e0aebcb5b295ac897e0b8fcafde856d666abf31330c08af628498a67dc3ce0f",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
           "deltaId": "9153995fe03fd4771adef53aeea4b37e267ac3c9a5022a6438dcccf32119578e",
           "reason": "区画の見出しを「返事・提出待ち」に変えたので、期待を合わせた。",
           "reference": "e2e/auth/home.spec.ts"
+        },
+        {
+          "deltaId": "95bc97f68847f6907f93b0396f273ce32a78b6f194457f968faa11d2afa7e96f",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
         },
         {
           "deltaId": "95f1f175c28343704b031bb3aba154c10ca5dd617c44e99e27f846c80ab4fb83",
@@ -3128,6 +3168,11 @@
           "deltaId": "a09b55c0a201ae46247156d16f030ebf980645c0ca9b5b27954f9e05fb21ddd4",
           "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.review.spoiler.badge-hidden` で確かめる。",
           "reference": ".claude/requirements/requirements-scenarios-review.md"
+        },
+        {
+          "deltaId": "a16cbcfe1d4e9738e1f604d25d8797489bf87d839740b6763a26ff8b90975ed4",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
         },
         {
           "deltaId": "a1eb68927e4369e6a5dab552567578c3c7837566cdeff404d9809c5b76462f4c",
@@ -3173,6 +3218,11 @@
           "deltaId": "af901a0bcb754b11fb3f3e714dbda712c74b23927b063eb3f1637005230d4173",
           "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.list.error.section-fetch-short` で確かめる。",
           "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "b16bd1af546a4a11bdf36c85d652836e9712a1d41a9eb9f9c72cf03bf04950d6",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
         },
         {
           "deltaId": "b507cfe56c8e5d81bf87a6702cbd133a730f455b26a286fc766677159d9f923b",
@@ -3275,9 +3325,24 @@
           "reference": ".claude/requirements/requirements-sessions-list.md"
         },
         {
+          "deltaId": "e9c2e32e1294fab1a5861b088c83809e60a75151fc896bd246a93080454044ae",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
           "deltaId": "ea9d85c1ca4d70f71ac0c292d96f63ac65dfe9f320e4cb3f5f42778a05fe9a95",
           "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.browse.keyword.syntax-examples` で確かめる。",
           "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "eb36c3cf3f65ed73dc96adc6351ae3d7cf0132d0eeee6c276e08408a557d659e",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "ed1d3970857d4ebc85f4f47f7882c35fd2b92a43263b3cc230c6bf216436991c",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
         },
         {
           "deltaId": "efdd978b4eecf166591db2e3458c72c6949b6933739a69ab51611a1763ed9bb5",

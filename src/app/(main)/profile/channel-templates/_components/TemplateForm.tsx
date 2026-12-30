@@ -11,6 +11,7 @@ import { editor } from '../../_components/styles';
 import { ChannelList } from './ChannelList';
 import { ChannelPreview } from './ChannelPreview';
 import { ChannelSettings } from './ChannelSettings';
+import { ChannelSettingsPanel } from './ChannelSettingsPanel';
 import { DeleteTemplateDialog } from './DeleteTemplateDialog';
 import * as styles from './styles';
 import { findTemplateIssues } from './templateIssues';
@@ -39,7 +40,7 @@ type TemplateFormProps = {
   onDeleted: () => void;
 };
 
-/** テンプレートの名前・並び・見本・設定の欄と、保存の段。狭い幅では設定をシートで開く。 */
+/** テンプレートの名前・並び・見本と、保存の段。チャンネルの設定は、並びに重ねて開く（狭い幅ではシート）。 */
 export const TemplateForm = ({
   editing,
   onCreated,
@@ -49,7 +50,6 @@ export const TemplateForm = ({
   const formId = `${id}-form`;
   const nameId = `${id}-name`;
   const nameErrorId = `${id}-name-error`;
-  const settingsTitleId = `${id}-settings`;
   const {
     control,
     handleSubmit,
@@ -81,8 +81,13 @@ export const TemplateForm = ({
 
   const editorRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const isWide = useTwoPaneWidth(editorRef, styles.SIDE_BY_SIDE_MIN_WIDTH);
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const listRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
+  const selectedRowRef = useRef<HTMLButtonElement>(null);
+  // 測り終わるまでは広い幅として扱う。設定は押してから開くので、測る前に出ることはない
+  const isWide =
+    useTwoPaneWidth(editorRef, styles.SETTINGS_PANEL_MIN_WIDTH) !== false;
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const issues = findTemplateIssues({ name, channels });
@@ -117,18 +122,18 @@ export const TemplateForm = ({
 
   const handleSelect = (index: number) => {
     selectChannel(index);
-    setIsSheetOpen(isWide === false);
+    setIsSettingsOpen(true);
   };
 
   const handleAdd = (kind: TemplateChannel['kind']) => {
     addChannel(kind);
-    setIsSheetOpen(isWide === false);
+    setIsSettingsOpen(true);
   };
 
   const channel = channels[selectedIndex];
   const settings = isNil(channel) ? null : (
     <ChannelSettings
-      layout={isWide === false ? 'sheet' : 'column'}
+      layout={isWide ? 'panel' : 'sheet'}
       channel={channel}
       issues={issues.channels[selectedIndex] ?? {}}
       index={selectedIndex}
@@ -153,6 +158,7 @@ export const TemplateForm = ({
         layout="list"
         overlay={
           <ProfileFormFooter
+            ref={footerRef}
             formId={formId}
             status={status}
             saveLabel="保存する"
@@ -235,44 +241,38 @@ export const TemplateForm = ({
               </Button>
             ) : null}
           </div>
-          <div className={styles.columns}>
-            <div className={styles.columns_main}>
-              <ChannelList
-                ids={ids}
-                channels={channels}
-                selectedIndex={selectedIndex}
-                announcement={announcement}
-                issues={issues}
-                onSelect={handleSelect}
-                addChannel={handleAdd}
-                removeChannel={(index) => removeChannel(index)}
-                moveChannel={(from, to) => moveChannel(from, to)}
-              />
-              <hr className={`${styles.divider} ${styles.wideOnly}`} />
-              <ChannelPreview channels={channels} />
-            </div>
-            {/* 測る前と、シートで開いている間に並べて出さないよう、狭い幅では CSS でも隠す */}
-            {isWide === false ? null : (
-              <section
-                className={styles.columns_settings}
-                aria-labelledby={settingsTitleId}
-              >
-                <h3
-                  id={settingsTitleId}
-                  className={styles.section_title}
-                  data-user-value
-                >
-                  {settingsTitle}
-                </h3>
-                {settings}
-              </section>
-            )}
+          <div className={styles.channelsAndPreview}>
+            <ChannelList
+              ids={ids}
+              channels={channels}
+              selectedIndex={selectedIndex}
+              announcement={announcement}
+              issues={issues}
+              isSettingsOpen={isSettingsOpen}
+              listRef={listRef}
+              selectedRef={selectedRowRef}
+              onSelect={handleSelect}
+              addChannel={handleAdd}
+              removeChannel={(index) => removeChannel(index)}
+              moveChannel={(from, to) => moveChannel(from, to)}
+            />
+            <hr className={`${styles.divider} ${styles.wideOnly}`} />
+            <ChannelPreview channels={channels} />
           </div>
+          <ChannelSettingsPanel
+            open={isSettingsOpen && isWide}
+            onOpenChange={({ open }) => setIsSettingsOpen(open)}
+            title={settingsTitle}
+            persistentRefs={[listRef, footerRef]}
+            returnFocusRef={selectedRowRef}
+          >
+            {settings}
+          </ChannelSettingsPanel>
         </form>
       </BrowsePanel>
       <Modal
-        open={isSheetOpen && isWide === false}
-        onOpenChange={({ open }) => setIsSheetOpen(open)}
+        open={isSettingsOpen && !isWide}
+        onOpenChange={({ open }) => setIsSettingsOpen(open)}
         title={settingsTitle}
         mobileSheet
         closeOnInteractOutside

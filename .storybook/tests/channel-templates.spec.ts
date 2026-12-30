@@ -39,7 +39,7 @@ const channel = (page: Page, name: string) =>
     name: new RegExp(`^(テキスト|ボイス)チャンネル\\s*${name}`),
   });
 const settingsOf = (page: Page, name: string) =>
-  page.getByRole('region', { name: `「${name}」の設定`, exact: true });
+  page.getByRole('dialog', { name: `「${name}」の設定`, exact: true });
 const preview = (page: Page) =>
   page.getByRole('list', { name: /人のときに作られるチャンネル$/ });
 const templateName = (page: Page) =>
@@ -50,7 +50,7 @@ const status = (page: Page, message: string | RegExp) =>
 const channelNames = async (page: Page) =>
   (await rows(page).allInnerTexts()).map((text) => text.split('\n')[0]);
 
-/** 設定の欄の操作を1つずつ行い、並びに反映されることを確かめる。PC の欄とスマホのシートで同じ */
+/** 設定の操作を1つずつ行い、並びに反映されることを確かめる。PC の重ねた面とスマホのシートで同じ */
 const changeSettings = async (page: Page, settings: () => Locator) => {
   const row = rows(page).nth(0);
 
@@ -105,7 +105,7 @@ test(
 );
 
 test(
-  'PCでは一覧・並びと見本・設定が横に並び、ドラッグと設定の変更が並びと見本に反映される',
+  'PCでは一覧と並び・見本が横に並び、設定を並びに重ねて開き、ドラッグと設定の変更が並びと見本に反映される',
   {
     tag: [
       '@case:storybook-channel-templates-edit',
@@ -117,18 +117,40 @@ test(
     await openStory(page, 'default');
     const settings = settingsOf(page, '一般');
 
-    await test.step('左に一覧、中央に並びと見本、右に設定が並ぶ', async () => {
+    await test.step('左に一覧、右に並びと見本が並び、押したチャンネルの設定が右側に重なって開く', async () => {
+      await expect(settings).toHaveCount(0);
       const list = await boxOf(
         page.getByRole('navigation', { name: '自分のテンプレート' }),
       );
       const order = await boxOf(rows(page).nth(0));
       const sample = await boxOf(preview(page));
-      const side = await boxOf(settings);
       expect(order.x).toBeGreaterThanOrEqual(list.x + list.width);
       expect(sample.x).toBeGreaterThanOrEqual(list.x + list.width);
       expect(sample.y).toBeGreaterThan(order.y + order.height);
-      expect(side.x).toBeGreaterThanOrEqual(order.x + order.width);
-      expect(side.y).toBeLessThan(sample.y);
+
+      await channel(page, '一般').click();
+      const side = await boxOf(settings);
+      // 重ねるだけなので、並びの幅は変わらず、行の名前は隠れない
+      expect(await boxOf(rows(page).nth(0))).toEqual(order);
+      expect(side.x).toBeLessThan(order.x + order.width);
+      const name = await boxOf(
+        channel(page, '一般').getByText('一般', { exact: true }),
+      );
+      expect(side.x).toBeGreaterThan(name.x + name.width);
+    });
+
+    await test.step('権限の名前が1行に収まる', async () => {
+      for (const label of ['全員が投稿', '特定のPLが閲覧', '特定のPLが投稿']) {
+        const text = settings.getByText(label, { exact: true });
+        await expect(text).toBeVisible();
+        expect(
+          await text.evaluate((element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            return range.getClientRects().length;
+          }),
+        ).toBe(1);
+      }
     });
 
     await test.step('つまみをドラッグして離すと、離した位置に並びが変わる', async () => {
@@ -162,7 +184,7 @@ test(
     });
 
     await test.step('設定の変更が、並びと見本に反映される', async () => {
-      const side = page.getByRole('region', { name: /」の設定$/ });
+      const side = page.getByRole('dialog', { name: /」の設定$/ });
       const row = await changeSettings(page, () => side);
       await expect(row).toContainText('作戦会議');
       await expect(row).toContainText('PC2');
@@ -171,13 +193,15 @@ test(
         'GM・PC2のPL（閲覧のみ）',
       );
       await side.getByText('PLの数だけ作る', { exact: true }).click();
-      await expect(row).toContainText('手がかり1, 手がかり2 …');
+      await expect(row).toContainText('作戦会議1, 作戦会議2 …');
       await expect(preview(page).getByRole('listitem').first()).toHaveText(
         /作戦会議1/,
       );
     });
 
     await test.step('見本の人数を打ち込むと、その人数の見本に変わる', async () => {
+      await page.keyboard.press('Escape');
+      await expect(settings).toHaveCount(0);
       const count = page.getByRole('spinbutton', { name: 'PLの人数' });
       await expect(count).toHaveValue('2');
       await count.fill('3');
@@ -192,6 +216,10 @@ test(
       await button(page, 'ボイスチャンネルを足す').click();
       await expect(rows(page)).toHaveCount(10);
       await expect(settingsOf(page, '新しいボイス')).toBeVisible();
+      // 設定の下に隠れる削除のボタンには、フォーカスも止まらない
+      await expect(rows(page).last().locator('button').last()).toBeHidden();
+      await page.keyboard.press('Escape');
+      await expect(settingsOf(page, '新しいボイス')).toHaveCount(0);
       await button(page, '新しいボイスを削除').click();
       await expect(rows(page)).toHaveCount(9);
       await channel(page, '共通情報').click();
@@ -219,24 +247,29 @@ test(
   },
   async ({ page }) => {
     await openStory(page, 'default');
-    /** 目当てのものに着くまで Tab で進む。着かなければ落ちる */
-    const tabTo = async (target: Locator) => {
+    /** 目当てのものに着くまで Tab（戻るときは Shift+Tab）で進む。着かなければ落ちる */
+    const tabTo = async (target: Locator, key = 'Tab') => {
       for (let step = 0; step < 80; step += 1) {
         if (
           await target.evaluate((element) => element === document.activeElement)
         )
           return;
-        await page.keyboard.press('Tab');
+        await page.keyboard.press(key);
       }
       await expect(target).toBeFocused();
     };
 
     await templateName(page).focus();
 
-    await test.step('チャンネルを選ぶ・消す・足す', async () => {
+    await test.step('チャンネルを選ぶ・閉じる・消す・足す', async () => {
       await tabTo(channel(page, '共通情報'));
       await page.keyboard.press('Enter');
-      await expect(settingsOf(page, '共通情報')).toBeVisible();
+      await expect(
+        button(settingsOf(page, '共通情報'), '閉じる'),
+      ).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(settingsOf(page, '共通情報')).toHaveCount(0);
+      await expect(channel(page, '共通情報')).toBeFocused();
       await tabTo(button(page, '共通情報を削除'));
       await page.keyboard.press('Enter');
       await expect(rows(page)).toHaveCount(7);
@@ -245,7 +278,7 @@ test(
       await expect(rows(page)).toHaveCount(8);
     });
 
-    const settings = page.getByRole('region', { name: /」の設定$/ });
+    const settings = page.getByRole('dialog', { name: /」の設定$/ });
     await test.step('設定を変えて、並べ替える', async () => {
       await tabTo(settings.getByRole('textbox', { name: /^名前/ }));
       await page.keyboard.press('ControlOrMeta+A');
@@ -267,8 +300,10 @@ test(
 
     await test.step('作るチャンネルが多すぎるときは、減らすと保存できる', async () => {
       await expect(status(page, /多すぎます/)).toBeVisible();
-      await page.keyboard.press('Shift+Tab');
-      await tabTo(settings.getByRole('switch', { name: /PLの数だけ作る/ }));
+      await tabTo(
+        settings.getByRole('switch', { name: /PLの数だけ作る/ }),
+        'Shift+Tab',
+      );
       await page.keyboard.press('Space');
     });
 
