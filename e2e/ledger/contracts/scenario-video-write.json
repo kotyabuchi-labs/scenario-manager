@@ -12,7 +12,7 @@
           "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
           "src/app/(main)/scenarios/[id]/actions.ts",
           "src/app/(main)/scenarios/[id]/adapter.ts",
-          "supabase/migrations/20261231150200_notify_video_registered.sql"
+          "supabase/migrations/20261231160200_notify_video_registered.sql"
         ],
         "executions": [
           {
@@ -76,7 +76,7 @@
           "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
           "src/app/(main)/scenarios/[id]/actions.ts",
           "src/app/(main)/scenarios/[id]/adapter.ts",
-          "supabase/migrations/20261231150000_register_video_links.sql"
+          "supabase/migrations/20261231160000_register_video_links.sql"
         ],
         "executions": [
           {
@@ -104,7 +104,7 @@
           "src/app/(main)/scenarios/[id]/adapter.ts",
           "src/app/(main)/scenarios/[id]/schema.ts",
           "src/app/(main)/scenarios/[id]/videoUrl.ts",
-          "supabase/migrations/20261231150000_register_video_links.sql"
+          "supabase/migrations/20261231160000_register_video_links.sql"
         ],
         "executions": [
           {
@@ -199,7 +199,7 @@
           "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
           "src/app/(main)/scenarios/[id]/actions.ts",
           "src/app/(main)/scenarios/[id]/adapter.ts",
-          "supabase/migrations/20261231150000_register_video_links.sql"
+          "supabase/migrations/20261231160000_register_video_links.sql"
         ],
         "executions": [
           {
