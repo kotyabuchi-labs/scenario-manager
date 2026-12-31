@@ -18,10 +18,10 @@ const API = 'api:src/app/api/feedback/screenshots/[...key]/route.ts#GET';
 
 /** 画像を返してよいかを確かめるための問い合わせ。どれが失敗しても、画像を返してはいけない。 */
 const PERMISSION_LOOKUPS = [
-  '/auth/v1/user',
-  '/rest/v1/rpc/get_current_user',
-  '/rest/v1/feedbacks',
-];
+  ['/auth/v1/user', '利用者を確認できませんでした'],
+  ['/rest/v1/rpc/get_current_user', '利用者を確認できませんでした'],
+  ['/rest/v1/feedbacks', '画像を取得できませんでした'],
+] as const;
 
 const requestScreenshot = (
   { actors, journal }: NotificationIntegrationFixture,
@@ -100,7 +100,7 @@ describe.sequential('添付の画像の取得APIの利用者JWT境界', () => {
             await bytesOf(imageFile('image/png')),
           );
 
-          for (const path of PERMISSION_LOOKUPS) {
+          for (const [path, error] of PERMISSION_LOOKUPS) {
             const refused = await requestScreenshot(
               fixture,
               'outsider',
@@ -111,7 +111,7 @@ describe.sequential('添付の画像の取得APIの利用者JWT境界', () => {
             expect(refused.status, path).toBe(503);
             // 画像も、障害の中身も返さない
             expect(await refused.json(), path).toEqual({
-              error: '画像を取得できませんでした',
+              error,
             });
           }
           completeIntegrationCheck(evidence, API, 'authorization');
