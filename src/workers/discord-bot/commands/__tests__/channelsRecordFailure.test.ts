@@ -92,7 +92,9 @@ describe('/channels の作成結果の返信', () => {
         ok({ guildName: 'TRPG 鯖', canManageChannels: true }),
       );
       vi.mocked(fetchGuildMemberIds).mockResolvedValue(ok(new Set()));
-      vi.mocked(acquireCreationLock).mockResolvedValue(ok('ACQUIRED'));
+      vi.mocked(acquireCreationLock).mockResolvedValue(
+        ok({ status: 'ACQUIRED' }),
+      );
       vi.mocked(recordCategory).mockResolvedValue(ok(undefined));
       vi.mocked(recordCategoryName).mockResolvedValue(ok(undefined));
       vi.mocked(releaseCreationLock).mockResolvedValue(ok(undefined));

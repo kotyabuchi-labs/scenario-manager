@@ -1,7 +1,7 @@
 import { isRateLimited } from '../discordApi';
 
 /**
- * 1回の Cron で使うサブリクエスト（DB・Discord API 合計）の上限。
+ * 1回の処理で使うサブリクエスト（DB・Discord API 合計）の上限。
  * Workers 無料プランの上限（50/回）から、同じ回に行うコマンドの登録（最大2回）と余裕を引いた値
  */
 export const MAX_SUBREQUESTS = 45;
@@ -22,8 +22,11 @@ type RecordOutcome =
   | 'deferred'
   | 'failed';
 
-export const createBudget = (): Budget => ({
-  remaining: MAX_SUBREQUESTS - FIXED_DB_REQUESTS,
+/** fixedRequests は、予算とは別に必ず使う呼び出しの数 */
+export const createBudget = (
+  fixedRequests: number = FIXED_DB_REQUESTS,
+): Budget => ({
+  remaining: MAX_SUBREQUESTS - fixedRequests,
   isRateLimited: false,
 });
 

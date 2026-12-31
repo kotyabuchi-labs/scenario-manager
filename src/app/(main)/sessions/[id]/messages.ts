@@ -20,6 +20,10 @@ export const CHANNEL_TEMPLATE_FAILED_MESSAGE =
 /** 開いているあいだに、Discord でチャンネルが作られたとき */
 export const CHANNELS_CREATED_MESSAGE =
   'チャンネルが作成済みのため、構成を変更できません';
+/** 利用者を確認できなかった理由を続けるとき */
+export const CHANNELS_NOT_DELETED_MESSAGE = 'チャンネルを削除できませんでした';
+export const CHANNEL_DELETION_FAILED_MESSAGE =
+  '削除できませんでした。時間をおいてもう一度お試しください。';
 export const RESCHEDULE_FAILED_MESSAGE = '日程の再調整を始められませんでした';
 export const APPLICATION_FAILED_MESSAGE = '参加を申請できませんでした';
 

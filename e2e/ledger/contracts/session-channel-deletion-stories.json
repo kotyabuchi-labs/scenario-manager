@@ -1,0 +1,184 @@
+[
+  {
+    "target": "surface:d26e7584432f4df7fecd838aa2662eb94ca9de240c43b38cc935d12d00e7fd29",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「Discordのチャンネル」のStoryで、「チャンネルを削除」にTabで届き、Enterで確認が開いて入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-delete.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f22760e9267890c9d92b7e4d7cb8178530b9342c8d664554cc187140d1a2dae4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "確認をEscapeで閉じると、開いた「チャンネルを削除」にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-delete.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e8b48d70db83174649f0eaff55a003e3f1fede9511d7c6b71acebad7b5820aca",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "失敗のあとに閉じて開き直すと、前の失敗の文が残っていない。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-delete.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c2be7955a3e173770a5709fc9f6689dd3b3d75dcc13ed1846d217be19e49426e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "頼めなかったときは、確認を開いたまま失敗の文を読み上げの領域に出し、表示は「作成済み」に戻る。頼めたときは確認が閉じて見出しにフォーカスが移り、消し終わると、消したことが読み上げの領域に出て構成を選ぶ欄に変わる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-delete.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3a705c2cac1e096deae8c6af65b7ee178d00677bf37a2ab9876162e3364b658d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "「削除する」と入力するまではEnterを押しても頼まれず、入力するとEnterで頼める。開き直すと入力は空に戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-delete.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ed2bc5644eacbf8a8a7fc3e3b05e87549959f8f6cda206154390c5b5ae74d968",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "「キャンセル」にTabで届き、Enterで確認が閉じて、開いた「チャンネルを削除」にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-delete.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:65d5c6a997cc6f984b5e05a9baefc572789a9cbdd16ec9c47e7ec6f9b960baea",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "入力欄のあとに「キャンセル」「削除する」の順でTabが届き、入力してから「削除する」をEnterで押すと頼める。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-delete.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

@@ -2,6 +2,10 @@ import { isNil } from 'ramda';
 
 import { runChannelMaintenance } from './channels/maintenance';
 import {
+  runRequestedDeletions,
+  startRequestedDeletion,
+} from './channels/requestedDeletion';
+import {
   createSessionChannels,
   listManageableGuilds,
 } from './channels/service';
@@ -9,10 +13,10 @@ import { syncCommands } from './commands/registration';
 import { routeInteraction } from './interactions';
 import { runNotifications } from './notifications/run';
 import { ephemeral } from './responses';
-import { CHANNEL_MAINTENANCE_CRON } from './schedules';
+import { CHANNEL_MAINTENANCE_CRON, REQUESTED_DELETION_CRON } from './schedules';
 import { verifyDiscordRequest } from './verify';
 
-import { WorkerEntrypoint } from 'cloudflare:workers';
+import { WorkerEntrypoint, waitUntil } from 'cloudflare:workers';
 import { getAppLogger, setupLogger } from '@/lib/logger';
 
 import type { APIInteraction } from 'discord-api-types/v10';
@@ -106,6 +110,14 @@ export default {
 
   async scheduled(controller, env): Promise<void> {
     await setupLogger();
+    if (controller.cron === REQUESTED_DELETION_CRON) {
+      try {
+        await runRequestedDeletions(env);
+      } catch (e) {
+        logger.error`頼まれた削除の処理で例外: ${e}`;
+      }
+      return;
+    }
     if (controller.cron === CHANNEL_MAINTENANCE_CRON) {
       try {
         const summary = await runChannelMaintenance(env);
@@ -147,5 +159,18 @@ export class SessionChannelsService extends WorkerEntrypoint<DiscordBotEnv> {
   ): Promise<Result<CreatedSessionChannels, ChannelError>> {
     await setupLogger();
     return createSessionChannels(this.env, input);
+  }
+
+  /**
+   * 頼まれたチャンネルの削除を始める。終わるのは待たせない。
+   * 頼めるかはアプリが確かめて記録しているので、ここでは記録された依頼だけを見る
+   */
+  async startRequestedDeletion(sessionId: string): Promise<void> {
+    await setupLogger();
+    waitUntil(
+      startRequestedDeletion(this.env, sessionId).catch((e: unknown) => {
+        logger.error`頼まれた削除で例外（1分ごとの処理が続ける）: ${sessionId} ${e}`;
+      }),
+    );
   }
 }
