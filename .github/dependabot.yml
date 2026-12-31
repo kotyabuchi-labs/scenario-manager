@@ -19,3 +19,22 @@ updates:
         patterns: ['*']
     commit-message:
       prefix: chore(ci)
+
+  # ライブラリは、脆弱性の修正だけを受け取る（ふだんの版上げの PR は作らせない）。
+  # 本番で使うものと開発用のものに分け、PR を多くても2つにまとめる。
+  # Dependabot は、間接の依存を本番の側に入れることがある。
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # 0 で止まるのは、ふだんの版上げだけ。脆弱性の修正には効かない
+    open-pull-requests-limit: 0
+    groups:
+      security-production:
+        applies-to: security-updates
+        dependency-type: production
+      security-development:
+        applies-to: security-updates
+        dependency-type: development
+    commit-message:
+      prefix: chore(deps)
