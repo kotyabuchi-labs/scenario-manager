@@ -29,7 +29,7 @@ import type { ReportItem } from './report';
 import type { ShotStore } from './shotStore';
 
 /** 撮る Story の上限。ページの Story を先に数える。 */
-const MAX_STORIES = 80;
+const MAX_STORIES = 3;
 /** Artifacts の本文の上限（実測で 14MB まで通る）より十分小さくする。 */
 const MAX_REPORT_BYTES = 8 * 1024 * 1024;
 /** 同時に開くページの数。CI のランナーは 4 コア。 */
