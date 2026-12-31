@@ -13,6 +13,10 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { useRouter } from 'next/navigation';
 
+import {
+  QUICK_SEARCH_KEY_SHORTCUTS,
+  ShortcutHint,
+} from '../ScenarioQuickSearch';
 import * as styles from './styles';
 
 import { useAuth } from '@/context';
@@ -26,6 +30,7 @@ type SpeedDialPanelProps = {
   onClose: () => void;
   onFeedbackOpen: () => void;
   onShare: () => void;
+  onScenarioSearch: () => void;
 };
 
 export const SpeedDialPanel = ({
@@ -33,6 +38,7 @@ export const SpeedDialPanel = ({
   onClose,
   onFeedbackOpen,
   onShare,
+  onScenarioSearch,
 }: SpeedDialPanelProps) => {
   const router = useRouter();
   const { login } = useDiscordAuth();
@@ -74,10 +80,12 @@ export const SpeedDialPanel = ({
           <button
             type="button"
             className={styles.speedDialFAB_menuItem}
-            onClick={() => handleNavigate('/scenarios' as Route)}
+            onClick={onScenarioSearch}
+            aria-keyshortcuts={QUICK_SEARCH_KEY_SHORTCUTS}
           >
             <MagnifyingGlass size={20} className={iconClass} />
             シナリオ検索
+            <ShortcutHint />
           </button>
           <hr className={styles.speedDialFAB_divider} />
           <button
@@ -110,10 +118,12 @@ export const SpeedDialPanel = ({
           <button
             type="button"
             className={styles.speedDialFAB_menuItem}
-            onClick={() => handleNavigate('/scenarios' as Route)}
+            onClick={onScenarioSearch}
+            aria-keyshortcuts={QUICK_SEARCH_KEY_SHORTCUTS}
           >
             <MagnifyingGlass size={20} className={iconClass} />
             シナリオ検索
+            <ShortcutHint />
           </button>
           <button
             type="button"

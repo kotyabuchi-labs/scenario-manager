@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DotsThree, X } from '@phosphor-icons/react/ssr';
 
 import { FeedbackModal } from '../FeedbackModal';
+import { useScenarioQuickSearchDialog } from '../ScenarioQuickSearch';
 import { SpeedDialPanel } from './SpeedDialPanel';
 import {
   SHARE_FAILED_MESSAGE,
@@ -23,6 +24,7 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
   const { isOpen, close, toggle } = useSpeedDial();
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const { addMessage, clearOperation } = useSystemMessageActions();
+  const openQuickSearch = useScenarioQuickSearchDialog();
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
@@ -50,6 +52,11 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
   const handleLeave = () => {
     toggleRef.current?.focus();
     handleActionClose();
+  };
+
+  const handleScenarioSearch = () => {
+    handleActionClose();
+    openQuickSearch(toggleRef);
   };
 
   const handleFeedbackOpen = () => {
@@ -98,6 +105,7 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
           onClose={handleLeave}
           onFeedbackOpen={handleFeedbackOpen}
           onShare={handleShare}
+          onScenarioSearch={handleScenarioSearch}
         />
       </section>
       <button
