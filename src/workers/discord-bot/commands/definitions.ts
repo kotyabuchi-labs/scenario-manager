@@ -15,7 +15,7 @@ export const CHANNELS_OPTION_SESSION = 'session';
 export const CHANNELS_OPTION_TEMPLATE = 'template';
 
 /**
- * グローバルに登録するスラッシュコマンド一覧（register-commands で一括登録）
+ * グローバルに登録するスラッシュコマンド一覧。変えると、Bot を出したあとの定期処理が登録し直す（registration.ts）
  */
 export const COMMAND_DEFINITIONS: RESTPutAPIApplicationCommandsJSONBody = [
   {
