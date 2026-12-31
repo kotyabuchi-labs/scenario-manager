@@ -1,16 +1,24 @@
 import { describe, expect, test } from 'vitest';
 
-import { requestChannelDeletion } from '../channelDeletionAdapter';
+import {
+  isDeletingChannelsAction,
+  requestChannelDeletionAction,
+} from '../actions';
+import { loadSessionDetailView } from '../viewModel';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import { createIntegrationAdminClient } from '@/__tests__/helpers/integrationFixture';
 import { withCreatedChannels } from '@/__tests__/helpers/sessionChannelsIntegration';
-import { sessionReader } from '@/__tests__/helpers/sessionDetailIntegration';
+import {
+  DETAIL_ACTIONS,
+  sessionReader,
+} from '@/__tests__/helpers/sessionDetailIntegration';
 import {
   KEEPER,
   PLAYER,
   withSessions,
 } from '@/__tests__/helpers/sessionsIntegration';
+import { ok } from '@/types/result';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import type { Actor } from '@/__tests__/helpers/sessionsIntegration';
@@ -41,7 +49,16 @@ const deletionTools = (fixture: ScenarioSearchIntegrationFixture) => {
     sessionId,
     admin,
     request: (actor: Actor) =>
-      as(actor, () => requestChannelDeletion(sessionId)),
+      as(actor, () => requestChannelDeletionAction(sessionId)),
+    /** 画面が、終わったかを確かめるときに読むもの */
+    isDeleting: (actor: Actor) =>
+      as(actor, () => isDeletingChannelsAction(sessionId)),
+    /** 画面を開いたときに出るもの */
+    openedBy: async (actor: Actor) => {
+      const view = await as(actor, () => loadSessionDetailView(sessionId));
+      if (!view.success) throw view.error;
+      return view.data.channelTemplate;
+    },
     /** 画面を通さずに、本人の JWT で DB の関数を直接呼ぶ。 */
     requestDirectly: (actor: Actor) =>
       actors[actor].client.rpc('request_session_channel_deletion', {
@@ -100,8 +117,15 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
       },
       async (context) => {
         await withSession(context, variant, async (fixture, evidence) => {
-          const { admin, sessionId, request, record, shownTo } =
-            deletionTools(fixture);
+          const {
+            admin,
+            sessionId,
+            request,
+            isDeleting,
+            openedBy,
+            record,
+            shownTo,
+          } = deletionTools(fixture);
           await withCreatedChannels(
             admin,
             sessionId,
@@ -114,6 +138,7 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
                 is_deletion_failed: true,
               });
 
+              expect(await isDeleting(variant)).toEqual(ok(false));
               expect(await request(variant)).toEqual(DONE);
               const requested = await record();
               // 前にあきらめた印だけが消え、消すチャンネルの記録は変わらない
@@ -128,6 +153,13 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
                 is_deleting: true,
                 is_deletion_failed: false,
               });
+              // 開き直しても、削除中のまま出る
+              expect(await isDeleting(variant)).toEqual(ok(true));
+              expect(await openedBy(variant)).toMatchObject({
+                status: 'created',
+                channelCount: 2,
+                isDeleting: true,
+              });
 
               expect(await request(variant)).toEqual(DONE);
               expect(await record()).toEqual(requested);
@@ -136,6 +168,21 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
           );
           completeIntegrationCheck(evidence, REQUEST, 'persist');
           completeIntegrationCheck(evidence, REQUEST, 'authorization');
+          completeIntegrationCheck(
+            evidence,
+            DETAIL_ACTIONS.channelDeletion,
+            'persist',
+          );
+          completeIntegrationCheck(
+            evidence,
+            DETAIL_ACTIONS.channelDeletion,
+            'authorization',
+          );
+          completeIntegrationCheck(
+            evidence,
+            DETAIL_ACTIONS.isDeletingChannels,
+            'response',
+          );
         });
       },
     );
@@ -161,6 +208,7 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
             request,
             requestDirectly,
             requestAsBot,
+            isDeleting,
             record,
           } = deletionTools(fixture);
           await withCreatedChannels(
@@ -170,7 +218,10 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
               const before = await record();
               expect(await request(variant)).toMatchObject({
                 success: false,
-                error: { message: 'この操作を行う権限がありません' },
+                error:
+                  variant === 'anonymous'
+                    ? { reason: 'unauthenticated' }
+                    : { message: 'この操作を行う権限がありません' },
               });
               expect((await requestDirectly(variant)).error?.code).toBe(
                 INSUFFICIENT_PRIVILEGE,
@@ -209,10 +260,29 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
                 expect(inner.error?.code, actor).toBe(INSUFFICIENT_PRIVILEGE);
               }
               expect(await record()).toEqual(before);
+
+              // 削除中であることも、主催者でない人には知らせない
+              await requestAsBot('keeper-only', CATEGORY);
+              expect(await isDeleting('keeper-only')).toEqual(ok(true));
+              expect(await isDeleting(variant)).toEqual(
+                variant === 'anonymous'
+                  ? expect.objectContaining({ success: false })
+                  : ok(false),
+              );
             },
             RECORD,
           );
           completeIntegrationCheck(evidence, REQUEST, 'authorization');
+          completeIntegrationCheck(
+            evidence,
+            DETAIL_ACTIONS.channelDeletion,
+            'authorization',
+          );
+          completeIntegrationCheck(
+            evidence,
+            DETAIL_ACTIONS.isDeletingChannels,
+            'authorization',
+          );
           completeIntegrationCheck(evidence, REQUEST, 'rls');
           completeIntegrationCheck(evidence, WRITE, 'authorization');
           completeIntegrationCheck(evidence, WRITE, 'rls');
@@ -290,6 +360,11 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
           RECORD,
         );
         completeIntegrationCheck(evidence, REQUEST, 'validation');
+        completeIntegrationCheck(
+          evidence,
+          DETAIL_ACTIONS.channelDeletion,
+          'validation',
+        );
         completeIntegrationCheck(evidence, WRITE, 'validation');
         completeIntegrationCheck(evidence, WRITE, 'persist');
       });

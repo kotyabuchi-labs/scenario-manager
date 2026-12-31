@@ -20,6 +20,21 @@
             "target": "rpc:request_session_channel_deletion",
             "aspect": "authorization",
             "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestChannelDeletionAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestChannelDeletionAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#isDeletingChannelsAction",
+            "aspect": "response",
+            "layer": "integration"
           }
         ],
         "executions": [
@@ -48,7 +63,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.channel-delete.request.persists"]
       },
       {
         "caseId": "session-channel-deletion-denied",
@@ -77,6 +93,16 @@
           {
             "target": "rpc:write_session_channel_deletion",
             "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestChannelDeletionAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#isDeletingChannelsAction",
+            "aspect": "authorization",
             "layer": "integration"
           }
         ],
@@ -140,6 +166,11 @@
           },
           {
             "target": "rpc:write_session_channel_deletion",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestChannelDeletionAction",
             "aspect": "validation",
             "layer": "integration"
           }

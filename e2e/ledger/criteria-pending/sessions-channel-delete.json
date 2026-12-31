@@ -1,11 +1,1 @@
-[
-  "sessions.channel-delete.a11y.dialog",
-  "sessions.channel-delete.done.closed",
-  "sessions.channel-delete.done.reselect",
-  "sessions.channel-delete.error.already-gone",
-  "sessions.channel-delete.error.request-failed",
-  "sessions.channel-delete.error.stopped",
-  "sessions.channel-delete.request.confirm",
-  "sessions.channel-delete.request.persists",
-  "sessions.channel-delete.request.shown-at-once"
-]
+[]

@@ -121,14 +121,14 @@
         "id": "common.error.atomic-operation",
         "notApplicable": {
           "reason": "書き換えるのはセッションにつき1行だけで、途中の状態が残らない",
-          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         }
       },
       {
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証の問い合わせをせず、検証済みの JWT で動く",
-          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         }
       },
       {
@@ -150,7 +150,7 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "依頼を1行に書くだけで、失敗後の補償削除を行わない",
-          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         }
       },
       {
@@ -257,14 +257,14 @@
         "id": "common.error.atomic-operation",
         "notApplicable": {
           "reason": "書き換えるのはセッションにつき1行だけで、途中の状態が残らない",
-          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         }
       },
       {
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証をせず、Bot が確かめた利用者の ID を受け取る",
-          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         }
       },
       {
@@ -286,7 +286,7 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "依頼を1行に書くだけで、失敗後の補償削除を行わない",
-          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         }
       },
       {
@@ -372,6 +372,822 @@
               {
                 "case": "session-channel-deletion-unavailable",
                 "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestChannelDeletionAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "changed",
+            "expectation": "主催者でなくなっていたことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-reason"
+              },
+              {
+                "unit": "session-channel-deletion-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "bot-call",
+            "expectation": "依頼を残したあとに Bot を呼び出せなくても、依頼は残り、成功を返す。残った依頼は1分ごとの処理が消す",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-bot-call"
+              },
+              {
+                "case": "session-channel-deletion-request",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ依頼の関数も Bot も呼ばず、主催者でない人の依頼は残らない",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-viewer"
+              },
+              {
+                "case": "session-channel-deletion-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "依頼を1行に書くだけで、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "依頼の関数と Bot の呼び出しの失敗は、どちらも原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-write-failure"
+              },
+              {
+                "unit": "session-channel-deletion-bot-call"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "state",
+            "expectation": "主催者か・作成済みかを、依頼と同じ DB の関数の中で確かめ、受け付けられなければ何も書かない",
+            "evidence": [
+              {
+                "case": "session-channel-deletion-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              },
+              {
+                "case": "session-channel-deletion-unavailable",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "頼み直しても、最初の依頼のまま変わらない",
+            "evidence": [
+              {
+                "case": "session-channel-deletion-request",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DB のエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-write-failure"
+              },
+              {
+                "unit": "session-channel-deletion-reason"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "依頼の関数が失敗したときは、成功を返さず、Bot も呼ばない",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "missing",
+            "expectation": "消すチャンネルが無ければ、ほかの主催者が先に消し終えたものとして成功を返す",
+            "evidence": [
+              {
+                "case": "session-channel-deletion-unavailable",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#isDeletingChannelsAction",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "画面に理由を出さず、削除中かどうかだけを確かめ直す。未ログインの案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelDeletionWatcher.tsx"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "not-manager",
+            "expectation": "主催者と確かめられない人には、削除中であることを返さない",
+            "evidence": [
+              {
+                "case": "session-channel-deletion-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗すると、対象のセッションの ID と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗すると、削除が終わったことにせず、失敗として返す",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "失敗の結果には、DB のエラー文を含まない決まった文言だけを入れる",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-manager",
+            "expectation": "主催者と確かめられない人には、削除中であることを返さない",
+            "evidence": [
+              {
+                "case": "session-channel-deletion-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:d26e7584432f4df7fecd838aa2662eb94ca9de240c43b38cc935d12d00e7fd29",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:f22760e9267890c9d92b7e4d7cb8178530b9342c8d664554cc187140d1a2dae4",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:e8b48d70db83174649f0eaff55a003e3f1fede9511d7c6b71acebad7b5820aca",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:ed2bc5644eacbf8a8a7fc3e3b05e87549959f8f6cda206154390c5b5ae74d968",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:3a705c2cac1e096deae8c6af65b7ee178d00677bf37a2ab9876162e3364b658d",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
+          "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:c2be7955a3e173770a5709fc9f6689dd3b3d75dcc13ed1846d217be19e49426e",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "頼めなかったとき、失敗の文が支援技術に読み上げられる領域に出る",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-request-failed"
+              },
+              {
+                "case": "storybook-session-channel-delete",
+                "variants": ["manager-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "頼めなかったとき、確認を開いたまま入力を残し、そのままもう一度頼める",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-request-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "login-expired",
+            "expectation": "ログインが切れていたら、チャンネルを削除できなかったことと一緒にログインの案内が出る",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-screen-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "頼めなかったとき、「削除中」にした表示が「作成済み」に戻る",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-request-failed"
+              },
+              {
+                "case": "storybook-session-channel-delete",
+                "variants": ["manager-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "waiting",
+            "expectation": "返事を待つ間は、もう一度実行しても送らず、確認も閉じられない",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-request-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "頼むだけの操作で取得を独自に行わない。構成の取得の失敗は、同じ節の「再試行」の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "頼むだけの操作で取得を独自に行わない。構成の取得の失敗は、同じ節の「再試行」の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "頼むだけの操作で取得を独自に行わない。構成の取得の失敗は、同じ節の「再試行」の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-request-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-request-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、頼めなかったことと一緒にその理由が出る",
+            "evidence": [
+              {
+                "unit": "session-channel-deletion-screen-viewer"
               }
             ]
           }

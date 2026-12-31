@@ -43,6 +43,7 @@ import {
 } from './definitions';
 
 import { waitUntil } from 'cloudflare:workers';
+import { channelDeletionTarget } from '@/lib/channelDeletionTarget';
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
@@ -110,7 +111,7 @@ const confirmationOf = (
   channelCount: number,
   target: ConfirmedTarget,
 ): Reply => ({
-  content: `「${sessionName}」のために作った${channelCount > 0 ? `${channelCount}個のチャンネル` : 'カテゴリ'}を削除します。\n参加者の書き込みや画像もすべて消え、取り消せません。`,
+  content: `「${sessionName}」のために作った${channelDeletionTarget(channelCount)}を削除します。\n参加者の書き込みや画像もすべて消え、取り消せません。`,
   components: [
     {
       type: ComponentType.ActionRow,
@@ -267,11 +268,7 @@ const resultMessageOf = (
   }
   if (outcome.status === 'unreadable') return UNAVAILABLE_MESSAGE;
   if (outcome.status !== 'stopped') return null;
-  const remaining =
-    outcome.remainingCount > 0
-      ? `${outcome.remainingCount}個のチャンネル`
-      : 'カテゴリ';
-  return `${remaining}を削除できませんでした。Bot の権限を確かめてください。`;
+  return `${channelDeletionTarget(outcome.remainingCount)}を削除できませんでした。Bot の権限を確かめてください。`;
 };
 
 /** 頼めるかを確かめ直して削除を頼み、すぐに消し始める。書き換える返信が無ければ null */

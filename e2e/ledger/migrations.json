@@ -4272,12 +4272,12 @@
       ]
     },
     {
-      "base": "899d9da79b3f9dc2cf1a842b2e1c97791168d18b",
+      "base": "931865fcdaaf2e34f4b78c7aca010144281e5330",
       "policy": [
         {
-          "deltaId": "047cb61d1174dc36b0a6f5d792c2b004068ffc9804ffa8f5a0a8c9955a3e7368",
+          "deltaId": "c6f59a7308041ce7d0b1eefb721d94b22934f5d6a737b801158b9583bab5d38e",
           "reason": "新しい関数で、書き換えるのはセッションにつき1行だけなので、途中の状態が残らない",
-          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         },
         {
           "deltaId": "97580772ca3df514cd1574fa6ee5960c47e1059d4906aeb3bb10276066a20f54",
@@ -4285,9 +4285,9 @@
           "reference": "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
         },
         {
-          "deltaId": "b499881c04734498c1cbe20e392fe0d9168326de48c3e37eba2b768199e55b66",
+          "deltaId": "646bc5992cb5c9d9d4a3598a38e806b05b9ad8c08593326e0f25d77534e6371a",
           "reason": "新しい関数で、書き換えるのはセッションにつき1行だけなので、途中の状態が残らない",
-          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         }
       ]
     }

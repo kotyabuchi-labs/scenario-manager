@@ -42,7 +42,7 @@ import { environmentCatalogSchema } from './environmentCatalogSchema';
 // 2026-12-28: 20261228110000・120000 で、PC 番号の表（session_player_slots）と読める人を決める is_session_master・保存する save_session_player_slots・番号を空けるトリガー、チャンネル構成のテンプレートの表（discord_channel_templates）と件数・更新日時のトリガーを追加した。
 // 2026-12-31: 20261231010000 で、アプリの外へ届く通知のうち本人が受け取らないと決めた種類の表（notification_opt_outs）と、届け先（notification_channel）・種類（notification_opt_out_kind）の enum を追加した。
 // 2026-12-31: 20261231100000 で、セッションに選んだチャンネル構成の表（session_channel_templates）と、それを読み書きする関数4件、作成に使ったテンプレートの名前の列（session_discord_channels.template_name）を足し、create_session_transaction に p_channel_template を加えた。
-// 2026-12-31: 20261231120000 で、チャンネルの削除を頼んだ日時とあきらめた日時の列（session_discord_channels の deletion_requested_at・deletion_failed_at）と、依頼を記録する関数2件を足し、get_session_channel_template が削除の状態とチャンネルの数も返すようにした。
+// 2026-12-31: 20261231170000 で、チャンネルの削除を頼んだ日時とあきらめた日時の列（session_discord_channels の deletion_requested_at・deletion_failed_at）と、依頼を記録する関数2件を足し、get_session_channel_template が削除の状態とチャンネルの数も返すようにした。
 // ローカル実行結果から自動bootstrap/更新は行わず、migrationと期待値を同時にレビューする。
 const reviewed: unknown = JSON.parse(String.raw`{
 "schemaVersion": 1,
