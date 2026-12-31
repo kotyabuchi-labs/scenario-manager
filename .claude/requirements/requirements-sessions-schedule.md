@@ -622,9 +622,13 @@
   kind: behavior
   status: active
   statement: スケジュールの保存で、DB の読み書きに失敗したときは「スケジュールを保存できませんでした。時間を置いて再試行してください」が表示され、DB やサーバーの内部のエラー文は表示されない
-- id: sessions.schedule.error.confirm-db-message
+- id: sessions.schedule.error.confirm-failure-message
   kind: behavior
   status: active
+  statement: 日程の確定で、DB の読み書きに失敗したときは「日程を保存できませんでした。時間を置いて再試行してください」が理由として表示される
+- id: sessions.schedule.error.confirm-db-message
+  kind: behavior
+  status: retired
   statement: 日程の確定で、セッションの状態を読めなかったときは「日程の状態を確認できませんでした。時間を置いて再試行してください」、保存できなかったときは「日程を保存できませんでした。時間を置いて再試行してください」が理由として表示される
 - id: sessions.schedule.error.viewer-check
   kind: behavior
@@ -811,6 +815,12 @@
   status: accepted
   decision: 誰が・どの状態のセッションで提出・確定できるかは DB でも守る。時間帯の重なり・件数の上限・過ぎた時間帯は、提出と確定の操作（サーバー）で守る
   reason: 権限と状態は、画面を通らない書き込みでも崩れると他人の予定を壊す。重なり・件数・過ぎた時間帯は、崩れても本人の提出か自分が主催するセッションの表示が乱れるだけで、DB に複雑な検査を足す手間に見合わない
+- id: sessions.decision.schedule-confirm-single-call
+  status: accepted
+  decision: 日程の確定では、権限と状態を保存の前に読まず、保存する DB の関数の拒否から理由を選んで出す。過ぎた時間帯を含むときだけ、保存済みの日程を先に読み、断る場合は権限と状態の理由を優先する。状態を読めなかったときの専用の文言はやめ、保存できなかったときの文言にまとめる
+  reason: DB の関数が同じことを確かめているので、先に読むと待ち時間が延びるだけになる。状態を読めないことと保存できないことは、どちらも時間を置いて再試行するしかなく、分けて伝えても利用者の対処は変わらない
+  rejected:
+    - 先に読む問い合わせを並行にする: 待ち時間は減るが、同じ確認が2か所に残る
 - id: sessions.decision.schedule-ui-over-text
   status: accepted
   decision: 候補が無いときは提出した人数を、再調整中は札を、遊ばなかった日程は取り消し線と札を出し、説明文を置かない
