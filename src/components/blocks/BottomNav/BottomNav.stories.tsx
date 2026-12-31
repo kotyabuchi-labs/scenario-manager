@@ -1,6 +1,7 @@
 import { BottomNav } from './BottomNav';
 
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { ScenarioQuickSearchProvider } from '@/components/blocks/ScenarioQuickSearch';
 import { AuthProvider } from '@/context';
 import { styled } from '@/styled-system/jsx';
 
@@ -35,9 +36,11 @@ const meta = {
         initialDiscordMeta={null}
       >
         <AuthPromptProvider>
-          <styled.div minHeight="[844px]" bg="bg.page">
-            <Story />
-          </styled.div>
+          <ScenarioQuickSearchProvider>
+            <styled.div minHeight="[844px]" bg="bg.page">
+              <Story />
+            </styled.div>
+          </ScenarioQuickSearchProvider>
         </AuthPromptProvider>
       </AuthProvider>
     ),

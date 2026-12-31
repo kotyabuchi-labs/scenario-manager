@@ -157,7 +157,7 @@
                 <span style="padding: 3px 10px; border-radius: 9px; background: #edf1ee; font-size: 12px; font-weight: 600; color: #303d34">{{a.typeLabel}}</span>
               </div>
               <sc-if value="{{a.hasMessage}}" hint-placeholder-val="{{ true }}">
-                <blockquote style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #f3f6f4; font-size: 14px; line-height: 1.7; color: #303d34">{{a.message}}</blockquote>
+                <blockquote data-copy-ok="見本: 申請者のメッセージ" style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #f3f6f4; font-size: 14px; line-height: 1.7; color: #303d34">{{a.message}}</blockquote>
               </sc-if>
 
               <sc-if value="{{a.isPending}}" hint-placeholder-val="{{ true }}">
@@ -273,7 +273,7 @@ class Component extends DCLogic {
         isPending: a.status === 'PENDING',
         isApproved: a.status === 'CONFIRMED',
         full: full ? 'true' : 'false',
-        blockNote: full ? 'プレイヤーの席が埋まっています' : '',
+        blockNote: full ? 'プレイヤーの席が埋まっています' : '', // copy-ok: 承認を押せない理由
         approveBg: full ? '#dfe4e0' : accent,
         approveFg: full ? '#5f6962' : '#ffffff',
         approve: () => !full && update(a.id, { status: 'CONFIRMED' }, `${a.name}さんの申請を承認しました`),
