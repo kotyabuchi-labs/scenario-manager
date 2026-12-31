@@ -88,7 +88,7 @@ export const WithAlert: Story = {
   name: '警告つき',
   args: {
     ...Default.args,
-    alert: 'シナリオ名を保存できませんでした。もう一度お試しください。',
+    alert: 'シナリオ名を保存できませんでした',
   },
 };
 

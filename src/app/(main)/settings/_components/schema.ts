@@ -23,8 +23,5 @@ export type DiscordDmKindInput = z.infer<typeof discordDmKindSchema>;
 export type DiscordDmKind = DiscordDmKindInput['kind'];
 
 /** Discord DM通知の設定を保存できなかったこと。利用者を確認できなかったときは、理由を続けて出す。 */
-export const DISCORD_DM_SAVE_FAILED_SUMMARY =
+export const DISCORD_DM_SAVE_FAILED_MESSAGE =
   '通知の設定を保存できませんでした';
-
-/** Discord DM通知の設定を保存できなかったときの文 */
-export const DISCORD_DM_SAVE_FAILED_MESSAGE = `${DISCORD_DM_SAVE_FAILED_SUMMARY}。もう一度お試しください`;

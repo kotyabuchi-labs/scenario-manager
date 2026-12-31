@@ -315,8 +315,7 @@ describe('DesktopHeader', () => {
       expect(logout).toHaveBeenCalledTimes(1);
     });
 
-    const LOGOUT_FAILED =
-      'ログアウトできませんでした。時間をおいてもう一度お試しください';
+    const LOGOUT_FAILED = 'ログアウトできませんでした';
     const selectLogout = async (user: ReturnType<typeof userEvent.setup>) => {
       await user.click(
         screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),

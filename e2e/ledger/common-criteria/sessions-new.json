@@ -222,7 +222,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -301,7 +301,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -394,7 +394,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -515,7 +515,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -601,7 +601,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -659,7 +659,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -724,7 +724,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -782,7 +782,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -900,11 +900,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "search-failed",
-            "expectation": "検索の内部の失敗では、内部の文言を出さず、検索できなかったことと時間をおいて再試行する案内だけを出す",
+            "expectation": "検索の内部の失敗では、内部の文言を出さず、検索できなかったことだけを出す",
             "evidence": [
               {
                 "unit": "session-new-scenario-search-retry"
@@ -984,7 +984,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -1046,7 +1046,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -1164,11 +1164,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "search-failed",
-            "expectation": "検索の内部の失敗では、内部の文言を出さず、検索できなかったことと時間をおいて再試行する案内だけを出す",
+            "expectation": "検索の内部の失敗では、内部の文言を出さず、検索できなかったことだけを出す",
             "evidence": [
               {
                 "unit": "session-new-member-search-retry"
@@ -1249,7 +1249,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -1307,7 +1307,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -1393,7 +1393,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -1526,7 +1526,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",

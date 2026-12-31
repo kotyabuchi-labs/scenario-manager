@@ -389,8 +389,12 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   statement: 既にある配布URLと末尾の「/」の有無だけが違う配布URLで登録する操作を実行すると、同じ配布URLとしてサーバーは受け付けず、シナリオは作られない
 - id: scenarios.new.error.limit-reached
   kind: behavior
-  status: active
+  status: retired
   statement: 登録の回数の上限に達して受け付けられなかったとき、入力を保ったまま「しばらく時間をおいてから再度お試しください」と表示され、上限の数値と残りの回数は表示されない
+- id: scenarios.new.error.limit-reached-until
+  kind: behavior
+  status: active
+  statement: 登録の回数の上限に達して受け付けられなかったとき、入力を保ったまま「いまはこれ以上シナリオを登録できません。1時間たつと、また登録できます。」と表示され、上限の件数と残りの回数は表示されない
 - id: scenarios.new.error.load-failed
   kind: behavior
   status: retired
@@ -504,9 +508,14 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   decision: 下書きの状態は設けず、登録したシナリオはすぐに一覧と詳細に並ぶ
   reason: 入力の項目が少なく、一度に登録できるため
 - id: scenarios.decision.new-limit-message
-  status: accepted
+  status: superseded
+  supersededBy: scenarios.decision.new-limit-message-until
   decision: 回数の上限に達したときは、上限の数値や残りの回数を画面に出さない
   reason: 上限ぎりぎりまで登録を繰り返す荒らしに手がかりを与えないため
+- id: scenarios.decision.new-limit-message-until
+  status: accepted
+  decision: 回数の上限に達したときは、いつまた登録できるか（1時間）だけを出し、上限の件数や残りの回数は画面に出さない
+  reason: いつ直るかが分からないと、利用者が待てばよいのか判断できないため（2027-01-01 ユーザー判断）。件数を出さないのは、上限ぎりぎりまで登録を繰り返す荒らしに手がかりを与えないため
 - id: scenarios.decision.new-guest-login-prompt
   status: accepted
   decision: 未ログインで登録の画面を開いたら、その画面にとどまってログインを案内し、ログインしたら同じ画面に戻す

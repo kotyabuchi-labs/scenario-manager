@@ -145,8 +145,12 @@
   statement: 選べるテンプレートを取得できなかったとき、欄の代わりに取得に失敗したことと再試行が表示され、画面のほかの部分は使える
 - id: sessions.channel-template.error.no-fallback
   kind: behavior
-  status: active
+  status: retired
   statement: セッションに選ばれている構成を読み込めないまま「/channels」を実行すると、標準の構成で代わりに作らず、時間をおいて試すことを促す返信が届く
+- id: sessions.channel-template.error.no-fallback-reply
+  kind: behavior
+  status: active
+  statement: セッションに選ばれている構成を読み込めないまま「/channels」を実行すると、標準の構成で代わりに作らず、チャンネルを作成できなかったことを知らせる返信が届く
 ```
 
 ## 8. 非機能要件

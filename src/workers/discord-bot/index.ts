@@ -90,11 +90,7 @@ const handleInteractionRequest = async (
     return Response.json(response);
   } catch (e) {
     logger.error`Interaction の処理で例外: ${e}`;
-    return Response.json(
-      ephemeral(
-        'コマンドを実行できませんでした。時間をおいてもう一度お試しください。',
-      ),
-    );
+    return Response.json(ephemeral('コマンドを実行できませんでした。'));
   }
 };
 

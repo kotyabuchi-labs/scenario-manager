@@ -21,10 +21,10 @@ const cases = [
 
 /** 画像を見せてよい相手かを確かめるための問い合わせ。どれが失敗しても、画像を返してはいけない。 */
 const PERMISSION_LOOKUPS = [
-  '/auth/v1/user',
-  '/rest/v1/rpc/get_current_user',
-  '/rest/v1/feedback_elements',
-];
+  ['/auth/v1/user', '利用者を確認できませんでした'],
+  ['/rest/v1/rpc/get_current_user', '利用者を確認できませんでした'],
+  ['/rest/v1/feedback_elements', '画像を取得できませんでした'],
+] as const;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -77,14 +77,13 @@ describe.sequential('要素の画像の取得APIの利用者JWT境界', () => {
                 'cache-control': 'private, no-store',
                 'x-content-type-options': 'nosniff',
               });
-              for (const path of PERMISSION_LOOKUPS) {
+              for (const [path, error] of PERMISSION_LOOKUPS) {
                 const refused = await requestImage(() => failLookup(path));
                 vi.unstubAllGlobals();
                 expect(refused.status, path).toBe(503);
                 // 画像も、障害の中身も返さない
                 expect(await refused.json(), path).toEqual({
-                  error:
-                    expect.stringMatching(/時間をおいて再度お試しください$/),
+                  error,
                 });
               }
               completeIntegrationCheck(evidence, API, 'response');

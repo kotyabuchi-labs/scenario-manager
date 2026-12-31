@@ -55,8 +55,7 @@ const WithMessagesWrapper = () => {
       {
         id: '2',
         level: 'danger',
-        message:
-          'セッションを作成できませんでした。時間をおいてもう一度お試しください',
+        message: 'セッションを作成できませんでした',
         createdAt: Date.now(),
         operation: undefined,
       },

@@ -114,7 +114,10 @@ const SAVE_FAILED = {
 };
 const LIMIT_REACHED = {
   success: false,
-  error: { message: 'しばらく時間をおいてから再度お試しください' },
+  error: {
+    message:
+      'いまはこれ以上シナリオを登録できません。1時間たつと、また登録できます。',
+  },
 };
 
 /** 登録済みのシナリオの登録日時を、今から何分か前にそろえる。 */
