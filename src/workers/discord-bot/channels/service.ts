@@ -78,7 +78,11 @@ const fail = (code: ChannelErrorCode, message: string): ChannelError => ({
 const INVALID_INPUT = fail('INVALID_INPUT', '指定内容が正しくありません。');
 const UNAVAILABLE = fail(
   'UNAVAILABLE',
-  'Discord またはサーバーと通信できませんでした。時間をおいてもう一度お試しください。',
+  'Discord またはサーバーと通信できず、チャンネルを作成できませんでした。',
+);
+const GUILDS_UNAVAILABLE = fail(
+  'UNAVAILABLE',
+  'Discord またはサーバーと通信できず、作成先のサーバーを取得できませんでした。',
 );
 const DISCORD_NOT_LINKED = fail(
   'DISCORD_NOT_LINKED',
@@ -86,7 +90,7 @@ const DISCORD_NOT_LINKED = fail(
 );
 const RATE_LIMITED = fail(
   'RATE_LIMITED',
-  'Discord の操作回数の制限に達しました。数分おいてから再試行してください。',
+  'Discord の操作回数の制限に達したため、チャンネルを作成できませんでした。数分おいてから、もう一度実行してください。',
 );
 /** Bot が上書きで付与する権限は、Bot 自身もサーバーで持っている必要がある */
 const BOT_MISSING_PERMISSIONS = fail(
@@ -115,7 +119,7 @@ const LOCK_ERRORS: Record<
   ),
   IN_PROGRESS: fail(
     'IN_PROGRESS',
-    'チャンネルを作成中か、前回の作成が途中で止まっています。20分ほど待ってから再試行してください。',
+    'チャンネルを作成中か、前回の作成が途中で止まっています。20分ほど待ってから、もう一度実行してください。',
   ),
 };
 
@@ -157,7 +161,7 @@ export const listManageableGuilds = async (
   ]);
   if (!discordId.success || !guildIds.success) {
     logger.error`作成先サーバーの取得に失敗: ${appUserId}`;
-    return err(UNAVAILABLE);
+    return err(GUILDS_UNAVAILABLE);
   }
   if (isNil(discordId.data)) return err(DISCORD_NOT_LINKED);
 

@@ -9,6 +9,6 @@ import type { CurrentUserFailure } from '@/lib/currentUser';
 export const getCurrentViewer = async () =>
   err<CurrentUserFailure>({
     reason: 'unavailable',
-    message: '利用者を確認できませんでした。時間をおいて再度お試しください',
+    message: '利用者を確認できませんでした',
   });
 export const getCurrentUserId = getCurrentViewer;

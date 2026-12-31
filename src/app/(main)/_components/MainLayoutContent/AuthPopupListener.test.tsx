@@ -211,7 +211,7 @@ describe('AuthPopupListener', () => {
     await waitFor(() =>
       expect(addMessage).toHaveBeenCalledWith(
         'danger',
-        'ログインできませんでした。もう一度お試しください。',
+        'ログインできませんでした',
         LOGIN_OPERATION,
       ),
     );

@@ -1,7 +1,7 @@
 'use server';
 
 import { MIN_QUERY_LENGTH } from './constants';
-import { MEMBER_SEARCH_FAILED, MEMBER_SEARCH_FAILED_MESSAGE } from './messages';
+import { MEMBER_SEARCH_FAILED_MESSAGE } from './messages';
 
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
@@ -35,7 +35,7 @@ export const searchUsersAction = async (
   const viewer = await getCurrentUserId();
   if (!viewer.success) {
     return err({
-      message: saveFailureMessage(MEMBER_SEARCH_FAILED, viewer.error),
+      message: saveFailureMessage(MEMBER_SEARCH_FAILED_MESSAGE, viewer.error),
     });
   }
 

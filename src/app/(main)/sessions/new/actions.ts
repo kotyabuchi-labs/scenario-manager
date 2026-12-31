@@ -6,7 +6,6 @@ import { getScenarioById, searchScenarios } from '../../scenarios/adapter';
 import { createSession } from './adapter';
 import { SESSION_CREATE_FAILED_MESSAGE, sessionFormSchema } from './schema';
 import {
-  SCENARIO_SEARCH_FAILED,
   SCENARIO_SEARCH_FAILED_MESSAGE,
   SMART_FILTER_FAILED_MESSAGE,
 } from './searchFailedMessages';
@@ -107,7 +106,7 @@ export const searchScenariosForSessionAction = async (params: {
   const viewer = await getCurrentUserId();
   if (!viewer.success) {
     return err({
-      message: saveFailureMessage(SCENARIO_SEARCH_FAILED, viewer.error),
+      message: saveFailureMessage(SCENARIO_SEARCH_FAILED_MESSAGE, viewer.error),
     });
   }
 

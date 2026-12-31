@@ -24,7 +24,5 @@ export const isSignedOut = (error: unknown) =>
 export const isAuthUnavailable = (error: unknown) =>
   !isNil(error) && !isSignedOut(error);
 
-export const VIEWER_UNAVAILABLE_TITLE = '利用者を確認できませんでした';
-
 /** 利用者を確認できなかったときの文言。正本は requirements-auth-viewer.md の 7 */
-export const VIEWER_UNAVAILABLE_MESSAGE = `${VIEWER_UNAVAILABLE_TITLE}。時間をおいて再度お試しください`;
+export const VIEWER_UNAVAILABLE_MESSAGE = '利用者を確認できませんでした';

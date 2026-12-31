@@ -1,7 +1,6 @@
 export const FAVORITE_ERROR_MESSAGE = 'お気に入りを保存できませんでした';
 export const PLAYED_ERROR_MESSAGE = 'プレイ済みを保存できませんでした';
-export const REVIEW_SAVE_FAILED_SUMMARY = 'レビューを保存できませんでした';
-export const REVIEW_SAVE_ERROR_MESSAGE = `${REVIEW_SAVE_FAILED_SUMMARY}。時間をおいてもう一度お試しください。`;
+export const REVIEW_SAVE_ERROR_MESSAGE = 'レビューを保存できませんでした';
 export const REVIEW_DELETE_ERROR_MESSAGE = 'レビューを削除できませんでした';
 export const REVIEW_ALREADY_POSTED_MESSAGE =
   'このシナリオのレビューは投稿済みです';

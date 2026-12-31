@@ -229,7 +229,7 @@ describe('/channels での作り直し', () => {
     },
   );
 
-  it('残りを確かめられなければ作らず、時間をおくように促す', async () => {
+  it('残りを確かめられなければ作らず、作成できなかったことを知らせる', async () => {
     for (const status of [403, 500]) {
       const world = install([]);
       world.intercept(({ method, path }) =>
@@ -241,7 +241,9 @@ describe('/channels での作り直し', () => {
       expect(world.channelIds(GUILD)).toEqual([]);
       expect(world.rows(RECORDS)).toEqual([createdRecord()]);
       expect(world.replies).toEqual([
-        { content: expect.stringContaining('時間をおいて') },
+        {
+          content: expect.stringContaining('チャンネルを作成できませんでした'),
+        },
       ]);
     }
   });

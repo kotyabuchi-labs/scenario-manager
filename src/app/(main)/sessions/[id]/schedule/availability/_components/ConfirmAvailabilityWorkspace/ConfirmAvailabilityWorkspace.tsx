@@ -12,6 +12,10 @@ import { isSameDay } from 'date-fns';
 import { isNil } from 'ramda';
 
 import { parseConfirmScheduleDraft } from '../../../confirm/schema';
+import {
+  SCHEDULE_CONFIRM_FAILED_MESSAGE,
+  withFailureReason,
+} from '../../../failureMessages';
 import { findLastSavedAt } from '../../../scheduleConflict';
 import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
 import { BaseAvailabilityCalendar } from '../BaseAvailabilityCalendar';
@@ -55,8 +59,6 @@ import type { WorkspaceHeading } from '../workspaceLayoutProps';
 type ConfirmScheduleTimeBlocksResult = Awaited<
   ReturnType<typeof confirmScheduleTimeBlocksAction>
 >;
-
-const CONFIRM_FAILED_SUMMARY = '日程を確定できませんでした';
 
 type ConfirmAvailabilityWorkspaceProps = {
   heading?: WorkspaceHeading | undefined;
@@ -160,7 +162,7 @@ export const ConfirmAvailabilityWorkspace = ({
   const { isKept, isRestored, keepTimeBlocks, removeTimeBlocks } =
     useTimeBlocksDraft({
       name: `session-schedule:${workspaceData.sessionId}`,
-      summary: CONFIRM_FAILED_SUMMARY,
+      summary: SCHEDULE_CONFIRM_FAILED_MESSAGE,
       changedNote:
         '確定日程はその間に変わっています。確かめてから確定してください',
       timeBlocks: selectedTimeBlocks,
@@ -349,7 +351,10 @@ export const ConfirmAvailabilityWorkspace = ({
             statusText={feedback?.success ? feedback.data : undefined}
             errorText={
               feedback?.success === false
-                ? `${CONFIRM_FAILED_SUMMARY}。${feedback.error}`
+                ? withFailureReason(
+                    SCHEDULE_CONFIRM_FAILED_MESSAGE,
+                    feedback.error,
+                  )
                 : undefined
             }
             sidebarToggleLabel={`おすすめ (${selectedDateRecommendationCount})`}

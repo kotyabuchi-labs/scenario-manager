@@ -83,8 +83,7 @@ describe.sequential('要素の画像の取得APIの利用者JWT境界', () => {
                 expect(refused.status, path).toBe(503);
                 // 画像も、障害の中身も返さない
                 expect(await refused.json(), path).toEqual({
-                  error:
-                    expect.stringMatching(/時間をおいて再度お試しください$/),
+                  error: '画像を取得できませんでした',
                 });
               }
               completeIntegrationCheck(evidence, API, 'response');

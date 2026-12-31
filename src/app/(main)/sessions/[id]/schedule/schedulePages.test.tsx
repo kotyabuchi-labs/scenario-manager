@@ -202,7 +202,7 @@ describe('提出画面と確定画面の取得の失敗', () => {
     refresh.mockImplementation(() => view.refresh({ viewerId }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      /^権限を確認できませんでした。時間をおいて再度お試しください再試行$/,
+      /^権限を確認できませんでした再試行$/,
     );
     expect(submitForm() ?? confirmForm()).toBeNull();
 

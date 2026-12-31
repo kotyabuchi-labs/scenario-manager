@@ -14,6 +14,9 @@ export const DUPLICATE_MESSAGES = {
   distributeUrl: 'この配布URLのシナリオは既に登録されています',
 } as const;
 
-/** 登録の回数の上限に達したときの文言。荒らしの手がかりになるので、数値は出さない。 */
+/**
+ * 登録の回数の上限に達したときの文言。待つ長さは DB のトリガー（limit_scenario_creation）の数える期間に合わせる。
+ * 荒らしの手がかりになるので、件数は出さない。
+ */
 export const SCENARIO_LIMIT_MESSAGE =
-  'しばらく時間をおいてから再度お試しください';
+  'いまはこれ以上シナリオを登録できません。1時間たつと、また登録できます。';

@@ -75,11 +75,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "section-failed",
-            "expectation": "区画の取得に失敗したとき、失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "expectation": "区画の取得に失敗したとき、失敗したことだけを、決まった文で出す",
             "evidence": [
               {
                 "unit": "home-section-failures"
@@ -88,7 +88,7 @@
           },
           {
             "id": "profile-failed",
-            "expectation": "利用者情報の取得に失敗したとき、失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "expectation": "利用者情報の取得に失敗したとき、失敗したことだけを、決まった文で出す",
             "evidence": [
               {
                 "unit": "home-page-profile-failure"
@@ -209,11 +209,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
-            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "expectation": "取得に失敗したことだけを、決まった文で出す",
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
@@ -331,11 +331,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
-            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "expectation": "取得に失敗したことだけを、決まった文で出す",
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
@@ -460,11 +460,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
-            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "expectation": "取得に失敗したことだけを、決まった文で出す",
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
@@ -589,11 +589,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
-            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "expectation": "取得に失敗したことだけを、決まった文で出す",
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
@@ -732,11 +732,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
-            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "expectation": "取得に失敗したことだけを、決まった文で出す",
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",
@@ -804,7 +804,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -862,7 +862,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -926,7 +926,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -1052,11 +1052,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
-            "expectation": "取得に失敗したことと時間をおいて再試行する案内だけを、決まった文で出す",
+            "expectation": "取得に失敗したことだけを、決まった文で出す",
             "evidence": [
               {
                 "case": "storybook-home-load-error-retry",

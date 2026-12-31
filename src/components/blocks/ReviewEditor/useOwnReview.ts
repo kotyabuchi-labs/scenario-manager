@@ -17,7 +17,7 @@ import {
 import {
   REVIEW_DELETE_ERROR_MESSAGE,
   REVIEW_DELETE_UNKNOWN_MESSAGE,
-  REVIEW_SAVE_FAILED_SUMMARY,
+  REVIEW_SAVE_ERROR_MESSAGE,
   REVIEW_SAVE_UNKNOWN_MESSAGE,
 } from '@/app/(main)/scenarios/[id]/messages';
 import {
@@ -147,7 +147,7 @@ export const useOwnReview = ({
         openAuthPrompt({ message: 'レビューを書くにはログインが必要です。' });
         break;
       case 'save':
-        keepDraftForLogin(REVIEW_SAVE_FAILED_SUMMARY, request.draft, submitRef);
+        keepDraftForLogin(REVIEW_SAVE_ERROR_MESSAGE, request.draft, submitRef);
         break;
       case 'delete':
         openAuthPrompt(

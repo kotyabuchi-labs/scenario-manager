@@ -110,7 +110,7 @@ export const WithError: Story = {
   name: '失敗の帯',
   args: {
     ...negativeArgs,
-    error: '申請を拒否できませんでした。もう一度お試しください。',
+    error: '申請を拒否できませんでした',
   },
 };
 
