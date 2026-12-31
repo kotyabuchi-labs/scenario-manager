@@ -50,7 +50,8 @@ export class DiscordApiError extends Error {
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-const requestJson = async (
+/** Discord API を呼ぶ（応答の形の検証は呼び出し側で行う） */
+export const requestJson = async (
   env: DiscordBotEnv,
   method: HttpMethod,
   path: string,

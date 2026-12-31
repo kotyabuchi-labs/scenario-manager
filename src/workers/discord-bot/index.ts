@@ -5,6 +5,7 @@ import {
   createSessionChannels,
   listManageableGuilds,
 } from './channels/service';
+import { syncCommands } from './commands/registration';
 import { routeInteraction } from './interactions';
 import { runNotifications } from './notifications/run';
 import { ephemeral } from './responses';
@@ -111,6 +112,10 @@ export default {
         logger.info`チャンネルの定期処理: ${summary}`;
       } catch (e) {
         logger.error`チャンネルの定期処理で例外: ${e}`;
+      }
+      const synced = await syncCommands(env);
+      if (!synced.success) {
+        logger.error`コマンドを登録できませんでした（次の回でやり直す）: ${synced.error}`;
       }
       return;
     }
