@@ -4,7 +4,7 @@ import { ulid } from 'ulid';
 import { z } from 'zod';
 
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
-import { createOwnedRow } from './ownedRow';
+import { createOwnedRows } from './ownedRow';
 import { createOwnedScenarioSession } from './ownedSession';
 
 import { randomUUID } from 'node:crypto';
@@ -115,9 +115,9 @@ export const createNotificationInboxFixture = async (
   const ownFeedback = async () => {
     if (!isNil(feedbackId)) return feedbackId;
     const id = ulid();
-    await createOwnedRow(
+    await createOwnedRows(
       journal,
-      { kind: 'feedbacks', id, userId: recipient },
+      [{ kind: 'feedbacks', id, userId: recipient }],
       () =>
         admin
           .from('feedbacks')
@@ -154,9 +154,9 @@ export const createNotificationInboxFixture = async (
     const id = randomUUID();
     // 一覧は作成日時の新しい順に並ぶ。同じ分を指定しても順が決まるよう、並べた順にミリ秒ずつ古くする。
     const createdAt = new Date(now - minutesAgo * MINUTE - order).toISOString();
-    await createOwnedRow(
+    await createOwnedRows(
       journal,
-      { kind: 'notifications', id, recipientId: recipient, actorId: keeper },
+      [{ kind: 'notifications', id, recipientId: recipient, actorId: keeper }],
       () =>
         admin
           .from('notifications')

@@ -139,8 +139,10 @@ const setup = async () => {
         const current = rows.get(table) ?? [];
         const matches = current.filter(
           (row) =>
-            Object.entries(filters).every(
-              ([key, value]) => row[key] === value,
+            Object.entries(filters).every(([key, value]) =>
+              Array.isArray(value)
+                ? value.includes(row[key])
+                : row[key] === value,
             ) &&
             (isNil(prefix) ||
               (typeof row.session_name === 'string' &&
@@ -178,6 +180,7 @@ const setup = async () => {
               : isNil(limit)
                 ? matches
                 : matches.slice(0, limit),
+          count: matches.length,
           error: null,
         };
       };
@@ -185,6 +188,10 @@ const setup = async () => {
         select: () => query,
         eq: (key: string, value: unknown) => {
           filters[key] = value;
+          return query;
+        },
+        in: (key: string, values: unknown[]) => {
+          filters[key] = values;
           return query;
         },
         is: (key: string, value: unknown) => {

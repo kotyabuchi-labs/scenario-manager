@@ -4,7 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApplicationActors } from '../../e2e/fixtures/actors';
 import { fixtureResourceKey } from '../../e2e/fixtures/fixtureSchema';
 import { createSessionApplicationFixture } from '../../e2e/fixtures/sessionApplication';
-import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
+import {
+  fixtureContext,
+  mockFixtureApi,
+  requestsBetween,
+} from './fixtures/fixtureApi';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -113,11 +117,9 @@ describe('case所有の参加申請fixture', () => {
     for (const { resource, status } of seeded) {
       expect(status).toBe('created');
       const key = fixtureResourceKey(resource);
-      const reserve = events.indexOf(`reserve:${key}`);
-      expect(reserve).toBeGreaterThanOrEqual(0);
-      expect(events.slice(reserve + 1, reserve + 3)).toEqual([
+      expect(events).toContain(`reserve:${key}`);
+      expect(requestsBetween(events, key)).toEqual([
         `request:/rest/v1/${resource.kind}`,
-        `record:${key}`,
       ]);
     }
     expect(api.rows.has('session_availability_time_blocks')).toBe(false);
@@ -175,7 +177,7 @@ describe('case所有の参加申請fixture', () => {
       if (
         request.method === 'POST' &&
         request.url.pathname === '/rest/v1/session_participants' &&
-        request.body.participant_status === 'PENDING'
+        request.rows.some((row) => row.participant_status === 'PENDING')
       )
         return api.json({ message: 'private seed failure' }, 400);
       return readSession(request);

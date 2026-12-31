@@ -1,11 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 import { isNil } from 'ramda';
-import { z } from 'zod';
 
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
 import { collectFixtureChildren } from './fixtureChildren';
 import { inspectFixtureReferences } from './fixtureCleanupRelations';
 import { fixtureOwnerTag } from './fixtureManifest';
+import { readRowsIn } from './fixtureRows';
 import {
   fixtureCleanupSchema,
   fixtureManifestSchema,
@@ -21,29 +21,33 @@ import type { FixtureJournal } from './fixtureManifest';
 import type { FixtureCleanup, FixtureResource } from './fixtureSchema';
 
 type RowResource = Exclude<FixtureResource, { kind: 'auth-user' }>;
-const row = z.record(z.string(), z.unknown());
-const ORDER: FixtureResource['kind'][] = [
-  'user_follows',
-  'notifications',
-  'feedback_comments',
-  'feedback_votes',
-  'feedback_elements',
-  'feedback_status_history',
-  'feedbacks',
-  'session_links',
-  'game_schedule_time_blocks',
-  'session_availability_time_blocks',
-  'session_participants',
-  'user_reviews',
-  'video_links',
-  'game_sessions',
-  'user_scenario_preferences',
-  'scenario_tags',
-  'scenarios',
-  'tags',
-  'users',
-  'auth-user',
+/**
+ * FKの子から順に消す段。同じ段の種類どうしは親子でないので、並行して消せる。
+ * 所有者を照合するときは、逆の順（親が先）にたどる。
+ */
+const DELETE_STAGES: FixtureResource['kind'][][] = [
+  [
+    'user_follows',
+    'notifications',
+    'feedback_comments',
+    'feedback_votes',
+    'feedback_elements',
+    'feedback_status_history',
+    'session_links',
+    'game_schedule_time_blocks',
+    'session_availability_time_blocks',
+    'session_participants',
+    'user_reviews',
+    'video_links',
+    'user_scenario_preferences',
+    'scenario_tags',
+  ],
+  ['feedbacks', 'game_sessions'],
+  ['scenarios'],
+  ['tags', 'users'],
+  ['auth-user'],
 ];
+const ORDER = DELETE_STAGES.flat();
 
 const primaryKey = (resource: RowResource): Record<string, string> => {
   switch (resource.kind) {
@@ -200,38 +204,94 @@ const dependencies = (resource: FixtureResource): string[] => {
   }
 };
 
-/** 予定IDも観測するが、作成identityを照合できない行は削除しない。 */
-const observe = async (
+type Observation = 'absent' | 'owned' | 'mismatch' | 'unknown';
+
+const observeAuthUser = async (
   client: SupabaseClient<Database>,
-  resource: FixtureResource,
+  id: string,
   ownerTag: string,
-): Promise<'absent' | 'owned' | 'mismatch'> => {
-  if (resource.kind === 'auth-user') {
-    const result = await client.auth.admin.getUserById(resource.id);
-    if (!isNil(result.error)) {
-      if (result.error.code === 'user_not_found') return 'absent';
-      throw new Error('Auth所有IDを観測できません。');
-    }
-    if (isNil(result.data.user))
-      throw new Error('Auth所有IDの観測結果が不正です。');
-    return result.data.user.id === resource.id &&
-      result.data.user.app_metadata.e2e_fixture_owner === ownerTag
-      ? 'owned'
-      : 'mismatch';
-  }
-  const result = await client
-    .from(resource.kind)
-    .select('*')
-    .match(primaryKey(resource))
-    .maybeSingle();
-  if (!isNil(result.error)) throw new Error('所有行を観測できません。');
-  if (isNil(result.data)) return 'absent';
-  const actual = row.parse(result.data);
-  return Object.entries(identity(resource)).every(
-    ([key, value]) => actual[key] === value,
-  )
+): Promise<Observation> => {
+  const { data, error } = await client.auth.admin.getUserById(id);
+  if (!isNil(error))
+    return error.code === 'user_not_found' ? 'absent' : 'unknown';
+  if (isNil(data.user)) return 'unknown';
+  return data.user.id === id &&
+    data.user.app_metadata.e2e_fixture_owner === ownerTag
     ? 'owned'
     : 'mismatch';
+};
+
+const matches = (
+  row: Record<string, unknown>,
+  expected: Record<string, string>,
+) => Object.entries(expected).every(([key, value]) => row[key] === value);
+
+/** 同じ表の行を、主キーの最初の列でまとめて1回で読み、1件ずつ主キーと所有者を照合する。 */
+const observeRows = async (
+  client: SupabaseClient<Database>,
+  resources: readonly RowResource[],
+): Promise<Observation[]> => {
+  const keys = resources.map(primaryKey);
+  const [first] = resources;
+  const column = Object.keys(keys[0] ?? {})[0];
+  if (isNil(first) || isNil(column)) return [];
+  const rows = await readRowsIn(
+    client,
+    first.kind,
+    column,
+    keys.flatMap((key) => key[column] ?? []),
+  );
+  return resources.map((resource, index) => {
+    const actual = rows.find((row) => matches(row, keys[index] ?? {}));
+    if (isNil(actual)) return 'absent';
+    return matches(actual, identity(resource)) ? 'owned' : 'mismatch';
+  });
+};
+
+/** 予定IDも観測するが、作成identityを照合できない行は削除しない。種類ごとに並行して読む。 */
+const observe = async (
+  client: SupabaseClient<Database>,
+  resources: readonly FixtureResource[],
+  ownerTag: string,
+): Promise<Map<string, Observation>> => {
+  const settled = await Promise.all(
+    ORDER.map(async (kind) => {
+      const targets = resources.filter((resource) => resource.kind === kind);
+      const rows = targets.filter(
+        (resource): resource is RowResource => resource.kind !== 'auth-user',
+      );
+      const states = await (kind === 'auth-user'
+        ? Promise.all(
+            targets.flatMap((resource) =>
+              resource.kind === 'auth-user'
+                ? [observeAuthUser(client, resource.id, ownerTag)]
+                : [],
+            ),
+          )
+        : observeRows(client, rows)
+      ).catch(() => targets.map((): Observation => 'unknown'));
+      return targets.map(
+        (resource, index) =>
+          [fixtureResourceKey(resource), states[index] ?? 'unknown'] as const,
+      );
+    }),
+  );
+  return new Map(settled.flat());
+};
+
+/** 観測した所有者と今も一致する行だけを、1件ずつexact IDで消す。 */
+const remove = async (
+  client: SupabaseClient<Database>,
+  resource: FixtureResource,
+) => {
+  try {
+    const { error } = await (resource.kind === 'auth-user'
+      ? client.auth.admin.deleteUser(resource.id)
+      : client.from(resource.kind).delete().match(identity(resource)));
+    return isNil(error);
+  } catch {
+    return false;
+  }
 };
 
 /** 所有接続を再検証し、exact IDと所有関係だけでFKの子から削除する。 */
@@ -293,6 +353,7 @@ export const cleanupFixture = async (
     if (!isNil(found) && code !== 'JOURNAL_SAVE_FAILED') protect(found);
   };
   // 先に親identityを確認し、別ownerへ差し替わった親に属する行を保護する。
+  const initial = await observe(client, [...known.values()], manifest.ownerTag);
   for (const resource of [...known.values()].sort(
     (a, b) => ORDER.indexOf(b.kind) - ORDER.indexOf(a.kind),
   )) {
@@ -302,106 +363,123 @@ export const cleanupFixture = async (
       issue('OWNERSHIP_MISMATCH', key);
       continue;
     }
-    try {
-      const observed = await observe(client, resource, manifest.ownerTag);
-      if (observed !== 'absent' && removed.has(key)) {
-        // 削除済みIDの再利用は同じownerでも自動承認せず、残留として保護する。
-        pending.add(key);
-        issue('RESOURCE_REAPPEARED', key);
-      } else if (observed === 'mismatch') {
-        denied.add(key);
-        issue('OWNERSHIP_MISMATCH', key);
-      }
-    } catch {
+    const observed = initial.get(key) ?? 'unknown';
+    if (observed === 'unknown') {
       denied.add(key);
       issue('OBSERVATION_FAILED', key);
+    } else if (observed !== 'absent' && removed.has(key)) {
+      // 削除済みIDの再利用は同じownerでも自動承認せず、残留として保護する。
+      pending.add(key);
+      issue('RESOURCE_REAPPEARED', key);
+    } else if (observed === 'mismatch') {
+      denied.add(key);
+      issue('OWNERSHIP_MISMATCH', key);
     }
   }
   // UI/RPC生成の子は同caseの親・userを照合し、journal保存後だけ削除対象へ加える。
-  // 見つけた子も known に足すので、その子（投稿に付いた要素など）まで続けてたどる。
-  for (const resource of known.values()) {
-    if (denied.has(fixtureResourceKey(resource))) continue;
-    const discovered = await collectFixtureChildren(client, resource);
-    if (discovered.issues.length > 0) {
-      for (const failure of discovered.issues)
-        issue(failure.code, failure.resource, failure.reference);
-      protect(resource);
-      continue;
-    }
-    for (const child of discovered.children) {
-      const key = fixtureResourceKey(child);
-      if (
-        dependencies(child).some(
-          (parent) =>
-            !known.has(parent) || denied.has(parent) || removed.has(parent),
-        )
-      ) {
-        issue('OWNERSHIP_MISMATCH', key);
+  // 見つけた子の子（投稿に付いた要素など）は、次の周でまとめてたどる。
+  let parents = [...known.values()];
+  while (parents.length > 0) {
+    const discovered = await collectFixtureChildren(
+      client,
+      parents.filter((resource) => !denied.has(fixtureResourceKey(resource))),
+    );
+    const found: FixtureResource[] = [];
+    for (const resource of parents) {
+      const entry = discovered.get(fixtureResourceKey(resource));
+      if (isNil(entry) || denied.has(fixtureResourceKey(resource))) continue;
+      if (entry.issues.length > 0) {
+        for (const failure of entry.issues)
+          issue(failure.code, failure.resource, failure.reference);
         protect(resource);
         continue;
       }
-      const old = known.get(key);
-      if (!isNil(old)) {
-        if (!isDeepStrictEqual(old, child)) {
-          denied.add(key);
+      for (const child of entry.children) {
+        const key = fixtureResourceKey(child);
+        if (
+          dependencies(child).some(
+            (parent) =>
+              !known.has(parent) || denied.has(parent) || removed.has(parent),
+          )
+        ) {
           issue('OWNERSHIP_MISMATCH', key);
+          protect(resource);
+          continue;
         }
-        continue;
-      }
-      try {
-        await journal.reserve(child);
-        known.set(key, child);
-        pending.add(key);
-        await journal.record(child);
-      } catch {
-        issue('JOURNAL_SAVE_FAILED', key);
-        if (!known.has(key)) protect(resource);
+        const old = known.get(key);
+        if (!isNil(old)) {
+          if (!isDeepStrictEqual(old, child)) {
+            denied.add(key);
+            issue('OWNERSHIP_MISMATCH', key);
+          }
+          continue;
+        }
+        try {
+          await journal.reserve(child);
+          known.set(key, child);
+          pending.add(key);
+          found.push(child);
+          await journal.record(child);
+        } catch {
+          issue('JOURNAL_SAVE_FAILED', key);
+          if (!known.has(key)) protect(resource);
+        }
       }
     }
+    parents = found;
   }
-  for (const resource of [...known.values()].sort(
-    (a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind),
-  )) {
-    const key = fixtureResourceKey(resource);
-    if (!pending.has(key) || denied.has(key)) continue;
+  for (const kinds of DELETE_STAGES) {
+    const targets = [...known.values()]
+      .filter((resource) => {
+        const key = fixtureResourceKey(resource);
+        return (
+          kinds.includes(resource.kind) && pending.has(key) && !denied.has(key)
+        );
+      })
+      .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
+    if (targets.length === 0) continue;
     try {
       await assertFixtureConnection(connection);
-      const state = await observe(client, resource, manifest.ownerTag);
-      if (state === 'mismatch') {
-        issue('OWNERSHIP_MISMATCH', key);
-        continue;
-      }
-      if (state === 'owned') {
-        const references = await inspectFixtureReferences(client, resource);
-        if (references.length > 0) {
-          for (const failure of references)
-            issue(failure.code, failure.resource, failure.reference);
-          continue;
-        }
-        const result =
-          resource.kind === 'auth-user'
-            ? await client.auth.admin.deleteUser(resource.id)
-            : await client
-                .from(resource.kind)
-                .delete()
-                .match(identity(resource));
-        if (!isNil(result.error)) {
-          issue('DELETE_FAILED', key);
-          continue;
-        }
-        if ((await observe(client, resource, manifest.ownerTag)) !== 'absent') {
-          issue('DELETE_FAILED', key);
-          continue;
-        }
-      }
-      pending.delete(key);
-      try {
-        await journal.removed(resource);
-      } catch {
-        issue('JOURNAL_SAVE_FAILED', key);
-      }
     } catch {
-      issue('OBSERVATION_FAILED', key);
+      for (const resource of targets)
+        issue('OBSERVATION_FAILED', fixtureResourceKey(resource));
+      continue;
+    }
+    const [states, references] = await Promise.all([
+      observe(client, targets, manifest.ownerTag),
+      inspectFixtureReferences(client, targets),
+    ]);
+    const gone: FixtureResource[] = [];
+    const deletable = targets.filter((resource) => {
+      const key = fixtureResourceKey(resource);
+      const state = states.get(key) ?? 'unknown';
+      if (state === 'absent') gone.push(resource);
+      if (state === 'mismatch') issue('OWNERSHIP_MISMATCH', key);
+      if (state === 'unknown') issue('OBSERVATION_FAILED', key);
+      if (state !== 'owned') return false;
+      const remains = references.filter((failure) => failure.resource === key);
+      for (const failure of remains)
+        issue(failure.code, failure.resource, failure.reference);
+      return remains.length === 0;
+    });
+    const results = await Promise.all(
+      deletable.map((resource) => remove(client, resource)),
+    );
+    // 成功の応答だけでは消えたとみなさず、消したはずの行を読み直す。
+    const after = await observe(client, deletable, manifest.ownerTag);
+    for (const [index, resource] of deletable.entries()) {
+      const key = fixtureResourceKey(resource);
+      if (results[index] === true && after.get(key) === 'absent')
+        gone.push(resource);
+      else issue('DELETE_FAILED', key);
+    }
+    if (gone.length === 0) continue;
+    for (const resource of gone) pending.delete(fixtureResourceKey(resource));
+    try {
+      await journal.removed(...gone);
+    } catch {
+      for (const resource of gone)
+        issue('JOURNAL_SAVE_FAILED', fixtureResourceKey(resource));
     }
   }
   let result = fixtureCleanupSchema.parse({
