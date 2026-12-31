@@ -9,7 +9,10 @@ import {
 } from '../../participantCount';
 import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
-import { ChannelTemplateSection } from './ChannelTemplateSection';
+import {
+  ChannelTemplateSection,
+  isDeletionFinished,
+} from './ChannelTemplateSection';
 import { GMNotesSection } from './GMNotesSection';
 import { ParticipantsSection } from './ParticipantsSection';
 import { SessionActionCard } from './SessionActionCard';
@@ -91,6 +94,18 @@ export const SessionDetailContent = ({
   const editCapacity = () => setCapacityEditKey((key) => key + 1);
   const tocTitleId = useId();
   const isManager = userRole === 'manager';
+  // 終わったセッションでは、消えると構成が届かなくなって節ごと消えるので、節の外で覚えておく
+  const [isDeletionRequested, setIsDeletionRequested] = useState(false);
+  if (
+    channelTemplate?.status === 'created' &&
+    channelTemplate.isDeleting &&
+    !isDeletionRequested
+  ) {
+    setIsDeletionRequested(true);
+  }
+  const isDeleted =
+    isManager && isDeletionRequested && isDeletionFinished(channelTemplate);
+  const hasChannels = !isNil(channelTemplate) || isDeleted;
   const prefix = `session-${session.gameSessionId}`;
   const sections = [
     { id: `${prefix}-basic`, label: '基本情報' },
@@ -99,9 +114,9 @@ export const SessionDetailContent = ({
       : []),
     { id: `${prefix}-participants`, label: '参加者' },
     { id: `${prefix}-tools`, label: '会場・ツール' },
-    ...(isNil(channelTemplate)
-      ? []
-      : [{ id: `${prefix}-channels`, label: 'Discordのチャンネル' }]),
+    ...(hasChannels
+      ? [{ id: `${prefix}-channels`, label: 'Discordのチャンネル' }]
+      : []),
     ...(isManager ? [{ id: `${prefix}-memo`, label: 'GMメモ' }] : []),
     { id: `${prefix}-timeline`, label: 'タイムライン' },
   ];
@@ -225,11 +240,14 @@ export const SessionDetailContent = ({
           sessionId={session.gameSessionId}
         />
       </div>
-      {!isNil(channelTemplate) && (
+      {hasChannels && (
         <div id={`${prefix}-channels`}>
           <ChannelTemplateSection
             sessionId={session.gameSessionId}
+            sessionName={shownSession.sessionName}
             template={channelTemplate}
+            isDeleted={isDeleted}
+            onDeletionRequested={() => setIsDeletionRequested(true)}
           />
         </div>
       )}

@@ -891,6 +891,8 @@ export type Database = {
           channels: Json;
           created_at: string;
           delete_after: string | null;
+          deletion_failed_at: string | null;
+          deletion_requested_at: string | null;
           guild_id: string;
           is_ready: boolean;
           last_synced_at: string | null;
@@ -906,6 +908,8 @@ export type Database = {
           channels?: Json;
           created_at?: string;
           delete_after?: string | null;
+          deletion_failed_at?: string | null;
+          deletion_requested_at?: string | null;
           guild_id: string;
           is_ready?: boolean;
           last_synced_at?: string | null;
@@ -921,6 +925,8 @@ export type Database = {
           channels?: Json;
           created_at?: string;
           delete_after?: string | null;
+          deletion_failed_at?: string | null;
+          deletion_requested_at?: string | null;
           guild_id?: string;
           is_ready?: boolean;
           last_synced_at?: string | null;
@@ -1508,8 +1514,11 @@ export type Database = {
       get_session_channel_template: {
         Args: { p_session_id: string };
         Returns: {
+          channel_count: number;
           created_template_name: string;
           is_created: boolean;
+          is_deleting: boolean;
+          is_deletion_failed: boolean;
           owner_name: string;
           template: string;
           template_name: string;
@@ -1637,6 +1646,10 @@ export type Database = {
         Args: { p_session_id: string };
         Returns: string;
       };
+      request_session_channel_deletion: {
+        Args: { p_session_id: string };
+        Returns: undefined;
+      };
       requested_session_id: { Args: never; Returns: string };
       reschedule_session: {
         Args: {
@@ -1728,6 +1741,14 @@ export type Database = {
           p_tag_ids?: string[];
         };
         Returns: string;
+      };
+      write_session_channel_deletion: {
+        Args: {
+          p_category_id: string;
+          p_session_id: string;
+          p_user_id: string;
+        };
+        Returns: undefined;
       };
       write_session_channel_template: {
         Args: { p_session_id: string; p_template: string; p_user_id: string };

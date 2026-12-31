@@ -10,7 +10,7 @@
 
 ## 2. 利用者と権限
 
-「主催者」の定義は [requirements-sessions-participation.md](requirements-sessions-participation.md) の ## 2。テンプレートの中身と、本人だけが直せることは [requirements-profile-channel-templates.md](requirements-profile-channel-templates.md)、作られるチャンネルの権限は [requirements-discord-channels.md](requirements-discord-channels.md) が持つ。
+「主催者」の定義は [requirements-sessions-participation.md](requirements-sessions-participation.md) の ## 2。テンプレートの中身と、本人だけが直せることは [requirements-profile-channel-templates.md](requirements-profile-channel-templates.md)、作られるチャンネルの権限は [requirements-discord-channels.md](requirements-discord-channels.md)、作ったチャンネルを消して作り直すことは [requirements-sessions-channel-delete.md](requirements-sessions-channel-delete.md) が持つ。
 
 ```criteria
 - id: sessions.channel-template.access.section-hidden

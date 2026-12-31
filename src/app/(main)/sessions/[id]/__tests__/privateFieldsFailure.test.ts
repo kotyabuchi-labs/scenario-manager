@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { isDeletingChannelsAction } from '../actions';
 import { getSessionDetail } from '../adapter';
 import { getApplications } from '../applications/adapter';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
@@ -24,7 +25,7 @@ vi.mock('@/lib/logger', () => ({
   }),
 }));
 
-const SESSION_ID = '01HSESS1ON0000000000000001';
+const SESSION_ID = '01HSESS10N0000000000000001';
 const CAUSE = 'connection to 10.0.0.5 failed';
 const SESSION = {
   game_session_id: SESSION_ID,
@@ -102,6 +103,21 @@ describe('主催者・本人だけの値を読み出せないとき', () => {
       connectWithFailingRpc('get_session_channel_template');
 
       expect(await getSessionChannelTemplate(SESSION_ID)).toEqual(
+        err(new Error('チャンネル構成を取得できませんでした')),
+      );
+      expect(logError).toHaveBeenCalledExactlyOnceWith(
+        `セッションのチャンネル構成の取得エラー（sessionId: ${SESSION_ID}）: Error: ${CAUSE}`,
+      );
+    },
+  );
+
+  it(
+    '削除中かを読み出せないと、終わったことにせず、原因を記録して失敗にする',
+    { meta: { commonEvidence: ['session-channel-deletion-read-failure'] } },
+    async () => {
+      connectWithFailingRpc('get_session_channel_template');
+
+      expect(await isDeletingChannelsAction(SESSION_ID)).toEqual(
         err(new Error('チャンネル構成を取得できませんでした')),
       );
       expect(logError).toHaveBeenCalledExactlyOnceWith(

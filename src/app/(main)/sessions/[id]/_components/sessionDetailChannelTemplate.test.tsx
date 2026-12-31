@@ -67,6 +67,12 @@ const STANDARD: SessionChannelTemplate = {
   ownerName: null,
   created: null,
 };
+const CREATED = {
+  templateName: '標準',
+  channelCount: 7,
+  isDeleting: false,
+  isDeletionFailed: false,
+};
 const OWN = {
   templateId: '01J00000000000000000000001',
   name: 'いつもの卓',
@@ -141,7 +147,7 @@ describe('「Discordのチャンネル」の節を出す人と状態', () => {
         await openEnded();
         expect(shownPlaces()).toEqual({ section: false, toc: false });
 
-        selecting({ created: { templateName: 'いつもの卓' } });
+        selecting({ created: { ...CREATED, templateName: 'いつもの卓' } });
         await openEnded();
         expect(shownPlaces()).toEqual({ section: true, toc: true });
         expect(region(SECTION).getByText('作成済み')).toBeVisible();
@@ -219,7 +225,7 @@ describe('チャンネル構成の欄', () => {
     { meta: { criteria: ['sessions.channel-template.select.created'] } },
     async () => {
       // 選ばれている構成ではなく、作成に使ったものを出す
-      selecting({ created: { templateName: 'テキストのみ' } });
+      selecting({ created: { ...CREATED, templateName: 'テキストのみ' } });
       vi.mocked(getOwnChannelTemplates).mockResolvedValue(FAILED);
       await open();
       const section = region(SECTION);
@@ -229,7 +235,7 @@ describe('チャンネル構成の欄', () => {
       expect(section.queryByText('標準')).not.toBeInTheDocument();
 
       // 使ったテンプレートの名前が記録に無ければ、札だけを出す
-      selecting({ created: { templateName: null } });
+      selecting({ created: { ...CREATED, templateName: null } });
       await open();
       expect(region(SECTION).getByText('作成済み')).toBeVisible();
       expect(region(SECTION).queryByText('標準')).not.toBeInTheDocument();
@@ -294,7 +300,7 @@ describe('チャンネル構成の失敗', () => {
     const { refresh: receive } = await open();
     const saving = holdResponse(updateSessionChannelTemplateAction);
     await choose(/いつもの卓/);
-    selecting({ created: { templateName: '標準' } });
+    selecting({ created: CREATED });
     await receive({});
     await saving.respond(err({ message: CHANNELS_CREATED_MESSAGE }));
     expect(region(SECTION).getByText('作成済み')).toBeVisible();

@@ -26,11 +26,16 @@ import {
   updateSessionPhase,
   upsertSessionLink,
 } from './adapter';
-import { updateSessionChannelTemplate } from './channelTemplateAdapter';
+import { requestChannelDeletion } from './channelDeletionAdapter';
+import {
+  getSessionChannelTemplate,
+  updateSessionChannelTemplate,
+} from './channelTemplateAdapter';
 import {
   ADD_PARTICIPANT_FAILED_MESSAGE,
   APPLICATION_FAILED_MESSAGE,
   BASIC_INFO_FAILED_MESSAGE,
+  CHANNEL_DELETION_FAILED_MESSAGE,
   CHANNEL_TEMPLATE_FAILED_MESSAGE,
   CHARACTER_SHEET_FAILED_MESSAGE,
   INVALID_SESSION_ID_MESSAGE,
@@ -65,6 +70,7 @@ import {
 } from '@/lib/actionFailure';
 import { channelTemplateIdSchema } from '@/lib/channelTemplates/presets';
 import { getCurrentUserId } from '@/lib/currentUser';
+import { startChannelDeletion } from '@/lib/discordBot';
 import { getAppLogger } from '@/lib/logger';
 import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
 import { createDbClient } from '@/lib/supabase/server';
@@ -643,6 +649,51 @@ export const updateSessionChannelTemplateAction = async (
     logger.error`${failureMessage}: ${e}`;
     return err({ message: failureMessage });
   }
+};
+
+/**
+ * Discord のチャンネルの削除を始める（主催者のみ。主催者かは DB の関数が確かめる）
+ */
+export const requestChannelDeletionAction = async (
+  sessionId: string,
+): Promise<Result<void, SaveFailure>> => {
+  const failureMessage = CHANNEL_DELETION_FAILED_MESSAGE;
+  if (!isValidUlid(sessionId)) {
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
+  }
+
+  try {
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+
+    const result = await requestChannelDeletion(sessionId);
+    if (!result.success) {
+      // 開いているあいだに主催者でなくなったので、いまの状態を画面に届ける
+      if (isUserFacingError(result.error)) revalidateSession(sessionId);
+      return err(toActionFailure(result.error, failureMessage));
+    }
+    await startChannelDeletion(sessionId);
+
+    revalidateSession(sessionId);
+    return ok(undefined);
+  } catch (e) {
+    logger.error`チャンネルの削除のエラー: ${e}`;
+    return err({ message: failureMessage });
+  }
+};
+
+/**
+ * チャンネルを削除している途中か。主催者でなくなっていたら false を返し、画面に取り直させる
+ */
+export const isDeletingChannelsAction = async (
+  sessionId: string,
+): Promise<Result<boolean>> => {
+  if (!isValidUlid(sessionId)) {
+    return err(new Error(INVALID_SESSION_ID_MESSAGE));
+  }
+  const template = await getSessionChannelTemplate(sessionId);
+  if (!template.success) return err(template.error);
+  return ok(template.data?.created?.isDeleting ?? false);
 };
 
 /**

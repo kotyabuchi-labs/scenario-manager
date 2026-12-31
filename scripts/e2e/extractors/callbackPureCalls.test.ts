@@ -116,6 +116,9 @@ declare abstract class R2Bucket {
   put(key: string, value: string): void;
   get(key: string): object;
   delete(key: string): void;
+}
+declare module 'cloudflare:workers' {
+  export abstract class WorkerEntrypoint { ctx: object }
 }`,
   'node_modules/@opennextjs/cloudflare/index.d.ts': `
 export function getCloudflareContext(): { env: { BUCKET: R2Bucket } };`,
@@ -129,6 +132,34 @@ export class NextResponse extends Response { cookies: ResponseCookies }`,
 type OnNavigateEventHandler = (event: { preventDefault: () => void }) => void;
 export interface LinkProps { onNavigate: OnNavigateEventHandler }`,
 };
+
+type ServiceResolutionOptions = {
+  bot?: string;
+  receiver?: string;
+  argument?: string;
+};
+
+/** 別の Worker のクラスを結び付けて呼ぶコードの解析結果 */
+const serviceResolution = ({
+  bot = `import { WorkerEntrypoint } from 'cloudflare:workers';
+export class Service extends WorkerEntrypoint { start(id: unknown) {} }`,
+  receiver = 'bot',
+  argument = `'id'`,
+}: ServiceResolutionOptions = {}) =>
+  resolutionOf(
+    `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { isNil } from 'ramda';
+import type { Service } from './bot';
+type Env = { BUCKET: R2Bucket; BOT?: Service };
+const handler = async (supplied: Service) => {
+  const bot = (getCloudflareContext().env as Env).BOT;
+  if (isNil(bot)) throw 'missing';
+  await ${receiver}.start(${argument});
+};
+const observed = [handler];`,
+    { ...externalLibrary, 'src/bot.ts': bot },
+  );
 
 const mergedFetchLibrary = {
   ...externalLibrary,
@@ -403,6 +434,27 @@ const observed = [handler];`,
         expect.objectContaining({ code: 'SURFACE_CALLBACK_UNKNOWN' }),
       ]),
     });
+  });
+
+  it('結び付けた別のWorkerの呼出をlocalとして扱う', () => {
+    expect(serviceResolution()).toEqual({ kind: 'local' });
+  });
+
+  it.each([
+    [
+      'WorkerEntrypointを継がないクラス',
+      { bot: `export class Service { start(id: string) {} }` },
+    ],
+    [
+      '自作のWorkerEntrypointを継ぐクラス',
+      {
+        bot: `class WorkerEntrypoint {} export class Service extends WorkerEntrypoint { start(id: string) {} }`,
+      },
+    ],
+    ['envから取っていない値', { receiver: 'supplied' }],
+    ['関数を渡す呼出', { argument: '() => {}' }],
+  ])('%sは未解決に残す', (_case, options) => {
+    expect(serviceResolution(options)).toMatchObject({ kind: 'unresolved' });
   });
 
   it.each([

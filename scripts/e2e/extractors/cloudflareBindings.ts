@@ -10,7 +10,7 @@ import type { SourceIndex } from '../sourceIndex';
 const MAX_RETURN_DEPTH = 4;
 // 正規の getCloudflareContext の呼び出しは、同じ実行環境を指す。
 type Origin = readonly [] | readonly ['env'] | readonly ['env', string];
-type BindingMutations = { env: boolean; buckets: Set<string> };
+type BindingMutations = { env: boolean; bindings: Set<string> };
 const mutationsByProgram = new WeakMap<ts.Program, BindingMutations>();
 
 type BindingChecks = {
@@ -22,7 +22,7 @@ type BindingChecks = {
   isContextCall: (call: ts.CallExpression, tracingWrite?: boolean) => boolean;
   isReassigned: (value: ts.Expression) => boolean;
   isProjectReassigned: (declaration: ts.Declaration) => boolean;
-  isBucketDeclaration: (node: ts.Declaration) => boolean;
+  isBindingDeclaration: (node: ts.Declaration) => boolean;
   isReadOnlyCall: (call: ts.CallExpression) => boolean;
   sole: <T>(values: readonly T[] | undefined) => T | undefined;
   staticName: (name: ts.Node | undefined) => string | undefined;
@@ -36,18 +36,18 @@ export const createCloudflareBindings = (
 ) => {
   const isOpaqueType = (type: ts.Type) =>
     (type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) !== 0;
-  const isBucketType = (type: ts.Type): boolean => {
+  const isBindingType = (type: ts.Type): boolean => {
     if (type.isUnion() || type.isIntersection())
-      return type.types.some(isBucketType);
+      return type.types.some(isBindingType);
     const origins = type.getSymbol()?.declarations ?? [];
-    return origins.length > 0 && origins.every(checks.isBucketDeclaration);
+    return origins.length > 0 && origins.every(checks.isBindingDeclaration);
   };
-  const hasBucket = (type: ts.Type, location: ts.Node) =>
-    isBucketType(type) ||
+  const hasBinding = (type: ts.Type, location: ts.Node) =>
+    isBindingType(type) ||
     type
       .getProperties()
       .some((property) =>
-        isBucketType(checker.getTypeOfSymbolAtLocation(property, location)),
+        isBindingType(checker.getTypeOfSymbolAtLocation(property, location)),
       );
   const unwrap = (
     input: ts.Expression,
@@ -63,7 +63,9 @@ export const createCloudflareBindings = (
         if (
           isOpaqueType(original) ||
           (type !== original &&
-            !(hasBucket(type, value) && hasBucket(original, value.expression)))
+            !(
+              hasBinding(type, value) && hasBinding(original, value.expression)
+            ))
         )
           return undefined;
         value = value.expression;
@@ -179,7 +181,7 @@ export const createCloudflareBindings = (
       if (
         strict &&
         members.some((origin) => origin.length === 2) &&
-        !isBucketType(checker.getTypeAtLocation(value))
+        !isBindingType(checker.getTypeAtLocation(value))
       )
         return [];
       return strict && members.length !== origins.length ? [] : members;
@@ -253,7 +255,7 @@ export const createCloudflareBindings = (
   const writtenBindings = () => {
     const mutations = mutationsByProgram.get(program);
     if (!isNil(mutations)) return mutations;
-    const known = { env: false, buckets: new Set<string>() };
+    const known = { env: false, bindings: new Set<string>() };
     const origins = new WeakMap<ts.Expression, Origin[]>();
     const record = (receiver: ts.Expression, call?: ts.CallExpression) => {
       let resolved = origins.get(receiver);
@@ -264,7 +266,7 @@ export const createCloudflareBindings = (
       for (const origin of resolved) {
         if (origin.length === 2) {
           if (isNil(call) || !checks.isReadOnlyCall(call))
-            known.buckets.add(origin[1]);
+            known.bindings.add(origin[1]);
         } else known.env = true;
       }
     };
@@ -296,17 +298,17 @@ export const createCloudflareBindings = (
     mutationsByProgram.set(program, known);
     return known;
   };
-  const isBucket = (value: ts.Expression) => {
-    if (!isBucketType(checker.getTypeAtLocation(value))) return false;
+  const isBinding = (value: ts.Expression) => {
+    if (!isBindingType(checker.getTypeAtLocation(value))) return false;
     const origins = originsOf(value, true, 0, new Set());
     if (origins.length === 0) return false;
     const written = writtenBindings();
     return (
       !written.env &&
       origins.every(
-        (origin) => origin.length === 2 && !written.buckets.has(origin[1]),
+        (origin) => origin.length === 2 && !written.bindings.has(origin[1]),
       )
     );
   };
-  return { isBucket };
+  return { isBinding };
 };

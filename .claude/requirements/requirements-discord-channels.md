@@ -129,7 +129,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 - id: discord.channels.delete.notice-channel
   kind: invariant
   status: active
-  statement: 削除のお知らせは、PL全員が見られる最初のテキストチャンネルに、無ければ最初のテキストチャンネルに書かれる
+  statement: 削除のお知らせは、残っているチャンネルの中で、PL全員が見られる最初のテキストチャンネルに、無ければ最初のテキストチャンネルに書かれる
 - id: discord.channels.rule.existing-records
   kind: invariant
   status: active
