@@ -5,7 +5,6 @@
   "sessions.channel-template.delete.used-count",
   "sessions.channel-template.error.load-failed",
   "sessions.channel-template.error.save-failed",
-  "sessions.channel-template.select.choices",
   "sessions.channel-template.select.create",
   "sessions.channel-template.select.created",
   "sessions.channel-template.select.default",

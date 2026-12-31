@@ -122,6 +122,18 @@ export const select = defineSlotRecipe({
         fontWeight: 'normal',
         color: 'text.secondary',
       },
+      // 名前と説明の2行
+      '& [data-lines]': {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.5',
+        minW: '0',
+      },
+      '& [data-description]': {
+        fontSize: 'xs',
+        fontWeight: 'normal',
+        color: 'text.secondary',
+      },
       // マルチセレクト: チェックアイコン表示切替
       '& [data-icon=unchecked]': {
         display: 'inline-flex',
@@ -150,17 +162,13 @@ export const select = defineSlotRecipe({
     itemIndicator: {
       color: 'primary.text',
     },
-    itemGroup: {
-      py: '1',
-    },
     itemGroupLabel: {
       px: '3',
-      py: '1',
+      pt: '2',
+      pb: '0.5',
       fontSize: 'xs',
       fontWeight: 'semibold',
       color: 'text.secondary',
-      textTransform: 'uppercase',
-      letterSpacing: 'wider',
     },
   },
   variants: {

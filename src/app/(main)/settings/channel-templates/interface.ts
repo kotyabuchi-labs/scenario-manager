@@ -1,9 +1,9 @@
 import type { ChannelTemplatePresetId } from '@/lib/channelTemplates/presets';
 import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
+import type { OwnChannelTemplate } from '@/lib/channelTemplates/templateChoices';
 
 /** 保存済みのテンプレート */
-type SavedChannelTemplate = ChannelTemplate & {
-  templateId: string;
+type SavedChannelTemplate = OwnChannelTemplate & {
   /** 別の画面で先に変わったかを、保存するときに確かめるための版 */
   updatedAt: string;
 };

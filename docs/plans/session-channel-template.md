@@ -105,19 +105,19 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 3-1. 選択肢のグループと説明
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-template.select.choices`
 - 対象ファイル: `src/components/elements/select/{select.tsx,select.stories.tsx}` とそのレシピ、`src/lib/channelTemplates/templateChoices.ts`（候補と要約の組み立て）とそのテスト
 
 ### Review Checkpoint: Batch 3
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過。区切りでまとめる（区切り: Batch 4）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] 軽い検査が通過。区切りでまとめる（区切り: Batch 4）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 4: セッション詳細
 
