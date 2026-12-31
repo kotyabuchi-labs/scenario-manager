@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92#artboard-ScenarioQuickSearch
-- 関連する計画: [scenario-quick-search](../../docs/plans/scenario-quick-search.md)
+- 関連する計画: scenario-quick-search（4defc87）
 
 ## 1. 目的
 
