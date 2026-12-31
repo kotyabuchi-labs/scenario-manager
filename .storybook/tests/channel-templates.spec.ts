@@ -425,6 +425,119 @@ test(
 );
 
 test(
+  '共有をオンにすると出るリンクと ID をコピーでき、オフにすると消える',
+  {
+    tag: [
+      '@case:storybook-channel-templates-share',
+      '@variant:share-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openStory(page, 'default');
+    const open = button(page, '共有');
+    const dialog = page.getByRole('dialog', {
+      name: 'テンプレートを共有',
+      exact: true,
+    });
+    const field = (name: string) =>
+      dialog.getByRole('textbox', { name, exact: true });
+    const toggle = dialog.getByText('リンクと ID で共有', { exact: true });
+
+    await open.click();
+    await expect(field('リンク')).toHaveCount(0);
+    await toggle.click();
+    await expect(field('リンク')).toHaveValue(
+      /\/settings\/channel-templates\?share=K7M2-QX9R-4TBN$/,
+    );
+    await expect(field('ID')).toHaveValue('K7M2-QX9R-4TBN');
+
+    const copyLink = button(dialog, 'リンクをコピー');
+    const { width } = await boxOf(copyLink);
+    expect((await boxOf(button(dialog, 'IDをコピー'))).width).toBe(width);
+    const copied = button(dialog, 'コピーしました');
+    const readCopied = () =>
+      page.evaluate(() => navigator.clipboard.readText());
+    await copyLink.click();
+    await expect(copied).toHaveCount(1);
+    expect((await boxOf(copied)).width).toBe(width);
+    expect(await readCopied()).toBe(await field('リンク').inputValue());
+    await button(dialog, 'IDをコピー').click();
+    await expect(copied).toHaveCount(2);
+    expect(await readCopied()).toBe('K7M2-QX9R-4TBN');
+
+    await toggle.click();
+    await expect(field('リンク')).toHaveCount(0);
+    // 保存が終わるまでは閉じられない
+    await expect(button(dialog, '閉じる')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+  },
+);
+
+test(
+  'ID を入れて内容を見て追加すると、追加したテンプレートの編集へ移る',
+  {
+    tag: [
+      '@case:storybook-channel-templates-import',
+      '@variant:import-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'moving');
+    const open = button(page, 'ID・リンクから取り込む');
+    const dialog = page.getByRole('dialog', {
+      name: 'テンプレートを取り込む',
+      exact: true,
+    });
+    const field = dialog.getByRole('textbox', {
+      name: 'ID か共有リンク',
+      exact: true,
+    });
+    const error = dialog.getByRole('alert');
+
+    for (const close of [
+      () => page.keyboard.press('Escape'),
+      () => button(dialog, 'キャンセル').click(),
+    ]) {
+      await open.click();
+      await expect(field).toHaveValue('');
+      await field.fill('ID ではない文字');
+      await close();
+      await expect(dialog).toHaveCount(0);
+      await expect(open).toBeFocused();
+    }
+
+    await open.click();
+    await field.fill('ID ではない文字');
+    await button(dialog, '内容を見る').click();
+    await expect(error).toBeVisible();
+    await field.fill('k7m2qx9r4tbn');
+    await expect(field).toHaveValue('k7m2qx9r4tbn');
+    await expect(error).toHaveCount(0);
+
+    await button(dialog, '内容を見る').click();
+    await expect(
+      dialog.getByRole('heading', { name: 'いつもの CoC 卓', exact: true }),
+    ).toBeFocused();
+    await expect(dialog.getByText('ミナのテンプレート')).toBeVisible();
+    await expect(
+      dialog.getByRole('list', { name: 'チャンネル' }).getByRole('listitem'),
+    ).toHaveCount(8);
+
+    await button(dialog, '自分のテンプレートに追加').click();
+    await expect(page.getByTestId('move-tracker')).toHaveAttribute(
+      'data-moved-to',
+      /^\/settings\/channel-templates\?template=[0-9A-Z]{26}$/,
+    );
+    await expect(dialog).toHaveCount(0);
+  },
+);
+
+test(
   '変更を残したまま別のテンプレートへ移ろうとすると確認が出て、取りやめると変更が残る',
   {
     tag: [

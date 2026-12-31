@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { countTemplateSessions, getOwnChannelTemplates } from './adapter';
+import { readSharedTemplate } from './sharedTemplate';
 
 import {
   BLANK_CHANNELS,
@@ -10,6 +11,7 @@ import { getCurrentUserId } from '@/lib/currentUser';
 
 import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
 import type {
+  OpenedShareLink,
   SavedChannelTemplate,
   TemplateSelection,
   TemplateSource,
@@ -47,6 +49,11 @@ const selectTemplate = (
   return { status: 'new', source: from, draft: createDraft(from) };
 };
 
+const openShareLink = async (
+  input: string | null,
+): Promise<OpenedShareLink | null> =>
+  isNil(input) ? null : { input, result: await readSharedTemplate(input) };
+
 /**
  * チャンネル構成の画面に出す、自分のテンプレートの一覧と、編集の欄に出すもの。
  * 他人のテンプレートを指していても、消えたものと同じ `not-found` を返す
@@ -65,15 +72,17 @@ export const getChannelTemplatesViewModel = async (
     throw new Error(user.error.message);
   }
 
-  const [templates, sessionCounts] = await Promise.all([
+  const [templates, sessionCounts, shareLink] = await Promise.all([
     getOwnChannelTemplates(user.data),
     countTemplateSessions(),
+    openShareLink(params.share),
   ]);
   if (!templates.success) throw templates.error;
 
   return {
     status: 'registered',
     templates: templates.data,
+    shareLink,
     selection: selectTemplate(
       templates.data,
       sessionCounts.success ? sessionCounts.data : null,

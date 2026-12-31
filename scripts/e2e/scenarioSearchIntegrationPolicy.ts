@@ -263,6 +263,17 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'channel-template-delete': { 'creator-only': 'creator-only' },
   'channel-template-user-deleted': { outsider: 'outsider' },
   'channel-template-created-unaffected': { 'creator-only': 'creator-only' },
+  'channel-template-share-stop': { 'creator-only': 'creator-only' },
+  'channel-template-share-latest': { 'creator-only': 'creator-only' },
+  'channel-template-share-owner-only': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+  },
+  'channel-template-share-by-id-only': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+  },
+  'channel-template-share-import': { outsider: 'outsider' },
   'session-channel-template-save': {
     'creator-only': 'creator-only',
     'keeper-only': 'keeper-only',

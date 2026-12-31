@@ -17,7 +17,7 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:d7e26b86d4caec09f373393170de1747a049cb2aa1a249a592e02538652a5645",
+            "target": "surface:89b667d90c08aed8be98414d856f83a58213b8065bb87e9e92496c36147f3444",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -258,7 +258,7 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:8da6e02f542ef48cdf78d0609358777a600976a745836c8b48da61d8e254f8a7",
+            "target": "surface:c9a3645c38668c52358391415f3154e09f74bfad80815227e8ad89b7e8017af0",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -404,6 +404,111 @@
             "project": "",
             "runtime": "storybook",
             "variant": "entry-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-channel-templates-share",
+        "title": "共有をオンにすると出るリンクと ID をコピーでき、オフにすると消える",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:c54800512eebcda6846df0eb4a3047fd51583c69d94623fad069543a7d7719a4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1f34035fb39f3cdfbe453e1b84cebcb7e2bf632630657899560b2d38361c0c02",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e0b0a4a7068210b3ea6209a8f163d83ca77b3419beafd54579343df44d2f947f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e2d8f234b31a4460ed7e490e620ed17f190a5ce9ec6741bfaffa0e587fe948b3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:874ee94fed400b27a568023f298e01409bf30a95958b809c6a57f9605ea7391f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e91ada9eef57e4b8cfe23fcb5ce82fb5aef8532e21e954281f49965d46d9715b",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-channel-templates-import",
+        "title": "ID を入れて内容を見て追加すると、追加したテンプレートの編集へ移る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "channel-templates-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:a8c791de323bb52db4c068eb654ef8a246ed21ab59c4e329c31e37d0b01cf874",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ffaf5f6d9acb2b35f810349fd5f883ec1f31e08399188a59957c56f1fdadd0d4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4bbc4313b06a4a0a9da43dab3a40c1a87a19c87ad7478529213a8dc1eab960ba",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:de4a0c49d57c83bcf987a098fd6b81ef050a9d18fef1b6959775997a85a46d0f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b933d6dd0ad0ec833c5a3d05e899ece9d201ab4fd45a3784aea8bcedb6e7760e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:d3f91dbd5f1a956cbd14139c20c14d6e3b7938a312665fbc334f44dff3c174f6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7b0a55eab7042132090a314328b7a9e786ee90fd16d0cf48e99aa692ec78c96e",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "import-1920",
             "actorBindings": []
           }
         ],

@@ -1,0 +1,225 @@
+[
+  {
+    "scenarioId": "channel-template-share",
+    "title": "チャンネル構成のテンプレートの共有と取り込み",
+    "cases": [
+      {
+        "caseId": "channel-template-share-stop",
+        "title": "共有を止めると、その ID では見られなくなり、もう一度始めると推測できない新しい ID になる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#setTemplateSharedAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:share_channel_template",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.channel-templates-share.rule.stop",
+          "profile.channel-templates-share.limit.unguessable"
+        ]
+      },
+      {
+        "caseId": "channel-template-share-latest",
+        "title": "共有中のテンプレートを直して保存すると、ID は変わらず、見える内容は直したあとのものになる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#previewSharedTemplateAction",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:get_shared_channel_template",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.channel-templates-share.rule.latest-content"]
+      },
+      {
+        "caseId": "channel-template-share-owner-only",
+        "title": "作った人でなければ、DB を直接呼んでも共有を始めることも止めることもできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#setTemplateSharedAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:share_channel_template",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:share_channel_template",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.channel-templates-share.access.owner-only"]
+      },
+      {
+        "caseId": "channel-template-share-by-id-only",
+        "title": "共有していないテンプレートは返らず、共有中のものも ID を指定しなければ取り出せない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#previewSharedTemplateAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:get_shared_channel_template",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.channel-templates-share.access.shared-only"]
+      },
+      {
+        "caseId": "channel-template-share-import",
+        "title": "取り込んだテンプレートは、元を直しても、共有を止めても、消しても変わらず、送り直しても2つにならない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#importSharedTemplateAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#importSharedTemplateAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#importSharedTemplateAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.channel-templates-share.rule.copy-independent"]
+      }
+    ]
+  }
+]

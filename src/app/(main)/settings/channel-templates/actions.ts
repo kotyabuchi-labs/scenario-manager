@@ -7,23 +7,30 @@ import {
   deleteChannelTemplate,
   getOwnChannelTemplate,
   insertChannelTemplate,
+  shareChannelTemplate,
+  unshareChannelTemplate,
   updateChannelTemplate,
 } from './adapter';
 import {
   TEMPLATE_CONFLICT_MESSAGE,
   TEMPLATE_DELETE_FAILED_MESSAGE,
+  TEMPLATE_IMPORT_FAILED_MESSAGE,
   TEMPLATE_SAVE_FAILED_MESSAGE,
+  TEMPLATE_SHARE_FAILED_MESSAGE,
+  TEMPLATE_UNSHARE_FAILED_MESSAGE,
 } from './messages';
 import { templateTargetSchema } from './schema';
+import { readSharedTemplate } from './sharedTemplate';
 
 import { toActionFailure } from '@/lib/actionFailure';
 import { channelTemplateSchema } from '@/lib/channelTemplates/schema';
 import { getCurrentUserId } from '@/lib/currentUser';
+import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
-import type { SavedChannelTemplate } from './interface';
+import type { SavedChannelTemplate, SharedChannelTemplate } from './interface';
 import type { TemplateTarget } from './schema';
 
 const TEMPLATES_PATH = '/settings/channel-templates';
@@ -91,6 +98,74 @@ export const deleteChannelTemplateAction = async (
   const deleted = await deleteChannelTemplate(user.data, templateId);
   if (!deleted.success) {
     return err({ message: TEMPLATE_DELETE_FAILED_MESSAGE });
+  }
+
+  revalidatePath(TEMPLATES_PATH);
+  return ok(undefined);
+};
+
+/** ログイン中の本人のテンプレートの共有を始めるか止め、共有中の ID を返す。止めたら null を返す */
+export const setTemplateSharedAction = async (
+  templateId: string,
+  isShared: boolean,
+): Promise<Result<{ shareId: string | null }, SaveFailure>> => {
+  const user = await getCurrentUserId();
+  if (!user.success) return user;
+
+  const changed = isShared
+    ? await shareChannelTemplate(templateId)
+    : await unshareChannelTemplate(user.data, templateId);
+  if (!changed.success) {
+    return err({
+      message: isShared
+        ? TEMPLATE_SHARE_FAILED_MESSAGE
+        : TEMPLATE_UNSHARE_FAILED_MESSAGE,
+    });
+  }
+
+  revalidatePath(TEMPLATES_PATH);
+  return ok({ shareId: changed.data });
+};
+
+/** 入力された ID か共有リンクから、共有中のテンプレートの内容を返す */
+export const previewSharedTemplateAction = async (
+  input: string,
+): Promise<Result<SharedChannelTemplate, SaveFailure>> => {
+  const user = await getCurrentUserId();
+  if (!user.success) return user;
+
+  return readSharedTemplate(input);
+};
+
+/**
+ * 共有中のテンプレートの写しを、ログイン中の本人のテンプレートとして保存する。
+ * templateId は写しの ID。応答が届かずに同じ ID で送り直しても、2つにしない
+ */
+export const importSharedTemplateAction = async (
+  input: string,
+  templateId: string,
+): Promise<Result<void, SaveFailure>> => {
+  const user = await getCurrentUserId();
+  if (!user.success) return user;
+  if (!isValidUlid(templateId)) {
+    return err({ message: TEMPLATE_IMPORT_FAILED_MESSAGE });
+  }
+
+  const shared = await readSharedTemplate(input);
+  if (!shared.success) return shared;
+  const { name, channels } = shared.data;
+  const inserted = await insertChannelTemplate(user.data, templateId, {
+    name,
+    channels,
+  });
+  if (!inserted.success) {
+    return err(toActionFailure(inserted.error, TEMPLATE_IMPORT_FAILED_MESSAGE));
+  }
+  if (isNil(inserted.data)) {
+    const sent = await getOwnChannelTemplate(user.data, templateId);
+    if (!sent.success || isNil(sent.data)) {
+      return err({ message: TEMPLATE_IMPORT_FAILED_MESSAGE });
+    }
   }
 
   revalidatePath(TEMPLATES_PATH);

@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { ChannelTemplates } from './_components/ChannelTemplates';
 import { loadChannelTemplatesSearchParams } from './searchParams';
 import { getChannelTemplatesViewModel } from './viewModel';
@@ -17,15 +19,18 @@ export default async function ChannelTemplatesPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const view = await getChannelTemplatesViewModel(
-    await loadChannelTemplatesSearchParams(searchParams),
-  );
+  const params = await loadChannelTemplatesSearchParams(searchParams);
+  const view = await getChannelTemplatesViewModel(params);
 
   if (view.status === 'guest') {
     return (
       <LoginRequired
         title={metadata.title}
-        message="チャンネル構成を編集するにはログインが必要です"
+        message={
+          isNil(params.share)
+            ? 'チャンネル構成を編集するにはログインが必要です'
+            : '共有されたテンプレートを見るにはログインが必要です'
+        }
       />
     );
   }
@@ -36,6 +41,10 @@ export default async function ChannelTemplatesPage({
   }
 
   return (
-    <ChannelTemplates templates={view.templates} selection={view.selection} />
+    <ChannelTemplates
+      templates={view.templates}
+      selection={view.selection}
+      shareLink={view.shareLink}
+    />
   );
 }
