@@ -1,7 +1,7 @@
 # セッションのチャンネルの削除と作り直し 要件定義書
 
 - 状態: 確定
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （SessionChannelDelete）
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （SessionChannelDelete・SessionChannelDeleteCommand）
 - 関連する計画: [session-channel-delete](../../docs/plans/session-channel-delete.md)
 
 ## 1. 目的
@@ -22,19 +22,26 @@ Discord に作ったセッション用のチャンネルを、主催者が終了
   kind: authorization
   status: active
   statement: 主催者でない利用者と未ログインの利用者が、DB を直接呼んだ場合も含めてセッションのチャンネルの削除を頼むと拒否され、チャンネルは削除の対象にならない
+- id: sessions.channel-delete.access.command
+  kind: authorization
+  status: active
+  statement: 主催者でない利用者が、候補に無いセッションを直接指定して「/channels-delete」を実行しても、主催者だけが削除できることが返り、確認は開かず、チャンネルは消えない
+- id: sessions.channel-delete.access.command-submit
+  kind: authorization
+  status: active
+  statement: 確認を開いたあとに主催者でなくなった利用者が「削除する」を押しても、チャンネルは消えない
 ```
 
 ## 3. 範囲
 
 ### 対象
 
-- セッション詳細からの、作成済みのチャンネルの削除
+- セッション詳細と、Discord の `/channels-delete` からの、作成済みのチャンネルの削除
 - 削除したあとと、Discord で手で消したあとの作り直し
 
 ### 範囲外
 
 - チャンネルを1つずつ選んで消すこと
-- Discord のコマンドからの削除
 - 消したチャンネルの書き込みの保存と復元
 - アプリからチャンネルを作るボタン（Issue #37）
 
@@ -44,6 +51,8 @@ Discord に作ったセッション用のチャンネルを、主催者が終了
 2. 確認に「削除する」と入力して実行する
 3. Bot が Discord のチャンネルを消すあいだ「削除中」と出る
 4. 消し終わると、構成を選ぶ欄に戻る。必要なら選び直し、Discord で `/channels` を実行する
+
+Discord からは、`/channels-delete` でセッションを選び、返信に出る「キャンセル」と「削除する」のボタンのうち「削除する」を押す。押すまでは何も消えない。
 
 Discord で手で全部消したときは、1〜3 をせずに `/channels` を実行できる。
 
@@ -77,11 +86,31 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
 - id: sessions.channel-delete.recreate.remaining
   kind: behavior
   status: active
-  statement: Bot が作ったチャンネルかカテゴリが1つでも残っているときに「/channels」を実行すると、チャンネルは作られず、先にセッション詳細で削除することを促す返信と、そのセッションへのリンクが届く
+  statement: Bot が作ったチャンネルかカテゴリが1つでも残っているときに「/channels」を実行すると、チャンネルは作られず、先に「/channels-delete」かセッション詳細で削除することを促す返信と、そのセッションへのリンクが届く
 - id: sessions.channel-delete.recreate.deleting
   kind: behavior
   status: active
   statement: 削除中に「/channels」を実行すると、チャンネルは作られず、削除が終わってからもう一度実行することを促す返信が届く
+- id: sessions.channel-delete.command.choices
+  kind: behavior
+  status: active
+  statement: 「/channels-delete」のセッションの欄には、実行した人が主催し、そのサーバーに作成済みのチャンネルがあるセッションだけが、終了・中止したものも含めて候補に出て、名前で絞り込める
+- id: sessions.channel-delete.command.confirm
+  kind: behavior
+  status: active
+  statement: 「/channels-delete」を実行すると、セッションの名前と消えるチャンネルの数、「キャンセル」と「削除する」のボタンが実行した人にだけ返信され、「削除する」を押すと初めて削除が始まる
+- id: sessions.channel-delete.command.cancel
+  kind: behavior
+  status: active
+  statement: 確認の「キャンセル」を押すと、チャンネルは消えず、返信が削除しなかったことに書き換わり、ボタンが消える
+- id: sessions.channel-delete.command.stale
+  kind: behavior
+  status: active
+  statement: 確認が出たあとに作り直されたチャンネルは、古い確認の「削除する」を押しても消えない
+- id: sessions.channel-delete.command.result
+  kind: behavior
+  status: active
+  statement: 確認の「削除する」を押すと、返信が削除していることに書き換わってボタンが消え、1回の処理で削除が終わるか権限が足りずに止まると、結果に書き換わる
 ```
 
 ## 6. 業務ルールと不変条件
@@ -132,6 +161,13 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
   statement: Bot の権限が足りないか、10分たっても消し終わらなかったとき、作成済みの表示に戻り、残ったチャンネルの数と Bot の権限を確かめることが表示され、もう一度削除を頼める
 ```
 
+```criteria
+- id: sessions.channel-delete.error.command-none
+  kind: behavior
+  status: active
+  statement: そのサーバーにチャンネルが無いセッションか、削除中のセッションで「/channels-delete」を実行すると、確認は開かず、チャンネルが無いことか削除中であることが返信に表示される
+```
+
 ## 8. 非機能要件
 
 ```criteria
@@ -142,7 +178,7 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
 - id: sessions.channel-delete.limit.requests
   kind: constraint
   status: active
-  statement: 25個のチャンネルの削除の1回の処理と、手で消したあとの25個のチャンネルの作り直しは、どちらも外部への呼び出しの上限（50回）に収まる
+  statement: 25個のチャンネルの削除の1回の処理（コマンドから頼んだときの返信を含む）と、手で消したあとの25個のチャンネルの作り直しは、どちらも外部への呼び出しの上限（50回）に収まる
 ```
 
 ## 9. 決定事項
@@ -155,7 +191,13 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
 - id: sessions.decision.channel-delete-typed-confirm
   status: accepted
   decision: 「削除する」と入力する確認にする
-  reason: 参加者の書き込みと画像も消え、元に戻せない
+  reason: 参加者の書き込みと画像も消え、元に戻せない。Discord のコマンドからの削除は、返信の「キャンセル」と「削除する」のボタンで確認する（2026-12-31 のユーザーの判断）
+- id: sessions.decision.channel-delete-command
+  status: accepted
+  decision: Discord からの削除は「/channels」とは別の「/channels-delete」にし、「チャンネルの管理」の権限が無い人にも表示する
+  reason: 「/channels」と並んで候補に出て見つけやすく、作成の使い方が変わらない。主催者なら権限が無くても消せる決定に合わせる
+  rejected:
+    - 「/channels create」と「/channels delete」に分ける: Discord の仕様で「/channels」だけでは実行できなくなり、作成の手順まで変わる
 - id: sessions.decision.channel-delete-no-delay
   status: accepted
   decision: 自動の削除と違い、早朝を待たず、直前の投稿やボイスチャンネルの参加者による延期もしない

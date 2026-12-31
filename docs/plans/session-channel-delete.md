@@ -5,7 +5,7 @@
 いまは、`/channels` で作ったチャンネルを主催者が消す手段が無い（終了・中止の7日後に Bot が消すだけ）。Discord で手で消すと作成の記録が残り、`/channels` が「作成済みです」と断るので作り直せない。セッション詳細から消せるようにし、手で消したあとも作り直せるようにする。
 
 - 要件: [requirements-sessions-channel-delete.md](../../.claude/requirements/requirements-sessions-channel-delete.md)
-- 画面モック（2026-12-31 に承認）: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 の SessionChannelDelete
+- 画面モック（2026-12-31 に承認）: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 の SessionChannelDelete。Discord のコマンドは SessionChannelDeleteCommand（2026-12-31 の要望で追加）
 
 チャンネルテンプレートの紐付け（計画 session-channel-template の1本目の PR）が develop に入ってから、最新の develop で始める。PR は1本。
 
@@ -15,6 +15,10 @@
 |------|------|------|
 | 削除の頼み方 | アプリは記録に依頼の時刻を書き、続けて Service Binding（`DISCORD_BOT`）で Bot の `SessionChannelsService.startRequestedDeletion(sessionId)` を呼ぶ | 押した瞬間に消え始める（2026-12-31 のユーザーの判断）。記録があるので、途中で止まっても続きから消せる |
 | Bot の受け方 | 依頼の記録があるセッションだけを対象にし、`ctx.waitUntil` に渡してすぐ返す。権限の確認は依頼を書く RPC が済ませている | 画面を待たせない。`waitUntil` は応答のあと30秒までなので、残りは下の1分ごとの処理が拾う |
+| Discord のコマンド | `/channels-delete`（`session` は必須、候補から選ぶ）。`default_member_permissions` は付けず、主催者かを実行時と「削除する」を押したときの両方で確かめる | 確認を出してから押すまでに、主催者でなくなることがある |
+| コマンドの確認 | 遅延応答のあと、本人にだけ見える返信に、説明と「キャンセル」（Secondary）・「削除する」（Danger）のボタンを出す。`custom_id` にセッションの ID とカテゴリの ID を入れ、今の記録のカテゴリと違えば消さない | ボタンで承認して初めて消す（2026-12-31 のユーザーの判断）。返信は残り続けるので、作り直したあとに古い確認を押しても新しいチャンネルを消さない |
+| コマンドからの消し方 | 「削除する」を受けたら、返信を「削除しています」に書き換えてボタンを消し、`waitUntil` の中で権限と記録を確かめ、依頼を記録してすぐ消し始める。その回で終わるか権限不足で止まったら、返信を書き換える。残ったら書き換えず、1分ごとの処理が続ける | アプリからの削除と同じ依頼と処理を使う。返信を書き換えられるのは15分までなので、あとの処理からは触らない。実行したチャンネルごと消えると返信も消えるが、消えたことで分かる |
+| Bot からの依頼 | RPC `request_session_channel_deletion` はログイン中の利用者用なので、Bot は利用者の ID を渡す内部用の関数（service_role だけに許す）を呼ぶ。RPC も中でこの関数を使う | 主催者の判定と、記録なし・作成中・依頼済みの扱いを1か所にする |
 | 呼び出しの失敗 | 結び付けが無い（開発・E2E の Next だけの環境）、`getCloudflareContext` が使えない、呼び出しが失敗した、のどれでも警告を記録して成功を返し、画面は「削除中」のままにする | 依頼は残っていて、1分ごとの処理が消す。利用者がすることは無い |
 | 残りを拾う処理 | 1分ごとの Cron を1本足し（合計3本。無料プランの上限はアカウントで5本）、依頼から1分たっても残っている記録だけを消す | 1分あければ、すぐに始めた処理（最長30秒）と同時に動かない。別の実行にすると、呼び出しの上限（50回）を丸ごと使える。依頼が無い回は DB を1回読むだけ |
 | 依頼の置き場 | `session_discord_channels` に `deletion_requested_at`（NULL 可）と `deletion_failed_at`（NULL 可）を足す | 記録と同じ行なら、消し終えて行を消すと状態も一緒に無くなる。今の本番のコードは適用後もそのまま動く |
@@ -35,7 +39,7 @@
 
 - 要件定義書: 上の1本（新形式、確定）。`discord.channels.delete.notice-channel` は、対象を「残っているチャンネルの中で」に直す（Batch 2）
 - 事前実装: 紐付けの PR が develop に入っていること。`ChannelTemplateSection`・`session_channel_templates`・`template_name` を使う
-- 台帳: 足す入口は、Action `requestChannelDeletionAction` と `getChannelDeletionStatusAction`、RPC `request_session_channel_deletion`、Bot の `SessionChannelsService/startRequestedDeletion`、「チャンネルを削除」とダイアログの操作。契約はそれぞれを足す Step で書く
+- 台帳: 足す入口は、Action `requestChannelDeletionAction` と `getChannelDeletionStatusAction`、RPC `request_session_channel_deletion`、Bot 用の内部の関数、Bot の `SessionChannelsService/startRequestedDeletion`、「チャンネルを削除」とダイアログの操作。契約はそれぞれを足す Step で書く
 - fixture と actor: 紐付けの統合テストと同じ（`withScenarioSearchIntegrationFixture` と `scenarioSearchIntegrationPolicy.ts` への登録）。Bot は `maintenance.test.ts` と `channelsCreate.test.ts` の土台を使う
 - リモートの DB への適用: この計画では適用せず、リリースのとき（`/release`）に適用する。列の追加と、戻り値の列が増える RPC の作り直しだけなので、今の本番のコードは適用後も動く
 - 台帳の抽出: Service Binding のメソッドの呼び出しは、抽出器が行き先を決められず保留になるおそれがある。Step 3-1 の最初に呼び出しだけを書いて `pnpm e2e:ledger:update` を流し、保留が増えるなら `R2Bucket` と同じ形で `scripts/e2e/extractors/trustedCalls.ts` に足す
@@ -98,6 +102,14 @@
 - 満たす criteria: `sessions.channel-delete.rule.closed-after-manual`
 - 対象ファイル: `channels/deletion.ts`、`channels/__tests__/maintenance.test.ts`、`.claude/requirements/requirements-discord-channels.md`
 
+### Step 2-4. `/channels-delete`
+
+- [ ] 完了
+
+- 満たす criteria: `sessions.channel-delete.access.command`、`sessions.channel-delete.access.command-submit`、`sessions.channel-delete.command.choices`、`sessions.channel-delete.command.confirm`、`sessions.channel-delete.command.cancel`、`sessions.channel-delete.command.stale`、`sessions.channel-delete.command.result`、`sessions.channel-delete.error.command-none`、`sessions.channel-delete.limit.requests`（コマンドの分）
+- 対象ファイル: `interactions.ts`（ボタンの振り分け）、`discordApi.ts`（返信にボタンを付ける）、`commands/{definitions,channelsDelete,channelsRepository}.ts`、`commands/__tests__/channelsDelete.test.ts`、`commands/__tests__/registration.test.ts`
+- 変更内容: `commands/channels.ts` の実行者の ID・候補・未連携の案内は、両方のコマンドで使う分だけ取り出す。返信の文言はモックに合わせる。コマンドは Bot を出したあとの定期処理が登録する
+
 ### Review Checkpoint: Batch 2
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る
@@ -152,6 +164,7 @@
 |---------|------|
 | `supabase/migrations/<番号>_request_session_channel_deletion.sql` | 依頼の列と RPC |
 | `src/workers/discord-bot/channels/requestedDeletion.ts` | 頼まれた削除の処理 |
+| `src/workers/discord-bot/commands/channelsDelete.ts` | `/channels-delete` |
 | `src/lib/discordBot.ts` | アプリから Bot を呼ぶ |
 | `_components/ChannelTemplateSection/DeleteChannelsDialog.tsx`・`useChannelDeletion.ts` | 確認と、終わりの確かめ直し |
 | 上の Story とテスト、統合テスト1本 | 受け入れテスト |
@@ -181,4 +194,4 @@ pnpm test:e2e:shared-seed:local --project chromium-auth --spec e2e/auth/session-
 ### 手動テスト
 
 - [ ] Storybook の PC とスマホの幅で、モックと見比べる
-- [ ] リリース後に、実際の Discord で「削除 → 作り直し」と「手で消す → `/channels`」を試す（本番の Bot が要るため、ユーザーに頼む）
+- [ ] リリース後に、実際の Discord で「削除 → 作り直し」と「手で消す → `/channels`」、`/channels-delete` での削除を試す（本番の Bot が要るため、ユーザーに頼む）
