@@ -105,6 +105,7 @@ const open = ({ reviews = [others], ...props }: OpenOptions = {}) => {
           onTogglePlayed={async () => ok(undefined)}
           sessions={[]}
           videos={[]}
+          registrableSessions={[]}
           reviewPage={reviewPageOf(reviews)}
           isLoggedIn={isLoggedIn}
           {...(isLoggedIn ? { currentUserId: VIEWER.userId } : {})}

@@ -41,6 +41,7 @@ const TYPE_TONE = {
   SCENARIO_DECIDED: 'success',
   SESSION_CANCELLED: 'neutral',
   CHARACTER_SHEET_REQUESTED: 'info',
+  VIDEO_REGISTERED: 'info',
   FEEDBACK_STATUS_CHANGED: 'neutral',
   FEEDBACK_COMMENT: 'neutral',
 } as const satisfies Record<Enums<'notification_type'>, Tone>;

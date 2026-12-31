@@ -45,6 +45,7 @@ export const ScenarioDetailPanel = ({
   isFavorite,
   isPlayed: savedIsPlayed,
   hasOwnReview,
+  registrableSessions,
   isLoggedIn,
   canEdit,
   onSetFavorite,
@@ -181,7 +182,15 @@ export const ScenarioDetailPanel = ({
         </section>
 
         <section id={ids.videos} aria-labelledby={videosHeadingId}>
-          <VideoSection headingId={videosHeadingId} videos={videos} />
+          <VideoSection
+            key={scenarioId}
+            headingId={videosHeadingId}
+            videos={videos}
+            {...(currentUserId ? { currentUserId } : {})}
+            scenarioId={scenarioId}
+            scenarioName={scenario.name}
+            registrableSessions={registrableSessions}
+          />
         </section>
       </article>
 

@@ -1311,6 +1311,7 @@ export type Database = {
           scenario_id: string;
           session_id: string;
           spoiler: boolean;
+          title: string;
           updated_at: string;
           video_link_id: string;
           video_url: string;
@@ -1321,6 +1322,7 @@ export type Database = {
           scenario_id: string;
           session_id: string;
           spoiler?: boolean;
+          title: string;
           updated_at?: string;
           video_link_id: string;
           video_url: string;
@@ -1331,6 +1333,7 @@ export type Database = {
           scenario_id?: string;
           session_id?: string;
           spoiler?: boolean;
+          title?: string;
           updated_at?: string;
           video_link_id?: string;
           video_url?: string;
@@ -1788,6 +1791,7 @@ export type Database = {
         | 'SCENARIO_DECIDED'
         | 'SESSION_CANCELLED'
         | 'CHARACTER_SHEET_REQUESTED'
+        | 'VIDEO_REGISTERED'
         | 'FEEDBACK_STATUS_CHANGED'
         | 'FEEDBACK_COMMENT';
       participant_status: 'PENDING' | 'CONFIRMED' | 'WITHDRAWN';
@@ -1970,6 +1974,7 @@ export const Constants = {
         'SCENARIO_DECIDED',
         'SESSION_CANCELLED',
         'CHARACTER_SHEET_REQUESTED',
+        'VIDEO_REGISTERED',
         'FEEDBACK_STATUS_CHANGED',
         'FEEDBACK_COMMENT',
       ],

@@ -589,7 +589,7 @@ US-712: ユーザーとして、検索条件をURLで共有できる
     │      │      ├─→ /sessions/[id]/applications（参加申請の承認）
     │      │      ├─→ /sessions/[id]/schedule/availability（スケジュール提出）
     │      │      ├─→ /sessions/[id]/schedule/confirm（日程の確定）
-    │      │      └─→ 動画登録（未実装、Issue #20）
+    │      │      └─→ 動画登録（requirements-scenarios-video.md）
     │      ├─→ /sessions/new → /sessions/[id]
     │      └─→ /sessions/history → /sessions/history/[id]
     │

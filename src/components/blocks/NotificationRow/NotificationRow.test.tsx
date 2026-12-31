@@ -27,6 +27,7 @@ const {
   ScenarioDecided,
   SessionCancelled,
   SessionInvited,
+  VideoRegistered,
   CharacterSheetRequested,
   ActorDeleted,
   FeedbackStatusChanged,
@@ -263,6 +264,22 @@ describe('通知の行の文言', () => {
       expect(screen.getByRole('link')).toHaveAttribute(
         'href',
         '/sessions/session-deepsea',
+      );
+    },
+  );
+
+  it(
+    'プレイ動画が登録された通知は、押すとシナリオの詳細のプレイ動画の節に移る',
+    { meta: { criteria: ['notifications.display.video-registered'] } },
+    () => {
+      render(<VideoRegistered />);
+      expect(readLines()).toEqual({
+        title: 'あかねさんが「深海卓」のプレイ動画を登録しました',
+        detail: null,
+      });
+      expect(screen.getByRole('link')).toHaveAttribute(
+        'href',
+        '/scenarios/scenario-mountains#videos',
       );
     },
   );
