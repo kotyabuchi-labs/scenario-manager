@@ -104,12 +104,11 @@ describe.sequential('確定日程RPCの利用者JWTと原子性', () => {
               ),
             );
             expect(result.data).toBeNull();
+            expect(result.error?.code).toBe('42501');
             // 未ログインは 0033 で anon の実行権を外したため、関数に入る前に権限で拒否される
             if (variant === 'anonymous') {
-              expect(result.error?.code).toBe('42501');
               expect(result.error?.message).toMatch(/permission denied/u);
             } else {
-              expect(result.error?.code).toBe('P0001');
               expect(result.error?.message).toBe(
                 variant === 'outsider'
                   ? 'Not authorized to modify this session schedule'
