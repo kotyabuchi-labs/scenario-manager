@@ -32,6 +32,8 @@ TRPG（テーブルトークRPG）のシナリオとセッションを管理す�
 | `pnpm typecheck` | 型検査 |
 | `pnpm quality:changed --base <ref>` | 全体の品質ゲート。手元では流さず、PR の CI に任せる（`plan-mode.md`） |
 | `pnpm check:ci` | Biome readonly検査 |
+| `pnpm check:deps` | import の向きの検査 |
+| `pnpm check:unused` / `pnpm check:unused-prod` | 使われていないコードの検査（prod は Story とテストだけが使うものも出す） |
 | `pnpm e2e:ledger:staged` | index上の台帳schema・ID・参照検査 |
 | `pnpm vitest` | Vitest ユニットテスト（`vitest run` のエイリアス） |
 | `pnpm storybook` | Storybook（port 6006） |

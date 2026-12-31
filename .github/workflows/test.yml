@@ -69,7 +69,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-  # lint・型・unit testはE2Eの計画に使わないため、plannerと並行して流してE2E jobの開始を早める。
+  # lint・依存の向き・未使用コード・型・unit testはE2Eの計画に使わないため、plannerと並行して流してE2E jobの開始を早める。
   # 最終ゲートがこのjobの成功を要求する。各検査は `pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で流し、
   # 全検査のpackage scriptが固定コマンドであることも照合する。
   quality:
@@ -80,9 +80,9 @@ jobs:
       fail-fast: false
       matrix:
         # 数十秒で終わる検査は、準備の時間と runner の枠を節約するため1つの job にまとめる。
-        # キューは lint・型と道具のテストだけ流し、残りは PR の CI と6時間ごとの全件に任せる。
+        # キューは lint・依存の向き・未使用コード・型と道具のテストだけ流し、残りは PR の CI と6時間ごとの全件に任せる。
         # 道具のテストは台帳の件数を直書きしていて、別々に件数を変えた PR を続けて入れると、組み合わせで落ちるため。
-        checks: ${{ fromJSON(github.event_name == 'merge_group' && '["check:ci typecheck", "test:e2e-tools"]' || '["check:ci typecheck", "test:unit:1", "test:unit:2", "test:e2e-tools"]') }}
+        checks: ${{ fromJSON(github.event_name == 'merge_group' && '["check:ci check:deps check:unused check:unused-prod typecheck", "test:e2e-tools"]' || '["check:ci check:deps check:unused check:unused-prod typecheck", "test:unit:1", "test:unit:2", "test:e2e-tools"]') }}
     steps:
       - *checkout
       - *setup

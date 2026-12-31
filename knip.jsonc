@@ -1,0 +1,60 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // 使われていないファイル・export・依存を探す（pnpm check:unused / check:unused-prod）。
+  // 末尾の ! は、Story とテストを除いて調べる check:unused-prod（--production）でも使う印。
+
+  // vitest.integration.config.ts は専用の環境変数が無いと読み込めない。設定を読むプラグインを切り、入口を entry に書く。
+  "vitest": false,
+  // プラグインに任せると、--production でトークンとレシピをたどらない。入口を entry に書く。
+  "panda-css": false,
+  "entry": [
+    "open-next.config.ts!",
+    "panda.config.ts!",
+    "vitest.*.ts",
+    "playwright.*.config.ts",
+    "{src,scripts}/**/*.test.{ts,tsx}",
+    "{e2e,scripts}/**/*.spec.ts",
+    "src/**/__mocks__/**/*.ts",
+    "scripts/**/*.{js,mjs,cjs}",
+    "scripts/e2e/vitest.setup.ts",
+    // パスの文字列で起動・指定するもの
+    "scripts/e2e/reporters/*.ts",
+    "scripts/e2e/fixtures/gateQueueChild.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}!",
+    "!src/**/*.{test,stories}.{ts,tsx}!",
+    "!src/**/{__tests__,__mocks__}/**!",
+    // Story とテストのための補助
+    "!src/**/{fixtures,_mocks,use*Fixture}.ts!",
+    "!src/**/ScenarioDetailPanelPreview.tsx!",
+    "{e2e,scripts,.storybook}/**/*.{ts,tsx,js,mjs,cjs}",
+    "*.{ts,mjs,cjs}"
+  ],
+  // Story やテストのためだけの export（styles.ts に置く Story の枠など）は、JSDoc の @internal を付けると
+  // check:unused-prod の対象から外れる。
+
+  // 同じファイルの中で使っている export は、使われているものとして扱う。
+  "ignoreExportsUsedInFile": true,
+  // 部品の Props などの型は、使う側が無くても書き出す決まり（.claude/rules/react-rules.md）なので対象にしない。
+  "exclude": ["types"],
+  "ignoreIssues": {
+    // 部品のフォルダーの入口。部品そのものが使われていなければ、部品のファイルの側で見つかる。
+    "src/**/index.ts": ["exports"],
+    // Supabase の生成物
+    "src/db/types.ts": ["exports"],
+    // vi.mock で差し替えるモジュールと同じ名前をそろえるための別名
+    "src/__tests__/helpers/unavailableViewer.ts": ["duplicates"]
+  },
+  "ignoreDependencies": [
+    // globals.css の @import
+    "@fontsource-variable/noto-sans-jp",
+    // discoveryGuard.test.ts が子プロセスに渡すコードの文字列で読む
+    "dotenv",
+    // declare module で型を足す相手
+    "@vitest/runner"
+  ],
+  // 開発する人がそれぞれ入れる道具（npm のパッケージではない）
+  "ignoreBinaries": ["skillshare"],
+  "treatConfigHintsAsErrors": true
+}

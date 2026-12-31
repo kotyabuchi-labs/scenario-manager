@@ -9,7 +9,7 @@ E2E（Playwright）と UT（Vitest）を**グリーンに保つ**ための、こ
 
 **全体の品質ゲート（`pnpm quality:changed`）は手元で流さず、PR の CI と develop の6時間ごとの全件に任せる。** 手元で流すのは、変えたところのテスト・型・lint と、PR の CI が流さない検査だけ（一覧は `plan-mode.md` の「全体の品質ゲートは CI に任せる」）。下の `pnpm quality:changed` の説明は、CI の失敗を手元で再現するときと、ユーザーに頼まれたときのためのもの。
 
-`pnpm quality:changed --base <比較元ref>` は、readonly lint → 型 → pure/unit/tools → 全体の静的台帳検査 → 関連runner → 保存receipt再照合の順で実行する。比較元・HEAD・index・working bytesを固定し、途中変更は失敗にする。検査前の整形には `pnpm check`、検査自体には変更しない `check:ci` を使う。
+`pnpm quality:changed --base <比較元ref>` は、readonly lint → 依存の向き・未使用コード → 型 → pure/unit/tools → 全体の静的台帳検査 → 関連runner → 保存receipt再照合の順で実行する。比較元・HEAD・index・working bytesを固定し、途中変更は失敗にする。検査前の整形には `pnpm check`、検査自体には変更しない `check:ci` を使う。
 
 | コマンド | 用途 |
 |---------|------|
