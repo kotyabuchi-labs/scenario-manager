@@ -20,7 +20,7 @@ const session = (
   session_name: name,
   schedule_phase: blocks.length > 0 ? 'CONFIRMED' : 'ADJUSTING',
   schedule_blocks: blocks,
-  scenario: { name: '狂気山脈' },
+  scenario: { scenario_id: 'scenario-mountains', name: '狂気山脈' },
 });
 
 const base: NotificationItem = {
@@ -140,6 +140,12 @@ export const notificationExamples = {
   scenarioDecided: {
     ...base,
     type: 'SCENARIO_DECIDED',
+    session: session('深海卓'),
+  },
+  videoRegistered: {
+    ...base,
+    type: 'VIDEO_REGISTERED',
+    actor: { user_id: 'user-akane', nickname: 'あかね', image: null },
     session: session('深海卓'),
   },
   sessionCancelled: {

@@ -39,3 +39,17 @@ export const deleteReviewAction = fn<typeof Actions.deleteReviewAction>(
     return ok(undefined);
   },
 );
+
+export const createVideoAction = fn<typeof Actions.createVideoAction>(
+  async () => {
+    await waitForMockAction();
+    return ok(undefined);
+  },
+);
+
+export const deleteVideoAction = fn<typeof Actions.deleteVideoAction>(
+  async () => {
+    await waitForMockAction();
+    return ok(undefined);
+  },
+);

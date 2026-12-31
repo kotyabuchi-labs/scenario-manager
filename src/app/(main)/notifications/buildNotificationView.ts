@@ -133,6 +133,11 @@ const sessionLines = (
       return { title: `${name}が中止になりました`, detail: null };
     case 'CHARACTER_SHEET_REQUESTED':
       return { title: `${name}のキャラシを登録してください`, detail: null };
+    case 'VIDEO_REGISTERED':
+      return {
+        title: `${actorName(actor)}が${name}のプレイ動画を登録しました`,
+        detail: null,
+      };
     default: {
       // セッションの種類を足したら、ここが型エラーになって文言の書き忘れに気づける
       const unhandled: never = type;
@@ -240,6 +245,7 @@ export const buildNotificationView = (
         category: 'session',
         type,
         sessionId: item.session.game_session_id,
+        scenarioId: item.session.scenario?.scenario_id,
       }),
     };
   }

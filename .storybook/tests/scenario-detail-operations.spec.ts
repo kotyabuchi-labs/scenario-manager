@@ -183,7 +183,7 @@ test(
     const videos = section(page, 'プレイ動画');
     const spoilerVideo = videos.getByRole('listitem').first();
     const thumbnail = spoilerVideo.getByRole('link', {
-      name: /^YouTube動画を開く/,
+      name: /^【CoC】深海より還る声 前編を開く/,
     });
     await expect(thumbnail).toHaveCount(0);
     await spoilerVideo.getByRole('button', { name: /^ネタバレ表示（/ }).click();
@@ -193,7 +193,9 @@ test(
     );
     await expect(thumbnail).toHaveAttribute('target', '_blank');
 
-    const title = spoilerVideo.getByRole('link', { name: /^YouTube動画（/ });
+    const title = spoilerVideo.getByRole('link', {
+      name: /^【CoC】深海より還る声 前編（/,
+    });
     await expect(title).toHaveAttribute(
       'href',
       'https://www.youtube.com/watch?v=jNQXAC9IVRw',

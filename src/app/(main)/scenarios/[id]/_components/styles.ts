@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 
 // 関連セッション・プレイ動画
 export const section = css({
@@ -20,14 +20,6 @@ export const section_header = css({
   flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'space-between',
-  columnGap: '3.5',
-  rowGap: '2',
-});
-
-export const section_headerActions = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
   columnGap: '3.5',
   rowGap: '2',
 });
@@ -110,6 +102,42 @@ export const userLink = css({
 // ========================================
 // 動画行
 // ========================================
+export const videoSection_title = cx(
+  section_title,
+  css({
+    mr: 'auto',
+    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  }),
+);
+
+// スマホでは、見出しと登録のボタンの下の行に置く
+export const videoSection_spoilerSwitch = css({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  order: { base: '1', md: '0' },
+  width: { base: 'full', md: 'auto' },
+});
+
+export const videoForm = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4.5',
+});
+
+export const videoForm_spoiler = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '3.5',
+});
+
+export const videoForm_spoilerLabel = css({
+  color: 'text.title',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  cursor: 'pointer',
+});
+
 // サムネイル全面のリンク（ネタバレ解除後のみ表示）
 export const videoRow_thumbnailLink = css({
   position: 'relative',
@@ -184,25 +212,43 @@ export const videoRow_title = css({
   // 当たり判定を文字列幅に一致させる（blockだと行幅いっぱいになる）
   display: 'inline-block',
   maxWidth: 'full',
-  fontSize: 'xs',
-  fontWeight: 'medium',
-  color: 'text.body',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.title',
   lineHeight: 'snug',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
+  overflowWrap: 'anywhere',
   textDecoration: 'none',
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
+// 削除したあとにフォーカスを受ける
+export const videoRow = cx(
+  relatedCard,
+  css({ _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' } }),
+);
+
 export const videoRow_meta = css({
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '1.5',
+  columnGap: '3.5',
+  rowGap: '1',
   mt: '1',
   color: 'text.secondary',
   fontSize: 'xs',
   overflowWrap: 'anywhere',
+});
+
+// 文字の大きさのままだと指で押しにくいので、見た目を変えずに押せる範囲を広げる
+export const videoRow_delete = css({
+  p: '2',
+  m: '-2',
+  color: 'text.secondary',
+  fontSize: 'xs',
+  cursor: 'pointer',
+  _hover: { color: 'text.body' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  '&[aria-disabled=true]': { cursor: 'default', opacity: 'disabled' },
 });
 
 export const video_thumbnailImage = css({
