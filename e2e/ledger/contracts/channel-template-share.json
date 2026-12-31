@@ -229,7 +229,7 @@
         "basis": [
           ".claude/requirements/requirements-profile-channel-templates-share.md",
           "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
-          "supabase/migrations/20261231140000_share_channel_templates.sql"
+          "supabase/migrations/20261231170000_share_channel_templates.sql"
         ],
         "executions": [
           {
@@ -253,7 +253,7 @@
         "basis": [
           ".claude/requirements/requirements-profile-channel-templates-share.md",
           "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
-          "supabase/migrations/20261231140000_share_channel_templates.sql"
+          "supabase/migrations/20261231170000_share_channel_templates.sql"
         ],
         "executions": [
           {
@@ -289,7 +289,7 @@
         "basis": [
           ".claude/requirements/requirements-profile-channel-templates-share.md",
           "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
-          "supabase/migrations/20261231140000_share_channel_templates.sql"
+          "supabase/migrations/20261231170000_share_channel_templates.sql"
         ],
         "executions": [
           {
@@ -323,12 +323,12 @@
       {
         "aspect": "validation",
         "reason": "受け取るのはテンプレートの ID だけで、本人のテンプレートに一致しなければ PT404 で断る",
-        "reference": "supabase/migrations/20261231140000_share_channel_templates.sql"
+        "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
       },
       {
         "aspect": "atomicity",
         "reason": "書くのはテンプレートにつき1行だけで、途中の状態が残らない",
-        "reference": "supabase/migrations/20261231140000_share_channel_templates.sql"
+        "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
       }
     ]
   },
@@ -343,7 +343,7 @@
         "basis": [
           ".claude/requirements/requirements-profile-channel-templates-share.md",
           "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
-          "supabase/migrations/20261231140000_share_channel_templates.sql"
+          "supabase/migrations/20261231170000_share_channel_templates.sql"
         ],
         "executions": [
           {
@@ -367,7 +367,7 @@
         "basis": [
           ".claude/requirements/requirements-profile-channel-templates-share.md",
           "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
-          "supabase/migrations/20261231140000_share_channel_templates.sql"
+          "supabase/migrations/20261231170000_share_channel_templates.sql"
         ],
         "executions": [
           {
