@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （SessionChannelDelete・SessionChannelDeleteCommand）
-- 関連する計画: [session-channel-delete](../../docs/plans/session-channel-delete.md)
+- 関連する計画: session-channel-delete（5daa513）
 
 ## 1. 目的
 
@@ -225,6 +225,10 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
   status: accepted
   decision: 手で消したかは「/channels」を実行したときに Discord に問い合わせて確かめる
   reason: 作り直したいその場で分かればよく、定期の問い合わせを増やさずに済む
+- id: sessions.decision.channel-delete-stale-page
+  status: accepted
+  decision: セッション詳細で削除を頼むとき、画面を開いたあとにチャンネルが作り直されていたかは確かめず、いま作成済みのものを消す。コマンドの確認は、作り直されていたら消さない
+  reason: 画面の確認は開いてすぐに語を入力して実行するので、ずれが起きにくい。コマンドの返信はあとからでもボタンを押せるので、確認した対象と違うものを消しうる
 ```
 
 ## 10. 未決定事項
