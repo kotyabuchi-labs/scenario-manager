@@ -186,7 +186,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 7-1. マイグレーションと型
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `supabase/migrations/<番号>_share_channel_templates.sql`、`src/db/types.ts`、`environmentCatalogExpected.ts`、fixture の後始末（参照先が `discord_channel_templates` なので要るかを確かめる）
@@ -194,26 +194,26 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 7-2. 権限と不変条件
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `profile.channel-templates-share.access.owner-only`、`profile.channel-templates-share.access.shared-only`、`profile.channel-templates-share.rule.stop`、`profile.channel-templates-share.rule.latest-content`、`profile.channel-templates-share.limit.unguessable`
 - 対象ファイル: `src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts` と台帳の登録
 
 ### Step 7-3. ID とリンクの読み取り
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `profile.channel-templates-share.import.id-format`
 - 対象ファイル: `src/lib/channelTemplates/shareId.ts` とテスト
 
 ### Review Checkpoint: Batch 7
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] 軽い検査が通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 8: 共有する画面
 

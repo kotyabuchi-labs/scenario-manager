@@ -6,6 +6,13 @@ import type { OwnChannelTemplate } from '@/lib/channelTemplates/templateChoices'
 type SavedChannelTemplate = OwnChannelTemplate & {
   /** 別の画面で先に変わったかを、保存するときに確かめるための版 */
   updatedAt: string;
+  /** 共有中の ID。共有していなければ null */
+  shareId: string | null;
+};
+
+/** ID を知っている人に見せる、共有中のテンプレート */
+type SharedChannelTemplate = ChannelTemplate & {
+  ownerName: string;
 };
 
 /** 新しく作るテンプレートの元 */
@@ -23,4 +30,9 @@ type TemplateSelection =
     }
   | { status: 'new'; source: TemplateSource; draft: ChannelTemplate };
 
-export type { SavedChannelTemplate, TemplateSelection, TemplateSource };
+export type {
+  SavedChannelTemplate,
+  SharedChannelTemplate,
+  TemplateSelection,
+  TemplateSource,
+};

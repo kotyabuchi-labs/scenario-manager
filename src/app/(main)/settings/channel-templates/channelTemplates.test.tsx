@@ -177,7 +177,12 @@ beforeEach(() => {
   vi.mocked(countTemplateSessions).mockResolvedValue(ok(new Map()));
   vi.mocked(saveChannelTemplateAction).mockImplementation(
     async ({ templateId }, values) => {
-      const saved = { templateId, updatedAt: SAVED_AT, ...values };
+      const saved = {
+        templateId,
+        updatedAt: SAVED_AT,
+        shareId: null,
+        ...values,
+      };
       stored = [
         saved,
         ...stored.filter((item) => item.templateId !== templateId),

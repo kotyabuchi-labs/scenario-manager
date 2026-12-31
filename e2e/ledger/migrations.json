@@ -4260,6 +4260,31 @@
           "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
         }
       ]
+    },
+    {
+      "base": "899d9da79b3f9dc2cf1a842b2e1c97791168d18b",
+      "policy": [
+        {
+          "deltaId": "3e8f3151d0453c365580993ce26303a5cc9ae75a4feec4f7aaf0e266d65f10c6",
+          "reason": "新しい関数で、受け取るのはテンプレートの ID だけ。本人のものに一致しないときの拒否は authorization で確かめる",
+          "reference": "supabase/migrations/20261231140000_share_channel_templates.sql"
+        },
+        {
+          "deltaId": "4b58e0ad227709d1f6f0f9ec19d2d52ab316172357729a9c2dedd4caf0ea2e0c",
+          "reason": "新しい操作で、受け取るのはテンプレートの ID と始めるか止めるかだけ。形の誤った ID は、どの行にも一致しない",
+          "reference": "src/app/(main)/settings/channel-templates/actions.ts"
+        },
+        {
+          "deltaId": "cea44c73fefab264a984f97b67036b1f1dfde6a6e4603717b590d583524ffe37",
+          "reason": "共有中のテンプレートは、ID を渡した相手にも内容を見せると決めたので、profile.channel-templates.access.read-audience に置き換えた。共有していないものが誰にも返らないことは、同じテストで確かめ続ける",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md#profile.decision.channel-templates-read-audience"
+        },
+        {
+          "deltaId": "e4b51eecd0d08741068b216a4c9f8398fc9cda71de8a356e8757dce21f3ffb75",
+          "reason": "新しい関数で、書くのはテンプレートにつき1行だけなので、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231140000_share_channel_templates.sql"
+        }
+      ]
     }
   ]
 }

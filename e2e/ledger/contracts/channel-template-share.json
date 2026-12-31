@@ -1,0 +1,402 @@
+[
+  {
+    "target": "action:src/app/(main)/settings/channel-templates/actions.ts#setTemplateSharedAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "始めると12文字の無作為な ID が返り、開き直しても同じ ID が見える。続けて始めても ID は変わらず、止めると前の ID では内容が返らなくなり、始め直すと新しい ID になる。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと unauthenticated で拒否される。ほかの利用者が始めても止めても、共有の状態は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "validation",
+        "reason": "受け取るのはテンプレートの ID と始めるか止めるかだけで、本人の行に一致するものだけを変える。形の誤った ID は、どの行にも一致しない",
+        "reference": "src/app/(main)/settings/channel-templates/actions.ts"
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/settings/channel-templates/actions.ts#previewSharedTemplateAction",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "共有中の ID を渡すと、いまの名前・チャンネルと、作った人の名前が返る。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと unauthenticated で拒否される。共有していないテンプレートと、ID でない指定には、見つからないとだけ返す。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/settings/channel-templates/actions.ts#importSharedTemplateAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "同じ名前とチャンネルのテンプレートが本人の行に1件だけ増え、送り直しても増えない。元を直しても、共有を止めても、消しても写しは変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと unauthenticated で拒否され、共有していないテンプレートは取り込めない。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "共有中の ID でない指定と、ほかの人が使っているテンプレートの ID への保存は拒否され、何も変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "src/app/(main)/settings/channel-templates/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:share_channel_template",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "テンプレートにつき1つの ID を DB が作って返し、共有中に呼んでも同じ ID を返す。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "supabase/migrations/20261231140000_share_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作った本人の JWT だけが実行できる。匿名は 42501、ほかの人のテンプレートは消えたものと同じ PT404 になる。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "supabase/migrations/20261231140000_share_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "共有の表に直接書くと、誰でも権限エラーになる。ほかの人の共有の行は読めず、消しても残る。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "supabase/migrations/20261231140000_share_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "validation",
+        "reason": "受け取るのはテンプレートの ID だけで、本人のテンプレートに一致しなければ PT404 で断る",
+        "reference": "supabase/migrations/20261231140000_share_channel_templates.sql"
+      },
+      {
+        "aspect": "atomicity",
+        "reason": "書くのはテンプレートにつき1行だけで、途中の状態が残らない",
+        "reference": "supabase/migrations/20261231140000_share_channel_templates.sql"
+      }
+    ]
+  },
+  {
+    "target": "rpc:get_shared_channel_template",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "共有中の ID を渡すと、いまの名前・作った人の名前・中身が1行返る。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "supabase/migrations/20261231140000_share_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "匿名は 42501 で拒否される。共有していないテンプレートの ID や当てずっぽうの文字には1行も返らず、表からも一覧を取り出せない。",
+        "basis": [
+          ".claude/requirements/requirements-profile-channel-templates-share.md",
+          "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+          "supabase/migrations/20261231140000_share_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

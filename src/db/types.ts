@@ -39,6 +39,32 @@ export type Database = {
   };
   public: {
     Tables: {
+      discord_channel_template_shares: {
+        Row: {
+          created_at: string;
+          share_id: string;
+          template_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          share_id: string;
+          template_id: string;
+        };
+        Update: {
+          created_at?: string;
+          share_id?: string;
+          template_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'discord_channel_template_shares_template_id_fkey';
+            columns: ['template_id'];
+            isOneToOne: true;
+            referencedRelation: 'discord_channel_templates';
+            referencedColumns: ['template_id'];
+          },
+        ];
+      };
       discord_channel_templates: {
         Row: {
           channels: Json;
@@ -1510,6 +1536,14 @@ export type Database = {
           withdrawal_reason: string;
         }[];
       };
+      get_shared_channel_template: {
+        Args: { p_share_id: string };
+        Returns: {
+          channels: Json;
+          name: string;
+          owner_name: string;
+        }[];
+      };
       invite_to_session: {
         Args: { p_session_id: string; p_user_ids: string[] };
         Returns: number;
@@ -1671,6 +1705,10 @@ export type Database = {
       set_session_channel_template: {
         Args: { p_session_id: string; p_template: string };
         Returns: undefined;
+      };
+      share_channel_template: {
+        Args: { p_template_id: string };
+        Returns: string;
       };
       update_scenario: {
         Args: {
