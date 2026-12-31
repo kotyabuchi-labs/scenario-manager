@@ -1,0 +1,420 @@
+[
+  {
+    "scenarioId": "feedback-moderation",
+    "title": "運営によるフィードバックの削除と削除の記録",
+    "cases": [
+      {
+        "caseId": "feedback-moderator-delete",
+        "title": "運営が理由を書いて投稿を消すと、投稿と画像が無くなり、元の内容と理由が記録される",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAsModeratorAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAsModeratorAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:delete_feedback_as_moderator",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.rule.moderator-delete-recorded"]
+      },
+      {
+        "caseId": "feedback-moderator-delete-deny",
+        "title": "運営以外は、DB を直接呼んでも運営の削除を行えない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAsModeratorAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:delete_feedback_as_moderator",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "feedback.access.delete-by-moderator-only#action",
+          "feedback.access.delete-by-moderator-only#direct"
+        ]
+      },
+      {
+        "caseId": "feedback-moderator-delete-direct",
+        "title": "運営でも、理由を書く操作を通さずにほかの人の投稿を消せない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:delete_feedback_as_moderator",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.rule.moderator-delete-not-bypassed"]
+      },
+      {
+        "caseId": "feedback-moderator-delete-reason",
+        "title": "理由が空か500文字を超えると受け付けず、投稿を残す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAsModeratorAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:delete_feedback_as_moderator",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.limit.deletion-reason-length"]
+      },
+      {
+        "caseId": "feedback-deletion-log-access",
+        "title": "削除の記録は運営だけが読め、誰も書き換えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:delete_feedback_as_moderator",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "feedback.access.deletion-log-read",
+          "feedback.access.deletion-log-immutable"
+        ]
+      },
+      {
+        "caseId": "feedback-deletion-log-retention",
+        "title": "削除から1年を過ぎた記録だけが消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:delete_feedback_as_moderator",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.rule.deletion-log-retention"]
+      },
+      {
+        "caseId": "feedback-deletion-log-user-removed",
+        "title": "投稿者や消した人が消えても、記録は残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:delete_feedback_as_moderator",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.rule.deletion-log-survives-user"]
+      },
+      {
+        "caseId": "storybook-feedback-moderator-delete",
+        "title": "運営が理由を書いて投稿の削除を確定でき、閉じると入力が空に戻る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:bb0b6e3d0603ab029b8f056d95cc851d8739cd056dd77a916af35fbc60e4a660",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b1b5dc0b78d4677aee6499a443fc7b4e3196ec5705c454bd579d9d1c18868d6a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f9e0d303fc43d321b7d01d6f45a31899ff50a9c7dbcee325f51a4f74eacc8ea2",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f8b746b5e935b48c0cabe7bd9d632456c1e0e7425dc744aa77d784f127c1eee9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:5f5cf2d8793fb25f7f4939ad3dbce2e6179a774fcfc5f8128d452356fe7e90dd",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:392ab9a347ef9e516414408d00fe67c9faeb75bbb0b7b30beb7d9f4be4d9fc2e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ce3fc0f3235094bbc7ece63d371559cb4566bb38a6932d1e2da20b9f0783009e",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-deletions",
+        "title": "一覧から削除の記録へ移り、記録を読んで一覧へ戻れる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:dc34e42b675892fd333ace175b3207993ee2d9100c2ce42170d8afc9846f183e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "page:src/app/(main)/(moderation)/feedback/deletions/page.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:65c290f344a3ff2f3a1498cf3940e9bdc3328e3c5cb1b39651a0672d5777fb48",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "loading:src/app/(main)/(moderation)/feedback/deletions/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

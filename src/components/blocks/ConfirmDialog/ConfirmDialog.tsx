@@ -4,6 +4,7 @@ import { useId, useMemo, useRef } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { WarningCircle } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { createConfirmDialogSchema } from './schema';
 import * as styles from './styles';
@@ -30,6 +31,8 @@ type ConfirmDialogBaseProps = {
   children?: ReactNode;
   mobileSheet?: boolean;
   onExitComplete?: () => void;
+  /** children に先に書いてもらう欄があるとき、開いた直後にそこへ移す */
+  initialFocus?: () => HTMLElement | null;
 };
 
 type ConfirmDialogProps = ConfirmDialogBaseProps &
@@ -54,6 +57,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
     children,
     mobileSheet = false,
     onExitComplete,
+    initialFocus,
     tone,
   } = props;
 
@@ -103,6 +107,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
       showCloseButton={false}
       closeOnInteractOutside={false}
       initialFocus={() => {
+        if (!isNil(initialFocus)) return initialFocus();
         if (isCritical) return inputRef.current;
         return isPending ? null : cancelRef.current;
       }}

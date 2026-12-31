@@ -8037,6 +8037,74 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/feedback-moderation.spec.ts",
+      "titlePath": [
+        "一覧から削除の記録へ移り、記録を読んで一覧へ戻れる（1920px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-moderation.spec.ts\",[\"一覧から削除の記録へ移り、記録を読んで一覧へ戻れる（1920px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "d2245f505b1ca4dccae18c96a226f36bf1b743a7f457069de1d7b2fbc9c1595a",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-deletions",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-moderation.spec.ts",
+      "titlePath": [
+        "一覧から削除の記録へ移り、記録を読んで一覧へ戻れる（390px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-moderation.spec.ts\",[\"一覧から削除の記録へ移り、記録を読んで一覧へ戻れる（390px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "d2245f505b1ca4dccae18c96a226f36bf1b743a7f457069de1d7b2fbc9c1595a",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-deletions",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-moderation.spec.ts",
+      "titlePath": [
+        "運営が理由を書いて投稿の削除を確定でき、閉じると入力が空に戻る（1920px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-moderation.spec.ts\",[\"運営が理由を書いて投稿の削除を確定でき、閉じると入力が空に戻る（1920px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6513f1a942f391b8e05f6b2438f26b380c9df2cdc2ec68f08587e8cfc3960df5",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-moderator-delete",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-moderation.spec.ts",
+      "titlePath": [
+        "運営が理由を書いて投稿の削除を確定でき、閉じると入力が空に戻る（390px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-moderation.spec.ts\",[\"運営が理由を書いて投稿の削除を確定でき、閉じると入力が空に戻る（390px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6513f1a942f391b8e05f6b2438f26b380c9df2cdc2ec68f08587e8cfc3960df5",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-moderator-delete",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/feedback-screenshot.spec.ts",
       "titlePath": [
         "添付画像のStoryで同じオリジンの新しいタブを開き、元のウィンドウを参照しない"
@@ -9603,15 +9671,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "12画面のエラーと再試行を1920pxで確認する"
+        "13画面のエラーと再試行を1920pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"12画面のエラーと再試行を1920pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"13画面のエラーと再試行を1920pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "98d201a5fdde41068eb905ab42ed49bfc11b139e8ee0b8752dc5babf1d30df78",
+      "fingerprint": "068353c7054a5fccdf5b10dcb7cec7b68e2084cfdb1cb52a03405a633a611539",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "desktop",
@@ -9620,15 +9688,15 @@
     {
       "file": ".storybook/tests/route-error-screens.spec.ts",
       "titlePath": [
-        "12画面のエラーと再試行を390pxで確認する"
+        "13画面のエラーと再試行を390pxで確認する"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"12画面のエラーと再試行を390pxで確認する\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/route-error-screens.spec.ts\",[\"13画面のエラーと再試行を390pxで確認する\"],0]",
       "profile": "storybook",
-      "fingerprint": "98d201a5fdde41068eb905ab42ed49bfc11b139e8ee0b8752dc5babf1d30df78",
+      "fingerprint": "068353c7054a5fccdf5b10dcb7cec7b68e2084cfdb1cb52a03405a633a611539",
       "serialGroup": null,
       "caseId": "storybook-route-error-retry",
       "variant": "mobile",

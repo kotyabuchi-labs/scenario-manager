@@ -1,0 +1,643 @@
+[
+  {
+    "target": "surface:bb0b6e3d0603ab029b8f056d95cc851d8739cd056dd77a916af35fbc60e4a660",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの運営のフィードバック詳細Storyで、「このフィードバックを削除」を押すと削除確認が開き、「キャンセル」を押すと閉じる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/ModeratorDeleteDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b1b5dc0b78d4677aee6499a443fc7b4e3196ec5705c454bd579d9d1c18868d6a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの運営のフィードバック詳細Storyで、削除の理由と「削除する」を入れて閉じ、開き直すと、理由も確認の入力も空に戻っている。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/ModeratorDeleteDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f9e0d303fc43d321b7d01d6f45a31899ff50a9c7dbcee325f51a4f74eacc8ea2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの運営のフィードバック詳細Storyで、削除の理由を書かずに確定すると「削除の理由を入力してください」が出て理由の欄にフォーカスが移り、書くとその文が消える。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/ModeratorDeleteDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f8b746b5e935b48c0cabe7bd9d632456c1e0e7425dc744aa77d784f127c1eee9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの運営のフィードバック詳細Storyで、理由と「削除する」を入れて確定すると、ボタンが送信中になり、終わると「フィードバックを削除しました」が出る。理由が空なら送信しない。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/ModeratorDeleteDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5f5cf2d8793fb25f7f4939ad3dbce2e6179a774fcfc5f8128d452356fe7e90dd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの運営のフィードバック詳細Storyで、削除確認の確定ボタンは初めaria-disabledで、入力欄に「削除する」と入れると押せるようになる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/ModeratorDeleteDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:392ab9a347ef9e516414408d00fe67c9faeb75bbb0b7b30beb7d9f4be4d9fc2e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの運営のフィードバック詳細Storyで、理由を書いて「キャンセル」を押すと、削除確認が閉じる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/ModeratorDeleteDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ce3fc0f3235094bbc7ece63d371559cb4566bb38a6932d1e2da20b9f0783009e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの運営のフィードバック詳細Storyで、「削除する」と入れるまで確定ボタンはaria-disabledで、理由も書いて押すと送信中になる。",
+        "basis": [
+          "src/app/(main)/feedback/[id]/FeedbackDetailPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/feedback/[id]/_components/ModeratorDeleteDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dc34e42b675892fd333ace175b3207993ee2d9100c2ce42170d8afc9846f183e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの運営のフィードバック一覧Storyで、「削除の記録」が削除の記録のページへのリンクになる。",
+        "basis": [
+          "src/app/(main)/feedback/FeedbackPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "page:src/app/(main)/(moderation)/feedback/deletions/page.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの削除の記録のStoryで、3件の記録が元の投稿と削除の理由とともに並び、横にはみ出さない。",
+        "basis": [
+          "src/app/(main)/(moderation)/feedback/deletions/FeedbackDeletionsPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/(moderation)/feedback/deletions/page.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:65c290f344a3ff2f3a1498cf3940e9bdc3328e3c5cb1b39651a0672d5777fb48",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの削除の記録のStoryで、「一覧に戻る」がフィードバックの一覧へのリンクになる。",
+        "basis": [
+          "src/app/(main)/(moderation)/feedback/deletions/FeedbackDeletionsPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/(moderation)/feedback/deletions/_components/FeedbackDeletions.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "loading:src/app/(main)/(moderation)/feedback/deletions/loading.tsx",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxで読み込み用のコンポーネントを表示し、「読み込み中」を状態として通知する。プレースホルダーは見える状態で、操作と読み上げの対象から外れる。",
+        "basis": [
+          "src/app/(main)/(moderation)/feedback/deletions/FeedbackDeletionsPage.stories.tsx",
+          ".storybook/tests/feedback-moderation.spec.ts",
+          "src/app/(main)/(moderation)/feedback/deletions/loading.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAsModeratorAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "運営が対応中の投稿を理由とともに消すと、投稿・要素・画像がすべて無くなり、元の内容・投稿者・投稿した日時・前後の空白を除いた理由・消した人・日時が削除の記録に1件残り、一覧の再検証を求める。画像の削除に失敗すると投稿は残り、記録も作らない。もう一度消そうとすると失敗し、記録は増えも変わりもしない。バケットはメモリー上の代わりを使う。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/app/(main)/feedback/actions.ts",
+          "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "運営だけが、ほかの人の投稿を消せる。未ログインはログインを求め、運営でない利用者は投稿者本人でも管理者権限を求めて拒否し、投稿は残って記録も作らず、再検証も求めない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/app/(main)/feedback/actions.ts",
+          "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "理由が空・空白だけ・501文字のとき、または投稿のIDの形式が違うときは拒否し、投稿は残って記録も作らない。前後の空白を除いて絵文字500文字ちょうどなら消せる。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/app/(main)/feedback/[id]/schema.ts",
+          "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:delete_feedback_as_moderator",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "投稿を消すのと同時に、元の内容と理由を削除の記録に残す。存在しない投稿はP0002で失敗し、記録を作らない。記録は、削除から1年を過ぎたものだけが定期の処理で消える。投稿者や消した人の利用者が消えても記録は残り、その人への参照だけが外れる。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "supabase/migrations/20261231120000_moderate_feedbacks.sql",
+          "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログイン・投稿者本人・ほかの利用者がDBを直接呼んでも42501で拒否し、投稿は残って記録も作らない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "supabase/migrations/20261231120000_moderate_feedbacks.sql",
+          "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "運営でも、この関数を通さずにほかの人の投稿を直接消すことはできない。削除の記録を読めるのは運営だけで、運営も含めて誰も、直接足す・書き換える・消すことはできない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "supabase/migrations/20261231120000_moderate_feedbacks.sql",
+          "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "理由が空・空白だけ・501文字のときは、投稿を消したあとの記録の保存が制約で失敗し、投稿の削除も取り消される。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "supabase/migrations/20261231120000_moderate_feedbacks.sql",
+          "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "moderator",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "moderator"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

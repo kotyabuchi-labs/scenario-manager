@@ -125,6 +125,16 @@
             "target": "surface:2d695723dca03003d99d2c5ebc2226202bf8c1edeb5bb3088cd70d5d5d33fee0",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "error:src/app/(main)/(moderation)/feedback/deletions/error.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:49379bda40a43938c46fd7e556eafb5a0d067e2985cf486b530d9f3e8ff5b5dd",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [

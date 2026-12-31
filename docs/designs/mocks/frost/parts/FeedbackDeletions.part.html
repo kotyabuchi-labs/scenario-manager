@@ -1,0 +1,38 @@
+@@META {"title":"フィードバックの削除の記録（淡い緑・運営だけ）","nav":"feedback"}
+@@BODY
+  <div style="flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">フィードバック</p>
+      <div style="flex-grow: 1"></div>
+      <button type="button" class="u-host on-dark" style="height: 44px; padding: 0 18px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; font-size: 14px; font-weight: 600"><span class="u">フィードバックを送る</span></button>
+      <span style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9"></span>
+      <span style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9"></span>
+    </header>
+    <main class="panel" style="flex: 1 1 0; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 32px; border-radius: 28px; display: flex; flex-direction: column; gap: 20px">
+      <a href="FeedbackMain.dc.html" class="u-host" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #303d34"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg><span class="u">一覧に戻る</span></a>
+      <div style="display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">削除の記録</h1><span aria-label="3件" style="padding: 2px 9px; border-radius: 8px; background: #e5eae7; font-size: 13px; font-weight: 600; color: #3f4942">3</span><span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 7px; background: #e6ebe8; font-size: 12px; font-weight: 600; color: #303d34"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>運営だけに公開</span></div>
+      <!-- 新しく削除したものから並べる。1年を過ぎた記録は自動で消える -->
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+        <sc-for list="{{records}}" as="r" hint-placeholder-count="3">
+          <li class="surface" style="padding: 22px 24px; border-radius: 22px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 10px"><span style="padding: 3px 9px; border-radius: 8px; background: #e5eae7; font-size: 12px; font-weight: 600; color: #3f4942">{{r.kind}}</span><h2 style="margin: 0; font-size: 17px; font-weight: 600; color: #151e18">{{r.title}}</h2></div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #3f4942">{{r.body}}</p>
+            <p style="margin: 0; font-size: 13px; color: #5f6962">{{r.author}}が {{r.posted}} に投稿</p>
+            <div style="padding: 12px 16px; border-radius: 14px; background: #ebefec; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; color: #5f6962">削除の理由</span><span style="font-size: 14px; line-height: 1.7; color: #151e18">{{r.reason}}</span><span style="font-size: 13px; color: #5f6962">{{r.by}}さんが {{r.deleted}} に削除</span></div>
+          </li>
+        </sc-for>
+      </ul>
+    </main>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#26593b';
+    const records = [
+      { kind: 'その他', title: 'いっしょに遊べる人を探しています', body: '連絡はこちらまでお願いします。（電話番号）', author: 'あかねさん', posted: '2026/12/30 21:14', reason: '個人の連絡先が書かれていたため。', by: 'みなと', deleted: '2026/12/31 10:02' },
+      { kind: '不具合', title: 'テスト', body: 'テストテスト', author: 'そらさん', posted: '2026/12/28 9:40', reason: '試しに送ったもので、中身が無かったため。', by: 'みなと', deleted: '2026/12/28 12:31' },
+      { kind: '機能要望', title: 'もっとちゃんと作って', body: '運営は何をしているんですか。（中傷の文が続く）', author: '退会した利用者', posted: '2026/12/20 23:55', reason: 'ほかの利用者を名指しで中傷する内容だったため。', by: 'こはる', deleted: '2026/12/21 8:16' },
+    ];
+    return { accent, records: records.map((r) => ({ ...r })) };
+  }
+}

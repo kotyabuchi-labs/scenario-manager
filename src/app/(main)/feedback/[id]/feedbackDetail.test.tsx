@@ -412,12 +412,12 @@ describe('閲覧者ごとの違い', () => {
   );
 
   it(
-    '編集は新規と検討中、削除は新規の、自分の投稿だけでできる',
+    '編集は新規と検討中の自分の投稿だけ、削除は新規の自分の投稿と、運営ならどの投稿でもできる',
     {
       meta: {
         criteria: [
           'feedback.access.edit-button-visibility',
-          'feedback.access.delete-button-visibility',
+          'feedback.access.delete-button-by-role',
         ],
       },
     },
@@ -435,11 +435,18 @@ describe('閲覧者ごとの違い', () => {
       const cases = [
         ...own.map(([status, shown]) => ({ post: { status, ...mine }, shown })),
         { post: { status: 'NEW' as const }, shown: none },
-        {
-          post: { status: 'NEW' as const },
-          viewer: MODERATOR,
-          shown: none,
-        },
+        ...own.flatMap(([status, { edit }]) => [
+          {
+            post: { status },
+            viewer: MODERATOR,
+            shown: { edit: false, delete: true },
+          },
+          {
+            post: { status, ...mine },
+            viewer: MODERATOR,
+            shown: { edit, delete: true },
+          },
+        ]),
       ];
       await forEachCase(cases, async ({ post, shown, ...options }) => {
         await openDetail(post, options);
@@ -1566,9 +1573,7 @@ describe('自分の投稿の削除', () => {
 
   it(
     '失敗すると、確認のダイアログに理由を出し、投稿は残る',
-    {
-      meta: { criteria: ['feedback.error.delete-failed-named#server-failed'] },
-    },
+    { meta: { criteria: ['feedback.error.delete-failed-named'] } },
     async () => {
       const { user, dialog, input, run, reload } = await openDelete({
         respond: failWrites('/feedbacks'),
@@ -1582,6 +1587,166 @@ describe('自分の投稿の削除', () => {
       );
       await reload();
       expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
+    },
+  );
+});
+
+describe('運営による削除', () => {
+  const openDelete = async (
+    overrides: Parameters<typeof createPost>[2] = {},
+    options: Parameters<typeof setupFeedback>[0] = {},
+  ) => {
+    const post = createPost(1, '消す声', overrides);
+    const page = await setupFeedback({
+      url: hrefOf(post),
+      posts: [post, createPost(2, '残る声')],
+      viewer: MODERATOR,
+      ...options,
+    });
+    const button = deleteButton();
+    if (isNil(button)) throw new Error('削除ボタンがありません');
+    await page.user.click(button);
+    const dialog = within(
+      await screen.findByRole('alertdialog', {
+        name: 'フィードバックを削除しますか？',
+      }),
+    );
+    const reason = () => dialog.queryByRole('textbox', { name: /削除の理由/ });
+    return {
+      ...page,
+      dialog,
+      reason,
+      /** 理由を書き、「削除する」と入力して実行する */
+      run: async (text: string) => {
+        const field = reason();
+        if (isNil(field)) throw new Error('理由の欄がありません');
+        if (text !== '') await page.user.type(field, text);
+        await page.user.type(
+          dialog.getByRole('textbox', { name: /確認のため/ }),
+          '削除する',
+        );
+        await page.user.click(dialog.getByRole('button', { name: '削除する' }));
+      },
+    };
+  };
+
+  it(
+    '理由の欄は、運営だけに公開される印とともに出る。新規の自分の投稿を消すときは運営でも出ない',
+    { meta: { criteria: ['feedback.delete.moderator-reason-field'] } },
+    async () => {
+      const cases = [
+        { post: { status: 'NEW' as const }, hasReason: true },
+        { post: { status: 'DONE' as const }, hasReason: true },
+        { post: { status: 'TRIAGED' as const, ...mine }, hasReason: true },
+        { post: { status: 'NEW' as const, ...mine }, hasReason: false },
+      ];
+      await forEachCase(cases, async ({ post, hasReason }) => {
+        const { dialog, reason } = await openDelete(post);
+        expect(!isNil(reason())).toBe(hasReason);
+        expect(!isNil(dialog.queryByText('運営だけに公開'))).toBe(hasReason);
+      });
+    },
+  );
+
+  it(
+    '理由を書いて実行すると、どの状態でも、削除したことを伝えて一覧に移り、その投稿は一覧に出ない',
+    { meta: { criteria: ['feedback.delete.by-moderator'] } },
+    async () => {
+      await forEachCase(['NEW', 'DONE'] as const, async (status) => {
+        const { run } = await openDelete({ status });
+
+        await run('個人の連絡先が書かれていたため');
+
+        expect(
+          await screen.findByText('フィードバックを削除しました'),
+        ).toBeVisible();
+        await waitFor(() => expect(cardTitles()).toEqual(['残る声']));
+        expect(window.location.pathname).toBe('/feedback');
+      });
+    },
+  );
+
+  it(
+    '理由が空か空白だけだと、書くよう求めて削除しない',
+    { meta: { criteria: ['feedback.error.deletion-reason-required'] } },
+    async () => {
+      await forEachCase(['', '  {Enter} '], async (text) => {
+        const { dialog, reason, run, reload } = await openDelete();
+
+        await run(text);
+
+        expect(
+          await dialog.findByText('削除の理由を入力してください'),
+        ).toBeVisible();
+        expect(reason()).toHaveFocus();
+        expect(reason()).toHaveAccessibleDescription(
+          '運営だけに公開 削除の理由を入力してください',
+        );
+        await reload();
+        expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
+      });
+    },
+  );
+
+  it(
+    '失敗すると、確認のダイアログに知らせ、書いた理由と投稿は残る',
+    {
+      meta: {
+        criteria: ['feedback.error.moderator-delete-failed'],
+        commonEvidence: ['feedback-moderator-delete-submit-failed'],
+      },
+    },
+    async () => {
+      const { dialog, reason, run, reload } = await openDelete(
+        {},
+        { respond: failWrites('/rpc/delete_feedback_as_moderator') },
+      );
+
+      await run('中傷のため');
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^投稿を削除できませんでした。時間をおいて再度お試しください$/,
+      );
+      expect(reason()).toHaveValue('中傷のため');
+      await reload();
+      expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
+    },
+  );
+
+  it(
+    '利用者を確認できなければ、削除できなかったことに続けて理由を知らせる',
+    { meta: { commonEvidence: ['feedback-moderator-delete-submit-viewer'] } },
+    async () => {
+      const answers = [
+        [
+          () => Response.json({ message: 'down' }, { status: 500 }),
+          '利用者を確認できませんでした。時間をおいて再度お試しください',
+        ],
+        [
+          () => Response.json([]),
+          'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+        ],
+      ] as const;
+      await forEachCase(answers, async ([answer, reasonText]) => {
+        let isOpened = false;
+        const { dialog, reason, run } = await openDelete(
+          {},
+          {
+            respond: ({ url }) =>
+              isOpened && url.includes('/rpc/get_current_user')
+                ? answer()
+                : undefined,
+          },
+        );
+        isOpened = true;
+
+        await run('中傷のため');
+
+        expect(await dialog.findByRole('alert')).toHaveTextContent(
+          `投稿を削除できませんでした。${reasonText}`,
+        );
+        expect(reason()).toHaveValue('中傷のため');
+      });
     },
   );
 });

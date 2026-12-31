@@ -55,6 +55,7 @@ const meta = {
         list={
           <FeedbackBrowse
             viewerId={feedbackViewerId}
+            isModerator={args.isModerator}
             counts={feedbackCounts}
             fetcher={
               typeof parameters.listFetcher === 'function'

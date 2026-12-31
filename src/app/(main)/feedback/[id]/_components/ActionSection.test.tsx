@@ -1,26 +1,34 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authorFeedback } from '../../__mocks__/feedbackMocks';
-import { deleteFeedbackAction } from '../../actions';
+import {
+  deleteFeedbackAction,
+  deleteFeedbackAsModeratorAction,
+} from '../../actions';
 import { ActionSection } from './ActionSection';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
-import { err } from '@/types/result';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('../../actions', () => ({ deleteFeedbackAction: vi.fn() }));
+vi.mock('../../actions', () => ({
+  deleteFeedbackAction: vi.fn(),
+  deleteFeedbackAsModeratorAction: vi.fn(),
+}));
 vi.mock('@/components/blocks/FeedbackModal', () => ({
   FeedbackModal: () => null,
 }));
 
-const openDeleteDialog = async () => {
+const openDeleteDialog = async (
+  viewer = { isAuthor: true, isModerator: false },
+) => {
   const user = userEvent.setup();
   render(
     <ActionSection
       feedbackId={authorFeedback.feedbackId}
-      isAuthor
+      {...viewer}
       status="NEW"
       feedback={authorFeedback}
     />,
@@ -65,6 +73,7 @@ describe('作者の操作', () => {
       <ActionSection
         feedbackId={authorFeedback.feedbackId}
         isAuthor={isAuthor}
+        isModerator={false}
         status={status}
         feedback={authorFeedback}
       />,
@@ -105,34 +114,47 @@ describe('作者の操作', () => {
   });
 
   it(
-    '削除に失敗しても応答が返らなくても、帯を表示し、ダイアログと確認の入力を保持する',
-    { meta: { criteria: ['feedback.error.delete-failed-named#no-response'] } },
+    '応答が返るまで重ねて送らず、返らなければ、結果を確認し直すよう知らせて入力を残す',
+    {
+      meta: {
+        criteria: ['feedback.error.delete-unconfirmed'],
+        commonEvidence: ['feedback-moderator-delete-submit-unconfirmed'],
+      },
+    },
     async () => {
       await createForEachCase({
         setUp: () => vi.clearAllMocks(),
         tearDown: () => undefined,
-      })(['server-failed', 'no-response'] as const, async (failure) => {
-        const action = vi.mocked(deleteFeedbackAction);
-        if (failure === 'no-response') {
-          action.mockRejectedValueOnce(new Error('network'));
-        } else {
-          action.mockResolvedValueOnce(err(new Error('削除に失敗しました')));
-        }
-        const { user, dialog, content, input, confirm } =
-          await openDeleteDialog();
-
+      })([false, true], async (isModerator) => {
+        const action = isModerator
+          ? vi.mocked(deleteFeedbackAsModeratorAction)
+          : vi.mocked(deleteFeedbackAction);
+        const response = Promise.withResolvers<never>();
+        action.mockReturnValueOnce(response.promise);
+        const { user, content, input, confirm } = await openDeleteDialog({
+          isAuthor: !isModerator,
+          isModerator,
+        });
+        const reason = content.queryByRole('textbox', { name: /削除の理由/ });
+        if (!isNil(reason)) await user.type(reason, '中傷のため');
         await user.type(input, '削除する');
+
         await user.click(confirm);
+        await waitFor(() => expect(action).toHaveBeenCalledOnce());
+        await user.click(confirm);
+        await user.type(input, '{Enter}');
+        response.reject(new Error('network'));
 
         const alert = await content.findByRole('alert');
         expect(alert).toHaveTextContent(
-          '投稿を削除できませんでした。時間をおいて再度お試しください',
+          /^結果を確認できませんでした。ページを再読み込みして確かめてください$/,
         );
         expect(alert.nextElementSibling).toContainElement(confirm);
-        expect(dialog).toBeVisible();
         expect(input).toHaveValue('削除する');
-        expect(deleteFeedbackAction).toHaveBeenCalledExactlyOnceWith(
+        if (!isNil(reason)) expect(reason).toHaveValue('中傷のため');
+        expect(action).toHaveBeenCalledExactlyOnceWith(
           authorFeedback.feedbackId,
+          ...(isModerator ? ['中傷のため'] : []),
         );
       });
     },

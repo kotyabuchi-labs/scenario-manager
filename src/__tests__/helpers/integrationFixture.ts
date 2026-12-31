@@ -59,7 +59,10 @@ export const createIntegrationAdminClient = () => {
 
 /** DB の定期処理が呼ぶ関数を、時刻を待たずに動かす。いつ動かすかは environmentCatalog が確かめる。 */
 export const runScheduledFunction = async (
-  name: 'purge_expired_notifications' | 'start_due_sessions',
+  name:
+    | 'purge_expired_feedback_deletions'
+    | 'purge_expired_notifications'
+    | 'start_due_sessions',
 ) => {
   const { manifest, serviceRoleKey } = readIntegrationConnection();
   // 内部の関数なので生成した型には無い

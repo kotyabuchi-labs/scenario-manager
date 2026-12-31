@@ -9,7 +9,7 @@ export const policy_article = css({
   color: 'text.body',
 });
 
-export const policy_enactedOn = css({
+export const policy_dates = css({
   color: 'text.secondary',
   fontSize: 'sm',
 });

@@ -137,6 +137,20 @@ const jstMonthDayTimeFormatter = new Intl.DateTimeFormat('ja-JP', {
 export const formatMonthDayTimeJst = (isoDateString: string): string =>
   jstMonthDayTimeFormatter.format(parseTimestamp(isoDateString));
 
+const jstDateTimeFormatter = new Intl.DateTimeFormat('ja-JP', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'Asia/Tokyo',
+});
+
+/** ISO 日時を日本標準時の「2026年12月31日 10:02」の形に整形する。 */
+export const formatDateTimeJst = (isoDateString: string): string =>
+  jstDateTimeFormatter.format(parseTimestamp(isoDateString));
+
 /** 日本標準時の当年だけ年を省略して表示する。 */
 export const formatCompactDateJst = (isoDateString: string): string => {
   const date = parseTimestamp(isoDateString);

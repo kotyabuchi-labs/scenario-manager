@@ -4,6 +4,7 @@ import { imageFile } from './imageFile';
 import { createIntegrationAdminClient } from './integrationFixture';
 import { withIntegrationRequest } from './integrationRequest';
 
+import { randomUUID } from 'node:crypto';
 import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions';
 
 import type { NotificationActors } from '../../../e2e/fixtures/actors';
@@ -35,6 +36,12 @@ export const readElementsAsModerator = async (
   return data;
 };
 
+/** 直前の投稿とほぼ同じ内容の投稿は受け付けられないので、続けて送るときに使う、毎回違う題名と詳細。 */
+export const uniquePostText = () => ({
+  title: randomUUID(),
+  description: `${randomUUID()}${randomUUID()}`,
+});
+
 /** 投稿者（creator-only）として、スクリーンショットと画像つきの要素を付けて投稿する。 */
 export const sendPostWithImages = async (
   { actors, journal }: NotificationIntegrationFixture,
@@ -42,8 +49,8 @@ export const sendPostWithImages = async (
 ) => {
   const formData = new FormData();
   formData.set('category', 'BUG');
-  formData.set('title', '申請のボタンが押せない');
-  formData.set('description', '押しても何も起きません。');
+  for (const [name, value] of Object.entries(uniquePostText()))
+    formData.set(name, value);
   formData.set('screenshot', imageFile('image/png'));
   const author = actors['creator-only'];
   const result = await withIntegrationRequest(author, journal.ownerTag, () =>

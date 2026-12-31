@@ -1,0 +1,62 @@
+@@META {"title":"フィードバックのダイアログ（淡い緑・運営による削除）","nav":"feedback"}
+@@BODY
+  <!-- 後ろの画面（幕の下になる） -->
+  <div aria-hidden="true" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
+      <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">フィードバック</p>
+      <div style="flex-grow: 1"></div>
+      <span style="height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-size: 14px; font-weight: 600; display: flex; align-items: center">フィードバックを送る</span>
+      <span style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9"></span>
+      <span style="width: 44px; height: 44px; border-radius: 50%; background: #f8faf9"></span>
+    </header>
+    <div style="flex: 1 1 0; display: flex; gap: 24px">
+      <div class="panel" style="flex: 0 0 312px; border-radius: 32px"></div>
+      <div class="panel" style="flex: 1 1 0; border-radius: 32px"></div>
+    </div>
+  </div>
+
+  <!-- 幕: 運営が削除するとき。投稿者が自分の投稿を消すときは、理由の欄を出さない -->
+  <div style="position: absolute; inset: 0; background: rgba(21, 31, 24, 0.28); display: flex; align-items: center; justify-content: center; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">運営が削除するとき ・ 理由を書いて残す</span><section role="alertdialog" aria-modal="true" aria-labelledby="md-title" aria-describedby="md-desc" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center">
+          <h2 id="md-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">フィードバックを削除しますか？</h2>
+          
+        </div>
+        <p id="md-desc" style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">「募集一覧でシステムを2つ選ぶと、1件も出なくなる」を削除します。</p>
+        <div role="note" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #fbf4f5; color: #812a37"><span style="flex: 0 0 auto; display: flex; padding-top: 2px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"></path></svg></span><span style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.6"><strong style="font-weight: 600">この操作は取り消せません。</strong><span style="color: #3f4942">関連する投票・コメントもすべて削除されます。</span></span></div>
+        <label style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #3f4942"><span>削除の理由<span style="margin-left: 4px; font-size: 12px; color: #812a37">必須</span></span><span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 7px; background: #e6ebe8; font-size: 12px; font-weight: 600; color: #303d34"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>運営だけに公開</span></span><textarea rows="3" class="field" placeholder="例: 個人の連絡先が書かれていたため" style="padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: none; "></textarea></label>
+        <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #3f4942">確認のため「削除する」と入力してください</span><input type="text" class="field" value="{{typed}}" onInput="{{type}}" autocomplete="off" placeholder="削除する" style="height: 48px; padding: 0 14px; font-size: 15px; "></label>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button><button type="button" class="danger u-host on-dark" aria-disabled="{{notTyped}}" style="height: 44px; padding: 0 20px; border-radius: 14px; font-size: 14px; font-weight: 600; opacity: {{actOpacity}}; "><span class="u">削除する</span></button></div>
+      </section></div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">理由を書かずに押したとき</span><section role="alertdialog" aria-modal="true" aria-labelledby="me-title" aria-describedby="me-desc" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center">
+          <h2 id="me-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">フィードバックを削除しますか？</h2>
+          
+        </div>
+        <p id="me-desc" style="margin: 0; font-size: 15px; line-height: 1.7; color: #3f4942">「募集一覧でシステムを2つ選ぶと、1件も出なくなる」を削除します。</p>
+        <div role="note" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #fbf4f5; color: #812a37"><span style="flex: 0 0 auto; display: flex; padding-top: 2px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"></path></svg></span><span style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.6"><strong style="font-weight: 600">この操作は取り消せません。</strong><span style="color: #3f4942">関連する投票・コメントもすべて削除されます。</span></span></div>
+        <label style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #3f4942"><span>削除の理由<span style="margin-left: 4px; font-size: 12px; color: #812a37">必須</span></span><span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 7px; background: #e6ebe8; font-size: 12px; font-weight: 600; color: #303d34"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>運営だけに公開</span></span><textarea rows="3" class="field" aria-invalid="true" aria-describedby="me-err" placeholder="例: 個人の連絡先が書かれていたため" style="padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: none; "></textarea><p id="me-err" role="alert" style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: #812a37"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg>削除の理由を入力してください</p></label>
+        <label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #3f4942">確認のため「削除する」と入力してください</span><input type="text" class="field" value="削除する" autocomplete="off" placeholder="削除する" style="height: 48px; padding: 0 14px; font-size: 15px; "></label>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button><button type="button" class="danger u-host on-dark" aria-disabled="false" style="height: 44px; padding: 0 20px; border-radius: 14px; font-size: 14px; font-weight: 600; opacity: 1; "><span class="u">削除する</span></button></div>
+      </section></div>
+  </div>
+@@SCRIPT
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { typed: '' };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#26593b';
+    // 「削除する」と同じ言葉が入るまで押せない
+    const ready = this.state.typed.trim() === '削除する';
+    return {
+      accent,
+      typed: this.state.typed,
+      type: (e) => this.setState({ typed: e.target.value }),
+      notTyped: ready ? 'false' : 'true',
+      actOpacity: ready ? 1 : 0.45,
+    };
+  }
+}

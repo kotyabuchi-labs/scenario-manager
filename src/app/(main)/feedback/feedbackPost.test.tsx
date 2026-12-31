@@ -498,6 +498,32 @@ describe('フィードバックを送る', () => {
   );
 
   it(
+    '直前の投稿とほぼ同じ内容で断られたときは、入力を残して、直前の投稿を編集するよう伝える',
+    { meta: { criteria: ['feedback.error.duplicate-post'] } },
+    async () => {
+      const { user, dialog, title, description, submit } = await openDialog({
+        respond: ({ method }) =>
+          method === 'POST'
+            ? Response.json(
+                { code: 'PT409', message: '重複', details: null, hint: null },
+                { status: 409 },
+              )
+            : undefined,
+      });
+      await user.type(title(), '同じ声');
+      await user.type(description(), '同じ本文');
+
+      await user.click(submit());
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^直前の投稿とほぼ同じ内容です。足したいことがあれば、直前の投稿を編集してください。$/,
+      );
+      expect(title()).toHaveValue('同じ声');
+      expect(description()).toHaveValue('同じ本文');
+    },
+  );
+
+  it(
     '1日の上限に達していると、フォームの代わりにその旨と一覧へのリンクを出す',
     { meta: { criteria: ['feedback.error.post-limit-on-open'] } },
     async () => {
