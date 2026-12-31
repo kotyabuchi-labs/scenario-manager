@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import { NextRequest } from 'next/server';
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { feedbackViewerId } from './__mocks__/feedbackMocks';
@@ -498,14 +499,23 @@ describe('フィードバックを送る', () => {
   );
 
   it(
-    '直前の投稿とほぼ同じ内容で断られたときは、入力を残して、直前の投稿を編集するよう伝える',
+    '直前の投稿とほぼ同じ内容で断られたときは、入力を残して、直前の投稿を新しいタブで開けるようにする',
     { meta: { criteria: ['feedback.error.duplicate-post'] } },
     async () => {
+      const previousId = ulid();
       const { user, dialog, title, description, submit } = await openDialog({
         respond: ({ method }) =>
           method === 'POST'
             ? Response.json(
-                { code: 'PT409', message: '重複', details: null, hint: null },
+                {
+                  code: 'PT409',
+                  message: '重複',
+                  details: JSON.stringify({
+                    feedbackId: previousId,
+                    title: '前に送った声',
+                  }),
+                  hint: null,
+                },
                 { status: 409 },
               )
             : undefined,
@@ -515,9 +525,13 @@ describe('フィードバックを送る', () => {
 
       await user.click(submit());
 
-      expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^直前の投稿とほぼ同じ内容です。足したいことがあれば、直前の投稿を編集してください。$/,
+      const alert = await dialog.findByRole('alert');
+      expect(alert).toHaveTextContent(
+        /^直前の投稿とほぼ同じ内容です。前に送った声 （新しいタブで開く）$/,
       );
+      const previousPost = within(alert).getByRole('link');
+      expect(previousPost).toHaveAttribute('href', `/feedback/${previousId}`);
+      expect(previousPost).toHaveAttribute('target', '_blank');
       expect(title()).toHaveValue('同じ声');
       expect(description()).toHaveValue('同じ本文');
     },

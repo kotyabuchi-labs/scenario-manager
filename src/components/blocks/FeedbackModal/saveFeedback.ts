@@ -3,7 +3,11 @@ import { ulid } from 'ulid';
 
 import { POST_FAILED_MESSAGE } from './messages';
 
-import { createFeedback, isFeedbackSaved } from '@/app/(main)/feedback/adapter';
+import {
+  createFeedback,
+  type DuplicatePost,
+  isFeedbackSaved,
+} from '@/app/(main)/feedback/adapter';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { putElementImage } from '@/lib/storage/feedbackElementImages';
@@ -38,7 +42,7 @@ export const saveFeedback = async ({
   browserInfo,
   appVersion,
 }: FeedbackFormValues & FeedbackContext): Promise<
-  Result<CreateFeedbackResult, ActionFailure>
+  Result<CreateFeedbackResult, ActionFailure | DuplicatePost>
 > => {
   const feedbackId = ulid();
   const args: CreateFeedbackArgs = {
@@ -84,7 +88,9 @@ export const saveFeedback = async ({
   const created = await createFeedback(args);
   if (created.success) return ok({ feedbackId });
 
-  logger.error`フィードバックを保存できませんでした（feedbackId: ${feedbackId}）: ${created.error}`;
+  const isDuplicate = 'previousPost' in created.error;
+  // 投稿の題名をログに残さないよう、断った理由だけを書く
+  logger.error`フィードバックを保存できませんでした（feedbackId: ${feedbackId}）: ${isDuplicate ? created.error.message : created.error}`;
   // 保存できたのに応答だけが途切れることがある。画像を消す前に、投稿の有無を確かめる
   const saved = await isFeedbackSaved(feedbackId);
   if (saved.success && saved.data) return ok({ feedbackId });
@@ -93,5 +99,9 @@ export const saveFeedback = async ({
   } else {
     logger.error`投稿の有無を確かめられないため、画像を残しました（${imageKeys}）: ${saved.error}`;
   }
-  return err(toActionFailure(created.error, POST_FAILED_MESSAGE));
+  return err(
+    'previousPost' in created.error
+      ? created.error
+      : toActionFailure(created.error, POST_FAILED_MESSAGE),
+  );
 };

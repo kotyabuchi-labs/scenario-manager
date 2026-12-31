@@ -728,12 +728,25 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             title: '検索の結果を並べ替えたい',
             description: '新しい順のほかに、プレイ時間の短い順でも見たいです。',
           };
-          const rejected = {
-            success: false,
-            error: {
-              message:
-                '直前の投稿とほぼ同じ内容です。足したいことがあれば、直前の投稿を編集してください。',
-            },
+          /** 直前の投稿として、その人のいちばん新しい投稿を返す */
+          const rejectedBy = async (author: typeof creator) => {
+            const { data } = await admin
+              .from('feedbacks')
+              .select('feedback_id, title')
+              .eq('user_id', author.identity.appUserId)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .single();
+            return {
+              success: false,
+              error: {
+                message: '直前の投稿とほぼ同じ内容です。',
+                previousPost: {
+                  feedbackId: data?.feedback_id,
+                  title: data?.title,
+                },
+              },
+            };
           };
           const accepted = { success: true };
 
@@ -751,7 +764,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
                   screenshot: imageFile('image/png'),
                 }),
               ),
-            ).toEqual(rejected);
+            ).toEqual(await rejectedBy(creator));
             expect(storedObjects()).toEqual([]);
             expect((await insert(creator, similar)).error?.code).toBe('PT409');
             expect(await readOwnPosts(creator)).toHaveLength(1);
@@ -773,13 +786,15 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             ).toMatchObject(accepted);
             expect(
               await send(fixture, formDataOf(similar), null, 'moderator'),
-            ).toEqual(rejected);
+            ).toEqual(await rejectedBy(moderator));
             expect(await readOwnPosts(moderator)).toHaveLength(1);
             await clear();
 
             // 24時間の前と後
             await seed(creator, first, 23.9);
-            expect(await send(fixture, formDataOf(first))).toEqual(rejected);
+            expect(await send(fixture, formDataOf(first))).toEqual(
+              await rejectedBy(creator),
+            );
             await clear();
             await seed(creator, first, 24.1);
             expect(await send(fixture, formDataOf(first))).toMatchObject(

@@ -231,3 +231,10 @@ export const feedbackLink = css({
 });
 
 export const srOnly = css({ srOnly: true });
+
+export const duplicatePost = css({
+  display: 'grid',
+  justifyItems: 'start',
+  gap: '1',
+  overflowWrap: 'anywhere',
+});

@@ -141,7 +141,7 @@ LANGUAGE plpgsql
 SET search_path = ''
 AS $$
 DECLARE
-  v_previous text;
+  v_previous record;
 BEGIN
   IF current_user NOT IN ('anon', 'authenticated') THEN
     RETURN NEW;
@@ -156,7 +156,7 @@ BEGIN
   NEW.created_at := clock_timestamp();
 
   -- 24時間以内の直前の自分の投稿と、題名と詳細が75%以上一致するものは受け付けない（運営も同じ）
-  SELECT f.title || f.description
+  SELECT f.feedback_id, f.title, f.description
   INTO v_previous
   FROM public.feedbacks f
   WHERE f.user_id = NEW.user_id
@@ -165,8 +165,13 @@ BEGIN
   LIMIT 1;
 
   -- 直前の投稿が無ければ NULL になり、止めない
-  IF public.text_similarity(v_previous, NEW.title || NEW.description) >= 0.75 THEN
-    RAISE EXCEPTION '直前の投稿とほぼ同じ内容です' USING ERRCODE = 'PT409';
+  IF public.text_similarity(
+    v_previous.title || v_previous.description, NEW.title || NEW.description
+  ) >= 0.75 THEN
+    -- 画面で直前の投稿を開けるよう、どの投稿かを添える
+    RAISE EXCEPTION '直前の投稿とほぼ同じ内容です' USING
+      ERRCODE = 'PT409',
+      DETAIL = json_build_object('feedbackId', v_previous.feedback_id, 'title', v_previous.title);
   END IF;
 
   IF public.is_moderator() THEN

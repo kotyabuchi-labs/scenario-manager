@@ -25,6 +25,7 @@ import { getAppLogger } from '@/lib/logger';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
+import type { DuplicatePost } from '@/app/(main)/feedback/adapter';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { FeedbackElement, FeedbackFormValues } from './schema';
 
@@ -36,7 +37,7 @@ const logger = getAppLogger(['app', 'feedback']);
 export const createFeedbackAction = async (
   formData: FormData,
   element: FeedbackElement | null,
-): Promise<Result<CreateFeedbackResult, SaveFailure>> => {
+): Promise<Result<CreateFeedbackResult, SaveFailure | DuplicatePost>> => {
   const viewer = await getFeedbackViewer();
   if (!viewer.success) {
     return err(toViewerFailure(viewer.error, POST_FAILED_MESSAGE));

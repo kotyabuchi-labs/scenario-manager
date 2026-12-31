@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
+import { z } from 'zod';
 
 import {
   COMMENT_LIMIT_MESSAGE,
@@ -739,17 +740,32 @@ export const updateFeedback = async (
 /** 直前の投稿とほぼ同じ内容の投稿を断るときの、DB のエラーコード */
 const DUPLICATE_POST = 'PT409';
 
+/** エラーの詳細に添えられた、直前の投稿 */
+const previousPostSchema = z
+  .string()
+  .transform((details) => JSON.parse(details))
+  .pipe(z.object({ feedbackId: z.string(), title: z.string() }));
+
+/** 直前の投稿とほぼ同じ内容で受け付けられなかったこと */
+export type DuplicatePost = {
+  message: string;
+  previousPost: z.infer<typeof previousPostSchema>;
+};
+
 /** 投稿と、付いていれば要素を、1つのトランザクションで保存する。 */
 export const createFeedback = async (
   args: Database['public']['Functions']['create_feedback']['Args'],
-): Promise<Result<void>> => {
+): Promise<Result<void, Error | DuplicatePost>> => {
   try {
     const supabase = await createDbClient();
     const { error } = await supabase.rpc('create_feedback', args);
     if (isNil(error)) return ok(undefined);
     if (isLimitExceeded(error)) return err(userFacingError(POST_LIMIT_MESSAGE));
     if (error.code === DUPLICATE_POST) {
-      return err(userFacingError(DUPLICATE_POST_MESSAGE));
+      return err({
+        message: DUPLICATE_POST_MESSAGE,
+        previousPost: previousPostSchema.parse(error.details),
+      });
     }
     return err(new Error(error.message));
   } catch (e) {
