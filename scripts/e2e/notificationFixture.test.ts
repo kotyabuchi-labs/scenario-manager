@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createNotificationActors } from '../../e2e/fixtures/actors';
 import { fixtureResourceKey } from '../../e2e/fixtures/fixtureSchema';
 import { createNotificationFixture } from '../../e2e/fixtures/notification';
-import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
+import {
+  fixtureContext,
+  mockFixtureApi,
+  requestsBetween,
+} from './fixtures/fixtureApi';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -30,11 +34,9 @@ const expectReservedBeforeCreated = (
   for (const { resource, status } of resources) {
     expect(status).toBe('created');
     const key = fixtureResourceKey(resource);
-    const reserve = events.indexOf(`reserve:${key}`);
-    expect(reserve).toBeGreaterThanOrEqual(0);
-    expect(events.slice(reserve + 1, reserve + 3)).toEqual([
+    expect(events).toContain(`reserve:${key}`);
+    expect(requestsBetween(events, key)).toEqual([
       `request:/rest/v1/${resource.kind}`,
-      `record:${key}`,
     ]);
   }
 };
@@ -297,7 +299,7 @@ describe('case所有の通知fixture', () => {
     api.controls.intercept = (request) =>
       request.method === 'POST' &&
       request.url.pathname === '/rest/v1/session_participants' &&
-      request.body.participant_status === 'PENDING'
+      request.rows.some((row) => row.participant_status === 'PENDING')
         ? api.json({ message: 'private seed failure' }, 400)
         : undefined;
     await expect(

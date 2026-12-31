@@ -73,18 +73,22 @@ export const fixtureContext = (workerIndex = 0, caseId = 'schedule-case') => {
     ownerTag,
     directory: `${connection.manifest.workdir}/fixtures/${ownerTag}`,
     path: `${connection.manifest.workdir}/fixtures/${ownerTag}/manifest.json`,
-    reserve: vi.fn(async (resource) => {
-      events.push(`reserve:${fixtureResourceKey(resource)}`);
-      resources.push({ resource, status: 'reserved' });
+    reserve: vi.fn(async (...added) => {
+      for (const resource of added) {
+        events.push(`reserve:${fixtureResourceKey(resource)}`);
+        resources.push({ resource, status: 'reserved' });
+      }
     }),
-    record: vi.fn(async (resource) => {
-      events.push(`record:${fixtureResourceKey(resource)}`);
-      const entry = resources.find(
-        (item) =>
-          fixtureResourceKey(item.resource) === fixtureResourceKey(resource),
-      );
-      if (isNil(entry)) throw new Error('未予約resourceです。');
-      entry.status = 'created';
+    record: vi.fn(async (...created) => {
+      for (const resource of created) {
+        events.push(`record:${fixtureResourceKey(resource)}`);
+        const entry = resources.find(
+          (item) =>
+            fixtureResourceKey(item.resource) === fixtureResourceKey(resource),
+        );
+        if (isNil(entry)) throw new Error('未予約resourceです。');
+        entry.status = 'created';
+      }
     }),
     removed: vi.fn(async () => {}),
     snapshot: () =>
@@ -100,10 +104,21 @@ export const fixtureContext = (workerIndex = 0, caseId = 'schedule-case') => {
   return { connection, journal, events };
 };
 
+/**
+ * 作った資源が、どれも「reserve → 作成の要求1回 → record」の順になっているかを確かめるための、
+ * reserve と record の間にあった要求。まとめて作った資源は、同じ1回の要求を共有する。
+ */
+export const requestsBetween = (events: readonly string[], key: string) =>
+  events
+    .slice(events.indexOf(`reserve:${key}`), events.indexOf(`record:${key}`))
+    .filter((event) => event.startsWith('request:'));
+
 type ApiRequest = {
   url: URL;
   method: string;
+  /** 1件を送る要求の本文。まとめて作る要求では空で、行は rows に入る。 */
   body: z.infer<typeof bodySchema>;
+  rows: z.infer<typeof bodySchema>[];
   headers: Headers;
 };
 /** 全fetchを置き換え、SDK自身のAuth/PostgREST/cookie処理を通す。実ネットワークは禁止。 */
@@ -125,12 +140,13 @@ export const mockFixtureApi = (events: string[] = []) => {
       if (url.hostname !== '127.0.0.1' || url.port !== '55321')
         throw new Error('mock外の接続先です。');
       const method = init?.method ?? 'GET';
-      const body =
-        typeof init?.body === 'string'
-          ? bodySchema.parse(JSON.parse(init.body))
-          : {};
+      const sent: unknown =
+        typeof init?.body === 'string' ? JSON.parse(init.body) : {};
+      const isBulk = Array.isArray(sent);
+      const body = isBulk ? {} : bodySchema.parse(sent);
+      const sentRows = isBulk ? z.array(bodySchema).parse(sent) : [body];
       const headers = new Headers(init?.headers);
-      const request = { url, method, body, headers };
+      const request = { url, method, body, rows: sentRows, headers };
       requests.push(request);
       events.push(`request:${url.pathname}`);
       const interception = controls.intercept?.(request);
@@ -190,7 +206,7 @@ export const mockFixtureApi = (events: string[] = []) => {
         const table = url.pathname.slice('/rest/v1/'.length);
         const stored = rows.get(table) ?? [];
         rows.set(table, stored);
-        if (method === 'POST') stored.push(body);
+        if (method === 'POST') stored.push(...sentRows);
         const fields =
           url.searchParams
             .get('select')
@@ -198,7 +214,8 @@ export const mockFixtureApi = (events: string[] = []) => {
             .map((field) => field.trim()) ?? [];
         const project = (row: z.infer<typeof bodySchema>) =>
           Object.fromEntries(fields.map((field) => [field, row[field]]));
-        if (method === 'POST') return json(project(body));
+        if (method === 'POST')
+          return json(isBulk ? sentRows.map(project) : project(body));
         return json(
           stored
             .filter((row) =>

@@ -1,6 +1,6 @@
 import { ulid } from 'ulid';
 
-import { createOwnedRow } from './ownedRow';
+import { createOwnedRows } from './ownedRow';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../src/db/types';
@@ -25,9 +25,9 @@ export const createOwnedScenario = async (
 ) => {
   const scenarioId = ulid();
   const name = `E2E ${label} scenario ${scenarioId}`;
-  await createOwnedRow(
+  await createOwnedRows(
     journal,
-    { kind: 'scenarios', id: scenarioId, createdBy: creatorId },
+    [{ kind: 'scenarios', id: scenarioId, createdBy: creatorId }],
     () =>
       admin
         .from('scenarios')
@@ -70,9 +70,9 @@ export const createOwnedScenarioSession = async (
     creatorId,
   });
   const sessionId = ulid();
-  await createOwnedRow(
+  await createOwnedRows(
     journal,
-    { kind: 'game_sessions', id: sessionId, createdBy: creatorId },
+    [{ kind: 'game_sessions', id: sessionId, createdBy: creatorId }],
     () =>
       admin
         .from('game_sessions')

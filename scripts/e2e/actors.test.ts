@@ -6,7 +6,11 @@ import {
   createNotificationActors,
 } from '../../e2e/fixtures/actors';
 import { assertActorIdentity } from '../../e2e/fixtures/authState';
-import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
+import {
+  fixtureContext,
+  mockFixtureApi,
+  requestsBetween,
+} from './fixtures/fixtureApi';
 
 import type { Database } from '../../src/db/types';
 
@@ -29,12 +33,14 @@ describe('case別actorとSDK認証state', () => {
     expect(api.users.size).toBe(4);
     for (const [id, user] of api.users) {
       expect(user.app_metadata.e2e_fixture_owner).toBe(journal.ownerTag);
-      expect(events.indexOf(`reserve:auth-user:${id}`)).toBeLessThan(
-        events.indexOf(`record:auth-user:${id}`),
+      expect(requestsBetween(events, `auth-user:${id}`)).toEqual(
+        Array.from({ length: 4 }, () => 'request:/auth/v1/admin/users'),
       );
     }
-    expect(events[0]).toMatch(/^reserve:auth-user:/);
-    expect(events[1]).toBe('request:/auth/v1/admin/users');
+    for (const { user_id: id } of api.rows.get('users') ?? [])
+      expect(requestsBetween(events, `users:${id}`)).toEqual([
+        'request:/rest/v1/users',
+      ]);
     expect(
       api.requests.filter(({ url }) =>
         url.pathname.includes('current_app_user_id'),
@@ -79,15 +85,15 @@ describe('case別actorとSDK認証state', () => {
   it('運営のroleがMODERATORで保存されなければ成功扱いしない', async () => {
     const { connection, journal } = fixtureContext();
     const api = mockFixtureApi();
-    api.controls.intercept = ({ url, method, body }) =>
-      url.pathname === '/rest/v1/users' &&
-      method === 'POST' &&
-      body.role === 'MODERATOR'
-        ? api.json({
-            user_id: body.user_id,
-            auth_user_id: body.auth_user_id,
-            role: 'MEMBER',
-          })
+    api.controls.intercept = ({ url, method, rows }) =>
+      url.pathname === '/rest/v1/users' && method === 'POST'
+        ? api.json(
+            rows.map(({ user_id, auth_user_id }) => ({
+              user_id,
+              auth_user_id,
+              role: 'MEMBER',
+            })),
+          )
         : undefined;
     await expect(createNotificationActors(connection, journal)).rejects.toThrow(
       'アプリユーザー作成',
@@ -169,6 +175,39 @@ describe('case別actorとSDK認証state', () => {
     vi.mocked(journal.reserve).mockRejectedValueOnce(new Error('disk failed'));
     await expect(createCaseActors(connection, journal)).rejects.toThrow();
     expect(api.requests).toHaveLength(0);
+  });
+
+  it('1人の作成が失敗しても、始めたほかの作成が終わってから失敗にする', async () => {
+    const { connection, journal } = fixtureContext();
+    const api = mockFixtureApi();
+    const respond = vi.mocked(fetch).getMockImplementation();
+    let started = 0;
+    vi.mocked(fetch).mockImplementation(async (...args) => {
+      const url = String(args[0]);
+      if (!url.endsWith('/auth/v1/admin/users') || !respond)
+        throw new Error('失敗のあとに次の作成へ進んでいます。');
+      started += 1;
+      if (started === 1) return api.json({ code: 'failure' }, 400);
+      // 失敗の応答より遅く作成が終わる。
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return respond(...args);
+    });
+    await expect(createCaseActors(connection, journal)).rejects.toThrow(
+      'Authユーザー作成',
+    );
+    // 後始末が始まる時点で、できたユーザーが全部そろっている。
+    expect(api.users.size).toBe(3);
+    expect(
+      journal.snapshot().resources.map(({ resource, status }) => ({
+        kind: resource.kind,
+        status,
+      })),
+    ).toEqual(
+      Array.from({ length: 4 }, () => ({
+        kind: 'auth-user',
+        status: 'reserved',
+      })),
+    );
   });
 
   it.each([

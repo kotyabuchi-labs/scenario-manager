@@ -160,28 +160,40 @@ export const createFixtureJournal = async (
     queue = task.catch(() => undefined);
     return task;
   };
+  /** 渡した全件を1回の保存で遷移させる。1件でも不正なら、どれも保存しない。 */
   const transition = async (
-    raw: FixtureResource,
+    raw: readonly FixtureResource[],
     status: 'reserved' | 'created' | 'removed',
   ) => {
-    const resource = fixtureResourceSchema.parse(raw);
+    const resources = raw.map((resource) =>
+      fixtureResourceSchema.parse(resource),
+    );
     return mutate((current) => {
-      const entry = current.resources.find(
-        (item) =>
-          fixtureResourceKey(item.resource) === fixtureResourceKey(resource),
+      const entries = new Map(
+        current.resources.map((entry) => [
+          fixtureResourceKey(entry.resource),
+          entry,
+        ]),
       );
-      if (isNil(entry)) {
-        if (status !== 'reserved')
-          throw new Error('作成前のresource予約がありません。');
-        current.resources.push({ resource, status });
-      } else {
-        if (
-          !isDeepStrictEqual(entry.resource, resource) ||
-          (entry.status === 'removed' && status !== 'removed')
-        )
-          throw new Error('resourceの所有identityを変更できません。');
-        if (status === 'reserved') throw new Error('resourceは予約済みです。');
-        entry.status = status;
+      for (const resource of resources) {
+        const key = fixtureResourceKey(resource);
+        const entry = entries.get(key);
+        if (isNil(entry)) {
+          if (status !== 'reserved')
+            throw new Error('作成前のresource予約がありません。');
+          const added = { resource, status };
+          current.resources.push(added);
+          entries.set(key, added);
+        } else {
+          if (
+            !isDeepStrictEqual(entry.resource, resource) ||
+            (entry.status === 'removed' && status !== 'removed')
+          )
+            throw new Error('resourceの所有identityを変更できません。');
+          if (status === 'reserved')
+            throw new Error('resourceは予約済みです。');
+          entry.status = status;
+        }
       }
       current.cleanup = null;
       return current;
@@ -192,9 +204,9 @@ export const createFixtureJournal = async (
     ownerTag,
     path,
     directory,
-    reserve: (resource) => transition(resource, 'reserved'),
-    record: (resource) => transition(resource, 'created'),
-    removed: (resource) => transition(resource, 'removed'),
+    reserve: (...resources) => transition(resources, 'reserved'),
+    record: (...resources) => transition(resources, 'created'),
+    removed: (...resources) => transition(resources, 'removed'),
     snapshot: () => structuredClone(manifest),
     finishCleanup: (cleanup) => mutate((current) => ({ ...current, cleanup })),
   };
@@ -205,9 +217,9 @@ type FixtureJournal = {
   readonly ownerTag: string;
   readonly path: string;
   readonly directory: string;
-  reserve: (resource: FixtureResource) => Promise<void>;
-  record: (resource: FixtureResource) => Promise<void>;
-  removed: (resource: FixtureResource) => Promise<void>;
+  reserve: (...resources: FixtureResource[]) => Promise<void>;
+  record: (...resources: FixtureResource[]) => Promise<void>;
+  removed: (...resources: FixtureResource[]) => Promise<void>;
   snapshot: () => FixtureManifest;
   finishCleanup: (cleanup: FixtureCleanup) => Promise<void>;
 };

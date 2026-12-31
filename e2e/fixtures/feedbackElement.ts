@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { ulid } from 'ulid';
 
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
-import { createOwnedRow } from './ownedRow';
+import { createOwnedRows } from './ownedRow';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -34,9 +34,9 @@ export const createFeedbackElementFixture = async (
   const userId = actors['creator-only'].identity.appUserId;
   const feedbackId = ulid();
   const title = `E2E 要素つき ${feedbackId}`;
-  await createOwnedRow(
+  await createOwnedRows(
     journal,
-    { kind: 'feedbacks', id: feedbackId, userId },
+    [{ kind: 'feedbacks', id: feedbackId, userId }],
     () =>
       admin
         .from('feedbacks')
@@ -63,9 +63,9 @@ export const createFeedbackElementFixture = async (
     width: 160,
     height: 44,
   };
-  await createOwnedRow(
+  await createOwnedRows(
     journal,
-    { kind: 'feedback_elements', feedbackId },
+    [{ kind: 'feedback_elements', feedbackId }],
     () =>
       admin
         .from('feedback_elements')
