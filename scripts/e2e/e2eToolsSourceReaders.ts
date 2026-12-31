@@ -44,6 +44,11 @@ export const SOURCE_READING_TESTS: readonly { file: string; reason: string }[] =
         'src/components/elements/button/button.tsx を抽出器への入力に使う。',
     },
     {
+      file: 'scripts/e2e/nextE2eConfig.test.ts',
+      reason:
+        'src/ のファイルの一覧を読み、E2E のビルドの対象が typecheck の対象に入ることを確かめる。',
+    },
+    {
       file: 'scripts/e2e/sessionFixtures.test.ts',
       reason: 'セッション fixture が依存する src/ のモジュールを読む。',
     },
@@ -105,10 +110,6 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
     file: 'scripts/e2e/fixtureManifest.test.ts',
     reason:
       'e2e/fixtures の実装と test-results 内の一時 fixture の journal を読む。',
-  },
-  {
-    file: 'scripts/e2e/nextE2eConfig.test.ts',
-    reason: 'ルート直下の next.config を動的に読み込む。',
   },
   {
     file: 'scripts/e2e/qualityChanged.test.ts',

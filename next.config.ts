@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
   ...(isE2eBuild && !isNil(isolatedBuildId)
     ? {
         typescript: {
+          // 同じ型を Quality の typecheck が全体で検査し、CI の最終ゲートがその成功を必須にしている。
+          // E2E のビルドごとに繰り返すと約30秒かかるので省く。本番用のビルドでは省かない。
+          ignoreBuildErrors: true,
           tsconfigPath: `test-results/environments/builds/${isolatedBuildId}/tsconfig.json`,
         },
       }
