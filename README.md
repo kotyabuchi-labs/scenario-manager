@@ -16,6 +16,7 @@
 - [CI とマージ](#ci-とマージ)
 - [ディレクトリ構成](#ディレクトリ構成)
 - [ドキュメント](#ドキュメント)
+- [脆弱性の報告](#脆弱性の報告)
 - [権利表記](#権利表記)
 
 ## できること
@@ -184,6 +185,10 @@ Discord Bot だけをやり直す・出し直すときは、[Deploy Discord Bot]
 | [docs/testing/](docs/testing) | E2E 台帳・品質ゲート・テスト環境 |
 | [docs/requirements-migration.md](docs/requirements-migration.md) | 要件定義書の新形式化の進め方 |
 | [docs/readme/](docs/readme) | この README の図の作り方 |
+
+## 脆弱性の報告
+
+弱点を見つけたときは、公開の Issue に書かず、[SECURITY.md](SECURITY.md) の手順で非公開で知らせてください。
 
 ## 権利表記
 

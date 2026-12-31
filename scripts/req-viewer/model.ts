@@ -37,6 +37,10 @@ type IssueSource = { number: number; body: string };
  */
 type TestState = 'linked' | 'pending' | 'gap' | 'none';
 
+/** 文字列を、そのままの文字として正規表現に埋め込める形にする */
+export const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const stemOf = (file: string) =>
   file
     .replace(/^.*\//, '')
@@ -218,7 +222,7 @@ export const linkDecisions = (
     if (c.status !== 'retired') continue;
     // 前後の境界は ID_TOKEN と同じ: 後ろに `.段` が続く長い ID の一部では結ばず、文の句点の `.` は許す
     const pattern = new RegExp(
-      `(^|[^a-z0-9.-])${c.id.replace(/[.*+?^${}()|[\]-]/g, '\\$&')}(?![a-z0-9-]|\\.[a-z0-9])`,
+      `(^|[^a-z0-9.-])${escapeRegExp(c.id)}(?![a-z0-9-]|\\.[a-z0-9])`,
     );
     for (const d of decisions) {
       if (!pattern.test(textOf(d))) continue;

@@ -11,6 +11,7 @@ import {
   alignFeatures,
   buildCoverage,
   buildFeatures,
+  escapeRegExp,
   featureOfDoc,
   linkDecisions,
   matchIssues,
@@ -30,6 +31,16 @@ const doc = (
   criteria: BlockItem[] = [],
   decisions: BlockItem[] = [],
 ) => ({ file: `.claude/requirements/${file}`, criteria, decisions });
+
+describe('escapeRegExp', () => {
+  it('正規表現で意味を持つ文字を、\\ も含めてそのままの文字として扱う', () => {
+    const text = 'a.b\\d-c+(x)[y]{z}|^$*?';
+    const pattern = new RegExp(`^${escapeRegExp(text)}$`);
+    expect(pattern.test(text)).toBe(true);
+    expect(pattern.test(text.replace('\\d', '1'))).toBe(false);
+    expect(pattern.test(text.replace('a.b', 'axb'))).toBe(false);
+  });
+});
 
 describe('featureOfDoc', () => {
   it('新形式の文書は ID の先頭を機能にする', () => {
