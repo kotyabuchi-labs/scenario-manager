@@ -752,7 +752,7 @@
         "id": "common.error.atomic-operation",
         "notApplicable": {
           "reason": "共有の1行を作るか消すだけで、途中まで済んだ状態にならない",
-          "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
         }
       },
       {
@@ -812,7 +812,7 @@
         "id": "common.error.precondition-read",
         "notApplicable": {
           "reason": "持ち主かどうかは、DB の関数と行の規則が書き込みと同時に確かめ、先に読み取って判断しない",
-          "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
         }
       },
       {
@@ -1085,7 +1085,7 @@
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証の問い合わせをせず、検証済みの JWT で動く。利用者を確認できない理由は、画面の入口で分ける",
-          "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
         }
       },
       {
@@ -1234,14 +1234,14 @@
         "id": "common.error.atomic-operation",
         "notApplicable": {
           "reason": "書くのはテンプレートにつき1行だけで、途中の状態が残らない",
-          "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
         }
       },
       {
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証の問い合わせをせず、検証済みの JWT で動く。利用者を確認できない理由は、Action が分ける",
-          "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
         }
       },
       {
@@ -1263,7 +1263,7 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "1行を足すだけで、失敗後の補償削除を行わない",
-          "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
         }
       },
       {

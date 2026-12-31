@@ -4285,9 +4285,9 @@
           "reference": "src/app/(main)/settings/channel-templates/actions.ts"
         },
         {
-          "deltaId": "59ebf3cb15d517e74763c47fefd1c1725c552ad39bd41bb572102882b2eed9db",
+          "deltaId": "6c2fa9312ff87bf6181b57759f5e21afa108aa764a0ae08b6495dcea1d1613c1",
           "reason": "新しい関数で、受け取るのはテンプレートの ID だけ。本人のものに一致しないときの拒否は authorization で確かめる",
-          "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
         },
         {
           "deltaId": "800f1b01acfb12991d0e6f27b59bbca919fa766a68970e5f852342578b67fe9a",
@@ -4305,9 +4305,9 @@
           "reference": ".claude/requirements/requirements-profile-channel-templates.md#profile.decision.channel-templates-read-audience"
         },
         {
-          "deltaId": "dbab1c6f335cd5ff758426329abdf5e23636619ff98d548355550f31614d1264",
+          "deltaId": "136dae571a6fe11e318d9ef82e4ace5eb14626b1f2ba84265cbad963a48b6b5a",
           "reason": "新しい関数で、書くのはテンプレートにつき1行だけなので、途中の状態が残らない",
-          "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
         },
         {
           "deltaId": "f32df009b6fdf32ad44121f800dae14b4a3c8c85b90e07a7177c04915db06b36",
