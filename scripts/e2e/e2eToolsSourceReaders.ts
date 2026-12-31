@@ -111,6 +111,10 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
     reason: 'ルート直下の next.config を動的に読み込む。',
   },
   {
+    file: 'scripts/e2e/pr-artifacts/visual-diff/publishWorkflow.test.ts',
+    reason: '.github/workflows/pr-visual-diff.yml の公開の処理を読む。',
+  },
+  {
     file: 'scripts/e2e/qualityChanged.test.ts',
     reason: '固定コマンドを照合するためにルート直下の package.json を読む。',
   },
