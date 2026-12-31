@@ -6,6 +6,7 @@
       {
         "caseId": "session-channel-template-save",
         "title": "主催者が選んだ構成が残り、標準に戻せる",
+        "satisfies": ["sessions.channel-template.select.save#persists"],
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",

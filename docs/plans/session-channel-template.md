@@ -123,20 +123,20 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 4-1. 「Discordのチャンネル」の節
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-template.access.section-hidden`、`sessions.channel-template.access.closed-hidden`、`sessions.channel-template.select.default`、`sessions.channel-template.select.save`、`sessions.channel-template.select.other-owner`、`sessions.channel-template.select.created`、`sessions.channel-template.error.save-failed`、`sessions.channel-template.error.load-failed`、`sessions.channel-template.a11y.select`
 - 対象ファイル: `src/app/(main)/sessions/[id]/{actions,adapter,schema,viewModel}.ts`、`__mocks__/actions.ts`、`_components/ChannelTemplateSection/`（部品・スタイル・Story・テスト）、`_components/SessionDetailContent.tsx`、ページの Story、台帳
-- 変更内容: 選ぶと `useOptimistic` で表示を変えて保存し、失敗したら戻してエラーを `role="alert"` で出す。終了・中止したセッションでは、作成済みのときだけ節を出す。`shown-at-once` はコンポーネント、`persists` は統合テストで確かめる
+- 変更内容: 選ぶと `useOptimistic` で表示を変えて保存し、失敗したら戻して、PC番号の保存と同じく画面上部のメッセージで知らせる（作成済みと分かって欄が無くなっても理由を残すため）。終了・中止したセッションでは、作成済みのときだけ節を出す。`shown-at-once` はコンポーネント、`persists` は統合テストで確かめる
 
 ### Review Checkpoint: Batch 4
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
 - [ ] 軽い検査と、`pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow` が通過（区切り）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 5: セッション作成
 

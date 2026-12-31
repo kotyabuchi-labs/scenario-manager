@@ -1,0 +1,381 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { mockSession } from '../__mocks__/detailMocks';
+import { updateSessionChannelTemplateAction } from '../actions';
+import { getSessionChannelTemplate } from '../channelTemplateAdapter';
+import {
+  CHANNEL_TEMPLATE_FAILED_MESSAGE,
+  CHANNEL_TEMPLATE_MISSING_MESSAGE,
+  CHANNELS_CREATED_MESSAGE,
+} from '../messages';
+
+import {
+  CREATOR_ID,
+  createDetail,
+  holdResponse,
+  MANAGERS,
+  NON_MANAGERS,
+  openSessionDetail,
+  region,
+} from '@/__tests__/helpers/sessionDetail';
+import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { CHANNEL_TEMPLATE_PRESETS } from '@/lib/channelTemplates/presets';
+import { UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
+import { err, ok } from '@/types/result';
+
+import type { SessionChannelTemplate } from '../../interface';
+
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
+
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  usePathname: () => `/sessions/${mockSession.gameSessionId}`,
+  useRouter: () => ({ push: vi.fn(), refresh }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock('../actions', () => import('@/__tests__/helpers/sessionDetailActions'));
+vi.mock('../adapter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../adapter')>()),
+  getSessionDetail: vi.fn(),
+}));
+vi.mock('../../adapter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../adapter')>()),
+  getAllSystems: vi.fn(),
+}));
+vi.mock('../channelTemplateAdapter', () => ({
+  getSessionChannelTemplate: vi.fn(),
+}));
+vi.mock('@/app/(main)/settings/channel-templates/adapter', () => ({
+  getOwnChannelTemplates: vi.fn(),
+}));
+vi.mock('../schedule/availability/adapter', () => ({
+  hasUserAvailabilitySubmission: vi.fn(),
+}));
+vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));
+
+// 1つの test の中で画面を何度も開くため、並列実行の負荷で既定の 5 秒を超えることがある。
+vi.setConfig({ testTimeout: 15_000 });
+
+const SECTION = 'Discordのチャンネル';
+const STANDARD: SessionChannelTemplate = {
+  templateId: 'standard',
+  name: '標準',
+  ownerName: null,
+  created: null,
+};
+const OWN = {
+  templateId: '01J00000000000000000000001',
+  name: 'いつもの卓',
+  channels: CHANNEL_TEMPLATE_PRESETS.simple.channels,
+  updatedAt: '2026-03-01T00:00:00Z',
+};
+const FAILED = err(new Error('取得できませんでした'));
+
+const selecting = (overrides: Partial<SessionChannelTemplate> = {}) =>
+  vi
+    .mocked(getSessionChannelTemplate)
+    .mockResolvedValue(ok({ ...STANDARD, ...overrides }));
+
+const open = (viewerId: string | null = CREATOR_ID) =>
+  openSessionDetail({ viewerId, Wrapper: AuthPromptProvider });
+
+const select = () =>
+  region(SECTION).getByRole('combobox', { name: 'チャンネル構成' });
+const choose = async (name: RegExp) => {
+  await userEvent.click(select());
+  await userEvent.click(await screen.findByRole('option', { name }));
+};
+
+/** 節と目次の項目が出ているか */
+const shownPlaces = () => ({
+  section: screen.queryByRole('region', { name: SECTION }) !== null,
+  toc: screen.queryAllByRole('link', { name: SECTION }).length > 0,
+});
+
+beforeEach(() => {
+  refresh.mockReset();
+  selecting();
+  vi.mocked(getOwnChannelTemplates).mockResolvedValue(ok([OWN]));
+  vi.mocked(updateSessionChannelTemplateAction)
+    .mockReset()
+    .mockResolvedValue(ok(undefined));
+});
+
+describe('「Discordのチャンネル」の節を出す人と状態', () => {
+  it(
+    '主催者にだけ節と目次の項目を出し、ほかの人の分は構成を読みもしない',
+    { meta: { criteria: ['sessions.channel-template.access.section-hidden'] } },
+    async () => {
+      for (const viewerId of MANAGERS) {
+        await open(viewerId);
+        expect(shownPlaces(), viewerId).toEqual({ section: true, toc: true });
+      }
+      vi.mocked(getSessionChannelTemplate).mockClear();
+      for (const viewerId of NON_MANAGERS) {
+        await open(viewerId);
+        expect(shownPlaces(), `${viewerId}`).toEqual({
+          section: false,
+          toc: false,
+        });
+      }
+      expect(getSessionChannelTemplate).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '終了・中止したセッションでは、作成済みのチャンネルがあるときだけ節を出す',
+    { meta: { criteria: ['sessions.channel-template.access.closed-hidden'] } },
+    async () => {
+      for (const sessionPhase of ['COMPLETED', 'CANCELLED'] as const) {
+        const openEnded = () =>
+          openSessionDetail({
+            viewerId: CREATOR_ID,
+            session: createDetail({ sessionPhase }),
+          });
+        selecting();
+        await openEnded();
+        expect(shownPlaces()).toEqual({ section: false, toc: false });
+
+        selecting({ created: { templateName: 'いつもの卓' } });
+        await openEnded();
+        expect(shownPlaces()).toEqual({ section: true, toc: true });
+        expect(region(SECTION).getByText('作成済み')).toBeVisible();
+
+        // 作成済みかどうかが分からないまま、節を消さない
+        vi.mocked(getSessionChannelTemplate).mockResolvedValue(FAILED);
+        await openEnded();
+        expect(
+          region(SECTION).getByText('チャンネル構成を取得できませんでした'),
+        ).toBeVisible();
+      }
+    },
+  );
+});
+
+describe('チャンネル構成の欄', () => {
+  it('選ばれている構成の名前と、中身の要約を出す', async () => {
+    await open();
+    expect(select()).toHaveTextContent('標準');
+    expect(region(SECTION).getByText('7種類・PL別あり')).toBeVisible();
+
+    selecting({ templateId: OWN.templateId, name: OWN.name });
+    await open();
+    expect(select()).toHaveTextContent('いつもの卓');
+    expect(region(SECTION).getByText('3種類・PL別あり')).toBeVisible();
+  });
+
+  it(
+    '選ぶとすぐに表示が変わり、保存のボタンを押さなくても保存される',
+    {
+      meta: {
+        criteria: ['sessions.channel-template.select.save#shown-at-once'],
+      },
+    },
+    async () => {
+      const { refresh: receive } = await open();
+      const saving = holdResponse(updateSessionChannelTemplateAction);
+      await choose(/いつもの卓/);
+      expect(select()).toHaveTextContent('いつもの卓');
+      expect(
+        updateSessionChannelTemplateAction,
+      ).toHaveBeenCalledExactlyOnceWith(
+        mockSession.gameSessionId,
+        OWN.templateId,
+      );
+
+      selecting({ templateId: OWN.templateId, name: OWN.name });
+      await receive({});
+      await saving.respond(ok(undefined));
+      expect(select()).toHaveTextContent('いつもの卓');
+    },
+  );
+
+  it(
+    'ほかの主催者のテンプレートが選ばれていれば、その名前と作った人の名前を出す',
+    { meta: { criteria: ['sessions.channel-template.select.other-owner'] } },
+    async () => {
+      selecting({
+        templateId: '01J00000000000000000000009',
+        name: '密談多めの卓',
+        ownerName: 'ミナ',
+      });
+      await open();
+      expect(select()).toHaveTextContent('密談多めの卓');
+      expect(region(SECTION).getByText('ミナのテンプレート')).toBeVisible();
+    },
+  );
+
+  it(
+    '作成済みなら、選ぶ欄の代わりに、使ったテンプレートの名前と「作成済み」の札を出す',
+    { meta: { criteria: ['sessions.channel-template.select.created'] } },
+    async () => {
+      // 選ばれている構成ではなく、作成に使ったものを出す
+      selecting({ created: { templateName: 'テキストのみ' } });
+      vi.mocked(getOwnChannelTemplates).mockResolvedValue(FAILED);
+      await open();
+      const section = region(SECTION);
+      expect(section.getByText('テキストのみ')).toBeVisible();
+      expect(section.getByText('作成済み')).toBeVisible();
+      expect(section.queryByRole('combobox')).not.toBeInTheDocument();
+      expect(section.queryByText('標準')).not.toBeInTheDocument();
+
+      // 使ったテンプレートの名前が記録に無ければ、札だけを出す
+      selecting({ created: { templateName: null } });
+      await open();
+      expect(region(SECTION).getByText('作成済み')).toBeVisible();
+      expect(region(SECTION).queryByText('標準')).not.toBeInTheDocument();
+    },
+  );
+});
+
+describe('チャンネル構成の失敗', () => {
+  it(
+    '変更に失敗すると元の構成に戻して知らせ、選び直して保存できれば知らせを消す',
+    {
+      meta: {
+        criteria: ['sessions.channel-template.error.save-failed'],
+        commonEvidence: ['session-channel-template-save-failed'],
+      },
+    },
+    async () => {
+      await open();
+      for (const { fail, message } of [
+        {
+          fail: () =>
+            vi
+              .mocked(updateSessionChannelTemplateAction)
+              .mockResolvedValueOnce(
+                err({ message: CHANNEL_TEMPLATE_FAILED_MESSAGE }),
+              ),
+          message: 'チャンネル構成を変更できませんでした',
+        },
+        {
+          fail: () =>
+            vi
+              .mocked(updateSessionChannelTemplateAction)
+              .mockResolvedValueOnce(
+                err({ message: CHANNEL_TEMPLATE_MISSING_MESSAGE }),
+              ),
+          message: CHANNEL_TEMPLATE_MISSING_MESSAGE,
+        },
+        {
+          fail: () =>
+            vi
+              .mocked(updateSessionChannelTemplateAction)
+              .mockRejectedValueOnce(new Error('通信が途切れた')),
+          message: UNKNOWN_SAVE_OUTCOME,
+        },
+      ]) {
+        fail();
+        await choose(/いつもの卓/);
+        expect(await screen.findByText(message)).toBeVisible();
+        await waitFor(() => expect(select()).toHaveTextContent('標準'));
+      }
+
+      await choose(/シンプル/);
+      await waitFor(() =>
+        expect(
+          screen.queryByText(UNKNOWN_SAVE_OUTCOME),
+        ).not.toBeInTheDocument(),
+      );
+    },
+  );
+
+  it('開いている間にチャンネルが作られていたら、「作成済み」に変わっても、変更できなかった理由が残る', async () => {
+    const { refresh: receive } = await open();
+    const saving = holdResponse(updateSessionChannelTemplateAction);
+    await choose(/いつもの卓/);
+    selecting({ created: { templateName: '標準' } });
+    await receive({});
+    await saving.respond(err({ message: CHANNELS_CREATED_MESSAGE }));
+    expect(region(SECTION).getByText('作成済み')).toBeVisible();
+    expect(await screen.findByText(CHANNELS_CREATED_MESSAGE)).toBeVisible();
+  });
+
+  it('応答を待つ間に選び直して保存できれば、先の変更の失敗は残らない', async () => {
+    await open();
+    const first = holdResponse(updateSessionChannelTemplateAction);
+    await choose(/いつもの卓/);
+    const second = holdResponse(updateSessionChannelTemplateAction);
+    await choose(/シンプル/);
+    await first.respond(err({ message: CHANNEL_TEMPLATE_FAILED_MESSAGE }));
+    expect(
+      await screen.findByText(CHANNEL_TEMPLATE_FAILED_MESSAGE),
+    ).toBeVisible();
+    await second.respond(ok(undefined));
+    await waitFor(() =>
+      expect(
+        screen.queryByText(CHANNEL_TEMPLATE_FAILED_MESSAGE),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it(
+    'ログインが切れていたら案内を開き、未登録や確認の障害ではその理由を出す',
+    { meta: { commonEvidence: ['session-channel-template-screen-viewer'] } },
+    async () => {
+      for (const reason of ['unregistered', 'unavailable'] as const) {
+        await open();
+        vi.mocked(updateSessionChannelTemplateAction).mockResolvedValueOnce(
+          err({ reason, message: '確認の結果' }),
+        );
+        await choose(/いつもの卓/);
+        expect(
+          await screen.findByText(
+            'チャンネル構成を変更できませんでした。確認の結果',
+          ),
+        ).toBeVisible();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      }
+
+      await open();
+      vi.mocked(updateSessionChannelTemplateAction).mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      await choose(/いつもの卓/);
+      const dialog = await screen.findByRole('dialog');
+      expect(
+        within(dialog).getByText(/チャンネル構成を変更できませんでした/),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    '取得できなければ、欄の代わりに失敗と再試行を出し、画面のほかの部分は使える',
+    {
+      meta: {
+        criteria: ['sessions.channel-template.error.load-failed'],
+        commonEvidence: ['session-channel-template-load-failed'],
+      },
+    },
+    async () => {
+      for (const fail of [
+        () => vi.mocked(getOwnChannelTemplates).mockResolvedValueOnce(FAILED),
+        () =>
+          vi.mocked(getSessionChannelTemplate).mockResolvedValueOnce(FAILED),
+      ]) {
+        fail();
+        await open();
+        const section = region(SECTION);
+        expect(section.getByRole('status')).toHaveTextContent(
+          'チャンネル構成を取得できませんでした',
+        );
+        expect(section.queryByRole('combobox')).not.toBeInTheDocument();
+        refresh.mockClear();
+        await userEvent.click(section.getByRole('button', { name: '再試行' }));
+        expect(refresh).toHaveBeenCalledOnce();
+
+        await userEvent.click(
+          region('GMメモ').getByRole('button', { name: 'GMメモを編集' }),
+        );
+        expect(
+          region('GMメモ').getByRole('textbox', { name: 'GMメモ' }),
+        ).toBeEnabled();
+      }
+    },
+  );
+});

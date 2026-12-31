@@ -1,0 +1,59 @@
+[
+  {
+    "scenarioId": "session-channel-template-stories",
+    "title": "チャンネル構成の欄の操作",
+    "cases": [
+      {
+        "caseId": "storybook-session-channel-template",
+        "title": "構成をキーボードだけで選べ、変更に失敗すると元に戻って読み上げられる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-channel-template-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:33929d0265d89c9842bcacade100dbd424cfea7c70342700fc555752f9c55b40",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "satisfies": ["sessions.channel-template.a11y.select"]
+      },
+      {
+        "caseId": "storybook-session-channel-template-retry",
+        "title": "構成の取得に失敗すると「再試行」で取り直せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-channel-template-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:6fc0391532e19c0ccac3dbf6d2170cafc55dbcd6451479defbfaa9ffd6a3f0fa",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      }
+    ]
+  }
+]

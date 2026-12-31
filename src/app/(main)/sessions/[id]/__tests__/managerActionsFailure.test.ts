@@ -127,7 +127,7 @@ const channelTemplate = {
   run: () => updateSessionChannelTemplateAction(SESSION_ID, 'simple'),
   rpc: '/rpc/set_session_channel_template',
   done: null,
-  failed: err({ message: '構成を変更できませんでした' }),
+  failed: err({ message: 'チャンネル構成を変更できませんでした' }),
   log: 'チャンネル構成の変更のエラー',
   unreadable: null,
 };

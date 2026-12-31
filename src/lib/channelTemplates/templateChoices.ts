@@ -37,6 +37,21 @@ export const summarizeTemplate = ({
 export const othersTemplateLabel = (ownerName: string) =>
   `${ownerName}のテンプレート`;
 
+/** 選んでいる構成の、欄に添える説明。ほかの主催者のものは作った人、それ以外は中身の要約 */
+export const describeTemplate = (
+  templateId: string,
+  ownTemplates: OwnChannelTemplate[],
+  othersTemplate: OthersChannelTemplate | undefined,
+): string | null => {
+  if (templateId === othersTemplate?.templateId)
+    return othersTemplateLabel(othersTemplate.ownerName);
+  const preset = channelTemplatePresetIdSchema.safeParse(templateId);
+  const template = preset.success
+    ? CHANNEL_TEMPLATE_PRESETS[preset.data]
+    : ownTemplates.find((own) => own.templateId === templateId);
+  return template ? summarizeTemplate(template) : null;
+};
+
 /** チャンネル構成の選択肢を、選ばれているほかの主催者のもの・自分のもの・既定のものの順に並べる */
 export const listTemplateChoices = (
   ownTemplates: OwnChannelTemplate[],

@@ -20,7 +20,7 @@
 - id: sessions.channel-template.access.closed-hidden
   kind: behavior
   status: active
-  statement: 終了・中止したセッションでは、作成済みのチャンネルがあるときだけ「Discordのチャンネル」の節が表示される
+  statement: 終了・中止したセッションでは、作成済みのチャンネルがあるか、作成済みかどうかを取得できなかったときだけ「Discordのチャンネル」の節が表示される
 - id: sessions.channel-template.access.manager-only-write
   kind: authorization
   status: active

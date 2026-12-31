@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 
 import { updateSessionChannelTemplateAction } from '../actions';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
+import { loadSessionDetailView } from '../viewModel';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import { createIntegrationAdminClient } from '@/__tests__/helpers/integrationFixture';
@@ -87,6 +88,12 @@ const templateTools = (fixture: ScenarioSearchIntegrationFixture) => {
       if (!result.success) throw result.error;
       return result.data;
     },
+    /** 詳細を開き直したときに画面へ渡るもの */
+    reopen: async (actor: Actor) => {
+      const result = await as(actor, () => loadSessionDetailView(sessionId));
+      if (!result.success) throw result.error;
+      return result.data.channelTemplate;
+    },
   };
 };
 
@@ -138,9 +145,14 @@ describe.sequential('セッションのチャンネル構成の変更', () => {
       },
       async (context) => {
         await withTemplates(context, variant, async (fixture, evidence) => {
-          const { templateOf, choose, shownTo } = templateTools(fixture);
+          const { templateOf, choose, shownTo, reopen } =
+            templateTools(fixture);
           const own = await templateOf(variant, 'いつもの卓');
           expect(await shownTo(variant)).toEqual(STANDARD);
+          expect(await reopen(variant)).toMatchObject({
+            status: 'selectable',
+            templateId: 'standard',
+          });
 
           expect(await choose(variant, own)).toEqual(SAVED);
           expect(await shownTo(variant)).toEqual({
@@ -148,6 +160,12 @@ describe.sequential('セッションのチャンネル構成の変更', () => {
             name: 'いつもの卓',
             ownerName: null,
             created: null,
+          });
+          expect(await reopen(variant)).toMatchObject({
+            status: 'selectable',
+            templateId: own,
+            ownTemplates: [{ templateId: own, name: 'いつもの卓' }],
+            othersTemplate: undefined,
           });
           expect(await choose(variant, 'text_only')).toEqual(SAVED);
           expect(await shownTo(variant)).toEqual({

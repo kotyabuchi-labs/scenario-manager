@@ -15,7 +15,8 @@ export const PLAYER_SLOTS_CONFLICT_MESSAGE =
 /** 開いているあいだに、セッションが終わったか、プレイヤーが参加をやめたとき */
 export const PLAYER_SLOTS_DENIED_MESSAGE =
   'セッションの状態か参加者が変わったため、PC番号を保存できませんでした';
-export const CHANNEL_TEMPLATE_FAILED_MESSAGE = '構成を変更できませんでした';
+export const CHANNEL_TEMPLATE_FAILED_MESSAGE =
+  'チャンネル構成を変更できませんでした';
 /** 開いているあいだに、選ぼうとしたテンプレートが消えたとき */
 export const CHANNEL_TEMPLATE_MISSING_MESSAGE =
   '選んだテンプレートが見つかりません。別の構成を選んでください';

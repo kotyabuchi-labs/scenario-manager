@@ -16,16 +16,7 @@ import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
 
-/** セッションに選ばれているチャンネル構成 */
-type SessionChannelTemplate = {
-  /** 既定のテンプレートの ID か、利用者が作ったテンプレートの ID */
-  templateId: string;
-  name: string;
-  /** 作った人の名前。自分のテンプレートと既定のテンプレートでは null */
-  ownerName: string | null;
-  /** 作成済みのチャンネル。まだ作っていなければ null */
-  created: { templateName: string | null } | null;
-};
+import type { SessionChannelTemplate } from '../interface';
 
 const logger = getAppLogger(['app', 'sessions']);
 
@@ -96,5 +87,3 @@ export const updateSessionChannelTemplate = async (
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };
-
-export type { SessionChannelTemplate };

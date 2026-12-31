@@ -1,14 +1,5 @@
 [
-  "sessions.channel-template.a11y.select",
-  "sessions.channel-template.access.closed-hidden",
-  "sessions.channel-template.access.section-hidden",
   "sessions.channel-template.delete.used-count",
-  "sessions.channel-template.error.load-failed",
-  "sessions.channel-template.error.save-failed",
   "sessions.channel-template.select.create",
-  "sessions.channel-template.select.created",
-  "sessions.channel-template.select.default",
-  "sessions.channel-template.select.other-owner",
-  "sessions.channel-template.select.save#persists",
-  "sessions.channel-template.select.save#shown-at-once"
+  "sessions.channel-template.select.default"
 ]

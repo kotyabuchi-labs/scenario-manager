@@ -83,6 +83,7 @@ const mockDetail = (viewer: Viewer) => {
       systems: [],
       hasAvailabilitySubmission: false,
       canAssignPlayerSlots: false,
+      channelTemplate: undefined,
     }),
   );
 };

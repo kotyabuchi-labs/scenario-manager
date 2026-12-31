@@ -392,5 +392,259 @@
         ]
       }
     ]
+  },
+  {
+    "target": "surface:33929d0265d89c9842bcacade100dbd424cfea7c70342700fc555752f9c55b40",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "構成の変更に失敗すると、失敗の文が支援技術に読み上げられる領域に出る",
+            "evidence": [
+              {
+                "unit": "session-channel-template-save-failed"
+              },
+              {
+                "case": "storybook-session-channel-template",
+                "variants": ["manager-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "選ぶとすぐ保存する欄で、失敗したら元の構成の表示に戻すと決めている",
+          "reference": ".claude/requirements/requirements-sessions-channel-template.md"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で失敗すると、ログインの案内ではなく、変更できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "session-channel-template-screen-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "変更に失敗すると、元の構成の表示に戻る",
+            "evidence": [
+              {
+                "unit": "session-channel-template-save-failed"
+              },
+              {
+                "case": "storybook-session-channel-template",
+                "variants": ["manager-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "続けて選んだ分は、別の構成への変更として後から送る。Next.js が Server Action を1つずつ順に送るので、前の変更と重なったり追い越したりしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplatePicker.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "選ぶだけの操作で取得を独自に行わない。構成の取得の失敗は、同じ節の「再試行」の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplatePicker.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "選ぶだけの操作で取得を独自に行わない。構成の取得の失敗は、同じ節の「再試行」の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplatePicker.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "選ぶだけの操作で取得を独自に行わない。構成の取得の失敗は、同じ節の「再試行」の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplatePicker.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さない",
+            "evidence": [
+              {
+                "unit": "session-channel-template-save-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "session-channel-template-save-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "session-channel-template-screen-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:6fc0391532e19c0ccac3dbf6d2170cafc55dbcd6451479defbfaa9ffd6a3f0fa",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "unit": "section-load-error-retry"
+              },
+              {
+                "case": "storybook-session-channel-template-retry",
+                "variants": ["mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したとき、構成を選ぶ欄を出さずに失敗の文を出す",
+            "evidence": [
+              {
+                "unit": "session-channel-template-load-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことと「再試行」を出し、押すとセッションを取り直す",
+            "evidence": [
+              {
+                "unit": "session-channel-template-load-failed"
+              },
+              {
+                "case": "storybook-session-channel-template-retry",
+                "variants": ["mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗した節には表示済みのデータが無い",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことを、決まった文だけで出す",
+            "evidence": [
+              {
+                "unit": "session-channel-template-load-failed"
+              },
+              {
+                "case": "storybook-session-channel-template-retry",
+                "variants": ["mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        }
+      }
+    ]
   }
 ]

@@ -4215,14 +4215,49 @@
           "reference": "supabase/migrations/20261231100000_add_session_channel_templates.sql"
         },
         {
+          "deltaId": "6d2df55394b1d5cb38b1108f4b4c82b6fc93b777c17e73fea21595ff108f1a2b",
+          "reason": "取得の失敗と「再試行」の部品をほかの画面でも使うために src/components/blocks に移し、画面の操作の ID が変わった。同じ区画の新しい ID の契約で、同じ期待結果を1920pxと390pxで確かめ続ける",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        },
+        {
+          "deltaId": "8ad63122c3d633df60376a97bee81e37b59e197a354c9246e1ad185f85be7840",
+          "reason": "取得の失敗と「再試行」の部品をほかの画面でも使うために src/components/blocks に移し、画面の操作の ID が変わった。同じ区画の新しい ID の契約で、同じ期待結果を1920pxと390pxで確かめ続ける",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        },
+        {
+          "deltaId": "9664070aabc6cba7d18353e1a5a56ec0afd26b15a29d0c86378c20f464520e4c",
+          "reason": "取得の失敗と「再試行」の部品をほかの画面でも使うために src/components/blocks に移し、画面の操作の ID が変わった。同じ区画の新しい ID の契約で、同じ期待結果を1920pxと390pxで確かめ続ける",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        },
+        {
           "deltaId": "a85ba6801373ccefa7fa5f1eb0e41e29e499f35d5c508c8c20f15160d55144ab",
           "reason": "選ばずに実行したときは、標準ではなくセッションに選ばれている構成を使うと決めたので、sessions.channel-template.rule.used-by-default に置き換えた。何も選ばれていなければ標準で作ることも、その約束として専用DBで確かめる",
           "reference": ".claude/requirements/requirements-discord-channels.md#discord.decision.channels-session-template"
         },
         {
+          "deltaId": "c3b2be29217380614ba9d1925c2f5dd6758253c0c3ac4ea247d046f758afb64e",
+          "reason": "取得の失敗と「再試行」の部品をほかの画面でも使うために src/components/blocks に移し、画面の操作の ID が変わった。同じ区画の新しい ID の契約で、同じ期待結果を1920pxと390pxで確かめ続ける",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        },
+        {
+          "deltaId": "dc4c0885a6f0d070a8521b74879c39110d9579ec41a0913f17908dd9de925ff4",
+          "reason": "取得の失敗と「再試行」の部品をほかの画面でも使うために src/components/blocks に移し、画面の操作の ID が変わった。同じ区画の新しい ID の契約で、同じ期待結果を1920pxと390pxで確かめ続ける",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        },
+        {
           "deltaId": "ef41a855f8f8c96dd6c5134e0a8b7c0c4c059888d4b3eb0d68afed2aca3c1f08",
           "reason": "セッションに選ばれたテンプレートの名前と作った人を、そのセッションの主催者にも見せるので、範囲を書いた新しい約束に置き換えた。選ばれていないものが本人にしか返らないことは、同じテストで確かめ続ける",
           "reference": ".claude/requirements/requirements-profile-channel-templates.md#profile.channel-templates.access.read-scope"
+        },
+        {
+          "deltaId": "ef93aac4ef2a1e05e821eae881cfbc543032bd8563ea9da6d2bd7a5b11fb2617",
+          "reason": "取得の失敗と「再試行」の部品をほかの画面でも使うために src/components/blocks に移し、画面の操作の ID が変わった。同じ区画の新しい ID の契約で、同じ期待結果を1920pxと390pxで確かめ続ける",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        },
+        {
+          "deltaId": "ffa675bb2efb2c12b63180e95df9a67bd96ca692699f9f73382e061c1ffab1be",
+          "reason": "取得の失敗と「再試行」の部品をほかの画面でも使うために src/components/blocks に移し、画面の操作の ID が変わった。同じ区画の新しい ID の契約で、同じ期待結果を1920pxと390pxで確かめ続ける",
+          "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
         }
       ]
     }

@@ -2,10 +2,10 @@ import { useId } from 'react';
 import { Calendar, CaretRight, Clock, Plus } from '@phosphor-icons/react/ssr';
 
 import * as styles from '../styles';
-import { SectionLoadError } from './SectionLoadError';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import { ParticipantRoleBadge } from '@/components/blocks/ParticipantRoleBadge';
+import { SectionLoadError } from '@/components/blocks/SectionLoadError';
 import { SessionCard, SessionCardMeta } from '@/components/blocks/SessionCard';
 import { Badge } from '@/components/elements/badge';
 import { LinkButton } from '@/components/elements/link-button';

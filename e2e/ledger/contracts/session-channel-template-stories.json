@@ -1,0 +1,54 @@
+[
+  {
+    "target": "surface:33929d0265d89c9842bcacade100dbd424cfea7c70342700fc555752f9c55b40",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「Discordのチャンネル」のStoryで、構成の欄をキーボードだけで開いて選べる。選ぶとすぐに欄と中身の要約が変わり、変更に失敗すると元の構成に戻って失敗の文が画面上部の読み上げの領域に出る。フォーカスは欄に残る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-template.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplatePicker.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6fc0391532e19c0ccac3dbf6d2170cafc55dbcd6451479defbfaa9ffd6a3f0fa",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの「Discordのチャンネル」の取得に失敗したStoryで、「チャンネル構成を取得できませんでした」と「再試行」が横にはみ出さずに出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取得できると、構成を選ぶ欄に変わる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-template.spec.ts",
+          "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

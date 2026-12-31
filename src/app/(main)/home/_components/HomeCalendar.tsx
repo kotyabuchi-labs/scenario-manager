@@ -4,9 +4,9 @@ import { useId, useState } from 'react';
 import { isNil } from 'ramda';
 
 import * as styles from '../styles';
-import { SectionLoadError } from './SectionLoadError';
 
 import { MiniCalendar } from '@/components/blocks/MiniCalendar';
+import { SectionLoadError } from '@/components/blocks/SectionLoadError';
 import { parseCalendarDate } from '@/lib/dateTime';
 
 type HomeCalendarProps = {

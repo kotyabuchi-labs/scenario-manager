@@ -3,7 +3,7 @@
 import { useId, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
-import * as styles from '../styles';
+import * as styles from './styles';
 
 import { RetryButton } from '@/components/elements/retry-button';
 
@@ -13,7 +13,7 @@ type SectionLoadErrorProps = {
   align?: 'center' | 'start';
 };
 
-/** ホームの取得に失敗したことと、サーバーから取り直す「再試行」を出す。 */
+/** 画面の一部だけを取得できなかったことと、サーバーから取り直す「再試行」を出す。 */
 export const SectionLoadError = ({
   subject,
   align = 'center',
