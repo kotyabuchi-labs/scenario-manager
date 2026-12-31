@@ -1,7 +1,9 @@
 // 全ボードから「同じ意味の表示」の書き方を抜き出して並べる。ずれは同じ観点の行どうしを見比べて見つける。
 // 使い方: node audit.mjs <観点|all> <ボードのフォルダ（project/）>
-// 観点: menu header h1 h2 panel primary ghost count avatar status system role time date focus
+// 観点: menu header h1 h2 panel primary ghost count avatar status system role time date focus copy
+// focus と copy は決まりに反する行だけを出し、1件でもあれば終了コードを 1 にする。
 
+import { COPY_RULE, findCopyViolations } from './copy.mjs';
 import { findFocusViolations } from './focus.mjs';
 
 import fs from 'node:fs';
@@ -23,6 +25,7 @@ const ALL = [
   'time',
   'date',
   'focus',
+  'copy',
 ];
 const [, , whatArg, dirArg] = process.argv;
 if (!whatArg || !dirArg) {
@@ -35,6 +38,7 @@ const OLD = ['Main.dc.html', 'MainFlat.dc.html', 'Detail.dc.html'];
 const files = fs
   .readdirSync(dir)
   .filter((f) => f.endsWith('.dc.html') && !OLD.includes(f));
+let hasCopyViolation = false;
 for (const what of whatArg === 'all' ? ALL : [whatArg]) {
   if (whatArg === 'all') console.log(`\n##### ${what}`);
   for (const f of files) {
@@ -226,8 +230,17 @@ for (const what of whatArg === 'all' ? ALL : [whatArg]) {
       console.log(name.padEnd(22), [...seen].join(' | '));
     }
     if (what === 'focus') {
-      for (const { line, reason } of findFocusViolations(s))
+      for (const { line, reason } of findFocusViolations(s)) {
         console.log(name.padEnd(22), `${line}行目`, reason);
+        process.exitCode = 1;
+      }
+    }
+    if (what === 'copy') {
+      for (const { line, text } of findCopyViolations(s)) {
+        console.log(name.padEnd(22), `${line}行目`, `説明文「${text}」`);
+        hasCopyViolation = true;
+        process.exitCode = 1;
+      }
     }
     if (what === 'role') {
       const seen = new Set();
@@ -239,3 +252,4 @@ for (const what of whatArg === 'all' ? ALL : [whatArg]) {
     }
   }
 }
+if (hasCopyViolation) console.log(`\n${COPY_RULE}`);
