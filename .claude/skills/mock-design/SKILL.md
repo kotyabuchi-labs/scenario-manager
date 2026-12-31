@@ -11,6 +11,7 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
 - キャンバス: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
 - トーンとトークン: [references/tone.md](references/tone.md)
 - 統一ルール（同じ意味は同じ表示）: [references/consistency.md](references/consistency.md)
+- 説明文の要らない UI にする型: [references/ui-over-text.md](references/ui-over-text.md)
 - 部品ファイル: `docs/designs/mocks/frost/parts/*.part.html`
 - スクリプト: `scripts/gen.mjs`（部品からボードを組み立てる）、`scripts/audit.mjs`（全ボードの表示のずれを抜き出す）、`scripts/render.mjs`（ボードを手元で描いて PNG にする。下の「ボードを画像にする」）
 
@@ -19,6 +20,7 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
 1. **同じ意味のものは、どの画面でも同じ形で見せる。** 新しく描く前に、既存のボードで同じ意味のもの（日付、セッションの行、募集カード、参加者、状態、役割など）がどう出ているかを探し、その形をそのまま使う。画面ごとに作り分けない。
 2. **形を変えるなら全画面で変える。** 1画面だけ良くしたくなったら、統一ルールを更新し、同じ表示を使う全ボードを同じ変更でそろえる。
 3. **トーンを崩さない。** 色・面・影・角丸・文字は [references/tone.md](references/tone.md) の値だけを使う。新しい色や大きさを足さない。
+4. **文章で説明せず、UI で伝える。** 説明文を書きたくなったら、説明が要らない形に UI を変えられないかを先に考える（型は [references/ui-over-text.md](references/ui-over-text.md)）。残した説明文は `gen.mjs` が止めるので、見た目に置き換えられない理由を書く（Step 3）。
 
 ## 手順
 
@@ -57,7 +59,10 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
    - `nav`: `home` / `scenario` / `session` / `recruit` / `me` / `feedback` / `settings` / `none`（ほかの人のページなど、どれにも当たらないとき）。
    - `guest: true` で未ログインのサイドメニュー（マイページ・設定を出さない）。通知はサイドメニューに無く、ヘッダーのベルだけが入口（通知のボードは `none`）。
 2. 組み立てる: `node .claude/skills/mock-design/scripts/gen.mjs <画面名> <scratchpad の project フォルダ>`
-3. 共通 CSS のクラス（`panel` `surface` `card` `row` `hrow` `hlist` `u` / `u-host` `field` `opt` `ghost` `toc`）を使い、同じものを部品側で書き直さない。
+3. 説明文があると `gen.mjs` が止まる。見た目に置き換えて文を消す。見本の投稿・規約の本文・元に戻せない操作の注意など、置き換えられない文だけに理由を書く。
+   - 要素: `<p data-copy-ok="見本: 募集文">{{r.desc}}</p>`（中の要素と、`{{項目}}` に入る文字列にも効く。画面全体を囲む要素には付けない）
+   - スクリプト: 同じ行に `// copy-ok: 入力エラー`
+4. 共通 CSS のクラス（`panel` `surface` `card` `row` `hrow` `hlist` `u` / `u-host` `field` `opt` `ghost` `toc`）を使い、同じものを部品側で書き直さない。
 
 **手書きのボード**（Home・SessionsMain など、部品ファイルが無いもの）は、`.dc.html` を直接直す。決まった置き換えが多いときは、置き換え前後の文字列と、当たった件数を確かめるスクリプトで直す（件数が想定と違えば止める）。
 
@@ -69,18 +74,29 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
 2. **全ボードのずれを点検する**: `node .claude/skills/mock-design/scripts/audit.mjs all <project フォルダ>`
    - 観点ごとに全ボードの値が並ぶ。同じ意味なのに値が違う行があれば、統一ルールに合わせて直す。
    - `focus` は、フォーカスの枠の決まり（[references/tone.md](references/tone.md) の「動き」）に反する行だけを出す。0 件にしてから公開する。`gen.mjs` も、部品に同じ違反があると止まる。
+   - `copy` は、理由の無い説明文だけを出す。手書きのボードは `gen.mjs` を通らないので、ここで初めて見つかる。`focus` と同じく、0 件にしてから公開する（1件でもあると終了コードが 1 になる）。
    - 観点: サイドメニュー、ヘッダー、h1・h2 の大きさ、パネル、主ボタン・補助ボタン、件数バッジ、アバター、状態の言葉と色、システムの色、役割の言葉、時間帯・日付の書き方。
 3. [references/consistency.md](references/consistency.md) の「書く前・公開前の点検」を上から確かめる。
 
-### Step 5. 公開する
+### Step 5. レビュー役に見せる
+
+ボードを足した・直したら、公開の前に `mock-reviewer` エージェントに見せる。書いた本人は、説明文を足した理由を知っているので、要らないことに気づきにくい。色や誤字だけの直しでは省いてよい。
+エージェントの一覧に `mock-reviewer` が無い環境（クラウドのスレッドなど）では、汎用のサブエージェントに「`.claude/agents/mock-reviewer.md` を読み、そのとおりにレビューする」と頼む。
+
+1. 渡すもの: 変えたボードの名前と変えた所、部品と `project` フォルダの場所、要件定義書、ユーザーがこのモックについて言ったこと。書いた側の言い分（なぜこの形にしたか）は渡さない。
+2. 返ってきた「直す」は直す。「UI の案」は、約束（表示する条件・操作の結果）が変わらないものは採り、変わるものはユーザーに選んでもらう。採らない案は理由を残す。
+3. 画面の作りを変えたら、もう一度だけ見せる。2回で終わらない指摘は、ユーザーに見せるときに書く。
+
+### Step 6. 公開する
 
 - Artifact の `publish`。`url` はキャンバスの URL、`root` は scratchpad の Artifact フォルダ（`project/` の親）、`files` に変えたボードと `project/canvas.json`（置き場所を変えたとき）を `{"project/X.dc.html": "project/X.dc.html"}` の形で渡す。
 - 新しいボードは `canvas.json` の `boards` と `order` に足す。
-- 見た目の確認（スクリーンショット）はユーザーに頼まれたときだけ行う。確かめていないことは報告で「未確認」と書く。
+- 画像を撮ってユーザーに見せるのは、頼まれたときだけにする（レビュー役が手元で描いて見るのは別）。確かめていないことは報告で「未確認」と書く。
 
-### Step 6. 報告する
+### Step 7. 報告する
 
 - 足した・直したボードを表で示す（画面、置き場所、中身）。
+- レビュー役の UI の案のうち、採ったものと、ユーザーに選んでもらうものを書く。
 - 実装にない中身を描いたもの、統一ルールを変えたもの、モックと実装でずれていると気づいたものを分けて書く。
 - モックで約束（表示する条件・文言・操作の結果）が増えた・変わったら、要件定義書と関連する定義書を同じ変更の中で直す（`tdd-workflow.md` の「決め事・仕様が変わったら」）。
 - 統一ルールを変えたら、[references/consistency.md](references/consistency.md) を同じ変更の中で直す。実装へ伝える変更点の一覧が必要なら `docs/designs/` に書く（例: `docs/designs/mock-consistency-2026-12-02.md`）。
@@ -101,6 +117,7 @@ UI 刷新の基準は、Claude の Design Artifact「画面モック（フロス
 
 ## やらないこと
 
+- 説明文で UI を補わない。検査を通すためだけの理由（「必要なため」など）を書かない。
 - フォーカスの枠を `:focus`・`:focus-within` で書かない。フォーカス中の輪郭を描き込まない（枠はキーボード操作のときだけ。`:focus-visible` を使う）。
 - 絵文字を使わない（アイコンは SVG で描く）。
 - タブを使わない（詳細は節を縦に並べ、右に目次）。

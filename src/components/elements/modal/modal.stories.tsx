@@ -79,6 +79,11 @@ export const Help: Story = {
   },
 };
 
+export const Top: Story = {
+  name: '上端を固定',
+  args: { ...Default.args, placement: 'top' },
+};
+
 export const WithAlert: Story = {
   name: '警告つき',
   args: {

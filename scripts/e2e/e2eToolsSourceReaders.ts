@@ -44,6 +44,11 @@ export const SOURCE_READING_TESTS: readonly { file: string; reason: string }[] =
         'src/components/elements/button/button.tsx を抽出器への入力に使う。',
     },
     {
+      file: 'scripts/e2e/mockCopy.test.ts',
+      reason:
+        'docs/designs/mocks の部品をすべて読み、理由の無い説明文が無いことを確かめる。',
+    },
+    {
       file: 'scripts/e2e/nextE2eConfig.test.ts',
       reason:
         'src/ のファイルの一覧を読み、E2E のビルドの対象が typecheck の対象に入ることを確かめる。',

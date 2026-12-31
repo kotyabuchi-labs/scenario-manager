@@ -3,6 +3,7 @@
 // 部品の書式: 1行目 `@@META {"title":..., "nav":"home", "guest":false, "h":1080}`、以降 `@@CSS` / `@@BODY` / `@@SCRIPT` の区切り
 // nav: home / scenario / session / recruit / notice / me / feedback / settings / none
 
+import { COPY_RULE, findCopyViolations } from './copy.mjs';
 import { findFocusViolations } from './focus.mjs';
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -16,11 +17,13 @@ if (!name || !outDir) {
 const partsDir = resolve(partsDirArg ?? 'docs/designs/mocks/frost/parts');
 const src = readFileSync(join(partsDir, `${name}.part.html`), 'utf8');
 const focusViolations = findFocusViolations(src);
-if (focusViolations.length > 0) {
-  for (const { line, reason } of focusViolations)
-    console.error(`${name}.part.html:${line} ${reason}`);
-  process.exit(1);
-}
+for (const { line, reason } of focusViolations)
+  console.error(`${name}.part.html:${line} ${reason}`);
+const copyViolations = findCopyViolations(src);
+for (const { line, text } of copyViolations)
+  console.error(`${name}.part.html:${line} 説明文「${text}」`);
+if (copyViolations.length > 0) console.error(`\n${COPY_RULE}`);
+if (focusViolations.length + copyViolations.length > 0) process.exit(1);
 const metaLine = src.split('\n')[0].replace('@@META', '').trim();
 const meta = JSON.parse(metaLine);
 const section = (key) => {

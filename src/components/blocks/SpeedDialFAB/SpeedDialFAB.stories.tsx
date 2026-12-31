@@ -1,5 +1,6 @@
 import { SpeedDialFAB } from './SpeedDialFAB';
 
+import { ScenarioQuickSearchProvider } from '@/components/blocks/ScenarioQuickSearch';
 import { AuthProvider } from '@/context';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -14,7 +15,9 @@ const meta = {
   decorators: [
     (Story) => (
       <AuthProvider>
-        <Story />
+        <ScenarioQuickSearchProvider>
+          <Story />
+        </ScenarioQuickSearchProvider>
       </AuthProvider>
     ),
   ],

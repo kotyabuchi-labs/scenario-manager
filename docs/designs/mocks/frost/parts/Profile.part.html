@@ -189,7 +189,7 @@ class Component extends DCLogic {
       : nickname.length > 50 ? '表示名は50文字以内で入力してください' : '';
     const idErr = userName.length < 3 ? 'ユーザーIDは3文字以上で入力してください'
       : userName.length > 30 ? 'ユーザーIDは30文字以内で入力してください'
-      : !/^[a-zA-Z0-9_]+$/.test(userName) ? 'ユーザーIDは英数字とアンダースコアのみ使用できます' : '';
+      : !/^[a-zA-Z0-9_]+$/.test(userName) ? 'ユーザーIDは英数字とアンダースコアのみ使用できます' : ''; // copy-ok: 入力エラー
     const bioOver = bio.length > 500;
     const hasError = nickErr !== '' || idErr !== '' || bioOver;
     const dirty = nickname !== saved.nickname || userName !== saved.userName || bio !== saved.bio;

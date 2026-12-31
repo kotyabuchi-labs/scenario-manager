@@ -8,6 +8,7 @@ import { isNil } from 'ramda';
 
 import { useAuthPrompt } from '../AuthPrompt';
 import { FeedbackModal } from '../FeedbackModal';
+import { useScenarioQuickSearchDialog } from '../ScenarioQuickSearch';
 import { isNavItemActive, MAIN_NAV_ITEMS } from '../SideMenu/navItems';
 import { SpeedDialPanel } from '../SpeedDialFAB/SpeedDialPanel';
 import {
@@ -40,6 +41,7 @@ export const BottomNav = () => {
   const { addMessage, clearOperation } = useSystemMessageActions();
   const { isAuthenticated: isAuthenticatedNow } = useAuth();
   const openAuthPrompt = useAuthPrompt();
+  const openQuickSearch = useScenarioQuickSearchDialog();
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
@@ -61,6 +63,11 @@ export const BottomNav = () => {
   const handleActionClose = () => {
     shouldRestoreFocusRef.current = false;
     close();
+  };
+
+  const handleScenarioSearch = () => {
+    handleActionClose();
+    openQuickSearch(toggleRef);
   };
 
   const handleFeedbackOpen = () => {
@@ -219,6 +226,7 @@ export const BottomNav = () => {
               onClose={handleActionClose}
               onFeedbackOpen={handleFeedbackOpen}
               onShare={handleShare}
+              onScenarioSearch={handleScenarioSearch}
             />
           </section>
           <button

@@ -43,7 +43,7 @@ const leaveWithChanges = async (page: Page, selected: Locator) => {
     for (const [menu, item] of [
       [
         page.getByRole('button', { name: 'メニューを開く', exact: true }),
-        page.getByRole('button', { name: 'シナリオ検索', exact: true }),
+        page.getByRole('button', { name: '募集を探す', exact: true }),
       ],
       [
         page.getByRole('button', { name: /^ユーザーメニュー/ }),

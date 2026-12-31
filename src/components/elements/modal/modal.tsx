@@ -27,6 +27,8 @@ type ModalProps = Pick<
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
   mobileSheet?: boolean;
+  /** top は上端を固定し、中身の高さが変わっても見出しと入力欄を動かさない。mobileSheet とは組み合わせない。 */
+  placement?: 'center' | 'top';
   /** false の間は閉じられない（送信中など）。閉じる要求を親に伝えず、× とハンドルも効かなくする。 */
   dismissible?: boolean;
   showCloseButton?: boolean;
@@ -55,6 +57,7 @@ export const Modal = ({
   footer,
   size = 'md',
   mobileSheet = false,
+  placement = 'center',
   dismissible = true,
   role = 'dialog',
   showCloseButton = true,
@@ -198,7 +201,7 @@ export const Modal = ({
       <Portal>
         <Dialog.Backdrop className={styles.backdrop} />
         <Dialog.Positioner
-          className={styles.positioner({ mobileSheet })}
+          className={styles.positioner({ placement })}
           // biome-ignore lint/plugin: 見えている範囲（キーボードを除く）の位置と高さを CSS 変数で渡す
           style={viewportBox}
         >

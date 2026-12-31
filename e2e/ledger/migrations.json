@@ -3612,6 +3612,16 @@
       ]
     },
     {
+      "base": "899d9da79b3f9dc2cf1a842b2e1c97791168d18b",
+      "policy": [
+        {
+          "deltaId": "0dce8c562f3191ab828c3733a1b442e3fa2e8ac772711a97cd9189c26fdae065",
+          "reason": "日程の確定で状態を先に読むのをやめ、状態を読めなかったときの専用の文言が無くなった。DB の読み書きの失敗をまとめた新しい約束に置き換え、同じテストで確かめ続ける",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md#sessions.decision.schedule-confirm-single-call"
+        }
+      ]
+    },
+    {
       "base": "960109fdff9acacd75da4ae87856aa5f88010873",
       "policy": [
         {

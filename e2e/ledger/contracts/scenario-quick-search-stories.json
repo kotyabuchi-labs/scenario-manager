@@ -1,0 +1,49 @@
+[
+  {
+    "target": "module:src/components/blocks/ScenarioQuickSearch/ScenarioQuickSearchProvider.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxで、入力欄からCtrl+Kで開くと検索欄にフォーカスが移り、Escで元の入力欄に戻る。検索すると先頭の行が選ばれ、↓とEnterだけで2行目の詳細へ移る。高さ360pxの画面でも、↓で最後の行を選ぶと見えるところまでスクロールする。保存していない変更があるときは、詳細へ移るときも、すべて見る一覧へ移るときも、移る前に確認が出て、取りやめると元の入力欄と書きかけの内容が残る。1920・390pxで、メニューの「シナリオ検索」から画面を移らずに開き、結果が6行並んでも画面に収まり、Escで閉じるとメニューを開くボタンにフォーカスが戻る。",
+        "basis": [
+          "src/components/blocks/ScenarioQuickSearch/ScenarioQuickSearchProvider.stories.tsx",
+          ".storybook/tests/scenario-quick-search.spec.ts",
+          ".claude/requirements/requirements-scenarios-quick-search.md"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "keyboard-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "leave-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "menu-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "menu-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
