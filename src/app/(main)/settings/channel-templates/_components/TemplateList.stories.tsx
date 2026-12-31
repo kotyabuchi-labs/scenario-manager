@@ -1,3 +1,5 @@
+import { fn } from 'storybook/test';
+
 import { cocTemplate, fullTemplates, templates } from '../__mocks__/templates';
 import { TemplateList } from './TemplateList';
 
@@ -6,7 +8,12 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta = {
   title: 'Pages/Settings/チャンネル構成/Components/TemplateList',
   component: TemplateList,
-  args: { templates, currentId: cocTemplate.templateId },
+  args: {
+    templates,
+    currentId: cocTemplate.templateId,
+    shareLink: null,
+    onImported: fn(),
+  },
 } satisfies Meta<typeof TemplateList>;
 
 export default meta;

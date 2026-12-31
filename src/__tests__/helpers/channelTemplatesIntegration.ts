@@ -100,7 +100,11 @@ export const templateTools = ({
     /** 新しく開いた画面に届く一覧と、編集の欄に出すもの */
     open: async (actor: Actor, templateId: string | null = null) => {
       const view = await as(actor, () =>
-        getChannelTemplatesViewModel({ template: templateId, from: null }),
+        getChannelTemplatesViewModel({
+          template: templateId,
+          from: null,
+          share: null,
+        }),
       );
       if (view.status !== 'registered') throw new Error(view.status);
       return view;

@@ -478,6 +478,66 @@ test(
 );
 
 test(
+  'ID を入れて内容を見て追加すると、追加したテンプレートの編集へ移る',
+  {
+    tag: [
+      '@case:storybook-channel-templates-import',
+      '@variant:import-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'moving');
+    const open = button(page, 'ID・リンクから取り込む');
+    const dialog = page.getByRole('dialog', {
+      name: 'テンプレートを取り込む',
+      exact: true,
+    });
+    const field = dialog.getByRole('textbox', {
+      name: 'ID か共有リンク',
+      exact: true,
+    });
+    const error = dialog.getByRole('alert');
+
+    for (const close of [
+      () => page.keyboard.press('Escape'),
+      () => button(dialog, 'キャンセル').click(),
+    ]) {
+      await open.click();
+      await expect(field).toHaveValue('');
+      await field.fill('ID ではない文字');
+      await close();
+      await expect(dialog).toHaveCount(0);
+      await expect(open).toBeFocused();
+    }
+
+    await open.click();
+    await field.fill('ID ではない文字');
+    await button(dialog, '内容を見る').click();
+    await expect(error).toBeVisible();
+    await field.fill('k7m2qx9r4tbn');
+    await expect(field).toHaveValue('k7m2qx9r4tbn');
+    await expect(error).toHaveCount(0);
+
+    await button(dialog, '内容を見る').click();
+    await expect(
+      dialog.getByRole('heading', { name: 'いつもの CoC 卓', exact: true }),
+    ).toBeFocused();
+    await expect(dialog.getByText('ミナのテンプレート')).toBeVisible();
+    await expect(
+      dialog.getByRole('list', { name: 'チャンネル' }).getByRole('listitem'),
+    ).toHaveCount(8);
+
+    await button(dialog, '自分のテンプレートに追加').click();
+    await expect(page.getByTestId('move-tracker')).toHaveAttribute(
+      'data-moved-to',
+      /^\/settings\/channel-templates\?template=[0-9A-Z]{26}$/,
+    );
+    await expect(dialog).toHaveCount(0);
+  },
+);
+
+test(
   '変更を残したまま別のテンプレートへ移ろうとすると確認が出て、取りやめると変更が残る',
   {
     tag: [

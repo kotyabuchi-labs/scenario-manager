@@ -1,7 +1,7 @@
 import { waitForMockAction } from '@storybook-mocks/actionDelay';
 import { fn } from 'storybook/test';
 
-import { cocTemplate } from '@/app/(main)/settings/channel-templates/__mocks__/templates';
+import { sharedTemplate } from '@/app/(main)/settings/channel-templates/__mocks__/templates';
 import { ok } from '@/types/result';
 
 import type * as Actions from '../actions';
@@ -31,8 +31,7 @@ export const previewSharedTemplateAction = fn<
   typeof Actions.previewSharedTemplateAction
 >(async () => {
   await waitForMockAction();
-  const { name, channels } = cocTemplate;
-  return ok({ name, channels, ownerName: 'ミナ' });
+  return ok(sharedTemplate);
 });
 
 export const importSharedTemplateAction = fn<

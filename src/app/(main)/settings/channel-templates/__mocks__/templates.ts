@@ -1,7 +1,12 @@
 import { MAX_TEMPLATES_PER_USER } from '@/lib/channelTemplates/schema';
 
 import type { TemplateChannel } from '@/lib/channelTemplates/schema';
-import type { SavedChannelTemplate, TemplateSelection } from '../interface';
+import type {
+  OpenedShareLink,
+  SavedChannelTemplate,
+  SharedChannelTemplate,
+  TemplateSelection,
+} from '../interface';
 
 const channel = (
   name: string,
@@ -63,4 +68,15 @@ export const editingCoc: TemplateSelection = {
   status: 'saved',
   template: cocTemplate,
   sessionCount: 2,
+};
+
+export const sharedTemplate: SharedChannelTemplate = {
+  name: cocTemplate.name,
+  channels: cocTemplate.channels,
+  ownerName: 'ミナ',
+};
+
+export const openedShareLink: OpenedShareLink = {
+  input: 'K7M2-QX9R-4TBN',
+  result: { success: true, data: sharedTemplate },
 };

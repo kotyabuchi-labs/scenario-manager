@@ -7119,6 +7119,23 @@
     {
       "file": ".storybook/tests/channel-templates.spec.ts",
       "titlePath": [
+        "ID を入れて内容を見て追加すると、追加したテンプレートの編集へ移る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"ID を入れて内容を見て追加すると、追加したテンプレートの編集へ移る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "d38258b7973ebf60ece2eaf0c810e68873a852a73898cdfd7690b6d53b00c615",
+      "serialGroup": null,
+      "caseId": "storybook-channel-templates-import",
+      "variant": "import-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/channel-templates.spec.ts",
+      "titlePath": [
         "PCでは一覧と並び・見本が横に並び、設定を手前に重ねて開き、ドラッグと設定の変更が並びと見本に反映される"
       ],
       "project": "",

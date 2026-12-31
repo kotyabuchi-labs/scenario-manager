@@ -9,6 +9,7 @@ import {
   cocTemplate,
   editingCoc,
   fullTemplates,
+  openedShareLink,
   templates,
 } from './__mocks__/templates';
 import { ChannelTemplates } from './_components/ChannelTemplates';
@@ -23,7 +24,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta = {
   title: 'Pages/Settings/チャンネル構成',
   component: ChannelTemplates,
-  args: { templates, selection: editingCoc },
+  args: { templates, selection: editingCoc, shareLink: null },
   parameters: {
     layout: 'fullscreen',
     nextjs: {
@@ -62,6 +63,16 @@ export const Shared: Story = {
 export const SharedMobile: Story = {
   ...Shared,
   name: '共有中（スマホ）',
+  globals: mobile,
+};
+
+export const OpenedShareLink: Story = {
+  name: '共有リンクを開いた',
+  args: { selection: { status: 'none' }, shareLink: openedShareLink },
+};
+export const OpenedShareLinkMobile: Story = {
+  ...OpenedShareLink,
+  name: '共有リンクを開いた（スマホ）',
   globals: mobile,
 };
 

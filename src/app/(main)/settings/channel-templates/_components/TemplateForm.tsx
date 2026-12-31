@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { ArrowLeft, ShareNetwork, Trash } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
@@ -41,6 +41,8 @@ type TemplateFormProps = {
   editing: SavedChannelTemplate | TemplateSource;
   /** 削除すると「標準」に変わるセッションの数。取得できなければ null */
   sessionCount: number | null;
+  /** 開いたときに見出しへフォーカスを移すか。取り込んだ直後は、押したボタンが無くなっているため */
+  isTitleFocused: boolean;
   onCreated: (templateId: string) => void;
   onDeleted: () => void;
 };
@@ -49,6 +51,7 @@ type TemplateFormProps = {
 export const TemplateForm = ({
   editing,
   sessionCount,
+  isTitleFocused,
   onCreated,
   onDeleted,
 }: TemplateFormProps) => {
@@ -98,6 +101,10 @@ export const TemplateForm = ({
   const { shareId, setShareId } = useShareId(
     typeof editing === 'string' ? null : editing.shareId,
   );
+
+  useEffect(() => {
+    if (isTitleFocused) titleRef.current?.focus();
+  }, [isTitleFocused]);
 
   const issues = findTemplateIssues({ name, channels });
   const isNameTouched = dirtyFields.name === true || submitCount > 0;

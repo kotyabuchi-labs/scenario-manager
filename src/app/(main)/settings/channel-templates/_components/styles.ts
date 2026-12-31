@@ -197,6 +197,8 @@ export const list_empty = css({
 
 /** 編集と並べる幅では、面のいちばん下に置く */
 export const list_new = css({
+  display: 'grid',
+  gap: '2',
   '@container two-pane-shell (min-width: 1072px)': { order: '1', mt: 'auto' },
 });
 
@@ -759,11 +761,46 @@ export const position_text = css({
   fontSize: 'sm',
 });
 
-export const share = css({ display: 'grid', gap: '4' });
+export const dialogBody = css({ display: 'grid', gap: '4' });
 
 /** 欄とボタン。ボタンの文言が変わっても、どの欄でも同じ幅にする */
 export const copyField = css({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr) token(sizes.40)',
   gap: '2',
+});
+
+export const shared_header = css({ display: 'grid', gap: '1' });
+
+export const shared_name = css({
+  color: 'text.title',
+  fontSize: 'lg',
+  fontWeight: 'bold',
+  overflowWrap: 'anywhere',
+  borderRadius: 'sm',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const shared_channels = css({
+  display: 'grid',
+  gap: '0.5',
+  p: '1.5',
+  borderRadius: '2xl',
+  bg: 'bg.subtle',
+});
+
+export const shared_channel = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+  px: '2.5',
+  py: '2',
+});
+
+export const shared_labels = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '1',
+  ms: 'auto',
 });

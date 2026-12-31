@@ -13,6 +13,7 @@ const meta = {
   args: {
     editing: cocTemplate,
     sessionCount: 0,
+    isTitleFocused: false,
     onCreated: fn(),
     onDeleted: fn(),
   },

@@ -4,17 +4,14 @@ import { useOptimistic, useState, useTransition } from 'react';
 import { isNil } from 'ramda';
 
 import { setTemplateSharedAction } from '../actions';
+import { describeFailure } from './describeFailure';
 import { ShareFields } from './ShareFields';
 import * as styles from './styles';
 
 import { useLoginExpiredPrompt } from '@/components/blocks/AuthPrompt';
 import { LabeledSwitch } from '@/components/blocks/LabeledSwitch';
 import { Modal } from '@/components/elements/modal';
-import {
-  isLoginExpired,
-  saveFailureMessage,
-  UNKNOWN_SAVE_OUTCOME,
-} from '@/lib/saveFailureMessage';
+import { isLoginExpired, UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
 
 const SHARE_FAILED_SUMMARY = '共有の設定を変えられませんでした';
 
@@ -53,11 +50,7 @@ export const ShareTemplateDialog = ({
           onOpenChange({ open: false });
           showLoginExpired(SHARE_FAILED_SUMMARY);
         } else {
-          setError(
-            'reason' in result.error
-              ? saveFailureMessage(SHARE_FAILED_SUMMARY, result.error)
-              : result.error.message,
-          );
+          setError(describeFailure(SHARE_FAILED_SUMMARY, result.error));
         }
       } catch {
         setError(UNKNOWN_SAVE_OUTCOME);
@@ -76,7 +69,7 @@ export const ShareTemplateDialog = ({
       dismissible={!isPending}
       initialFocus="close"
     >
-      <div className={styles.share}>
+      <div className={styles.dialogBody}>
         <LabeledSwitch
           label="リンクと ID で共有"
           checked={isShared}

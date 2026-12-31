@@ -6,15 +6,12 @@ import { equals, isNil } from 'ramda';
 import {
   deleteChannelTemplate,
   getOwnChannelTemplate,
-  getSharedChannelTemplate,
   insertChannelTemplate,
   shareChannelTemplate,
   unshareChannelTemplate,
   updateChannelTemplate,
 } from './adapter';
 import {
-  SHARED_TEMPLATE_NOT_FOUND_MESSAGE,
-  SHARED_TEMPLATE_READ_FAILED_MESSAGE,
   TEMPLATE_CONFLICT_MESSAGE,
   TEMPLATE_DELETE_FAILED_MESSAGE,
   TEMPLATE_IMPORT_FAILED_MESSAGE,
@@ -23,10 +20,10 @@ import {
   TEMPLATE_UNSHARE_FAILED_MESSAGE,
 } from './messages';
 import { templateTargetSchema } from './schema';
+import { readSharedTemplate } from './sharedTemplate';
 
 import { toActionFailure } from '@/lib/actionFailure';
 import { channelTemplateSchema } from '@/lib/channelTemplates/schema';
-import { parseShareId } from '@/lib/channelTemplates/shareId';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
@@ -128,21 +125,6 @@ export const setTemplateSharedAction = async (
 
   revalidatePath(TEMPLATES_PATH);
   return ok({ shareId: changed.data });
-};
-
-const readSharedTemplate = async (
-  input: string,
-): Promise<Result<SharedChannelTemplate, SaveFailure>> => {
-  const shareId = parseShareId(input);
-  if (isNil(shareId))
-    return err({ message: SHARED_TEMPLATE_NOT_FOUND_MESSAGE });
-  const shared = await getSharedChannelTemplate(shareId);
-  if (!shared.success) {
-    return err({ message: SHARED_TEMPLATE_READ_FAILED_MESSAGE });
-  }
-  return isNil(shared.data)
-    ? err({ message: SHARED_TEMPLATE_NOT_FOUND_MESSAGE })
-    : ok(shared.data);
 };
 
 /** 入力された ID か共有リンクから、共有中のテンプレートの内容を返す */
