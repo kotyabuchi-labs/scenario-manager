@@ -141,6 +141,14 @@ lefthook の pre-push（`scripts/pre-push-check.mjs`）は、`src`・`e2e`・`sc
 - hotfix を develop に戻す PR の分は、本番に適用済みなので足さない
 - GitHub に書き込めない、または develop に入るのを見届けられないセッションは、足す行をそのままユーザーに伝える
 
+### 脆弱性の修正 PR（Dependabot）
+脆弱性のあるライブラリの更新は、Dependabot が本番用と開発用の2組にまとめて develop に PR を出す（`.github/dependabot.yml`）。
+
+- 自動ではマージしない。変更の履歴と lockfile の差分を読み、CI が通ったらキューに入れる
+- 本番のビルドは develop への PR の CI では流れない。Next.js・OpenNext・wrangler とその依存が変わるときは、手元で `pnpm build:cloudflare` を流す
+- 大きな版上げが混ざる・CI が落ちるときは、別のブランチで1つずつ上げる。develop に入ると、Dependabot の PR は自動で閉じる
+- 上流が版を固定していて上げられないものは PR にならず、警告だけが残る。上流の更新を待ち、`overrides` で差し替えるのは、アプリから実際に影響を受けるときだけにする
+
 ### PR を作ったら構成図を判断する
 PR の Artifacts タブのうち、画面の見比べ（Visual Diff）は CI（`pr-visual-diff.yml`）が push のたびに自動で付ける。構成図（Architecture）は自動では付かないので、PR を作ったら（`/build-feature` の流れでも、バグ修正や単発の PR でも）、データの流れ・層の分け方・3ファイル以上のつながり・CI や開発用の道具の流れが変わるかを確かめ、変わるなら `/pr-artifact` で付ける。変わらなければ付けない。
 
