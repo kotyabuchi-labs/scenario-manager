@@ -98,6 +98,7 @@ it('応答が返るまで、ボタンを押しても入力欄で Enter を押し
   render(
     <JotaiProvider>
       <SessionFormContainer
+        ownTemplates={[]}
         systems={mockSystems}
         currentUserId="viewer"
         creatorName="あかね"
@@ -133,6 +134,7 @@ it(
         <JotaiProvider>
           <SystemMessage />
           <SessionFormContainer
+            ownTemplates={[]}
             systems={mockSystems}
             currentUserId="viewer"
             creatorName="あかね"

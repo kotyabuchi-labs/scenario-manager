@@ -13,6 +13,7 @@ export const rescheduleSessionAction = vi.fn();
 export const updateBasicInfoAction = vi.fn();
 export const updateCharacterSheetAction = vi.fn();
 export const updateMemoAction = vi.fn();
+export const updateSessionChannelTemplateAction = vi.fn();
 export const updateSessionPhaseAction = vi.fn();
 export const upsertLinkAction = vi.fn();
 export const withdrawFromSessionAction = vi.fn();

@@ -20,7 +20,7 @@
 
 ### 範囲外
 
-通常の作成手順と入力の項目は [旧セッション進行要件](requirements-session-flow.md) を参照する。セッションの公開範囲は [セッションの共通要件](requirements-sessions.md) が持つ。
+通常の作成手順と入力の項目は [旧セッション進行要件](requirements-session-flow.md) を参照する。セッションの公開範囲は [セッションの共通要件](requirements-sessions.md) が持つ。Discord のチャンネル構成を選ぶ欄は [セッションのチャンネル構成](requirements-sessions-channel-template.md) が持つ。
 
 ## 4. 利用者の流れ
 

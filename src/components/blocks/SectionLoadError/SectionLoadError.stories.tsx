@@ -3,7 +3,7 @@ import { SectionLoadError } from './SectionLoadError';
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Home/ホーム/Components/SectionLoadError',
+  title: 'Blocks/SectionLoadError',
   component: SectionLoadError,
   tags: ['autodocs'],
   parameters: { layout: 'padded' },

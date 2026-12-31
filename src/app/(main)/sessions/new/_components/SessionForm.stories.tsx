@@ -1,3 +1,4 @@
+import { mockOwnTemplates } from '../../__mocks__/ownTemplates';
 import {
   filledSessionValues,
   mockSystems,
@@ -10,6 +11,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta = {
   title: 'Pages/Sessions/作成/Components/SessionForm',
   component: SessionForm,
+  args: { systems: mockSystems, ownTemplates: mockOwnTemplates },
   parameters: {
     layout: 'fullscreen',
   },
@@ -25,9 +27,6 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {
   name: '既定',
-  args: {
-    systems: mockSystems,
-  },
 };
 
 /**
@@ -36,7 +35,6 @@ export const Default: Story = {
 export const WithScenario: Story = {
   name: 'シナリオあり',
   args: {
-    systems: mockSystems,
     initialScenario: scenarioFixture,
     defaultValues: {
       sessionName: '狂気山脈セッション',
@@ -51,7 +49,6 @@ export const WithScenario: Story = {
 export const Filled: Story = {
   name: '入力済み',
   args: {
-    systems: mockSystems,
     defaultValues: filledSessionValues,
   },
 };
@@ -62,7 +59,6 @@ export const Filled: Story = {
 export const MinimalRequired: Story = {
   name: '必須項目のみ',
   args: {
-    systems: mockSystems,
     defaultValues: {
       sessionName: 'シンプルなセッション',
       sessionDescription: '気軽に遊びましょう',
@@ -76,7 +72,6 @@ export const MinimalRequired: Story = {
 export const FollowersOnly: Story = {
   name: 'フォロワーのみ',
   args: {
-    systems: mockSystems,
     defaultValues: {
       sessionName: '身内向けセッション',
       sessionDescription: 'フォロワーだけに募集します',
@@ -91,7 +86,6 @@ export const FollowersOnly: Story = {
 export const LinkOnly: Story = {
   name: 'URLを知っている人だけ',
   args: {
-    systems: mockSystems,
     defaultValues: {
       sessionName: '身内向けセッション',
       sessionDescription: 'いつもの面子で遊びます',
@@ -106,7 +100,6 @@ export const LinkOnly: Story = {
 export const WithErrors: Story = {
   name: 'エラーあり',
   args: {
-    systems: mockSystems,
     errors: {
       sessionName: { message: 'セッション名は必須です', type: 'required' },
       sessionDescription: { message: '募集文は必須です', type: 'required' },
@@ -120,7 +113,6 @@ export const WithErrors: Story = {
 export const Submitting: Story = {
   name: '送信中',
   args: {
-    systems: mockSystems,
     isSubmitting: true,
     defaultValues: {
       sessionName: 'テストセッション',

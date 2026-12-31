@@ -60,4 +60,5 @@ export const fullTemplates: SavedChannelTemplate[] = Array.from(
 export const editingCoc: TemplateSelection = {
   status: 'saved',
   template: cocTemplate,
+  sessionCount: 2,
 };

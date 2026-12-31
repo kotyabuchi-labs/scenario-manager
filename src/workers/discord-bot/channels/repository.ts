@@ -75,12 +75,15 @@ export const SESSION_COLUMNS =
 export const MEMBER_COLUMNS =
   'user_id, participant_type, approved_at, created_at, session_player_slots(slot)';
 
+type Tables = Database['public']['Tables'];
+type TemplateRow = Pick<
+  Tables['discord_channel_templates']['Row'],
+  'name' | 'channels'
+>;
+
 type RequesterRow = Pick<ChannelUserRow, 'discord_account_id'> & {
-  /** 指定したテンプレート。自分のものでなければ空 */
-  discord_channel_templates: Pick<
-    Database['public']['Tables']['discord_channel_templates']['Row'],
-    'channels'
-  >[];
+  /** 指定したテンプレート。指定していないか、自分のものでなければ空 */
+  discord_channel_templates: TemplateRow[];
 };
 
 /**
@@ -90,15 +93,16 @@ type RequesterRow = Pick<ChannelUserRow, 'discord_account_id'> & {
 export const fetchRequester = (
   env: DiscordBotEnv,
   userId: string,
-  templateId: string,
+  templateId: string | null,
 ) =>
   toSingle(
     toResult<RequesterRow>(
       createBotDbClient(env)
         .from('users')
-        .select('discord_account_id, discord_channel_templates(channels)')
+        .select('discord_account_id, discord_channel_templates(name, channels)')
         .eq('user_id', userId)
-        .eq('discord_channel_templates.template_id', templateId)
+        // 指定していなければ、どの行にも一致しない値にして空にする
+        .eq('discord_channel_templates.template_id', templateId ?? '')
         .limit(1),
     ),
   );
@@ -106,6 +110,13 @@ export const fetchRequester = (
 /** 作成するセッションと、確定した日程（日程の調整中なら前回の日程が残ることがある） */
 type CreationSessionRow = ChannelSessionRow & {
   game_schedule_time_blocks: { start_at: string }[];
+  /** セッションに選ばれている構成。標準なら null */
+  session_channel_templates:
+    | (Pick<
+        Tables['session_channel_templates']['Row'],
+        'preset_id' | 'template_id'
+      > & { discord_channel_templates: TemplateRow | null })
+    | null;
 };
 
 /** チャンネル作成に必要なセッション情報 */
@@ -114,7 +125,9 @@ export const fetchCreationSession = (env: DiscordBotEnv, sessionId: string) =>
     toResult<CreationSessionRow>(
       createBotDbClient(env)
         .from('game_sessions')
-        .select(`${SESSION_COLUMNS}, game_schedule_time_blocks(start_at)`)
+        .select(
+          `${SESSION_COLUMNS}, game_schedule_time_blocks(start_at), session_channel_templates(preset_id, template_id, discord_channel_templates(name, channels))`,
+        )
         .eq('game_session_id', sessionId)
         .limit(1),
     ),
@@ -151,7 +164,12 @@ type LockOutcome = 'ACQUIRED' | 'ALREADY_EXISTS' | 'IN_PROGRESS' | 'NO_GUILD';
  */
 export const acquireCreationLock = async (
   env: DiscordBotEnv,
-  lock: { sessionId: string; guildId: string; templateId: string },
+  lock: {
+    sessionId: string;
+    guildId: string;
+    templateId: string;
+    templateName: string;
+  },
   now: Date,
 ): Promise<Result<LockOutcome>> => {
   try {
@@ -160,6 +178,7 @@ export const acquireCreationLock = async (
       session_id: lock.sessionId,
       guild_id: lock.guildId,
       template_id: lock.templateId,
+      template_name: lock.templateName,
       is_ready: false,
       category_id: null,
       category_name: null,
@@ -304,4 +323,4 @@ export const releaseCreationLock = (env: DiscordBotEnv, sessionId: string) =>
       .eq('is_ready', false),
   );
 
-export type { CreationSessionRow, LockOutcome };
+export type { CreationSessionRow, LockOutcome, RequesterRow, TemplateRow };

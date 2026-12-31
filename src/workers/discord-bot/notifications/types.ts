@@ -22,10 +22,14 @@ type SessionRow = Pick<
   | 'schedule_phase'
   | 'manager_ids'
   | 'rescheduled_at'
->;
+> & {
+  scenario: Pick<Tables['scenarios']['Row'], 'name'> | null;
+  /** GM。決まっていなければ null */
+  keeper: Pick<Tables['users']['Row'], 'nickname'> | null;
+};
 type ScheduleBlockRow = Pick<
   Tables['game_schedule_time_blocks']['Row'],
-  'game_schedule_time_block_id' | 'session_id' | 'start_at'
+  'game_schedule_time_block_id' | 'session_id' | 'start_at' | 'end_at'
 >;
 type ParticipantRow = Pick<
   Tables['session_participants']['Row'],

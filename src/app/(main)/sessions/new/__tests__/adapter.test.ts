@@ -138,6 +138,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'specify',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -183,6 +184,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -209,6 +211,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -231,6 +234,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -254,6 +258,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -276,6 +281,7 @@ describe('Session Management Adapter', () => {
         isBeginnerFriendly: false,
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -298,6 +304,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
       const nonExistentUserId = 'non-existent-user-id';
 
@@ -320,6 +327,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);

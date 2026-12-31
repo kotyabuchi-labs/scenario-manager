@@ -26,10 +26,12 @@ import {
   updateSessionPhase,
   upsertSessionLink,
 } from './adapter';
+import { updateSessionChannelTemplate } from './channelTemplateAdapter';
 import {
   ADD_PARTICIPANT_FAILED_MESSAGE,
   APPLICATION_FAILED_MESSAGE,
   BASIC_INFO_FAILED_MESSAGE,
+  CHANNEL_TEMPLATE_FAILED_MESSAGE,
   CHARACTER_SHEET_FAILED_MESSAGE,
   INVALID_SESSION_ID_MESSAGE,
   MEMO_FAILED_MESSAGE,
@@ -61,6 +63,7 @@ import {
   isUserFacingError,
   toActionFailure,
 } from '@/lib/actionFailure';
+import { channelTemplateIdSchema } from '@/lib/channelTemplates/presets';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
@@ -596,6 +599,40 @@ export const savePlayerSlotsAction = async (
     if (!result.success) {
       logger.error`PC番号の保存のエラー: ${result.error}`;
       // 開いているあいだに変わっていたので、いまの番号と参加者を画面に届ける
+      if (isUserFacingError(result.error)) revalidateSession(sessionId);
+      return err(toActionFailure(result.error, failureMessage));
+    }
+
+    revalidateSession(sessionId);
+    return ok(undefined);
+  } catch (e) {
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
+  }
+};
+
+/**
+ * Discord のチャンネルの構成を選び直す（主催者のみ。主催者かは DB の関数が確かめる）
+ */
+export const updateSessionChannelTemplateAction = async (
+  sessionId: string,
+  templateId: string,
+): Promise<Result<void, SaveFailure>> => {
+  const failureMessage = CHANNEL_TEMPLATE_FAILED_MESSAGE;
+  if (!isValidUlid(sessionId)) {
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
+  }
+  const parsed = channelTemplateIdSchema.safeParse(templateId);
+  if (!parsed.success) return err({ message: failureMessage });
+
+  try {
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+
+    const result = await updateSessionChannelTemplate(sessionId, parsed.data);
+    if (!result.success) {
+      logger.error`チャンネル構成の変更のエラー: ${result.error}`;
+      // 開いているあいだに変わっていたので、いまの構成を画面に届ける
       if (isUserFacingError(result.error)) revalidateSession(sessionId);
       return err(toActionFailure(result.error, failureMessage));
     }

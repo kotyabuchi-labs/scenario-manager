@@ -75,6 +75,7 @@ type ManageableGuild = { guildId: string; guildName: string };
 type CreatedSessionChannels = {
   guildId: string;
   categoryId: string;
+  templateName: string;
   /** 最初のテキストチャンネルへのリンク（カテゴリ自体はリンクできない） */
   channelUrl: string;
   /** 作成した PC 別チャンネルの数（上限で切り詰めた場合は募集人数より少ない） */

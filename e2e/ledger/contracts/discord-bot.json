@@ -25,6 +25,52 @@
             ]
           }
         ]
+      },
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、GMがテンプレートを選ばずに作る。何も選ばれていなければ標準、作成者が自分のテンプレートか既定の構成を選んでいればその構成で作られ、テンプレートを直したあとは直した内容になる。選んで作ったときは、選んだものが優先される。使ったテンプレートのIDと名前が作成の記録に残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/workers/discord-bot/channels/__tests__/sessionTemplate.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、GMが作成者のテンプレートのIDを自分で指定すると、セッションの構成に選ばれているかどうかによらず、テンプレートが見つからないことが返り、チャンネルも作成の記録も作られない。",
+        "basis": [
+          ".claude/requirements/requirements-discord-channels.md",
+          "src/workers/discord-bot/channels/__tests__/sessionTemplate.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
       }
     ],
     "notApplicable": []

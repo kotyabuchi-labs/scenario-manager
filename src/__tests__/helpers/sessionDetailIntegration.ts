@@ -24,6 +24,7 @@ export const DETAIL_ACTIONS = {
   cancel: `${ACTIONS}#cancelSessionAction`,
   reschedule: `${ACTIONS}#rescheduleSessionAction`,
   playerSlots: `${ACTIONS}#savePlayerSlotsAction`,
+  channelTemplate: `${ACTIONS}#updateSessionChannelTemplateAction`,
 } as const;
 
 const REVIEW_ACTIONS =

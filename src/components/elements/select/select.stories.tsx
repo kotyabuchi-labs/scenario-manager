@@ -89,6 +89,26 @@ export const Multiple: Story = {
   },
 };
 
+/** 見出しごとにまとめ、2行目に説明を出す */
+export const Grouped: Story = {
+  name: '見出しと説明',
+  args: {
+    'aria-label': '果物',
+    items: [
+      { label: 'りんご', value: 'apple', group: '国産', description: '青森' },
+      { label: 'みかん', value: 'orange', group: '国産', description: '愛媛' },
+      {
+        label: 'バナナ',
+        value: 'banana',
+        group: '輸入',
+        description: 'フィリピン・エクアドル・グアテマラ',
+      },
+    ],
+    defaultValue: ['orange'],
+    defaultOpen: true,
+  },
+};
+
 /**
  * 無効な選択肢を含む
  */

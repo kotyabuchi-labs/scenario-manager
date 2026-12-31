@@ -84,6 +84,9 @@ export const ChannelTemplates = ({
                   ? selection.template
                   : selection.draft
               }
+              sessionCount={
+                selection.status === 'saved' ? selection.sessionCount : 0
+              }
               onCreated={handleCreated}
               onDeleted={handleDeleted}
             />

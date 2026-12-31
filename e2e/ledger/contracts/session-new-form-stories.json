@@ -1220,5 +1220,31 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:def91296dbc26babcddd6932996a7b7e6a3a0209c00c80e016553af61cda0870",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの空のセッション作成Storyで「Discordのチャンネル構成」に「標準」が選ばれていて、キーボードで開いて次の構成を選ぶと欄の表示が変わり、フォーカスが欄に残る。",
+        "basis": [
+          "src/app/(main)/sessions/new/NewSessionPage.stories.tsx",
+          ".storybook/tests/session-new-form.spec.ts",
+          "src/app/(main)/sessions/new/_components/ChannelTemplateField.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

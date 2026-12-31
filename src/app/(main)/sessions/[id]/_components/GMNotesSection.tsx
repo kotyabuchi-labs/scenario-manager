@@ -3,7 +3,7 @@
 import { useId, useOptimistic, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { LockSimple, PencilSimple } from '@phosphor-icons/react/ssr';
+import { PencilSimple } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateMemoAction } from '../actions';
@@ -11,10 +11,10 @@ import { MEMO_FAILED_MESSAGE } from '../messages';
 import { type SessionMemoValues, sessionMemoSchema } from '../schema';
 import { parseMemoDraft } from '../sessionFormDrafts';
 import * as styles from '../styles';
+import { ManagerOnlyBadge } from './ManagerOnlyBadge';
 import { useFocusOnSaveError } from './useFocusOnSaveError';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
-import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea/textarea';
@@ -103,13 +103,7 @@ export const GMNotesSection = ({
         <h2 id={titleId} className={styles.sectionTitle}>
           GMメモ
         </h2>
-        <Badge
-          size="xs"
-          variant="muted"
-          icon={<LockSimple size={12} aria-hidden="true" />}
-        >
-          主催者だけに表示
-        </Badge>
+        <ManagerOnlyBadge />
         {showEditButton && !isEditing && (
           <Button
             type="button"

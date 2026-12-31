@@ -8,6 +8,7 @@ import {
   useWatch,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { isNil } from 'ramda';
 
 import { creationSections } from '../creationSections';
 import {
@@ -25,7 +26,10 @@ import { SessionSubmitBar } from './SessionSubmitBar';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
 import { ScrollArea } from '@/components/elements/scroll-area';
+import { DEFAULT_TEMPLATE_ID } from '@/lib/channelTemplates/presets';
+import { availableTemplateId } from '@/lib/channelTemplates/templateChoices';
 
+import type { OwnChannelTemplate } from '@/lib/channelTemplates/templateChoices';
 import type { UserSummary } from '../../memberSearch/actions';
 import type { ScenarioSummary, SystemSummary } from '../interface';
 import type { SessionDraft } from '../sessionDraft';
@@ -41,6 +45,8 @@ type SessionFormProps = {
   isSubmitting?: boolean;
   errors?: FieldErrors<SessionFormInput>;
   systems: SystemSummary[];
+  /** 自分のチャンネル構成のテンプレート。取得できなければ null */
+  ownTemplates: OwnChannelTemplate[] | null;
   currentUserId?: string | undefined;
   creatorName?: string;
   initialScenario?: ScenarioSummary | undefined;
@@ -56,6 +62,7 @@ export const SessionForm = ({
   isSubmitting = false,
   errors: externalErrors,
   systems,
+  ownTemplates,
   currentUserId,
   creatorName = '',
   initialScenario,
@@ -84,6 +91,8 @@ export const SessionForm = ({
       scheduleType: defaultValues?.scheduleType ?? 'later',
       creatorParticipantType: defaultValues?.creatorParticipantType ?? 'KEEPER',
       invitedMembers: defaultValues?.invitedMembers ?? [],
+      channelTemplateId:
+        defaultValues?.channelTemplateId ?? DEFAULT_TEMPLATE_ID,
     },
   });
   const { handleSubmit, control, setValue, formState } = formMethod;
@@ -116,6 +125,13 @@ export const SessionForm = ({
       return true;
     });
   }, [creatorParticipantType, currentUserId, invitedMembers]);
+
+  const chosenTemplateId =
+    useWatch({ name: 'channelTemplateId', control }) ?? DEFAULT_TEMPLATE_ID;
+  // 一覧を取得できていないときは、選んだものが残っているか分からないので変えない
+  const channelTemplateId = isNil(ownTemplates)
+    ? chosenTemplateId
+    : availableTemplateId(chosenTemplateId, ownTemplates);
 
   const handleScenarioSelect = (scenario: ScenarioSummary | null) => {
     setValue('scenarioId', scenario?.scenarioId ?? null, { shouldDirty: true });
@@ -153,6 +169,7 @@ export const SessionForm = ({
       invitedMembers: data.invitedMembers ?? [],
       scheduleType: data.scheduleType ?? 'later',
       creatorParticipantType: data.creatorParticipantType ?? 'KEEPER',
+      channelTemplateId,
     };
     onSubmit?.(normalizedData, {
       scenario: selectedScenario,
@@ -204,7 +221,10 @@ export const SessionForm = ({
                       ])
                     }
                   />
-                  <OtherSection id={creationSections.settings.id} />
+                  <OtherSection
+                    id={creationSections.settings.id}
+                    ownTemplates={ownTemplates}
+                  />
                 </div>
               </ScrollArea>
               <SessionSubmitBar isSubmitting={isSubmitting} />

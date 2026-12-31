@@ -10468,6 +10468,57 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-channel-template.spec.ts",
+      "titlePath": [
+        "チャンネル構成の取得に失敗すると「再試行」で取り直せる（Discordのチャンネル構成）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-template.spec.ts\",[\"チャンネル構成の取得に失敗すると「再試行」で取り直せる（Discordのチャンネル構成）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6c3e9220b3d3349cdc4f9bd1b4a518ff70d755206298ce874e7497c3be442666",
+      "serialGroup": null,
+      "caseId": "storybook-session-new-channel-template-retry",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-template.spec.ts",
+      "titlePath": [
+        "チャンネル構成の取得に失敗すると「再試行」で取り直せる（チャンネル構成）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-template.spec.ts\",[\"チャンネル構成の取得に失敗すると「再試行」で取り直せる（チャンネル構成）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6c3e9220b3d3349cdc4f9bd1b4a518ff70d755206298ce874e7497c3be442666",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-template-retry",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-template.spec.ts",
+      "titlePath": [
+        "チャンネル構成をキーボードだけで選べ、変更に失敗すると元に戻って読み上げられる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-template.spec.ts\",[\"チャンネル構成をキーボードだけで選べ、変更に失敗すると元に戻って読み上げられる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "00b0b85347fbd5d2306894f59cf7c3b4776a05483c15c67fea85ce8df2704d17",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-template",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/session-detail-dialogs.spec.ts",
       "titlePath": [
         "ログイン済みで未参加の人は参加申請のダイアログをEsc・キャンセルで閉じ、申請を送れる"
@@ -11039,7 +11090,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-new-form.spec.ts\",[\"セッション作成の入力欄・切り替え・メンバーの招待・目次を操作でき、入力が募集のプレビューに映る\"],0]",
       "profile": "storybook",
-      "fingerprint": "f62238fa6ddb02178631b4c502221740999a57fad7dd22d90b3e3a9800c8f6ca",
+      "fingerprint": "ddf514e180b100b09b2086a5b779feb06d8453da0f184097457796fbc76232d0",
       "serialGroup": null,
       "caseId": "storybook-session-new-inputs",
       "variant": "empty-1920",

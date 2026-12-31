@@ -28,7 +28,7 @@ SELECT ok(
 ) FROM unnest(ARRAY[
   'public.replace_availability_time_blocks(text, text, jsonb, timestamptz)',
   'public.replace_confirmed_schedule_time_blocks(text, text, jsonb, timestamptz, timestamptz)',
-  'public.create_session_transaction(text, text, text, text, text, timestamptz, integer, text, boolean, session_visibility, participant_type, jsonb, jsonb)'
+  'public.create_session_transaction(text, text, text, text, text, timestamptz, integer, text, boolean, session_visibility, participant_type, jsonb, jsonb, text)'
 ]) AS signature;
 
 CREATE FUNCTION pg_temp.replace_as(p_actor text, p_session_id text, p_user_id text, p_blocks jsonb DEFAULT '[]')

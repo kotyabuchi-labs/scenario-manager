@@ -1,5 +1,6 @@
 import { getAllSystems } from '../adapter';
 import { buildSessionTimeline, getSessionDetail } from './adapter';
+import { loadChannelTemplateView } from './channelTemplateViewModel';
 import { hasUserAvailabilitySubmission } from './schedule/availability/adapter';
 
 import { ParticipantStatuses } from '@/db/enum';
@@ -157,9 +158,14 @@ export const loadSessionDetailView = async (id: string) => {
     session,
     currentUserId,
   );
-  const availability = currentUserId
-    ? await hasUserAvailabilitySubmission(id, currentUserId)
-    : ok(false);
+  const [availability, channelTemplate] = await Promise.all([
+    currentUserId
+      ? hasUserAvailabilitySubmission(id, currentUserId)
+      : ok(false),
+    currentUserId && userRole === 'manager'
+      ? loadChannelTemplateView(session, currentUserId)
+      : undefined,
+  ]);
   if (!availability.success) return err(availability.error);
   return ok({
     session: toSessionDetailView(session, userRole, currentUserId),
@@ -173,6 +179,7 @@ export const loadSessionDetailView = async (id: string) => {
     currentUserId,
     userRole,
     canAssignPlayerSlots,
+    channelTemplate,
     participantStatus:
       userRole === 'participant' ? participant?.participantStatus : undefined,
     hasAvailabilitySubmission: availability.data,

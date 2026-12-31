@@ -20,4 +20,5 @@ export const filledSessionValues = {
   isBeginnerFriendly: true,
   visibility: 'PUBLIC',
   creatorParticipantType: 'KEEPER',
+  channelTemplateId: 'standard',
 } satisfies Partial<SessionFormInput>;

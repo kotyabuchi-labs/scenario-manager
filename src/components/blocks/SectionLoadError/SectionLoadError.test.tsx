@@ -20,7 +20,7 @@ describe('SectionLoadError', () => {
     '「再試行」を押すと取り直し、待つ間は読み込み中と伝えて、また失敗したら同じ文に戻る。ボタンには待つ間だけ「再取得中...」と出る',
     {
       meta: {
-        commonEvidence: ['home-section-retry'],
+        commonEvidence: ['section-load-error-retry'],
         criteria: ['common.notice.retry-label#home-section'],
       },
     },
