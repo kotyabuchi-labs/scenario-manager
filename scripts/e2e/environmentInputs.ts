@@ -79,13 +79,6 @@ enable_confirmations = false
 enable_signup = false
 
 [storage]
-enabled = true
-file_size_limit = "50MiB"
-
-[storage.image_transformation]
-enabled = false
-
-[storage.s3_protocol]
 enabled = false
 
 [realtime]
