@@ -1,6 +1,6 @@
 # シナリオのプレイ動画 要件定義書
 
-- 状態: 検討中
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「プレイ動画の節」「プレイ動画のダイアログ」ボード）
 - 関連する計画: [scenario-video-register](../../docs/plans/scenario-video-register.md)
 

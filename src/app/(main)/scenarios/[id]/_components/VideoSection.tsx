@@ -1,201 +1,74 @@
 'use client';
 
-import { useState } from 'react';
-import { EyeSlash, FilmSlate, PlayCircle } from '@phosphor-icons/react/ssr';
-import Image from 'next/image';
-import Link from 'next/link';
+import { useRef, useState } from 'react';
+import { FilmSlate, Plus } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { DeleteVideoDialog } from './DeleteVideoDialog';
 import { SectionLoadError } from './SectionLoadError';
 import * as styles from './styles';
+import { useVideoChanges } from './useVideoChanges';
+import { VideoFormDialog } from './VideoFormDialog';
+import { VideoRow } from './VideoRow';
 
-import { Card } from '@/components/elements/card/card';
+import { Button } from '@/components/elements/button/button';
 import { Switch } from '@/components/elements/switch';
-import { underlineLabel } from '@/styles/interaction';
+import { cx } from '@/styled-system/css';
 
-import type { VideoLinkWithSession } from '../interface';
+import type { RegistrableSession, VideoLinkWithSession } from '../interface';
 
 type VideoSectionProps = {
   headingId: string;
   /** 読み込めなかったときは null */
   videos: VideoLinkWithSession[] | null;
+  currentUserId?: string;
+  scenarioId: string;
+  scenarioName: string;
+  /** 閲覧者が動画を登録できるセッション。無ければ「動画を登録」を出さない */
+  registrableSessions: RegistrableSession[];
 };
 
-/** 動画の ID がパスに入る YouTube の URL（埋め込み・配信・ショート） */
-const YOUTUBE_ID_PATH = /^\/(?:embed|live|shorts)\/([^/]+)/;
-
-/**
- * YouTube動画IDを抽出する
- */
-const extractYouTubeId = (url: string): string | null => {
-  if (!URL.canParse(url)) return null;
-  const { hostname, pathname, searchParams } = new URL(url);
-  if (hostname === 'youtu.be') return pathname.slice(1) || null;
-  return searchParams.get('v') ?? YOUTUBE_ID_PATH.exec(pathname)?.[1] ?? null;
-};
-
-const isHostOf = (hostname: string, domain: string) =>
-  hostname === domain || hostname.endsWith(`.${domain}`);
-
-/**
- * プラットフォームをホスト名で判定する
- */
-const getPlatform = (url: string): 'youtube' | 'niconico' | 'unknown' => {
-  if (!URL.canParse(url)) return 'unknown';
-  const { hostname } = new URL(url);
-  if (isHostOf(hostname, 'youtube.com') || isHostOf(hostname, 'youtu.be'))
-    return 'youtube';
-  if (isHostOf(hostname, 'nicovideo.jp')) return 'niconico';
-  return 'unknown';
-};
-
-/**
- * 表示するプラットフォーム名を返す。対応外の配信先はホスト名を出す
- */
-const getPlatformLabel = (url: string): string | null => {
-  const platform = getPlatform(url);
-  if (platform === 'youtube') return 'YouTube';
-  if (platform === 'niconico') return 'ニコニコ動画';
-  return URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, '') : null;
-};
-
-/**
- * サムネイルURLを取得する
- */
-const getThumbnailUrl = (url: string): string | null => {
-  const platform = getPlatform(url);
-
-  if (platform === 'youtube') {
-    const videoId = extractYouTubeId(url);
-    return videoId
-      ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
-      : null;
-  }
-
-  if (platform === 'niconico') {
-    // ニコニコ動画のサムネイルはAPIが必要なため、プレースホルダーを返す
-    return null;
-  }
-
-  return null;
-};
-
-/**
- * 動画タイトルを取得（動画データにタイトルがあれば使う、なければプラットフォーム名）
- */
-const getVideoTitle = (video: VideoLinkWithSession): string => {
-  const platform = getPlatform(video.videoUrl);
-  if (platform === 'youtube') return 'YouTube動画';
-  if (platform === 'niconico') return 'ニコニコ動画';
-  return '動画リンク';
-};
-
-/**
- * 動画行（モック準拠: 小サムネ左＋タイトル・投稿者）
- */
-const VideoRow = ({
-  video,
-  position,
-  isRevealed,
-  onReveal,
-}: {
-  video: VideoLinkWithSession;
-  position: number;
-  isRevealed: boolean;
-  onReveal: () => void;
-}) => {
-  const thumbnailUrl = getThumbnailUrl(video.videoUrl);
-  const title = getVideoTitle(video);
-  const platformLabel = getPlatformLabel(video.videoUrl);
-  const labelContext = `${video.user.nickname}の投稿、${position}件目`;
-
-  return (
-    <Card asChild className={styles.relatedCard} padding="sm" radius="md">
-      <li>
-        <div className={styles.videoRow_thumbnail}>
-          {video.spoiler && !isRevealed ? (
-            // ネタバレ未解除時はリンクにせず、解除ボタンのみ
-            <button
-              type="button"
-              aria-label={`ネタバレ表示（${labelContext}）`}
-              className={styles.videoRow_spoilerOverlay}
-              onClick={onReveal}
-            >
-              <EyeSlash size={14} aria-hidden="true" />
-              <span>ネタバレ表示</span>
-            </button>
-          ) : (
-            <a
-              href={video.videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.videoRow_thumbnailLink}
-            >
-              {thumbnailUrl ? (
-                <>
-                  <Image
-                    src={thumbnailUrl}
-                    alt=""
-                    fill
-                    sizes="120px"
-                    className={styles.video_thumbnailImage}
-                  />
-                  <PlayCircle
-                    aria-hidden="true"
-                    size={20}
-                    className={styles.videoRow_playIcon}
-                  />
-                </>
-              ) : (
-                <div className={styles.videoRow_placeholder}>
-                  <PlayCircle size={20} aria-hidden="true" />
-                </div>
-              )}
-              <span className={styles.srOnly}>
-                {title}を開く（{labelContext}）
-              </span>
-            </a>
-          )}
-        </div>
-        <div className={styles.videoRow_info}>
-          <a
-            href={video.videoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`group ${styles.videoRow_title}`}
-            aria-label={`${title}（${labelContext}）`}
-          >
-            <span className={underlineLabel}>{title}</span>
-          </a>
-          <div className={styles.videoRow_meta}>
-            <FilmSlate size={12} aria-hidden="true" />
-            <span>
-              {isNil(platformLabel) ? null : `${platformLabel}・`}
-              投稿者:{' '}
-              <Link
-                href={`/users/@${video.user.userName}`}
-                className={`group ${styles.userLink}`}
-              >
-                <span className={underlineLabel}>{video.user.nickname}</span>
-              </Link>
-            </span>
-          </div>
-        </div>
-      </li>
-    </Card>
-  );
-};
-
-/** プレイ動画一覧と、サムネイルのネタバレ表示を切り替える操作を表示する。 */
-export const VideoSection = ({ headingId, videos }: VideoSectionProps) => {
+/** プレイ動画の一覧と、ネタバレ表示の切り替え・登録・削除の操作を表示する。 */
+export const VideoSection = ({
+  headingId,
+  videos,
+  currentUserId,
+  scenarioId,
+  scenarioName,
+  registrableSessions,
+}: VideoSectionProps) => {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const registerButtonRef = useRef<HTMLButtonElement>(null);
+  /** 削除を確定した動画が並んでいた位置 */
+  const deletedIndexRef = useRef<number | null>(null);
+  const {
+    shownVideos,
+    isPending,
+    dialog,
+    videoToDelete,
+    form,
+    failure,
+    register,
+    confirmDelete,
+    submit,
+    remove,
+    closeDialog,
+  } = useVideoChanges({
+    submitRef,
+    scenarioId,
+    videos,
+    registrableSessions,
+  });
   const [revealedVideos, setRevealedVideos] = useState<Set<string>>(new Set());
 
   if (isNil(videos))
     return <SectionLoadError headingId={headingId} title="プレイ動画" />;
 
   // ネタバレ動画があるかどうか
-  const hasSpoilerVideos = videos.some((v) => v.spoiler);
-  const spoilerVideoIds = videos
+  const hasSpoilerVideos = shownVideos.some((v) => v.spoiler);
+  const spoilerVideoIds = shownVideos
     .filter((v) => v.spoiler)
     .map((v) => v.videoLinkId);
   const allSpoilersRevealed = spoilerVideoIds.every((id) =>
@@ -216,24 +89,66 @@ export const VideoSection = ({ headingId, videos }: VideoSectionProps) => {
     }
   };
 
+  const handleDelete = () => {
+    // 続けて押したときは、もう行が消えているので、最初の位置を残す
+    deletedIndexRef.current ??= shownVideos.findIndex(
+      ({ videoLinkId }) => videoLinkId === videoToDelete?.videoLinkId,
+    );
+    remove();
+  };
+
+  // 押したボタンが行ごと消えるので、同じ位置に来た次の行へ、無ければ見出しへ移す。
+  const handleDeleteDialogClosed = () => {
+    const index = deletedIndexRef.current;
+    if (isNil(index)) return;
+    deletedIndexRef.current = null;
+    const row = listRef.current?.children[index];
+    if (row instanceof HTMLElement) row.focus();
+    else headingRef.current?.focus();
+  };
+
+  // 失敗して開き直したフォームは、開いたボタンを覚えていないので、閉じたら戻す。
+  const handleFormClosed = () => {
+    const registerButton = registerButtonRef.current;
+    if (registerButton instanceof HTMLElement) registerButton.focus();
+  };
+
   return (
     <div className={styles.section}>
       <div className={styles.section_header}>
-        <h2 id={headingId} className={styles.section_title}>
+        <h2
+          id={headingId}
+          ref={headingRef}
+          tabIndex={-1}
+          className={cx(styles.section_title, styles.videoSection_title)}
+        >
           プレイ動画
         </h2>
-        <div className={styles.section_headerActions}>
-          {hasSpoilerVideos && (
+        {hasSpoilerVideos && (
+          <div className={styles.videoSection_spoilerSwitch}>
             <Switch
               checked={allSpoilersRevealed}
               onCheckedChange={handleToggleSpoiler}
             >
               ネタバレ表示
             </Switch>
-          )}
-        </div>
+          </div>
+        )}
+        {registrableSessions.length > 0 ? (
+          <Button
+            ref={registerButtonRef}
+            type="button"
+            status="primary"
+            size="sm"
+            aria-disabled={isPending}
+            onClick={register}
+          >
+            <Plus size={16} aria-hidden="true" />
+            動画を登録
+          </Button>
+        ) : null}
       </div>
-      {videos.length === 0 ? (
+      {shownVideos.length === 0 ? (
         <div className={styles.section_empty}>
           <p className={styles.section_emptyText}>
             <FilmSlate size={14} aria-hidden="true" />
@@ -241,18 +156,41 @@ export const VideoSection = ({ headingId, videos }: VideoSectionProps) => {
           </p>
         </div>
       ) : (
-        <ul className={styles.relatedList}>
-          {videos.map((video, index) => (
+        <ul ref={listRef} className={styles.relatedList}>
+          {shownVideos.map((video, index) => (
             <VideoRow
               key={video.videoLinkId}
               video={video}
               position={index + 1}
               isRevealed={revealedVideos.has(video.videoLinkId)}
               onReveal={() => handleRevealVideo(video.videoLinkId)}
+              isOwn={video.createdById === currentUserId}
+              isBusy={isPending}
+              onDelete={() => confirmDelete(video)}
             />
           ))}
         </ul>
       )}
+
+      <VideoFormDialog
+        key={form.formKey}
+        open={dialog === 'form'}
+        onClose={() => closeDialog()}
+        scenarioName={scenarioName}
+        sessions={registrableSessions}
+        initialValues={form.input}
+        onSubmit={(input) => submit(input)}
+        failure={failure}
+        submitRef={submitRef}
+        onExitComplete={() => handleFormClosed()}
+      />
+      <DeleteVideoDialog
+        open={dialog === 'delete'}
+        video={videoToDelete}
+        onClose={() => closeDialog()}
+        onDelete={() => handleDelete()}
+        onExitComplete={handleDeleteDialogClosed}
+      />
     </div>
   );
 };

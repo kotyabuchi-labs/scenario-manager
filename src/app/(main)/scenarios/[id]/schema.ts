@@ -1,4 +1,7 @@
+import { isNil } from 'ramda';
 import { z } from 'zod';
+
+import { toVideoUrl } from './videoUrl';
 
 const REVIEW_COMMENT_MAX_LENGTH = 2000;
 
@@ -47,3 +50,42 @@ export type ReviewDraft = z.infer<typeof reviewDraftSchema>;
 
 export const parseReviewDraft = (value: unknown) =>
   reviewDraftSchema.safeParse(value).data;
+
+const VIDEO_TITLE_MAX_LENGTH = 100;
+
+/**
+ * プレイ動画の登録フォームのバリデーションスキーマ
+ * 要件: requirements-scenarios-video.md
+ *
+ * videoUrl は、サイトごとの1つの書き方にそろえて返す。
+ */
+export const videoFormSchema = z.object({
+  videoUrl: z
+    .string()
+    .refine((input) => !isNil(toVideoUrl(input)), {
+      message: 'YouTube かニコニコ動画の、動画の URL を入力してください',
+    })
+    .transform((input) => toVideoUrl(input) ?? input),
+  title: z
+    .string()
+    .trim()
+    .min(1, 'タイトルを入力してください')
+    .max(
+      VIDEO_TITLE_MAX_LENGTH,
+      `タイトルは${VIDEO_TITLE_MAX_LENGTH}文字以内で入力してください`,
+    ),
+  sessionId: z.string(),
+  spoiler: z.boolean(),
+});
+
+export type VideoFormInput = z.input<typeof videoFormSchema>;
+export type VideoFormValues = z.infer<typeof videoFormSchema>;
+
+/** ログインし直したあとに戻す、書きかけの登録。書いたままの URL を戻すので、検証はしない */
+const videoDraftSchema = videoFormSchema.extend({
+  videoUrl: z.string(),
+  title: z.string(),
+});
+
+export const parseVideoDraft = (value: unknown) =>
+  videoDraftSchema.safeParse(value).data;

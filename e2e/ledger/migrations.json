@@ -4260,6 +4260,56 @@
           "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
         }
       ]
+    },
+    {
+      "base": "899d9da79b3f9dc2cf1a842b2e1c97791168d18b",
+      "policy": [
+        {
+          "deltaId": "173acae2960fc586d3bb2909db7a555f0a8666a77522f1094ac085c65a81b381",
+          "reason": "プレイ動画の節の行を VideoRow に分け、登録と削除を足したので、画面の操作の ID が変わった。新しい ID の契約で、同じ操作を同じ Story の1920pxで確かめ続ける",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "1fd7e13ee5207d88dc6e53ec940f93610a03841033aad4131f5e345a3bd298c1",
+          "reason": "プレイ動画の節の行を VideoRow に分け、登録と削除を足したので、画面の操作の ID が変わった。新しい ID の契約で、同じ操作を同じ Story の1920pxで確かめ続ける",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "25e3c03fade3a2c071f445403348b4eb14080b7b3761eaea7eac4126bd17bce7",
+          "reason": "プレイ動画の節の行を VideoRow に分け、登録と削除を足したので、画面の操作の ID が変わった。新しい ID の契約で、同じ操作を同じ Story の1920pxで確かめ続ける",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "37f18d29e00e707384956559c0f5be65e28c5b773963eebb9248fea70fb214dd",
+          "reason": "プレイ動画の節の行を VideoRow に分け、登録と削除を足したので、画面の操作の ID が変わった。新しい ID の契約で、同じ操作を同じ Story の1920pxで確かめ続ける",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "654187fd6242ed7ebe3027993ca30b176052378f06bfa090bbaa79cc771bbc9b",
+          "reason": "受け取るのはシナリオと動画の ID だけで、形を確かめる入力が無い。ほかの利用者の動画や無い動画の ID は、本人の ID との組で行が見つからず失敗を返す。",
+          "reference": "src/app/(main)/scenarios/[id]/actions.ts"
+        },
+        {
+          "deltaId": "cd317b85f02481701c1edcf29174836b0352a5f082238c3e8dad35cf7bc1fb5a",
+          "reason": "プレイ動画の節の行を VideoRow に分け、登録と削除を足したので、画面の操作の ID が変わった。新しい ID の契約で、同じ操作を同じ Story の1920pxで確かめ続ける",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "924f64e55a820b277111453a7784fe0150895b3f3e17df6b351d477002091863",
+          "reason": "同じ動画かを URL の文字列でなくサイトと動画の ID で比べる約束（scenarios.video.unique-video）に置き換えた。同じテストで、書き方の違う URL も拒否することを確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.unique-video"
+        },
+        {
+          "deltaId": "19fffc55694ba805fda950c9308a00dee4e241249b8d7313f91751a212ef8eaa",
+          "reason": "プレイ動画の行を分けて画面の操作の ID が変わったので、case の確認先を新しい ID に付け替えた。確かめる操作は変えていない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "df1ebda4be174abc0cf814cf871c6db7d3fe3db0db227d3573d17fbee2ed19a7",
+          "reason": "プレイ動画の行を分けて画面の操作の ID が変わったので、case の確認先を新しい ID に付け替えた。確かめる操作は変えていない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        }
+      ]
     }
   ]
 }

@@ -123,6 +123,7 @@ const buildDetail = ({
     ok(reviewPageOf(reviews)),
   );
   vi.mocked(adapter.getOwnReview).mockResolvedValue(ok(null));
+  vi.mocked(adapter.getRegistrableSessions).mockResolvedValue(ok([]));
   vi.mocked(adapter.getScenarioSessions).mockResolvedValue(ok(sessions));
   vi.mocked(adapter.getScenarioVideoLinks).mockResolvedValue(ok(videos));
   vi.mocked(adapter.getScenarioPlayedCount).mockResolvedValue(ok(playedCount));

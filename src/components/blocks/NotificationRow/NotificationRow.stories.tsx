@@ -132,6 +132,11 @@ export const ScenarioDecided: Story = {
   args: { notification: notificationExamples.scenarioDecided },
 };
 
+export const VideoRegistered: Story = {
+  name: 'プレイ動画が登録された',
+  args: { notification: notificationExamples.videoRegistered },
+};
+
 export const SessionCancelled: Story = {
   name: '中止になった',
   args: { notification: notificationExamples.sessionCancelled },

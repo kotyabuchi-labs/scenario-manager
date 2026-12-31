@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 
 import {
   getOwnReview,
+  getRegistrableSessions,
   getScenarioDetail,
   getScenarioPlayedCount,
   getScenarioReviews,
@@ -17,6 +18,7 @@ import { getPageViewer } from '@/lib/pageViewerId';
 
 import type { Result } from '@/types/result';
 import type {
+  RegistrableSession,
   ReviewPage,
   ScenarioDetail,
   SessionWithKeeper,
@@ -33,6 +35,8 @@ export type ScenarioDetailViewModel = {
   sessions: SessionWithKeeper[] | null;
   nextSession: SessionWithKeeper | null;
   videos: VideoLinkWithSession[] | null;
+  /** 動画を登録できるセッション。無いか、読み込めなかったときは空で、登録の入口を出さない */
+  registrableSessions: RegistrableSession[];
   playedCount: number | null;
   currentUserId?: string;
   isFavorite: boolean | null;
@@ -77,6 +81,7 @@ export const getScenarioDetailViewModel = async (
   let isFavorite: boolean | null = false;
   let isPlayed: boolean | null = false;
   let hasOwnReview: boolean | null = false;
+  let registrableSessions: RegistrableSession[] = [];
   if (!isNil(currentUserId)) {
     const preferenceResult = await getUserScenarioPreference(id, currentUserId);
     if (preferenceResult.success) {
@@ -94,6 +99,11 @@ export const getScenarioDetailViewModel = async (
       logger.error`シナリオ詳細の自分のレビューを取得できませんでした: ${ownReviewResult.error}`;
       hasOwnReview = null;
     }
+    registrableSessions =
+      valueOrNull(
+        await getRegistrableSessions(id, currentUserId),
+        '動画を登録できるセッション',
+      ) ?? [];
   }
 
   const sessions = valueOrNull(sessionsResult, '関連セッション');
@@ -107,6 +117,7 @@ export const getScenarioDetailViewModel = async (
     nextSession: isNil(sessions) ? null : pickNextSession(sessions, now),
     now: now.toISOString(),
     videos: valueOrNull(videosResult, 'プレイ動画'),
+    registrableSessions,
     playedCount: valueOrNull(playedCountResult, 'プレイ済みの人数'),
     ...(isNil(currentUserId) ? {} : { currentUserId }),
     isFavorite,

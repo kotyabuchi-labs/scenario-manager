@@ -61,6 +61,7 @@ const defaultProps: ScenarioDetailPanelProps = {
   isFavorite: false,
   isPlayed: false,
   hasOwnReview: false,
+  registrableSessions: [],
   now: '2026-12-01T00:00:00.000Z',
   onSetFavorite: async () => ok(undefined),
   onTogglePlayed: async () => ok(undefined),
@@ -253,7 +254,7 @@ describe('ScenarioDetailPanel', () => {
     );
     expect(
       screen.getByRole('link', {
-        name: 'YouTube動画を開く（はるかの投稿、1件目）',
+        name: '【CoC】深海より還る声 前編を開く（はるかの投稿、1件目）',
       }),
     ).toHaveAttribute('href', videoFixture.videoUrl);
     expect(
@@ -286,7 +287,8 @@ describe('ScenarioDetailPanel', () => {
   it('ネタバレ動画のサムネイルを個別に表示し、一括スイッチで隠せる', async () => {
     const user = userEvent.setup();
     render(<ScenarioDetailPanel {...defaultProps} videos={[videoFixture]} />);
-    const thumbnailLabel = 'YouTube動画を開く（はるかの投稿、1件目）';
+    const thumbnailLabel =
+      '【CoC】深海より還る声 前編を開く（はるかの投稿、1件目）';
     expect(
       screen.queryByRole('link', { name: thumbnailLabel }),
     ).not.toBeInTheDocument();

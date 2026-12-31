@@ -5,7 +5,7 @@
 シナリオ詳細のプレイ動画の節は、一覧を見せるだけで登録する手段が無い（Issue #20）。完了したセッションの関係者が動画を登録し、自分の動画を削除でき、同じセッションのほかの関係者に通知が届くようにする。
 
 - 要件: [プレイ動画](../../.claude/requirements/requirements-scenarios-video.md)、[通知](../../.claude/requirements/requirements-notifications.md)
-- 画面モック（確認待ち。承認されるまで Batch 1 に進まない）: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 の ScenarioVideos・DialogsVideo
+- 画面モック（2026-12-31 に承認）: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 の ScenarioVideos・DialogsVideo
 
 PR は1本。
 
@@ -31,7 +31,7 @@ PR は1本。
 - 既存の約束の置き換え（移行の記録 `migrations.json` に書く）: `scenarios.video.unique-url` を retired にし、`scenarios.video.unique-video` に置き換える（Batch 1）
 - 台帳: 足す入口は、Action `createVideoAction`（Batch 4）・`deleteVideoAction`（Batch 5）と、画面の操作（登録のボタン・フォーム・削除・確認）。契約はそれぞれの Step で書く。`VideoSection` の契約待ちの件数は Batch 2 の前に数え、行を触る分の契約もその Step で書く
 - fixture と actor: 統合テストはシナリオ検索の fixture（`withScenarioSearchIntegrationFixture`）を使い、`SCENARIO_SEARCH_CASES` に登録する。動画の URL が `https://example.com/videos/<ID>` なので、CHECK に合うニコニコ動画の形に変え、タイトルも足す（Batch 1）。通知は通知の fixture と `NOTIFICATION_CASES` を使う。完了したセッションが作れるかを Step 6-1 の最初に確かめ、無ければ足す
-- リモートの DB への適用: この計画では適用せず、リリースのとき（`/release`）に適用する。(1) 種類の追加と (2) 表の変更は、アプリを出す前に適用する。新しいアプリは「すべて既読」で全種類の名前を使うので、(1) が無いと失敗する。どちらも今の本番のコードは読むだけなので動く。(3) トリガーと CHECK は、アプリを出したあとに適用する。古いアプリは新しい種類の通知を表示できないため
+- リモートの DB への適用: この計画では適用せず、リリースのとき（`/release`）に適用する。(1) 種類の追加と (2) 表の変更は、アプリを出す前に適用する。新しいアプリは「すべて既読」で全種類の名前を使うので、(1) が無いと失敗する。どちらも今の本番のコードは読むだけなので動く。(3) トリガーと CHECK も、アプリを出す前に適用してよい。古いアプリには登録の操作が無く、表示できない種類の通知は作られないため
 - CI の区切り: Batch 4 と Batch 6
 - マイグレーションの番号は、実装を始めるときに develop の最新より後ろで決める
 
