@@ -3,26 +3,17 @@ import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
 import {
-  deleteChannelTemplateAction,
-  saveChannelTemplateAction,
-} from '../actions';
-import { getChannelTemplatesViewModel } from '../viewModel';
-
+  channel,
+  FULL,
+  template,
+  templateTools,
+  withTemplates,
+} from '@/__tests__/helpers/channelTemplatesIntegration';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
-import {
-  createIntegrationAdminClient,
-  withScenarioSearchIntegrationFixture,
-  withUserRowRemoved,
-} from '@/__tests__/helpers/integrationFixture';
-import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { withUserRowRemoved } from '@/__tests__/helpers/integrationFixture';
 import { KEEPER, withSessions } from '@/__tests__/helpers/sessionsIntegration';
 
-import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
-import type { Actor } from '@/__tests__/helpers/sessionsIntegration';
-import type {
-  ChannelTemplate,
-  TemplateChannel,
-} from '@/lib/channelTemplates/schema';
+import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
 
 const SAVE =
   'action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction';
@@ -35,111 +26,6 @@ const LIMIT_MESSAGE =
   'テンプレートは20件までです。使わないものを削除すると、新しく作れます。';
 const CONFLICT =
   '別の画面で変更されたため、保存できません。読み込むと、ここでの変更は失われます。';
-
-type Person = Exclude<Actor, 'anonymous'>;
-
-const channel = (
-  overrides: Partial<TemplateChannel> = {},
-): TemplateChannel => ({
-  name: '一般',
-  kind: 'text',
-  audience: 'players',
-  readOnly: false,
-  slots: [],
-  ...overrides,
-});
-
-const template = (
-  name: string,
-  channels: TemplateChannel[] = [channel()],
-): ChannelTemplate => ({ name, channels });
-
-const FULL = template('いつもの卓', [
-  channel(),
-  channel({ name: '共通情報', readOnly: true }),
-  channel({ name: 'PC', audience: 'per_player' }),
-  channel({ name: '密談', kind: 'voice', audience: 'slots', slots: [1, 3] }),
-  channel({ name: '会議', kind: 'voice', audience: 'members' }),
-]);
-
-/** 利用者の種類で、画面と同じ Action と、画面を通さない DB の呼び出しを使えるようにする。 */
-const templateTools = ({
-  actors,
-  journal,
-}: ScenarioSearchIntegrationFixture) => {
-  const admin = createIntegrationAdminClient();
-  const idOf = (person: Person) => actors[person].identity.appUserId;
-  const as = <T>(actor: Actor, operation: () => Promise<T>) =>
-    withIntegrationRequest(actors[actor], journal.ownerTag, operation);
-  const create = (actor: Actor, values: ChannelTemplate, templateId = ulid()) =>
-    as(actor, () =>
-      saveChannelTemplateAction({ templateId, updatedAt: null }, values),
-    );
-  return {
-    admin,
-    idOf,
-    create,
-    /** 保存できたことを確かめ、保存先を返す */
-    mustCreate: async (actor: Person, values: ChannelTemplate) => {
-      const templateId = ulid();
-      const result = await create(actor, values, templateId);
-      if (!result.success) throw new Error(result.error.message);
-      return { templateId, updatedAt: result.data.updatedAt };
-    },
-    save: (
-      actor: Actor,
-      target: { templateId: string; updatedAt: string },
-      values: ChannelTemplate,
-    ) => as(actor, () => saveChannelTemplateAction(target, values)),
-    remove: (actor: Actor, templateId: string) =>
-      as(actor, () => deleteChannelTemplateAction(templateId)),
-    /** 新しく開いた画面に届く一覧と、編集の欄に出すもの */
-    open: async (actor: Actor, templateId: string | null = null) => {
-      const view = await as(actor, () =>
-        getChannelTemplatesViewModel({ template: templateId, from: null }),
-      );
-      if (view.status !== 'registered') throw new Error(view.status);
-      return view;
-    },
-    /** RLS を通さずに読んだ、その利用者のすべての行 */
-    rowsOf: async (person: Person) => {
-      const { data, error } = await admin
-        .from('discord_channel_templates')
-        .select('*')
-        .eq('owner_user_id', idOf(person))
-        .order('template_id');
-      if (error) throw new Error(error.message);
-      return data;
-    },
-    /** 画面を通さずに使う、本人の JWT（未ログインなら匿名）のクライアント */
-    direct: (actor: Actor) =>
-      actors[actor].client.from('discord_channel_templates'),
-  };
-};
-
-/** fixture の後始末は、記録に無い行が残る利用者を消さないので、作ったテンプレートを先に消す。 */
-const withTemplates = (
-  context: Parameters<typeof withScenarioSearchIntegrationFixture>[0],
-  actor: Actor,
-  operation: Parameters<typeof withScenarioSearchIntegrationFixture>[3],
-) =>
-  withScenarioSearchIntegrationFixture(
-    context,
-    [{ role: 'operator', actor }],
-    [{ name: 'シナリオ' }],
-    async (fixture, evidence) => {
-      try {
-        await operation(fixture, evidence);
-      } finally {
-        const { admin, idOf } = templateTools(fixture);
-        const { error } = await admin
-          .from('discord_channel_templates')
-          .delete()
-          .in('owner_user_id', [idOf('creator-only'), idOf('outsider')]);
-        expect(error).toBeNull();
-      }
-    },
-  );
 
 describe.sequential('チャンネル構成のテンプレートの保存', () => {
   test(
@@ -191,6 +77,7 @@ describe.sequential('チャンネル構成のテンプレートの保存', () =>
             template: {
               templateId: first.templateId,
               updatedAt: saved.data.updatedAt,
+              shareId: null,
               ...changed,
             },
             sessionCount: 0,
@@ -516,6 +403,7 @@ describe.sequential('チャンネル構成のテンプレートの保存', () =>
           const stored = {
             templateId: target.templateId,
             updatedAt: first.data.updatedAt,
+            shareId: null,
             ...template('先の画面'),
           };
           const after = await rowsOf('creator-only');

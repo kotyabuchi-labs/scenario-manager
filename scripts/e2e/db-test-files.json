@@ -288,6 +288,10 @@
     {
       "path": "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、チャンネル構成のテンプレートを本人だけが読み書きできること、内容の規則と1人20件の上限、2つの画面での保存、利用者の削除と作成済みのチャンネルへの影響の無さを検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、テンプレートの共有を作った本人だけが始めて止められること、IDを指定したときだけ内容が返ること、取り込んだ写しが元とつながらないことを検証する。"
     }
   ],
   "mockedFiles": [
@@ -453,7 +457,7 @@
     },
     {
       "path": "src/app/(main)/settings/channel-templates/__tests__/templateActions.test.ts",
-      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにチャンネル構成のテンプレートの保存・削除の失敗を検証する。"
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにチャンネル構成のテンプレートの保存・削除・共有・取り込みの失敗を検証する。"
     },
     {
       "path": "src/app/(main)/feedback/__tests__/adapter.test.ts",

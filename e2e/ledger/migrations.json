@@ -4290,6 +4290,51 @@
           "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         }
       ]
+    },
+    {
+      "base": "5423f463d05a2ec15e5b0fe01e91b54ebea5f876",
+      "policy": [
+        {
+          "deltaId": "254c1ae3954a147a3db5ae4968aee07d6065b0e9697803f84c06ce11d43a29f1",
+          "reason": "「ID・リンクから取り込む」のボタンと並べるために「新しいテンプレートを作る」の置き場所が変わり、画面の操作の ID が変わった。新しい ID の契約で、空から作る URL を指すことを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/TemplateList.tsx"
+        },
+        {
+          "deltaId": "4b58e0ad227709d1f6f0f9ec19d2d52ab316172357729a9c2dedd4caf0ea2e0c",
+          "reason": "新しい操作で、受け取るのはテンプレートの ID と始めるか止めるかだけ。形の誤った ID は、どの行にも一致しない",
+          "reference": "src/app/(main)/settings/channel-templates/actions.ts"
+        },
+        {
+          "deltaId": "6c2fa9312ff87bf6181b57759f5e21afa108aa764a0ae08b6495dcea1d1613c1",
+          "reason": "新しい関数で、受け取るのはテンプレートの ID だけ。本人のものに一致しないときの拒否は authorization で確かめる",
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
+        },
+        {
+          "deltaId": "800f1b01acfb12991d0e6f27b59bbca919fa766a68970e5f852342578b67fe9a",
+          "reason": "「ID・リンクから取り込む」のボタンと並べるために「新しいテンプレートを作る」の置き場所が変わり、画面の操作の ID が変わった。新しい ID の契約で、空から作る URL を指すことを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/TemplateList.tsx"
+        },
+        {
+          "deltaId": "b58f76b773e235e7eb78a590c9272102d760daf0f2fdd99b04287b94f237260f",
+          "reason": "「共有」のボタンと並べるために削除のボタンの置き場所が変わり、画面の操作の ID が変わった。新しい ID の契約で、削除の確認が開くことを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/TemplateForm.tsx"
+        },
+        {
+          "deltaId": "cea44c73fefab264a984f97b67036b1f1dfde6a6e4603717b590d583524ffe37",
+          "reason": "共有中のテンプレートは、ID を渡した相手にも内容を見せると決めたので、profile.channel-templates.access.read-audience に置き換えた。共有していないものが誰にも返らないことは、同じテストで確かめ続ける",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md#profile.decision.channel-templates-read-audience"
+        },
+        {
+          "deltaId": "136dae571a6fe11e318d9ef82e4ace5eb14626b1f2ba84265cbad963a48b6b5a",
+          "reason": "新しい関数で、書くのはテンプレートにつき1行だけなので、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
+        },
+        {
+          "deltaId": "f32df009b6fdf32ad44121f800dae14b4a3c8c85b90e07a7177c04915db06b36",
+          "reason": "「共有」のボタンと並べるために削除のボタンの置き場所が変わり、画面の操作の ID が変わった。新しい ID の契約で、削除の確認が開くことを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/TemplateForm.tsx"
+        }
+      ]
     }
   ]
 }

@@ -1,11 +1,26 @@
 import type { ChannelTemplatePresetId } from '@/lib/channelTemplates/presets';
 import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
 import type { OwnChannelTemplate } from '@/lib/channelTemplates/templateChoices';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
+import type { Result } from '@/types/result';
 
 /** 保存済みのテンプレート */
 type SavedChannelTemplate = OwnChannelTemplate & {
   /** 別の画面で先に変わったかを、保存するときに確かめるための版 */
   updatedAt: string;
+  /** 共有中の ID。共有していなければ null */
+  shareId: string | null;
+};
+
+/** ID を知っている人に見せる、共有中のテンプレート */
+type SharedChannelTemplate = ChannelTemplate & {
+  ownerName: string;
+};
+
+/** 開いた共有リンクの ID と、それを読んだ結果 */
+type OpenedShareLink = {
+  input: string;
+  result: Result<SharedChannelTemplate, SaveFailure>;
 };
 
 /** 新しく作るテンプレートの元 */
@@ -23,4 +38,10 @@ type TemplateSelection =
     }
   | { status: 'new'; source: TemplateSource; draft: ChannelTemplate };
 
-export type { SavedChannelTemplate, TemplateSelection, TemplateSource };
+export type {
+  OpenedShareLink,
+  SavedChannelTemplate,
+  SharedChannelTemplate,
+  TemplateSelection,
+  TemplateSource,
+};

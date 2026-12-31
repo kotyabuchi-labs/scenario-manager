@@ -1,8 +1,8 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { ArrowLeft, Trash } from '@phosphor-icons/react/ssr';
+import { ArrowLeft, ShareNetwork, Trash } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
@@ -11,16 +11,19 @@ import { ChannelPreview } from './ChannelPreview';
 import { ChannelSettings } from './ChannelSettings';
 import { ChannelSettingsPanel } from './ChannelSettingsPanel';
 import { DeleteTemplateDialog } from './DeleteTemplateDialog';
+import { ShareTemplateDialog } from './ShareTemplateDialog';
 import * as styles from './styles';
 import { findTemplateIssues } from './templateIssues';
 import { findSaveBlocker, getTemplateStatus } from './templateStatus';
 import { useSaveTemplate } from './useSaveTemplate';
+import { useShareId } from './useShareId';
 import { useTemplateChannels } from './useTemplateChannels';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { FormFooter } from '@/components/blocks/FormFooter';
 import { LeaveGuard } from '@/components/blocks/LeaveGuard';
 import { useTwoPaneWidth } from '@/components/blocks/TwoPaneLayout';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
@@ -38,6 +41,8 @@ type TemplateFormProps = {
   editing: SavedChannelTemplate | TemplateSource;
   /** 削除すると「標準」に変わるセッションの数。取得できなければ null */
   sessionCount: number | null;
+  /** 開いたときに見出しへフォーカスを移すか。取り込んだ直後は、押したボタンが無くなっているため */
+  isTitleFocused: boolean;
   onCreated: (templateId: string) => void;
   onDeleted: () => void;
 };
@@ -46,6 +51,7 @@ type TemplateFormProps = {
 export const TemplateForm = ({
   editing,
   sessionCount,
+  isTitleFocused,
   onCreated,
   onDeleted,
 }: TemplateFormProps) => {
@@ -91,6 +97,14 @@ export const TemplateForm = ({
     useTwoPaneWidth(editorRef, styles.SETTINGS_PANEL_MIN_WIDTH) !== false;
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const { shareId, setShareId } = useShareId(
+    typeof editing === 'string' ? null : editing.shareId,
+  );
+
+  useEffect(() => {
+    if (isTitleFocused) titleRef.current?.focus();
+  }, [isTitleFocused]);
 
   const issues = findTemplateIssues({ name, channels });
   const isNameTouched = dirtyFields.name === true || submitCount > 0;
@@ -197,14 +211,25 @@ export const TemplateForm = ({
               <ArrowLeft size={16} aria-hidden="true" />
               チャンネル構成
             </Link>
-            <h2
-              ref={titleRef}
-              id={`${id}-title`}
-              tabIndex={-1}
-              className={styles.editor_title}
-            >
-              {isSaved ? 'テンプレートを編集' : '新しいテンプレート'}
-            </h2>
+            <div className={styles.editor_titleRow}>
+              <h2
+                ref={titleRef}
+                id={`${id}-title`}
+                tabIndex={-1}
+                className={styles.editor_title}
+              >
+                {isSaved ? 'テンプレートを編集' : '新しいテンプレート'}
+              </h2>
+              {isNil(shareId) ? null : (
+                <Badge
+                  size="sm"
+                  variant="success"
+                  className={styles.editor_sharedBadge}
+                >
+                  共有中
+                </Badge>
+              )}
+            </div>
             <div className={styles.editor_name}>
               <FormField
                 id={nameId}
@@ -225,21 +250,32 @@ export const TemplateForm = ({
               </FormField>
             </div>
             {isSaved ? (
-              <Button
-                type="button"
-                size="md"
-                className={styles.editor_delete}
-                variant="subtle"
-                status="secondary"
-                prefix={<Trash aria-hidden="true" />}
-                aria-label="このテンプレートを削除"
-                onClick={() => setIsDeleteOpen(true)}
-              >
-                <span>
-                  <span className={styles.wideOnly}>このテンプレートを</span>
-                  削除
-                </span>
-              </Button>
+              <div className={styles.editor_actions}>
+                <Button
+                  type="button"
+                  size="md"
+                  variant="subtle"
+                  status="secondary"
+                  prefix={<ShareNetwork aria-hidden="true" />}
+                  onClick={() => setIsShareOpen(true)}
+                >
+                  共有
+                </Button>
+                <Button
+                  type="button"
+                  size="md"
+                  variant="subtle"
+                  status="secondary"
+                  prefix={<Trash aria-hidden="true" />}
+                  aria-label="このテンプレートを削除"
+                  onClick={() => setIsDeleteOpen(true)}
+                >
+                  <span>
+                    <span className={styles.wideOnly}>このテンプレートを</span>
+                    削除
+                  </span>
+                </Button>
+              </div>
             ) : null}
           </div>
           <div className={styles.channelsAndPreview}>
@@ -284,6 +320,13 @@ export const TemplateForm = ({
         <output className={styles.srOnly}>{announcement}</output>
         <output className={styles.srOnly}>{status?.message}</output>
       </Modal>
+      <ShareTemplateDialog
+        templateId={templateId}
+        shareId={shareId}
+        open={isShareOpen}
+        onOpenChange={({ open }) => setIsShareOpen(open)}
+        onShareIdChange={(nextShareId) => setShareId(nextShareId)}
+      />
       <DeleteTemplateDialog
         templateId={templateId}
         name={defaultValues?.name ?? name}

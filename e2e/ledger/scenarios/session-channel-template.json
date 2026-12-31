@@ -213,7 +213,7 @@
         "testBindings": ["main"],
         "satisfies": [
           "sessions.channel-template.access.manager-only-read",
-          "profile.channel-templates.access.read-scope#selected"
+          "profile.channel-templates.access.read-audience#selected"
         ]
       },
       {

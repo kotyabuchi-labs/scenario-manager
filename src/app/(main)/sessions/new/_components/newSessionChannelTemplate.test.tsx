@@ -44,6 +44,7 @@ const LABEL = 'Discordのチャンネル構成';
 const templates = mockOwnTemplates.map((template) => ({
   ...template,
   updatedAt: '2026-03-01T00:00:00Z',
+  shareId: null,
 }));
 const OWN = templates[0]?.templateId;
 
