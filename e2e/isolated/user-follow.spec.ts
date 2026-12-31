@@ -1,3 +1,4 @@
+import { fixtureUserName } from '../fixtures/fixtureUserName';
 import { expect, applicationTest as test } from '../fixtures/test';
 import { SessionDetailPage } from '../pages/session-detail-page';
 import { SessionsPage } from '../pages/sessions-page';
@@ -40,7 +41,7 @@ test(
     });
 
     await test.step('フォローは、再読み込みしても残り、自分の一覧に並ぶ', async () => {
-      await follower.goto(creatorId);
+      await follower.goto(fixtureUserName(creatorId));
       await expect(follower.followButton).toHaveText('フォローする');
       await follower.followButton.click();
       await expect(follower.followButton).toHaveText('フォロー中');
@@ -51,7 +52,7 @@ test(
       await followerPage.reload();
       await expect(follower.followButton).toHaveText('フォロー中');
 
-      await follower.goto(outsiderId);
+      await follower.goto(fixtureUserName(outsiderId));
       const following = await follower.openPeople('フォロー中');
       await expect(following).toHaveAccessibleName('フォロー中 1人');
       await expect(
@@ -71,7 +72,7 @@ test(
     });
 
     await test.step('主催者がフォロワーから外すと、再読み込みしても戻らず、募集も見られなくなる', async () => {
-      await organizer.goto(creatorId);
+      await organizer.goto(fixtureUserName(creatorId));
       const followers = await organizer.openPeople('フォロワー');
       await expect(followers).toHaveAccessibleName('フォロワー 1人');
       await organizer.removeFollower('E2E outsider');
@@ -88,7 +89,7 @@ test(
 
       await followerPage.reload();
       await expect(recruitments.resultCount).toHaveText('0件');
-      await follower.goto(creatorId);
+      await follower.goto(fixtureUserName(creatorId));
       await expect(follower.followButton).toHaveText('フォローする');
     });
   },

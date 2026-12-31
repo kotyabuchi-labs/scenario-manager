@@ -36,7 +36,7 @@ it(
   { meta: { criteria: ['users.page.viewer-check-failed'] } },
   async () => {
     await renderRoute(
-      () => UserProfilePage({ params: Promise.resolve({ id: 'user-1' }) }),
+      () => UserProfilePage({ params: Promise.resolve({ id: '%40shiori' }) }),
       ErrorPage,
     );
 

@@ -3,6 +3,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test, vi } from 'vitest';
 
+import { fixtureUserName } from '../../../../../../e2e/fixtures/fixtureUserName';
 import { removeFollowerAction, setFollowAction } from '../follow/actions';
 import { getUserViewModel } from '../viewModel';
 
@@ -106,7 +107,7 @@ describe.sequential('フォローの保存と権限', () => {
           const { idOf, pair, follow, read, as } = helpersOf(fixture);
           const viewOf = async (viewer: Actor, person: Person) => {
             const result = await as(viewer, () =>
-              getUserViewModel(idOf(person)),
+              getUserViewModel(`@${fixtureUserName(idOf(person))}`),
             );
             if (!result.success) throw result.error;
             return result.data?.follow;
@@ -310,7 +311,7 @@ describe.sequential('フォローの保存と権限', () => {
           ).toEqual([]);
           for (const person of ['confirmed-player', 'keeper-only'] as const) {
             const view = await as(variant, () =>
-              getUserViewModel(idOf(person)),
+              getUserViewModel(`@${fixtureUserName(idOf(person))}`),
             );
             if (!view.success) throw view.error;
             expect(view.data?.follow).toEqual({

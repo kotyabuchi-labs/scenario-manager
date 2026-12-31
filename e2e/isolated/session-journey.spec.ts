@@ -1,3 +1,4 @@
+import { fixtureUserName } from '../fixtures/fixtureUserName';
 import { expect, sessionJourneyTest as test } from '../fixtures/test';
 import {
   longDateLabel,
@@ -460,7 +461,7 @@ test(
       await scenario.goto(scenarioId);
       await expect(scenario.title).toHaveText(scenarioName);
       await expect(link).toHaveCount(isListed ? 1 : 0);
-      await new UserPage(page).goto(creatorId);
+      await new UserPage(page).goto(fixtureUserName(creatorId));
       const hosted = page.getByRole('region', { name: /主催中の募集/ });
       if (isListed) await expect(hosted.getByRole('link')).toHaveCount(1);
       else
@@ -498,7 +499,7 @@ test(
     });
 
     await test.step('GMがアプリの中でPLに招待を送り、開き直すと「招待済み」になっている', async () => {
-      const userName = `e2e_${actors.applicant.identity.appUserId.toLowerCase()}`;
+      const userName = fixtureUserName(actors.applicant.identity.appUserId);
       const { dialog, search, candidates } = await gmDetail.openInvite();
       await search.fill(userName);
       await dialog.getByText(`@${userName}`, { exact: true }).click();

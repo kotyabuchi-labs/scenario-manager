@@ -281,11 +281,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": [
-          "users.url.by-user-name",
-          "users.url.by-internal-id",
-          "users.url.renamed-not-found"
-        ]
+        "satisfies": ["users.url.by-user-name", "users.url.renamed-not-found"]
       }
     ]
   }

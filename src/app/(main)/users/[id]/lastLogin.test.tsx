@@ -72,7 +72,7 @@ const buildClient = () => {
 
 const openProfile = () =>
   renderRoute(
-    () => UserProfilePage({ params: Promise.resolve({ id: USER_ID }) }),
+    () => UserProfilePage({ params: Promise.resolve({ id: '%40tester' }) }),
     ErrorPage,
   );
 

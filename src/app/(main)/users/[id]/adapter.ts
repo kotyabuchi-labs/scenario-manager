@@ -59,8 +59,8 @@ const playedByFilter = (userId: string) =>
   `keeper_id.eq.${quoteFilterValue(userId)},profile_participant.not.is.null`;
 
 /**
- * ページの URL の /users/ に続く部分が指す利用者を取得する。
- * 「@」で始まればユーザーID、それ以外は内部の ID として引く。
+ * ページの URL の /users/ に続く部分（「@」とユーザーID）が指す利用者を取得する。
+ * 「@」で始まらない URL は、どの利用者のものでもない。
  * メタデータと本文の両方で要るので、1つの要求の中で使い回す。
  */
 export const getUserByPageId = cache(
@@ -81,16 +81,15 @@ export const getUserByPageId = cache(
     try {
       // Next.js は、URL の「@」を %40 にして渡す。
       const id = decodeURIComponent(pageId);
+      if (!id.startsWith('@')) return ok(null);
       const supabase = await createDbClient();
-      const query = supabase
+      const { data, error } = await supabase
         .from('users')
         .select(
           'user_id, user_name, nickname, bio, image, created_at, lastlogin_at',
-        );
-      const { data, error } = await (id.startsWith('@')
-        ? query.eq('user_name', id.slice(1))
-        : query.eq('user_id', id)
-      ).maybeSingle();
+        )
+        .eq('user_name', id.slice(1))
+        .maybeSingle();
 
       if (!isNil(error)) throw error;
       return ok(isNil(data) ? null : camelCaseKeys(data));

@@ -97,7 +97,7 @@ describe('DesktopHeader', () => {
     ['/recruitments', '募集'],
     ['/feedback', 'フィードバック'],
     ['/feedback/example', 'フィードバック'],
-    ['/users/u_1', 'ユーザー'],
+    ['/users/@taro', 'ユーザー'],
     ['/about', 'サービスについて'],
     ['/privacy', 'プライバシーポリシー'],
     ['/terms', '利用規約'],

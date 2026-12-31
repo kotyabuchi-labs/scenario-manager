@@ -32,7 +32,7 @@ test(
     const newName = `new.${appUserId.toLowerCase()}`;
 
     await test.step('ユーザーIDの URL で、自分のページが開く', async () => {
-      await userPage.goto(`@${oldName}`);
+      await userPage.goto(oldName);
       await expect(handle(oldName)).toBeVisible();
     });
 
@@ -61,17 +61,12 @@ test(
     });
 
     await test.step('古いユーザーIDの URL は、新しい URL へ移らず、見つからない画面になる', async () => {
-      await userPage.goto(`@${oldName}`);
+      await userPage.goto(oldName);
       await expect(page).toHaveTitle('ユーザーが見つかりません');
       await expect(
         page.getByText('This page could not be found.', { exact: true }),
       ).toBeVisible();
       await expect(page).toHaveURL(`/users/@${oldName}`);
-    });
-
-    await test.step('内部の ID の URL は、ユーザーIDを変えたあとも開ける', async () => {
-      await userPage.goto(appUserId);
-      await expect(handle(newName)).toBeVisible();
     });
   },
 );

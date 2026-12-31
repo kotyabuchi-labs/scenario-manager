@@ -193,7 +193,7 @@ vi.mock('./users/[id]/adapter', () => ({
   getUserByPageId: async (pageId: string) => {
     const row = server.row;
     return ok(
-      isNil(row) || ![row.user_id, `@${row.user_name}`].includes(pageId)
+      isNil(row) || pageId !== `@${row.user_name}`
         ? null
         : {
             userId: row.user_id,

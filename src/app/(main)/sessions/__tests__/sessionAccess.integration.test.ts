@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
+import { fixtureUserName } from '../../../../../e2e/fixtures/fixtureUserName';
 import { buildPublicListUrl } from '../listQueries';
 import { withdrawFromSession } from '../participantAdapter';
 
@@ -1040,7 +1041,7 @@ describe.sequential('セッションの閲覧の範囲', () => {
             const view = await withIntegrationRequest(
               actors[actor],
               journal.ownerTag,
-              () => getUserViewModel(keeperId),
+              () => getUserViewModel(`@${fixtureUserName(keeperId)}`),
             );
             if (!view.success) throw view.error;
             return view.data?.hostedRecruitments

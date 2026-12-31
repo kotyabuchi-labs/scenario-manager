@@ -93,7 +93,7 @@ export const UserDetailPage: Story = {
     nextjs: {
       appDirectory: true,
       navigation: {
-        pathname: '/users/another-user',
+        pathname: '/users/@another_user',
       },
     },
   },
