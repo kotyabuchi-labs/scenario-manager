@@ -56,61 +56,6 @@ export const skeleton_linesContainer = css({
 });
 
 /**
- * アバタープリセットのスタイル
- */
-export const skeleton_avatarContainer = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '3',
-});
-
-/**
- * アバタープリセットのテキスト部分
- */
-export const skeleton_avatarTextContainer = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1.5',
-});
-
-/**
- * カードプリセットのスタイル
- */
-export const skeleton_cardContainer = css({
-  w: '60',
-  bg: 'white',
-  borderRadius: 'lg',
-  boxShadow: 'card.default',
-  overflow: 'hidden',
-});
-
-/**
- * カードプリセットのコンテンツ部分
- */
-export const skeleton_cardContent = css({
-  p: '4',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '3',
-});
-
-/**
- * カードプリセットのメタ情報
- */
-export const skeleton_cardMeta = css({
-  display: 'flex',
-  gap: '3',
-});
-
-/**
- * カードプリセットのタグ
- */
-export const skeleton_cardTags = css({
-  display: 'flex',
-  gap: '1.5',
-});
-
-/**
  * 複数行テキストの最終行スタイル（60%幅）
  */
 export const skeleton_lineLastStyle = css({

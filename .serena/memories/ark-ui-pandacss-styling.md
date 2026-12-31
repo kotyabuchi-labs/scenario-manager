@@ -117,7 +117,7 @@ style="z-index: var(--z-index); --z-index: auto;"
 ```
 
 そのため、SlotRecipeでpositionerに`zIndex`や`--z-index`を設定しても、インラインスタイルに上書きされる。
-**z-indexはpositionerではなくcontentスロットに適用する**（`src/styles/recipes/select.ts`・`combobox.ts`・`menu.ts` の実装）。
+**z-indexはpositionerではなくcontentスロットに適用する**（`src/styles/recipes/select.ts`・`menu.ts` の実装）。
 
 ```typescript
 // NG - positionerへの適用（インラインスタイルに上書きされる）
@@ -173,7 +173,6 @@ const Content = withContext(ArkSelect.Content, 'content');
 ## 参考ファイル
 
 - `src/styles/recipes/select.ts` - Selectのレシピ
-- `src/styles/recipes/combobox.ts` - Comboboxのレシピ
 - `src/styles/recipes/menu.ts` - Menuのレシピ
 - `src/lib/create-style-context.tsx` - スタイルコンテキストユーティリティ
 - `src/styles/tokens/zIndex.ts` - z-indexトークン定義

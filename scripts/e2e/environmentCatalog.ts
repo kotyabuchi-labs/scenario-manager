@@ -9,7 +9,6 @@ import type { EnvironmentCatalog } from './environmentCatalogSchema';
 import type { EnvironmentIssue } from './environmentSchema';
 
 export { ENVIRONMENT_CATALOG_QUERY } from './environmentCatalogQuery';
-export { environmentCatalogSchema } from './environmentCatalogSchema';
 
 /** SQLの文字列・引用識別子を保持し、コメントと字句間空白だけを除く。意味の同値判定はしない。 */
 export const catalogSqlTokens = (sql: string): string[] => {

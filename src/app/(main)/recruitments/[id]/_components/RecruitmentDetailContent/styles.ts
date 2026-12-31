@@ -49,14 +49,6 @@ export const intro_beginner = css({
   fontWeight: 'semibold',
 });
 
-export const intro_title = css({
-  color: 'text.title',
-  fontSize: { base: '2xl', md: '3xl' },
-  fontWeight: 'bold',
-  lineHeight: 'snug',
-  overflowWrap: 'anywhere',
-});
-
 export const intro_metadata = css({
   display: 'flex',
   alignItems: 'center',

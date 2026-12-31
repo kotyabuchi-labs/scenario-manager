@@ -38,7 +38,7 @@ export const indicator = cva({
   defaultVariants: { tone: 'card' },
 });
 
-// Story の見本
+/** @internal Story だけで使う */
 export const sample_list = css({
   display: 'flex',
   gap: '1',
@@ -48,6 +48,7 @@ export const sample_list = css({
   borderRadius: 'xl',
 });
 
+/** @internal Story だけで使う */
 export const sample_item = css({
   px: '4',
   py: '2',

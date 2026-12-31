@@ -53,6 +53,7 @@ export const historyFilters_count = css({
 
 export const historyFilters_srOnly = css({ srOnly: true });
 
+/** @internal Story だけで使う */
 export const historyFilters_storyFrame = css({
   w: 'sidePanelWidth',
   maxW: 'full',
