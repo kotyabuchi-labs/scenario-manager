@@ -8319,7 +8319,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを1920pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "de0527046f7696750e5782adc1d526b4ae768488a2edd2af2831e366100928d4",
+      "fingerprint": "beb4709b4629a9c471213baf8d300f5538352bbe6f4ea0df59a62de098514a04",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "desktop",
@@ -8336,7 +8336,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/notifications-page.spec.ts\",[\"通知の画面・未ログイン・読み込み中・エラーを390pxで表示する\"],0]",
       "profile": "storybook",
-      "fingerprint": "de0527046f7696750e5782adc1d526b4ae768488a2edd2af2831e366100928d4",
+      "fingerprint": "beb4709b4629a9c471213baf8d300f5538352bbe6f4ea0df59a62de098514a04",
       "serialGroup": null,
       "caseId": "storybook-notifications-page",
       "variant": "mobile",
@@ -9866,7 +9866,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/scenario-detail-operations.spec.ts\",[\"シナリオ詳細の関連セッションとプレイ動画から、それぞれのページへ進める\"],0]",
       "profile": "storybook",
-      "fingerprint": "ff756a5b4294dbe45bba4ca921c02966810af320a3ef488c8aa1397c25de962d",
+      "fingerprint": "3481257acbc34da12458eff8d9f63933f148ee2e9bb04b2930377293b48b7c50",
       "serialGroup": null,
       "caseId": "storybook-scenario-detail-related",
       "variant": "desktop-1920",
@@ -10345,6 +10345,40 @@
       "fingerprint": "4c96344d8e6f2a71a437004b0b4ffca1028db405298b576ea497b7b336ce490d",
       "serialGroup": null,
       "caseId": "storybook-scenario-review-own",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-video-write.spec.ts",
+      "titlePath": [
+        "シナリオ詳細からプレイ動画のフォームを開き、URL・タイトル・セッション・ネタバレを選んで登録できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-video-write.spec.ts\",[\"シナリオ詳細からプレイ動画のフォームを開き、URL・タイトル・セッション・ネタバレを選んで登録できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e3ecc6985b4c10ec8576bf9cd91f9de2371df950bd3022b653394c82c1a58c2a",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-video-register",
+      "variant": "desktop-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-video-write.spec.ts",
+      "titlePath": [
+        "自分が登録したプレイ動画を、確かめてから削除できる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-video-write.spec.ts\",[\"自分が登録したプレイ動画を、確かめてから削除できる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "3e348a63dee05c901ff5d3970beccca7db71844d42714a20a2e8524a32314339",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-video-delete",
       "variant": "desktop-1920",
       "binding": "main"
     },

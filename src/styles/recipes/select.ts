@@ -64,7 +64,8 @@ export const select = defineSlotRecipe({
     indicator: {
       color: 'icon.muted',
       transition: 'transform {durations.fast} {easings.standardOut}',
-      '[data-state=open] &': {
+      // 開いているダイアログの中でも、開いたのがこの部品のときだけ回す
+      '[data-part=trigger][data-state=open] &': {
         transform: 'rotate(180deg)',
       },
     },

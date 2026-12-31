@@ -376,7 +376,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["scenarios.video.unique-url"]
+        "satisfies": ["scenarios.video.unique-video"]
       },
       {
         "caseId": "scenario-video-session-deleted",
@@ -730,6 +730,280 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["scenarios.review.access.others-not-editable"]
+      },
+      {
+        "caseId": "scenario-video-register",
+        "title": "完了したセッションの関係者が動画を登録し、開き直しても一覧に出る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createVideoAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.video.register.persists"]
+      },
+      {
+        "caseId": "scenario-video-notify",
+        "title": "動画を登録すると、登録した本人を除く関係者に1件ずつ通知が届く",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createVideoAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["notifications.create.video-registered"]
+      },
+      {
+        "caseId": "scenario-video-session-choices",
+        "title": "登録できるセッションは、関係者である完了したセッションだけを開催日の新しい順に返す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createVideoAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.video.access.register-entry",
+          "scenarios.video.register.session-choices"
+        ]
+      },
+      {
+        "caseId": "scenario-video-register-refused",
+        "title": "関係者でない・完了前・シナリオの違うセッションと、ほかの人の名前では登録できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createVideoAction",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.video.access.register-as-self",
+          "scenarios.video.access.register-participant-only"
+        ]
+      },
+      {
+        "caseId": "scenario-video-register-validation",
+        "title": "同じ動画・対応していない URL・長さの合わないタイトルを受け付けない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createVideoAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.video.supported-sites",
+          "scenarios.video.unique-video",
+          "scenarios.video.validation.title-length"
+        ]
+      },
+      {
+        "caseId": "scenario-video-delete",
+        "title": "自分の動画の削除を保存し、ほかの動画は変えない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteVideoAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteVideoAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["scenarios.video.delete.persists"]
+      },
+      {
+        "caseId": "scenario-video-delete-others",
+        "title": "ほかの人の動画は削除できず、登録した本人も内容を書き換えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteVideoAction",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.video.access.delete-own-only",
+          "scenarios.video.access.no-edit"
+        ]
+      },
+      {
+        "caseId": "scenario-video-write-guest",
+        "title": "未ログインの登録と削除を拒否し、何も変えない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createVideoAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteVideoAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "scenarios.video.access.register-participant-only",
+          "scenarios.video.access.delete-own-only"
+        ]
       }
     ]
   }

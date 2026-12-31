@@ -60,7 +60,7 @@ type RelatedSessionSeed = Pick<
     }[];
     /** このセッションの動画。URL は1件ごとに変える。 */
     videos?: readonly ({ user: UserKind } & Partial<
-      Pick<Tables['video_links']['Insert'], 'created_at' | 'spoiler'>
+      Pick<Tables['video_links']['Insert'], 'created_at' | 'spoiler' | 'title'>
     >)[];
     /** このセッションのリンクの表示名。URL は1件ごとに変える。 */
     links?: readonly string[];
@@ -233,12 +233,14 @@ export const createScenarioSearchFixture = async (
         { kind: 'video_links', id, scenarioId, sessionId, createdBy: userId },
         () =>
           admin.from('video_links').insert({
+            title: '動画',
             ...columns,
             video_link_id: id,
             scenario_id: scenarioId,
             session_id: sessionId,
             created_by_id: userId,
-            video_url: `https://example.com/videos/${id}`,
+            // ULID の末尾の11文字は、YouTube の動画の ID と同じ文字だけでできた乱数
+            video_url: `https://www.youtube.com/watch?v=${id.slice(-11)}`,
           }),
       );
     }

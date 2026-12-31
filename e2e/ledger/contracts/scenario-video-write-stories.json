@@ -1,0 +1,352 @@
+[
+  {
+    "target": "surface:1a969e199f2ba8a79bddb787ff7dc8b00faab9ea3a12188e3017285c78acb77d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで「動画を登録」を押すと、同名のフォームのダイアログが開く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fafab48bd382dbc45fe6ddf3b11c91d9ced43fef91e2d7b9670000265c6bd273",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで開いた動画のフォームでEscapeを押すと、ダイアログが閉じる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f84b7856a3839ee85ea1d79bcc264a5ee3b8719afa282c35758a7756a234d11c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで開いた動画のフォームの「キャンセル」を押すとダイアログが閉じ、「動画を登録」にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e1d9a96af9a72567461f69306f4f8a7f76cddec72548873516127f85ca6c5a0e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで動画のURLに入力した短縮URLが、登録した動画のリンクでは再生位置を除いた動画のURLになる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2e72679e713893f5e22ff2d7025b4c29b9050700c255e808c25ae888b339fbc3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyでタイトルに入力した内容が、登録した動画の行に出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bfb1a84fcc1aefb2230746f90ab8892bfdad71ba0686a5cc08d6649f93ebc437",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyでセッションの選択肢から別のセッションを選ぶと、選んだセッションが欄に出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:94859bc563a4ec04b1b8f692501a9c7bba9b651ca03b0454ddd530ce9a6659ed",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで「ネタバレあり」をオンにすると、登録した動画のサムネイルが「ネタバレ表示」の覆いで隠れる。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4376f32a59da3f04f8fb822a3b918048ff70247b33bfb17c0453ca03d3d275a3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで「登録する」を押すと、合わない入力では欄の下に理由が出て閉じず、正しい入力ではダイアログが閉じて動画が一覧の先頭に出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ef4e7d679600bc44acefb28c8c190e4504a93d0e17f7d53cc1d568ad5c0a0c7f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで登録してフォームが閉じ終わると、「動画を登録」にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ff4bd670c4237e62babbac285f9ed38dea84be0321bf37d375c6328cdfb5e934",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのプレイ動画の節のStoryで自分が登録した動画の「削除」を押すと、「プレイ動画を削除しますか？」の確認が開く。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/VideoSection.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:9be94c95a66116fad20626861a62a33aa067084b4c9e63c25efd0f65cb393eb9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのプレイ動画の節のStoryで削除の確認でEscapeを押すと確認が閉じ、動画は残る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/VideoSection.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3f6f73371f3a1ac1b3ce5ef953e9a49cbc1b0bd5e1148f8c919d3937c8e37a7e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのプレイ動画の節のStoryで削除の確認の「キャンセル」を押すと確認が閉じ、動画は残る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/VideoSection.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f36306362ea87bb995fd2f3a11679f517e2c368c1ce5dfbc3415d13b61b94334",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのプレイ動画の節のStoryで削除の確認で「削除する」を押すと、動画が一覧から消える。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/VideoSection.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2d888d2b19055c91ee4c34497b7da97999295831576382be71c0a152d786b769",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのプレイ動画の節のStoryで削除して確認が閉じたあと、同じ位置に来た次の動画へフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/_components/VideoSection.stories.tsx",
+          ".storybook/tests/scenario-video-write.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

@@ -1,5 +1,6 @@
 import type { ActionFailure } from '@/lib/actionFailure';
 import type { CurrentUserFailure } from '@/lib/currentUser';
+import type { Result } from '@/types/result';
 
 /** 保存の失敗。利用者を確認できなかったときだけ reason を持つ。 */
 export type SaveFailure = CurrentUserFailure | ActionFailure;
@@ -18,3 +19,14 @@ export const UNKNOWN_SAVE_OUTCOME =
 /** ログインしていないか、開いている間にログインが切れたための失敗か。 */
 export const isLoginExpired = (failure: SaveFailure) =>
   'reason' in failure && failure.reason === 'unauthenticated';
+
+/** 保存の結果。応答が届かず、保存されたか分からないときは null */
+export const settleSave = async <Failure extends SaveFailure>(
+  save: Promise<Result<void, Failure>>,
+): Promise<Result<void, Failure> | null> => {
+  try {
+    return await save;
+  } catch {
+    return null;
+  }
+};

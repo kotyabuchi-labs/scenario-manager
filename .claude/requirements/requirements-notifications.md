@@ -69,7 +69,6 @@
 ### 範囲外
 
 - アプリの外への通知（Discord Botなど）は [Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38) で扱う。Discord DM通知の同意・確認は [requirements-auth.md](requirements-auth.md)、受信設定の切り替えは [requirements-settings.md](requirements-settings.md) の 5.3 が正本。通知の種類・届け先ごとの受け取り設定とリマインダー時刻の追加は同Issueで検討する
-- 動画リンクの登録の通知。動画リンクの登録（Issue #20）といっしょに作る
 - 1件ずつの参加申請の却下の通知。却下（`rejectApplicationAction`）は申請の行を消すので、通知が指す対象が残らない。締め切ったあとの一括拒否だけは、セッションを対象にして知らせる（`notifications.create.bulk-rejected`。決め事は [requirements-sessions-participation.md](requirements-sessions-participation.md) の `sessions.decision.participation-bulk-reject-notice`）
 - 投票した人への通知（`requirements-feedback-vote.md` の範囲。今は作らない）
 
@@ -241,6 +240,7 @@ GM（募集したセッションの作成者）:
 | 日程が確定した | 日程 | 「セッション名」の日程が決まりました | 確定している日程の日時 | セッション詳細 |
 | セッションが中止された | 中止 | 「セッション名」が中止になりました | なし | セッション詳細 |
 | シナリオが決まった・変わった | シナリオ | 「セッション名」のシナリオが決まりました | シナリオ名 | セッション詳細 |
+| プレイ動画が登録された | プレイ動画 | 〜さんが「セッション名」のプレイ動画を登録しました | なし | シナリオ詳細のプレイ動画の節 |
 | GM が交代した | 参加者 | 「セッション名」の GM が交代しました | なし | 本人が今も見られるならセッション詳細。見られないなら移らない |
 | 参加者から外された | 参加者 | 「セッション名」の参加者から外れました | 主催者が書いたメッセージ（書いたとき） | 本人が今も見られるならセッション詳細。見られないなら移らない |
 | 承認待ちの申請がまとめて断られた | 参加申請 | 「セッション名」への参加申請は見送りになりました | 主催者が書いた理由（書いたとき） | 本人が今も見られるならセッション詳細。見られないなら移らない |
@@ -290,6 +290,10 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 「深海卓」のシナリオが「狂気山脈」に決まった通知は、1行目に「「深海卓」のシナリオが決まりました」、2行目にシナリオ名「狂気山脈」が表示される
+- id: notifications.display.video-registered
+  kind: behavior
+  status: active
+  statement: あかねさんが「深海卓」のプレイ動画を登録した通知は、1行目に「あかねさんが「深海卓」のプレイ動画を登録しました」と表示され、押すとそのシナリオの詳細のプレイ動画の節に移る
 - id: notifications.display.keeper-replaced
   kind: behavior
   status: active
@@ -456,6 +460,10 @@ GM（募集したセッションの作成者）:
   kind: invariant
   status: active
   statement: 主催者がセッションにシナリオを設定するか、決まっていたシナリオを別のシナリオに変えると、確定した参加者と申請中の利用者それぞれに、シナリオが決まった通知が1件ずつ作られる
+- id: notifications.create.video-registered
+  kind: invariant
+  status: active
+  statement: 完了したセッションの動画が登録されると、そのセッションの主催者・GM・参加が確定した PL と観戦者のうち、登録した本人を除くそれぞれに、プレイ動画が登録された通知が1件ずつ作られる
 - id: notifications.create.keeper-replaced
   kind: invariant
   status: active
