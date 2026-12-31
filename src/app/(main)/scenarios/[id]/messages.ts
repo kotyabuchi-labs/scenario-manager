@@ -9,12 +9,11 @@ export const REVIEW_SAVE_UNKNOWN_MESSAGE =
   'レビューを保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。';
 export const REVIEW_DELETE_UNKNOWN_MESSAGE =
   'レビューを削除できたか確認できませんでした。ページを再読み込みして確かめてください';
-export const VIDEO_SAVE_FAILED_SUMMARY = '動画を登録できませんでした';
-export const VIDEO_SAVE_ERROR_MESSAGE = `${VIDEO_SAVE_FAILED_SUMMARY}。時間をおいてもう一度お試しください。`;
+export const VIDEO_SAVE_ERROR_MESSAGE = '動画を登録できませんでした';
 export const VIDEO_SAVE_UNKNOWN_MESSAGE =
-  '動画を登録できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。';
+  '動画を登録できたか確認できませんでした';
 export const VIDEO_ALREADY_REGISTERED_MESSAGE =
   'この動画は既に登録されています';
 export const VIDEO_DELETE_ERROR_MESSAGE = '動画を削除できませんでした';
 export const VIDEO_DELETE_UNKNOWN_MESSAGE =
-  '動画を削除できたか確認できませんでした。ページを再読み込みして確かめてください';
+  '動画を削除できたか確認できませんでした';

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useSetAtom } from 'jotai';
+import { fn } from 'storybook/test';
 
 import { SystemMessage } from './SystemMessage';
 
@@ -81,6 +82,46 @@ const WithMessagesWrapper = () => {
 export const WithMessages: Story = {
   name: 'メッセージあり',
   render: () => <WithMessagesWrapper />,
+};
+
+const WithNextStepWrapper = () => {
+  const setMessages = useSetAtom(systemMessagesAtom);
+
+  useEffect(() => {
+    setMessages([
+      {
+        id: '1',
+        level: 'danger',
+        message: '動画を削除できたか確認できませんでした',
+        createdAt: Date.now(),
+        operation: undefined,
+        nextStep: (
+          <Button
+            type="button"
+            variant="outline"
+            status="secondary"
+            size="sm"
+            onClick={fn()}
+          >
+            一覧を確かめる
+          </Button>
+        ),
+      },
+    ]);
+  }, [setMessages]);
+
+  return <SystemMessage />;
+};
+
+export const WithNextStep: Story = {
+  name: '次の行動のボタン',
+  render: () => <WithNextStepWrapper />,
+};
+
+export const WithNextStepMobile: Story = {
+  ...WithNextStep,
+  name: '次の行動のボタン（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 
 /**

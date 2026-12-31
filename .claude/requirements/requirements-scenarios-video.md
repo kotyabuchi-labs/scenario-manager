@@ -1,7 +1,7 @@
 # シナリオのプレイ動画 要件定義書
 
 - 状態: 確定
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「プレイ動画の節」「プレイ動画のダイアログ」ボード）
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「プレイ動画の節」「プレイ動画のダイアログ」「プレイ動画のダイアログの状態」ボード）
 - 関連する計画: scenario-video-register（b984e343）
 
 ## 1. 目的
@@ -162,6 +162,10 @@
   kind: behavior
   status: active
   statement: 紐づけるセッションの選択肢には、自分が関係者である、このシナリオの完了したセッションだけが開催日の新しい順に並び、フォームを開いたときはいちばん新しいセッションが選ばれている
+- id: scenarios.video.register.title-count
+  kind: behavior
+  status: active
+  statement: 登録のフォームのタイトルの欄の下に、入力した文字数と上限が「{文字数} / 100」の形で表示され、入力に合わせて変わる
 - id: scenarios.video.register.shows
   kind: behavior
   status: active
@@ -245,20 +249,40 @@
   statement: 既に登録されている動画を登録しようとすると、一覧が送信の前に戻り、入力を保ったフォームの URL の欄の下に「この動画は既に登録されています」と表示される
 - id: scenarios.video.error.register-failed
   kind: behavior
-  status: active
+  status: retired
   statement: 動画の登録に失敗すると、一覧が送信の前に戻り、入力を保ったフォームに「動画を登録できませんでした。時間をおいてもう一度お試しください。」と表示され、もう一度送信できる
-- id: scenarios.video.error.register-unknown
+- id: scenarios.video.error.register-failed-plain
   kind: behavior
   status: active
+  statement: 動画の登録に失敗すると、一覧が送信の前に戻り、入力を保ったフォームに「動画を登録できませんでした」と表示され、もう一度送信できる
+- id: scenarios.video.error.register-unknown
+  kind: behavior
+  status: retired
   statement: 動画の登録で、通信が途切れてサーバーの応答を受け取れないと、一覧が送信の前に戻り、入力を保ったフォームに「動画を登録できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。」と表示される
+- id: scenarios.video.error.register-unconfirmed
+  kind: behavior
+  status: active
+  statement: 動画の登録で、通信が途切れてサーバーの応答を受け取れないと、一覧が送信の前に戻り、入力を保ったフォームに「動画を登録できたか確認できませんでした」と「一覧を確かめる」のボタンが表示され、もう一度送信もできる
+- id: scenarios.video.error.register-check-list
+  kind: behavior
+  status: active
+  statement: 登録できたか確認できなかったフォームの「一覧を確かめる」を押すと、フォームが閉じて一覧がサーバーから読み直される。そのあと「動画を登録」を押すと、一覧にその動画が無ければ入力した内容が残ったフォームが開き、あれば空のフォームが開く
 - id: scenarios.video.error.delete-failed
   kind: behavior
   status: active
   statement: 動画の削除に失敗すると、動画が一覧の元の位置に戻り、画面上部のシステムメッセージで「動画を削除できませんでした」と表示される
 - id: scenarios.video.error.delete-unknown
   kind: behavior
-  status: active
+  status: retired
   statement: 動画の削除で、通信が途切れてサーバーの応答を受け取れないと、動画が一覧の元の位置に戻り、画面上部のシステムメッセージで「動画を削除できたか確認できませんでした。ページを再読み込みして確かめてください」と表示される
+- id: scenarios.video.error.delete-unconfirmed
+  kind: behavior
+  status: active
+  statement: 動画の削除で、通信が途切れてサーバーの応答を受け取れないと、動画が一覧の元の位置に戻り、画面上部のシステムメッセージで「動画を削除できたか確認できませんでした」と「一覧を確かめる」のボタンが表示される
+- id: scenarios.video.error.delete-check-list
+  kind: behavior
+  status: active
+  statement: 削除できたか確認できなかった知らせの「一覧を確かめる」を押すと、知らせが消えて一覧がサーバーから読み直され、フォーカスがプレイ動画の節の見出しに移る
 - id: scenarios.video.submit.no-double-submit
   kind: behavior
   status: active
@@ -275,12 +299,20 @@
 ```criteria
 - id: scenarios.video.a11y.spoiler-button-name
   kind: constraint
-  status: active
+  status: retired
   statement: 「ネタバレ表示」のボタンのアクセシブル名は「ネタバレ表示（{登録した利用者のニックネーム}の投稿、{一覧での順番}件目）」
-- id: scenarios.video.a11y.link-name
+- id: scenarios.video.a11y.spoiler-button-registrant
   kind: constraint
   status: active
+  statement: 「ネタバレ表示」のボタンのアクセシブル名は「ネタバレ表示（{登録した利用者のニックネーム}の登録、{一覧での順番}件目）」
+- id: scenarios.video.a11y.link-name
+  kind: constraint
+  status: retired
   statement: 動画のサムネイルとタイトルのリンクのアクセシブル名には、登録した利用者のニックネームと一覧での順番が「（{ニックネーム}の投稿、{順番}件目）」の形で含まれる
+- id: scenarios.video.a11y.link-name-registrant
+  kind: constraint
+  status: active
+  statement: 動画のサムネイルとタイトルのリンクのアクセシブル名には、登録した利用者のニックネームと一覧での順番が「（{ニックネーム}の登録、{順番}件目）」の形で含まれる
 - id: scenarios.video.a11y.delete-button-name
   kind: constraint
   status: active
@@ -343,6 +375,16 @@
   status: accepted
   decision: 動画を削除できるのは登録した本人だけにする。編集は作らない
   reason: "貼り間違いを直せるようにするため（2026-12-25 のユーザーの判断、Issue #20）。入力が4項目だけなので、編集は削除して登録し直せば足りる"
+- id: scenarios.decision.video-unconfirmed-check-list
+  status: accepted
+  decision: 登録・削除の失敗の文は起きたことの1文だけにする。応答を受け取れず結果が分からないときは「一覧を確かめる」のボタンを出し、一覧を読み直して確かめてもらう
+  reason: 「時間をおいて」は、どれだけ待つのかも、待てば直るのかも分からないため。次にすることはボタンや画面の状態で見せる（2027-01-01 のユーザーの判断）。応答が届かなくても登録や削除が済んでいることがあるので、できなかったとは言い切らない
+  rejected:
+    - 「時間をおいてもう一度お試しください」や「ページを再読み込みして確かめてください」を文で添える: 次にすることが画面から分からない
+- id: scenarios.decision.video-registrant-label
+  status: accepted
+  decision: "動画の行では、登録した人を「登録: {ニックネーム}」と示し、「投稿者」とは書かない"
+  reason: 動画を配信サイトに投稿した人と、このアプリに登録した人が違うことがあるため
 - id: scenarios.decision.video-real-title
   status: superseded
   supersededBy: scenarios.decision.video-entered-title

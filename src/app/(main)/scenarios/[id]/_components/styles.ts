@@ -13,6 +13,7 @@ export const section_title = css({
   fontSize: 'xl',
   fontWeight: 'semibold',
   color: 'text.title',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const section_header = css({
@@ -24,7 +25,7 @@ export const section_header = css({
   rowGap: '2',
 });
 
-export const section_empty = css({
+const sectionEmptyRaw = css.raw({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -34,6 +35,10 @@ export const section_empty = css({
   color: 'text.secondary',
   fontSize: 'xs',
 });
+
+export const section_empty = css(sectionEmptyRaw);
+
+export const section_loadError = css(sectionEmptyRaw, { color: 'error.text' });
 
 export const section_emptyText = css({
   display: 'flex',
@@ -102,13 +107,7 @@ export const userLink = css({
 // ========================================
 // 動画行
 // ========================================
-export const videoSection_title = cx(
-  section_title,
-  css({
-    mr: 'auto',
-    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-  }),
-);
+export const videoSection_title = cx(section_title, css({ mr: 'auto' }));
 
 // スマホでは、見出しと登録のボタンの下の行に置く
 export const videoSection_spoilerSwitch = css({
@@ -338,4 +337,22 @@ export const loadMore = css({
   alignItems: 'center',
   gap: '3',
   mt: '5',
+});
+
+// ========================================
+// 動画の登録と削除のダイアログ
+// ========================================
+export const deleteVideo_title = css({
+  display: 'block',
+  mb: '1.5',
+  fontWeight: 'semibold',
+  color: 'text.title',
+  overflowWrap: 'anywhere',
+});
+
+export const videoForm_titleCount = css({
+  alignSelf: 'flex-end',
+  color: 'text.secondary',
+  fontSize: 'xs',
+  '&[data-invalid="true"]': { color: 'error.text' },
 });

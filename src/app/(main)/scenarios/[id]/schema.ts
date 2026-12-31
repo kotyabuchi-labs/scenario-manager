@@ -51,7 +51,7 @@ export type ReviewDraft = z.infer<typeof reviewDraftSchema>;
 export const parseReviewDraft = (value: unknown) =>
   reviewDraftSchema.safeParse(value).data;
 
-const VIDEO_TITLE_MAX_LENGTH = 100;
+export const VIDEO_TITLE_MAX_LENGTH = 100;
 
 /**
  * プレイ動画の登録フォームのバリデーションスキーマ

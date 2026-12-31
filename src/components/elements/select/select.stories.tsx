@@ -193,3 +193,8 @@ export const SizesAndVariants: Story = {
     </Grid>
   ),
 };
+
+export const WithValueNote: Story = {
+  name: '選んだ値の補足つき',
+  args: { items: systems, defaultValue: ['coc7'], valueNote: '10月19日（月）' },
+};

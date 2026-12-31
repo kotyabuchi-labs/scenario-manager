@@ -32,6 +32,8 @@ type Props = {
   status?: AlertStatus;
   subIcon?: React.ReactNode;
   onActionClick?: () => void;
+  /** 文の下に置く、次の行動のボタン */
+  nextStep?: React.ReactNode;
 } & ComponentProps<typeof ark.div>;
 
 /** 知らせの面。読み上げの領域は持たないので、あとから出すときは使う側が aria-live の中に置く。 */
@@ -43,9 +45,15 @@ export const Alert = ({
   subIcon,
   onClick,
   onActionClick,
+  nextStep,
   ...props
 }: Props) => {
-  const recipe = alert({ variant, status, hasAction: !!onClick });
+  const recipe = alert({
+    variant,
+    status,
+    hasAction: !!onClick,
+    hasNextStep: Boolean(nextStep),
+  });
 
   return (
     <ark.div
@@ -73,6 +81,7 @@ export const Alert = ({
         {description && (
           <ark.div className={recipe.description}>{description}</ark.div>
         )}
+        {nextStep}
       </ark.div>
       {onActionClick && (
         <ark.button
