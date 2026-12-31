@@ -122,7 +122,7 @@ describe('/channels の作成結果の返信', () => {
       await run();
       expect(replies).toHaveLength(2);
       expect(replies.at(-1)).toBe(
-        'Discord またはサーバーと通信できませんでした。時間をおいてもう一度お試しください。',
+        'Discord またはサーバーと通信できず、チャンネルを作成できませんでした。',
       );
       vi.unstubAllGlobals();
     },

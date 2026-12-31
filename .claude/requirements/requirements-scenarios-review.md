@@ -383,8 +383,12 @@
   statement: 公開コメントが2001文字以上のまま投稿しようとすると「公開コメントは2000文字以内で入力してください」と、ネタバレを含む感想なら「ネタバレコメントは2000文字以内で入力してください」と表示され、送信されない
 - id: scenarios.review.error.save-failed
   kind: behavior
-  status: active
+  status: retired
   statement: レビューの投稿または編集の保存に失敗すると、一覧と件数が送信の前に戻り、入力を保ったフォームに「レビューを保存できませんでした。時間をおいてもう一度お試しください。」と表示され、もう一度送信できる
+- id: scenarios.review.error.save-failed-message
+  kind: behavior
+  status: active
+  statement: レビューの投稿または編集の保存に失敗すると、一覧と件数が送信の前に戻り、入力を保ったフォームに「レビューを保存できませんでした」と表示され、もう一度送信できる
 - id: scenarios.review.error.save-unknown
   kind: behavior
   status: active
@@ -403,8 +407,12 @@
   statement: レビューの削除で、通信が途切れてサーバーの応答を受け取れないと、レビューが一覧の元の位置に戻って件数も戻り、画面上部のシステムメッセージで「レビューを削除できたか確認できませんでした。ページを再読み込みして確かめてください」と表示される
 - id: scenarios.review.error.played-post-failed
   kind: behavior
-  status: active
+  status: retired
   statement: 確かめるダイアログで「プレイ済みにして投稿」を選んだあと、レビューかプレイ済みのどちらかの保存に失敗すると、一覧・件数・プレイ済みのボタンが送信の前に戻り、入力を保ったフォームに「レビューを保存できませんでした。時間をおいてもう一度お試しください。」と表示される
+- id: scenarios.review.error.played-post-failed-message
+  kind: behavior
+  status: active
+  statement: 確かめるダイアログで「プレイ済みにして投稿」を選んだあと、レビューかプレイ済みのどちらかの保存に失敗すると、一覧・件数・プレイ済みのボタンが送信の前に戻り、入力を保ったフォームに「レビューを保存できませんでした」と表示される
 - id: scenarios.review.submit.no-double-submit
   kind: behavior
   status: active

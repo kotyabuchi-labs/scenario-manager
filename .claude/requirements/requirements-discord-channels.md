@@ -147,8 +147,12 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
   statement: 閲覧だけのチャンネルを作るのに要る権限が Bot に無くて作成に失敗すると、スレッドの作成と投稿を含む、Bot に付ける権限の名前が返信に表示される
 - id: discord.channels.error.template-load
   kind: behavior
-  status: active
+  status: retired
   statement: 選んだテンプレートを読み込めずに作成できなかったとき、標準の構成で代わりに作らず、時間をおいて試すことを促す返信が届く
+- id: discord.channels.error.template-load-reply
+  kind: behavior
+  status: active
+  statement: 選んだテンプレートを読み込めずに作成できなかったとき、標準の構成で代わりに作らず、チャンネルを作成できなかったことを知らせる返信が届く
 ```
 
 ## 8. 非機能要件

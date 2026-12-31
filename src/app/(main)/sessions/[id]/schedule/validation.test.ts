@@ -354,14 +354,13 @@ describe('スケジュールの提出と日程の確定で受け付けない時�
 
 describe('DB の失敗の伝え方', () => {
   it(
-    'スケジュールの保存で DB の読み書きに失敗したら、内部の文を出さず再試行を促す',
-    { meta: { criteria: ['sessions.schedule.error.submit-db-message'] } },
+    'スケジュールの保存で DB の読み書きに失敗したら、内部の文を出さず、できなかったことだけを返す',
+    { meta: { criteria: ['sessions.schedule.error.submit-failed-message'] } },
     async () => {
       const timeBlocks = [block(['12T19:00', '12T22:00'])];
-      // 画面はこの理由の前に「スケジュールを保存できませんでした。」を付ける
       const failure = {
         success: false,
-        error: { message: '時間を置いて再試行してください' },
+        error: { message: 'スケジュールを保存できませんでした' },
       };
 
       for (const table of [
@@ -384,14 +383,14 @@ describe('DB の失敗の伝え方', () => {
   );
 
   it(
-    '日程の確定で DB の読み書きに失敗したら、内部の文を出さず再試行を促す',
-    { meta: { criteria: ['sessions.schedule.error.confirm-failure-message'] } },
+    '日程の確定で DB の読み書きに失敗したら、内部の文を出さず、できなかったことだけを返す',
+    { meta: { criteria: ['sessions.schedule.error.confirm-failed-message'] } },
     async () => {
       const past: Slot = ['09T19:00', '09T22:00'];
       const failure = {
         success: false,
         error: {
-          message: '日程を保存できませんでした。時間を置いて再試行してください',
+          message: '日程を確定できませんでした',
         },
       };
 

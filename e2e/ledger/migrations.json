@@ -4385,6 +4385,81 @@
           "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
         }
       ]
+    },
+    {
+      "base": "14d7fb91c526a69f8a73d2e47f499230247eacd1",
+      "policy": [
+        {
+          "deltaId": "2ca98ee2d5b5a3cd77529b96b911a087609272757aae822ac448273279a24e82",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.detail.error.viewer-unconfirmed に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md の sessions.detail.error.viewer-unconfirmed と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "413141e6a6850b6c519b497853ee15368e4866f41deb6ce2c308fc825203bba6",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、scenarios.review.error.played-post-failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-scenarios-review.md の scenarios.review.error.played-post-failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "481c47cf327849da73dfd4c876fdde94df591a3880ac30b1752ea30570798f28",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、scenarios.review.error.save-failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-scenarios-review.md の scenarios.review.error.save-failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "5a70e69142199ca8e66e980a74ec68fb21b22c5340ee5d4fbab5d267b0d3bb5f",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、settings.account.logout-failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-settings.md の settings.account.logout-failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "70bfdb1b848084916ae244579cafd812e8cfe03a12df337d89a5938e22b2baed",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.channel-template.error.no-fallback-reply に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-channel-template.md の sessions.channel-template.error.no-fallback-reply と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "81e00a91378c961a0ad08a75f6bcb03c2d48b436f784afb20a3b0766f502c4b7",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、discord.channels.error.template-load-reply に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-discord-channels.md の discord.channels.error.template-load-reply と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "98a32742e729408c0278507940df33946754cce8bc80d8b146c5e520f00cf535",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、auth.login.failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-auth.md の auth.login.failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "9eb03cbabe127d6deab5ebf3ff692a49899bb4af9685537927c84e114232735e",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.schedule.error.submit-failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md の sessions.schedule.error.submit-failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "d19d8e0a0d0f8b06e73f7b7d7a816ac0e40c90bb5b60ff082c2b8074fdeb6624",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、common.error.failure-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-common.md の common.error.failure-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "deeb6fd6ad9deb1065f3bf6e1ebac6ce72b179445f3ee0ab62b7637735a3f7e2",
+          "reason": "回数の上限の文を、いつ登録できるようになるかを書く形に変えた。拒否して保存しないことの確かめは変えていない",
+          "reference": ".claude/requirements/requirements-scenarios-new.md の scenarios.new.error.limit-reached-until"
+        },
+        {
+          "deltaId": "df83667228e153ca819b7213fa1922a6a5119a221f334663b7faa98fa543b24d",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、scenarios.new.error.limit-reached-until に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-scenarios-new.md の scenarios.new.error.limit-reached-until と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "e08feb4282518a672e6f23164412548134a6ee1c16f84c89aa7b53f25006013c",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.schedule.error.confirm-failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md の sessions.schedule.error.confirm-failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "e5c2dd4670c3cc723182943ff3410dc6bad6d416a1ef06f2fa2abce1796f67c0",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.schedule.error.viewer-unconfirmed に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md の sessions.schedule.error.viewer-unconfirmed と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "fbac217771238629da7fddad830967a62e342130ed55d270a8068f8e822eefa2",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.participation.error.viewer-unconfirmed に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-participation.md の sessions.participation.error.viewer-unconfirmed と requirements-common.md の common.decision.error-next-action"
+        }
+      ]
     }
   ]
 }

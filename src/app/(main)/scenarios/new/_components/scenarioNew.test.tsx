@@ -539,7 +539,8 @@ describe('登録', () => {
 });
 
 describe('登録の失敗', () => {
-  const LIMIT_MESSAGE = 'しばらく時間をおいてから再度お試しください';
+  const LIMIT_MESSAGE =
+    'いまはこれ以上シナリオを登録できません。1時間たつと、また登録できます。';
 
   it(
     '保存に失敗すると、入力を保ったまま知らせて、もう一度登録できる',
@@ -588,8 +589,8 @@ describe('登録の失敗', () => {
   );
 
   it(
-    '回数の上限に達していると、入力を保ったまま時間をおくよう知らせ、数値は出さない',
-    { meta: { criteria: ['scenarios.new.error.limit-reached'] } },
+    '回数の上限に達していると、入力を保ったままいつまた登録できるかを知らせ、件数は出さない',
+    { meta: { criteria: ['scenarios.new.error.limit-reached-until'] } },
     async () => {
       vi.mocked(adapter.createScenario).mockResolvedValue(
         err(userFacingError(LIMIT_MESSAGE)),
@@ -662,7 +663,7 @@ describe('登録の失敗', () => {
     },
   );
 
-  it('利用者を確認できないと、ログインを促さずに、時間をおくよう知らせる', async () => {
+  it('利用者を確認できないと、ログインを促さずに、そのことを知らせる', async () => {
     const user = await openForm();
     await fillRequired(user);
     getUser.mockResolvedValue({
@@ -672,9 +673,7 @@ describe('登録の失敗', () => {
     await user.click(submit());
 
     expect(
-      await screen.findByText(
-        '利用者を確認できませんでした。時間をおいて再度お試しください',
-      ),
+      await screen.findByText('利用者を確認できませんでした'),
     ).toBeVisible();
     expect(textbox('シナリオ名')).toHaveValue('深海より還る声');
     expect(adapter.createScenario).not.toHaveBeenCalled();

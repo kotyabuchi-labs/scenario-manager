@@ -728,24 +728,23 @@ describe('参加者を追加する', () => {
     },
     async () => {
       const user = userEvent.setup();
-      const unavailable =
-        '利用者を確認できませんでした。時間をおいて再度お試しください';
+      const unavailable = '。利用者を確認できませんでした';
       const unregistered =
-        'プロフィールが未登録です。登録してから、もう一度お試しください';
+        '。プロフィールが未登録です。登録してから、もう一度お試しください';
       for (const { failOnce, detail } of [
         {
           failOnce: () =>
             vi
               .mocked(searchUsersAction)
               .mockRejectedValueOnce(new Error('offline')),
-          detail: '時間をおいて再度お試しください',
+          detail: '',
         },
         ...[unavailable, unregistered].map((detail) => ({
           failOnce: () =>
             vi
               .mocked(searchUsersAction)
               .mockResolvedValueOnce(
-                err({ message: `利用者を検索できませんでした。${detail}` }),
+                err({ message: `利用者を検索できませんでした${detail}` }),
               ),
           detail,
         })),
@@ -757,7 +756,7 @@ describe('参加者を追加する', () => {
         const alert = await within(dialog).findByRole('alert');
         expect(searchField(dialog).closest('form')).toContainElement(alert);
         expect(alert).toHaveTextContent(
-          `利用者を検索できませんでした。${detail}再試行`,
+          `利用者を検索できませんでした${detail}再試行`,
         );
         expect(alert).not.toHaveTextContent('offline');
         expect(

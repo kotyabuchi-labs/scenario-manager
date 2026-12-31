@@ -481,7 +481,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 - [ ] 完了
 
-- 満たす criteria: `auth.login.cancel`、`auth.login.failed`、`auth.return.original-page`、`auth.return.default-home`、`auth.return.reject-external`、`auth.layout.desktop-login`、`auth.layout.mobile-login`
+- 満たす criteria: `auth.login.cancel`、`auth.login.failed-message`、`auth.return.original-page`、`auth.return.default-home`、`auth.return.reject-external`、`auth.layout.desktop-login`、`auth.layout.mobile-login`
 - 対象ファイル: src/hooks/useDiscordAuth.ts、src/lib/authReturnTo.ts、src/app/(auth)/auth/callback/route.ts、src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx、src/lib/__tests__/authReturnTo.test.ts、callback/__tests__/route.test.ts、AuthPopupListener.test.tsx、e2e/landing-guest.spec.ts
 - 変更内容: ランディングは明示的に/home、その他の認証要求は現在のpathname/search/hashを保存する。共通のURL正規化をcallbackでも利用し、外部・認証ルート・旧廃止ルートへの戻りを許可しない。PCでウィンドウがブロックされた場合も扱い、SPは成功/取消/失敗を戻り先で表示する。認証要求IDを結果に結び、別タブへの誤配信、古い要求の応答、storage消去失敗をテスト。ユーザーが認証を拒否したerrorは取消とし、認証エラー時は確定文言を表示。戻り先URLのスクリプト注入や未検証リダイレクトを避ける。 開始タブに乱数request IDと開始URLをsessionStorageで保持し、同一リクエストのcallbackへ許可リストに合う形で渡す（/auth/callback?request=…、OAuth stateとPKCEの検証はSupabaseに委ね、アプリは開始タブに保持したrequest IDとcallback結果のIDを照合する。アプリからSupabaseの内部stateを取得・比較する前提を置かない。OAuth redirect allowlistとlocal/prod callbackを確認）。BroadcastChannelのresultはIDが一致する開始タブだけが消費、それ以外は画面遷移しない。同一タブではsessionStorageの要求と照合する。成功時の戻り先はランディングだけ/home、取消・失敗は開始URLそのもの（ランディング/）。未認証キャンセル/失敗でDMマーカーを作らない。要求は完了・取消・失敗で消去し、古い応答を無視。e2e/landing-guest.spec.tsのredirect URI固定末尾assertionをcallback path＋許されたrequestパラメータの検証に更新し、失敗メッセージが一度だけ表示されることも確認。 hookの引数未指定時もランディング（/）なら成功時/home、ヘッダーの開始ページならURLを取得するため、後続のヘッダー変更前も認証の戻り先の契約を守れる。
 

@@ -47,7 +47,7 @@ describe('confirmScheduleTimeBlocksActionのエラー返却形', () => {
     ).resolves.toEqual({
       success: false,
       error: {
-        message: '日程を保存できませんでした。時間を置いて再試行してください',
+        message: '日程を確定できませんでした',
       },
     });
   });
@@ -62,7 +62,7 @@ describe('confirmScheduleTimeBlocksActionのエラー返却形', () => {
     ).resolves.toEqual({
       success: false,
       error: {
-        message: '日程を保存できませんでした。時間を置いて再試行してください',
+        message: '日程を確定できませんでした',
       },
     });
   });

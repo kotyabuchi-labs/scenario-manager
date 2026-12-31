@@ -51,8 +51,7 @@ const NOT_CREATED = 'このサーバーに、このセッションのチャン�
 const DELETING = 'チャンネルを削除しています。';
 const DELETED =
   'チャンネルを削除しました。/channels を実行すると作り直せます。';
-const UNAVAILABLE =
-  'サーバーと通信できませんでした。時間をおいてもう一度お試しください。';
+const UNAVAILABLE = 'サーバーと通信できませんでした。';
 const NOT_LINKED = expect.stringContaining('Discord でログインしてから');
 
 const pending: Promise<unknown>[] = [];
@@ -342,7 +341,7 @@ describe('/channels-delete の確認', () => {
     },
   );
 
-  it('DB を読めなければ、時間をおくように促す', async () => {
+  it('DB を読めなければ、通信できなかったことを知らせる', async () => {
     const world = install({});
     world.intercept(({ service }) =>
       service === 'db' ? Response.json({}, { status: 500 }) : null,
@@ -461,7 +460,7 @@ describe('/channels-delete の確認のボタン', () => {
   });
 
   it(
-    '依頼を記録できなければ、何も消さずに時間をおくように促し、原因はログにだけ残す',
+    '依頼を記録できなければ、何も消さずに通信できなかったことを知らせ、原因はログにだけ残す',
     { meta: { commonEvidence: ['bot-channel-deletion-request-failure'] } },
     async () => {
       const cause = 'connection to 10.0.0.5 failed';

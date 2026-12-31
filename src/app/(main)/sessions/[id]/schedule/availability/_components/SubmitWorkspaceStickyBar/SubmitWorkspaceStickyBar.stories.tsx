@@ -46,6 +46,6 @@ export const Empty: Story = {
 export const SaveError: Story = {
   name: '保存に失敗',
   args: {
-    errorText: 'スケジュールを保存できませんでした。再度お試しください。',
+    errorText: 'スケジュールを保存できませんでした',
   },
 };

@@ -640,8 +640,12 @@
   statement: 募集の再開が失敗すると、確認は開いたままエラーを表示し、フェーズは準備中のまま表示される
 - id: sessions.detail.error.viewer-reason
   kind: behavior
-  status: active
+  status: retired
   statement: セッション詳細での保存・変更の操作が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、エラーとして「利用者を確認できませんでした。時間をおいて再度お試しください」が表示される
+- id: sessions.detail.error.viewer-unconfirmed
+  kind: behavior
+  status: active
+  statement: セッション詳細での保存・変更の操作が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、エラーとして「利用者を確認できませんでした」が表示される
 ```
 
 ## 8. 非機能要件
