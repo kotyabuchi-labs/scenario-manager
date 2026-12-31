@@ -10604,6 +10604,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-channel-delete.spec.ts",
+      "titlePath": [
+        "チャンネルの削除を確認からキーボードだけで行え、失敗も完了も読み上げられる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-delete.spec.ts\",[\"チャンネルの削除を確認からキーボードだけで行え、失敗も完了も読み上げられる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "30771640a6041aa42fb792c70fc06e01bdf6fdb67d91ce5e6205e9a22afbd696",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-delete",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/session-channel-template.spec.ts",
       "titlePath": [
         "チャンネル構成の取得に失敗すると「再試行」で取り直せる（Discordのチャンネル構成）"

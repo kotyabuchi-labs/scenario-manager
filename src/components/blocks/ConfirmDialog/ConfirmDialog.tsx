@@ -33,6 +33,8 @@ type ConfirmDialogBaseProps = {
   onExitComplete?: () => void;
   /** children に先に書いてもらう欄があるとき、開いた直後にそこへ移す */
   initialFocus?: () => HTMLElement | null;
+  /** 閉じたあとにフォーカスを移す要素。渡さなければ、開く前にフォーカスがあった要素に戻す */
+  finalFocus?: () => HTMLElement | null;
 };
 
 type ConfirmDialogProps = ConfirmDialogBaseProps &
@@ -58,6 +60,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
     mobileSheet = false,
     onExitComplete,
     initialFocus,
+    finalFocus,
     tone,
   } = props;
 
@@ -100,6 +103,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
       onOpenChange={onOpenChange}
       dismissible={!isPending}
       onExitComplete={handleExitComplete}
+      {...(isNil(finalFocus) ? {} : { finalFocus })}
       title={title}
       description={description}
       alert={error}

@@ -137,7 +137,7 @@ const resetMocks = () => {
   creationRecord = null;
   vi.mocked(acquireCreationLock).mockImplementation(async () => {
     creationRecord = { isReady: false, categoryId: null, categoryName: null };
-    return ok('ACQUIRED');
+    return ok({ status: 'ACQUIRED' });
   });
   vi.mocked(recordCategory).mockImplementation(async (_env, _id, id) => {
     if (creationRecord) {
@@ -288,15 +288,6 @@ describe('createSessionChannels', () => {
     );
     const result = await createSessionChannels(env, request(), now);
     expect(result).toEqual(err(expect.objectContaining({ code: 'FORBIDDEN' })));
-    expect(createGuildChannel).not.toHaveBeenCalled();
-  });
-
-  it('作成済みなら作らない', async () => {
-    vi.mocked(acquireCreationLock).mockResolvedValue(ok('ALREADY_EXISTS'));
-    const result = await createSessionChannels(env, request(), now);
-    expect(result).toEqual(
-      err(expect.objectContaining({ code: 'ALREADY_EXISTS' })),
-    );
     expect(createGuildChannel).not.toHaveBeenCalled();
   });
 

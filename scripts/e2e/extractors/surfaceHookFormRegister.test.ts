@@ -285,6 +285,11 @@ describe('React Hook Form が渡す変更の処理の到達先', () => {
         const { ref, ...field } = register('title');
         return <input {...field} ref={ref} />;`,
     ],
+    [
+      'rules の無い useController の field',
+      `const { field } = useController({ name: 'typed' });
+        return <input {...field} />;`,
+    ],
   ])('%sは、フォームの状態を変えるだけの処理として読む', (_, body) => {
     expect(inspect(body)).toEqual([['local']]);
   });
@@ -308,6 +313,18 @@ describe('React Hook Form が渡す変更の処理の到達先', () => {
     [
       'useController',
       `const { field } = useController({ name: 'typed', rules: { onChange: () => save() } });
+        return <input {...field} />;`,
+    ],
+    [
+      'useController（引数を変数で渡す）',
+      `const options = { name: 'typed', rules: { onChange: () => save() } };
+        const { field } = useController(options);
+        return <input {...field} />;`,
+    ],
+    [
+      'useController（引数に spread がある）',
+      `const extra = { rules: { onChange: () => save() } };
+        const { field } = useController({ name: 'typed', ...extra });
         return <input {...field} />;`,
     ],
     [

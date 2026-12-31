@@ -73,6 +73,14 @@
       "bucket_name": "feedback-screenshots"
     }
   ],
+  // Discord のチャンネルの削除を、押した瞬間に Bot に始めさせる（src/lib/discordBot.ts）
+  "services": [
+    {
+      "binding": "DISCORD_BOT",
+      "service": "scenario-manager-discord-bot",
+      "entrypoint": "SessionChannelsService"
+    }
+  ],
   "observability": {
     "enabled": false,
     "head_sampling_rate": 1,

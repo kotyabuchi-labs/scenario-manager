@@ -1,0 +1,582 @@
+[
+  {
+    "target": "rpc:request_session_channel_deletion",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "主催者（作成者と GM）が頼むと削除中になり、前にあきらめた印が消える。頼み直しても最初に頼んだ時刻のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "主催者の JWT だけが頼める。匿名・参加者・部外者は 42501 で拒否され、記録は変わらない。Bot が渡した利用者が主催者でないときも拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "表への直接の更新・削除は、主催者でも1行も変えられない。頼んだ人を渡せる内側の関数は、主催者にも実行の権限が無い。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "作成済みのチャンネルが無いか作成中なら PT404、確認したものと違うカテゴリなら PT409 になり、記録は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "atomicity",
+        "reason": "書き換えるのはセッションにつき1行だけで、途中の状態が残らない",
+        "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+      }
+    ]
+  },
+  {
+    "target": "rpc:write_session_channel_deletion",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "主催者の ID と、確認したカテゴリの ID を渡すと、依頼の時刻が記録に入る。頼み直しても最初に頼んだ時刻のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "管理用の接続でも、渡した利用者が主催者でなければ 42501 で拒否され、記録は変わらない。利用者の JWT では実行できない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "利用者の JWT では、主催者でも実行の権限が無く、42501 で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "作成済みのチャンネルが無いか作成中なら PT404、渡したカテゴリが今の記録と違えば PT409 になり、記録は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "atomicity",
+        "reason": "書き換えるのはセッションにつき1行だけで、途中の状態が残らない",
+        "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#requestChannelDeletionAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "主催者（作成者と GM）が頼むと、開き直しても削除中と出る。頼み直しても最初の依頼のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "Cookie から解決した主催者だけが頼める。匿名はログイン要求、参加者と部外者は権限なしで拒否し、記録は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "作成済みのチャンネルが無ければ、ほかの主催者が先に消し終えたものとして成功を返し、何も書かない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#isDeletingChannelsAction",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "頼む前は false、頼んだあとは true を返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "削除中でも、参加者と部外者には false を、匿名には失敗を返し、削除中であることを知らせない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

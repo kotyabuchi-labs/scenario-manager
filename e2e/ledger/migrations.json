@@ -4275,79 +4275,19 @@
       "base": "5b226a85093583623923799e7f571fe791dd39e7",
       "policy": [
         {
-          "deltaId": "051d7c191eddb016ebe13fce4d6f984238fe1f3096a44a1a2d29ec439a5f2ccb",
-          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
-          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+          "deltaId": "c6f59a7308041ce7d0b1eefb721d94b22934f5d6a737b801158b9583bab5d38e",
+          "reason": "新しい関数で、書き換えるのはセッションにつき1行だけなので、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         },
         {
-          "deltaId": "121ed1b69a1f26bce62a018c394f77c5e65b7642182df01f71828aa88db6870b",
-          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
-          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+          "deltaId": "97580772ca3df514cd1574fa6ee5960c47e1059d4906aeb3bb10276066a20f54",
+          "reason": "定期の処理に、頼まれたチャンネルの削除と、手で消されたあとの記録の片付けが加わったので、期待する結果に足した。DM の送信の記録の約束は変えていない",
+          "reference": "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
         },
         {
-          "deltaId": "127f870a772a1ef1b38134013ec5543edd6920ad11dcb199bcabca9e02c8b9a1",
-          "reason": "直前の投稿とほぼ同じ内容を受け付けない約束を足した。これまでの期待結果はそのまま残る",
-          "reference": ".claude/requirements/requirements-feedback.md"
-        },
-        {
-          "deltaId": "28ac76c2b248619f5213345973ffae0154e6083e4a1cc50417147cc455c97678",
-          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
-          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
-        },
-        {
-          "deltaId": "30967ec4cc3cd6f3e5a92e7f66304ef41e2f21e5282bcaf33ae3728dfcb4b001",
-          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
-          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
-        },
-        {
-          "deltaId": "30dec8fdb02ab63fe8269a8c83dc8f8f235cc5c2bc6cabe03c0fde8bd501a2f1",
-          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
-          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
-        },
-        {
-          "deltaId": "3560c4f068a8b27254cdb29918a4479d14ecf5bed4a481f14914c6750087fece",
-          "reason": "運営がどの投稿も削除できるようになり、「投稿者の新規の投稿だけに削除ボタンが出る」という約束が変わった。ボタンが出る条件は新しい ID の条件で確かめる",
-          "reference": ".claude/requirements/requirements-feedback.md"
-        },
-        {
-          "deltaId": "3cc130360b7e5eb94aa1940c361f20ed48d2bd01519ac8f345247db6b8c6123d",
-          "reason": "応答が返らないときは、消せたかどうかが分からないので、「削除できませんでした」ではなく結果を確認し直す案内に変えた（feedback.error.delete-unconfirmed）。サーバーが失敗を返したときの約束は、条件に分けずに要件全体で確かめ続ける",
-          "reference": ".claude/requirements/requirements-feedback.md"
-        },
-        {
-          "deltaId": "4786f5d42a429f76c8107b3bc7214e61bbac3666745ad29d1318e180b492027a",
-          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
-          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
-        },
-        {
-          "deltaId": "7dab1a4dd5ed6d7edb915a4de609a1366ad303c74156375c07fcc4fb0c75fd19",
-          "reason": "直前の投稿とほぼ同じ内容を受け付けない約束を足した。これまでの期待結果はそのまま残る",
-          "reference": ".claude/requirements/requirements-feedback.md"
-        },
-        {
-          "deltaId": "7f3aad51c28d9bd0962b5bb379f947970574fce4d689e51187176b5adafb24af",
-          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
-          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
-        },
-        {
-          "deltaId": "80ad7ddab879e3acdfe56eac0a2249384380f9eb06056774b517ba6f3c364eae",
-          "reason": "応答が返らないときは、消せたかどうかが分からないので、「削除できませんでした」ではなく結果を確認し直す案内に変えた（feedback.error.delete-unconfirmed）。サーバーが失敗を返したときの約束は、条件に分けずに要件全体で確かめ続ける",
-          "reference": ".claude/requirements/requirements-feedback.md"
-        },
-        {
-          "deltaId": "9ac1ca8b7697fb473da7c27a3a9a40762f9cd54cc2acd3083da2315e4702e4cf",
-          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
-          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
-        },
-        {
-          "deltaId": "9f76818690c8d26eaaaaf8ed986a82f20adc460a7120d26bf35a088e8205adc7",
-          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
-          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
-        },
-        {
-          "deltaId": "c7ea8f0be74e3f02ce226d91ee5fceb53d4158511491d941ab88c226d5c23c76",
-          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
-          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+          "deltaId": "646bc5992cb5c9d9d4a3598a38e806b05b9ad8c08593326e0f25d77534e6371a",
+          "reason": "新しい関数で、書き換えるのはセッションにつき1行だけなので、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         }
       ]
     }

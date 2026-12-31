@@ -137,7 +137,7 @@ const processRecord = async (
     );
   }
   if (isNil(record.delete_after)) {
-    return scheduleDeletion(env, record, session, state.channels, budget, now);
+    return scheduleDeletion(env, record, session, state, budget, now);
   }
   return parseTimestamp(record.delete_after) <= now
     ? deleteSessionChannels(env, record, state, budget, now)

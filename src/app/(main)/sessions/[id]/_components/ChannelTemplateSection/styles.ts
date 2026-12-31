@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 export const templateCard = css({
   display: 'flex',
@@ -31,6 +31,13 @@ export const templateCard_text = css({
   gap: '0.5',
 });
 
+export const templateCard_heading = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+});
+
 export const templateCard_label = css({
   fontSize: 'md',
   fontWeight: 'semibold',
@@ -48,4 +55,30 @@ export const templateCard_summary = css({
 export const templateSelect = css({
   w: 'full',
   '@container browse-panel-detail (min-width: 560px)': { w: '64' },
+});
+
+/** 狭いときは、名前の下に全幅で置く */
+export const deleteButton = css({
+  w: 'full',
+  '@container browse-panel-detail (min-width: 560px)': { w: 'auto' },
+});
+
+/** 削除の結果。結果が出るまでは読み上げだけに使う */
+export const deletionNotice = cva({
+  base: {
+    display: 'block',
+    py: '2.5',
+    px: '3.5',
+    borderRadius: 'xl-plus',
+    fontSize: 'supporting',
+    lineHeight: 'relaxed',
+  },
+  variants: {
+    state: {
+      none: { srOnly: true },
+      deleting: { srOnly: true },
+      deleted: { bg: 'bg.success', color: 'text.success' },
+      failed: { bg: 'bg.error', color: 'error.text' },
+    },
+  },
 });

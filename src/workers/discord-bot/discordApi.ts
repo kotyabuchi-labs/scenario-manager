@@ -4,6 +4,7 @@ import { fromEpochMs } from '@/lib/dateTime';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
+  APIMessageTopLevelComponent,
   RESTPostAPIChannelMessageJSONBody,
   RESTPostAPIGuildChannelJSONBody,
   RESTPutAPIChannelPermissionJSONBody,
@@ -333,12 +334,13 @@ export const editOriginalResponse = async (
   env: DiscordBotEnv,
   interactionToken: string,
   content: string,
+  components?: APIMessageTopLevelComponent[],
 ): Promise<Result<void>> => {
   const result = await requestJson(
     env,
     'PATCH',
     `/webhooks/${env.DISCORD_APPLICATION_ID}/${interactionToken}/messages/@original`,
-    { content },
+    { content, components },
   );
   return result.success ? ok(undefined) : result;
 };
