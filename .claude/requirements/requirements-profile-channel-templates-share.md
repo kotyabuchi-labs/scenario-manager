@@ -1,6 +1,6 @@
 # チャンネル構成テンプレートの共有 要件定義書
 
-- 状態: 検討中
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ChannelTemplateShare）
 - 関連する計画: なし
 
@@ -51,7 +51,7 @@
 - id: profile.channel-templates-share.publish.start
   kind: behavior
   status: active
-  statement: 保存済みのテンプレートで共有をオンにすると、共有リンクと ID が表示され、それぞれをコピーできる
+  statement: 保存済みのテンプレートで共有をオンにすると、共有リンクと ID が表示され、それぞれをコピーできる。コピーに成功したボタンは、チェックマークの付いた「コピーしました」に変わる
 - id: profile.channel-templates-share.publish.badge
   kind: behavior
   status: active
@@ -95,11 +95,11 @@
 - id: profile.channel-templates-share.error.not-found
   kind: behavior
   status: active
-  statement: 存在しない ID・共有を止めた ID・ID の形でない文字を入れると、どれも同じ「テンプレートが見つかりません」が表示され、入力は残る
+  statement: 存在しない ID・共有を止めた ID・ID の形でない文字を入れると、どれも同じ「テンプレートが見つかりません。ID を確かめてください。」が表示され、入力は残る
 - id: profile.channel-templates-share.error.limit-reached
   kind: behavior
   status: active
-  statement: テンプレートが20件ある利用者が内容を見ると、追加のボタンの代わりに、上限に達していて、消すと追加できることが表示される
+  statement: テンプレートが20件ある利用者が内容を見ると、追加のボタンの代わりに、上限に達していることが表示される
 - id: profile.channel-templates-share.error.publish-failed
   kind: behavior
   status: active
