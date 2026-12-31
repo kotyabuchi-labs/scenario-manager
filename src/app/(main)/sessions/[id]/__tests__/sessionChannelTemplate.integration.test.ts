@@ -16,6 +16,8 @@ import {
   PLAYER,
   withSessions,
 } from '@/__tests__/helpers/sessionsIntegration';
+import { createSessionAction } from '@/app/(main)/sessions/new/actions';
+import { sessionFormSchema } from '@/app/(main)/sessions/new/schema';
 import { deleteChannelTemplateAction } from '@/app/(main)/settings/channel-templates/actions';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
@@ -456,6 +458,73 @@ describe.sequential('セッションに選ばれているチャンネル構成',
           }
           completeIntegrationCheck(evidence, ACTION, 'validation');
           completeIntegrationCheck(evidence, SET, 'validation');
+        },
+      );
+    },
+  );
+
+  test(
+    '作成画面で選んだ構成が、作られたセッションの詳細に表示される',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-channel-template-create',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withTemplates(
+        context,
+        'creator-only',
+        async (fixture, evidence) => {
+          const { admin, as, templateOf } = templateTools(fixture);
+          const own = await templateOf('creator-only', 'いつもの卓');
+          const others = await templateOf('outsider', 'よその卓');
+          const sessionName = `作成 ${ulid()}`;
+          const create = (channelTemplateId: string) =>
+            as('creator-only', () =>
+              createSessionAction(
+                sessionFormSchema.parse({
+                  sessionName,
+                  sessionDescription: '遊びましょう',
+                  scheduleType: 'later',
+                  channelTemplateId,
+                }),
+              ),
+            );
+          try {
+            expect(await create(others)).toEqual({
+              success: false,
+              error: { message: MISSING },
+            });
+            const { data: rejected } = await admin
+              .from('game_sessions')
+              .select('game_session_id')
+              .eq('session_name', sessionName);
+            expect(rejected).toEqual([]);
+
+            for (const templateId of [own, 'text_only', 'standard']) {
+              const result = await create(templateId);
+              if (!result.success) throw new Error(result.error.message);
+              const view = await as('creator-only', () =>
+                loadSessionDetailView(result.data.gameSessionId),
+              );
+              if (!view.success) throw view.error;
+              expect(view.data.channelTemplate).toMatchObject({
+                status: 'selectable',
+                templateId,
+              });
+            }
+            completeIntegrationCheck(evidence, GET, 'response');
+          } finally {
+            const { error } = await admin
+              .from('game_sessions')
+              .delete()
+              .eq('session_name', sessionName);
+            expect(error).toBeNull();
+          }
         },
       );
     },

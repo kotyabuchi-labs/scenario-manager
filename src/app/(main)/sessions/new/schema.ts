@@ -3,6 +3,10 @@ import { z } from 'zod';
 import { sessionVisibilitySchema } from '../sessionVisibilitySchema';
 
 import { SessionVisibilities } from '@/db/enum';
+import {
+  channelTemplateIdSchema,
+  DEFAULT_TEMPLATE_ID,
+} from '@/lib/channelTemplates/presets';
 
 /**
  * セッション募集フォームのバリデーションスキーマ
@@ -120,6 +124,9 @@ export const sessionFormSchema = z.object({
       }),
     )
     .default([]),
+
+  // Discord のチャンネル構成
+  channelTemplateId: channelTemplateIdSchema.default(DEFAULT_TEMPLATE_ID),
 
   // 日程選択方式（UIのみ。「後で調整」選択時は scheduledAt を null にする）
   scheduleType: z.enum(['later', 'specify']).default('later'),

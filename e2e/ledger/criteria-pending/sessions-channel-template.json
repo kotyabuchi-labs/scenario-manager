@@ -1,5 +1,1 @@
-[
-  "sessions.channel-template.delete.used-count",
-  "sessions.channel-template.select.create",
-  "sessions.channel-template.select.default"
-]
+["sessions.channel-template.delete.used-count"]

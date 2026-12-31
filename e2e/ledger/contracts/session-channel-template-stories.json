@@ -50,5 +50,31 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:7e2ac01bd3a2cb14012c435a94ebfbffad5d1f84d2311cd9116ef62aedb6824a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのセッション作成のチャンネル構成の欄で、取得に失敗したStoryで、「チャンネル構成を取得できませんでした」と「再試行」が横にはみ出さずに出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取得できると、構成を選ぶ欄に変わる。",
+        "basis": [
+          "src/app/(main)/sessions/new/_components/ChannelTemplateField.stories.tsx",
+          ".storybook/tests/session-channel-template.spec.ts",
+          "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

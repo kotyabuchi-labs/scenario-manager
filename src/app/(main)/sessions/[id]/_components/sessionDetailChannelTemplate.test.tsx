@@ -7,7 +7,6 @@ import { updateSessionChannelTemplateAction } from '../actions';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
 import {
   CHANNEL_TEMPLATE_FAILED_MESSAGE,
-  CHANNEL_TEMPLATE_MISSING_MESSAGE,
   CHANNELS_CREATED_MESSAGE,
 } from '../messages';
 
@@ -22,6 +21,7 @@ import {
 } from '@/__tests__/helpers/sessionDetail';
 import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { TEMPLATE_MISSING_MESSAGE } from '@/lib/channelTemplates/missingTemplate';
 import { CHANNEL_TEMPLATE_PRESETS } from '@/lib/channelTemplates/presets';
 import { UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
 import { err, ok } from '@/types/result';
@@ -157,16 +157,20 @@ describe('「Discordのチャンネル」の節を出す人と状態', () => {
 });
 
 describe('チャンネル構成の欄', () => {
-  it('選ばれている構成の名前と、中身の要約を出す', async () => {
-    await open();
-    expect(select()).toHaveTextContent('標準');
-    expect(region(SECTION).getByText('7種類・PL別あり')).toBeVisible();
+  it(
+    '選ばれている構成の名前と、中身の要約を出す',
+    { meta: { criteria: ['sessions.channel-template.select.default#detail'] } },
+    async () => {
+      await open();
+      expect(select()).toHaveTextContent('標準');
+      expect(region(SECTION).getByText('7種類・PL別あり')).toBeVisible();
 
-    selecting({ templateId: OWN.templateId, name: OWN.name });
-    await open();
-    expect(select()).toHaveTextContent('いつもの卓');
-    expect(region(SECTION).getByText('3種類・PL別あり')).toBeVisible();
-  });
+      selecting({ templateId: OWN.templateId, name: OWN.name });
+      await open();
+      expect(select()).toHaveTextContent('いつもの卓');
+      expect(region(SECTION).getByText('3種類・PL別あり')).toBeVisible();
+    },
+  );
 
   it(
     '選ぶとすぐに表示が変わり、保存のボタンを押さなくても保存される',
@@ -258,9 +262,9 @@ describe('チャンネル構成の失敗', () => {
             vi
               .mocked(updateSessionChannelTemplateAction)
               .mockResolvedValueOnce(
-                err({ message: CHANNEL_TEMPLATE_MISSING_MESSAGE }),
+                err({ message: TEMPLATE_MISSING_MESSAGE }),
               ),
-          message: CHANNEL_TEMPLATE_MISSING_MESSAGE,
+          message: TEMPLATE_MISSING_MESSAGE,
         },
         {
           fail: () =>

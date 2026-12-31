@@ -12,7 +12,9 @@ export const formField_container = css({
 });
 
 // fieldset用のスタイル（グループ入力用）
+// fieldset は中身より狭くならないのが既定なので、長い選択肢がはみ出さないように外す
 export const formField_fieldset = css({
+  minW: '0',
   display: 'flex',
   flexDirection: 'column',
   gap: '1',

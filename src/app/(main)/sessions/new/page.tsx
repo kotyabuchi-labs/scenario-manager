@@ -1,11 +1,13 @@
 import { getAllSystems } from '../../scenarios/adapter';
 import { SessionFormContainer } from './_components/SessionFormContainer';
 
+import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { ViewerUnavailablePage } from '@/components/blocks/ViewerUnavailable';
 import { getCurrentUser } from '@/db/currentUser';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
+import { ok } from '@/types/result';
 
 const logger = getAppLogger(['app', 'sessions']);
 
@@ -26,9 +28,10 @@ export default async function NewSessionPage() {
     );
   }
 
-  const [userResult, systemsResult] = await Promise.all([
+  const [userResult, systemsResult, templatesResult] = await Promise.all([
     getCurrentUser(),
     getAllSystems(),
+    viewer.success ? getOwnChannelTemplates(viewer.data) : ok([]),
   ]);
   if (!userResult.success) {
     logger.error`作成者の情報の取得に失敗しました: ${userResult.error}`;
@@ -54,6 +57,7 @@ export default async function NewSessionPage() {
       systems={systems}
       currentUserId={user?.userId}
       creatorName={user?.nickname?.trim() || user?.userName || ''}
+      ownTemplates={templatesResult.success ? templatesResult.data : null}
     />
   );
 }

@@ -90,6 +90,9 @@ export const recruitmentFields = css({
   pb: '2',
 });
 
+/** 2列の下に、全幅で置く */
+export const channelTemplateField = css({ gridColumn: '1 / -1' });
+
 export const recruitmentCount = css({
   display: 'grid',
   alignItems: 'center',

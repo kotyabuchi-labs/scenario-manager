@@ -65,6 +65,11 @@
   kind: behavior
   status: active
   statement: 構成を選んだことのないセッションの詳細と、開いたばかりの作成画面では、チャンネル構成の欄に「標準」が選ばれている
+  conditions:
+    - id: detail
+      expectation: 構成を選んだことのないセッションの詳細で、「標準」が選ばれている
+    - id: create
+      expectation: 開いたばかりの作成画面で、「標準」が選ばれている
 - id: sessions.channel-template.select.save
   kind: behavior
   status: active
@@ -170,6 +175,10 @@
   status: accepted
   decision: "`/channels` のテンプレートの欄は残し、選んだときはそちらを優先する"
   reason: その場で構成を変えたいときに、アプリへ戻らなくてよい
+- id: sessions.decision.channel-template-restored-missing
+  status: accepted
+  decision: ログインし直して作成画面の入力を戻したとき、選んでいたテンプレートが消えていれば、知らせずに「標準」を選ぶ
+  reason: 欄に「標準」と出ていて、作成したあとも詳細で選び直せる
 ```
 
 ## 10. 未決定事項

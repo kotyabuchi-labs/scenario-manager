@@ -44,7 +44,6 @@ import {
   CHARACTER_SHEET_REQUEST_FAILED_MESSAGE,
   cancelApplicationSchema,
   cancelSessionSchema,
-  channelTemplateIdSchema,
   characterSheetSchema,
   completeSessionSchema,
   participationRequestSchema,
@@ -64,6 +63,7 @@ import {
   isUserFacingError,
   toActionFailure,
 } from '@/lib/actionFailure';
+import { channelTemplateIdSchema } from '@/lib/channelTemplates/presets';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';

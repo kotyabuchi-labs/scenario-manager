@@ -1,5 +1,7 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import { getScenarioById, searchScenarios } from '../../scenarios/adapter';
 import { createSession } from './adapter';
 import { SESSION_CREATE_FAILED_MESSAGE, sessionFormSchema } from './schema';
@@ -10,7 +12,7 @@ import {
 } from './searchFailedMessages';
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
-import { toActionFailure } from '@/lib/actionFailure';
+import { isUserFacingError, toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { saveFailureMessage } from '@/lib/saveFailureMessage';
@@ -53,6 +55,8 @@ export const createSessionAction = async (
   const createResult = await createSession(parsed.data, user.data);
   if (!createResult.success) {
     logger.error`セッションを作成できませんでした: ${createResult.error}`;
+    // 選んだテンプレートが消えていたので、いまの選択肢を画面に届ける
+    if (isUserFacingError(createResult.error)) revalidatePath('/sessions/new');
     return err(
       toActionFailure(createResult.error, SESSION_CREATE_FAILED_MESSAGE),
     );

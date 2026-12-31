@@ -4,7 +4,12 @@ import { ulid } from 'ulid';
 
 import { SESSION_CREATE_FAILED_MESSAGE } from './schema';
 
+import { userFacingError } from '@/lib/actionFailure';
 import { THIRTY_MINUTES_MINUTES } from '@/lib/availability/timeBlockUtils';
+import {
+  TEMPLATE_MISSING_CODE,
+  TEMPLATE_MISSING_MESSAGE,
+} from '@/lib/channelTemplates/missingTemplate';
 import { parseJstInput } from '@/lib/dateTime';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
@@ -142,6 +147,7 @@ export const createSession = async (
       p_initial_availability_time_blocks:
         initialAvailabilityTimeBlockPayload as unknown as Json,
       p_invited_members: (input.invitedMembers ?? []) as unknown as Json,
+      p_channel_template: input.channelTemplateId,
     };
 
     const { data: createdSessions, error: createError } = await supabase.rpc(
@@ -149,6 +155,9 @@ export const createSession = async (
       rpcArgs as Database['public']['Functions']['create_session_transaction']['Args'],
     );
 
+    if (createError?.code === TEMPLATE_MISSING_CODE) {
+      return err(userFacingError(TEMPLATE_MISSING_MESSAGE));
+    }
     if (createError || !createdSessions || createdSessions.length === 0) {
       return err(
         new Error(createError?.message ?? ERROR_MESSAGES.CREATE_FAILED),

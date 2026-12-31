@@ -86,6 +86,7 @@ const forEachCase = createForEachCase({ setUp, tearDown: () => {} });
 const open = () => {
   render(
     <SessionFormContainer
+      ownTemplates={[]}
       systems={mockSystems}
       currentUserId="viewer"
       creatorName="あかね"

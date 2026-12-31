@@ -41,7 +41,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 - 台帳: 足す入口は、Action `updateSessionChannelTemplateAction`（Batch 4）、共有の開始・停止・内容の取得・取り込みの Action（Batch 8）、上の RPC、画面の操作。契約は、それぞれを足す Step で書く。新しい RPC には共通要件の証拠か理由も要る
 - fixture と actor: 統合テストはシナリオ検索の fixture（`withScenarioSearchIntegrationFixture`。既存のテンプレートの統合テストと同じ）を使う。足した case は `scenarioSearchIntegrationPolicy.ts` に登録する。Bot の業務ルール（invariant）と他人のテンプレートの拒否は、通知の fixture と専用 DB の統合テスト（`sessionTemplate.integration.test.ts`）で、返信と読み込みの失敗は既存の unit の土台（`channelsCreate.test.ts`）で確かめる
 - リモートの DB への適用: この計画では適用せず、リリースのとき（`/release`）に適用する。表・列・関数の追加と、既定値のある引数の追加だけなので、今の本番のコードは適用後も動く
-- ゲートの区切り: Batch 1〜4 は Batch 4、Batch 5〜6 は Batch 6、Batch 7〜9 は Batch 9 でまとめる
+- 全体の検査は CI に任せる（2026-12-31 にユーザーが決定。手元の `pnpm quality:changed` は流さない）。手元では Batch ごとに、`pnpm check`・型・変更したところのテスト（統合・Storybook を含む）・`pnpm test:e2e-tools`・台帳の検査を流す
 - 環境: クラウドでは `scripts/cloud/prepare-docker-gate.sh` で Docker と専用の Supabase を用意する。用意できず流せない検査があれば、通ったことにせず PR に書き、CI で確かめる
 
 ---
@@ -69,7 +69,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 - [x] この Batch の criteria の受け入れテストがすべて通る
 - [x] `pnpm check` 通過
-- [x] 軽い検査が通過。区切りでまとめる（区切り: Batch 4）
+- [x] 軽い検査が通過
 - [x] `/review-diff` 実行
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
@@ -96,7 +96,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 - [x] この Batch の criteria の受け入れテストがすべて通る
 - [x] `pnpm check` 通過
-- [x] 軽い検査が通過。区切りでまとめる（区切り: Batch 4）
+- [x] 軽い検査が通過
 - [x] `/review-diff` 実行
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
@@ -114,7 +114,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 - [x] この Batch の criteria の受け入れテストがすべて通る
 - [x] `pnpm check` 通過
-- [x] 軽い検査が通過。区切りでまとめる（区切り: Batch 4）
+- [x] 軽い検査が通過
 - [x] `/review-diff` 実行
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
@@ -133,7 +133,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 - [x] この Batch の criteria の受け入れテストがすべて通る
 - [x] `pnpm check` 通過
-- [ ] 軽い検査と、`pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow` が通過（区切り）
+- [x] 軽い検査が通過
 - [x] `/review-diff` 実行
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
@@ -142,7 +142,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 5-1. 作成画面で選ぶ
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-template.select.create`（あわせて `select.default`・`error.load-failed` の作成画面の分）
 - 対象ファイル: `src/app/(main)/sessions/new/{page.tsx,schema.ts,adapter.ts,sessionDraft.ts}`、`_components/{SessionFormContainer,SessionForm,OtherSection}.tsx`、そのテストと Story、`createSessionTransaction.integration.test.ts`
@@ -150,12 +150,12 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Review Checkpoint: Batch 5
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過。区切りでまとめる（区切り: Batch 6）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] 軽い検査が通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 6: 削除の確認と、1本目の PR
 
@@ -177,7 +177,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 - [ ] 紐付けの active な criteria すべてに受け入れテストがある
 - [ ] `pnpm check` 通過
-- [ ] 軽い検査と、`pnpm quality:changed --base <Batch 5 の開始時の HEAD> --no-shadow` が通過（区切り）
+- [ ] 軽い検査が通過
 - [ ] `/review-diff` 実行（必須）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -210,7 +210,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る
 - [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過。区切りでまとめる（区切り: Batch 9）
+- [ ] 軽い検査が通過
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -229,7 +229,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る
 - [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過。区切りでまとめる（区切り: Batch 9）
+- [ ] 軽い検査が通過
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -254,7 +254,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 - [ ] 共有の active な criteria すべてに受け入れテストがある
 - [ ] `pnpm check` 通過
-- [ ] 軽い検査と、`pnpm quality:changed --base <Batch 7 の開始時の HEAD> --no-shadow` が通過（区切り）
+- [ ] 軽い検査が通過
 - [ ] `/review-diff` 実行（必須）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -291,11 +291,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### 自動テスト
 
-```bash
-pnpm quality:changed --base $(git merge-base origin/develop HEAD) --no-shadow
-```
-
-全件の検査は develop の6時間ごとの全件で確かめる。
+PR の CI（E2E verification gate）で確かめる。CI が変更に直接関係するテストとして選ばない、page object・テストの補助コード・Storybook のモックだけの変更は、使うテストを手元で流す。全件の検査は develop の6時間ごとの全件で確かめる。
 
 ### 手動テスト
 

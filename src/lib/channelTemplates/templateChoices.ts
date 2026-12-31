@@ -1,6 +1,7 @@
 import {
   CHANNEL_TEMPLATE_PRESETS,
   channelTemplatePresetIdSchema,
+  DEFAULT_TEMPLATE_ID,
 } from './presets';
 
 import type { ChannelTemplate } from './schema';
@@ -51,6 +52,16 @@ export const describeTemplate = (
     : ownTemplates.find((own) => own.templateId === templateId);
   return template ? summarizeTemplate(template) : null;
 };
+
+/** 選んでいる構成。自分のテンプレートが消えていれば標準にする */
+export const availableTemplateId = (
+  templateId: string,
+  ownTemplates: OwnChannelTemplate[],
+): string =>
+  channelTemplatePresetIdSchema.options.some((id) => id === templateId) ||
+  ownTemplates.some((own) => own.templateId === templateId)
+    ? templateId
+    : DEFAULT_TEMPLATE_ID;
 
 /** チャンネル構成の選択肢を、選ばれているほかの主催者のもの・自分のもの・既定のものの順に並べる */
 export const listTemplateChoices = (

@@ -282,6 +282,37 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["sessions.channel-template.rule.locked-after-create"]
+      },
+      {
+        "caseId": "session-channel-template-create",
+        "title": "作成画面で選んだ構成が、作られたセッションの詳細に表示される",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:get_session_channel_template",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.channel-template.select.create"]
       }
     ]
   }

@@ -5,6 +5,7 @@ import {
   PageStoryFrame,
   pageStoryUser,
 } from '../../../../../.storybook/components/PageStoryFrame';
+import { mockOwnTemplates } from '../__mocks__/ownTemplates';
 import ErrorPage from '../error';
 import { searchUsersAction } from '../memberSearch/actions';
 import { MEMBER_SEARCH_FAILED_MESSAGE } from '../memberSearch/messages';
@@ -30,6 +31,7 @@ const meta = {
   component: SessionFormContainer,
   args: {
     systems: mockSystems,
+    ownTemplates: mockOwnTemplates,
     currentUserId: pageStoryUser.userId,
     creatorName: pageStoryUser.nickname ?? '',
   },
@@ -120,6 +122,18 @@ export const Failed: Story = {
 export const MobileFailed: Story = {
   ...Failed,
   name: '送信エラー（スマホ）',
+  globals: mobile,
+};
+
+export const TemplatesLoadError: Story = {
+  ...Filled,
+  name: 'チャンネル構成の取得失敗',
+  args: { ...Filled.args, ownTemplates: null },
+};
+
+export const MobileTemplatesLoadError: Story = {
+  ...TemplatesLoadError,
+  name: 'チャンネル構成の取得失敗（スマホ）',
   globals: mobile,
 };
 

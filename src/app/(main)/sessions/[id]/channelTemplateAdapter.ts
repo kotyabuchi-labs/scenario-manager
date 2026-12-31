@@ -2,12 +2,13 @@ import { isNil } from 'ramda';
 
 import { PARTICIPANT_ERROR_MESSAGES } from '../participantAdapter';
 import { PERMISSION_DENIED_CODE } from '../rpcErrorCodes';
-import {
-  CHANNEL_TEMPLATE_MISSING_MESSAGE,
-  CHANNELS_CREATED_MESSAGE,
-} from './messages';
+import { CHANNELS_CREATED_MESSAGE } from './messages';
 
 import { userFacingError } from '@/lib/actionFailure';
+import {
+  TEMPLATE_MISSING_CODE,
+  TEMPLATE_MISSING_MESSAGE,
+} from '@/lib/channelTemplates/missingTemplate';
 import {
   CHANNEL_TEMPLATE_PRESETS,
   channelTemplatePresetIdSchema,
@@ -20,8 +21,7 @@ import type { SessionChannelTemplate } from '../interface';
 
 const logger = getAppLogger(['app', 'sessions']);
 
-// 選んだテンプレートが無いか自分のものでないときと、チャンネルが作成済みのときに、RPC が返す SQLSTATE
-const TEMPLATE_MISSING_CODE = 'PT404';
+// チャンネルが作成済みのときに、RPC が返す SQLSTATE
 const CHANNELS_CREATED_CODE = 'PT409';
 
 /** セッションに選ばれているチャンネル構成。主催者でなければ null */
@@ -76,7 +76,7 @@ export const updateSessionChannelTemplate = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
     }
     if (error?.code === TEMPLATE_MISSING_CODE) {
-      return err(userFacingError(CHANNEL_TEMPLATE_MISSING_MESSAGE));
+      return err(userFacingError(TEMPLATE_MISSING_MESSAGE));
     }
     if (error?.code === CHANNELS_CREATED_CODE) {
       return err(userFacingError(CHANNELS_CREATED_MESSAGE));

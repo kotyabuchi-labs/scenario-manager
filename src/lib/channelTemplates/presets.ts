@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { isValidUlid } from '@/lib/validateUlid';
+
 import type { ChannelTemplate, TemplateChannel } from './schema';
 
 /**
@@ -12,9 +14,18 @@ export const channelTemplatePresetIdSchema = z.enum([
   'text_only',
 ]);
 
+/** 選ぶチャンネル構成。既定のテンプレートの ID か、利用者が作ったテンプレートの ID */
+export const channelTemplateIdSchema = z.union([
+  channelTemplatePresetIdSchema,
+  z.string().refine(isValidUlid),
+]);
+
 export type ChannelTemplatePresetId = z.infer<
   typeof channelTemplatePresetIdSchema
 >;
+
+/** 選んでいないときに使う構成 */
+export const DEFAULT_TEMPLATE_ID: ChannelTemplatePresetId = 'standard';
 
 type ChannelTemplatePreset = ChannelTemplate & {
   /** 含まれるチャンネルの説明 */

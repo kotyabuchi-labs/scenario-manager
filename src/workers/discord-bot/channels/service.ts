@@ -31,8 +31,8 @@ import { appIdSchema, createSessionChannelsInputSchema } from './schema';
 
 import {
   CHANNEL_TEMPLATE_PRESETS,
-  type ChannelTemplatePresetId,
   channelTemplatePresetIdSchema,
+  DEFAULT_TEMPLATE_ID,
 } from '@/lib/channelTemplates/presets';
 import { templateChannelsSchema } from '@/lib/channelTemplates/schema';
 import { parseTimestamp } from '@/lib/dateTime';
@@ -161,9 +161,6 @@ type CreationTemplate = {
   name: string;
   channels: TemplateChannel[];
 };
-
-/** 構成が選ばれていないセッションで使うテンプレート */
-const DEFAULT_TEMPLATE_ID: ChannelTemplatePresetId = 'standard';
 
 type TemplateSelection = {
   id: string;
