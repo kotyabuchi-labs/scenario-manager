@@ -1631,8 +1631,15 @@ describe('運営による削除', () => {
   };
 
   it(
-    '理由の欄は、運営だけに公開される印とともに出る。新規の自分の投稿を消すときは運営でも出ない',
-    { meta: { criteria: ['feedback.delete.moderator-reason-field'] } },
+    '理由の欄と、消えるもの・残るものが出る。新規の自分の投稿を消すときは運営でも出ない',
+    {
+      meta: {
+        criteria: [
+          'feedback.delete.moderator-reason-required-dialog',
+          'feedback.delete.moderator-kept-data',
+        ],
+      },
+    },
     async () => {
       const cases = [
         { post: { status: 'NEW' as const }, hasReason: true },
@@ -1641,9 +1648,28 @@ describe('運営による削除', () => {
         { post: { status: 'NEW' as const, ...mine }, hasReason: false },
       ];
       await forEachCase(cases, async ({ post, hasReason }) => {
-        const { dialog, reason } = await openDelete(post);
-        expect(!isNil(reason())).toBe(hasReason);
-        expect(!isNil(dialog.queryByText('運営だけに公開'))).toBe(hasReason);
+        const { user, dialog, reason } = await openDelete(post);
+        const field = reason();
+        expect(!isNil(field)).toBe(hasReason);
+        expect(
+          dialog
+            .queryAllByRole('term')
+            .map((term) => [
+              term.textContent,
+              term.nextElementSibling?.textContent,
+            ]),
+        ).toEqual(
+          hasReason
+            ? [
+                ['消える', '投票・コメント・スクリーンショット'],
+                ['運営だけに1年間残る', 'タイトル・詳細・投稿者・削除の理由'],
+              ]
+            : [],
+        );
+        if (isNil(field)) return;
+        expect(field).toHaveAccessibleDescription('0 / 500');
+        await user.type(field, '中傷のため');
+        expect(field).toHaveAccessibleDescription('5 / 500');
       });
     },
   );
@@ -1680,7 +1706,7 @@ describe('運営による削除', () => {
         ).toBeVisible();
         expect(reason()).toHaveFocus();
         expect(reason()).toHaveAccessibleDescription(
-          '運営だけに公開 削除の理由を入力してください',
+          `${text.replace('{Enter}', '\n').length} / 500 削除の理由を入力してください`,
         );
         await reload();
         expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
@@ -1692,7 +1718,7 @@ describe('運営による削除', () => {
     '失敗すると、確認のダイアログに知らせ、書いた理由と投稿は残る',
     {
       meta: {
-        criteria: ['feedback.error.moderator-delete-failed'],
+        criteria: ['feedback.error.moderator-delete-failed-short'],
         commonEvidence: ['feedback-moderator-delete-submit-failed'],
       },
     },
@@ -1705,9 +1731,12 @@ describe('運営による削除', () => {
       await run('中傷のため');
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^投稿を削除できませんでした。時間をおいて再度お試しください$/,
+        /^投稿を削除できませんでした$/,
       );
       expect(reason()).toHaveValue('中傷のため');
+      expect(
+        dialog.getByRole('button', { name: '削除する' }),
+      ).not.toHaveAttribute('aria-disabled');
       await reload();
       expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
     },

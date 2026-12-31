@@ -387,12 +387,22 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:65c290f344a3ff2f3a1498cf3940e9bdc3328e3c5cb1b39651a0672d5777fb48",
+            "target": "surface:46eb420e967d5425caaf3090ed7a60326e1c54e7499fbb5044badba0344716f8",
             "aspect": "render",
             "layer": "storybook"
           },
           {
             "target": "loading:src/app/(main)/(moderation)/feedback/deletions/loading.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:792558caad0e4421e7c71aee969ae0146e39609377a3464f636c0052524b4552",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c8eefe17ed2ce8dbadad79e656ecddf105a0981c66a0f434c24f58502659cbe8",
             "aspect": "render",
             "layer": "storybook"
           }

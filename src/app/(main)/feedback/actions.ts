@@ -22,6 +22,7 @@ import {
   ADMIN_SAVE_FAILED_MESSAGE,
   COMMENT_FAILED_MESSAGE,
   DELETE_FAILED_MESSAGE,
+  DELETE_FAILED_SUMMARY,
   VOTE_FAILED_MESSAGE,
 } from './messages';
 
@@ -221,7 +222,7 @@ export const deleteFeedbackAsModeratorAction = async (
   );
   if (!result.success) {
     logger.error`運営によるフィードバック削除失敗（feedbackId: ${feedbackId}）: ${result.error}`;
-    return err(toActionFailure(result.error, DELETE_FAILED_MESSAGE));
+    return err(toActionFailure(result.error, DELETE_FAILED_SUMMARY));
   }
 
   revalidatePath('/feedback');

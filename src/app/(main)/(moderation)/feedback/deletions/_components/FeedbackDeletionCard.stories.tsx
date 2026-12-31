@@ -29,6 +29,12 @@ export const LongText: Story = {
       title: '長い題名'.repeat(25),
       description: '長い詳細の文です。\n'.repeat(40),
       reason: '長い理由の文です。'.repeat(50),
+      moderator: { nickname: '長い名前'.repeat(12) },
     },
   },
+};
+export const LongTextMobile: Story = {
+  ...LongText,
+  name: '長文（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };

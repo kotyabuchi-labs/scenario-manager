@@ -9,7 +9,10 @@ import {
   deleteFeedbackAction,
   deleteFeedbackAsModeratorAction,
 } from '../../actions';
-import { DELETE_FAILED_SUMMARY } from '../../messages';
+import {
+  DELETE_FAILED_SUMMARY,
+  DELETE_UNCONFIRMED_MESSAGE,
+} from '../../messages';
 import { DELETE_DIALOG } from './deleteDialog';
 import { ModeratorDeleteDialog } from './ModeratorDeleteDialog';
 import * as styles from './styles';
@@ -48,6 +51,8 @@ export const ActionSection = ({
   const [isPending, startTransition] = useTransition();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  /** 運営の削除で応答が返らず、消えたかどうかが分からない */
+  const [isDeleteUnconfirmed, setIsDeleteUnconfirmed] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const { addMessage } = useSystemMessageActions();
 
@@ -85,7 +90,10 @@ export const ActionSection = ({
           return;
         }
       } catch {
-        setDeleteError(UNKNOWN_SAVE_OUTCOME);
+        setDeleteError(
+          isNil(reason) ? UNKNOWN_SAVE_OUTCOME : DELETE_UNCONFIRMED_MESSAGE,
+        );
+        setIsDeleteUnconfirmed(!isNil(reason));
         return;
       }
 
@@ -123,6 +131,7 @@ export const ActionSection = ({
             size="sm"
             onClick={() => {
               setDeleteError(null);
+              setIsDeleteUnconfirmed(false);
               setIsDeleteModalOpen(true);
             }}
             aria-label="このフィードバックを削除"
@@ -153,6 +162,7 @@ export const ActionSection = ({
               onConfirm={handleDelete}
               pending={isPending}
               error={deleteError}
+              unconfirmed={isDeleteUnconfirmed}
             />
           )}
         </>

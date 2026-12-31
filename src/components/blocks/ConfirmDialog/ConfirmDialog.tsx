@@ -23,8 +23,10 @@ type ConfirmDialogBaseProps = {
   /** 見出しだけでは分からない結果。無ければ書かない */
   description?: ReactNode;
   confirmLabel: string;
-  cancelLabel?: '戻る' | 'キャンセル';
+  cancelLabel?: '戻る' | 'キャンセル' | '閉じる';
   confirmIcon?: ReactNode;
+  /** 実行できたか分からないとき。もう一度実行させず、確定のボタンを、結果を確かめる操作にする（入力済みの言葉はそのまま残す） */
+  unconfirmed?: boolean;
   onConfirm: () => void;
   pending?: boolean;
   error?: string | null;
@@ -53,6 +55,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
     confirmLabel,
     cancelLabel = 'キャンセル',
     confirmIcon,
+    unconfirmed: isUnconfirmed = false,
     onConfirm,
     pending: isPending = false,
     error = null,
@@ -105,7 +108,26 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
       onExitComplete={handleExitComplete}
       {...(isNil(finalFocus) ? {} : { finalFocus })}
       title={title}
-      description={description}
+      description={
+        isCritical ? (
+          <div className={styles.confirmDialog_description}>
+            {isNil(description) ? null : <div>{description}</div>}
+            <div className={styles.confirmDialog_warning} role="note">
+              <WarningCircle
+                size={16}
+                className={styles.confirmDialog_warningIcon}
+                aria-hidden
+              />
+              <div className={styles.confirmDialog_warningBody}>
+                <strong>この操作は取り消せません。</strong>
+                <div>{props.warning}</div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          description
+        )
+      }
       alert={error}
       mobileSheet={mobileSheet}
       showCloseButton={false}
@@ -127,7 +149,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
           <Button
             type={isCritical ? 'submit' : 'button'}
             form={isCritical ? formId : undefined}
-            status={tone === 'positive' ? 'primary' : 'danger'}
+            status={tone === 'positive' || isUnconfirmed ? 'primary' : 'danger'}
             size="md"
             prefix={confirmIcon}
             loading={isPending}
@@ -140,19 +162,6 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
         </>
       }
     >
-      {isCritical ? (
-        <div className={styles.confirmDialog_warning} role="note">
-          <WarningCircle
-            size={16}
-            className={styles.confirmDialog_warningIcon}
-            aria-hidden
-          />
-          <div className={styles.confirmDialog_warningBody}>
-            <strong>この操作は取り消せません。</strong>
-            <div>{props.warning}</div>
-          </div>
-        </div>
-      ) : null}
       {children}
       {isCritical ? (
         <form
@@ -177,7 +186,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
             type="text"
             autoComplete="off"
             placeholder={confirmText}
-            readOnly={isPending}
+            readOnly={isPending || isUnconfirmed}
           />
         </form>
       ) : null}

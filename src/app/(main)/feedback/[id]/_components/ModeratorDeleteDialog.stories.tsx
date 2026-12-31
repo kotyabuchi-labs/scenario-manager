@@ -1,5 +1,6 @@
 import { fn } from 'storybook/test';
 
+import { DELETE_FAILED_SUMMARY } from '../../messages';
 import { ModeratorDeleteDialog } from './ModeratorDeleteDialog';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -14,6 +15,7 @@ const meta = {
     onConfirm: fn(),
     pending: false,
     error: null,
+    unconfirmed: false,
   },
 } satisfies Meta<typeof ModeratorDeleteDialog>;
 
@@ -27,7 +29,5 @@ export const Mobile: Story = { name: 'スマホ', globals: mobile };
 export const Pending: Story = { name: '削除中', args: { pending: true } };
 export const Failed: Story = {
   name: '削除失敗',
-  args: {
-    error: '投稿を削除できませんでした。時間をおいて再度お試しください',
-  },
+  args: { error: DELETE_FAILED_SUMMARY },
 };

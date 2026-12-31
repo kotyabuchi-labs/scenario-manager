@@ -188,3 +188,36 @@ export const ModeratorReasonRequired: Story = {
     await expect(deleteFeedbackAsModeratorAction).not.toHaveBeenCalled();
   },
 };
+
+/** 応答が返らず、消えたかどうかが分からない - もう一度は実行させず、一覧で確かめてもらう */
+export const ModeratorDeleteUnconfirmed: Story = {
+  name: '運営の削除・結果が不明',
+  args: moderatorArgs,
+  beforeEach: () => {
+    mocked(deleteFeedbackAsModeratorAction).mockRejectedValueOnce(
+      new Error('network'),
+    );
+  },
+  play: async (context) => {
+    const { content, input, confirm } = await openDeleteDialog(context);
+
+    await context.userEvent.type(
+      content.getByRole('textbox', { name: /削除の理由/ }),
+      '個人の連絡先が書かれていたため',
+    );
+    await context.userEvent.type(input, '削除する');
+    await context.userEvent.click(confirm);
+
+    await expect(await content.findByRole('alert')).toHaveTextContent(
+      '投稿を削除できたか確認できませんでした',
+    );
+    await expect(
+      content.getByRole('button', { name: '一覧を確かめる' }),
+    ).toBeVisible();
+  },
+};
+export const ModeratorDeleteUnconfirmedMobile: Story = {
+  ...ModeratorDeleteUnconfirmed,
+  name: '運営の削除・結果が不明（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};

@@ -144,9 +144,8 @@ describe('チャンネルの削除を頼む', () => {
       await open();
       const dialog = await openDialog();
       expect(dialog).toHaveAccessibleDescription(
-        `「${mockSession.sessionName}」のために作った9個のチャンネルを、Discord から削除します。`,
+        `「${mockSession.sessionName}」のために作った9個のチャンネルを、Discord から削除します。 この操作は取り消せません。 参加者の書き込みや画像もすべて消えます。`,
       );
-      expect(dialog).toHaveTextContent('この操作は取り消せません。');
       const input = within(dialog).getByRole('textbox');
       await waitFor(() => expect(input).toHaveFocus());
       for (const text of ['', '削除']) {

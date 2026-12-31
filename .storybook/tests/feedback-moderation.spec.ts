@@ -54,8 +54,9 @@ for (const { variant, viewport } of viewports) {
       await test.step('キャンセルで閉じると、理由と確認の入力が空に戻る', async () => {
         await open.click();
         await expect(reason).toBeFocused();
-        await expect(reason).toHaveAccessibleDescription('運営だけに公開');
+        await expect(reason).toHaveAccessibleDescription('0 / 500');
         await reason.fill('書きかけの理由');
+        await expect(reason).toHaveAccessibleDescription('7 / 500');
         await typed.fill('削除する');
         await dialog
           .getByRole('button', { name: 'キャンセル', exact: true })
@@ -153,6 +154,23 @@ for (const { variant, viewport } of viewports) {
         await expect(
           status.locator(':scope > [inert][aria-hidden="true"]'),
         ).toBeVisible();
+        await expect(
+          page.getByRole('link', { name: '一覧に戻る', exact: true }),
+        ).toHaveAttribute('href', '/feedback');
+      });
+
+      await test.step('取得できなかったときも、一覧へ戻れる', async () => {
+        await openStory(
+          page,
+          `pages-feedback-削除の記録--failed${suffix}`,
+          viewport,
+        );
+        await expect(page.getByRole('alert')).toHaveText(
+          /削除の記録を取得できませんでした/,
+        );
+        await expect(
+          page.getByRole('link', { name: '一覧に戻る', exact: true }),
+        ).toHaveAttribute('href', '/feedback');
       });
     },
   );

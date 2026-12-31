@@ -1,5 +1,12 @@
 import { css } from '@/styled-system/css';
 
+// 取り消せないことも、開いたときに読み上げる説明に含める
+export const confirmDialog_description = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4.5',
+});
+
 export const confirmDialog_warning = css({
   display: 'flex',
   alignItems: 'flex-start',

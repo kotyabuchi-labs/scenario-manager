@@ -53,3 +53,8 @@ export const Failed: Story = {
   name: '取得失敗',
   render: () => <FeedbackDeletionsError error={null} retry={() => undefined} />,
 };
+export const FailedMobile: Story = {
+  ...Failed,
+  name: '取得失敗（スマホ）',
+  globals: mobile,
+};

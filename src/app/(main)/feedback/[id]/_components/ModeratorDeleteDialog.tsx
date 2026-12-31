@@ -1,12 +1,14 @@
 'use client';
 
 import { useId } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
 
-import { ModeratorOnlyBadge } from '../../_components/ModeratorOnlyBadge';
 import { DELETION_REASON_MAX_LENGTH, deletionReasonSchema } from '../schema';
 import { DELETE_DIALOG } from './deleteDialog';
+import { ModeratorDeletionWarning } from './ModeratorDeletionWarning';
+import * as styles from './styles';
 
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { FormField } from '@/components/elements/form-field/form-field';
@@ -20,6 +22,8 @@ type ModeratorDeleteDialogProps = Required<
 > & {
   feedbackTitle: string;
   onConfirm: (reason: string) => void;
+  /** 応答が返らず、消えたかどうかが分からない。もう一度は実行させず、一覧で確かめてもらう */
+  unconfirmed: boolean;
 };
 
 /** 運営が投稿を削除する確認。削除の記録に残す理由を書いてもらう。 */
@@ -30,11 +34,14 @@ export const ModeratorDeleteDialog = ({
   onConfirm,
   pending,
   error,
+  unconfirmed,
 }: ModeratorDeleteDialogProps) => {
   const reasonId = useId();
   const errorId = `${reasonId}-error`;
-  const audienceId = `${reasonId}-audience`;
+  const countId = `${reasonId}-count`;
+  const router = useRouter();
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -43,18 +50,23 @@ export const ModeratorDeleteDialog = ({
     resolver: zodResolver(deletionReasonSchema),
     defaultValues: { reason: '' },
   });
+  const reason = useWatch({ control, name: 'reason' });
 
   return (
     <ConfirmDialog
       tone="critical"
       title={DELETE_DIALOG.title}
-      warning={DELETE_DIALOG.warning}
+      warning={<ModeratorDeletionWarning />}
       confirmText={DELETE_DIALOG.confirmText}
-      confirmLabel={DELETE_DIALOG.confirmText}
+      confirmLabel={unconfirmed ? '一覧を確かめる' : DELETE_DIALOG.confirmText}
       open={open}
       onOpenChange={onOpenChange}
       description={DELETE_DIALOG.description(feedbackTitle)}
-      onConfirm={handleSubmit(({ reason }) => onConfirm(reason))}
+      cancelLabel={unconfirmed ? '閉じる' : 'キャンセル'}
+      unconfirmed={unconfirmed}
+      onConfirm={handleSubmit((values) =>
+        unconfirmed ? router.push('/feedback') : onConfirm(values.reason),
+      )}
       pending={pending}
       error={error}
       onExitComplete={reset}
@@ -63,11 +75,6 @@ export const ModeratorDeleteDialog = ({
       <FormField
         id={reasonId}
         label="削除の理由"
-        labelAside={
-          <span id={audienceId}>
-            <ModeratorOnlyBadge />
-          </span>
-        }
         required
         error={errors.reason}
         errorId={errorId}
@@ -77,14 +84,15 @@ export const ModeratorDeleteDialog = ({
           {...register('reason')}
           aria-required="true"
           aria-invalid={Boolean(errors.reason)}
-          aria-describedby={
-            errors.reason ? `${audienceId} ${errorId}` : audienceId
-          }
+          aria-describedby={errors.reason ? `${countId} ${errorId}` : countId}
           placeholder="例: 個人の連絡先が書かれていたため"
           rows={3}
           maxLength={DELETION_REASON_MAX_LENGTH}
-          readOnly={pending}
+          readOnly={pending || unconfirmed}
         />
+        <span id={countId} className={styles.deletionReasonCount}>
+          {reason.length} / {DELETION_REASON_MAX_LENGTH}
+        </span>
       </FormField>
     </ConfirmDialog>
   );

@@ -1,3 +1,4 @@
+import { DeletionLogHeader } from './_components/DeletionLogHeader';
 import * as styles from './_components/styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
@@ -7,12 +8,11 @@ const SKELETON_CARDS = ['first', 'second', 'third'];
 
 export default function FeedbackDeletionsLoading() {
   return (
-    <SkeletonStatus label="読み込み中" className={styles.shell}>
+    <div className={styles.shell}>
       <BrowsePanel layout="list">
         <div className={styles.content}>
-          <Skeleton width={120} height={36} withA11y={false} />
-          <Skeleton width={240} height={32} withA11y={false} />
-          <div className={styles.list}>
+          <DeletionLogHeader />
+          <SkeletonStatus label="読み込み中" className={styles.list}>
             {SKELETON_CARDS.map((card) => (
               <Skeleton
                 key={card}
@@ -21,9 +21,9 @@ export default function FeedbackDeletionsLoading() {
                 withA11y={false}
               />
             ))}
-          </div>
+          </SkeletonStatus>
         </div>
       </BrowsePanel>
-    </SkeletonStatus>
+    </div>
   );
 }

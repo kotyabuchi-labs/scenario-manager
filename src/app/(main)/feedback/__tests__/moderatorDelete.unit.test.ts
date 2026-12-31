@@ -35,7 +35,7 @@ vi.mock('@/lib/supabase/server', async () => {
 
 const FEEDBACK_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const FAILED = err({
-  message: '投稿を削除できませんでした。時間をおいて再度お試しください',
+  message: '投稿を削除できませんでした',
 });
 const forEachCase = createForEachCase({
   setUp: () => vi.clearAllMocks(),

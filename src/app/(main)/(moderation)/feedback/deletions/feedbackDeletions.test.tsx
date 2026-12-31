@@ -1,7 +1,16 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { exampleDeletions } from './__mocks__/deletionMocks';
+import { FeedbackDeletions } from './_components/FeedbackDeletions';
+import FeedbackDeletionsError from './error';
+import FeedbackDeletionsLoading from './loading';
 
 import {
   listPane,
@@ -44,6 +53,7 @@ const records = () =>
     .map((article) => article.textContent);
 
 afterEach(() => {
+  vi.useRealTimers();
   window.history.replaceState(null, '', '/');
 });
 
@@ -94,6 +104,8 @@ describe('削除の記録', () => {
       },
     },
     async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-12-31T12:00:00Z'));
       await setupFeedback({
         url: URL_PATH,
         viewer: MODERATOR,
@@ -101,18 +113,26 @@ describe('削除の記録', () => {
       });
 
       expect(records()).toEqual([
-        'その他いっしょに遊べる人を探しています連絡はこちらまでお願いします。\n（連絡先）' +
-          'あかねさんが 2026年12月30日 21:14 に投稿' +
-          '削除の理由個人の連絡先が書かれていたためみなとさんが 2026年12月31日 10:02 に削除',
-        '不具合テストテストテスト' +
-          'そらさんが 2026年12月28日 9:40 に投稿' +
-          '削除の理由試しに送ったもので、中身が無かったためみなとさんが 2026年12月28日 12:31 に削除',
-        '機能要望もっとちゃんと作って（ほかの利用者を中傷する文が続く）' +
-          '退会した利用者が 2026年12月20日 23:55 に投稿' +
-          '削除の理由ほかの利用者を名指しで中傷する内容だったためこはるさんが 2026年12月21日 8:16 に削除',
+        'その他12月31日 10:02 に削除いっしょに遊べる人を探しています' +
+          '削除の理由みなとさんが削除個人の連絡先が書かれていたため' +
+          '連絡はこちらまでお願いします。\n（連絡先）' +
+          'あかねさん ・ 12月30日 21:14 に投稿',
+        '不具合12月28日 12:31 に削除テスト' +
+          '削除の理由みなとさんが削除試しに送ったもので、中身が無かったため' +
+          'テストテスト' +
+          'そらさん ・ 12月28日 9:40 に投稿',
+        '機能要望12月21日 8:16 に削除もっとちゃんと作って' +
+          '削除の理由こはるさんが削除ほかの利用者を名指しで中傷する内容だったため' +
+          '（ほかの利用者を中傷する文が続く）' +
+          '退会した利用者 ・ 12月20日 23:55 に投稿',
       ]);
       expect(logPage().getByText('3')).toHaveTextContent('3件');
-      expect(logPage().getByText('運営だけに公開')).toBeVisible();
+
+      // 日本時間で年が変わると、去年の日時には年を付ける
+      vi.setSystemTime(new Date('2026-12-31T15:00:00Z'));
+      cleanup();
+      render(<FeedbackDeletions deletions={exampleDeletions.slice(0, 1)} />);
+      expect(logPage().getByText('2026年12月31日 10:02')).toBeVisible();
     },
   );
 
@@ -124,6 +144,30 @@ describe('削除の記録', () => {
 
       expect(logPage().getByText('削除の記録はありません')).toBeVisible();
       expect(logPage().queryByRole('article')).toBeNull();
+    },
+  );
+
+  it(
+    '見出しの印と一覧への戻り道は、読み込み中と取得できなかったときも出す',
+    { meta: { criteria: ['feedback.deletion-log.header'] } },
+    () => {
+      const screens = [
+        <FeedbackDeletions key="ready" deletions={exampleDeletions} />,
+        <FeedbackDeletionsLoading key="loading" />,
+        <FeedbackDeletionsError key="error" error={null} retry={vi.fn()} />,
+      ];
+      for (const element of screens) {
+        const { unmount } = render(element);
+        expect(
+          screen.getByRole('heading', { level: 1, name: '削除の記録' }),
+        ).toBeVisible();
+        expect(screen.getByText('運営だけに公開')).toBeVisible();
+        expect(screen.getByText('1年間保存')).toBeVisible();
+        expect(
+          screen.getByRole('link', { name: '一覧に戻る' }),
+        ).toHaveAttribute('href', '/feedback');
+        unmount();
+      }
     },
   );
 

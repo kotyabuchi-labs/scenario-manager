@@ -450,8 +450,16 @@
   statement: 運営が詳細の削除ボタンから、確認のダイアログで理由を書いて削除を実行すると、状態にかかわらずその投稿が削除されて一覧に移り、削除した投稿は一覧に表示されない
 - id: feedback.delete.moderator-reason-field
   kind: behavior
-  status: active
+  status: retired
   statement: 運営がほかの人の投稿か、状態が新規でない自分の投稿の削除ボタンを押すと、確認のダイアログに「削除の理由」の入力欄が「運営だけに公開」の印とともに表示される。投稿者が状態が新規の自分の投稿を削除するときは、運営でも表示されない
+- id: feedback.delete.moderator-reason-required-dialog
+  kind: behavior
+  status: active
+  statement: 運営がほかの人の投稿か、状態が新規でない自分の投稿の削除ボタンを押すと、確認のダイアログに「削除の理由」の入力欄と、入力した文字数と上限（「0 / 500」の形）が表示される。投稿者が状態が新規の自分の投稿を削除するときは、運営でも表示されない
+- id: feedback.delete.moderator-kept-data
+  kind: behavior
+  status: active
+  statement: 運営の削除の確認のダイアログに、「消える」が投票・コメント・スクリーンショット、「運営だけに1年間残る」がタイトル・詳細・投稿者・削除の理由であることが表示される
 ```
 
 #### 削除の記録
@@ -465,6 +473,10 @@
   kind: behavior
   status: active
   statement: 運営が削除の記録のページを開くと、運営が理由を書いて削除した投稿が、削除の新しい順に、元の種類・題名・詳細・投稿者・投稿日時と、削除の理由・削除した人・削除した日時とともに表示される
+- id: feedback.deletion-log.header
+  kind: behavior
+  status: active
+  statement: 削除の記録のページには、読み込み中と取得できなかったときも、見出しの横に「運営だけに公開」と「1年間保存」、上に「一覧に戻る」が表示される
 - id: feedback.deletion-log.withdrawn-user
   kind: behavior
   status: active
@@ -686,8 +698,16 @@
   statement: 削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした。時間をおいて再度お試しください」と表示され、投稿は残る
 - id: feedback.error.delete-unconfirmed
   kind: behavior
-  status: active
+  status: retired
   statement: 投稿者または運営が削除を実行して応答が返らなかったとき、確認のダイアログに「結果を確認できませんでした。ページを再読み込みして確かめてください」と表示される
+- id: feedback.error.author-delete-unconfirmed
+  kind: behavior
+  status: active
+  statement: 投稿者として削除を実行して応答が返らなかったとき、確認のダイアログに「結果を確認できませんでした。ページを再読み込みして確かめてください」と表示される
+- id: feedback.error.moderator-delete-unconfirmed
+  kind: behavior
+  status: active
+  statement: 運営として削除を実行して応答が返らなかったとき、確認のダイアログに「投稿を削除できたか確認できませんでした」と表示され、「削除する」の代わりに「一覧を確かめる」が表示される。「一覧を確かめる」を押すと一覧に移る
 - id: feedback.error.delete-image-failed
   kind: behavior
   status: active
@@ -754,8 +774,12 @@
   statement: 運営が理由を書かずに（空白だけを含む）削除を実行しようとすると「削除の理由を入力してください」と表示され、投稿は削除されない
 - id: feedback.error.moderator-delete-failed
   kind: behavior
-  status: active
+  status: retired
   statement: 運営の削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした。時間をおいて再度お試しください」と表示され、投稿と書いた理由は残る
+- id: feedback.error.moderator-delete-failed-short
+  kind: behavior
+  status: active
+  statement: 運営の削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした」と表示され、投稿と書いた理由は残って、もう一度「削除する」を押せる
 - id: feedback.error.deletion-log-load-failed
   kind: behavior
   status: active
@@ -917,7 +941,7 @@
     - 削除したことを投稿者に通知する: 通知から開ける投稿が残っておらず、荒らしへの反応にもなる
 - id: feedback.decision.deletion-log
   status: accepted
-  decision: 運営の削除では、理由を必須にし、元の投稿の種類・題名・詳細・投稿者・投稿日時とともに1年間残して、運営だけが専用のページで見られるようにする。画像・投票・コメントは残さない。記録は DB の関数の中で投稿の削除と同時に作り、運営にも投稿を直接消す権限と記録を書き換える権限を与えない
+  decision: 運営の削除では、理由を必須にし、元の投稿の種類・題名・詳細・投稿者・投稿日時とともに1年間残して、運営だけが専用のページで見られるようにする。画像・投票・コメントは残さない。記録のページは件数で区切らず、残っているものをすべて並べる。記録は DB の関数の中で投稿の削除と同時に作り、運営にも投稿を直接消す権限と記録を書き換える権限を与えない
   reason: なぜ削除されたかを、運営があとから確かめられるようにするため（2026-12-31 のユーザーの要望）。理由だけでは何を消したか分からないので、元の文面も残す。個人の情報を含みうるので、期限を決めて消す
   rejected:
     - 投稿に削除済みの印を付けて残す: 一覧・検索・件数・通知など、投稿を読むすべての場所で除く必要があり、漏れると消したはずの投稿が見える
@@ -966,8 +990,8 @@
     - 過去のすべての投稿と比べる: 直ったあとに再発した不具合を、同じ文面で知らせられなくなる
 - id: feedback.decision.error-message-policy
   status: accepted
-  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、それ以外（DB や通信の失敗）は「時間をおいてもう一度お試しください」の固定の文言にする。入力は保つ。投票・投稿・編集・コメント・管理者設定でログインが切れていたときは、文言の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。削除は、応答が返らないと消えたかどうかが分からないので、失敗とは言わず、再読み込みして確かめるよう案内する
-  reason: DB の生のエラー文は利用者に意味が無く、内部の情報を見せてしまうため
+  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、それ以外（DB や通信の失敗）は「時間をおいてもう一度お試しください」の固定の文言にする。入力は保つ。投票・投稿・編集・コメント・管理者設定でログインが切れていたときは、文言の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。削除は、応答が返らないと消えたかどうかが分からないので、失敗とは言わない。投稿者には再読み込みして確かめるよう案内し、運営には「一覧を確かめる」を出す。運営の削除と削除の記録は、起きたことだけを「〜できませんでした」と書き、次にすることはボタンや画面の状態（もう一度押せる「削除する」・「再試行」・「一覧を確かめる」）で見せる
+  reason: DB の生のエラー文は利用者に意味が無く、内部の情報を見せてしまうため。「時間をおいてもう一度」は、いつ直るか分からないまま待たせるので使わない（2027-01-01 ユーザーの決定。投稿・編集・投票・コメントと投稿者の削除の文は、別の変更で同じ形にそろえる）
   rejected:
     - サーバーが返した文をそのまま出す: DB の生のエラー文が出る
 - id: feedback.decision.db-read-scope
