@@ -109,8 +109,9 @@ const meta = {
     layout: 'fullscreen',
     viewport: {
       options: {
-        narrow: { name: 'n', styles: { width: '1055px', height: '900px' } },
-        wide: { name: 'w', styles: { width: '1116px', height: '900px' } },
+        narrow: { name: 'n', styles: { width: '2147px', height: '900px' } },
+        wide: { name: 'w', styles: { width: '1220px', height: '900px' } },
+        states: { name: 's', styles: { width: '1665px', height: '900px' } },
       },
     },
   },
@@ -142,5 +143,29 @@ const grid = (name: string, widths: number[]): Story => ({
   },
 });
 
-export const Narrow = grid('narrow', [320, 335]);
-export const Boundary = grid('wide', [336, 360]);
+export const Narrow = grid('narrow', [320, 335, 336, 360]);
+export const Wide = grid('wide', [375, 390]);
+
+export const States: Story = {
+  globals: { viewport: { value: 'states', isRotated: false } },
+  args: {
+    columns: 3,
+    scale: 1.5,
+    cells: [
+      ...[320, 336, 390].map((width) => ({
+        id: 'new-session',
+        caption: `${width}px 縮んだ形`,
+        width,
+        height: 110,
+        action: 'collapse' as const,
+      })),
+      ...[320, 336, 390].map((width) => ({
+        id: 'new-session',
+        caption: `${width}px クイック操作`,
+        width,
+        height: 440,
+        action: 'menu' as const,
+      })),
+    ],
+  },
+};
