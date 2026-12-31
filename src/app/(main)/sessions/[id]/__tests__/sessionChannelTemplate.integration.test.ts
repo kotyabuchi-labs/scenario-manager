@@ -423,7 +423,12 @@ describe.sequential('セッションに選ばれているチャンネル構成',
               templateId: 'simple',
               name: 'シンプル',
               ownerName: null,
-              created: { templateName: 'テキストのみ' },
+              created: {
+                templateName: 'テキストのみ',
+                channelCount: 0,
+                isDeleting: false,
+                isDeletionFailed: false,
+              },
             };
             expect(await shownTo('creator-only')).toEqual(shown);
 
