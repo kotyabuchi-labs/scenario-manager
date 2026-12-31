@@ -7,6 +7,8 @@
   "vitest": false,
   // プラグインに任せると、--production でトークンとレシピをたどらない。入口を entry に書く。
   "panda-css": false,
+  // プラグインに任せると、.git/hooks に lefthook が入っているかどうか（CI には無い）で結果が変わる。
+  "lefthook": false,
   "entry": [
     "open-next.config.ts!",
     "panda.config.ts!",
@@ -51,6 +53,8 @@
     "@fontsource-variable/noto-sans-jp",
     // discoveryGuard.test.ts が子プロセスに渡すコードの文字列で読む
     "dotenv",
+    // package.json の外（lefthook.yml と Git のフック）から使う
+    "lefthook",
     // declare module で型を足す相手
     "@vitest/runner"
   ],
