@@ -741,8 +741,8 @@ describe.sequential('日程の確定の規則', () => {
                 'replace_confirmed_schedule_time_blocks',
                 scheduleRpcArguments(sessionId, claimed, [CHANGED]),
               );
-              if (isAnonymous) expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
-              else expect(error?.message).toBe(reason);
+              expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+              if (!isAnonymous) expect(error?.message).toBe(reason);
             }
             await expectScheduleWritesDenied(fixture, variant, sessionId);
             expect(await read()).toEqual(initial);

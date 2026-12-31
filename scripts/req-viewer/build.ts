@@ -30,6 +30,7 @@ import {
   buildCoverage,
   buildFeatures,
   type DocEntry,
+  escapeRegExp,
   featureOfDoc,
   type IssueSummary,
   linkDecisions,
@@ -183,7 +184,7 @@ const parseDoc = (file: string, text: string): DocEntry => {
       const item = parsed.data;
       const current = block;
       const idLine = new RegExp(
-        `^\\s*-?\\s*id:\\s*["']?${item.id.replace(/[.*+?^${}()|[\]-]/g, '\\$&')}["']?\\s*$`,
+        `^\\s*-?\\s*id:\\s*["']?${escapeRegExp(item.id)}["']?\\s*$`,
       );
       const found = current.body.findIndex(
         (b, i) => i >= searchFrom && idLine.test(b),
