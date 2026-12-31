@@ -1,7 +1,7 @@
 # 日程調整 要件定義書
 
 - 状態: 検討中
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （Discord の DM は、2026-12-31 に承認された画像の案のとおり。中身は 5.7）
 - 関連する計画: session-availability-confirmation-redesign（6a40b053）、session-reschedule（2b5e9b20）
 
 ## 1. 目的
@@ -443,6 +443,33 @@
   statement: 再調整中の提出画面で、前に提出した時間帯のうち過ぎたものは「終了」の札が付いて淡く表示される
 ```
 
+### 5.7 Discord の DM の中身
+
+届く人と時刻は 5.1・5.2・5.6 の criteria が持ち、ここでは中身だけを決める。どの DM も、用件とセッション名の本文1行、項目を並べた枠（Embed）、次にすることのボタンでできている。
+
+```criteria
+- id: sessions.schedule.dm.start-details
+  kind: behavior
+  status: active
+  statement: 開始を知らせる DM の枠には、日程の開始と終了、開いた時点から見た開始までの時間、シナリオ名、GM の名前が並び、枠の見出しと「セッションを見る」のボタンからセッション詳細が開く
+- id: sessions.schedule.dm.submit-details
+  kind: behavior
+  status: active
+  statement: 提出を促す DM の枠には、確定した参加者（観戦者を含む）のうち何人が提出済みか、シナリオ名、GM の名前が並び、枠の見出しからはセッション詳細が、「スケジュールを提出」のボタンからは提出画面が開く
+- id: sessions.schedule.dm.ready-details
+  kind: behavior
+  status: active
+  statement: スケジュールが揃ったことを知らせる DM の枠には、観戦者を除く確定した参加者の人数と全員が提出済みであること、シナリオ名、GM の名前が並び、枠の見出しからはセッション詳細が、「日程を確定」のボタンからは確定画面が開く
+- id: sessions.schedule.dm.unset
+  kind: behavior
+  status: active
+  statement: シナリオが決まっていないセッションの DM にはシナリオの項目が無く、GM が決まっていなければ GM に「未定」と表示される
+- id: sessions.schedule.dm.plain-names
+  kind: behavior
+  status: active
+  statement: セッション名・シナリオ名・GM の名前に Discord の装飾やリンクの記号が入っていても、DM では装飾もリンクもされず、入力したとおりの文字で表示される
+```
+
 ## 6. 業務ルールと不変条件
 
 ```criteria
@@ -666,6 +693,12 @@
   status: accepted
   decision: スケジュールの提出を促す Discord の DM（初回の調整と再調整）と、開始を知らせる DM（前日と1時間前）は、観戦者にも送る
   reason: 観戦者もスケジュールを出し、当日に見に来るので、届かないのはおかしい（2026-12-28 にユーザーが決めた）。それまでは Bot が観戦者を外していた
+- id: sessions.decision.schedule-dm-embed
+  status: accepted
+  decision: Discord の DM は、本文1行と Embed とリンクのボタンで作る
+  reason: 日時や提出状況を項目ごとに見分けられ、次にすることがボタンで分かる。本文を残すと、スマホの通知だけでもどのセッションの何の知らせかが分かる（2026-12-31 にユーザーが承認）
+  rejected:
+    - Components V2 で組み立てる: 本文と Embed を一緒に使えなくなる。項目を並べるだけなら Embed で足りる
 - id: sessions.decision.schedule-time-blocks
   status: accepted
   decision: スケジュールと日程は、日をまたいでよい開始と終了の時間帯で表し、30分単位で選ぶ

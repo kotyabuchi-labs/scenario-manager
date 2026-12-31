@@ -198,6 +198,7 @@ describe('runNotifications', () => {
           game_schedule_time_block_id: 'b1',
           session_id: 'gs1',
           start_at: '2026-12-09T10:00:00Z',
+          end_at: '2026-12-09T14:00:00Z',
         },
       ]),
     );
@@ -210,6 +211,8 @@ describe('runNotifications', () => {
           schedule_phase: 'CONFIRMED',
           manager_ids: ['u-gm', 'u-creator'],
           rescheduled_at: null,
+          scenario: null,
+          keeper: null,
         },
       ]),
     );
@@ -233,6 +236,8 @@ describe('runNotifications', () => {
           schedule_phase: 'ADJUSTING',
           manager_ids: ['u-creator'],
           rescheduled_at: null,
+          scenario: null,
+          keeper: null,
         },
       ]),
     );
