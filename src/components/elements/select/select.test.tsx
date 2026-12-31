@@ -357,8 +357,10 @@ describe('Select', () => {
       const trigger = screen.getByRole('combobox');
       await user.click(trigger);
 
+      // 一覧にフォーカスが移る前のキー操作は、一覧に届かない
+      const listbox = await screen.findByRole('listbox');
       await waitFor(() => {
-        expect(screen.getByRole('listbox')).toBeInTheDocument();
+        expect(listbox).toHaveFocus();
       });
 
       await user.keyboard('{ArrowDown}');
