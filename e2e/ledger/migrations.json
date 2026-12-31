@@ -4272,7 +4272,7 @@
       ]
     },
     {
-      "base": "899d9da79b3f9dc2cf1a842b2e1c97791168d18b",
+      "base": "5b226a85093583623923799e7f571fe791dd39e7",
       "policy": [
         {
           "deltaId": "254c1ae3954a147a3db5ae4968aee07d6065b0e9697803f84c06ce11d43a29f1",
@@ -4280,14 +4280,14 @@
           "reference": "src/app/(main)/settings/channel-templates/_components/TemplateList.tsx"
         },
         {
-          "deltaId": "3e8f3151d0453c365580993ce26303a5cc9ae75a4feec4f7aaf0e266d65f10c6",
-          "reason": "新しい関数で、受け取るのはテンプレートの ID だけ。本人のものに一致しないときの拒否は authorization で確かめる",
-          "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
-        },
-        {
           "deltaId": "4b58e0ad227709d1f6f0f9ec19d2d52ab316172357729a9c2dedd4caf0ea2e0c",
           "reason": "新しい操作で、受け取るのはテンプレートの ID と始めるか止めるかだけ。形の誤った ID は、どの行にも一致しない",
           "reference": "src/app/(main)/settings/channel-templates/actions.ts"
+        },
+        {
+          "deltaId": "59ebf3cb15d517e74763c47fefd1c1725c552ad39bd41bb572102882b2eed9db",
+          "reason": "新しい関数で、受け取るのはテンプレートの ID だけ。本人のものに一致しないときの拒否は authorization で確かめる",
+          "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
         },
         {
           "deltaId": "800f1b01acfb12991d0e6f27b59bbca919fa766a68970e5f852342578b67fe9a",
@@ -4305,7 +4305,7 @@
           "reference": ".claude/requirements/requirements-profile-channel-templates.md#profile.decision.channel-templates-read-audience"
         },
         {
-          "deltaId": "e4b51eecd0d08741068b216a4c9f8398fc9cda71de8a356e8757dce21f3ffb75",
+          "deltaId": "dbab1c6f335cd5ff758426329abdf5e23636619ff98d548355550f31614d1264",
           "reason": "新しい関数で、書くのはテンプレートにつき1行だけなので、途中の状態が残らない",
           "reference": "supabase/migrations/20261231170000_share_channel_templates.sql"
         },
