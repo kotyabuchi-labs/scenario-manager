@@ -935,6 +935,10 @@ describe('書いたレビュー', () => {
     '役割は、GM だったセッションなら GM、ほかは PL とし、セッションの無いレビューには出さない',
     { meta: { criteria: ['users.reviews.role'] } },
     async () => {
+      vi.useFakeTimers({
+        now: new Date('2026-12-10T03:00:00Z'),
+        toFake: ['Date'],
+      });
       const session = { schedule_date: null, scheduled_at: null };
       await openPage({
         reviews: [
