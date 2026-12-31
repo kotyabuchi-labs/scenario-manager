@@ -2203,7 +2203,7 @@
         "id": "common.error.precondition-read",
         "notApplicable": {
           "reason": "保存の前に別の要求で存在・状態・重複を読まない。IDの重複・本人・形式・回数の上限・直前の投稿との一致は、保存と同じトランザクションの制約・ポリシー・トリガーで確かめる",
-          "reference": "supabase/migrations/20261231120000_moderate_feedbacks.sql"
+          "reference": "supabase/migrations/20261231150000_moderate_feedbacks.sql"
         }
       },
       {
@@ -4474,7 +4474,7 @@
         "id": "common.error.action-reason",
         "notApplicable": {
           "reason": "RPCは直接画面から呼び出す更新Actionではない",
-          "reference": "supabase/migrations/20261231120000_moderate_feedbacks.sql"
+          "reference": "supabase/migrations/20261231150000_moderate_feedbacks.sql"
         }
       },
       {
@@ -4496,7 +4496,7 @@
         "id": "common.error.auth-distinction",
         "notApplicable": {
           "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、RPCを呼ぶ前の deleteFeedbackAsModeratorAction が分ける",
-          "reference": "supabase/migrations/20261231120000_moderate_feedbacks.sql"
+          "reference": "supabase/migrations/20261231150000_moderate_feedbacks.sql"
         }
       },
       {
@@ -4518,7 +4518,7 @@
         "id": "common.error.destructive-compensation",
         "notApplicable": {
           "reason": "単一トランザクションで投稿の削除と記録を行い、失敗したときに保存済みのデータを消す後片付けをしない",
-          "reference": "supabase/migrations/20261231120000_moderate_feedbacks.sql"
+          "reference": "supabase/migrations/20261231150000_moderate_feedbacks.sql"
         }
       },
       {

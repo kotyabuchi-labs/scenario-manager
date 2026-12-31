@@ -70,7 +70,7 @@
           ".claude/requirements/requirements-feedback-element.md",
           "src/components/blocks/FeedbackModal/schema.ts",
           ".claude/requirements/requirements-feedback.md",
-          "supabase/migrations/20261231120000_moderate_feedbacks.sql"
+          "supabase/migrations/20261231150000_moderate_feedbacks.sql"
         ],
         "executions": [
           {
@@ -97,7 +97,7 @@
           "src/components/blocks/FeedbackModal/actions.ts",
           "supabase/migrations/0028_enable_rls_on_public_tables.sql",
           "supabase/migrations/20261224200000_guard_feedback_writes.sql",
-          "supabase/migrations/20261231120000_moderate_feedbacks.sql"
+          "supabase/migrations/20261231150000_moderate_feedbacks.sql"
         ],
         "executions": [
           {

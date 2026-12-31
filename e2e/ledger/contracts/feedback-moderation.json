@@ -487,7 +487,7 @@
         "expectation": "投稿を消すのと同時に、元の内容と理由を削除の記録に残す。存在しない投稿はP0002で失敗し、記録を作らない。記録は、削除から1年を過ぎたものだけが定期の処理で消える。投稿者や消した人の利用者が消えても記録は残り、その人への参照だけが外れる。",
         "basis": [
           ".claude/requirements/requirements-feedback.md",
-          "supabase/migrations/20261231120000_moderate_feedbacks.sql",
+          "supabase/migrations/20261231150000_moderate_feedbacks.sql",
           "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
         ],
         "executions": [
@@ -511,7 +511,7 @@
         "expectation": "未ログイン・投稿者本人・ほかの利用者がDBを直接呼んでも42501で拒否し、投稿は残って記録も作らない。",
         "basis": [
           ".claude/requirements/requirements-feedback.md",
-          "supabase/migrations/20261231120000_moderate_feedbacks.sql",
+          "supabase/migrations/20261231150000_moderate_feedbacks.sql",
           "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
         ],
         "executions": [
@@ -559,7 +559,7 @@
         "expectation": "運営でも、この関数を通さずにほかの人の投稿を直接消すことはできない。削除の記録を読めるのは運営だけで、運営も含めて誰も、直接足す・書き換える・消すことはできない。",
         "basis": [
           ".claude/requirements/requirements-feedback.md",
-          "supabase/migrations/20261231120000_moderate_feedbacks.sql",
+          "supabase/migrations/20261231150000_moderate_feedbacks.sql",
           "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
         ],
         "executions": [
@@ -619,7 +619,7 @@
         "expectation": "理由が空・空白だけ・501文字のときは、投稿を消したあとの記録の保存が制約で失敗し、投稿の削除も取り消される。",
         "basis": [
           ".claude/requirements/requirements-feedback.md",
-          "supabase/migrations/20261231120000_moderate_feedbacks.sql",
+          "supabase/migrations/20261231150000_moderate_feedbacks.sql",
           "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts"
         ],
         "executions": [
