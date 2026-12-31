@@ -1,4 +1,4 @@
-@@META {"title":"スマホの下のナビ（淡い緑・浮いたカプセル）","nav":"none"}
+@@META {"title":"スマホの下のナビ（淡い緑・浮いたカプセル）","nav":"none","h":1360}
 @@CSS
 /* スマホの画面の枠（見本用） */
 .ph{position:relative;width:390px;height:844px;flex:0 0 390px;border-radius:44px;overflow:hidden;background:#e9edea;box-shadow:0 0 0 8px #f8faf9,0 30px 60px rgba(74,89,78,.22)}
@@ -125,6 +125,27 @@
         </dl>
       </section>
     </div>
+
+    <!-- 幅が足りないとき: 名前を出さず、白いカプセルを正円にする（画面 320px の下の部分だけを並べる） -->
+    <section aria-labelledby="bn-narrow" style="flex: 0 0 auto; display: flex; flex-direction: column; gap: 14px; padding: 0 8px 24px">
+      <h2 id="bn-narrow" style="margin: 0; align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">幅が足りないとき（336px 未満） ・ 画面 320px</h2>
+      <div style="display: flex; gap: 24px">
+        <sc-for list="{{narrow}}" as="n" hint-placeholder-count="4">
+          <div style="position: relative; flex: 0 0 320px; width: 320px; height: 112px; border-radius: 24px; background: #e9edea; overflow: hidden">
+            <div style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px">
+              <nav aria-label="{{n.aria}}" class="bn-glass" style="flex: 1 1 0; height: 64px; box-sizing: border-box; padding: 4px; border-radius: 32px; display: flex">
+                <sc-for list="{{n.tabs}}" as="t" hint-placeholder-count="4">
+                  <span role="img" aria-label="{{t.label}}" style="flex: 0 0 auto; width: {{t.w}}px; border-radius: 28px; display: flex; align-items: center; justify-content: center; color: {{t.fg}}; background: {{t.bg}}; box-shadow: {{t.shadow}}">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{t.sw}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg>
+                  </span>
+                </sc-for>
+              </nav>
+              <span role="img" aria-label="クイック操作" class="bn-glass" style="flex: 0 0 64px; height: 64px; border-radius: 50%; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{dots}}"></path></svg></span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
   </div>
 @@SCRIPT
 class Component extends DCLogic {
@@ -143,11 +164,11 @@ class Component extends DCLogic {
       recruit: 'M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM17 9a4 4 0 0 1 0 6',
     };
     const names = { home: 'ホーム', scenario: 'シナリオ', session: 'セッション', recruit: '募集' };
-    // タブの幅: 中身の幅（選んでいないものは 44、選んでいるものは 12px の名前＋左右 8）に、余りを4等分して足す
+    // タブの幅: 中身の幅（選んでいないものは 44、選んでいるものは 12px の名前＋左右 16）に、余りを4等分して足す
     const INNER_W = 390 - 16 * 2 - 8 - 64 - 4 * 2; // 画面 − 左右の余白 − 丸いボタンとの間 − 丸いボタン − カプセルの内側
     const MIN_W = 44;
     const widthsFor = (cur) => {
-      const label = Math.max(MIN_W, names[cur].length * 12 + 16);
+      const label = names[cur].length * 12 + 32;
       const share = (INNER_W - MIN_W * 3 - label) / 4;
       return { off: MIN_W + share, on: label + share };
     };
@@ -220,6 +241,24 @@ class Component extends DCLogic {
       actOpen: p.open ? `background: ${accent}; color: #ffffff;` : '',
       };
     });
+    // 幅が足りないとき（画面 320px）: 選んでいるタブは正円の 56、残りは余りを3等分
+    const NARROW_ON_W = 56;
+    const NARROW_OFF_W = (320 - 16 * 2 - 8 - 64 - 4 * 2 - NARROW_ON_W) / 3;
+    const narrow = Object.keys(names).map((cur) => ({
+      aria: `メインメニュー（${names[cur]}を選んでいるとき）`,
+      tabs: Object.keys(names).map((id) => {
+        const on = id === cur;
+        return {
+          label: names[id],
+          icon: ic[id],
+          w: on ? NARROW_ON_W : NARROW_OFF_W,
+          sw: on ? 2 : 1.6,
+          fg: on ? '#151e18' : '#3f4942',
+          bg: on ? '#ffffff' : 'transparent',
+          shadow: on ? '0 2px 8px rgba(74, 89, 78, 0.12)' : 'none',
+        };
+      }),
+    }));
     // 実装の SpeedDialPanel と同じ項目（ログイン中）
     const actions = [
       { label: 'シナリオ登録', icon: 'M12 5v14M5 12h14' },
@@ -232,13 +271,14 @@ class Component extends DCLogic {
       { k: '形', v: '画面の下に浮かぶカプセル（高さ 64、角丸 32、内側 4）と、8px 離して右に置く同じ高さの丸いボタン（64）。画面の左右と下から 16px（下は safe area を足す）。カプセルは残りの幅いっぱいに広げ、320px の画面から収まる。' },
       { k: '面', v: '半透明の白 rgba(248,250,249,.72) にぼかし（blur 18px）。下の内容が透ける。輪郭は影 0 12px 32px rgba(74,89,78,.22) と上の白い 1px。線は付けない。' },
       { k: 'タブ', v: 'ホーム・シナリオ・セッション・募集の4つ。アイコンはサイドメニューと同じ形（22）。幅は固定せず、中身の幅に、余った幅を4等分して足す。選んでいないタブはアイコンだけ（44 以上）で、名前は aria-label で持つ。' },
-      { k: '選んでいるタブ', v: '幅は名前の長さで変わる（名前の左右に 8 以上）。アイコンの下に名前（12px・700）を出す。白い小さなカプセル（角丸 28、影）、文字 #151e18、アイコンの線を 2 に太くする。aria-current="page"。' },
+      { k: '選んでいるタブ', v: '幅は名前の長さで変わる（名前の左右に 16 以上）。アイコンの下に名前（12px・700）を出す。白い小さなカプセル（角丸 28、影）、文字 #151e18、アイコンの線を 2 に太くする。aria-current="page"。' },
+      { k: '幅が足りないとき', v: '画面の幅が 336px に満たないとき（いちばん長い名前の左右に 16 を取れない）は、どのタブを選んでも名前を出さない。白いカプセルを 56 の正円にし、アイコンを中央に置く。残りのタブは余りを等分する。縮んだ形では名前を出す。' },
       { k: '切り替えの動き', v: '白いカプセルは前のタブから次のタブへ滑って移る（left と幅、360ms）。タブの幅は 320ms で広がる・縮む。アイコンは 8px 上へ動き、名前は 10px 下から浮き上がって出る（60ms 遅らせる）。曲線はどれも cubic-bezier(0.3, 0.7, 0.2, 1)。' },
       { k: '印', v: '対応が必要な件数は accent の丸に白い数字（通知のベルと同じ形）。件数を出さない新着は 10px の点。どちらもタブの aria-label に「（対応が必要 2件）」のように言葉で入れる。' },
       { k: 'クイック操作', v: '丸いボタンで開く。開くと accent の地に ×、幕を敷き、ボタンの上にメニュー（幅 248、角丸 26）を出す。最初の項目にフォーカス。Escape・幕・× で閉じ、丸いボタンにフォーカスを戻す。' },
       { k: '読み進めるとき', v: '下へスクロールすると、選んでいるタブだけの小さなカプセル（高さ 52）と小さな丸いボタン（52）に縮む。上へ戻すか、縮んだタブを押すと元に戻る。消してしまわない。' },
       { k: 'ヘッダーへ移すもの', v: '通知（ベルと件数）とマイページ（アバター）はスマホのヘッダーの右に置く。下のナビには入れない。スマホのベルはパネルを出さず、押すと通知の画面へ移る。' },
     ];
-    return { accent, phones, actions, rules };
+    return { accent, phones, actions, rules, narrow, dots };
   }
 }

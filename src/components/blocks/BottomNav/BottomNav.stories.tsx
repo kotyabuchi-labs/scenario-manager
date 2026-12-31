@@ -59,7 +59,7 @@ export const HomePage: Story = {
   },
 };
 
-/** いちばん長い名前のタブ。幅 320px でも右の丸いボタンまで収まる。 */
+/** いちばん長い名前のタブ。幅が足りない画面では、名前を出さずに白いカプセルを正円にする。 */
 export const SessionsPage: Story = {
   name: 'セッション',
   parameters: {

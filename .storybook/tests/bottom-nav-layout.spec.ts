@@ -6,6 +6,8 @@ import type { Locator, Page } from '@playwright/test';
 const SIDE_MARGIN = 16;
 /** 押す範囲の下限 */
 const MIN_TAP_SIZE = 44;
+/** 選んでいるタブの名前の左右に取る余白の下限 */
+const MIN_LABEL_MARGIN = 16;
 
 const tabs = [
   { story: 'blocks-bottomnav--home-page', label: 'ホーム' },
@@ -39,7 +41,11 @@ const expectSameHeight = async (nav: Locator, button: Locator) => {
   expect(buttonBox.width).toBeCloseTo(buttonBox.height, 0);
 };
 
-for (const width of [320, 375, 430]) {
+for (const { width, showsLabel } of [
+  { width: 320, showsLabel: false },
+  { width: 375, showsLabel: true },
+  { width: 430, showsLabel: true },
+]) {
   test(
     `下のナビは幅${width}pxで、どのタブを選んでも左右の余白をそろえて収まる`,
     {
@@ -81,18 +87,34 @@ for (const width of [320, 375, 430]) {
 
           const active = nav.getByRole('link', { name: label, exact: true });
           await expect(active).toHaveAttribute('aria-current', 'page');
-          const [activeBox, labelBox, capsuleBox] = await Promise.all([
+          const name = active.getByText(label, { exact: true });
+          const [activeBox, iconBox, labelBox, capsuleBox] = await Promise.all([
             boxOf(active),
-            boxOf(active.getByText(label, { exact: true })),
+            boxOf(active.locator('svg')),
+            boxOf(name),
             boxOf(nav.locator(':scope > [aria-hidden="true"]')),
           ]);
-          // 白いカプセルは選んでいるタブに重なり、名前はその左右の中央に収まる
+          // 白いカプセルは選んでいるタブに重なる
           expect(Math.abs(capsuleBox.x - activeBox.x)).toBeLessThan(1);
           expect(Math.abs(capsuleBox.right - activeBox.right)).toBeLessThan(1);
-          const left = labelBox.x - activeBox.x;
-          const right = activeBox.right - labelBox.right;
-          expect(left).toBeGreaterThan(4);
-          expect(Math.abs(left - right)).toBeLessThan(1);
+
+          if (showsLabel) {
+            await expect(name).toHaveCSS('opacity', '1');
+            const left = labelBox.x - activeBox.x;
+            const right = activeBox.right - labelBox.right;
+            expect(Math.round(left)).toBeGreaterThanOrEqual(MIN_LABEL_MARGIN);
+            expect(Math.abs(left - right)).toBeLessThan(1);
+          } else {
+            // 名前を出さず、正円の中央にアイコンを置く
+            await expect(name).toHaveCSS('opacity', '0');
+            expect(capsuleBox.width).toBeCloseTo(capsuleBox.height, 0);
+            const offset = {
+              x: iconBox.x + iconBox.right - capsuleBox.x - capsuleBox.right,
+              y: iconBox.y + iconBox.bottom - capsuleBox.y - capsuleBox.bottom,
+            };
+            expect(Math.abs(offset.x)).toBeLessThan(2);
+            expect(Math.abs(offset.y)).toBeLessThan(2);
+          }
         });
       }
 
@@ -114,10 +136,9 @@ for (const width of [320, 375, 430]) {
         const tab = nav.getByRole('link', { name: '募集（メニューを広げる）' });
         await expect(tab).toBeVisible();
         await expect(nav.getByRole('link')).toHaveCount(1);
-        const [tabBox, labelBox] = await Promise.all([
-          boxOf(tab),
-          boxOf(tab.getByText('募集', { exact: true })),
-        ]);
+        const name = tab.getByText('募集', { exact: true });
+        await expect(name).toHaveCSS('opacity', '1');
+        const [tabBox, labelBox] = await Promise.all([boxOf(tab), boxOf(name)]);
         expect(Math.round(tabBox.height)).toBeGreaterThanOrEqual(MIN_TAP_SIZE);
         expect(labelBox.right).toBeLessThan(tabBox.right);
         await expectSameHeight(nav, button);
