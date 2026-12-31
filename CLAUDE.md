@@ -114,7 +114,7 @@ src/
 | `/review-plan` | レビュー | 実装計画の多角的レビュー |
 | `/apply-review` | レビュー反映 | コードレビュー指摘をコードに反映 |
 | `/apply-plan-review` | レビュー反映 | 計画レビュー指摘を計画に反映 |
-| `/exec-plan` | 実装 | 計画の Batch ごとに criteria のループを回し、締めでゲート・レビュー・コミット |
+| `/exec-plan` | 実装 | 計画の Batch ごとに criteria のループを回し、締めで手元の検査・レビュー・コミット |
 | `/pr-artifact` | PR | 構成が変わる PR に、変更前後の構成図（Mermaid）を Artifacts タブへ公開する（画面の見比べは CI が自動で付ける） |
 | `/codex-implement` | 実装 | Codex CLIに実装させるハーネスを起動（`codex-harness.md`） |
 | `/release` | リリース | 全件テストが通ったコミットを main（本番）に出す PR を作り、DB の適用の要否と、Bot も出るかを示す |
