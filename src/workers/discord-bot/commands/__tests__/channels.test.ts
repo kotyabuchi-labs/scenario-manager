@@ -106,6 +106,7 @@ beforeEach(() => {
     ok({
       guildId: GUILD,
       categoryId: 'cat',
+      templateName: '標準',
       channelUrl: `https://discord.com/channels/${GUILD}/general`,
       playerChannelCount: 3,
       skippedMemberCount: 1,
@@ -114,7 +115,7 @@ beforeEach(() => {
 });
 
 describe('/channels', () => {
-  it('遅延応答を返し、裏で標準の構成で作成して結果に置き換える', async () => {
+  it('遅延応答を返し、裏で作成して結果に置き換える', async () => {
     const response = await routeInteraction(command(), env);
     expect(response).toEqual({
       type: InteractionResponseType.DeferredChannelMessageWithSource,
@@ -124,7 +125,7 @@ describe('/channels', () => {
     expect(createSessionChannels).toHaveBeenCalledWith(env, {
       sessionId: SESSION,
       guildId: GUILD,
-      templateId: 'standard',
+      templateId: null,
       appUserId: APP_USER,
     });
     expect(editOriginalResponse).toHaveBeenCalledWith(

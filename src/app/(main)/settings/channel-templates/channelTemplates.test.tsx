@@ -18,7 +18,7 @@ import {
   deleteChannelTemplateAction,
   saveChannelTemplateAction,
 } from './actions';
-import { getOwnChannelTemplates } from './adapter';
+import { countTemplateSessions, getOwnChannelTemplates } from './adapter';
 import ErrorPage from './error';
 import ChannelTemplatesPage from './page';
 
@@ -42,7 +42,10 @@ vi.mock('./actions', () => ({
   saveChannelTemplateAction: vi.fn(),
   deleteChannelTemplateAction: vi.fn(),
 }));
-vi.mock('./adapter', () => ({ getOwnChannelTemplates: vi.fn() }));
+vi.mock('./adapter', () => ({
+  countTemplateSessions: vi.fn(),
+  getOwnChannelTemplates: vi.fn(),
+}));
 vi.mock('../actions', () => ({ updateDiscordDmPreference: vi.fn() }));
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
 vi.mock('@/lib/currentUser', () => ({ getCurrentUserId: vi.fn() }));
@@ -65,6 +68,8 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useRouter: () => router,
   usePathname: () => '/settings/channel-templates',
 }));
+
+type SessionCounts = Awaited<ReturnType<typeof countTemplateSessions>>;
 
 /** 保存されているテンプレート。保存の Action の結果に合わせて、テストが書き換える */
 let stored: SavedChannelTemplate[] = [];
@@ -169,6 +174,7 @@ beforeEach(() => {
   stored = [...templates];
   vi.mocked(getCurrentUserId).mockResolvedValue(ok(USER_ID));
   vi.mocked(getOwnChannelTemplates).mockImplementation(async () => ok(stored));
+  vi.mocked(countTemplateSessions).mockResolvedValue(ok(new Map()));
   vi.mocked(saveChannelTemplateAction).mockImplementation(
     async ({ templateId }, values) => {
       const saved = { templateId, updatedAt: SAVED_AT, ...values };
@@ -1100,6 +1106,38 @@ describe('保存と取り消し', () => {
 });
 
 describe('削除', () => {
+  it(
+    '選んでいるセッションがあれば、その件数と「標準」に変わることを確認に示す',
+    {
+      meta: { criteria: ['sessions.channel-template.delete.used-count'] },
+    },
+    async () => {
+      const describeDeletion = async (counts: SessionCounts) => {
+        vi.mocked(countTemplateSessions).mockResolvedValue(counts);
+        const { user } = await open(templateUrl(cocTemplate));
+        await user.click(button('このテンプレートを削除'));
+        const dialog = await screen.findByRole('alertdialog');
+        const text = dialog.textContent;
+        cleanup();
+        return text;
+      };
+      const { templateId } = cocTemplate;
+
+      expect(await describeDeletion(ok(new Map([[templateId, 2]])))).toContain(
+        'このテンプレートを選んでいる2件のセッションは「標準」に変わります',
+      );
+      expect(
+        await describeDeletion(ok(new Map([[mysteryTemplate.templateId, 3]]))),
+      ).not.toContain('セッション');
+      // 件数を取得できなくても、0件とは言わず、画面と削除は使える
+      expect(
+        await describeDeletion(err(new Error('relation is down'))),
+      ).toContain(
+        'このテンプレートを選んでいるセッションは「標準」に変わります',
+      );
+    },
+  );
+
   it(
     '確認でテンプレートの名前と、作成済みのチャンネルが変わらないことを示し、やめると残る。消すと一覧に移って見出しにフォーカスする',
     {

@@ -58,6 +58,13 @@ export const savePlayerSlotsAction = fn<typeof Actions.savePlayerSlotsAction>(
   },
 );
 
+export const updateSessionChannelTemplateAction = fn<
+  typeof Actions.updateSessionChannelTemplateAction
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});
+
 export const applyToSessionAction = fn<typeof Actions.applyToSessionAction>(
   async () => {
     await waitForMockAction();

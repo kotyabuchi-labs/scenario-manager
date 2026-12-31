@@ -822,6 +822,42 @@ export type Database = {
           },
         ];
       };
+      session_channel_templates: {
+        Row: {
+          created_at: string;
+          preset_id: string | null;
+          session_id: string;
+          template_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          preset_id?: string | null;
+          session_id: string;
+          template_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          preset_id?: string | null;
+          session_id?: string;
+          template_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'session_channel_templates_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: true;
+            referencedRelation: 'game_sessions';
+            referencedColumns: ['game_session_id'];
+          },
+          {
+            foreignKeyName: 'session_channel_templates_template_id_fkey';
+            columns: ['template_id'];
+            isOneToOne: false;
+            referencedRelation: 'discord_channel_templates';
+            referencedColumns: ['template_id'];
+          },
+        ];
+      };
       session_discord_channels: {
         Row: {
           category_id: string | null;
@@ -835,6 +871,7 @@ export type Database = {
           session_id: string;
           synced_members: Json;
           template_id: string;
+          template_name: string | null;
           updated_at: string;
         };
         Insert: {
@@ -849,6 +886,7 @@ export type Database = {
           session_id: string;
           synced_members?: Json;
           template_id: string;
+          template_name?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -863,6 +901,7 @@ export type Database = {
           session_id?: string;
           synced_members?: Json;
           template_id?: string;
+          template_name?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -1309,6 +1348,13 @@ export type Database = {
         Args: { p_enabled: boolean };
         Returns: boolean;
       };
+      count_channel_template_sessions: {
+        Args: never;
+        Returns: {
+          session_count: number;
+          template_id: string;
+        }[];
+      };
       count_feedbacks_by_category_and_status: {
         Args: never;
         Returns: {
@@ -1370,6 +1416,7 @@ export type Database = {
       };
       create_session_transaction: {
         Args: {
+          p_channel_template?: string;
           p_creator_participant_type: Database['public']['Enums']['participant_type'];
           p_game_session_id: string;
           p_initial_availability_time_blocks: Json;
@@ -1430,6 +1477,16 @@ export type Database = {
           admin_note: string;
           browser_info: string;
           page_url: string;
+        }[];
+      };
+      get_session_channel_template: {
+        Args: { p_session_id: string };
+        Returns: {
+          created_template_name: string;
+          is_created: boolean;
+          owner_name: string;
+          template: string;
+          template_name: string;
         }[];
       };
       get_session_invited_user_ids: {
@@ -1611,6 +1668,10 @@ export type Database = {
         Args: { p_enabled: boolean };
         Returns: undefined;
       };
+      set_session_channel_template: {
+        Args: { p_session_id: string; p_template: string };
+        Returns: undefined;
+      };
       update_scenario: {
         Args: {
           p_author?: string;
@@ -1629,6 +1690,10 @@ export type Database = {
           p_tag_ids?: string[];
         };
         Returns: string;
+      };
+      write_session_channel_template: {
+        Args: { p_session_id: string; p_template: string; p_user_id: string };
+        Returns: undefined;
       };
     };
     Enums: {

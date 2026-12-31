@@ -40,6 +40,9 @@ vi.mock('../../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../adapter')>()),
   getAllSystems: vi.fn(),
 }));
+vi.mock('../channelTemplateViewModel', () => ({
+  loadChannelTemplateView: vi.fn(),
+}));
 vi.mock('../schedule/availability/adapter', () => ({
   hasUserAvailabilitySubmission: vi.fn(),
 }));

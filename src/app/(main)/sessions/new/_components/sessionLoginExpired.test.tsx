@@ -72,6 +72,7 @@ const openPage = (
       <StaleFormDraftCleaner />
       <AuthPromptProvider>
         <SessionFormContainer
+          ownTemplates={[]}
           systems={mockSystems}
           currentUserId="viewer"
           creatorName="あかね"

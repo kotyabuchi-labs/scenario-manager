@@ -9,7 +9,7 @@ import {
 } from 'discord-api-types/v10';
 import { isNil } from 'ramda';
 
-import { templateIdSchema } from '../channels/schema';
+import { createSessionChannelsInputSchema } from '../channels/schema';
 import { createSessionChannels } from '../channels/service';
 import { editOriginalResponse } from '../discordApi';
 import { truncate } from '../notifications/format';
@@ -28,7 +28,6 @@ import { waitUntil } from 'cloudflare:workers';
 import { CHANNEL_TEMPLATE_PRESETS } from '@/lib/channelTemplates/presets';
 import { getAppLogger } from '@/lib/logger';
 
-import type { ChannelTemplatePresetId } from '@/lib/channelTemplates/presets';
 import type {
   CreatedSessionChannels,
   CreateSessionChannelsInput,
@@ -38,7 +37,6 @@ import type { DiscordBotEnv } from '../env';
 const logger = getAppLogger(['app', 'discord-bot']);
 /** オートコンプリートの候補名の上限（Discord の仕様） */
 const CHOICE_NAME_MAX_LENGTH = 100;
-const DEFAULT_TEMPLATE_ID: ChannelTemplatePresetId = 'standard';
 const UNAVAILABLE_MESSAGE =
   'サーバーと通信できませんでした。時間をおいてもう一度お試しください。';
 const NOT_LINKED_CHOICE_NAME =
@@ -157,6 +155,7 @@ export const handleChannelsAutocomplete = async (
 const formatCreated = (created: CreatedSessionChannels): string =>
   [
     `チャンネルを作成しました: ${created.channelUrl}`,
+    `テンプレート: ${created.templateName}`,
     `PC 別チャンネル: ${created.playerChannelCount}個`,
     ...(created.skippedMemberCount > 0
       ? [
@@ -230,9 +229,8 @@ export const handleChannelsCommand = (
     interaction.data.options,
     CHANNELS_OPTION_TEMPLATE,
   );
-  const templateId = templateIdSchema.safeParse(
-    templateOption ?? DEFAULT_TEMPLATE_ID,
-  );
+  const templateId =
+    createSessionChannelsInputSchema.shape.templateId.safeParse(templateOption);
   if (!templateId.success) {
     return ephemeral('テンプレートを選び直してください。');
   }

@@ -1,9 +1,6 @@
 import { MAX_PLAYER_SLOTS } from '@/lib/playerSlots';
 
-import type {
-  ChannelTemplate,
-  TemplateChannel,
-} from '@/lib/channelTemplates/schema';
+import type { TemplateChannel } from '@/lib/channelTemplates/schema';
 
 const PLAYER_SLOTS = Array.from(
   { length: MAX_PLAYER_SLOTS },
@@ -15,14 +12,6 @@ const formatPcs = (slots: number[]) =>
     .sort((a, b) => a - b)
     .map((slot) => `PC${slot}`)
     .join('・');
-
-/** 一覧に出す、チャンネルの種類の数と PL 別のチャンネルの有無 */
-export const summarizeTemplate = ({ channels }: ChannelTemplate) => {
-  const hasPerPlayer = channels.some(
-    ({ audience }) => audience === 'per_player',
-  );
-  return `${channels.length}種類・PL別${hasPerPlayer ? 'あり' : 'なし'}`;
-};
 
 /** 並びに出す名前。PL の数だけ作るものは、番号を付けた形で示す */
 export const formatChannelName = ({

@@ -59,6 +59,7 @@ describe('SessionFormContainer', () => {
 
       render(
         <SessionFormContainer
+          ownTemplates={[]}
           systems={[]}
           currentUserId="viewer"
           creatorName="はるか"

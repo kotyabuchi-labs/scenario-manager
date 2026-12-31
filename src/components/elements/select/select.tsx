@@ -58,12 +58,26 @@ const ItemText = withContext<
   ComponentPropsWithoutRef<typeof ArkSelect.ItemText>
 >(ArkSelect.ItemText, 'itemText');
 
+const ItemGroup = withContext<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<typeof ArkSelect.ItemGroup>
+>(ArkSelect.ItemGroup, 'itemGroup');
+
+const ItemGroupLabel = withContext<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<typeof ArkSelect.ItemGroupLabel>
+>(ArkSelect.ItemGroupLabel, 'itemGroupLabel');
+
 type SelectItem = {
   label: string;
   value: string;
   disabled?: boolean;
   /** 選択肢の右端に添える補足 */
   note?: string;
+  /** 選択肢の2行目に出す説明 */
+  description?: string;
+  /** 選択肢をまとめる見出し。付けるときは、すべての選択肢に付ける */
+  group?: string;
 };
 
 type SelectVariant = 'form' | 'minimal' | 'subtle';
@@ -135,7 +149,10 @@ export const Select = ({
   'aria-describedby': ariaDescribedBy,
   ...rest
 }: SelectProps) => {
-  const collection = createListCollection({ items });
+  const collection = createListCollection({
+    items,
+    groupBy: ({ group = '' }) => group,
+  });
 
   return (
     <Root
@@ -172,18 +189,35 @@ export const Select = ({
       <Portal>
         <Positioner>
           <Content data-multiple={multiple || undefined}>
-            {collection.items.map((item) => (
-              <Item key={item.value} item={item}>
-                {multiple && (
-                  <span aria-hidden="true">
-                    <Square size={16} data-icon="unchecked" />
-                    <Check size={16} data-icon="checked" />
-                  </span>
-                )}
-                <ItemText>{item.label}</ItemText>
-                {item.note && <span data-note>{item.note}</span>}
-              </Item>
-            ))}
+            {collection.group().map(([group, groupItems]) => {
+              const options = groupItems.map((item) => (
+                <Item key={item.value} item={item}>
+                  {multiple && (
+                    <span aria-hidden="true">
+                      <Square size={16} data-icon="unchecked" />
+                      <Check size={16} data-icon="checked" />
+                    </span>
+                  )}
+                  {item.description ? (
+                    <span data-lines>
+                      <ItemText>{item.label}</ItemText>
+                      <span data-description>{item.description}</span>
+                    </span>
+                  ) : (
+                    <ItemText>{item.label}</ItemText>
+                  )}
+                  {item.note && <span data-note>{item.note}</span>}
+                </Item>
+              ));
+              return group === '' ? (
+                options
+              ) : (
+                <ItemGroup key={group}>
+                  <ItemGroupLabel>{group}</ItemGroupLabel>
+                  {options}
+                </ItemGroup>
+              );
+            })}
           </Content>
         </Positioner>
       </Portal>

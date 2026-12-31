@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getSessionDetail } from '../adapter';
 import { getApplications } from '../applications/adapter';
+import { getSessionChannelTemplate } from '../channelTemplateAdapter';
 
 import { createDbClient } from '@/lib/supabase/server';
 import { err } from '@/types/result';
@@ -91,6 +92,21 @@ describe('主催者・本人だけの値を読み出せないとき', () => {
           `申請の一言メッセージ取得エラー（sessionId: ${SESSION_ID}）: ${CAUSE}`,
         ],
       ]);
+    },
+  );
+
+  it(
+    'チャンネル構成を読み出せないと、標準が選ばれていることにせず、原因を記録して失敗にする',
+    { meta: { commonEvidence: ['session-channel-template-read-failure'] } },
+    async () => {
+      connectWithFailingRpc('get_session_channel_template');
+
+      expect(await getSessionChannelTemplate(SESSION_ID)).toEqual(
+        err(new Error('チャンネル構成を取得できませんでした')),
+      );
+      expect(logError).toHaveBeenCalledExactlyOnceWith(
+        `セッションのチャンネル構成の取得エラー（sessionId: ${SESSION_ID}）: Error: ${CAUSE}`,
+      );
     },
   );
 

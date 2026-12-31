@@ -153,6 +153,7 @@
 - セッション一覧と2ペインの切り替え（セッション一覧の要件定義書）
 - 終わったセッションの履歴の詳細（セッション履歴の要件定義書）
 - PC（HO）番号の割り当て（[requirements-sessions-pc-numbers.md](requirements-sessions-pc-numbers.md)）
+- Discord のチャンネルの構成（[requirements-sessions-channel-template.md](requirements-sessions-channel-template.md)）
 
 ## 4. 利用者の流れ
 

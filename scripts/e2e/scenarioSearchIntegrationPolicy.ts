@@ -253,6 +253,21 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'channel-template-delete': { 'creator-only': 'creator-only' },
   'channel-template-user-deleted': { outsider: 'outsider' },
   'channel-template-created-unaffected': { 'creator-only': 'creator-only' },
+  'session-channel-template-save': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-channel-template-denied': {
+    anonymous: 'anonymous',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
+  'session-channel-template-own-only': { 'keeper-only': 'keeper-only' },
+  'session-channel-template-read': { 'keeper-only': 'keeper-only' },
+  'session-channel-template-deleted': { 'creator-only': 'creator-only' },
+  'session-channel-template-created': { 'creator-only': 'creator-only' },
+  'session-channel-template-create': { 'creator-only': 'creator-only' },
+  'session-channel-template-count': { 'creator-only': 'creator-only' },
   'session-player-slots-save': {
     'keeper-only': 'keeper-only',
     'creator-only': 'creator-only',

@@ -1,0 +1,18 @@
+[
+  "profile.channel-templates-share.access.guest-login-required",
+  "profile.channel-templates-share.access.owner-only",
+  "profile.channel-templates-share.access.shared-only",
+  "profile.channel-templates-share.error.import-failed",
+  "profile.channel-templates-share.error.limit-reached",
+  "profile.channel-templates-share.error.not-found",
+  "profile.channel-templates-share.error.publish-failed",
+  "profile.channel-templates-share.import.add",
+  "profile.channel-templates-share.import.id-format",
+  "profile.channel-templates-share.import.preview",
+  "profile.channel-templates-share.limit.unguessable",
+  "profile.channel-templates-share.publish.badge",
+  "profile.channel-templates-share.publish.start",
+  "profile.channel-templates-share.rule.copy-independent",
+  "profile.channel-templates-share.rule.latest-content",
+  "profile.channel-templates-share.rule.stop"
+]

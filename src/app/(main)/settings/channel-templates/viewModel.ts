@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-import { getOwnChannelTemplates } from './adapter';
+import { countTemplateSessions, getOwnChannelTemplates } from './adapter';
 
 import {
   BLANK_CHANNELS,
@@ -28,13 +28,20 @@ const createDraft = (source: TemplateSource): ChannelTemplate => {
 
 const selectTemplate = (
   templates: SavedChannelTemplate[],
+  sessionCounts: Map<string, number> | null,
   { template: templateId, from }: ChannelTemplatesSearchParams,
 ): TemplateSelection => {
   if (!isNil(templateId)) {
     const template = templates.find((item) => item.templateId === templateId);
     return isNil(template)
       ? { status: 'not-found' }
-      : { status: 'saved', template };
+      : {
+          status: 'saved',
+          template,
+          sessionCount: isNil(sessionCounts)
+            ? null
+            : (sessionCounts.get(templateId) ?? 0),
+        };
   }
   if (isNil(from)) return { status: 'none' };
   return { status: 'new', source: from, draft: createDraft(from) };
@@ -58,12 +65,19 @@ export const getChannelTemplatesViewModel = async (
     throw new Error(user.error.message);
   }
 
-  const templates = await getOwnChannelTemplates(user.data);
+  const [templates, sessionCounts] = await Promise.all([
+    getOwnChannelTemplates(user.data),
+    countTemplateSessions(),
+  ]);
   if (!templates.success) throw templates.error;
 
   return {
     status: 'registered',
     templates: templates.data,
-    selection: selectTemplate(templates.data, params),
+    selection: selectTemplate(
+      templates.data,
+      sessionCounts.success ? sessionCounts.data : null,
+      params,
+    ),
   } as const;
 };

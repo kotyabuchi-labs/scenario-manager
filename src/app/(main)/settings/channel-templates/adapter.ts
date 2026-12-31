@@ -78,6 +78,33 @@ export const countOwnChannelTemplates = async (
   }
 };
 
+/** 自分のテンプレートの ID ごとに、これからチャンネルを作るときに使うセッションの数を返す。0件のものは含まない */
+export const countTemplateSessions = async (): Promise<
+  Result<Map<string, number>>
+> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase.rpc(
+      'count_channel_template_sessions',
+    );
+
+    if (!isNil(error) || isNil(data)) throw error;
+    return ok(
+      new Map(
+        data.map(({ template_id, session_count }) => [
+          template_id,
+          session_count,
+        ]),
+      ),
+    );
+  } catch (error) {
+    logger.error`チャンネル構成のテンプレートを使うセッションの数の取得に失敗しました: ${error}`;
+    return err(
+      new Error('テンプレートを使うセッションの数を取得できませんでした'),
+    );
+  }
+};
+
 /** 自分のテンプレートを1件返す。消えたものと他人のものは、どちらも null を返す */
 export const getOwnChannelTemplate = async (
   userId: string,

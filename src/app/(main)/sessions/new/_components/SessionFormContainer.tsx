@@ -27,6 +27,7 @@ type SessionFormContainerProps = Pick<
   | 'creatorName'
   | 'defaultValues'
   | 'initialScenario'
+  | 'ownTemplates'
 >;
 
 export const SessionFormContainer = (props: SessionFormContainerProps) => {

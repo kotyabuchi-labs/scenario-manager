@@ -66,7 +66,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 
 ## 4. 利用者の流れ
 
-1. 進行役が Discord で `/channels` を実行し、セッションとテンプレートを選ぶ
+1. 進行役が Discord で `/channels` を実行し、セッションを選ぶ。テンプレートを省くと、セッションに選ばれている構成になる
 2. テンプレートどおりのチャンネルが、見てよい人の権限付きで作られる
 3. 参加者・GM・PC 番号が変わると、定期の処理で権限が付け替わる
 
@@ -79,7 +79,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
   statement: 「/channels」のテンプレートの欄には、既定の3種と、実行した人の自分のテンプレートが候補として出て、入力した文字で名前を絞り込める
 - id: discord.channels.select.default
   kind: behavior
-  status: active
+  status: retired
   statement: テンプレートを選ばずに「/channels」を実行すると、標準の構成で作られる
 - id: discord.channels.select.unavailable
   kind: behavior
@@ -148,7 +148,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 - id: discord.channels.error.template-load
   kind: behavior
   status: active
-  statement: テンプレートを読み込めずに作成できなかったとき、標準の構成で代わりに作らず、時間をおいて試すことを促す返信が届く
+  statement: 選んだテンプレートを読み込めずに作成できなかったとき、標準の構成で代わりに作らず、時間をおいて試すことを促す返信が届く
 ```
 
 ## 8. 非機能要件
@@ -163,6 +163,10 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 ## 9. 決定事項
 
 ```decisions
+- id: discord.decision.channels-session-template
+  status: accepted
+  decision: テンプレートを選ばずに実行したときは、標準ではなくセッションに選ばれている構成を使う（sessions.channel-template.rule.used-by-default）
+  reason: 準備の画面で決めた構成を、Discord で選び直さずに使えるようにする（2026-12-31 の要望）
 - id: discord.decision.channels-number-map
   status: accepted
   decision: 番号と PL の対応をセッションに1つだけ作り、すべてのチャンネルがそれを見る

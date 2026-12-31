@@ -9,6 +9,7 @@ import {
 } from '../../participantCount';
 import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
+import { ChannelTemplateSection } from './ChannelTemplateSection';
 import { GMNotesSection } from './GMNotesSection';
 import { ParticipantsSection } from './ParticipantsSection';
 import { SessionActionCard } from './SessionActionCard';
@@ -35,6 +36,7 @@ import {
 import type { Database } from '@/db/types';
 import type {
   ScenarioSystem,
+  SessionChannelTemplateView,
   SessionDetailView,
   TimelineEvent,
   UserRole,
@@ -55,6 +57,8 @@ type SessionDetailContentProps = {
   hasAvailabilitySubmission?: boolean;
   /** プレイヤーの PC 番号を選べる人（進行役）か */
   canAssignPlayerSlots?: boolean;
+  /** Discord のチャンネルの構成。節を出さないときは渡さない */
+  channelTemplate?: SessionChannelTemplateView | undefined;
   /** システム一覧（シナリオ検索モーダル用） */
   systems?: ScenarioSystem[];
 };
@@ -68,6 +72,7 @@ export const SessionDetailContent = ({
   participantStatus,
   hasAvailabilitySubmission = false,
   canAssignPlayerSlots = false,
+  channelTemplate,
   systems = [],
 }: SessionDetailContentProps) => {
   const [shownSession, showBasicInfo] = useOptimistic(
@@ -94,6 +99,9 @@ export const SessionDetailContent = ({
       : []),
     { id: `${prefix}-participants`, label: '参加者' },
     { id: `${prefix}-tools`, label: '会場・ツール' },
+    ...(isNil(channelTemplate)
+      ? []
+      : [{ id: `${prefix}-channels`, label: 'Discordのチャンネル' }]),
     ...(isManager ? [{ id: `${prefix}-memo`, label: 'GMメモ' }] : []),
     { id: `${prefix}-timeline`, label: 'タイムライン' },
   ];
@@ -217,6 +225,14 @@ export const SessionDetailContent = ({
           sessionId={session.gameSessionId}
         />
       </div>
+      {!isNil(channelTemplate) && (
+        <div id={`${prefix}-channels`}>
+          <ChannelTemplateSection
+            sessionId={session.gameSessionId}
+            template={channelTemplate}
+          />
+        </div>
+      )}
       {isManager && (
         <div id={`${prefix}-memo`}>
           <GMNotesSection

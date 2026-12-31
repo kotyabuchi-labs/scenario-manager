@@ -36,6 +36,8 @@ import type { SavedChannelTemplate, TemplateSource } from '../interface';
 
 type TemplateFormProps = {
   editing: SavedChannelTemplate | TemplateSource;
+  /** 削除すると「標準」に変わるセッションの数。取得できなければ null */
+  sessionCount: number | null;
   onCreated: (templateId: string) => void;
   onDeleted: () => void;
 };
@@ -43,6 +45,7 @@ type TemplateFormProps = {
 /** テンプレートの名前・並び・見本と、保存の段。チャンネルの設定は、並びに重ねて開く（狭い幅ではシート）。 */
 export const TemplateForm = ({
   editing,
+  sessionCount,
   onCreated,
   onDeleted,
 }: TemplateFormProps) => {
@@ -284,6 +287,7 @@ export const TemplateForm = ({
       <DeleteTemplateDialog
         templateId={templateId}
         name={defaultValues?.name ?? name}
+        sessionCount={sessionCount}
         open={isDeleteOpen}
         onOpenChange={({ open }) => setIsDeleteOpen(open)}
         onDeleted={onDeleted}

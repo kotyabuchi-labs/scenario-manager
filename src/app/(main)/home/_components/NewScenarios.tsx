@@ -2,10 +2,10 @@ import { useId } from 'react';
 import { BookOpen, CaretRight } from '@phosphor-icons/react/ssr';
 
 import * as styles from '../styles';
-import { SectionLoadError } from './SectionLoadError';
 
 import { ScenarioCard } from '@/app/(main)/scenarios/_components/ScenarioCard';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import { SectionLoadError } from '@/components/blocks/SectionLoadError';
 import { LinkButton } from '@/components/elements/link-button';
 
 import type { NewScenariosProps } from '../interface';

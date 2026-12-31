@@ -10,6 +10,7 @@ import {
 import { Heart, PlusIcon, TrashIcon } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { ChannelTemplateField } from './ChannelTemplateField';
 import * as styles from './styles';
 
 import { creationLayout } from '@/components/blocks/CreationLayout';
@@ -24,6 +25,7 @@ import { NumberInput } from '@/components/elements/number-input';
 import { RadioGroup } from '@/components/elements/radio-group';
 import { Switch } from '@/components/elements/switch';
 
+import type { ComponentProps } from 'react';
 import type { SessionFormInput } from '../schema';
 
 const emptySchedule = { from: '', to: '' };
@@ -35,9 +37,9 @@ const SCHEDULE_TYPE_ITEMS = [
 
 type OtherSectionProps = {
   id?: string;
-};
+} & ComponentProps<typeof ChannelTemplateField>;
 
-export const OtherSection = ({ id }: OtherSectionProps) => {
+export const OtherSection = ({ id, ownTemplates }: OtherSectionProps) => {
   const headingId = useId();
   const dateLabelId = useId();
   const beginnerLabelId = useId();
@@ -225,6 +227,8 @@ export const OtherSection = ({ id }: OtherSectionProps) => {
             <span aria-hidden="true">人</span>
           </div>
         </FormField>
+
+        <ChannelTemplateField ownTemplates={ownTemplates} />
       </div>
 
       <div className={styles.settingSurface}>

@@ -8,7 +8,6 @@ import {
   Calendar,
   Check,
   CheckCircle,
-  LockSimple,
 } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
@@ -16,10 +15,10 @@ import { ENDED_SESSION_SECTION_IDS } from '../../history/[id]/sections';
 import { completeSessionAction } from '../actions';
 import { type CompleteSessionValues, completeSessionSchema } from '../schema';
 import { parseCompleteSessionDraft } from '../sessionFormDrafts';
+import { ManagerOnlyBadge } from './ManagerOnlyBadge';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
-import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { LinkButton } from '@/components/elements/link-button';
@@ -228,13 +227,7 @@ export const CompleteSessionDialog = ({
             <label htmlFor={noteId} className={styles.dialog_label}>
               GMメモ
             </label>
-            <Badge
-              size="xs"
-              variant="muted"
-              icon={<LockSimple size={12} aria-hidden="true" />}
-            >
-              主催者だけに表示
-            </Badge>
+            <ManagerOnlyBadge />
           </div>
           <Textarea
             id={noteId}

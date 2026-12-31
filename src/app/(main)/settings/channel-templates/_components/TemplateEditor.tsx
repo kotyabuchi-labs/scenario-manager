@@ -15,6 +15,8 @@ type TemplateEditorProps = {
   /** 保存済みのテンプレートか、新しく作るときの元 */
   editing: SavedChannelTemplate | TemplateSource;
   initialValues: ChannelTemplate;
+  /** 削除すると「標準」に変わるセッションの数。取得できなければ null */
+  sessionCount: number | null;
   onCreated: (templateId: string) => void;
   onDeleted: () => void;
 };
@@ -23,6 +25,7 @@ type TemplateEditorProps = {
 export const TemplateEditor = ({
   editing,
   initialValues: { name, channels },
+  sessionCount,
   onCreated,
   onDeleted,
 }: TemplateEditorProps) => {
@@ -44,6 +47,7 @@ export const TemplateEditor = ({
     <FormProvider {...form}>
       <TemplateForm
         editing={editing}
+        sessionCount={sessionCount}
         onCreated={(templateId) => {
           if (isShown.current) onCreated(templateId);
         }}

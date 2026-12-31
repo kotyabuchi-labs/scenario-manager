@@ -3,7 +3,6 @@ import Link from 'next/link';
 
 import { TEMPLATE_LIMIT_MESSAGE } from '../messages';
 import { newTemplateHref, savedTemplateHref } from '../searchParams';
-import { summarizeTemplate } from './channelLabels';
 import * as styles from './styles';
 
 import { Badge } from '@/components/elements/badge';
@@ -13,6 +12,7 @@ import {
   channelTemplatePresetIdSchema,
 } from '@/lib/channelTemplates/presets';
 import { MAX_TEMPLATES_PER_USER } from '@/lib/channelTemplates/schema';
+import { summarizeTemplate } from '@/lib/channelTemplates/templateChoices';
 
 import type { Ref } from 'react';
 import type { SavedChannelTemplate } from '../interface';

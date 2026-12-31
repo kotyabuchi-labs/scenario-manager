@@ -172,7 +172,11 @@ describe.sequential('チャンネル構成のテンプレートの保存', () =>
           expect(await names()).toEqual(['2つ目', 'いつもの卓']);
           expect(
             (await open('creator-only', first.templateId)).selection,
-          ).toEqual({ status: 'saved', template: { ...first, ...FULL } });
+          ).toEqual({
+            status: 'saved',
+            template: { ...first, ...FULL },
+            sessionCount: 0,
+          });
 
           const changed = template('直した卓', FULL.channels.toReversed());
           const saved = await save('creator-only', first, changed);
@@ -189,6 +193,7 @@ describe.sequential('チャンネル構成のテンプレートの保存', () =>
               updatedAt: saved.data.updatedAt,
               ...changed,
             },
+            sessionCount: 0,
           });
           expect(
             view.templates.find(
