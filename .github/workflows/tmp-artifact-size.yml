@@ -1,0 +1,107 @@
+name: Artifact size check (temporary)
+
+# PR の Artifacts に載せられる大きさを測るための一時的なワークフロー。測り終えたら消す。
+on:
+  pull_request:
+    branches: [develop]
+    types: [synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tmp-artifact-size
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    name: Measure artifact size
+    if: ${{ github.event.pull_request.number == 471 && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: 測る
+        shell: python
+        run: |
+          import base64, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+          MIB = 1024 * 1024
+          root = f"https://api.github.com/repos/{os.environ['REPO']}/pulls/{os.environ['PR_NUMBER']}/artifacts"
+          bad = 0
+
+          def put(label, name, size, random=True):
+              global bad
+              head = '<!doctype html><html lang="ja"><meta charset="utf-8"><title>Size check</title><p>大きさの測定用。あとで消す。</p>'
+              parts, left = [head], size - len(head.encode())
+              while left > 200:
+                  n = min(left, 100_000)
+                  room = n - len('<img src="data:image/jpeg;base64,">')
+                  data = base64.b64encode(os.urandom(room // 4 * 3)).decode() if random else 'A' * (room // 4 * 4)
+                  part = f'<img src="data:image/jpeg;base64,{data}">'
+                  parts.append(part)
+                  left -= len(part)
+              html = ''.join(parts)
+              payload = json.dumps({'type': 'embedded_html', 'commit_oid': os.environ['HEAD_SHA'], 'body': html}, ensure_ascii=False).encode()
+              request = urllib.request.Request(f'{root}/{urllib.parse.quote(name)}', data=payload, method='PUT', headers={
+                  'Authorization': f"Bearer {os.environ['GH_TOKEN']}", 'Accept': 'application/vnd.github+json',
+                  'Content-Type': 'application/json', 'User-Agent': 'artifact-size-check'})
+              started = time.time()
+              try:
+                  with urllib.request.urlopen(request, timeout=120) as response:
+                      status, text = response.status, ''
+                      response.read()
+              except urllib.error.HTTPError as error:
+                  status, text = error.code, error.read().decode(errors='replace')[:600]
+              except Exception as error:
+                  status, text = 0, repr(error)[:300]
+              print('RESULT', json.dumps({'test': label, 'name': name, 'bytes': len(html.encode()), 'mib': round(len(html.encode()) / MIB, 3),
+                    'status': status, 'seconds': round(time.time() - started, 1), 'response': text}, ensure_ascii=False), flush=True)
+              # 混雑や回数の制限が続いたら、そこで測るのをやめる
+              bad = bad + 1 if status in (0, 429, 500, 502, 503, 504) else 0
+              if bad >= 3 or (status == 403):
+                  print('STOP', status, flush=True)
+                  sys.exit(0)
+              time.sleep(3)
+              return 200 <= status < 300
+
+          passed = {}
+          for turn in range(3):
+              for mib in range(1, 9):
+                  passed.setdefault(mib, []).append(put(f'size-{turn + 1}', 'Size check', mib * MIB))
+          good = [m for m, r in passed.items() if all(r)]
+          ng = [m for m, r in passed.items() if not all(r)]
+          limit = max([m for m in good if not ng or m < min(ng)], default=0)
+          print('SUMMARY', json.dumps({'passed': passed, 'limit_mib': limit}), flush=True)
+          if ng and limit:
+              low, high = limit * MIB, min(ng) * MIB
+              for _ in range(6):
+                  middle = (low + high) // 2
+                  if put('boundary', 'Size check', middle):
+                      low = middle
+                  else:
+                      high = middle
+              print('BOUNDARY', low, high, flush=True)
+              put('compressible', 'Size check', min(ng) * MIB, random=False)
+              put('compressible', 'Size check', 8 * MIB, random=False)
+          each = min(limit, 3)
+          if each:
+              for index in range(2, 10):
+                  if not put('several', f'Size check {index}', each * MIB):
+                      break
+      - name: 測定で載せたものだけを消す
+        if: ${{ always() }}
+        run: |
+          endpoint="repos/${REPO}/pulls/${PR_NUMBER}/artifacts"
+          list() { gh api "${endpoint}?per_page=100" --jq '.[] | select(.creator.login == "github-actions[bot]") | .name'; }
+          echo "before:"; list
+          list | while IFS= read -r name; do
+            [[ "${name}" =~ ^Size\ check(\ [0-9]+)?$ ]] || continue
+            gh api --method DELETE "${endpoint}/${name// /%20}" --silent
+          done
+          echo "after:"; gh api "${endpoint}?per_page=100" --jq '.[].name'
