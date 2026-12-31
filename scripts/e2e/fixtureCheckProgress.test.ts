@@ -230,6 +230,7 @@ beforeEach(() => {
   vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 });
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
   for (const root of roots.splice(0)) {
     if (!root.startsWith(join(realpathSync(tmpdir()), 'e2e-isolated-app-')))
@@ -306,6 +307,22 @@ describe('fixture受入の実行中receiptとCLI進捗', () => {
         signal: null,
       });
     }
+  });
+  it.each([
+    { githubActions: 'true', trace: ['--trace', 'off'] },
+    { githubActions: undefined, trace: [] },
+  ])('traceを止めるのは、保存しないCIだけにする（GITHUB_ACTIONS=$githubActions）', async ({
+    githubActions,
+    trace,
+  }) => {
+    vi.stubEnv('GITHUB_ACTIONS', githubActions);
+    const value = setup();
+    value.releaseAll();
+    await runFixtureCheck(value.root);
+    const args = vi
+      .mocked(runLocalCommand)
+      .mock.calls.find(([tool]) => tool === 'node')?.[1];
+    expect(args?.slice(args.indexOf('--config') + 2)).toEqual(trace);
   });
   it('build/readiness/browserを待機中でも現在段階をreceiptとstderrから確認できる', async () => {
     const value = setup();
