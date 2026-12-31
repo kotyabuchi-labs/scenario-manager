@@ -20,9 +20,9 @@ const meta = {
   title: 'Blocks/BottomNav',
   component: BottomNav,
   tags: ['autodocs'],
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
   parameters: {
     layout: 'fullscreen',
-    viewport: { defaultViewport: 'mobile1' },
     nextjs: {
       appDirectory: true,
       navigation: { pathname: '/scenarios' },
