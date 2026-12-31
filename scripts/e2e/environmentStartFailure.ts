@@ -68,7 +68,6 @@ const SERVICES = [
   ['db', /supabase_db_|\/postgres:/u],
   ['auth', /supabase_auth_|\/gotrue:/u],
   ['rest', /supabase_rest_|\/postgrest:/u],
-  ['storage', /supabase_storage_|\/storage-api:/u],
   ['kong', /supabase_kong_|\/kong:/u],
 ] as const;
 

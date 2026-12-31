@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （SessionChannelTemplate）
-- 関連する計画: [session-channel-template](../../docs/plans/session-channel-template.md)
+- 関連する計画: session-channel-template（41a14a7）
 
 ## 1. 目的
 

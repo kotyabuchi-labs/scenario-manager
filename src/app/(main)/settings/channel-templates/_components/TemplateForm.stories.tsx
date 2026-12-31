@@ -13,6 +13,7 @@ const meta = {
   args: {
     editing: cocTemplate,
     sessionCount: 0,
+    isTitleFocused: false,
     onCreated: fn(),
     onDeleted: fn(),
   },
@@ -33,6 +34,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '既定' };
+export const Shared: Story = {
+  name: '共有中',
+  args: { editing: { ...cocTemplate, shareId: 'K7M2QX9R4TBN' } },
+};
 export const DefaultMobile: Story = {
   name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
