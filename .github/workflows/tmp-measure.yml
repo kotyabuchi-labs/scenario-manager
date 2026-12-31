@@ -1,0 +1,45 @@
+# 一時的なもの: 直したテストの前後の時間と、負荷をかけたときに落ちるかを測る。測ったら消す
+name: tmp measure storybook waits
+on:
+  push:
+    branches: [claude/bot-self-register-commands-fc6izs]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [before, after]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.side == 'before'
+        run: git checkout origin/develop -- .storybook/tests
+      - name: measure
+        run: |
+          cat > /tmp/sum.mjs <<'JS'
+          import { readFileSync } from 'node:fs';
+          const r = JSON.parse(readFileSync(process.argv[2], 'utf8')); const by = {};
+          const walk = (s) => { (s.suites ?? []).forEach(walk); (s.specs ?? []).forEach((x) => x.tests.forEach((t) => t.results.forEach((q) => {
+            const k = x.file + ' | ' + x.title.slice(0, 40); (by[k] ??= { ms: [], fail: 0, at: new Set() }).ms.push(q.duration);
+            if (q.status !== 'passed') { by[k].fail += 1; by[k].at.add(q.errors?.[0]?.location?.line ?? '?'); } }))); };
+          r.suites.forEach(walk); let total = 0;
+          for (const [k, v] of Object.entries(by)) { v.ms.sort((a, b) => a - b); const med = v.ms[Math.floor(v.ms.length / 2)]; total += med;
+            console.log(`RESULT ${process.argv[3]} median=${med}ms fail=${v.fail}/${v.ms.length} lines=${[...v.at]} ${k}`); }
+          console.log(`RESULT ${process.argv[3]} total_median=${total}ms`);
+          JS
+          SPECS="feedback-detail-operations home-load-errors scenario-panels detail-card-actions sessions-browse feedback-browse-operations session-player-slots"
+          FILES=$(for s in $SPECS; do echo ".storybook/tests/$s.spec.ts"; done)
+          G='取得できなかった投票の状態|コメント欄に書いて送ると|ホームの取得の失敗と再試行を|お気に入りの保存失敗を通知|フィードバック詳細でコメントを送り|カレンダー表示で取得に失敗した月|フィードバック一覧で並び替え・検索|GMはPC番号を'
+          CI= PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/quiet.json pnpm exec playwright test --config .storybook/playwright.config.ts $FILES -g "$G" --repeat-each 10 --reporter=json || true
+          node /tmp/sum.mjs /tmp/quiet.json ${{ matrix.side }}-quiet
+          for i in $(seq 1 16); do (while :; do :; done) & done
+          CI= PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/load.json pnpm exec playwright test --config .storybook/playwright.config.ts $FILES -g "$G" --repeat-each 8 --reporter=json || true
+          node /tmp/sum.mjs /tmp/load.json ${{ matrix.side }}-load
