@@ -14,4 +14,7 @@ export const mockSelectableTemplate = {
 export const mockCreatedTemplate = {
   status: 'created',
   templateName: 'いつもの CoC 卓',
+  channelCount: 9,
+  isDeleting: false,
+  isDeletionFailed: false,
 } satisfies SessionChannelTemplateView;

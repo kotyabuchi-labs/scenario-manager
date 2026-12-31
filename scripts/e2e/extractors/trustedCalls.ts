@@ -930,6 +930,39 @@ export const createTrustedCalls = (
   ) =>
     ts.isPropertyAccessExpression(value) &&
     isPackageClassMember(value.name, classNames, NEXT_PACKAGE);
+  /** 別の Worker が公開するクラスか。呼び出した先は、その Worker の入口として別に確かめる。 */
+  const isServiceClass = (node: ts.Declaration) =>
+    ts.isClassDeclaration(node) &&
+    (node.heritageClauses ?? []).some(({ token, types }) => {
+      const base =
+        token === ts.SyntaxKind.ExtendsKeyword ? sole(types) : undefined;
+      const origins = isNil(base)
+        ? []
+        : (checker.getTypeAtLocation(base).getSymbol()?.declarations ?? []);
+      return (
+        origins.length > 0 &&
+        origins.every(
+          (origin) =>
+            ts.isClassDeclaration(origin) &&
+            origin.name?.text === 'WorkerEntrypoint' &&
+            WORKERS_TYPES.test(
+              origin.getSourceFile().fileName.replaceAll('\\', '/'),
+            ),
+        )
+      );
+    });
+  const isServiceMethod = (name: ts.MemberName) => {
+    const origins = checker.getSymbolAtLocation(name)?.declarations ?? [];
+    return (
+      origins.length > 0 &&
+      origins.every(
+        (node) =>
+          ts.isMethodDeclaration(node) &&
+          ts.isClassDeclaration(node.parent) &&
+          isServiceClass(node.parent),
+      )
+    );
+  };
   const isExternalIo = (call: ts.CallExpression, value: ts.Expression) => {
     if (!ts.isPropertyAccessExpression(value) || !isDirectCall(call))
       return false;
@@ -940,10 +973,11 @@ export const createTrustedCalls = (
     )
       return call.arguments.every(isNonFunctionArgument);
     return (
-      R2_METHODS.includes(value.name.text) &&
-      isPackageClassMember(value.name, ['R2Bucket'], WORKERS_TYPES) &&
+      ((R2_METHODS.includes(value.name.text) &&
+        isPackageClassMember(value.name, ['R2Bucket'], WORKERS_TYPES)) ||
+        isServiceMethod(value.name)) &&
       call.arguments.every(isNonFunctionArgument) &&
-      cloudflareBindings.isBucket(value.expression)
+      cloudflareBindings.isBinding(value.expression)
     );
   };
   /**
@@ -1501,10 +1535,13 @@ export const createTrustedCalls = (
     constValue,
     declarations,
     isContextCall: isCloudflareContextCall,
-    isBucketDeclaration: (node) =>
-      (ts.isClassDeclaration(node) || ts.isInterfaceDeclaration(node)) &&
-      node.name?.text === 'R2Bucket' &&
-      WORKERS_TYPES.test(node.getSourceFile().fileName.replaceAll('\\', '/')),
+    isBindingDeclaration: (node) =>
+      ((ts.isClassDeclaration(node) || ts.isInterfaceDeclaration(node)) &&
+        node.name?.text === 'R2Bucket' &&
+        WORKERS_TYPES.test(
+          node.getSourceFile().fileName.replaceAll('\\', '/'),
+        )) ||
+      isServiceClass(node),
     isReadOnlyCall: (call) =>
       RAMDA_PREDICATES.some((predicate) =>
         isPackageExport(unwrapExpression(call.expression), 'ramda', predicate),

@@ -29,7 +29,14 @@ type ChannelUserRow = Pick<
 >;
 type SessionChannelsRow = Pick<
   Tables['session_discord_channels']['Row'],
-  'session_id' | 'is_ready' | 'created_at' | 'category_id' | 'category_name'
+  | 'session_id'
+  | 'guild_id'
+  | 'is_ready'
+  | 'created_at'
+  | 'category_id'
+  | 'category_name'
+  | 'channels'
+  | 'deletion_requested_at'
 >;
 
 /** 定期メンテナンスで扱う作成記録 */
@@ -43,6 +50,7 @@ type ChannelRecordRow = Pick<
   | 'synced_members'
   | 'delete_after'
   | 'created_at'
+  | 'deletion_requested_at'
 >;
 /** 複数セッション分をまとめて取得するときの参加者 */
 type SessionParticipantRow = ChannelParticipantRow &

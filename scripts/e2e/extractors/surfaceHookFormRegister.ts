@@ -45,6 +45,28 @@ const hasOnlyName = ({ arguments: args }: ts.CallExpression) => {
   return args.length === 1 && !isNil(name) && !ts.isSpreadElement(name);
 };
 
+/**
+ * const { field } = useController({ … }) の引数に rules が無いと読み取れるか。
+ * rules.onChange は field.onChange から呼ばれるので、読み取れなければ到達先を決めない。
+ */
+const hasNoRules = (declaration: ts.Declaration | undefined) => {
+  if (isNil(declaration) || !ts.isBindingElement(declaration)) return false;
+  const variable = declaration.parent.parent;
+  if (!ts.isVariableDeclaration(variable) || isNil(variable.initializer))
+    return false;
+  const call = unwrapExpression(variable.initializer);
+  if (!ts.isCallExpression(call) || call.arguments.length !== 1) return false;
+  const [options] = call.arguments;
+  return (
+    !isNil(options) &&
+    ts.isObjectLiteralExpression(options) &&
+    options.properties.every(
+      ({ name }) =>
+        !isNil(name) && ts.isIdentifier(name) && name.text !== 'rules',
+    )
+  );
+};
+
 /** 代入・delete・増減の対象になっている式か。 */
 const isWriteTarget = (node: ts.Expression) => {
   const parent = node.parent;
@@ -167,7 +189,7 @@ export const createHookFormRegisterReader = (
       if (!excluded.has(key))
         attributes.set(
           key,
-          // register の onChange 自体は入力値の保存と検証だけをする。検証（resolver）や値の購読の先は追わない。
+          // register と field の onChange 自体は入力値の保存と検証だけをする。検証（resolver）や値の購読の先は追わない。
           hasStateOnChange && key === 'onChange'
             ? { kind: 'runtime-local', name: key }
             : { kind: 'unknown', node },
@@ -190,8 +212,7 @@ export const createHookFormRegisterReader = (
         FIELD_REQUIRED_KEYS,
         FIELD_OPTIONAL_KEYS,
         new Set(),
-        // Controller の rules.onChange は field.onChange から呼ばれるので、到達先は決めない。
-        false,
+        hasNoRules(index.valueSymbol(expression)?.valueDeclaration),
       );
     const call = readRegisterCall(expression);
     const result = !isNil(call)

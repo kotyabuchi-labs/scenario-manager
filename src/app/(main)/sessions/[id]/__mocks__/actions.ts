@@ -65,6 +65,20 @@ export const updateSessionChannelTemplateAction = fn<
   return ok(undefined);
 });
 
+export const requestChannelDeletionAction = fn<
+  typeof Actions.requestChannelDeletionAction
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});
+
+export const isDeletingChannelsAction = fn<
+  typeof Actions.isDeletingChannelsAction
+>(async () => {
+  await waitForMockAction();
+  return ok(true);
+});
+
 export const applyToSessionAction = fn<typeof Actions.applyToSessionAction>(
   async () => {
     await waitForMockAction();

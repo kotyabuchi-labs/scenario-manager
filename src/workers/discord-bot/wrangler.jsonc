@@ -14,9 +14,10 @@
     "APP_BASE_URL": "https://scenario-manager.kotyabuchi.workers.dev"
   },
   "triggers": {
-    // 無料プランの Cron Triggers はアカウントあたり5本。通知（1本目）とチャンネルの同期・削除（2本目）の2本に抑える。
-    // 2本目は schedules.ts の CHANNEL_MAINTENANCE_CRON と一致させる
-    "crons": ["*/10 * * * *", "5,15,25,35,45,55 * * * *"]
+    // 無料プランの Cron Triggers はアカウントあたり5本。
+    // 通知（1本目）、チャンネルの同期・自動の削除（2本目）、頼まれた削除の残り（3本目）の3本に抑える。
+    // 2本目と3本目は schedules.ts と一致させる
+    "crons": ["*/10 * * * *", "5,15,25,35,45,55 * * * *", "* * * * *"]
   },
   "observability": {
     // アクセス1件ごとの記録を切る理由は、ルートの wrangler.jsonc と同じ

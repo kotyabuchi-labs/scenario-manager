@@ -11,7 +11,13 @@ import {
   handleChannelsCommand,
 } from './commands/channels';
 import {
+  handleChannelsDeleteAutocomplete,
+  handleChannelsDeleteButton,
+  handleChannelsDeleteCommand,
+} from './commands/channelsDelete';
+import {
   CHANNELS_COMMAND_NAME,
+  CHANNELS_DELETE_COMMAND_NAME,
   SETUP_COMMAND_NAME,
 } from './commands/definitions';
 import { handleSetupCommand } from './commands/setup';
@@ -31,11 +37,19 @@ export const routeInteraction = async (
   if (interaction.type === InteractionType.Ping) {
     return { type: InteractionResponseType.Pong };
   }
-  if (
-    interaction.type === InteractionType.ApplicationCommandAutocomplete &&
-    interaction.data.name === CHANNELS_COMMAND_NAME
-  ) {
-    return handleChannelsAutocomplete(interaction, env);
+  if (interaction.type === InteractionType.ApplicationCommandAutocomplete) {
+    if (interaction.data.name === CHANNELS_COMMAND_NAME) {
+      return handleChannelsAutocomplete(interaction, env);
+    }
+    if (interaction.data.name === CHANNELS_DELETE_COMMAND_NAME) {
+      return handleChannelsDeleteAutocomplete(interaction, env);
+    }
+  }
+  if (interaction.type === InteractionType.MessageComponent) {
+    // ボタンを出すのは /channels-delete の確認だけ
+    return (
+      handleChannelsDeleteButton(interaction, env) ?? UNKNOWN_COMMAND_RESPONSE
+    );
   }
   if (
     interaction.type === InteractionType.ApplicationCommand &&
@@ -48,6 +62,9 @@ export const routeInteraction = async (
     }
     if (chatInput.data.name === CHANNELS_COMMAND_NAME) {
       return handleChannelsCommand(chatInput, env);
+    }
+    if (chatInput.data.name === CHANNELS_DELETE_COMMAND_NAME) {
+      return handleChannelsDeleteCommand(chatInput, env);
     }
   }
   return UNKNOWN_COMMAND_RESPONSE;

@@ -16,6 +16,7 @@ import {
   deleteStaleCreation,
   updateRecord,
 } from './maintenanceRepository';
+import { fetchRemainingChannelIds } from './remainingChannels';
 
 import { fromEpochMs, parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
@@ -27,6 +28,7 @@ import type {
   ChannelSessionRow,
   ChannelState,
   StoredChannel,
+  SyncState,
 } from './types';
 
 const logger = getAppLogger(['app', 'discord-bot']);
@@ -62,6 +64,44 @@ export const findNoticeChannel = <
 };
 
 /**
+ * Discord で手で消されたチャンネルを記録から外す。1つも残っていなければ、記録ごと消す。
+ * 残っていれば、次の定期処理が、残ったテキストチャンネルにお知らせを書く
+ */
+const dropMissingChannels = async (
+  env: DiscordBotEnv,
+  record: ChannelRecordRow,
+  { channels, synced }: ChannelState,
+  budget: Budget,
+  now: Date,
+): Promise<RecordOutcome> => {
+  if (!spend(budget, 2)) return 'deferred';
+  const categoryIds = isNil(record.category_id) ? [] : [record.category_id];
+  const remainingIds = await fetchRemainingChannelIds(env, record.guild_id, [
+    ...channels.map(({ channel_id }) => channel_id),
+    ...categoryIds,
+  ]);
+  if (!remainingIds.success) {
+    noteFailure(budget, remainingIds.error);
+    return 'failed';
+  }
+  if (!isEmpty(remainingIds.data)) {
+    const remaining = channels.filter(({ channel_id }) =>
+      remainingIds.data.includes(channel_id),
+    );
+    if (remaining.length === channels.length) return 'unchanged';
+    const saved = await updateRecord(
+      env,
+      record,
+      { state: { channels: remaining, synced } },
+      now,
+    );
+    return saved.success ? 'deferred' : 'failed';
+  }
+  const removed = await deleteReadyRecord(env, record);
+  return removed.success ? 'deleted' : 'failed';
+};
+
+/**
  * 終了・中止したセッションに削除予定を知らせ、知らせられたときだけ削除日時を記録する。
  * 予告なしに消さないため、予告先が無い・投稿に失敗したときは削除予定を入れない。
  * 失敗したら次の定期処理で投稿からやり直し、投稿できた時点から改めて7日を数える
@@ -70,14 +110,14 @@ export const scheduleDeletion = async (
   env: DiscordBotEnv,
   record: ChannelRecordRow,
   session: ChannelSessionRow,
-  channels: StoredChannel[],
+  state: ChannelState,
   budget: Budget,
   now: Date,
 ): Promise<RecordOutcome> => {
-  const noticeChannel = findNoticeChannel(channels);
+  const noticeChannel = findNoticeChannel(state.channels);
   if (isNil(noticeChannel)) {
     logger.info`予告先のテキストチャンネルが無いため削除予定を入れない: ${record.session_id}`;
-    return 'unchanged';
+    return dropMissingChannels(env, record, state, budget, now);
   }
   if (!spend(budget, 2)) return 'deferred';
   const deleteAfter = fromEpochMs(now.getTime() + DELETE_GRACE_MS);
@@ -88,14 +128,11 @@ export const scheduleDeletion = async (
   if (!sent.success) {
     noteFailure(budget, sent.error);
     logger.warn`削除予定の告知に失敗したため削除予定を入れない: ${record.session_id} ${sent.error}`;
-    return 'failed';
+    return isNotFound(sent.error)
+      ? dropMissingChannels(env, record, state, budget, now)
+      : 'failed';
   }
-  const saved = await updateRecord(
-    env,
-    record.session_id,
-    { deleteAfter },
-    now,
-  );
+  const saved = await updateRecord(env, record, { deleteAfter }, now);
   if (!saved.success) {
     logger.error`削除予定の記録に失敗: ${record.session_id} ${saved.error}`;
     return 'failed';
@@ -161,6 +198,84 @@ const checkActivity = async (
   return 'idle';
 };
 
+/** 消した結果 */
+type DeletionProgress = {
+  /** まだ残っている子チャンネル */
+  remaining: StoredChannel[];
+  /** カテゴリまですべて消せたか */
+  isAllDeleted: boolean;
+  /** 消そうとして失敗した理由 */
+  failures: Error[];
+  /** 予算が足りず、消そうとしていないものがあるか */
+  hasUntried: boolean;
+};
+
+/** Bot が作った子チャンネル → カテゴリの順に、予算の続く限り消す */
+export const deleteCreatedChannels = async (
+  env: DiscordBotEnv,
+  record: ChannelRecordRow,
+  channels: StoredChannel[],
+  budget: Budget,
+): Promise<DeletionProgress> => {
+  const failures: Error[] = [];
+  let hasUntried = false;
+  /** 消せたら true。予算が足りなければ何もしない */
+  const tryDelete = async (channelId: string): Promise<boolean> => {
+    if (!spend(budget, 1)) {
+      hasUntried = true;
+      return false;
+    }
+    const deleted = await deleteChannel(env, channelId);
+    if (deleted.success) return true;
+    failures.push(deleted.error);
+    noteFailure(budget, deleted.error);
+    logger.warn`チャンネルを削除できません: ${record.session_id} ${channelId} ${deleted.error}`;
+    return false;
+  };
+  const remaining: StoredChannel[] = [];
+  for (const channel of channels) {
+    if (!(await tryDelete(channel.channel_id))) remaining.push(channel);
+  }
+  // 子チャンネルが残っているうちにカテゴリを消すと、残りがカテゴリ外に散らばるため後回しにする
+  const isAllDeleted =
+    isEmpty(remaining) &&
+    (isNil(record.category_id) || (await tryDelete(record.category_id)));
+  return { remaining, isAllDeleted, failures, hasUntried };
+};
+
+/**
+ * 消した結果を記録できたら true。すべて消えたら記録ごと消し、
+ * 残りがあれば、消せたチャンネルを記録から外して、次回は残りだけをやり直す
+ */
+export const saveDeletionProgress = async (
+  env: DiscordBotEnv,
+  record: ChannelRecordRow,
+  result: {
+    progress: DeletionProgress;
+    synced: SyncState;
+    /** 頼まれた削除をあきらめるか */
+    isStopped: boolean;
+  },
+  now: Date,
+): Promise<boolean> => {
+  const { progress, synced, isStopped } = result;
+  const saved = progress.isAllDeleted
+    ? await deleteReadyRecord(env, record)
+    : await updateRecord(
+        env,
+        record,
+        {
+          state: { channels: progress.remaining, synced },
+          ...(isStopped ? { isDeletionStopped: true } : {}),
+        },
+        now,
+      );
+  if (!saved.success) {
+    logger.error`削除の結果の記録に失敗: ${record.session_id} ${saved.error}`;
+  }
+  return saved.success;
+};
+
 /**
  * 子チャンネル → カテゴリの順に削除し、すべて消えたら記録も消す。
  * 早朝の時間帯だけ削除し、使われていれば次回以降に延ばす。
@@ -199,46 +314,16 @@ export const deleteSessionChannels = async (
     return 'unchanged';
   }
 
-  let hasFailed = false;
-  /** 消せたら true。予算が足りなければ何もしない */
-  const tryDelete = async (channelId: string): Promise<boolean> => {
-    if (!spend(budget, 1)) return false;
-    const deleted = await deleteChannel(env, channelId);
-    if (deleted.success) return true;
-    hasFailed = true;
-    noteFailure(budget, deleted.error);
-    logger.warn`チャンネルを削除できません: ${record.session_id} ${channelId} ${deleted.error}`;
-    return false;
-  };
-  const remaining: StoredChannel[] = [];
-  for (const channel of channels) {
-    if (!(await tryDelete(channel.channel_id))) remaining.push(channel);
-  }
-  // 子チャンネルが残っているうちにカテゴリを消すと、残りがカテゴリ外に散らばるため後回しにする
-  const isAllDeleted =
-    isEmpty(remaining) &&
-    (isNil(record.category_id) || (await tryDelete(record.category_id)));
-
-  if (isAllDeleted) {
-    const removed = await deleteReadyRecord(env, record.session_id);
-    if (!removed.success) {
-      logger.error`削除済み記録の消去に失敗: ${record.session_id} ${removed.error}`;
-      return 'failed';
-    }
-    return 'deleted';
-  }
-  // 消せたチャンネルは記録から外し、次回は残りだけをやり直す
-  const saved = await updateRecord(
+  const progress = await deleteCreatedChannels(env, record, channels, budget);
+  const saved = await saveDeletionProgress(
     env,
-    record.session_id,
-    { state: { channels: remaining, synced } },
+    record,
+    { progress, synced, isStopped: false },
     now,
   );
-  if (!saved.success) {
-    logger.error`削除の途中経過の記録に失敗: ${record.session_id} ${saved.error}`;
-    return 'failed';
-  }
-  return hasFailed ? 'failed' : 'deferred';
+  if (!saved) return 'failed';
+  if (progress.isAllDeleted) return 'deleted';
+  return isEmpty(progress.failures) ? 'deferred' : 'failed';
 };
 
 /** 作成の記録から、カテゴリが作られるまでにかかりうる時間 */

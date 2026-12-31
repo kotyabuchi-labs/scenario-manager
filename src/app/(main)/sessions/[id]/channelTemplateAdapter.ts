@@ -48,7 +48,12 @@ export const getSessionChannelTemplate = async (
         : data.template_name,
       ownerName: data.owner_name,
       created: data.is_created
-        ? { templateName: data.created_template_name }
+        ? {
+            templateName: data.created_template_name,
+            channelCount: data.channel_count,
+            isDeleting: data.is_deleting,
+            isDeletionFailed: data.is_deletion_failed,
+          }
         : null,
     });
   } catch (e) {

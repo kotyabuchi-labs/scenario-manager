@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addParticipantAction,
   removeParticipantAction,
+  requestChannelDeletionAction,
   rescheduleSessionAction,
   savePlayerSlotsAction,
   updateSessionChannelTemplateAction,
@@ -15,6 +16,7 @@ import {
 } from '../invite/actions';
 
 import { getCurrentUserId } from '@/lib/currentUser';
+import { startChannelDeletion } from '@/lib/discordBot';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok } from '@/types/result';
 
@@ -29,6 +31,7 @@ const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/currentUser', () => ({ getCurrentUserId: vi.fn() }));
+vi.mock('@/lib/discordBot', () => ({ startChannelDeletion: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
 vi.mock('@/lib/logger', () => ({
   getAppLogger: () => ({
@@ -132,13 +135,25 @@ const channelTemplate = {
   unreadable: null,
 };
 
+const channelDeletion = {
+  run: () => requestChannelDeletionAction(SESSION_ID),
+  rpc: '/rpc/request_session_channel_deletion',
+  done: null,
+  failed: err({
+    message: '削除できませんでした。時間をおいてもう一度お試しください。',
+  }),
+  log: `チャンネルの削除の依頼のエラー（sessionId: ${SESSION_ID}）`,
+  unreadable: null,
+};
+
 type Operation =
   | typeof add
   | typeof remove
   | typeof reschedule
   | typeof invite
   | typeof slots
-  | typeof channelTemplate;
+  | typeof channelTemplate
+  | typeof channelDeletion;
 
 const expectViewerReason = async ({ run, done }: Operation) => {
   for (const reason of [
@@ -368,6 +383,46 @@ describe('チャンネル構成を変更できないとき', () => {
         await updateSessionChannelTemplateAction(SESSION_ID, templateId),
       ).toEqual(channelTemplate.failed);
     expect(paths).toEqual([]);
+  });
+});
+
+describe('チャンネルの削除を頼めないとき', () => {
+  beforeEach(() => {
+    vi.mocked(startChannelDeletion).mockClear();
+  });
+
+  it(
+    '利用者を確認できない理由をそのまま返し、DB の関数も Bot も呼ばない',
+    { meta: { commonEvidence: ['session-channel-deletion-viewer'] } },
+    async () => {
+      await expectViewerReason(channelDeletion);
+      expect(startChannelDeletion).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    'DB の関数の失敗を成功にせず、Bot を呼ばず、内部の文言を出さずに原因を記録する',
+    { meta: { commonEvidence: ['session-channel-deletion-write-failure'] } },
+    async () => {
+      await expectWriteFailure(channelDeletion);
+      expect(startChannelDeletion).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '開いているあいだに主催者でなくなっていたら、権限が無いことを伝え、Bot を呼ばない',
+    { meta: { commonEvidence: ['session-channel-deletion-reason'] } },
+    async () => {
+      await expectReasons(channelDeletion, ['42501']);
+      expect(startChannelDeletion).not.toHaveBeenCalled();
+    },
+  );
+
+  it('頼めたら、すぐに Bot に始めさせ、いまの状態を画面に届ける', async () => {
+    connect({ session: failure, rpc: () => Response.json(null) });
+    expect(await channelDeletion.run()).toEqual(ok(undefined));
+    expect(startChannelDeletion).toHaveBeenCalledExactlyOnceWith(SESSION_ID);
+    expect(revalidatePath).toHaveBeenCalled();
   });
 });
 

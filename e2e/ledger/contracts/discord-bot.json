@@ -82,10 +82,12 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "専用DBと偽のDiscordで、DMを送ったあとの記録の保存を失敗させる。通知のキーは送る前に記録されていて、次の実行で同じ通知を送らない。",
+        "expectation": "専用DBと偽のDiscordで、DMを送ったあとの記録の保存を失敗させる。通知のキーは送る前に記録されていて、次の実行で同じ通知を送らない。頼まれたチャンネルの削除は、Botを呼び出せなくても1回に収まらなくても、1分ごとの処理が終わらせて記録を消す。手で消したあとに中止したセッションの記録も、定期の処理が消す。",
         "basis": [
           ".claude/requirements/requirements-discord.md",
-          "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts"
+          "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts",
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
         ],
         "executions": [
           {
@@ -132,6 +134,82 @@
         "basis": [
           ".claude/requirements/requirements-auth.md",
           "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/startRequestedDeletion",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、頼まれたセッションの、Botが作ったチャンネルとカテゴリがすべて消えて記録も無くなり、ほかのチャンネルは残る。そのあと同じセッションで作り直せる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、削除を頼まれていないときと、依頼を読めないときは、チャンネルも記録も変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、1つ消したあとの削除を失敗させる。残ったチャンネルと依頼が記録に残り、もう一度呼ぶと続きからすべて消える。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
         ],
         "executions": [
           {
