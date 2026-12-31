@@ -13,10 +13,9 @@ import type {
 
 /** 基本のモック申請者ファクトリ */
 const mockApplication = (
-  overrides: Partial<ApplicationWithUser> = {},
+  overrides: Partial<ApplicationWithUser> & Pick<ApplicationWithUser, 'userId'>,
 ): ApplicationWithUser => ({
   sessionId: '01HSESSION0000000000000001',
-  userId: `01HUSER${String(Math.random()).slice(2, 16)}`,
   participantType: 'PLAYER',
   participantStatus: 'PENDING',
   applicationMessage: '参加希望です！よろしくお願いします。',
