@@ -2049,7 +2049,7 @@
     }
   },
   {
-    "target": "surface:8da6e02f542ef48cdf78d0609358777a600976a745836c8b48da61d8e254f8a7",
+    "target": "surface:c9a3645c38668c52358391415f3154e09f74bfad80815227e8ad89b7e8017af0",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/settings/channel-templates/_components/TemplateForm.tsx"
@@ -2892,5 +2892,171 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/settings/channel-templates/_components/ChannelSettings.tsx"
     }
+  },
+  {
+    "target": "surface:c54800512eebcda6846df0eb4a3047fd51583c69d94623fad069543a7d7719a4",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/TemplateForm.tsx"
+    }
+  },
+  {
+    "target": "surface:1f34035fb39f3cdfbe453e1b84cebcb7e2bf632630657899560b2d38361c0c02",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:e0b0a4a7068210b3ea6209a8f163d83ca77b3419beafd54579343df44d2f947f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:874ee94fed400b27a568023f298e01409bf30a95958b809c6a57f9605ea7391f",
+    "exempt": {
+      "reason": "画面にある値をクリップボードに写すだけで、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
+    }
+  },
+  {
+    "target": "surface:e91ada9eef57e4b8cfe23fcb5ce82fb5aef8532e21e954281f49965d46d9715b",
+    "exempt": {
+      "reason": "画面にある値をクリップボードに写すだけで、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
+    }
+  },
+  {
+    "target": "surface:e2d8f234b31a4460ed7e490e620ed17f190a5ce9ec6741bfaffa0e587fe948b3",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "共有の設定を変えられなかった理由が、支援技術に通知される欄に出る",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/channel-templates/_components/ShareTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗すると、スイッチが押す前の状態に戻る",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/ShareTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/ShareTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/ShareTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.safe-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "内部の失敗では Action の決まった文だけを、通信の失敗では確かめる案内だけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "通信が途切れたら、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

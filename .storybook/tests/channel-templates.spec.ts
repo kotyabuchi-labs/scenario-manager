@@ -425,6 +425,59 @@ test(
 );
 
 test(
+  '共有をオンにすると出るリンクと ID をコピーでき、オフにすると消える',
+  {
+    tag: [
+      '@case:storybook-channel-templates-share',
+      '@variant:share-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openStory(page, 'default');
+    const open = button(page, '共有');
+    const dialog = page.getByRole('dialog', {
+      name: 'テンプレートを共有',
+      exact: true,
+    });
+    const field = (name: string) =>
+      dialog.getByRole('textbox', { name, exact: true });
+    const toggle = dialog.getByText('リンクと ID で共有', { exact: true });
+
+    await open.click();
+    await expect(field('リンク')).toHaveCount(0);
+    await toggle.click();
+    await expect(field('リンク')).toHaveValue(
+      /\/settings\/channel-templates\?share=K7M2-QX9R-4TBN$/,
+    );
+    await expect(field('ID')).toHaveValue('K7M2-QX9R-4TBN');
+
+    const copyLink = button(dialog, 'リンクをコピー');
+    const { width } = await boxOf(copyLink);
+    expect((await boxOf(button(dialog, 'IDをコピー'))).width).toBe(width);
+    const copied = button(dialog, 'コピーしました');
+    const readCopied = () =>
+      page.evaluate(() => navigator.clipboard.readText());
+    await copyLink.click();
+    await expect(copied).toHaveCount(1);
+    expect((await boxOf(copied)).width).toBe(width);
+    expect(await readCopied()).toBe(await field('リンク').inputValue());
+    await button(dialog, 'IDをコピー').click();
+    await expect(copied).toHaveCount(2);
+    expect(await readCopied()).toBe('K7M2-QX9R-4TBN');
+
+    await toggle.click();
+    await expect(field('リンク')).toHaveCount(0);
+    // 保存が終わるまでは閉じられない
+    await expect(button(dialog, '閉じる')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+  },
+);
+
+test(
   '変更を残したまま別のテンプレートへ移ろうとすると確認が出て、取りやめると変更が残る',
   {
     tag: [

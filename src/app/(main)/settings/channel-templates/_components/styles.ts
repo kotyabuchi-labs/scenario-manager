@@ -241,7 +241,6 @@ export const editor_header = css({
 });
 
 export const editor_title = css({
-  gridColumn: '1 / -1',
   color: 'text.title',
   fontSize: '2xl-plus',
   fontWeight: 'semibold',
@@ -249,11 +248,33 @@ export const editor_title = css({
   '@container two-pane-shell (max-width: 767.98px)': { srOnly: true },
 });
 
-export const editor_delete = css({
+/** 見出しと「共有中」の札。スマホでは見出しを読み上げ用にし、札だけを名前の上に出す */
+export const editor_titleRow = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  gridColumn: '1 / -1',
+  '@container two-pane-shell (max-width: 767.98px)': { display: 'contents' },
+});
+
+export const editor_sharedBadge = css({
+  gridColumn: '1 / -1',
+  justifySelf: 'start',
+});
+
+export const editor_actions = css({
+  display: 'flex',
+  gap: '2',
   gridColumn: '2',
   // 名前の欄の下端にそろえる
   alignSelf: 'end',
   '@container two-pane-shell (max-width: 767.98px)': { gridRow: '1' },
+  // 戻るリンクと並ばない幅では、次の段に置く
+  '@container two-pane-shell (max-width: 339.98px)': {
+    gridColumn: '1 / -1',
+    gridRow: '2',
+    justifySelf: 'end',
+  },
 });
 
 export const editor_name = css({
@@ -736,4 +757,13 @@ export const position_text = css({
   flex: '1',
   color: 'text.body',
   fontSize: 'sm',
+});
+
+export const share = css({ display: 'grid', gap: '4' });
+
+/** 欄とボタン。ボタンの文言が変わっても、どの欄でも同じ幅にする */
+export const copyField = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) token(sizes.40)',
+  gap: '2',
 });

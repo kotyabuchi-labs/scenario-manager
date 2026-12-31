@@ -219,7 +219,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 8-1. 共有のモーダルと「共有中」の札
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `profile.channel-templates-share.publish.start`、`profile.channel-templates-share.publish.badge`、`profile.channel-templates-share.error.publish-failed`
 - 対象ファイル: `src/app/(main)/settings/channel-templates/{actions,adapter,viewModel,interface}.ts`、`__mocks__/actions.ts`、`_components/{ShareTemplateDialog,CopyField}.tsx` と Story、`TemplateEditor.tsx`、`TemplateList.tsx`
@@ -227,12 +227,12 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Review Checkpoint: Batch 8
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] 軽い検査が通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 9: 取り込む画面と、2本目の PR
 

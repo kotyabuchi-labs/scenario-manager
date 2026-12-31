@@ -1,5 +1,6 @@
 import { ArrowLeft, CaretRight, Plus } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { isNil } from 'ramda';
 
 import { TEMPLATE_LIMIT_MESSAGE } from '../messages';
 import { newTemplateHref, savedTemplateHref } from '../searchParams';
@@ -71,6 +72,11 @@ export const TemplateList = ({
                       {summarizeTemplate(template)}
                     </span>
                   </span>
+                  {isNil(template.shareId) ? null : (
+                    <Badge size="xs" variant="success">
+                      共有中
+                    </Badge>
+                  )}
                   <span className={styles.list_itemArrow}>
                     <CaretRight size={16} aria-hidden="true" />
                   </span>

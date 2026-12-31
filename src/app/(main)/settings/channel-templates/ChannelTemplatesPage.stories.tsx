@@ -49,6 +49,22 @@ const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
 export const Default: Story = { name: '既定' };
 export const DefaultMobile: Story = { name: 'スマホ', globals: mobile };
 
+const sharedCoc = { ...cocTemplate, shareId: 'K7M2QX9R4TBN' };
+export const Shared: Story = {
+  name: '共有中',
+  args: {
+    templates: templates.map((template) =>
+      template.templateId === sharedCoc.templateId ? sharedCoc : template,
+    ),
+    selection: { status: 'saved', template: sharedCoc, sessionCount: 0 },
+  },
+};
+export const SharedMobile: Story = {
+  ...Shared,
+  name: '共有中（スマホ）',
+  globals: mobile,
+};
+
 export const NotSelected: Story = {
   name: '選ぶ前',
   args: { selection: { status: 'none' } },

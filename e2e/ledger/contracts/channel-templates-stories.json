@@ -800,7 +800,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:8da6e02f542ef48cdf78d0609358777a600976a745836c8b48da61d8e254f8a7",
+    "target": "surface:c9a3645c38668c52358391415f3154e09f74bfad80815227e8ad89b7e8017af0",
     "classification": "support",
     "requirements": [
       {
@@ -1092,6 +1092,156 @@
             "project": "",
             "runtime": "storybook",
             "variant": "entry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c54800512eebcda6846df0eb4a3047fd51583c69d94623fad069543a7d7719a4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、「共有」を押すと、共有のダイアログが開く。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1f34035fb39f3cdfbe453e1b84cebcb7e2bf632630657899560b2d38361c0c02",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログは、Escで閉じる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e0b0a4a7068210b3ea6209a8f163d83ca77b3419beafd54579343df44d2f947f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログを閉じると、画面から消え、「共有」のボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e2d8f234b31a4460ed7e490e620ed17f190a5ce9ec6741bfaffa0e587fe948b3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログで「リンクと ID で共有」をオンにすると、リンクと ID が出て、オフにすると消える。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:874ee94fed400b27a568023f298e01409bf30a95958b809c6a57f9605ea7391f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログで、リンクと ID をそれぞれコピーでき、どちらのボタンも同じ幅のまま「コピーしました」に変わる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e91ada9eef57e4b8cfe23fcb5ce82fb5aef8532e21e954281f49965d46d9715b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログで、リンクと ID をそれぞれコピーでき、どちらのボタンも同じ幅のまま「コピーしました」に変わる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
             "actorBindings": []
           }
         ]

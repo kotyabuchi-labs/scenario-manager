@@ -1,8 +1,7 @@
 import { waitForMockAction } from '@storybook-mocks/actionDelay';
 import { fn } from 'storybook/test';
 
-import { cocTemplate } from './templates';
-
+import { cocTemplate } from '@/app/(main)/settings/channel-templates/__mocks__/templates';
 import { ok } from '@/types/result';
 
 import type * as Actions from '../actions';

@@ -6,6 +6,7 @@ import {
 } from 'nuqs/server';
 
 import { channelTemplatePresetIdSchema } from '@/lib/channelTemplates/presets';
+import { formatShareId, SHARE_ID_PARAM } from '@/lib/channelTemplates/shareId';
 
 import type { Route } from 'next';
 import type { TemplateSource } from './interface';
@@ -29,6 +30,10 @@ export const savedTemplateHref = (templateId: string) =>
 /** 新しいテンプレートを作る状態の URL。source は元にするもの（blank は空から） */
 export const newTemplateHref = (source: TemplateSource) =>
   `/settings/channel-templates?from=${source}` as Route;
+
+/** 共有したテンプレートを取り込む状態の URL */
+export const sharedTemplateHref = (shareId: string) =>
+  `/settings/channel-templates?${SHARE_ID_PARAM}=${formatShareId(shareId)}` as Route;
 
 export type ChannelTemplatesSearchParams = inferParserType<
   typeof searchParamsParsers
