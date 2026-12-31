@@ -29,6 +29,9 @@ vi.mock('./scenarios/adapter', () => ({
   getAllSystems: async () => ({ success: true, data: [] }),
   getAllTags: async () => ({ success: true, data: [] }),
 }));
+vi.mock('./settings/channel-templates/adapter', () => ({
+  getOwnChannelTemplates: async () => ({ success: true, data: [] }),
+}));
 vi.mock('@/db/currentUser');
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
