@@ -8,6 +8,7 @@ import { loadSessionDetailView } from '../viewModel';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import { createIntegrationAdminClient } from '@/__tests__/helpers/integrationFixture';
+import { withCreatedChannels } from '@/__tests__/helpers/sessionChannelsIntegration';
 import {
   DETAIL_ACTIONS,
   sessionReader,
@@ -31,7 +32,6 @@ const SET = 'rpc:set_session_channel_template';
 const GET = 'rpc:get_session_channel_template';
 const COUNT = 'rpc:count_channel_template_sessions';
 const NAME = '卓';
-const GUILD = '100000000000000001';
 const NO_PERMISSION = 'この操作を行う権限がありません';
 const MISSING = '選んだテンプレートが見つかりません。別の構成を選んでください';
 const CREATED = 'チャンネルが作成済みのため、構成を変更できません';
@@ -135,37 +135,6 @@ const withTemplates = (
       }
     },
   );
-
-/** チャンネルを作成済みのセッションにして run を流し、作成の記録を消す */
-const withCreatedChannels = async (
-  admin: ReturnType<typeof templateTools>['admin'],
-  sessionId: string,
-  run: () => Promise<void>,
-) => {
-  const guild = await admin.from('discord_guilds').insert({
-    guild_id: GUILD,
-    configured_by_discord_id: '300000000000000001',
-  });
-  expect(guild.error).toBeNull();
-  try {
-    const created = await admin.from('session_discord_channels').insert({
-      session_id: sessionId,
-      guild_id: GUILD,
-      template_id: 'text_only',
-      template_name: 'テキストのみ',
-      is_ready: true,
-    });
-    expect(created.error).toBeNull();
-    await run();
-  } finally {
-    // 作成の記録は、サーバーの行と一緒に消える
-    const removed = await admin
-      .from('discord_guilds')
-      .delete()
-      .eq('guild_id', GUILD);
-    expect(removed.error).toBeNull();
-  }
-};
 
 describe.sequential('セッションのチャンネル構成の変更', () => {
   for (const variant of ['creator-only', 'keeper-only'] as const)

@@ -54,7 +54,7 @@
 
 ### Step 1-1. マイグレーションと型
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `supabase/migrations/<番号>_request_session_channel_deletion.sql`、`src/db/types.ts`、`scripts/e2e/environmentCatalogExpected.ts`
@@ -62,7 +62,7 @@
 
 ### Step 1-2. 権限の統合テスト
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-delete.access.manager-only`
 - 対象ファイル: `src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts`、`scripts/e2e/db-test-files.json`、`scripts/e2e/scenarioSearchIntegrationPolicy.ts`、台帳
@@ -70,12 +70,12 @@
 
 ### Review Checkpoint: Batch 1
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] 前提条件の「手元で流すもの」が通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] 前提条件の「手元で流すもの」が通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 2: Discord Bot
 

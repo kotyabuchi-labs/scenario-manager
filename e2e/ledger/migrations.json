@@ -4260,6 +4260,16 @@
           "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"
         }
       ]
+    },
+    {
+      "base": "899d9da79b3f9dc2cf1a842b2e1c97791168d18b",
+      "policy": [
+        {
+          "deltaId": "b499881c04734498c1cbe20e392fe0d9168326de48c3e37eba2b768199e55b66",
+          "reason": "新しい関数で、書き換えるのはセッションにつき1行だけなので、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+        }
+      ]
     }
   ]
 }

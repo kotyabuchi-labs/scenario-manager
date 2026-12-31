@@ -1,0 +1,138 @@
+[
+  {
+    "target": "rpc:request_session_channel_deletion",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由は呼び出し元が決める",
+          "reference": "src/app/(main)/sessions/[id]/channelDeletionAdapter.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "書き換えるのはセッションにつき1行だけで、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みの JWT で動く",
+          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501 で拒否し、記録を変えない",
+            "evidence": [
+              {
+                "case": "session-channel-deletion-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "依頼を1行に書くだけで、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "request-session-channel-deletion-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "state",
+            "expectation": "作成済みか・確認したときと同じチャンネルかを関数の中で確かめ、受け付けられなければ記録を変えない",
+            "evidence": [
+              {
+                "case": "session-channel-deletion-unavailable",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "頼み直しても、最初の依頼のまま変わらない",
+            "evidence": [
+              {
+                "case": "session-channel-deletion-request",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、呼び出し元の応答に含めない",
+            "evidence": [
+              {
+                "unit": "request-session-channel-deletion-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "受け付けられない依頼には、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-channel-deletion-unavailable",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "missing",
+            "expectation": "作成済みのチャンネルが無ければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-channel-deletion-unavailable",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

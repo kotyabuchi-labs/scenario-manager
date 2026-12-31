@@ -2,7 +2,6 @@
   "sessions.channel-delete.a11y.dialog",
   "sessions.channel-delete.access.command",
   "sessions.channel-delete.access.command-submit",
-  "sessions.channel-delete.access.manager-only",
   "sessions.channel-delete.command.cancel",
   "sessions.channel-delete.command.choices",
   "sessions.channel-delete.command.confirm",
