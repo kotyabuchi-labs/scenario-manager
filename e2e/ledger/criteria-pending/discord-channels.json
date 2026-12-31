@@ -4,7 +4,6 @@
   "discord.channels.access.playing-creator",
   "discord.channels.access.read#text",
   "discord.channels.access.read#voice",
-  "discord.channels.access.template-own-only",
   "discord.channels.access.write",
   "discord.channels.delete.converges",
   "discord.channels.delete.notice-channel",

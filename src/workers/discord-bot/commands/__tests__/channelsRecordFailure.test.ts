@@ -83,6 +83,7 @@ describe('/channels の作成結果の返信', () => {
           max_participant_count: 5,
           remaining_seat_count: 2,
           game_schedule_time_blocks: [],
+          session_channel_templates: null,
         }),
       );
       vi.mocked(fetchConfirmedMembers).mockResolvedValue(ok([]));

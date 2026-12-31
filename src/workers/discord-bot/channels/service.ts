@@ -31,6 +31,7 @@ import { appIdSchema, createSessionChannelsInputSchema } from './schema';
 
 import {
   CHANNEL_TEMPLATE_PRESETS,
+  type ChannelTemplatePresetId,
   channelTemplatePresetIdSchema,
 } from '@/lib/channelTemplates/presets';
 import { templateChannelsSchema } from '@/lib/channelTemplates/schema';
@@ -41,7 +42,12 @@ import { err, ok, type Result } from '@/types/result';
 import type { TemplateChannel } from '@/lib/channelTemplates/schema';
 import type { DiscordBotEnv } from '../env';
 import type { ChannelLayout } from './layout';
-import type { CreationSessionRow, LockOutcome } from './repository';
+import type {
+  CreationSessionRow,
+  LockOutcome,
+  RequesterRow,
+  TemplateRow,
+} from './repository';
 import type {
   ChannelError,
   ChannelErrorCode,
@@ -86,7 +92,7 @@ const TEMPLATE_NOT_FOUND = fail(
 );
 const TEMPLATE_INVALID = fail(
   'TEMPLATE_INVALID',
-  'テンプレートの内容を読み取れません。アプリでテンプレートを保存し直してから、もう一度お試しください。',
+  'テンプレートの内容を読み取れません。アプリで保存し直すか、別のテンプレートを選んでください。',
 );
 const LOCK_ERRORS: Record<Exclude<LockOutcome, 'ACQUIRED'>, ChannelError> = {
   NO_GUILD: fail(
@@ -149,25 +155,60 @@ export const listManageableGuilds = async (
   );
 };
 
-/** 作るチャンネルを決める。利用者のテンプレートは、いまの規則に合うものだけを使う */
-const resolveTemplateChannels = (
-  templateId: string,
-  ownTemplates: { channels: unknown }[],
-): Result<TemplateChannel[], ChannelError> => {
-  const preset = channelTemplatePresetIdSchema.safeParse(templateId);
-  if (preset.success) return ok(CHANNEL_TEMPLATE_PRESETS[preset.data].channels);
-  const own = ownTemplates[0];
-  if (isNil(own)) return err(TEMPLATE_NOT_FOUND);
-  const channels = templateChannelsSchema.safeParse(own.channels);
-  if (channels.success) return ok(channels.data);
-  logger.warn`テンプレートの内容が規則に合いません: ${templateId} ${channels.error}`;
+/** 作成に使う構成 */
+type CreationTemplate = {
+  id: string;
+  name: string;
+  channels: TemplateChannel[];
+};
+
+/** 構成が選ばれていないセッションで使うテンプレート */
+const DEFAULT_TEMPLATE_ID: ChannelTemplatePresetId = 'standard';
+
+type TemplateSelection = {
+  id: string;
+  /** 利用者が作ったテンプレートの行。既定のものと、見つからないときは無い */
+  row: TemplateRow | null | undefined;
+};
+
+/** 使う構成を選ぶ。指定が無ければ、セッションに選ばれているものを使う */
+const selectTemplate = (
+  specifiedId: string | null,
+  requester: RequesterRow,
+  session: CreationSessionRow,
+): TemplateSelection => {
+  if (!isNil(specifiedId)) {
+    return { id: specifiedId, row: requester.discord_channel_templates[0] };
+  }
+  const chosen = session.session_channel_templates;
+  return {
+    id: chosen?.template_id ?? chosen?.preset_id ?? DEFAULT_TEMPLATE_ID,
+    row: chosen?.discord_channel_templates,
+  };
+};
+
+/** 作る構成を決める。利用者のテンプレートは、いまの規則に合うものだけを使う */
+const resolveTemplate = ({
+  id,
+  row,
+}: TemplateSelection): Result<CreationTemplate, ChannelError> => {
+  const preset = channelTemplatePresetIdSchema.safeParse(id);
+  if (preset.success) {
+    const { name, channels } = CHANNEL_TEMPLATE_PRESETS[preset.data];
+    return ok({ id, name, channels });
+  }
+  if (isNil(row)) return err(TEMPLATE_NOT_FOUND);
+  const channels = templateChannelsSchema.safeParse(row.channels);
+  if (channels.success)
+    return ok({ id, name: row.name, channels: channels.data });
+  logger.warn`テンプレートの内容が規則に合いません: ${id} ${channels.error}`;
   return err(TEMPLATE_INVALID);
 };
 
 /** 作成の材料（権限確認済み） */
 type CreationContext = {
   session: CreationSessionRow;
-  templateChannels: TemplateChannel[];
+  template: CreationTemplate;
   members: ChannelParticipantRow[];
   users: ChannelUserRow[];
   scheduleStarts: Date[];
@@ -213,11 +254,10 @@ const loadCreationContext = async (
   if (isNil(requester.data) || isNil(requesterDiscordId)) {
     return err(DISCORD_NOT_LINKED);
   }
-  const templateChannels = resolveTemplateChannels(
-    input.templateId,
-    requester.data.discord_channel_templates,
+  const template = resolveTemplate(
+    selectTemplate(input.templateId, requester.data, row),
   );
-  if (!templateChannels.success) return templateChannels;
+  if (!template.success) return template;
 
   const access = await fetchGuildAccess(env, input.guildId, requesterDiscordId);
   if (!access.success) return err(toChannelError(access.error));
@@ -238,7 +278,7 @@ const loadCreationContext = async (
   if (!users.success) return err(UNAVAILABLE);
   return ok({
     session: row,
-    templateChannels: templateChannels.data,
+    template: template.data,
     members: members.data,
     users: users.data,
     scheduleStarts:
@@ -410,7 +450,7 @@ const createAndRecord = async (
 
   const viewers = filterViewers(membership.viewers, isInGuild);
   const layout = buildChannelLayout({
-    templateChannels: context.templateChannels,
+    templateChannels: context.template.channels,
     sessionName: context.session.session_name,
     scheduleStarts: context.scheduleStarts,
     playerSlotCount: membership.playerSlotCount,
@@ -451,6 +491,7 @@ const createAndRecord = async (
   return ok({
     guildId: input.guildId,
     categoryId,
+    templateName: context.template.name,
     channelUrl: `${DISCORD_CHANNEL_URL_BASE}/${input.guildId}/${linkChannelId}`,
     playerChannelCount: channels.filter((c) => !isNil(c.slot)).length,
     skippedMemberCount,
@@ -477,7 +518,8 @@ export const createSessionChannels = async (
     {
       sessionId: input.sessionId,
       guildId: input.guildId,
-      templateId: input.templateId,
+      templateId: context.data.template.id,
+      templateName: context.data.template.name,
     },
     now,
   );

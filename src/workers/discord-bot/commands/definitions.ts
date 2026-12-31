@@ -60,7 +60,8 @@ export const COMMAND_DEFINITIONS: RESTPutAPIApplicationCommandsJSONBody = [
       },
       {
         name: CHANNELS_OPTION_TEMPLATE,
-        description: 'チャンネル構成（名前で検索。既定: 標準）',
+        description:
+          'チャンネル構成（名前で検索。省くとセッションで選んだ構成、無ければ標準）',
         type: ApplicationCommandOptionType.String,
         // 自分のテンプレートも候補に出すため、選択肢は実行時に返す
         autocomplete: true,

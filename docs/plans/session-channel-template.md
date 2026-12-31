@@ -39,7 +39,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
   - `profile.decision.channel-templates-private` は、紐付けと共有の decision に置き換える（Batch 1・7）
   - `discord.channels.access.template-own-only`（他人のテンプレートを指定したときの拒否）と `profile.channel-templates.delete.confirm` は変えない
 - 台帳: 足す入口は、Action `updateSessionChannelTemplateAction`（Batch 4）、共有の開始・停止・内容の取得・取り込みの Action（Batch 8）、上の RPC、画面の操作。契約は、それぞれを足す Step で書く。新しい RPC には共通要件の証拠か理由も要る
-- fixture と actor: 統合テストはシナリオ検索の fixture（`withScenarioSearchIntegrationFixture`。既存のテンプレートの統合テストと同じ）を使う。足した case は `scenarioSearchIntegrationPolicy.ts` に登録する。Bot は既存の unit の土台（`channelsCreate.test.ts`）を使う
+- fixture と actor: 統合テストはシナリオ検索の fixture（`withScenarioSearchIntegrationFixture`。既存のテンプレートの統合テストと同じ）を使う。足した case は `scenarioSearchIntegrationPolicy.ts` に登録する。Bot の業務ルール（invariant）と他人のテンプレートの拒否は、通知の fixture と専用 DB の統合テスト（`sessionTemplate.integration.test.ts`）で、返信と読み込みの失敗は既存の unit の土台（`channelsCreate.test.ts`）で確かめる
 - リモートの DB への適用: この計画では適用せず、リリースのとき（`/release`）に適用する。表・列・関数の追加と、既定値のある引数の追加だけなので、今の本番のコードは適用後も動く
 - ゲートの区切り: Batch 1〜4 は Batch 4、Batch 5〜6 は Batch 6、Batch 7〜9 は Batch 9 でまとめる
 - 環境: クラウドでは `scripts/cloud/prepare-docker-gate.sh` で Docker と専用の Supabase を用意する。用意できず流せない検査があれば、通ったことにせず PR に書き、CI で確かめる
@@ -78,7 +78,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 2-1. 紐付けた構成で作る
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-template.rule.used-by-default`、`sessions.channel-template.rule.explicit-wins`、`sessions.channel-template.rule.any-manager`、`sessions.channel-template.rule.latest-content`、`sessions.channel-template.error.no-fallback`
 - 対象ファイル: `src/workers/discord-bot/channels/{schema,repository,service,types}.ts`、`src/workers/discord-bot/commands/channels.ts`、`commands/__tests__/channelsCreate.test.ts`、`channels/__tests__/service.test.ts`
@@ -86,7 +86,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 2-2. 使ったテンプレートの名前を記録し、返信に出す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-template.discord.reply-name`
 - 対象ファイル: 上と同じ、`requirements-discord-channels.md`
@@ -94,12 +94,12 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Review Checkpoint: Batch 2
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過。区切りでまとめる（区切り: Batch 4）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] 軽い検査が通過。区切りでまとめる（区切り: Batch 4）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 3: 選ぶ欄の部品
 

@@ -9,10 +9,7 @@ export const appIdSchema = z.string().length(26);
 /** Discord の Snowflake */
 const snowflakeSchema = z.string().regex(/^\d{17,20}$/);
 /** 既定のテンプレートの ID か、利用者が作ったテンプレートの ID（ULID） */
-export const templateIdSchema = z.union([
-  channelTemplatePresetIdSchema,
-  appIdSchema,
-]);
+const templateIdSchema = z.union([channelTemplatePresetIdSchema, appIdSchema]);
 
 /**
  * チャンネル作成 RPC の入力。appUserId は操作したアプリのユーザー（アプリ側で認証済み）。
@@ -21,7 +18,8 @@ export const templateIdSchema = z.union([
 export const createSessionChannelsInputSchema = z.object({
   sessionId: appIdSchema,
   guildId: snowflakeSchema,
-  templateId: templateIdSchema,
+  /** null なら、セッションに選ばれている構成を使う */
+  templateId: templateIdSchema.nullable(),
   appUserId: appIdSchema,
 });
 

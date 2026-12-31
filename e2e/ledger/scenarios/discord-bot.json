@@ -35,6 +35,48 @@
         "satisfies": ["discord.error.channel-recovery"]
       },
       {
+        "caseId": "discord-channel-session-template",
+        "title": "選ばずに作るとセッションの構成、選ぶとその構成で作る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/createSessionChannels",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/createSessionChannels",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "discord.channels.access.template-own-only",
+          "sessions.channel-template.rule.any-manager",
+          "sessions.channel-template.rule.explicit-wins",
+          "sessions.channel-template.rule.latest-content",
+          "sessions.channel-template.rule.used-by-default"
+        ]
+      },
+      {
         "caseId": "discord-notification-prerequisite",
         "title": "対象と内容を決める情報を取得できない通知を送らない",
         "status": "implemented",
