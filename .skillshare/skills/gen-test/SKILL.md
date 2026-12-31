@@ -55,8 +55,8 @@ criteria の kind から層を1つ決める。観測する層・時点や適用�
 | 純粋な関数・Zod スキーマ・整形 | 単体（`unit`。node 環境） | `src/**/__tests__/*.test.ts` | 対象外 | `pnpm vitest` |
 | 部品の表示・操作・状態（jsdom で足りるもの） | コンポーネント（`component`。jsdom） | 部品と同じ階層の `*.test.tsx`（`__tests__/` の中に置くと node 環境の `unit` になり、DOM が無い） | 対象外 | 同上 |
 | 部品・ページの状態の見た目と操作（実ブラウザ、Story ごと） | Storybook | `.storybook/tests/*.spec.ts` | 要る | `pnpm test:storybook <spec> --output <別フォルダー>` |
-| Action・RPC の保存・権限・RLS・入力の拒否・原子性 | 統合（`db-test-files.json` の `verifiedFiles`。台帳の profile と project は `integration`） | `src/**/__tests__/*.integration.test.ts`（名前は慣習で、分類は登録で決まる） | 要る | `pnpm e2e:verify:changed --base <比較元> --no-shadow` |
-| 画面を通した操作の往復、利用者ごとの見え方 | isolated E2E | `e2e/isolated/*.spec.ts` | 要る | 同上 |
+| Action・RPC の保存・権限・RLS・入力の拒否・原子性 | 統合（`db-test-files.json` の `verifiedFiles`。台帳の profile と project は `integration`） | `src/**/__tests__/*.integration.test.ts`（名前は慣習で、分類は登録で決まる） | 要る | `pnpm test:integration:local` |
+| 画面を通した操作の往復、利用者ごとの見え方 | isolated E2E | `e2e/isolated/*.spec.ts` | 要る | PR の CI（Step 5） |
 | アプリの操作から呼べない DB の中の処理（外部キーの連鎖、定期処理の関数） | DB（pgTAP） | `supabase/tests/*.test.sql` | まだ結べない（下の注意） | 統合テストの前に、同じ DB で流れる（`pnpm test:integration:local`・CI の `E2E integration`） |
 
 criteria の kind からの層（invariant と authorization は下限。それより下の層のテストでは満たした数に入らない）:
@@ -134,7 +134,8 @@ pnpm e2e:ledger:check --base <比較元の SHA>
 
 - 単体・コンポーネント: `pnpm vitest <ファイル>`（`vitest run` の別名なので `run` を重ねない。並行作業中は `--maxWorkers=2`）
 - Storybook: `pnpm test:storybook <spec> --output <別フォルダー>`。設定（`.storybook/playwright.config.ts`）が `node_modules/.cache/storybook-browser-tests` に自分でビルドし、6007 番で配信する。手で `storybook build` を流さない（起動中の Storybook のキャッシュを壊す）。
-- isolated・統合: `pnpm e2e:verify:changed --base <比較元> --no-shadow`。Docker とローカルの Supabase CLI が要る。統合テストだけなら `pnpm test:integration:local` でも流せる（手元の確認用）。`pnpm test:integration` は旧い実 DB のテスト用の設定で、台帳に結んだ統合テストは流れない。品質ゲートの実行中は、ポートが重なるのでどれも流さない。
+- 統合: `pnpm test:integration:local`（全件で数分。Docker とローカルの Supabase CLI が要る）。`pnpm test:integration` は旧い実 DB のテスト用の設定で、台帳に結んだ統合テストは流れない。
+- isolated: 手元に1本だけ流すコマンドが無い。`pnpm e2e:verify:changed` は、台帳を変えると登録済みの全件に広がる（受け入れテストを足すと必ず変わる）ので流さず、PR の CI で確かめる（`plan-mode.md` の「全体の品質ゲートは CI に任せる」）。Red は、同じ約束を確かめる内側のテストが期待した理由で落ちることで確かめる。内側のテストで表せない約束なら、テストだけのコミットを先にドラフトの PR へ push し、CI で落ちるのを見る。
 - `test-results/` を消さないよう、Playwright の `--output` は別のフォルダーにする。
 - 送られたリクエストを確かめる単体テスト（`createDbClient` を `vi.mock` する形。実例は `src/app/(main)/feedback/__tests__/toggleVote.test.ts`。`db-test-files.json` の `mockedFiles` への登録が要る）は、実装の詳細を確かめるもので受け入れテストにはならない。内側の TDD の手段として使う。
 - 既に実装がある約束で、書いたテストが最初から通るときは、実装の一部を壊すと落ちることを確かめてから戻す（テストが結果を見ているかの確認）。戻したら `pnpm e2e:ledger:update` と `pnpm e2e:ledger:check` を流し直す（壊した間に作った生成物が残る）。DB の関数を壊すときは、`scripts/e2e/environmentCatalogExpected.ts` の関数の `body` も同じ書き換えで合わせ、終わったら両方を戻す（合わせないと、テストの前の環境の段で catalog の照合に止められる）。
@@ -148,7 +149,7 @@ pnpm e2e:ledger:check --base <比較元の SHA>
 3. 書かなかった場合はその理由（要件の不足で `/requirements` に回した、統合の fixture が無い、など）
 4. テストを書いて約束を足した・変えたなら、関連する定義書も直したこと（`tdd-workflow.md` の「決め事・仕様が変わったら」）
 
-続けて、同じセッションで内側の TDD を回す（`.claude/rules/tdd-workflow.md` の「内側の TDD の決まり」）。受け入れテストが通ったら全体を整え、次の criteria に進む。品質ゲートと `/review-diff` は Batch の締めで行う（`plan-mode.md`）。
+続けて、同じセッションで内側の TDD を回す（`.claude/rules/tdd-workflow.md` の「内側の TDD の決まり」）。受け入れテストが通ったら全体を整え、次の criteria に進む。手元の検査と `/review-diff` は Batch の締めで行う（`plan-mode.md`）。
 
 ## Codex から使わない
 

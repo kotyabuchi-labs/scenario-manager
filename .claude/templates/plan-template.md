@@ -17,7 +17,7 @@
 - 要件定義書: `.claude/requirements/requirements-{機能}.md`（新形式。criteria の ID を下の Step で使う。要件定義書の無い計画は「なし」）
 - 台帳と fixture: 足す入口と、契約を書く Step／使う fixture と actor（足りなければ fixture を足す Batch を先に置く）。`tdd-workflow.md` の「台帳と fixture の準備」
 - リモートの DB への適用: マイグレーションを含むなら「この計画では適用せず、リリースのとき（`/release`）に適用する。今の本番のコードが適用後も動く根拠」（`plan-mode.md`）。含まなければ「なし」
-- ゲートの区切り: 準備の Batch が続くなら、品質ゲートをまとめて流す区切りの Batch（例: Batch 1〜3 は Batch 3 でまとめる）。まとめないなら「Batch ごと」
+- CI の区切り: push して PR の CI に確かめさせる Batch（例: Batch 1〜3 は Batch 3 でまとめる。多くても4つまで。最終 Batch は必ず区切り）。全体の品質ゲートは手元で流さない（`plan-mode.md` の「全体の品質ゲートは CI に任せる」）
 
 - 環境: ...
 - データ: ...
@@ -47,9 +47,9 @@
 
 ### Review Checkpoint: Batch 1
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
+- [ ] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
 - [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過（`pnpm typecheck`・`pnpm test:e2e-tools`・関係するテスト・`pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>`）。区切りでまとめる（区切り: Batch 2）
+- [ ] `pnpm typecheck` と、変えたところのテストが通過（台帳の入力を変えたら `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` も）。区切りでまとめる（区切り: Batch 2）
 - [ ] `/review-diff` 実行（ファイル数 > 5 or 変更行数 > 100 の場合）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -70,12 +70,13 @@
 
 ### Review Checkpoint: Batch 2
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
+- [ ] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
 - [ ] `pnpm check` 通過
-- [ ] 軽い検査と、`pnpm quality:changed --base <まとめた最初の Batch の開始時の HEAD> --no-shadow` が通過（区切り）
+- [ ] `pnpm typecheck` と、変えたところのテストが通過（台帳の入力を変えたら `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` も）
 - [ ] `/review-diff` 実行（最終 Batch は必須）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
+- [ ] push して PR の CI が通過（区切り）
 
 ---
 
@@ -97,11 +98,9 @@
 
 ### 自動テスト
 
-```bash
-pnpm quality:changed --base $(git merge-base origin/develop HEAD) --no-shadow
-```
-
-全件の検査は develop の6時間ごとの全件で確かめる（PR の CI は直接関係するテストだけ）。
+- 手元: `pnpm check`・`pnpm typecheck`・変えたところのテスト（{流すファイル}）
+- 手元に残す検査: {`plan-mode.md` の「手元に残す検査」に当たるもの。無ければ「なし」}
+- 全体: PR の CI と、develop の6時間ごとの全件（手元では流さない）
 
 - 要件定義書の active な criteria が、すべて受け入れテストで満たされていること（不足として残すものは ID と理由を Issue にする）
 

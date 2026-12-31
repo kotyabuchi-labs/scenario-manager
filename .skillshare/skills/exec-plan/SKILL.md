@@ -1,6 +1,6 @@
 ---
 name: exec-plan
-description: docs/plans/配下の実装計画を実行に移す。プランのStepをTodoListに変換し、Batch ごとに criteria を1件ずつ「/gen-test で受け入れテスト → 内側の TDD」で実装し、Batch の締めで品質ゲート・/review-diff・コミットを行う。「プランを実行して」「計画を実装して」「exec-plan」で起動。
+description: docs/plans/配下の実装計画を実行に移す。プランのStepをTodoListに変換し、Batch ごとに criteria を1件ずつ「/gen-test で受け入れテスト → 内側の TDD」で実装し、Batch の締めで手元の検査（lint・型・変えたところのテスト）・/review-diff・コミットを行う。「プランを実行して」「計画を実装して」「exec-plan」で起動。
 argument-hint: "[plan-file-name]"
 ---
 
@@ -98,14 +98,14 @@ TodoList の各タスクを上から順番に実行する。
 
 **実行フロー**:
 
-1. `pnpm check` で整形してから、`pnpm typecheck`・`pnpm test:e2e-tools`・関係するテストと、入口・契約・criteria を変えたら `pnpm e2e:ledger:check --base <まとめた最初の Batch の開始時の HEAD>` を流す。計画で区切りとした Batch（最終 Batch は必ず区切り）では、続けて `pnpm quality:changed --base <まとめた最初の Batch の開始時の HEAD> --no-shadow` を実行し、unique品質receiptと各runnerの結果を確認する（`plan-mode.md` の「品質ゲートは区切りでまとめる」）。全件の検査は develop の6時間ごとの全件に任せる。ゲートの実行中は作業ツリーを書き換えない
-2. 同じ合否は `.claude/rules/testing-patterns.md` を正本にする。操作数・成功件数だけでassertionの十分性を決めず、拒否・失敗・再試行の反例をレビューする
+1. `pnpm check` で整形してから、`pnpm typecheck`・変えたところのテストと、入口・契約・criteria・台帳に結んだテストを変えたら `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` を流す。PR の CI が流さないものを変えたら、それも流す（`plan-mode.md` の「全体の品質ゲートは CI に任せる」）。全体の品質ゲート（`pnpm quality:changed`）は手元で流さない
+2. 検査の合否は `.claude/rules/testing-patterns.md` を正本にする。操作数・成功件数だけでassertionの十分性を決めず、拒否・失敗・再試行の反例をレビューする
 3. **閾値チェック**: `git diff HEAD --stat -- . ":(exclude)docs/"` でファイル数・変更行数を確認
 4. **閾値超え**（ファイル数 > 5 or 変更行数 > 100）の場合:
    - `/review-diff` を実行（Skill ツールで呼び出し）
    - 必須指摘があれば修正
 5. この Batch で決め事・仕様が変わったなら（ユーザーの回答、計画の決定事項の変更、レビューを受けた振る舞いの変更など）、要件定義書と関連する定義書に反映したかを確かめ、反映をこのコミットに入れる（`tdd-workflow.md` の「決め事・仕様が変わったら」）
-6. レビュー通過後（または閾値以下でスキップ時）に `/commit` でコミット
+6. レビュー通過後（または閾値以下でスキップ時）に `/commit` でコミット。計画で区切りとした Batch（最終 Batch は必ず区切り）なら、続けて push し、PR の CI に確かめさせる。待つ間は次の Batch を進めてよいが、落ちたらその原因を先に直す
 7. **TaskUpdate** で Batch タスクを `completed` に変更
 8. 次の Batch に進む
 

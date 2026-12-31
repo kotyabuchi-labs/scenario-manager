@@ -4,6 +4,8 @@
 
 ## ローカルでの実行
 
+ふだんの開発では手元で流さず、PR の CI に任せる（`.claude/rules/plan-mode.md` の「全体の品質ゲートは CI に任せる」）。CI の失敗を手元で再現するときなどに使う。
+
 編集とPanda生成を終えてから実行する。比較元は開始時にcommit SHAへ固定される。
 
 ```sh
@@ -37,7 +39,7 @@ pnpm quality:changed --base <base-ref> --no-shadow
 
 `pnpm e2e:ledger:staged` はGit index stage 0の台帳JSONだけを読み、schema・ID・参照を検査する。working treeの未stage修正で不正なindexを救済しない。競合・symlink・検査中のindex変更を拒否する。
 
-通常の `git add <paths>` → `git commit` を使う。別の `GIT_INDEX_FILE` を使うpath限定commitは `ALTERNATE_INDEX_UNSUPPORTED` で失敗する。このhookはtestの実登録・型・sourceとの対応を保証しない。PR前とCIの全体ゲートが必要である。
+通常の `git add <paths>` → `git commit` を使う。別の `GIT_INDEX_FILE` を使うpath限定commitは `ALTERNATE_INDEX_UNSUPPORTED` で失敗する。このhookはtestの実登録・型・sourceとの対応を保証しない。それは CI の全体ゲートで確かめる。
 
 ## CIの判定
 
