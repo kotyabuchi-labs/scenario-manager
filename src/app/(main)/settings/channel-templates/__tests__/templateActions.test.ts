@@ -5,6 +5,7 @@ import {
   deleteChannelTemplateAction,
   saveChannelTemplateAction,
 } from '../actions';
+import { countTemplateSessions } from '../adapter';
 
 import { getCurrentUserId } from '@/lib/currentUser';
 import { createDbClient } from '@/lib/supabase/server';
@@ -25,7 +26,15 @@ vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
 vi.mock('@/lib/logger', () => ({
   getAppLogger: () => ({
     error: (text: readonly string[], ...values: unknown[]) =>
-      logError(String.raw({ raw: text }, ...values)),
+      logError(
+        String.raw(
+          { raw: text },
+          // DB のエラーはただのオブジェクトなので、中身が見える形にする
+          ...values.map((value) =>
+            typeof value === 'object' ? JSON.stringify(value) : value,
+          ),
+        ),
+      ),
   }),
 }));
 
@@ -260,3 +269,21 @@ describe('テンプレートの削除', () => {
     () => expectWriteFailure(operations.delete),
   );
 });
+
+it(
+  'テンプレートを使うセッションの数を取得できないと、0件とせず、原因を記録して失敗にする',
+  { meta: { commonEvidence: ['channel-template-session-count-failure'] } },
+  async () => {
+    connect({ POST: failure });
+    const result = await countTemplateSessions();
+    expect(result).toEqual(
+      err(new Error('テンプレートを使うセッションの数を取得できませんでした')),
+    );
+    expect(logError).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining(
+        'チャンネル構成のテンプレートを使うセッションの数の取得に失敗しました',
+      ),
+    );
+    expect(logError.mock.calls[0]?.[0]).toContain(CAUSE);
+  },
+);

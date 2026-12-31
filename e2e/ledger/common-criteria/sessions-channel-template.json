@@ -646,5 +646,89 @@
         }
       }
     ]
+  },
+  {
+    "target": "rpc:count_channel_template_sessions",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、画面の入口で分ける",
+          "reference": "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない呼び出しは拒否し、作った人と分からない人には件数を返さない",
+            "evidence": [
+              {
+                "case": "session-channel-template-count",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "件数の読み出しに失敗すると、原因をログに残す",
+            "evidence": [
+              {
+                "unit": "channel-template-session-count-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "件数の読み出しに失敗すると、0件とせず、失敗として返す",
+            "evidence": [
+              {
+                "unit": "channel-template-session-count-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "失敗の結果には、DBのエラー文を含まない決まった文言だけを入れる",
+            "evidence": [
+              {
+                "unit": "channel-template-session-count-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-allowed",
+            "expectation": "ほかの人のテンプレートは、件数があることも知らせない",
+            "evidence": [
+              {
+                "case": "session-channel-template-count",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

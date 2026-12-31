@@ -267,6 +267,7 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'session-channel-template-deleted': { 'creator-only': 'creator-only' },
   'session-channel-template-created': { 'creator-only': 'creator-only' },
   'session-channel-template-create': { 'creator-only': 'creator-only' },
+  'session-channel-template-count': { 'creator-only': 'creator-only' },
   'session-player-slots-save': {
     'keeper-only': 'keeper-only',
     'creator-only': 'creator-only',

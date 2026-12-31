@@ -313,6 +313,41 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["sessions.channel-template.select.create"]
+      },
+      {
+        "caseId": "session-channel-template-count",
+        "title": "これからチャンネルを作るセッションだけを、テンプレートを作った人にだけ数えて返す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:count_channel_template_sessions",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:count_channel_template_sessions",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

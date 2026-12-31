@@ -15,7 +15,12 @@ type TemplateSource = 'blank' | ChannelTemplatePresetId;
 type TemplateSelection =
   | { status: 'none' }
   | { status: 'not-found' }
-  | { status: 'saved'; template: SavedChannelTemplate }
+  | {
+      status: 'saved';
+      template: SavedChannelTemplate;
+      /** 削除すると「標準」に変わるセッションの数。取得できなければ null */
+      sessionCount: number | null;
+    }
   | { status: 'new'; source: TemplateSource; draft: ChannelTemplate };
 
 export type { SavedChannelTemplate, TemplateSelection, TemplateSource };

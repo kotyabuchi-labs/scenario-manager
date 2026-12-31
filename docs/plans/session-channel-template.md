@@ -161,26 +161,26 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 6-1. 削除の確認に件数を出す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-template.delete.used-count`
 - 対象ファイル: `src/app/(main)/settings/channel-templates/{adapter,viewModel,interface}.ts`、`_components/{DeleteTemplateDialog,TemplateEditor}.tsx`、Story、テスト
 
 ### Step 6-2. 最終確認
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし
 - 変更内容: 1本目で足したファイルどうしの重複を見る。`requirements-sessions-detail`・`-new` から紐付けの文書へリンクを足す。移行の記録を分岐点の1件にまとめ、`pnpm e2e:ledger:check` を流す。PR を作り、データの流れが変わるので `/pr-artifact` で構成図を付ける
 
 ### Review Checkpoint: Batch 6
 
-- [ ] 紐付けの active な criteria すべてに受け入れテストがある
-- [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過
-- [ ] `/review-diff` 実行（必須）
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 紐付けの active な criteria すべてに受け入れテストがある
+- [x] `pnpm check` 通過
+- [x] 軽い検査が通過
+- [x] `/review-diff` 実行（必須）
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 7: 共有の DB と ID
 

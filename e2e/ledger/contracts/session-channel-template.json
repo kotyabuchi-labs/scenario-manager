@@ -433,5 +433,60 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "rpc:count_channel_template_sessions",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "自分のテンプレートごとに、選んでいるセッションの数が返る。終了・中止したセッションと、チャンネルを作成済みのセッションは数えない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "ほかの人のテンプレートの件数は、同じセッションの主催者にも返らない。未ログインで呼ぶと 42501 で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

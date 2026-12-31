@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
@@ -19,13 +20,16 @@ import {
 import { createSessionAction } from '@/app/(main)/sessions/new/actions';
 import { sessionFormSchema } from '@/app/(main)/sessions/new/schema';
 import { deleteChannelTemplateAction } from '@/app/(main)/settings/channel-templates/actions';
+import { countTemplateSessions } from '@/app/(main)/settings/channel-templates/adapter';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import type { Actor } from '@/__tests__/helpers/sessionsIntegration';
+import type { Database } from '@/db/types';
 
 const ACTION = DETAIL_ACTIONS.channelTemplate;
 const SET = 'rpc:set_session_channel_template';
 const GET = 'rpc:get_session_channel_template';
+const COUNT = 'rpc:count_channel_template_sessions';
 const NAME = '卓';
 const GUILD = '100000000000000001';
 const NO_PERMISSION = 'この操作を行う権限がありません';
@@ -131,6 +135,37 @@ const withTemplates = (
       }
     },
   );
+
+/** チャンネルを作成済みのセッションにして run を流し、作成の記録を消す */
+const withCreatedChannels = async (
+  admin: ReturnType<typeof templateTools>['admin'],
+  sessionId: string,
+  run: () => Promise<void>,
+) => {
+  const guild = await admin.from('discord_guilds').insert({
+    guild_id: GUILD,
+    configured_by_discord_id: '300000000000000001',
+  });
+  expect(guild.error).toBeNull();
+  try {
+    const created = await admin.from('session_discord_channels').insert({
+      session_id: sessionId,
+      guild_id: GUILD,
+      template_id: 'text_only',
+      template_name: 'テキストのみ',
+      is_ready: true,
+    });
+    expect(created.error).toBeNull();
+    await run();
+  } finally {
+    // 作成の記録は、サーバーの行と一緒に消える
+    const removed = await admin
+      .from('discord_guilds')
+      .delete()
+      .eq('guild_id', GUILD);
+    expect(removed.error).toBeNull();
+  }
+};
 
 describe.sequential('セッションのチャンネル構成の変更', () => {
   for (const variant of ['creator-only', 'keeper-only'] as const)
@@ -414,22 +449,7 @@ describe.sequential('セッションに選ばれているチャンネル構成',
           const { admin, sessionId, choose, chooseDirectly, shownTo } =
             templateTools(fixture);
           expect(await choose('creator-only', 'simple')).toEqual(SAVED);
-          const guild = await admin.from('discord_guilds').insert({
-            guild_id: GUILD,
-            configured_by_discord_id: '300000000000000001',
-          });
-          expect(guild.error).toBeNull();
-          try {
-            const created = await admin
-              .from('session_discord_channels')
-              .insert({
-                session_id: sessionId,
-                guild_id: GUILD,
-                template_id: 'text_only',
-                template_name: 'テキストのみ',
-                is_ready: true,
-              });
-            expect(created.error).toBeNull();
+          await withCreatedChannels(admin, sessionId, async () => {
             const shown = {
               templateId: 'simple',
               name: 'シンプル',
@@ -448,14 +468,7 @@ describe.sequential('セッションに選ばれているチャンネル構成',
               ).toBe(CONFLICT);
             }
             expect(await shownTo('creator-only')).toEqual(shown);
-          } finally {
-            // 作成の記録は、サーバーの行と一緒に消える
-            const removed = await admin
-              .from('discord_guilds')
-              .delete()
-              .eq('guild_id', GUILD);
-            expect(removed.error).toBeNull();
-          }
+          });
           completeIntegrationCheck(evidence, ACTION, 'validation');
           completeIntegrationCheck(evidence, SET, 'validation');
         },
@@ -525,6 +538,75 @@ describe.sequential('セッションに選ばれているチャンネル構成',
               .eq('session_name', sessionName);
             expect(error).toBeNull();
           }
+        },
+      );
+    },
+  );
+
+  test(
+    'これからチャンネルを作るセッションだけを、テンプレートを作った人にだけ数えて返す',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-channel-template-count',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withTemplates(
+        context,
+        'creator-only',
+        async (fixture, evidence) => {
+          const { admin, as, sessionId, templateOf, choose } =
+            templateTools(fixture);
+          const { actors } = fixture;
+          const own = await templateOf('creator-only', 'いつもの卓');
+          const countFor = async (actor: Person) => {
+            const result = await as(actor, countTemplateSessions);
+            if (!result.success) throw result.error;
+            return [...result.data];
+          };
+          const setPhase = async (
+            phase: Database['public']['Enums']['session_phase'],
+          ) => {
+            const { error } = await admin
+              .from('game_sessions')
+              .update({ session_phase: phase })
+              .eq('game_session_id', sessionId);
+            expect(error).toBeNull();
+          };
+          const { data: before } = await admin
+            .from('game_sessions')
+            .select('session_phase')
+            .eq('game_session_id', sessionId)
+            .single();
+          if (isNil(before)) throw new Error('セッションがありません');
+
+          expect(await countFor('creator-only')).toEqual([]);
+          expect(await choose('creator-only', own)).toEqual(SAVED);
+          expect(await countFor('creator-only')).toEqual([[own, 1]]);
+          // 同じセッションのほかの主催者にも、ほかの人のテンプレートの件数は返さない
+          for (const actor of ['keeper-only', 'outsider'] as const)
+            expect(await countFor(actor), actor).toEqual([]);
+          const anonymous = await actors.anonymous.client.rpc(
+            'count_channel_template_sessions',
+          );
+          expect(anonymous.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+
+          for (const phase of ['COMPLETED', 'CANCELLED'] as const) {
+            await setPhase(phase);
+            expect(await countFor('creator-only'), phase).toEqual([]);
+          }
+          await setPhase(before.session_phase);
+          expect(await countFor('creator-only')).toEqual([[own, 1]]);
+
+          await withCreatedChannels(admin, sessionId, async () => {
+            expect(await countFor('creator-only')).toEqual([]);
+          });
+          completeIntegrationCheck(evidence, COUNT, 'response');
+          completeIntegrationCheck(evidence, COUNT, 'authorization');
         },
       );
     },

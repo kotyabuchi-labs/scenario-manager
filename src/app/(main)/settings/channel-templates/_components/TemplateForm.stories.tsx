@@ -10,7 +10,12 @@ import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
 const meta = {
   title: 'Pages/Settings/チャンネル構成/Components/TemplateForm',
   component: TemplateForm,
-  args: { editing: cocTemplate, onCreated: fn(), onDeleted: fn() },
+  args: {
+    editing: cocTemplate,
+    sessionCount: 0,
+    onCreated: fn(),
+    onDeleted: fn(),
+  },
   render: function Render(args) {
     const { name, channels } = cocTemplate;
     const form = useForm<ChannelTemplate>({

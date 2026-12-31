@@ -13,6 +13,7 @@ const meta = {
   args: {
     templateId: '01KDHTEMPLATE0000000000001',
     name: 'いつものCoC卓',
+    sessionCount: 0,
     open: true,
     onOpenChange: fn(),
     onDeleted: fn(),
@@ -26,6 +27,14 @@ export const Default: Story = { name: '既定' };
 export const DefaultMobile: Story = {
   name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+export const UsedBySessions: Story = {
+  name: '使っているセッションがある',
+  args: { sessionCount: 2 },
+};
+export const CountUnavailable: Story = {
+  name: 'セッションの件数の取得失敗',
+  args: { sessionCount: null },
 };
 export const Failed: Story = {
   name: '削除に失敗',
