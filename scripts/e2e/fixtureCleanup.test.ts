@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanupFixture } from '../../e2e/fixtures/fixtureCleanup';
 import {
   auth,
+  availability,
   block,
   createCleanupFixture,
   scenario,
@@ -269,8 +270,8 @@ describe('fixture cleanup', () => {
             Object.keys(entry.filters).length === 1 &&
             'session_id' in entry.filters,
         )
-        .every((entry) => entry.filters.session_id === session.id),
-    ).toBe(true);
+        .map((entry) => entry.filters.session_id),
+    ).toEqual(Array.from({ length: 4 }, () => [session.id]));
   });
 
   it('新規blockの予約保存失敗時はID削除も親cascadeも実行しない', async () => {
@@ -320,6 +321,65 @@ describe('fixture cleanup', () => {
     expect(result.status).toBe('incomplete');
     expect(value.journal.reserve).not.toHaveBeenCalled();
     expect(value.deleted).not.toContain('game_sessions');
+  });
+
+  it('同じ表の行をまとめて読んでも、所有者の違う行だけを残し、ほかは消す', async () => {
+    const value = setup();
+    const own = { ...availability, id: '01J00000000000000000000006' };
+    const swapped = { ...availability, id: '01J00000000000000000000007' };
+    value.manifest.resources.push(
+      { resource: own, status: 'created' },
+      { resource: swapped, status: 'created' },
+    );
+    const foreign = {
+      availability_time_block_id: swapped.id,
+      session_id: session.id,
+      user_id: '01J00000000000000000000999',
+    };
+    value.rows.get('session_availability_time_blocks')?.push(
+      {
+        availability_time_block_id: own.id,
+        session_id: session.id,
+        user_id: user.id,
+      },
+      foreign,
+    );
+    const result = await cleanupFixture(value.connection, value.journal);
+    expect(result.issues).toContainEqual({
+      code: 'OWNERSHIP_MISMATCH',
+      resource: `session_availability_time_blocks:${swapped.id}`,
+    });
+    expect(value.rows.get('session_availability_time_blocks')).toEqual([
+      foreign,
+    ]);
+    expect(value.deleted).not.toContain('game_sessions');
+    expect(value.deleted).not.toContain('users');
+  });
+
+  it('上限で切れた応答を不在とみなさず、何も消さずに失敗にする', async () => {
+    const value = setup();
+    value.maxRows.value = 0;
+    const result = await cleanupFixture(value.connection, value.journal);
+    expect(result.status).toBe('incomplete');
+    expect(result.issues.map(({ code }) => code)).toContain(
+      'OBSERVATION_FAILED',
+    );
+    expect(value.deleted).toEqual([]);
+  });
+
+  it('消す直前の読み直しに失敗した行を、不在とみなさず残留として報告する', async () => {
+    const value = setup();
+    // 最初の観測は通り、子を消し終えたあとからAuthを読めなくなる。
+    vi.mocked(value.journal.removed).mockImplementation(async () => {
+      value.observeErrors.add('auth-user');
+    });
+    const result = await cleanupFixture(value.connection, value.journal);
+    expect(result.status).toBe('incomplete');
+    expect(result.remaining).toEqual([auth]);
+    expect(result.issues).toEqual([
+      { code: 'OBSERVATION_FAILED', resource: `auth-user:${auth.id}` },
+    ]);
+    expect(value.deleted).not.toContain('auth-user');
   });
 
   it('cleanup保存失敗を正常完了としない', async () => {

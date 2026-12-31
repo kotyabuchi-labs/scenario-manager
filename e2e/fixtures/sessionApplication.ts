@@ -84,6 +84,16 @@ const matchesParticipant = (
     ? isNil(actual.applied_at)
     : !isNil(actual.applied_at));
 
+/** 並びによらず、期待する参加者の行だけがあるか。 */
+const matchesParticipants = (
+  actual: readonly ParticipantSeed[] | null,
+  expected: readonly ParticipantSeed[],
+) =>
+  actual?.length === expected.length &&
+  expected.every((row) =>
+    actual.some((candidate) => matchesParticipant(candidate, row)),
+  );
+
 /** case所有の公開募集中セッションと、必要な場合だけ申請者のPENDING行を作る。 */
 export const createSessionApplicationFixture = async (
   connection: FixtureConnection,
@@ -203,26 +213,21 @@ export const createSessionApplicationFixture = async (
       application_message: pendingApplicationMessage,
       applied_at: new Date().toISOString(),
     });
-  for (const row of participants) {
-    const resource: FixtureResource = {
+  const participantResources = participants.map(
+    ({ user_id }): FixtureResource => ({
       kind: 'session_participants',
       sessionId,
-      userId: row.user_id,
-    };
-    await journal.reserve(resource);
-    const created = await admin
-      .from('session_participants')
-      .insert(row)
-      .select(PARTICIPANT_COLUMNS)
-      .single();
-    if (
-      !isNil(created.error) ||
-      isNil(created.data) ||
-      !matchesParticipant(created.data, row)
-    )
-      throw new Error('申請fixtureの参加者作成に失敗しました。');
-    await journal.record(resource);
-  }
+      userId: user_id,
+    }),
+  );
+  await journal.reserve(...participantResources);
+  const created = await admin
+    .from('session_participants')
+    .insert(participants)
+    .select(PARTICIPANT_COLUMNS);
+  if (!isNil(created.error) || !matchesParticipants(created.data, participants))
+    throw new Error('申請fixtureの参加者作成に失敗しました。');
+  await journal.record(...participantResources);
 
   const [session, observed] = await Promise.all([
     admin
@@ -247,11 +252,7 @@ export const createSessionApplicationFixture = async (
     session.data.visibility !== 'PUBLIC' ||
     session.data.remaining_seat_count !== EXPECTED_OPEN_SEATS ||
     !isNil(observed.error) ||
-    observed.data?.length !== participants.length ||
-    participants.some(
-      (row) =>
-        !observed.data?.some((actual) => matchesParticipant(actual, row)),
-    )
+    !matchesParticipants(observed.data, participants)
   )
     throw new Error(
       '申請fixtureの初期状態が期待する席数・参加者と一致しません。',
