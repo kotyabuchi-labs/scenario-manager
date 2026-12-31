@@ -40,7 +40,9 @@
 - リモートの DB への適用: この計画では適用せず、リリースのとき（`/release`）に適用する。列の追加と、戻り値の列が増える RPC の作り直しだけなので、今の本番のコードは適用後も動く
 - 台帳の抽出: Service Binding のメソッドの呼び出しは、抽出器が行き先を決められず保留になるおそれがある。Step 3-1 の最初に呼び出しだけを書いて `pnpm e2e:ledger:update` を流し、保留が増えるなら `R2Bucket` と同じ形で `scripts/e2e/extractors/trustedCalls.ts` に足す
 - 本番に出す順: DB → アプリ → Bot（アプリと Bot は `deploy-cloudflare.yml` がこの順に出す）。Bot が出るまでの数分に頼まれた削除は、呼び出しに失敗して依頼が残り、新しい Bot の1分ごとの処理が消す。Bot のデプロイが失敗すると「削除中」のまま進まないので、リリース Issue に書く
-- ゲートの区切り: Batch 1〜3 を Batch 3 でまとめる
+- ゲート: `pnpm quality:changed` は手元で流さず、PR の CI に任せる（2026-12-31 のユーザーの判断。`plan-mode.md` の「品質ゲートは区切りでまとめる」より優先する）。落ちたら直して push し直す
+- 手元で流すもの: `pnpm check`・`pnpm typecheck`・変えたところのテスト・`pnpm e2e:ledger:update` と `e2e:ledger:check`（push の前のフックも流す）。DB を変える Batch 1 では、catalog の期待値を作る `pnpm e2e:environment:check` と、足した統合テストを確かめる `pnpm test:integration:local`（1ファイルだけを選べない）を流す
+- PR の CI が流さないもの: 共有 seed E2E（develop に入ったあとの6時間ごとの全件だけ）。セッション詳細を開く `e2e/auth/session-flow.spec.ts` と `session-subpages.spec.ts` だけを、PR の前に手元で1回流す
 
 ---
 
@@ -66,7 +68,7 @@
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る
 - [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過。区切りでまとめる（区切り: Batch 3）
+- [ ] 前提条件の「手元で流すもの」が通過
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -100,7 +102,7 @@
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る
 - [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過。区切りでまとめる（区切り: Batch 3）
+- [ ] 前提条件の「手元で流すもの」が通過
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -135,7 +137,7 @@
 
 - [ ] active な criteria すべてに受け入れテストがある
 - [ ] `pnpm check` 通過
-- [ ] 軽い検査と、`pnpm quality:changed --base <Batch 1 の開始時の HEAD> --no-shadow` が通過（区切り）
+- [ ] 前提条件の「手元で流すもの」と、共有 seed E2E の2本が通過
 - [ ] `/review-diff` 実行（必須）
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -169,10 +171,12 @@
 ### 自動テスト
 
 ```bash
-pnpm quality:changed --base $(git merge-base origin/develop HEAD) --no-shadow
+pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)
+pnpm test:e2e:shared-seed:local --project chromium-auth --spec e2e/auth/session-flow.spec.ts
+pnpm test:e2e:shared-seed:local --project chromium-auth --spec e2e/auth/session-subpages.spec.ts
 ```
 
-全件の検査は develop の6時間ごとの全件で確かめる。
+関連するテスト全体は PR の CI、全件は develop の6時間ごとの全件で確かめる。
 
 ### 手動テスト
 
