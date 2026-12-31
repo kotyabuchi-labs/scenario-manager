@@ -327,6 +327,42 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-detail-section-retry",
+        "title": "シナリオ詳細で読み込めなかった節を、「再試行」で取り直せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:f5d2a8ad8aa7a442c2bac9198f8ee4f88a025166fc7881d3f5183851c568367f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3dbfef18003b810d5e4c2efddb181415dc627ef7e0774c74b794771152963539",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7794aae8e7465ee0cbe5ab3538df82bd06694b86e08496d86013bb1e46f2f7af",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": []
       }
     ]
   }

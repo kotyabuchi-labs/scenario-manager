@@ -35,7 +35,7 @@ export const VideoRow = ({
 }: VideoRowProps) => {
   const { title } = video;
   const { siteName, thumbnailUrl } = describeVideo(video.videoUrl);
-  const labelContext = `${video.user.nickname}の投稿、${position}件目`;
+  const labelContext = `${video.user.nickname}の登録、${position}件目`;
 
   return (
     <Card asChild className={styles.videoRow} padding="sm" radius="md">
@@ -97,7 +97,7 @@ export const VideoRow = ({
           </a>
           <div className={styles.videoRow_meta}>
             <span>
-              {siteName}・投稿者:{' '}
+              {siteName}・登録:{' '}
               <Link
                 href={`/users/@${video.user.userName}`}
                 className={`group ${styles.userLink}`}

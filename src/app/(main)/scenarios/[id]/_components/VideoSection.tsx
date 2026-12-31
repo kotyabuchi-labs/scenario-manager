@@ -54,8 +54,11 @@ export const VideoSection = ({
     submit,
     remove,
     closeDialog,
+    checkList,
+    isSaveUnknown,
   } = useVideoChanges({
     submitRef,
+    headingRef,
     scenarioId,
     videos,
     registrableSessions,
@@ -103,7 +106,10 @@ export const VideoSection = ({
     deletedIndexRef.current = null;
     const row = listRef.current?.children[index];
     if (row instanceof HTMLElement) row.focus();
-    else headingRef.current?.focus();
+    else {
+      const heading = headingRef.current;
+      if (heading instanceof HTMLElement) heading.focus();
+    }
   };
 
   // 失敗して開き直したフォームは、開いたボタンを覚えていないので、閉じたら戻す。
@@ -180,6 +186,8 @@ export const VideoSection = ({
         initialValues={form.input}
         onSubmit={(input) => submit(input)}
         failure={failure}
+        isSaveUnknown={isSaveUnknown}
+        onCheckList={() => checkList()}
         submitRef={submitRef}
         onExitComplete={() => handleFormClosed()}
       />

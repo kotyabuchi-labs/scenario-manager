@@ -39,7 +39,7 @@ export const SessionSection = ({
 
   return (
     <div className={styles.section}>
-      <h2 id={headingId} className={styles.section_title}>
+      <h2 id={headingId} tabIndex={-1} className={styles.section_title}>
         関連セッション
       </h2>
 

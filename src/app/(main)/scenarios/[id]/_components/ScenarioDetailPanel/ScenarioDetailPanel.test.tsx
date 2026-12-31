@@ -34,6 +34,10 @@ import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { ok } from '@/types/result';
 
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock('../../actions');
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 
@@ -254,7 +258,7 @@ describe('ScenarioDetailPanel', () => {
     );
     expect(
       screen.getByRole('link', {
-        name: '【CoC】深海より還る声 前編を開く（はるかの投稿、1件目）',
+        name: '【CoC】深海より還る声 前編を開く（はるかの登録、1件目）',
       }),
     ).toHaveAttribute('href', videoFixture.videoUrl);
     expect(
@@ -288,7 +292,7 @@ describe('ScenarioDetailPanel', () => {
     const user = userEvent.setup();
     render(<ScenarioDetailPanel {...defaultProps} videos={[videoFixture]} />);
     const thumbnailLabel =
-      '【CoC】深海より還る声 前編を開く（はるかの投稿、1件目）';
+      '【CoC】深海より還る声 前編を開く（はるかの登録、1件目）';
     expect(
       screen.queryByRole('link', { name: thumbnailLabel }),
     ).not.toBeInTheDocument();
@@ -296,7 +300,7 @@ describe('ScenarioDetailPanel', () => {
     expect(toggle).not.toBeChecked();
     await user.click(
       screen.getByRole('button', {
-        name: 'ネタバレ表示（はるかの投稿、1件目）',
+        name: 'ネタバレ表示（はるかの登録、1件目）',
       }),
     );
     expect(screen.getByRole('link', { name: thumbnailLabel })).toHaveAttribute(

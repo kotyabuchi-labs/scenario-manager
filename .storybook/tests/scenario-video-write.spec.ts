@@ -119,9 +119,45 @@ test(
     // 押したボタンが行ごと消えるので、同じ位置に来た次の動画へフォーカスが移る。
     // Story では保存を待つ間だけ消えているので、押した直後に見る
     const next = rows.filter({ hasText: '深海卓 感想戦' });
-    await confirm.getByRole('button', { name: '削除する' }).click();
+    await confirm.getByRole('button', { name: '一覧から削除' }).click();
     await expect(rows).toHaveCount(3);
     await expect(next).toBeFocused();
     await expect(confirm).toBeHidden();
+  },
+);
+
+test(
+  '動画を登録できたか分からないとき、「一覧を確かめる」でフォームを閉じ、入力を残したまま開き直せる',
+  {
+    tag: [
+      '@case:storybook-scenario-video-check-list',
+      '@variant:desktop-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-scenarios-詳細--video-result-unknown');
+    const form = page.getByRole('dialog', { name: '動画を登録' });
+    const url = form.getByRole('textbox', {
+      name: /YouTube かニコニコ動画の URL/,
+    });
+    const title = form.getByRole('textbox', { name: /タイトル/ });
+    await button(page, '動画を登録').click();
+    await url.fill('https://youtu.be/8fKq2LmZx4A');
+    await title.fill('振り返り雑談');
+    await form.getByRole('button', { name: '登録する' }).click();
+
+    const alert = form.getByRole('alert');
+    await expect(
+      alert.getByText('動画を登録できたか確認できませんでした'),
+    ).toBeVisible();
+    await alert.getByRole('button', { name: '一覧を確かめる' }).click();
+    await expect(form).toBeHidden();
+    await expect(button(page, '動画を登録')).toBeFocused();
+
+    await button(page, '動画を登録').click();
+    await expect(alert).toHaveCount(0);
+    await expect(url).toHaveValue('https://youtu.be/8fKq2LmZx4A');
+    await expect(title).toHaveValue('振り返り雑談');
   },
 );

@@ -103,6 +103,8 @@ type SelectProps = {
   size?: ControlSize;
   /** リングに加えてフォーカス時に線と背景を変える場合は field。 */
   focusStyle?: FieldFocusStyle;
+  /** 閉じた欄の右端に添える、選択中の値の補足 */
+  valueNote?: string | undefined;
   /** トリガー先頭に表示するアイコン等 */
   prefix?: React.ReactNode;
   /** トリガーボタンのアクセシブル名 */
@@ -144,6 +146,7 @@ export const Select = ({
   variant = 'form',
   size,
   focusStyle,
+  valueNote,
   prefix,
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
@@ -181,6 +184,7 @@ export const Select = ({
             </span>
           )}
           <ValueText placeholder={placeholder} />
+          {valueNote && <span data-note>{valueNote}</span>}
           <Indicator>
             <CaretDown size={16} />
           </Indicator>

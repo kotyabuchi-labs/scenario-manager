@@ -1,11 +1,20 @@
 'use client';
 
 import { useId, useMemo } from 'react';
-import { type FieldErrors, useController, useForm } from 'react-hook-form';
+import {
+  type FieldErrors,
+  useController,
+  useForm,
+  useWatch,
+} from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isNil } from 'ramda';
 
-import { type VideoFormInput, videoFormSchema } from '../schema';
+import {
+  VIDEO_TITLE_MAX_LENGTH,
+  type VideoFormInput,
+  videoFormSchema,
+} from '../schema';
 import * as styles from './styles';
 
 import { FormField } from '@/components/elements/form-field';
@@ -34,9 +43,10 @@ const toSessionItem = ({
   schedule,
 }: RegistrableSession) => ({
   value: gameSessionId,
-  label: isNil(schedule)
-    ? sessionName
-    : `${sessionName}（${formatSessionDateLong(schedule.date)}）`,
+  label: sessionName,
+  ...(isNil(schedule)
+    ? {}
+    : { description: formatSessionDateLong(schedule.date) }),
 });
 
 /** プレイ動画の URL・タイトル・セッション・ネタバレの入力欄。 */
@@ -51,6 +61,7 @@ export const VideoForm = ({
   const urlId = `${fieldId}-url`;
   const urlErrorId = `${urlId}-error`;
   const titleId = `${fieldId}-title`;
+  const titleCountId = `${titleId}-count`;
   const titleErrorId = `${titleId}-error`;
   const spoilerId = `${fieldId}-spoiler`;
   const spoilerLabelId = `${spoilerId}-label`;
@@ -71,8 +82,11 @@ export const VideoForm = ({
     defaultValues: initialValues,
     errors: serverErrors,
   });
+  const title = useWatch({ control, name: 'title' });
   const { field: session } = useController({ control, name: 'sessionId' });
   const { field: spoiler } = useController({ control, name: 'spoiler' });
+
+  const sessionItems = sessions.map(toSessionItem);
 
   return (
     <form
@@ -115,14 +129,29 @@ export const VideoForm = ({
           placeholder="例: 【CoC】深海より還る声 前編"
           aria-required="true"
           aria-invalid={!isNil(errors.title)}
-          aria-describedby={isNil(errors.title) ? undefined : titleErrorId}
+          aria-describedby={
+            isNil(errors.title)
+              ? titleCountId
+              : `${titleCountId} ${titleErrorId}`
+          }
         />
+        <span
+          id={titleCountId}
+          className={styles.videoForm_titleCount}
+          data-invalid={!isNil(errors.title)}
+        >
+          {title.trim().length} / {VIDEO_TITLE_MAX_LENGTH}
+        </span>
       </FormField>
       <FormField label="セッション" required>
         <Select
           aria-label="セッション"
-          items={sessions.map(toSessionItem)}
+          items={sessionItems}
           value={[session.value]}
+          valueNote={
+            sessionItems.find(({ value }) => value === session.value)
+              ?.description
+          }
           onValueChange={({ value }) => {
             const [sessionId] = value;
             if (!isNil(sessionId)) session.onChange(sessionId);

@@ -32,7 +32,7 @@ const SAVED = { success: true, data: undefined };
 const SAVE_FAILED = {
   success: false,
   error: {
-    message: '動画を登録できませんでした。時間をおいてもう一度お試しください。',
+    message: '動画を登録できませんでした',
   },
 };
 const DUPLICATED = {

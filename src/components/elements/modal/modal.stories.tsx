@@ -92,6 +92,19 @@ export const WithAlert: Story = {
   },
 };
 
+export const WithAlertAction: Story = {
+  name: '警告と次の行動つき',
+  args: {
+    ...Default.args,
+    alert: 'シナリオ名を保存できたか確認できませんでした',
+    alertAction: (
+      <Button type="button" variant="outline" status="secondary" size="sm">
+        一覧を確かめる
+      </Button>
+    ),
+  },
+};
+
 const sections = Array.from({ length: 24 }, (_, index) => `第${index + 1}条`);
 
 export const LongContent: Story = {

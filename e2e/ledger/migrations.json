@@ -4385,6 +4385,36 @@
           "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
         }
       ]
+    },
+    {
+      "base": "14d7fb91c526a69f8a73d2e47f499230247eacd1",
+      "policy": [
+        {
+          "deltaId": "0a53fe96b92d9464c9cb37fbbe12b12e000c8d69737acdea4ea5a8cd3b066ea1",
+          "reason": "「投稿者」は動画の投稿者と読み違えるため、登録した人の名前で区別する約束（a11y.spoiler-button-registrant）に置き換えた。同じテストで新しい文言を確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.a11y.spoiler-button-registrant"
+        },
+        {
+          "deltaId": "2455636a421398ed177bc37b2f0798f78866fb34b6a32c64a25a1364855b8bc5",
+          "reason": "再読み込みを促す文をやめ、「一覧を確かめる」のボタンで示す約束（error.delete-unconfirmed・error.delete-check-list）に置き換えた。同じ失敗をコンポーネントのテストで確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.error.delete-unconfirmed"
+        },
+        {
+          "deltaId": "30e3593ecba2ddf76132e4c95b4614f131b6c90891753a244cacc6526bc34653",
+          "reason": "失敗の文から「時間をおいて」の案内を外し、できなかったことだけを示す約束（error.register-failed-plain）に置き換えた。一覧が戻ることと入力が残ることは、同じテストで確かめ続ける",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.error.register-failed-plain"
+        },
+        {
+          "deltaId": "5155f645c14502234b270eb6932a987e0d8294c4b5034e14f6dd2ce90ff380ac",
+          "reason": "「投稿者」は動画の投稿者と読み違えるため、登録した人の名前で区別する約束（a11y.link-name-registrant）に置き換えた。同じテストで新しい文言を確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.a11y.link-name-registrant"
+        },
+        {
+          "deltaId": "89c04908694983e36c6ebea59c46101dec66e5c240667edf2f66c6aaedbefa2a",
+          "reason": "再読み込みを促す文をやめ、「一覧を確かめる」のボタンで示す約束（error.register-unconfirmed・error.register-check-list）に置き換えた。同じ失敗をコンポーネントのテストで確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.error.register-unconfirmed"
+        }
+      ]
     }
   ]
 }

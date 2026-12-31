@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { describeVideo } from '../videoUrl';
+import * as styles from './styles';
 
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 
@@ -32,11 +33,16 @@ export const DeleteVideoDialog = ({
     }}
     title="プレイ動画を削除しますか？"
     description={
-      isNil(video)
-        ? null
-        : `「${video.title}」がプレイ動画の一覧から消えます。${describeVideo(video.videoUrl).siteName} の動画は消えません。`
+      isNil(video) ? null : (
+        <>
+          <strong className={styles.deleteVideo_title}>{video.title}</strong>
+          <span>
+            {describeVideo(video.videoUrl).siteName} の動画は残ります。
+          </span>
+        </>
+      )
     }
-    confirmLabel="削除する"
+    confirmLabel="一覧から削除"
     onConfirm={onDelete}
     onExitComplete={onExitComplete}
   />
