@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （「プレイ動画の節」「プレイ動画のダイアログ」ボード）
-- 関連する計画: [scenario-video-register](../../docs/plans/scenario-video-register.md)
+- 関連する計画: scenario-video-register（b984e343）
 
 ## 1. 目的
 
