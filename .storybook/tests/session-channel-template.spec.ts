@@ -37,7 +37,12 @@ test(
         .getByRole('group', { name: '自分のテンプレート' })
         .getByRole('option'),
     ).toHaveText([/^いつもの CoC 卓/, /^密談多めの卓/]);
+    // 一覧にフォーカスが移る前のキー操作は、一覧に届かない
+    await expect(page.getByRole('listbox')).toBeFocused();
     await page.keyboard.press('Home');
+    await expect(page.getByRole('option').first()).toHaveAttribute(
+      'data-highlighted',
+    );
     await pauseMockActions(page);
     await page.keyboard.press('Enter');
 

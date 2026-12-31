@@ -157,7 +157,12 @@ test(
       await expect(template).toContainText('標準');
       await template.focus();
       await page.keyboard.press('Enter');
+      // 一覧にフォーカスが移る前のキー操作は、一覧に届かない
+      await expect(page.getByRole('listbox')).toBeFocused();
       await page.keyboard.press('ArrowDown');
+      await expect(
+        page.getByRole('option', { name: /^シンプル/ }),
+      ).toHaveAttribute('data-highlighted');
       await page.keyboard.press('Enter');
       await expect(template).toContainText('シンプル');
       await expect(template).toBeFocused();
