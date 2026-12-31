@@ -82,6 +82,10 @@
     "actors": []
   },
   {
+    "id": "bottom-nav-stories",
+    "actors": []
+  },
+  {
     "id": "feedback-vote",
     "actors": ["creator-only", "outsider"]
   },

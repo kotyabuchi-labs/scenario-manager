@@ -5,11 +5,11 @@
 html {
   --font-noto-sans-jp: "Noto Sans JP Variable";
   /* スマホの下のナビ。画面の下に浮かぶカプセルと、右の丸いボタン */
-  --mobile-bottom-nav-bar-height: 68px;
+  --mobile-bottom-nav-bar-height: 64px;
   /* 下へ読み進めているときの縮んだ形の高さ */
   --mobile-bottom-nav-mini-height: 52px;
-  /* 画面の下端からカプセルまで。ホームバーのある端末はその分を足す */
-  --mobile-bottom-nav-gap: calc(20px + env(safe-area-inset-bottom));
+  /* 画面の下端からカプセルまで。左右の余白と同じ 16px に、ホームバーのある端末はその分を足す */
+  --mobile-bottom-nav-gap: calc(16px + env(safe-area-inset-bottom));
   /* 本文が下のナビに隠れないよう空ける高さ（カプセル＋下の余白＋本文との間 12px） */
   --mobile-bottom-nav-height: calc(
     var(--mobile-bottom-nav-bar-height) +

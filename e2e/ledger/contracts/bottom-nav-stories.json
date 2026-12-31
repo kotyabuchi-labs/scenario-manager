@@ -1,0 +1,41 @@
+[
+  {
+    "target": "module:src/components/blocks/BottomNav/BottomNav.tsx",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "幅320・375・430pxで、4つのタブのどれを選んでも、カプセルの左と丸いボタンの右の余白が16pxでそろい、カプセルと丸いボタンの高さが同じになる。どのタブも44px以上で、白いカプセルは選んでいるタブに重なる。375・430pxでは名前の左右に16px以上の余白があり、320pxでは名前を出さずに白いカプセルが正円になってアイコンが中央に来る。縮んだ形では、どの幅でも名前が出て高さがそろい、クイック操作のメニューは画面に収まる。",
+        "basis": [
+          "src/components/blocks/BottomNav/BottomNav.stories.tsx",
+          ".storybook/tests/bottom-nav-layout.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "four-tabs-320",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "four-tabs-375",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "four-tabs-430",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
