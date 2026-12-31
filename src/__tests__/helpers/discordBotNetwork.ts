@@ -57,11 +57,16 @@ export const installDiscordBotNetwork = (options: {
     options.existingChannels?.map((channel) => [channel.id, channel]),
   );
   const deliveredTo: string[] = [];
+  let commands: unknown = [];
   let sequence = 0;
   let fault: ((request: BotRequest) => BotRequestFault | null) | null = null;
 
   const respondAsDiscord = ({ method, path, body }: BotRequest): Response => {
     const [resource, id, child] = path.slice(1).split('/');
+    if (resource === 'applications' && child === 'commands') {
+      if (method === 'PUT') commands = JSON.parse(body);
+      return json(commands);
+    }
     if (method === 'GET' && resource === 'guilds') {
       if (child === 'channels') return json([...channels.values()]);
       if (child === 'members') return json({ roles: [] });

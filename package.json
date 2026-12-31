@@ -15,7 +15,6 @@
     "deploy": "opennextjs-cloudflare deploy",
     "bot:dev": "wrangler dev -c src/workers/discord-bot/wrangler.jsonc",
     "bot:deploy": "wrangler deploy -c src/workers/discord-bot/wrangler.jsonc",
-    "bot:register": "tsx src/workers/discord-bot/scripts/registerCommands.ts",
     "start": "next start",
     "lint": "biome lint --write",
     "format": "biome format --write",

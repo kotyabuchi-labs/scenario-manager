@@ -2,7 +2,7 @@ import { isRateLimited } from '../discordApi';
 
 /**
  * 1回の Cron で使うサブリクエスト（DB・Discord API 合計）の上限。
- * Workers 無料プランの上限（50/回）から余裕を引いた値
+ * Workers 無料プランの上限（50/回）から、同じ回に行うコマンドの登録（最大2回）と余裕を引いた値
  */
 export const MAX_SUBREQUESTS = 45;
 /**
