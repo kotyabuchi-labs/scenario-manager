@@ -13,7 +13,6 @@ import { VideoRow } from './VideoRow';
 
 import { Button } from '@/components/elements/button/button';
 import { Switch } from '@/components/elements/switch';
-import { cx } from '@/styled-system/css';
 
 import type { RegistrableSession, VideoLinkWithSession } from '../interface';
 
@@ -120,7 +119,7 @@ export const VideoSection = ({
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
-          className={cx(styles.section_title, styles.videoSection_title)}
+          className={styles.videoSection_title}
         >
           プレイ動画
         </h2>

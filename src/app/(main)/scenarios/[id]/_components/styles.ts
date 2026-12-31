@@ -1,4 +1,4 @@
-import { css } from '@/styled-system/css';
+import { css, cx } from '@/styled-system/css';
 
 // 関連セッション・プレイ動画
 export const section = css({
@@ -102,10 +102,13 @@ export const userLink = css({
 // ========================================
 // 動画行
 // ========================================
-export const videoSection_title = css({
-  mr: 'auto',
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
+export const videoSection_title = cx(
+  section_title,
+  css({
+    mr: 'auto',
+    _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  }),
+);
 
 // スマホでは、見出しと登録のボタンの下の行に置く
 export const videoSection_spoilerSwitch = css({
@@ -219,9 +222,10 @@ export const videoRow_title = css({
 });
 
 // 削除したあとにフォーカスを受ける
-export const videoRow = css({
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
-});
+export const videoRow = cx(
+  relatedCard,
+  css({ _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' } }),
+);
 
 export const videoRow_meta = css({
   display: 'flex',

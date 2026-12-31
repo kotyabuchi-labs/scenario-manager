@@ -6,7 +6,6 @@ import { describeVideo } from '../videoUrl';
 import * as styles from './styles';
 
 import { Card } from '@/components/elements/card/card';
-import { cx } from '@/styled-system/css';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { VideoLinkWithSession } from '../interface';
@@ -39,12 +38,7 @@ export const VideoRow = ({
   const labelContext = `${video.user.nickname}の投稿、${position}件目`;
 
   return (
-    <Card
-      asChild
-      className={cx(styles.relatedCard, styles.videoRow)}
-      padding="sm"
-      radius="md"
-    >
+    <Card asChild className={styles.videoRow} padding="sm" radius="md">
       <li tabIndex={-1}>
         <div className={styles.videoRow_thumbnail}>
           {video.spoiler && !isRevealed ? (
