@@ -139,8 +139,12 @@
   statement: アカウントの欄の「ログアウト」を押すと、ログアウトしてトップ（/）へ移り、ヘッダーにログインの入口が表示される
 - id: settings.account.logout-failed
   kind: behavior
-  status: active
+  status: retired
   statement: ログアウトに失敗すると、アプリ設定に留まり、「ログアウトできませんでした。時間をおいてもう一度お試しください」と表示され、もう一度「ログアウト」を押せる
+- id: settings.account.logout-failed-message
+  kind: behavior
+  status: active
+  statement: ログアウトに失敗すると、アプリ設定に留まり、「ログアウトできませんでした」と表示され、もう一度「ログアウト」を押せる
 ```
 
 ## 6. 業務ルールと不変条件

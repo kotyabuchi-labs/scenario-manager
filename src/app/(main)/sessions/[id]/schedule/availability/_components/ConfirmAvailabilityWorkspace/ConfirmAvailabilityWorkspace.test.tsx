@@ -333,7 +333,7 @@ describe('日程の確定の作業面', () => {
     await user.click(bar.getByRole('button', { name: '日程を確定' }));
 
     expect(await bar.findByRole('alert')).toHaveTextContent(
-      '日程を確定できませんでした。再度お試しください。',
+      '日程を確定できませんでした',
     );
     expect(bar.getByRole('status')).toBeEmptyDOMElement();
     expect(getSelectedSchedule().getAllByRole('listitem')).toHaveLength(1);

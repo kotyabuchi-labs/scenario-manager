@@ -229,7 +229,7 @@ describe('アカウントの欄', () => {
 
   it(
     'ログアウトに失敗すると、アプリ設定に留まって知らせ、もう一度押せる',
-    { meta: { criteria: ['settings.account.logout-failed'] } },
+    { meta: { criteria: ['settings.account.logout-failed-message'] } },
     async () => {
       vi.mocked(logout).mockResolvedValue(err(null));
       const user = await openPage();
@@ -238,9 +238,7 @@ describe('アカウントの欄', () => {
       await user.click(button);
 
       expect(
-        await screen.findByText(
-          'ログアウトできませんでした。時間をおいてもう一度お試しください',
-        ),
+        await screen.findByText('ログアウトできませんでした'),
       ).toBeVisible();
       expect(
         screen.getByRole('heading', { level: 1, name: 'アプリ設定' }),
@@ -249,17 +247,11 @@ describe('アカウントの欄', () => {
       vi.mocked(logout).mockReturnValue(retry.promise);
       await user.click(button);
       await waitFor(() =>
-        expect(
-          screen.queryByText(
-            'ログアウトできませんでした。時間をおいてもう一度お試しください',
-          ),
-        ).toBeNull(),
+        expect(screen.queryByText('ログアウトできませんでした')).toBeNull(),
       );
       await act(async () => retry.reject(new Error('Failed to fetch')));
       expect(
-        await screen.findByText(
-          'ログアウトできませんでした。時間をおいてもう一度お試しください',
-        ),
+        await screen.findByText('ログアウトできませんでした'),
       ).toBeVisible();
       expect(logout).toHaveBeenCalledTimes(2);
     },

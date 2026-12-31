@@ -590,7 +590,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -603,7 +603,7 @@
           },
           {
             "id": "viewer-unavailable",
-            "expectation": "確認できなかったことと時間をおいて再度試す案内だけが出る",
+            "expectation": "確認できなかったことだけが出る",
             "evidence": [
               {
                 "unit": "scenario-edit-page-viewer-unavailable"
@@ -709,7 +709,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "save-failed",
@@ -833,7 +833,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -943,11 +943,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "viewer-unavailable",
-            "expectation": "確認できなかったことと時間をおいて再度試す案内だけが出て、DB の生のエラー文は出ない",
+            "expectation": "確認できなかったことだけが出て、DB の生のエラー文は出ない",
             "evidence": [
               {
                 "unit": "scenario-edit-viewer-unavailable-retry"

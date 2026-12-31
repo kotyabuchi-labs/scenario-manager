@@ -279,8 +279,7 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
           expect(result).toEqual({
             success: false,
             error: {
-              message:
-                '通知の設定を保存できませんでした。もう一度お試しください',
+              message: '通知の設定を保存できませんでした',
             },
           });
           expect(await readFixtureUsers(fixture)).toEqual(before);
@@ -540,8 +539,7 @@ describe.sequential('Discord DM通知の設定の利用者JWT境界', () => {
             ).toEqual({
               success: false,
               error: {
-                message:
-                  '通知の設定を保存できませんでした。もう一度お試しください',
+                message: '通知の設定を保存できませんでした',
               },
             });
           expect(await readOptOuts(fixture)).toEqual([]);

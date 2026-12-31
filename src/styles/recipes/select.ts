@@ -51,6 +51,11 @@ export const select = defineSlotRecipe({
         flexShrink: 0,
         color: 'icon.muted',
       },
+      '& [data-note]': {
+        flexShrink: 0,
+        fontSize: 'xs',
+        color: 'text.secondary',
+      },
     },
     valueText: {
       // prefix があっても値を左詰めで indicator を右端に保つ

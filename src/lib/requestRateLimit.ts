@@ -31,7 +31,7 @@ export const limitRequest = async (
   if (isNil(outcome) || outcome.success) return null;
 
   return new NextResponse(
-    'アクセスが集中しています。しばらく待ってからもう一度お試しください。',
+    'アクセスが集中しています。1分たつと、また開けます。',
     {
       status: 429,
       headers: { 'Retry-After': String(REQUEST_RATE_LIMIT_PERIOD_SECONDS) },

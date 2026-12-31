@@ -35,14 +35,14 @@ vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
+  useRouter: () => ({ refresh: vi.fn() }),
 }));
 
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
 vi.setConfig({ testTimeout: 20_000 });
 
 const VIEWER = { userId: 'viewer', nickname: 'わたし', avatar: null };
-const SAVE_ERROR =
-  'レビューを保存できませんでした。時間をおいてもう一度お試しください。';
+const SAVE_ERROR = 'レビューを保存できませんでした';
 const SAVE_UNKNOWN =
   'レビューを保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。';
 const VIEWER_FAILURES: SaveFailure[] = [
@@ -453,8 +453,8 @@ describe('レビューの投稿', () => {
     {
       meta: {
         criteria: [
-          'scenarios.review.error.save-failed',
-          'scenarios.review.error.played-post-failed',
+          'scenarios.review.error.save-failed-message',
+          'scenarios.review.error.played-post-failed-message',
           'scenarios.review.a11y.form-errors#save-failure',
         ],
         commonEvidence: [
@@ -755,7 +755,7 @@ describe('自分のレビューの編集と削除', () => {
     {
       meta: {
         criteria: [
-          'scenarios.review.error.save-failed',
+          'scenarios.review.error.save-failed-message',
           'scenarios.review.error.save-unknown',
         ],
         commonEvidence: ['review-submit-edit-failed'],

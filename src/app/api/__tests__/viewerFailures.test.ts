@@ -160,8 +160,7 @@ describe('ログインを必要とするデータの HTTP での取得', () => {
       },
     },
     async () => {
-      const message =
-        '利用者を確認できませんでした。時間をおいて再度お試しください';
+      const message = '利用者を確認できませんでした';
       maybeSingle.mockResolvedValue({
         data: null,
         error: { message: 'relation users does not exist', code: '42P01' },

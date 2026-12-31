@@ -45,7 +45,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "固定情報/Providerの表示。画面固有のデータ取得・認証照会を伴わない",
           "reference": "src/app/(main)/about/page.tsx"

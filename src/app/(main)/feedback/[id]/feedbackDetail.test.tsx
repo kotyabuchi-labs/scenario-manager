@@ -1749,7 +1749,7 @@ describe('運営による削除', () => {
       const answers = [
         [
           () => Response.json({ message: 'down' }, { status: 500 }),
-          '利用者を確認できませんでした。時間をおいて再度お試しください',
+          '利用者を確認できませんでした',
         ],
         [
           () => Response.json([]),

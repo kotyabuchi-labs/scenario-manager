@@ -83,11 +83,10 @@ const failures = [
       vi.mocked(getCurrentUserId).mockResolvedValueOnce(
         err({
           reason: 'unavailable',
-          message:
-            '利用者を確認できませんでした。時間をおいて再度お試しください',
+          message: '利用者を確認できませんでした',
         }),
       ),
-    '利用者を確認できませんでした。時間をおいて再度お試しください',
+    '利用者を確認できませんでした',
   ],
 ] as const;
 

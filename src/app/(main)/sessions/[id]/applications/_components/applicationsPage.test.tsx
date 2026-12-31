@@ -316,7 +316,7 @@ describe('参加申請の管理画面を開ける人', () => {
       refresh.mockImplementation(() => page.refresh(allApplications));
 
       expect(screen.getByRole('alert')).toHaveTextContent(
-        /^権限を確認できませんでした。時間をおいて再度お試しください再試行$/,
+        /^権限を確認できませんでした再試行$/,
       );
       expect(getApplications).not.toHaveBeenCalled();
       expect(screen.queryByText(/申請はありません/)).toBeNull();

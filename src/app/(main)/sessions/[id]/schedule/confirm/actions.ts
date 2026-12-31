@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { SCHEDULE_CONFIRM_FAILED_MESSAGE } from '../failureMessages';
 import { replaceConfirmedScheduleTimeBlocks } from './adapter';
 import { confirmScheduleTimeBlocksSchema } from './schema';
 
@@ -21,8 +22,6 @@ export const confirmScheduleTimeBlocksAction = async (
   sessionId: string,
   data: ConfirmScheduleTimeBlocksValues,
 ): Promise<Result<ConfirmedScheduleTimeBlockRow[], SaveFailure>> => {
-  const failureMessage =
-    '日程を保存できませんでした。時間を置いて再試行してください';
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -41,7 +40,9 @@ export const confirmScheduleTimeBlocksAction = async (
       parsed.data,
     );
     if (!result.success) {
-      return err(toActionFailure(result.error, failureMessage));
+      return err(
+        toActionFailure(result.error, SCHEDULE_CONFIRM_FAILED_MESSAGE),
+      );
     }
 
     revalidateSession(sessionId);
@@ -49,7 +50,7 @@ export const confirmScheduleTimeBlocksAction = async (
 
     return ok(result.data);
   } catch (e) {
-    logger.error`${failureMessage}: ${e}`;
-    return err({ message: failureMessage });
+    logger.error`${SCHEDULE_CONFIRM_FAILED_MESSAGE}: ${e}`;
+    return err({ message: SCHEDULE_CONFIRM_FAILED_MESSAGE });
   }
 };

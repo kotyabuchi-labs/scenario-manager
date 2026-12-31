@@ -24,6 +24,8 @@ const meta = {
     initialValues: { ...filled, videoUrl: '', title: '', spoiler: false },
     onSubmit: fn(),
     failure: null,
+    isSaveUnknown: false,
+    onCheckList: fn(),
     submitRef: { current: null },
     onExitComplete: fn(),
   },
@@ -56,11 +58,25 @@ export const SaveFailed: Story = {
   name: '登録に失敗',
   args: {
     initialValues: filled,
-    failure: {
-      message:
-        '動画を登録できませんでした。時間をおいてもう一度お試しください。',
-    },
+    failure: { message: '動画を登録できませんでした' },
   },
+};
+
+const unknown = {
+  initialValues: filled,
+  failure: { message: '動画を登録できたか確認できませんでした' },
+  isSaveUnknown: true,
+};
+
+export const SaveUnknown: Story = {
+  name: '登録できたか分からない',
+  args: unknown,
+};
+
+export const SaveUnknownMobile: Story = {
+  name: '登録できたか分からない（スマホ）',
+  args: unknown,
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 
 export const Invalid: Story = {

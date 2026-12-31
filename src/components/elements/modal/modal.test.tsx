@@ -209,15 +209,13 @@ describe('Modal', () => {
 
   it('失敗の帯を role="alert" でボタンのすぐ上に表示する', async () => {
     await openModal({
-      alert: '送信できませんでした。もう一度お試しください。',
+      alert: '送信できませんでした',
       footer: <button type="button">送信する</button>,
     });
 
     const alert = screen.getByRole('alert');
     const submit = screen.getByRole('button', { name: '送信する' });
-    expect(alert).toHaveTextContent(
-      '送信できませんでした。もう一度お試しください。',
-    );
+    expect(alert).toHaveTextContent('送信できませんでした');
     expect(alert.nextElementSibling).toContainElement(submit);
   });
 

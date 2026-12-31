@@ -27,7 +27,7 @@ vi.mock('../adapter', () => ({
 const FEEDBACK_ID = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 const UNAVAILABLE = err({
   reason: 'unavailable',
-  message: '利用者を確認できませんでした。時間をおいて再度お試しください',
+  message: '利用者を確認できませんでした',
 });
 
 beforeEach(() => {

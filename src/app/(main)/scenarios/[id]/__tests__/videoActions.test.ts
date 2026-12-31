@@ -37,8 +37,7 @@ const INPUT = {
   sessionId: '01K00000000000000000000003',
   spoiler: false,
 };
-const SAVE_FAILED =
-  '動画を登録できませんでした。時間をおいてもう一度お試しください。';
+const SAVE_FAILED = '動画を登録できませんでした';
 
 /** DB が決まった応答だけを返すようにつなぐ。届いたリクエストを返す。 */
 const connect = (body: unknown = { message: CAUSE }, status = 500) => {

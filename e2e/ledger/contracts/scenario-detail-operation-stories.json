@@ -723,5 +723,80 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:f5d2a8ad8aa7a442c2bac9198f8ee4f88a025166fc7881d3f5183851c568367f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで、関連セッションの節の「再試行」を押すと、待つ間は読み込み中になり、もう一度失敗すると失敗の文に戻り、取り直せると節の内容が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-detail-operations.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3dbfef18003b810d5e4c2efddb181415dc627ef7e0774c74b794771152963539",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで、レビューの節の「再試行」を押すと、待つ間は読み込み中になり、もう一度失敗すると失敗の文に戻り、取り直せると節の内容が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-detail-operations.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7794aae8e7465ee0cbe5ab3538df82bd06694b86e08496d86013bb1e46f2f7af",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのシナリオ詳細Storyで、プレイ動画の節の「再試行」を押すと、待つ間は読み込み中になり、もう一度失敗すると失敗の文に戻り、取り直せると節の内容が出る。",
+        "basis": [
+          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
+          ".storybook/tests/scenario-detail-operations.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]
