@@ -53,6 +53,12 @@ type IsolatedCheckOptions<Evidence> = {
     lease: EnvironmentLease;
   }) => Evidence;
 };
+/**
+ * CI では trace を保存しない（docs/testing/e2e-quality.md）ので、記録もしない。
+ * 記録はテストごとに CPU を使い、isolated を約1割遅くする。手元では設定のとおり失敗時に残す。
+ */
+const traceArguments = () =>
+  process.env.GITHUB_ACTIONS === 'true' ? ['--trace', 'off'] : [];
 const runtimeSchema = z.object({ dockerHost: z.string() });
 
 /** 専用DB・本番app・browserの所有と後始末を共通化する。業務結果は呼出側で照合する。 */
@@ -177,6 +183,7 @@ export const runIsolatedCheck = async <Evidence extends { issues: unknown[] }>(
                     'test',
                     '--config',
                     options.config,
+                    ...traceArguments(),
                     ...filterArgs,
                   ],
                   {

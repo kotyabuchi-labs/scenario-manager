@@ -89,6 +89,22 @@ it('全shardをplannerの空判定で起動し、同attemptの成果物をgate�
   }
 });
 
+it('専用Supabaseを使うjobは、準備の前にイメージの先取りを裏で始める', () => {
+  // 後の手順で始めると、起動のときに取得を待つ。裏で動かせば、先取りの失敗ではjobが落ちず、CLIが取り直す。
+  const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
+  const usesSupabase = jobs.filter((job) => job.includes('setup-supabase\n'));
+  expect(usesSupabase).toHaveLength(7);
+  for (const job of usesSupabase)
+    expect(job).toMatch(
+      /^ {6}- \*checkout\n(?: {6}#.*\n)* {6}- [*&]prefetch-images$/mu,
+    );
+  expect(
+    workflow.match(/^ {8}run: .*prefetch-supabase-images\.sh .*$/gmu),
+  ).toEqual([
+    '        run: nohup bash scripts/ci/prefetch-supabase-images.sh > "$RUNNER_TEMP/supabase-images.log" 2>&1 &',
+  ]);
+});
+
 it('各ownerの成功証跡をgateに転送する', () => {
   const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
   const aggregate = jobs.find((job) => job.startsWith('e2e-aggregate:'));
