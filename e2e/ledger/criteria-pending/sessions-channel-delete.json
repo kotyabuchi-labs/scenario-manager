@@ -1,0 +1,22 @@
+[
+  "sessions.channel-delete.a11y.dialog",
+  "sessions.channel-delete.access.manager-only",
+  "sessions.channel-delete.done.closed",
+  "sessions.channel-delete.done.reselect",
+  "sessions.channel-delete.error.already-gone",
+  "sessions.channel-delete.error.request-failed",
+  "sessions.channel-delete.error.stopped",
+  "sessions.channel-delete.limit.requests",
+  "sessions.channel-delete.recreate.after-manual",
+  "sessions.channel-delete.recreate.deleting",
+  "sessions.channel-delete.recreate.remaining",
+  "sessions.channel-delete.request.confirm",
+  "sessions.channel-delete.request.persists",
+  "sessions.channel-delete.request.shown-at-once",
+  "sessions.channel-delete.rule.closed-after-manual",
+  "sessions.channel-delete.rule.converges",
+  "sessions.channel-delete.rule.keeps-added",
+  "sessions.channel-delete.rule.no-sync",
+  "sessions.channel-delete.rule.removes-created",
+  "sessions.channel-delete.rule.starts-without-call"
+]
