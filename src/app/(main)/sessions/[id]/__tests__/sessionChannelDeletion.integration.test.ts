@@ -16,6 +16,8 @@ import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integ
 import type { Actor } from '@/__tests__/helpers/sessionsIntegration';
 
 const REQUEST = 'rpc:request_session_channel_deletion';
+/** Bot のコマンドが使う、頼んだ人を渡す関数 */
+const WRITE = 'rpc:write_session_channel_deletion';
 const NAME = '卓';
 const CATEGORY = '200000000000000001';
 const INSUFFICIENT_PRIVILEGE = '42501';
@@ -212,6 +214,8 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
           );
           completeIntegrationCheck(evidence, REQUEST, 'authorization');
           completeIntegrationCheck(evidence, REQUEST, 'rls');
+          completeIntegrationCheck(evidence, WRITE, 'authorization');
+          completeIntegrationCheck(evidence, WRITE, 'rls');
         });
       },
     );
@@ -241,6 +245,9 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
         expect((await requestDirectly('creator-only')).error?.code).toBe(
           NOT_FOUND,
         );
+        expect((await requestAsBot('creator-only', CATEGORY)).error?.code).toBe(
+          NOT_FOUND,
+        );
         expect(await request('creator-only')).toEqual(DONE);
 
         await withCreatedChannels(
@@ -248,6 +255,9 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
           sessionId,
           async () => {
             const creating = await record();
+            expect(
+              (await requestAsBot('creator-only', CATEGORY)).error?.code,
+            ).toBe(NOT_FOUND);
             expect((await requestDirectly('creator-only')).error?.code).toBe(
               NOT_FOUND,
             );
@@ -270,11 +280,18 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
 
             const current = await requestAsBot('creator-only', CATEGORY);
             expect(current.error).toBeNull();
-            expect((await record())?.deletion_requested_at).not.toBeNull();
+            const requested = await record();
+            expect(requested?.deletion_requested_at).not.toBeNull();
+            // 頼み直しても、最初に頼んだ時刻のまま残る
+            const again = await requestAsBot('creator-only', CATEGORY);
+            expect(again.error).toBeNull();
+            expect(await record()).toEqual(requested);
           },
           RECORD,
         );
         completeIntegrationCheck(evidence, REQUEST, 'validation');
+        completeIntegrationCheck(evidence, WRITE, 'validation');
+        completeIntegrationCheck(evidence, WRITE, 'persist');
       });
     },
   );

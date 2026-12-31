@@ -199,6 +199,90 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["settings.dm.kind-delivery"]
+      },
+      {
+        "caseId": "discord-channel-requested-deletion",
+        "title": "頼まれたチャンネルだけを消し、途中で失敗しても続きから消す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/startRequestedDeletion",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/startRequestedDeletion",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/startRequestedDeletion",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.channel-delete.recreate.after-manual",
+          "sessions.channel-delete.rule.converges#failure",
+          "sessions.channel-delete.rule.keeps-added",
+          "sessions.channel-delete.rule.removes-created"
+        ]
+      },
+      {
+        "caseId": "discord-channel-deletion-follow-up",
+        "title": "主催者でない人のコマンドでは消えず、頼まれた削除は定期の処理が終わらせる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.channel-delete.access.command",
+          "sessions.channel-delete.access.command-submit",
+          "sessions.channel-delete.rule.closed-after-manual",
+          "sessions.channel-delete.rule.converges#budget",
+          "sessions.channel-delete.rule.no-sync",
+          "sessions.channel-delete.rule.starts-without-call"
+        ]
       }
     ]
   }

@@ -86,7 +86,7 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
 - id: sessions.channel-delete.recreate.remaining
   kind: behavior
   status: active
-  statement: Bot が作ったチャンネルかカテゴリが1つでも残っているときに「/channels」を実行すると、チャンネルは作られず、先に「/channels-delete」かセッション詳細で削除することを促す返信と、そのセッションへのリンクが届く
+  statement: Bot が作ったチャンネルかカテゴリが1つでも残っているときに「/channels」を実行すると、チャンネルは作られず、先に「/channels-delete」かセッション詳細（別のサーバーに残っているときはセッション詳細だけ）で削除することを促す返信と、そのセッションへのリンクが届く
 - id: sessions.channel-delete.recreate.deleting
   kind: behavior
   status: active
@@ -128,6 +128,11 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
   kind: invariant
   status: active
   statement: 1回の処理に収まらなかった分と、Discord の一時的な失敗で残った分は、次の処理が続きから消す
+  conditions:
+    - id: budget
+      expectation: 1回の処理に収まらなかった分は、次の処理が続きから消す
+    - id: failure
+      expectation: Discord の一時的な失敗で残った分は、次の処理が続きから消す
 - id: sessions.channel-delete.rule.starts-without-call
   kind: invariant
   status: active
@@ -179,6 +184,13 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
   kind: constraint
   status: active
   statement: 25個のチャンネルの削除の1回の処理（コマンドから頼んだときの返信を含む）と、手で消したあとの25個のチャンネルの作り直しは、どちらも外部への呼び出しの上限（50回）に収まる
+  conditions:
+    - id: delete
+      expectation: 25個のチャンネルの削除の1回の処理が、外部への呼び出しの上限に収まる
+    - id: command
+      expectation: コマンドから頼んだ25個のチャンネルの削除が、返信を含めて外部への呼び出しの上限に収まる
+    - id: recreate
+      expectation: 手で消したあとの25個のチャンネルの作り直しが、外部への呼び出しの上限に収まる
 ```
 
 ## 9. 決定事項

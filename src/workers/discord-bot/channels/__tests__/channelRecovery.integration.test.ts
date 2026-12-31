@@ -7,13 +7,13 @@ import { CHANNEL_MAINTENANCE_CRON } from '../../schedules';
 import {
   installDiscordBotNetwork,
   runBotAt,
-  toSnowflake,
 } from '@/__tests__/helpers/discordBotNetwork';
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
   createIntegrationAdminClient,
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
+import { toSnowflake } from '@/__tests__/helpers/snowflake';
 
 vi.mock('cloudflare:workers', () => ({
   waitUntil: vi.fn(),

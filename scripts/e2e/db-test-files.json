@@ -274,6 +274,10 @@
       "reason": "所有fixtureと専用DBで、Botのチャンネル作成が途中で失敗しても、その場か定期処理で片付くことを検証する。Discord APIだけを偽物に置き換える。"
     },
     {
+      "path": "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、Botが頼まれたセッションのチャンネルだけを消し、途中で失敗しても続きから消せること、手で消したあとに作り直せることを検証する。Discord APIだけを偽物に置き換える。"
+    },
+    {
       "path": "src/workers/discord-bot/channels/__tests__/sessionTemplate.integration.test.ts",
       "reason": "所有fixtureと専用DBで、Botがテンプレートの指定の有無に応じて、選んだものかセッションに選ばれた構成で作ること、他人のテンプレートを指定できないことを検証する。Discord APIだけを偽物に置き換える。"
     },

@@ -6,7 +6,9 @@ import {
 } from 'discord-api-types/v10';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SUBREQUEST_LIMIT } from '../../__tests__/fakeBotWorld';
 import { routeInteraction } from '../../interactions';
+import { LARGEST_TEMPLATE } from './largestTemplate';
 
 import { waitUntil } from 'cloudflare:workers';
 
@@ -22,8 +24,6 @@ const env = {
   SUPABASE_URL: 'https://db.example.test',
   SUPABASE_SERVICE_ROLE_KEY: 'key',
 } as DiscordBotEnv;
-/** Workers の無料プランで、1回の処理が外部を呼べる回数 */
-const SUBREQUEST_LIMIT = 50;
 const SESSION = '01J00000000000000000000001';
 const GM = '01J00000000000000000000002';
 const TEMPLATE = '01J00000000000000000000003';
@@ -37,24 +37,6 @@ const SPECTATORS = Array.from({ length: 4 }, (_, index) => ({
   user_id: `01J0000000000000000000020${index}`,
   discord_account_id: `30000000000000001${index}`,
 }));
-
-/** 8人のセッションで、作れる上限の25個になるテンプレート */
-const LARGEST_TEMPLATE = [
-  ...['PC', 'HO', '個別'].map((name) => ({
-    name,
-    kind: 'text',
-    audience: 'per_player',
-    readOnly: false,
-    slots: [],
-  })),
-  {
-    name: '一般',
-    kind: 'text',
-    audience: 'players',
-    readOnly: false,
-    slots: [],
-  },
-];
 
 type Call = { method: string; url: URL; body: string };
 type Handler = (call: Call) => Response | null;

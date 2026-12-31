@@ -191,5 +191,162 @@
         "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
       }
     ]
+  },
+  {
+    "target": "rpc:write_session_channel_deletion",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "主催者の ID と、確認したカテゴリの ID を渡すと、依頼の時刻が記録に入る。頼み直しても最初に頼んだ時刻のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "管理用の接続でも、渡した利用者が主催者でなければ 42501 で拒否され、記録は変わらない。利用者の JWT では実行できない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "利用者の JWT では、主催者でも実行の権限が無く、42501 で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "作成済みのチャンネルが無いか作成中なら PT404、渡したカテゴリが今の記録と違えば PT409 になり、記録は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-delete.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+          "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "atomicity",
+        "reason": "書き換えるのはセッションにつき1行だけで、途中の状態が残らない",
+        "reference": "supabase/migrations/20261231120000_request_session_channel_deletion.sql"
+      }
+    ]
   }
 ]

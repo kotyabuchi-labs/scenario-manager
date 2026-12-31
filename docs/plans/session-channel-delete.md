@@ -81,7 +81,7 @@
 
 ### Step 2-1. 頼まれた削除を行う
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-delete.rule.removes-created`、`sessions.channel-delete.rule.keeps-added`、`sessions.channel-delete.rule.converges`、`sessions.channel-delete.rule.starts-without-call`、`sessions.channel-delete.rule.no-sync`、`sessions.channel-delete.limit.requests`（削除の分）
 - 対象ファイル: `src/workers/discord-bot/{wrangler.jsonc,schedules.ts,index.ts}`、`channels/{deletion,requestedDeletion,maintenanceRepository,budget}.ts`、`channels/__tests__/requestedDeletion.test.ts`
@@ -89,7 +89,7 @@
 
 ### Step 2-2. 手で消したあとの作り直し
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-delete.recreate.after-manual`、`sessions.channel-delete.recreate.remaining`、`sessions.channel-delete.recreate.deleting`、`sessions.channel-delete.limit.requests`（作り直しの分）
 - 対象ファイル: `channels/{repository,service,types,guildAccess}.ts`、`commands/__tests__/channelsCreate.test.ts`
@@ -97,14 +97,14 @@
 
 ### Step 2-3. 手で消したあとの終了・中止
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-delete.rule.closed-after-manual`
 - 対象ファイル: `channels/deletion.ts`、`channels/__tests__/maintenance.test.ts`、`.claude/requirements/requirements-discord-channels.md`
 
 ### Step 2-4. `/channels-delete`
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-delete.access.command`、`sessions.channel-delete.access.command-submit`、`sessions.channel-delete.command.choices`、`sessions.channel-delete.command.confirm`、`sessions.channel-delete.command.cancel`、`sessions.channel-delete.command.stale`、`sessions.channel-delete.command.result`、`sessions.channel-delete.error.command-none`、`sessions.channel-delete.limit.requests`（コマンドの分）
 - 対象ファイル: `interactions.ts`（ボタンの振り分け）、`discordApi.ts`（返信にボタンを付ける）、`commands/{definitions,channelsDelete,channelsRepository}.ts`、`commands/__tests__/channelsDelete.test.ts`、`commands/__tests__/registration.test.ts`
@@ -112,12 +112,12 @@
 
 ### Review Checkpoint: Batch 2
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] 前提条件の「手元で流すもの」が通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] 前提条件の「手元で流すもの」が通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 3: セッション詳細と PR
 

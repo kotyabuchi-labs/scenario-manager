@@ -68,6 +68,16 @@
             "target": "rpc:request_session_channel_deletion",
             "aspect": "rls",
             "layer": "integration"
+          },
+          {
+            "target": "rpc:write_session_channel_deletion",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:write_session_channel_deletion",
+            "aspect": "rls",
+            "layer": "integration"
           }
         ],
         "executions": [
@@ -120,6 +130,16 @@
         "checks": [
           {
             "target": "rpc:request_session_channel_deletion",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:write_session_channel_deletion",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:write_session_channel_deletion",
             "aspect": "validation",
             "layer": "integration"
           }
