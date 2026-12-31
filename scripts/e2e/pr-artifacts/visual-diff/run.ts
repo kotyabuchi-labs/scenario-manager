@@ -30,7 +30,7 @@ import type { ShotStore } from './shotStore';
 
 /** 撮る Story の上限。ページの Story を先に数える。 */
 const MAX_STORIES = 80;
-/** Artifacts の本文の上限（実測で 14MB まで通る）より十分小さくする。 */
+/** Artifacts の本文に載せる大きさの上限。2026-12-31 に約5MB の本文が HTTP 422 で断られ、通る大きさを測り直している。 */
 const MAX_REPORT_BYTES = 8 * 1024 * 1024;
 /** 同時に開くページの数。CI のランナーは 4 コア。 */
 const CONCURRENCY = 4;
