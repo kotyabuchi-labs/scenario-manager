@@ -1,7 +1,8 @@
 import { composeStories } from '@storybook/react';
-import { render, screen, within } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockPush = vi.fn();
 
@@ -31,11 +32,26 @@ vi.mock('../FeedbackModal', () => ({
 
 import * as stories from './SpeedDialFAB.stories';
 
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { LEAVE_REQUEST, LeaveRequest } from '@/lib/leaveGuard';
+import { makeQueryClient } from '@/lib/queryClient';
+
+import type { PropsWithChildren } from 'react';
 
 const { Authenticated, Unauthenticated } = composeStories(stories);
 
+const QueryWrapper = ({ children }: PropsWithChildren) => (
+  <QueryClientProvider client={makeQueryClient({ retry: false })}>
+    {children}
+  </QueryClientProvider>
+);
+
 describe('SpeedDialFAB', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   beforeEach(() => {
     mockPush.mockClear();
   });
@@ -59,7 +75,7 @@ describe('SpeedDialFAB', () => {
       render(<Authenticated />);
       const fab = screen.getByRole('button', { name: 'メニューを開く' });
       await user.click(fab);
-      await user.click(screen.getByRole('button', { name: 'シナリオ検索' }));
+      await user.click(screen.getByRole('button', { name: '募集を探す' }));
 
       // 確認を取りやめたときに戻れるよう、隠れない要素にフォーカスがある
       expect(fab).toHaveFocus();
@@ -69,7 +85,7 @@ describe('SpeedDialFAB', () => {
       if (!(request instanceof LeaveRequest))
         throw new Error('離れる合図が届いていません');
       request.leave();
-      expect(mockPush).toHaveBeenCalledExactlyOnceWith('/scenarios');
+      expect(mockPush).toHaveBeenCalledExactlyOnceWith('/recruitments');
     });
   });
 
@@ -304,4 +320,41 @@ describe('SpeedDialFAB', () => {
       expect(items.length).toBeGreaterThan(0);
     });
   });
+
+  it(
+    '「シナリオ検索」を押すと、画面を移らずにクイック検索が開き、閉じるとメニューのボタンにフォーカスが戻る',
+    {
+      meta: {
+        criteria: [
+          'scenarios.quick-search.open.menu#desktop',
+          'scenarios.quick-search.a11y.return-focus',
+        ],
+      },
+    },
+    async () => {
+      mockVisibleClientRects();
+      const user = userEvent.setup();
+      render(<Authenticated />, { wrapper: QueryWrapper });
+      const toggle = screen.getByRole('button', { name: 'メニューを開く' });
+
+      await user.click(toggle);
+      await user.click(screen.getByRole('button', { name: 'シナリオ検索' }));
+
+      expect(
+        await screen.findByRole('dialog', { name: 'シナリオを検索' }),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole('region', { name: 'クイック操作' }),
+      ).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(
+          screen.getByRole('combobox', { name: 'シナリオ名' }),
+        ).toHaveFocus(),
+      );
+
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(toggle).toHaveFocus());
+      expect(mockPush).not.toHaveBeenCalled();
+    },
+  );
 });

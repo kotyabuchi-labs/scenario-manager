@@ -10179,6 +10179,74 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/scenario-quick-search.spec.ts",
+      "titlePath": [
+        "キーボードだけで検索を開き、選んで詳細へ移れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-quick-search.spec.ts\",[\"キーボードだけで検索を開き、選んで詳細へ移れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "be272569e426aefd5a3624259bce23abc1f521369ba72e142581bc32dc0bc9ee",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-quick-search-keyboard",
+      "variant": "keyboard-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-quick-search.spec.ts",
+      "titlePath": [
+        "メニューの「シナリオ検索」から開き、閉じるとメニューのボタンに戻る（1920px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-quick-search.spec.ts\",[\"メニューの「シナリオ検索」から開き、閉じるとメニューのボタンに戻る（1920px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "1fc5c5336a74edb1a310e16817112b43db3457424bd233d1e90595cd173a083d",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-quick-search-menu",
+      "variant": "menu-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-quick-search.spec.ts",
+      "titlePath": [
+        "メニューの「シナリオ検索」から開き、閉じるとメニューのボタンに戻る（390px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-quick-search.spec.ts\",[\"メニューの「シナリオ検索」から開き、閉じるとメニューのボタンに戻る（390px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "1fc5c5336a74edb1a310e16817112b43db3457424bd233d1e90595cd173a083d",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-quick-search-menu",
+      "variant": "menu-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/scenario-quick-search.spec.ts",
+      "titlePath": [
+        "保存していない変更があるときは、移る前に確認が出て、取りやめると残る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-quick-search.spec.ts\",[\"保存していない変更があるときは、移る前に確認が出て、取りやめると残る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "0f649943941fe649f5c81cc678656e65fe1b1ac671941585de72512292a145e1",
+      "serialGroup": null,
+      "caseId": "storybook-scenario-quick-search-leave",
+      "variant": "leave-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/scenario-review-write.spec.ts",
       "titlePath": [
         "シナリオ詳細からレビューのフォームを開き、評価と感想を書いて、プレイ済みにするかを選んで投稿できる"
@@ -11328,7 +11396,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"スケジュールの提出で、他の人の時間帯を足して外し、保存せずに離れる前に確認が出る\"],0]",
       "profile": "storybook",
-      "fingerprint": "2653e561a7d09c101f6e29dc7b41c9aa23a854e6db5d8ba3c6d10ddda45e598b",
+      "fingerprint": "49d1e47c4f5a617cf9a42d6aeea55034ddf37107eb5b6ebaf0502cb8050c7fdf",
       "serialGroup": null,
       "caseId": "storybook-schedule-submit-leave",
       "variant": "submit-1920",
@@ -11345,7 +11413,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"スマホのスケジュールの提出で、閉じているドロワーを開き、他の人の時間帯を足す\"],0]",
       "profile": "storybook",
-      "fingerprint": "5ec063f8fe587de2ffe5378b00f818df45fffc6c1fe1ff4bbab482679ef92b73",
+      "fingerprint": "d99da0851ea485716a824a1492251e1e2f37f8bb0184d9dfcd1678d32ec64ad5",
       "serialGroup": null,
       "caseId": "storybook-schedule-submit-drawer",
       "variant": "submit-390",
@@ -11362,7 +11430,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"スマホの日程の確定で、件数の付いたボタンからおすすめ候補を開き、選んで外す\"],0]",
       "profile": "storybook",
-      "fingerprint": "18ebb7d64467bc0c8a114a67dc046699102d9dbc308b2a2c809a7b5a7d6b4a88",
+      "fingerprint": "74cf64b43b6c69628313c42ccfd5bc0bf3c34f578e103bd00ccc518b787eadd0",
       "serialGroup": null,
       "caseId": "storybook-schedule-confirm-drawer",
       "variant": "confirm-390",
@@ -11379,7 +11447,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"日程の確定で、おすすめ候補を選び、保存せずに離れる前に確認が出る\"],0]",
       "profile": "storybook",
-      "fingerprint": "07d7328cdab90192cf2ed48a6cbcb478a0b94396ae814ca6570d214ccc71ce1b",
+      "fingerprint": "751973ebdcda62d1718a140fc4bbe32a64db5432917240a35f5d9df6e8d247e4",
       "serialGroup": null,
       "caseId": "storybook-schedule-confirm-leave",
       "variant": "confirm-1920",
@@ -11396,7 +11464,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-schedule.spec.ts\",[\"日程調整の画面で権限を確認できなかったときは、再試行でページを読み直す\"],0]",
       "profile": "storybook",
-      "fingerprint": "8085f955e6a6dcbea7ac37557f7d3e9cd4057ba4fa2480e611d5ed9363b9f232",
+      "fingerprint": "c1222ebfb6ed9223d2a5fbe8f983099e4dc146f38a39e542baea5a2c98e69ec5",
       "serialGroup": null,
       "caseId": "storybook-schedule-permission-retry",
       "variant": "retry-1920",
