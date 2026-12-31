@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { pauseMockActions } from './pauseMockActions';
+import { finishMockActions, pauseMockActions } from './pauseMockActions';
 
 const viewports = [
   { variant: 'desktop', viewport: { width: 1920, height: 1080 } },
@@ -57,7 +57,7 @@ for (const { variant, viewport } of viewports) {
           await pauseMockActions(page);
           await retry.click();
           await expect(status).toHaveText('読み込んでいます');
-          await page.clock.resume();
+          await finishMockActions(page);
           await expect(status).toHaveText(message);
 
           await retry.click();
