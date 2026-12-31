@@ -52,6 +52,16 @@ const storedChannelSchema = z.object({
   granted: z.array(grantSchema),
 });
 
+const channelIdsSchema = z.array(z.object({ channel_id: z.string() }));
+
+/** 作成の記録から、チャンネルの ID だけを読む。形が想定と違えば null */
+export const parseChannelIds = (channels: unknown): string[] | null => {
+  const parsed = channelIdsSchema.safeParse(channels);
+  return parsed.success
+    ? parsed.data.map(({ channel_id }) => channel_id)
+    : null;
+};
+
 /** session_discord_channels.synced_members。チャンネルごとの権限は channels が持つ */
 const syncStateSchema = z.object({
   /** カテゴリの権限を付けている Discord ユーザー */

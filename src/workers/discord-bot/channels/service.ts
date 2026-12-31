@@ -1,5 +1,5 @@
 import { ChannelType } from 'discord-api-types/v10';
-import { isNil, uniq } from 'ramda';
+import { isEmpty, isNil, uniq } from 'ramda';
 
 import {
   createGuildChannel,
@@ -14,6 +14,7 @@ import { findNoticeChannel } from './deletion';
 import { fetchGuildAccess, fetchGuildMemberIds } from './guildAccess';
 import { buildChannelLayout } from './layout';
 import { discordIdOf, filterViewers, resolveMembership } from './members';
+import { fetchRemainingChannelIds } from './remainingChannels';
 import {
   acquireCreationLock,
   completeCreation,
@@ -26,8 +27,13 @@ import {
   recordCategory,
   recordCategoryName,
   releaseCreationLock,
+  retakeDeletedRecord,
 } from './repository';
-import { appIdSchema, createSessionChannelsInputSchema } from './schema';
+import {
+  appIdSchema,
+  createSessionChannelsInputSchema,
+  parseChannelIds,
+} from './schema';
 
 import {
   CHANNEL_TEMPLATE_PRESETS,
@@ -43,6 +49,7 @@ import type { TemplateChannel } from '@/lib/channelTemplates/schema';
 import type { DiscordBotEnv } from '../env';
 import type { ChannelLayout } from './layout';
 import type {
+  CreationLock,
   CreationSessionRow,
   LockOutcome,
   RequesterRow,
@@ -94,19 +101,39 @@ const TEMPLATE_INVALID = fail(
   'TEMPLATE_INVALID',
   'テンプレートの内容を読み取れません。アプリで保存し直すか、別のテンプレートを選んでください。',
 );
-const LOCK_ERRORS: Record<Exclude<LockOutcome, 'ACQUIRED'>, ChannelError> = {
+const LOCK_ERRORS: Record<
+  Exclude<LockOutcome['status'], 'ACQUIRED' | 'ALREADY_EXISTS'>,
+  ChannelError
+> = {
   NO_GUILD: fail(
     'GUILD_NOT_SETUP',
     'このサーバーでは先に /setup を実行してください。',
   ),
-  ALREADY_EXISTS: fail(
-    'ALREADY_EXISTS',
-    'このセッションのチャンネルは作成済みです。',
+  DELETING: fail(
+    'IN_PROGRESS',
+    'チャンネルを削除しています。終わってから、もう一度実行してください。',
   ),
   IN_PROGRESS: fail(
     'IN_PROGRESS',
     'チャンネルを作成中か、前回の作成が途中で止まっています。20分ほど待ってから再試行してください。',
   ),
+};
+
+/** 作成済み。セッション詳細へのリンクを添えて、先に消すように促す */
+const alreadyExists = (
+  env: DiscordBotEnv,
+  { sessionId, guildId }: CreationLock,
+  createdGuildId: string,
+): ChannelError => {
+  // /channels-delete は、チャンネルのあるサーバーでしか使えない
+  const message =
+    createdGuildId === guildId
+      ? 'このセッションのチャンネルは作成済みです。作り直すときは、先に /channels-delete かセッション詳細で削除してください。'
+      : 'このセッションのチャンネルは、別のサーバーに作成済みです。作り直すときは、先にセッション詳細で削除してください。';
+  return fail(
+    'ALREADY_EXISTS',
+    `${message}\n${env.APP_BASE_URL}/sessions/${sessionId}`,
+  );
 };
 
 /** Discord API の失敗を利用者向けのエラーにする */
@@ -284,6 +311,48 @@ const loadCreationContext = async (
         : [],
     requesterDiscordId,
   });
+};
+
+/**
+ * 作成中の記録を取る。作成済みでも、Discord で手ですべて消されていれば取り直す。
+ * 1つでも残っているうちに作ると二重になるので、確かめられないときも作らない
+ */
+const startCreation = async (
+  env: DiscordBotEnv,
+  lock: CreationLock,
+  now: Date,
+): Promise<Result<void, ChannelError>> => {
+  const acquired = await acquireCreationLock(env, lock, now);
+  if (!acquired.success) {
+    logger.error`作成の記録を取れません: ${lock.sessionId} ${acquired.error}`;
+    return err(UNAVAILABLE);
+  }
+  if (acquired.data.status === 'ACQUIRED') return ok(undefined);
+  if (acquired.data.status !== 'ALREADY_EXISTS') {
+    return err(LOCK_ERRORS[acquired.data.status]);
+  }
+
+  const { guild_id, category_id, channels } = acquired.data.record;
+  const channelIds = parseChannelIds(channels);
+  if (isNil(category_id) || isNil(channelIds)) {
+    return err(alreadyExists(env, lock, guild_id));
+  }
+  const remainingIds = await fetchRemainingChannelIds(env, guild_id, [
+    ...channelIds,
+    category_id,
+  ]);
+  if (!remainingIds.success) {
+    logger.warn`作成済みのチャンネルを確かめられません: ${lock.sessionId} ${remainingIds.error}`;
+    return err(UNAVAILABLE);
+  }
+  if (!isEmpty(remainingIds.data))
+    return err(alreadyExists(env, lock, guild_id));
+  const retaken = await retakeDeletedRecord(env, lock, category_id, now);
+  if (!retaken.success) {
+    logger.error`作成の記録を取り直せません: ${lock.sessionId} ${retaken.error}`;
+    return err(UNAVAILABLE);
+  }
+  return retaken.data ? ok(undefined) : err(LOCK_ERRORS.IN_PROGRESS);
 };
 
 /** 作成の途中経過。失敗したときに片付けるカテゴリを覚えておく */
@@ -510,7 +579,7 @@ export const createSessionChannels = async (
   const context = await loadCreationContext(env, input);
   if (!context.success) return context;
 
-  const lock = await acquireCreationLock(
+  const started = await startCreation(
     env,
     {
       sessionId: input.sessionId,
@@ -520,8 +589,7 @@ export const createSessionChannels = async (
     },
     now,
   );
-  if (!lock.success) return err(UNAVAILABLE);
-  if (lock.data !== 'ACQUIRED') return err(LOCK_ERRORS[lock.data]);
+  if (!started.success) return started;
 
   const progress: CreationProgress = {
     categoryId: null,

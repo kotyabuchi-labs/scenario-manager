@@ -4272,7 +4272,27 @@
       ]
     },
     {
-      "base": "a498cb6c34e4189ee88f54a1b419e70ae30448fb",
+      "base": "5b226a85093583623923799e7f571fe791dd39e7",
+      "policy": [
+        {
+          "deltaId": "c6f59a7308041ce7d0b1eefb721d94b22934f5d6a737b801158b9583bab5d38e",
+          "reason": "新しい関数で、書き換えるのはセッションにつき1行だけなので、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        },
+        {
+          "deltaId": "97580772ca3df514cd1574fa6ee5960c47e1059d4906aeb3bb10276066a20f54",
+          "reason": "定期の処理に、頼まれたチャンネルの削除と、手で消されたあとの記録の片付けが加わったので、期待する結果に足した。DM の送信の記録の約束は変えていない",
+          "reference": "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
+        },
+        {
+          "deltaId": "646bc5992cb5c9d9d4a3598a38e806b05b9ad8c08593326e0f25d77534e6371a",
+          "reason": "新しい関数で、書き換えるのはセッションにつき1行だけなので、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
+        }
+      ]
+    },
+    {
+      "base": "5423f463d05a2ec15e5b0fe01e91b54ebea5f876",
       "policy": [
         {
           "deltaId": "173acae2960fc586d3bb2909db7a555f0a8666a77522f1094ac085c65a81b381",

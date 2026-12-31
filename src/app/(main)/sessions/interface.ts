@@ -298,6 +298,17 @@ type CalendarAvailabilityData = {
   blocks: CalendarAvailabilityBlock[];
 };
 
+/** Discord に作成済みのチャンネル */
+type CreatedSessionChannels = {
+  /** 作成に使ったテンプレートの名前。残していない時期に作ったものでは null */
+  templateName: string | null;
+  /** 残っているチャンネルの数。カテゴリだけが残っていれば 0 */
+  channelCount: number;
+  isDeleting: boolean;
+  /** 直前の削除が、途中で止まったか */
+  isDeletionFailed: boolean;
+};
+
 /** セッションに選ばれているチャンネル構成 */
 type SessionChannelTemplate = {
   /** 既定のテンプレートの ID か、利用者が作ったテンプレートの ID */
@@ -306,14 +317,13 @@ type SessionChannelTemplate = {
   /** 作った人の名前。自分のテンプレートと既定のテンプレートでは null */
   ownerName: string | null;
   /** 作成済みのチャンネル。まだ作っていなければ null */
-  created: { templateName: string | null } | null;
+  created: CreatedSessionChannels | null;
 };
 
 /** 詳細の「Discordのチャンネル」に出すもの */
 type SessionChannelTemplateView =
   | { status: 'unavailable' }
-  /** 名前は、残していない時期に作ったものでは null */
-  | { status: 'created'; templateName: string | null }
+  | ({ status: 'created' } & CreatedSessionChannels)
   | {
       status: 'selectable';
       templateId: string;
@@ -334,6 +344,7 @@ export type {
   TimelineEvent,
   SessionDetail,
   SessionDetailView,
+  CreatedSessionChannels,
   SessionChannelTemplate,
   SessionChannelTemplateView,
   SessionParticipantView,

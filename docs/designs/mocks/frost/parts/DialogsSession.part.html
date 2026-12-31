@@ -39,7 +39,7 @@
               <span aria-hidden="true" style="flex: 0 0 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: {{r.ring}}"></span>
               <span style="display: flex; flex-direction: column; gap: 2px">
                 <strong style="font-size: 15px; font-weight: 600">{{r.label}}として参加</strong>
-                <sc-if value="{{r.desc}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #3f4942">{{r.desc}}</span></sc-if>
+                <sc-if value="{{r.desc}}" hint-placeholder-val="{{ false }}"><span data-copy-ok="観戦者は人数に入らないことが、名前から分からない" style="font-size: 13px; color: #3f4942">{{r.desc}}</span></sc-if>
               </span>
             </button>
           </sc-for>

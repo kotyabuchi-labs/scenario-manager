@@ -188,5 +188,9 @@
   {
     "id": "session-channel-template-stories",
     "actors": []
+  },
+  {
+    "id": "scenario-quick-search-stories",
+    "actors": []
   }
 ]

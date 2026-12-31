@@ -241,7 +241,7 @@ export const syncSessionChannels = async (
       : { renamedTo: null, isDeferred: false };
   const saved = await updateRecord(
     env,
-    record.session_id,
+    record,
     {
       state: {
         ...progress.state,

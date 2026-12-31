@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import { z } from 'zod';
 
 import { readIntegrationConnection } from './integrationFixture';
+import { toSnowflake } from './snowflake';
 
 import type { DiscordBotEnv } from '@/workers/discord-bot/env';
 
@@ -24,19 +25,26 @@ const createChannelSchema = z.object({
   parent_id: z.string().nullable().default(null),
 });
 const openDmSchema = z.object({ recipient_id: z.string() });
+const commandReplySchema = z.object({
+  content: z.string(),
+  components: z
+    .array(
+      z.object({
+        components: z.array(
+          z.object({ label: z.string(), custom_id: z.string() }),
+        ),
+      }),
+    )
+    .default([]),
+});
+type CommandReply = z.infer<typeof commandReplySchema>;
 
 const DISCORD_API = 'https://discord.com/api/v10';
-const DISCORD_EPOCH_MS = BigInt(1420070400000);
-
-/** その時刻に Discord が付ける ID（Snowflake）。同じ時刻の ID は sequence で分ける */
-export const toSnowflake = (now: Date, sequence: number): string =>
-  (
-    ((BigInt(now.getTime()) - DISCORD_EPOCH_MS) << BigInt(22)) +
-    BigInt(sequence)
-  ).toString();
 
 const json = (value: unknown, status = 200): Response =>
   Response.json(value, { status });
+const unknownChannel = () =>
+  json({ message: 'Unknown Channel', code: 10003 }, 404);
 
 /**
  * Bot の通信を受ける。DB への通信は専用 DB にそのまま通し、Discord だけを、
@@ -57,6 +65,9 @@ export const installDiscordBotNetwork = (options: {
     options.existingChannels?.map((channel) => [channel.id, channel]),
   );
   const deliveredTo: string[] = [];
+  /** 開いた DM。偽の Discord では、相手の ID をそのまま DM の ID にする */
+  const openedDms = new Set<string>();
+  const replies: CommandReply[] = [];
   let commands: unknown = [];
   let sequence = 0;
   let fault: ((request: BotRequest) => BotRequestFault | null) | null = null;
@@ -88,16 +99,23 @@ export const installDiscordBotNetwork = (options: {
       return json(channel);
     }
     if (method === 'POST' && path === '/users/@me/channels') {
-      return json({ id: openDmSchema.parse(JSON.parse(body)).recipient_id });
+      const { recipient_id } = openDmSchema.parse(JSON.parse(body));
+      openedDms.add(recipient_id);
+      return json({ id: recipient_id });
     }
     if (method === 'POST' && resource === 'channels' && child === 'messages') {
-      deliveredTo.push(id ?? '');
+      if (isNil(id) || !(openedDms.has(id) || channels.has(id))) {
+        return unknownChannel();
+      }
+      deliveredTo.push(id);
       return json({});
     }
     if (method === 'DELETE' && resource === 'channels' && !isNil(id)) {
-      return channels.delete(id)
-        ? json({})
-        : json({ message: 'Unknown Channel', code: 10003 }, 404);
+      return channels.delete(id) ? json({}) : unknownChannel();
+    }
+    if (method === 'PATCH' && resource === 'webhooks') {
+      replies.push(commandReplySchema.parse(JSON.parse(body)));
+      return json({});
     }
     throw new Error(`偽の Discord が知らない操作です: ${method} ${path}`);
   };
@@ -146,6 +164,8 @@ export const installDiscordBotNetwork = (options: {
     channels: () => [...channels.values()],
     /** 前に呼んでから DM が届いた Discord ユーザー */
     takeDelivered: () => deliveredTo.splice(0).toSorted(),
+    /** 前に呼んでから、コマンドの返信を書き換えた内容 */
+    takeReplies: () => replies.splice(0),
     /** operation の間だけ、当てはまるリクエストを失敗させる */
     withFault: async <T>(
       next: (request: BotRequest) => BotRequestFault | null,

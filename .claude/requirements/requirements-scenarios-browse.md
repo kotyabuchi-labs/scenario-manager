@@ -74,7 +74,7 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
 - シナリオ1件の詳細の中身と、詳細を開いたときの見出しへのフォーカス（[requirements-scenarios-detail.md](requirements-scenarios-detail.md)）
 - お気に入りの保存の約束（本人だけが保存できる・1利用者1シナリオ1件・再読み込みで残る・失敗したときの表示）。[requirements-scenarios-detail.md](requirements-scenarios-detail.md) の `scenarios.detail.favorite.*`・`scenarios.detail.error.favorite-reverts`
 - 0件のときの「シナリオを登録する」から先のシナリオの登録（[requirements-scenarios-new.md](requirements-scenarios-new.md)）
-- ホームや FAB のクイック検索（[requirements-fab-redesign.md](requirements-fab-redesign.md)）
+- どの画面からでも開けるクイック検索（[requirements-scenarios-quick-search.md](requirements-scenarios-quick-search.md)）
 - セッション作成でシナリオを選ぶときの検索（[requirements-session-flow.md](requirements-session-flow.md)）
 
 ## 4. 利用者の流れ
