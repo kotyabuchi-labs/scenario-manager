@@ -1,9 +1,6 @@
 [
   "sessions.channel-template.a11y.select",
   "sessions.channel-template.access.closed-hidden",
-  "sessions.channel-template.access.manager-only-read",
-  "sessions.channel-template.access.manager-only-write",
-  "sessions.channel-template.access.own-template-only",
   "sessions.channel-template.access.section-hidden",
   "sessions.channel-template.delete.used-count",
   "sessions.channel-template.discord.reply-name",
@@ -13,8 +10,6 @@
   "sessions.channel-template.rule.any-manager",
   "sessions.channel-template.rule.explicit-wins",
   "sessions.channel-template.rule.latest-content",
-  "sessions.channel-template.rule.locked-after-create",
-  "sessions.channel-template.rule.template-deleted",
   "sessions.channel-template.rule.used-by-default",
   "sessions.channel-template.select.choices",
   "sessions.channel-template.select.create",

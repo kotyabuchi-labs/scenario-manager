@@ -89,7 +89,7 @@
 - id: sessions.channel-template.delete.used-count
   kind: behavior
   status: active
-  statement: チャンネルをまだ作っていないセッションで選ばれているテンプレートを削除しようとすると、確認に、そのセッションの件数と「標準」に変わることが表示される
+  statement: 終了・中止しておらず、チャンネルをまだ作っていないセッションで選ばれているテンプレートを削除しようとすると、確認に、そのセッションの件数と「標準」に変わることが表示される
 - id: sessions.channel-template.discord.reply-name
   kind: behavior
   status: active

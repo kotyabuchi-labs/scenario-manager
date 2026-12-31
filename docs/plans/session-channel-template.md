@@ -50,7 +50,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 1-1. マイグレーションと型
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `supabase/migrations/<番号>_add_session_channel_templates.sql`、`src/db/types.ts`、`scripts/e2e/environmentCatalogExpected.ts`、`e2e/fixtures/fixtureCleanupRelations.ts`、`scripts/e2e/fixtureCleanupRelations.test.ts`
@@ -59,7 +59,7 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Step 1-2. 権限と不変条件の統合テスト
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `sessions.channel-template.access.manager-only-write`、`sessions.channel-template.access.manager-only-read`、`sessions.channel-template.access.own-template-only`、`sessions.channel-template.rule.template-deleted`、`sessions.channel-template.rule.locked-after-create`
 - 対象ファイル: `src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts`、`scripts/e2e/db-test-files.json`、`scripts/e2e/scenarioSearchIntegrationPolicy.ts`、台帳、`requirements-profile-channel-templates.md`
@@ -67,12 +67,12 @@ PR は2本に分ける。1本目は Batch 1〜6（紐付け）、2本目は Batc
 
 ### Review Checkpoint: Batch 1
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る
-- [ ] `pnpm check` 通過
-- [ ] 軽い検査が通過。区切りでまとめる（区切り: Batch 4）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る
+- [x] `pnpm check` 通過
+- [x] 軽い検査が通過。区切りでまとめる（区切り: Batch 4）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 2: Discord Bot
 

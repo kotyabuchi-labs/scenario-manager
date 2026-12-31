@@ -1,0 +1,445 @@
+import { ulid } from 'ulid';
+import { describe, expect, test } from 'vitest';
+
+import { updateSessionChannelTemplateAction } from '../actions';
+import { getSessionChannelTemplate } from '../channelTemplateAdapter';
+
+import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
+import { createIntegrationAdminClient } from '@/__tests__/helpers/integrationFixture';
+import {
+  DETAIL_ACTIONS,
+  sessionReader,
+} from '@/__tests__/helpers/sessionDetailIntegration';
+import {
+  KEEPER,
+  PLAYER,
+  withSessions,
+} from '@/__tests__/helpers/sessionsIntegration';
+import { deleteChannelTemplateAction } from '@/app/(main)/settings/channel-templates/actions';
+
+import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
+import type { Actor } from '@/__tests__/helpers/sessionsIntegration';
+
+const ACTION = DETAIL_ACTIONS.channelTemplate;
+const SET = 'rpc:set_session_channel_template';
+const GET = 'rpc:get_session_channel_template';
+const NAME = '卓';
+const GUILD = '100000000000000001';
+const NO_PERMISSION = 'この操作を行う権限がありません';
+const MISSING = '選んだテンプレートが見つかりません。別の構成を選んでください';
+const CREATED = 'チャンネルが作成済みのため、構成を変更できません';
+const INSUFFICIENT_PRIVILEGE = '42501';
+const NOT_FOUND = 'PT404';
+const CONFLICT = 'PT409';
+const STANDARD = {
+  templateId: 'standard',
+  name: '標準',
+  ownerName: null,
+  created: null,
+};
+const SAVED = { success: true, data: undefined };
+
+type Person = Exclude<Actor, 'anonymous'>;
+
+/** 構成の読み書きを、利用者の種類で書けるようにする。 */
+const templateTools = (fixture: ScenarioSearchIntegrationFixture) => {
+  const { actors } = fixture;
+  const { sessionId, as } = sessionReader(fixture, NAME);
+  const admin = createIntegrationAdminClient();
+  return {
+    sessionId,
+    as,
+    admin,
+    /** その人のテンプレートを作り、ID を返す */
+    templateOf: async (person: Person, name: string) => {
+      const templateId = ulid();
+      const { error } = await admin.from('discord_channel_templates').insert({
+        template_id: templateId,
+        owner_user_id: actors[person].identity.appUserId,
+        name,
+        channels: [
+          {
+            name: '秘密の構成',
+            kind: 'text',
+            audience: 'players',
+            readOnly: false,
+            slots: [],
+          },
+        ],
+      });
+      expect(error).toBeNull();
+      return templateId;
+    },
+    choose: (actor: Actor, templateId: string) =>
+      as(actor, () =>
+        updateSessionChannelTemplateAction(sessionId, templateId),
+      ),
+    /** 画面を通さずに、本人の JWT で DB の関数を直接呼ぶ。 */
+    chooseDirectly: (actor: Actor, templateId: string) =>
+      actors[actor].client.rpc('set_session_channel_template', {
+        p_session_id: sessionId,
+        p_template: templateId,
+      }),
+    shownTo: async (actor: Actor) => {
+      const result = await as(actor, () =>
+        getSessionChannelTemplate(sessionId),
+      );
+      if (!result.success) throw result.error;
+      return result.data;
+    },
+  };
+};
+
+/** fixture の後始末は、記録に無い行が残る利用者とセッションを消さないので、先に消す。 */
+const withTemplates = (
+  context: Parameters<typeof withSessions>[0],
+  actor: Actor,
+  operation: Parameters<typeof withSessions>[3],
+) =>
+  withSessions(
+    context,
+    actor,
+    [{ session_name: NAME, participants: [KEEPER, PLAYER] }],
+    async (fixture, evidence) => {
+      const { admin, sessionId } = templateTools(fixture);
+      try {
+        await operation(fixture, evidence);
+      } finally {
+        const owners = (
+          ['creator-only', 'keeper-only', 'outsider'] as const
+        ).map((person) => fixture.actors[person].identity.appUserId);
+        const removed = await Promise.all([
+          admin
+            .from('session_channel_templates')
+            .delete()
+            .eq('session_id', sessionId),
+          admin
+            .from('discord_channel_templates')
+            .delete()
+            .in('owner_user_id', owners),
+        ]);
+        expect(removed.map(({ error }) => error)).toEqual([null, null]);
+      }
+    },
+  );
+
+describe.sequential('セッションのチャンネル構成の変更', () => {
+  for (const variant of ['creator-only', 'keeper-only'] as const)
+    test(
+      `主催者が選んだ構成が残り、標準に戻せる（${variant}）`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'session-channel-template-save',
+            variant,
+            binding: 'main',
+          },
+        },
+      },
+      async (context) => {
+        await withTemplates(context, variant, async (fixture, evidence) => {
+          const { templateOf, choose, shownTo } = templateTools(fixture);
+          const own = await templateOf(variant, 'いつもの卓');
+          expect(await shownTo(variant)).toEqual(STANDARD);
+
+          expect(await choose(variant, own)).toEqual(SAVED);
+          expect(await shownTo(variant)).toEqual({
+            templateId: own,
+            name: 'いつもの卓',
+            ownerName: null,
+            created: null,
+          });
+          expect(await choose(variant, 'text_only')).toEqual(SAVED);
+          expect(await shownTo(variant)).toEqual({
+            ...STANDARD,
+            templateId: 'text_only',
+            name: 'テキストのみ',
+          });
+          expect(await choose(variant, 'standard')).toEqual(SAVED);
+          expect(await shownTo(variant)).toEqual(STANDARD);
+          for (const aspect of ['persist', 'authorization'] as const) {
+            completeIntegrationCheck(evidence, ACTION, aspect);
+            completeIntegrationCheck(evidence, SET, aspect);
+          }
+        });
+      },
+    );
+
+  for (const { variant, message } of [
+    { variant: 'anonymous', message: 'ログインが必要です' },
+    { variant: 'confirmed-player', message: NO_PERMISSION },
+    { variant: 'outsider', message: NO_PERMISSION },
+  ] as const)
+    test(
+      `主催者でない人は、画面からも DB を直接呼んでも構成を変えられない（${variant}）`,
+      {
+        meta: {
+          ledger: {
+            caseId: 'session-channel-template-denied',
+            variant,
+            binding: 'main',
+          },
+        },
+      },
+      async (context) => {
+        await withTemplates(context, variant, async (fixture, evidence) => {
+          const { sessionId, choose, chooseDirectly, shownTo } =
+            templateTools(fixture);
+          expect(await choose('keeper-only', 'simple')).toEqual(SAVED);
+          const before = await shownTo('keeper-only');
+
+          expect(await choose(variant, 'text_only')).toMatchObject({
+            success: false,
+            error: { message },
+          });
+          for (const templateId of ['text_only', 'standard'])
+            expect(
+              (await chooseDirectly(variant, templateId)).error?.code,
+            ).toBe(INSUFFICIENT_PRIVILEGE);
+          // 関数を通さない書き込みと、主催者かを確かめない内側の関数は、主催者にも権限が無い
+          for (const actor of [variant, 'keeper-only'] as const) {
+            const { client } = fixture.actors[actor];
+            const own = { session_id: sessionId };
+            const table = () => client.from('session_channel_templates');
+            const results = await Promise.all([
+              table().insert({ ...own, preset_id: 'text_only' }),
+              table().update({ preset_id: 'text_only' }).match(own),
+              table().delete().match(own),
+              client.rpc('write_session_channel_template', {
+                p_session_id: sessionId,
+                p_user_id: fixture.actors['keeper-only'].identity.appUserId,
+                p_template: 'text_only',
+              }),
+            ]);
+            expect(
+              results.map(({ error }) => error?.code),
+              actor,
+            ).toEqual(results.map(() => INSUFFICIENT_PRIVILEGE));
+          }
+          expect(await shownTo('keeper-only')).toEqual(before);
+          completeIntegrationCheck(evidence, ACTION, 'authorization');
+          completeIntegrationCheck(evidence, SET, 'authorization');
+          completeIntegrationCheck(evidence, SET, 'rls');
+        });
+      },
+    );
+
+  test(
+    'ほかの人のテンプレートは、消えたテンプレートと同じ扱いで選べず、構成は変わらない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-channel-template-own-only',
+          variant: 'keeper-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withTemplates(context, 'keeper-only', async (fixture, evidence) => {
+        const { templateOf, choose, chooseDirectly, shownTo } =
+          templateTools(fixture);
+        expect(await choose('keeper-only', 'simple')).toEqual(SAVED);
+        const before = await shownTo('keeper-only');
+
+        // 同じセッションの主催者のテンプレートも、その本人しか選べない
+        for (const templateId of [
+          await templateOf('creator-only', '作成者の構成'),
+          await templateOf('outsider', '部外者の構成'),
+          ulid(),
+        ]) {
+          expect(await choose('keeper-only', templateId)).toEqual({
+            success: false,
+            error: { message: MISSING },
+          });
+          expect(
+            (await chooseDirectly('keeper-only', templateId)).error?.code,
+          ).toBe(NOT_FOUND);
+        }
+        expect(await shownTo('keeper-only')).toEqual(before);
+        for (const target of [ACTION, SET])
+          for (const aspect of ['authorization', 'validation'] as const)
+            completeIntegrationCheck(evidence, target, aspect);
+      });
+    },
+  );
+});
+
+describe.sequential('セッションに選ばれているチャンネル構成', () => {
+  test(
+    '選ばれている構成は主催者にだけ返り、ほかの主催者には名前と作った人だけが返って、中身は返らない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-channel-template-read',
+          variant: 'keeper-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withTemplates(context, 'keeper-only', async (fixture, evidence) => {
+        const { admin, sessionId, templateOf, choose, shownTo } =
+          templateTools(fixture);
+        const { actors } = fixture;
+        const templateId = await templateOf('creator-only', '作成者の構成');
+        expect(await choose('creator-only', templateId)).toEqual(SAVED);
+
+        const creator = await admin
+          .from('users')
+          .select('nickname')
+          .eq('user_id', actors['creator-only'].identity.appUserId)
+          .single();
+        const shown = { templateId, name: '作成者の構成', created: null };
+        expect(await shownTo('creator-only')).toEqual({
+          ...shown,
+          ownerName: null,
+        });
+        expect(await shownTo('keeper-only')).toEqual({
+          ...shown,
+          ownerName: creator.data?.nickname,
+        });
+        for (const actor of ['confirmed-player', 'outsider'] as const)
+          expect(await shownTo(actor), actor).toBeNull();
+
+        for (const actor of [
+          'creator-only',
+          'keeper-only',
+          'confirmed-player',
+          'outsider',
+          'anonymous',
+        ] as const) {
+          const { client } = actors[actor];
+          const read = await client.rpc('get_session_channel_template', {
+            p_session_id: sessionId,
+          });
+          // 返る列に、テンプレートの中身が無い
+          expect(JSON.stringify(read), actor).not.toContain('秘密の構成');
+          if (actor === 'anonymous')
+            expect(read.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+          const direct = await Promise.all([
+            client.from('session_channel_templates').select('*'),
+            client
+              .from('game_sessions')
+              .select('session_channel_templates(template_id)')
+              .eq('game_session_id', sessionId),
+          ]);
+          expect(
+            direct.map(({ error }) => error?.code),
+            actor,
+          ).toEqual([INSUFFICIENT_PRIVILEGE, INSUFFICIENT_PRIVILEGE]);
+        }
+        // 構成に選ばれても、テンプレートの表からは本人のほかに読めない
+        const contents = await actors['keeper-only'].client
+          .from('discord_channel_templates')
+          .select('channels')
+          .eq('template_id', templateId);
+        expect(contents).toMatchObject({ error: null, data: [] });
+        completeIntegrationCheck(evidence, GET, 'response');
+        completeIntegrationCheck(evidence, GET, 'authorization');
+        completeIntegrationCheck(evidence, SET, 'rls');
+      });
+    },
+  );
+
+  test(
+    '選ばれているテンプレートを作った人が消すと、構成は標準に戻る',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-channel-template-deleted',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withTemplates(
+        context,
+        'creator-only',
+        async (fixture, evidence) => {
+          const { as, templateOf, choose, shownTo } = templateTools(fixture);
+          const templateId = await templateOf('creator-only', 'いつもの卓');
+          expect(await choose('creator-only', templateId)).toEqual(SAVED);
+
+          expect(
+            await as('creator-only', () =>
+              deleteChannelTemplateAction(templateId),
+            ),
+          ).toMatchObject({ success: true });
+          for (const actor of ['creator-only', 'keeper-only'] as const)
+            expect(await shownTo(actor), actor).toEqual(STANDARD);
+          completeIntegrationCheck(evidence, GET, 'response');
+        },
+      );
+    },
+  );
+
+  test(
+    'チャンネルを作成済みのセッションでは、構成を変えられず、作成に使ったテンプレートの名前が返る',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-channel-template-created',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withTemplates(
+        context,
+        'creator-only',
+        async (fixture, evidence) => {
+          const { admin, sessionId, choose, chooseDirectly, shownTo } =
+            templateTools(fixture);
+          expect(await choose('creator-only', 'simple')).toEqual(SAVED);
+          const guild = await admin.from('discord_guilds').insert({
+            guild_id: GUILD,
+            configured_by_discord_id: '300000000000000001',
+          });
+          expect(guild.error).toBeNull();
+          try {
+            const created = await admin
+              .from('session_discord_channels')
+              .insert({
+                session_id: sessionId,
+                guild_id: GUILD,
+                template_id: 'text_only',
+                template_name: 'テキストのみ',
+                is_ready: true,
+              });
+            expect(created.error).toBeNull();
+            const shown = {
+              templateId: 'simple',
+              name: 'シンプル',
+              ownerName: null,
+              created: { templateName: 'テキストのみ' },
+            };
+            expect(await shownTo('creator-only')).toEqual(shown);
+
+            for (const templateId of ['text_only', 'standard']) {
+              expect(await choose('creator-only', templateId)).toEqual({
+                success: false,
+                error: { message: CREATED },
+              });
+              expect(
+                (await chooseDirectly('creator-only', templateId)).error?.code,
+              ).toBe(CONFLICT);
+            }
+            expect(await shownTo('creator-only')).toEqual(shown);
+          } finally {
+            // 作成の記録は、サーバーの行と一緒に消える
+            const removed = await admin
+              .from('discord_guilds')
+              .delete()
+              .eq('guild_id', GUILD);
+            expect(removed.error).toBeNull();
+          }
+          completeIntegrationCheck(evidence, ACTION, 'validation');
+          completeIntegrationCheck(evidence, SET, 'validation');
+        },
+      );
+    },
+  );
+});

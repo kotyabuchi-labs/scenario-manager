@@ -1,0 +1,287 @@
+[
+  {
+    "scenarioId": "session-channel-template",
+    "title": "セッションに選ぶチャンネル構成",
+    "cases": [
+      {
+        "caseId": "session-channel-template-save",
+        "title": "主催者が選んだ構成が残り、標準に戻せる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionChannelTemplateAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:set_session_channel_template",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionChannelTemplateAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:set_session_channel_template",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "session-channel-template-denied",
+        "title": "主催者でない人は、画面からも DB を直接呼んでも構成を変えられない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionChannelTemplateAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:set_session_channel_template",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:set_session_channel_template",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.channel-template.access.manager-only-write"]
+      },
+      {
+        "caseId": "session-channel-template-own-only",
+        "title": "ほかの人のテンプレートは、消えたテンプレートと同じ扱いで選べず、構成は変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionChannelTemplateAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionChannelTemplateAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:set_session_channel_template",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:set_session_channel_template",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.channel-template.access.own-template-only"]
+      },
+      {
+        "caseId": "session-channel-template-read",
+        "title": "選ばれている構成は主催者にだけ返り、ほかの主催者には名前と作った人だけが返って、中身は返らない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:get_session_channel_template",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:get_session_channel_template",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:set_session_channel_template",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.channel-template.access.manager-only-read",
+          "profile.channel-templates.access.read-scope#selected"
+        ]
+      },
+      {
+        "caseId": "session-channel-template-deleted",
+        "title": "選ばれているテンプレートを作った人が消すと、構成は標準に戻る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:get_session_channel_template",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.channel-template.rule.template-deleted"]
+      },
+      {
+        "caseId": "session-channel-template-created",
+        "title": "チャンネルを作成済みのセッションでは、構成を変えられず、作成に使ったテンプレートの名前が返る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionChannelTemplateAction",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:set_session_channel_template",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.channel-template.rule.locked-after-create"]
+      }
+    ]
+  }
+]

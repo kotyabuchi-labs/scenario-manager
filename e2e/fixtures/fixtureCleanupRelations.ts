@@ -77,6 +77,11 @@ export const FIXTURE_PARENT_REFERENCES = [
   },
   {
     parent: 'game_sessions',
+    table: 'session_channel_templates',
+    column: 'session_id',
+  },
+  {
+    parent: 'game_sessions',
     table: 'session_discord_channels',
     column: 'session_id',
   },

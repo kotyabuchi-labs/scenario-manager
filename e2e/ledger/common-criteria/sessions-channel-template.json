@@ -1,0 +1,396 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionChannelTemplateAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "changed",
+            "expectation": "権限が無い・選んだテンプレートが無い・チャンネルが作成済みであることを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "unit": "session-channel-template-reason"
+              },
+              {
+                "unit": "session-channel-template-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "書き換えるのはセッションにつき1行だけで、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-channel-template-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ変更の関数を呼ばず、主催者でない人は構成を変えられない",
+            "evidence": [
+              {
+                "unit": "session-channel-template-viewer"
+              },
+              {
+                "case": "session-channel-template-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "1行の書き換えだけで、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "変更の関数に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-channel-template-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "state",
+            "expectation": "主催者か・自分のテンプレートか・チャンネルが作成済みでないかを、変更と同じ DB の関数の中で確かめ、受け付けられなければ構成を変えない",
+            "evidence": [
+              {
+                "case": "session-channel-template-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              },
+              {
+                "case": "session-channel-template-own-only",
+                "variants": ["keeper-only"]
+              },
+              {
+                "case": "session-channel-template-created",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "セッションの構成は1つだけで、選び直すと置き換わる",
+            "evidence": [
+              {
+                "case": "session-channel-template-save",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DB のエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-channel-template-write-failure"
+              },
+              {
+                "unit": "session-channel-template-reason"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DB の関数が失敗したときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "session-channel-template-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "missing-template",
+            "expectation": "選んだテンプレートが無ければ、成功ではなく見つからないことを返す",
+            "evidence": [
+              {
+                "case": "session-channel-template-own-only",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:set_session_channel_template",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる理由は Action が決める",
+          "reference": "src/app/(main)/sessions/[id]/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "書き換えるのはセッションにつき1行だけで、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みの JWT で動く。利用者を確認できない理由は、Action が分ける",
+          "reference": "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、主催者でない人の呼び出しは関数の中の確認で、42501 で拒否し、構成を変えない",
+            "evidence": [
+              {
+                "case": "session-channel-template-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "1行の書き換えだけで、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "set-session-channel-template-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "state",
+            "expectation": "自分のテンプレートか・チャンネルが作成済みでないかを関数の中で確かめ、受け付けられなければ構成を変えない",
+            "evidence": [
+              {
+                "case": "session-channel-template-own-only",
+                "variants": ["keeper-only"]
+              },
+              {
+                "case": "session-channel-template-created",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "セッションの構成は1つだけで、選び直すと置き換わる",
+            "evidence": [
+              {
+                "case": "session-channel-template-save",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Action の応答に含めない",
+            "evidence": [
+              {
+                "unit": "set-session-channel-template-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "受け付けられない変更には、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-channel-template-own-only",
+                "variants": ["keeper-only"]
+              },
+              {
+                "case": "session-channel-template-created",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "missing-template",
+            "expectation": "選んだテンプレートが無ければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "session-channel-template-own-only",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:get_session_channel_template",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、画面の入口で分ける",
+          "reference": "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない呼び出しは拒否し、主催者と分からない人には構成を返さない",
+            "evidence": [
+              {
+                "case": "session-channel-template-read",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "構成の読み出しに失敗すると、対象のセッションのIDと原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-channel-template-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "構成の読み出しに失敗すると、標準が選ばれていることにせず、失敗として返す",
+            "evidence": [
+              {
+                "unit": "session-channel-template-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "失敗の結果には、DBのエラー文を含まない決まった文言だけを入れる",
+            "evidence": [
+              {
+                "unit": "session-channel-template-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-allowed",
+            "expectation": "主催者と確かめられない人には、構成を返さない",
+            "evidence": [
+              {
+                "case": "session-channel-template-read",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

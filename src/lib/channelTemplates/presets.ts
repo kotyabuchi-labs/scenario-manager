@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 import type { ChannelTemplate, TemplateChannel } from './schema';
 
-/** 既定のテンプレート。利用者は直せず、複製して自分のテンプレートにする */
+/**
+ * 既定のテンプレート。利用者は直せず、複製して自分のテンプレートにする。
+ * 増やすときは、DB の session_channel_templates の制約と write_session_channel_template にも足す
+ */
 export const channelTemplatePresetIdSchema = z.enum([
   'standard',
   'simple',

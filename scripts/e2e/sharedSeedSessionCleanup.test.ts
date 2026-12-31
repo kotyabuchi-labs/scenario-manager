@@ -261,7 +261,7 @@ describe('local専用UI session cleanup', () => {
       child.created_at = raw;
     }
     await cleanupSharedSeedSession(value.connection, value.context, ID);
-    expect(value.deleted).toHaveLength(10);
+    expect(value.deleted).toHaveLength(11);
     expect(value.deleted.at(-1)?.filters.created_at).toBe(raw);
     expect((await value.receipts())[0]?.at(-1)).toMatchObject({
       status: 'passed',
@@ -269,7 +269,7 @@ describe('local専用UI session cleanup', () => {
     });
   });
 
-  it('対応9テーブルがfixture保護一覧と固定catalogのincoming FKに完全一致する', () => {
+  it('対応10テーブルがfixture保護一覧と固定catalogのincoming FKに完全一致する', () => {
     const expected = EXPECTED_ENVIRONMENT_CATALOG.constraints
       .filter(
         (entry) =>
@@ -286,7 +286,7 @@ describe('local専用UI session cleanup', () => {
         .map((entry) => entry.table)
         .sort(),
     ).toEqual(expected);
-    expect(expected).toHaveLength(9);
+    expect(expected).toHaveLength(10);
   });
 
   it('全子観測と専用計画保存後にexact削除し、本文を保存しない', async () => {
@@ -306,7 +306,7 @@ describe('local専用UI session cleanup', () => {
           targets: expect.any(Array),
           remaining: expect.any(Array),
         });
-        expect(JSON.parse(snapshots.at(-1) ?? '{}').targets).toHaveLength(10);
+        expect(JSON.parse(snapshots.at(-1) ?? '{}').targets).toHaveLength(11);
         expect(
           tables.every((table) =>
             value.observed.some(
@@ -317,7 +317,7 @@ describe('local専用UI session cleanup', () => {
       }
     };
     await cleanupSharedSeedSession(value.connection, value.context, ID);
-    expect(value.deleted).toHaveLength(10);
+    expect(value.deleted).toHaveLength(11);
     expect(value.deleted.at(-1)?.table).toBe('game_sessions');
     for (const query of value.deleted.filter(
       (entry) => entry.table !== 'game_sessions',
@@ -326,7 +326,10 @@ describe('local専用UI session cleanup', () => {
         session_id: ID,
         created_at: CREATED,
       });
-      expect(Object.keys(query.filters).length).toBeGreaterThanOrEqual(3);
+      // 主キーが session_id だけの表は、主キーと created_at の2つで絞る
+      expect(Object.keys(query.filters).length).toBeGreaterThanOrEqual(
+        query.table === 'session_channel_templates' ? 2 : 3,
+      );
     }
     const receipts = await value.receipts();
     expect(receipts[0]?.at(-1)).toMatchObject({
@@ -502,7 +505,7 @@ describe('local専用UI session cleanup', () => {
     await expect(
       cleanupSharedSeedSession(value.connection, value.context, ID),
     ).rejects.toThrow('delete:game_sessions');
-    expect(value.deleted).toHaveLength(9);
+    expect(value.deleted).toHaveLength(10);
   });
 
   it('不存在は再実行として成功し、観測エラーは不在にしない', async () => {

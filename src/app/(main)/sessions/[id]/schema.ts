@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { sessionVisibilitySchema } from '../sessionVisibilitySchema';
 import { ADD_PARTICIPANT_USER_REQUIRED_MESSAGE } from './messages';
 
+import { channelTemplatePresetIdSchema } from '@/lib/channelTemplates/presets';
 import { MAX_PLAYER_SLOTS } from '@/lib/playerSlots';
 import { isValidUlid } from '@/lib/validateUlid';
 
@@ -173,6 +174,12 @@ export const playerSlotsSchema = z.object({
 
 /** PC番号の保存で送る値 */
 export type PlayerSlotsValues = z.infer<typeof playerSlotsSchema>;
+
+/** 選ぶチャンネル構成。既定のテンプレートの ID か、利用者が作ったテンプレートの ID */
+export const channelTemplateIdSchema = z.union([
+  channelTemplatePresetIdSchema,
+  z.string().refine(isValidUlid),
+]);
 
 /** 申請取り消しのバリデーションスキーマ */
 export const cancelApplicationSchema = z.object({});

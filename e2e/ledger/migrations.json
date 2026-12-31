@@ -4205,6 +4205,21 @@
           "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
         }
       ]
+    },
+    {
+      "base": "d6c0842802f127917dc7cebb981c30d3e0e106b7",
+      "policy": [
+        {
+          "deltaId": "4e0a534aa3ee437ecf6c822097bf04b9eea69e2613e63c57e6a4cb73d6fd50f5",
+          "reason": "新しい関数で、書き換えるのはセッションにつき1行だけなので、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        },
+        {
+          "deltaId": "ef41a855f8f8c96dd6c5134e0a8b7c0c4c059888d4b3eb0d68afed2aca3c1f08",
+          "reason": "セッションに選ばれたテンプレートの名前と作った人を、そのセッションの主催者にも見せるので、範囲を書いた新しい約束に置き換えた。選ばれていないものが本人にしか返らないことは、同じテストで確かめ続ける",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md#profile.channel-templates.access.read-scope"
+        }
+      ]
     }
   ]
 }

@@ -15,6 +15,13 @@ export const PLAYER_SLOTS_CONFLICT_MESSAGE =
 /** 開いているあいだに、セッションが終わったか、プレイヤーが参加をやめたとき */
 export const PLAYER_SLOTS_DENIED_MESSAGE =
   'セッションの状態か参加者が変わったため、PC番号を保存できませんでした';
+export const CHANNEL_TEMPLATE_FAILED_MESSAGE = '構成を変更できませんでした';
+/** 開いているあいだに、選ぼうとしたテンプレートが消えたとき */
+export const CHANNEL_TEMPLATE_MISSING_MESSAGE =
+  '選んだテンプレートが見つかりません。別の構成を選んでください';
+/** 開いているあいだに、Discord でチャンネルが作られたとき */
+export const CHANNELS_CREATED_MESSAGE =
+  'チャンネルが作成済みのため、構成を変更できません';
 export const RESCHEDULE_FAILED_MESSAGE = '日程の再調整を始められませんでした';
 export const APPLICATION_FAILED_MESSAGE = '参加を申請できませんでした';
 
