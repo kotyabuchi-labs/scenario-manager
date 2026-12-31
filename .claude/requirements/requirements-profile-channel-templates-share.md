@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ChannelTemplateShare）
-- 関連する計画: なし
+- 関連する計画: [session-channel-template](../../docs/plans/session-channel-template.md)
 
 ## 1. 目的
 

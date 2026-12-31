@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （SessionChannelTemplate）
-- 関連する計画: なし
+- 関連する計画: [session-channel-template](../../docs/plans/session-channel-template.md)
 
 ## 1. 目的
 
@@ -17,6 +17,10 @@
   kind: behavior
   status: active
   statement: 主催者でない利用者のセッション詳細には、「Discordのチャンネル」の節も、目次のその項目も表示されない
+- id: sessions.channel-template.access.closed-hidden
+  kind: behavior
+  status: active
+  statement: 終了・中止したセッションでは、作成済みのチャンネルがあるときだけ「Discordのチャンネル」の節が表示される
 - id: sessions.channel-template.access.manager-only-write
   kind: authorization
   status: active

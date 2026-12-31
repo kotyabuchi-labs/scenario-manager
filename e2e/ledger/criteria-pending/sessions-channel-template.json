@@ -1,5 +1,6 @@
 [
   "sessions.channel-template.a11y.select",
+  "sessions.channel-template.access.closed-hidden",
   "sessions.channel-template.access.manager-only-read",
   "sessions.channel-template.access.manager-only-write",
   "sessions.channel-template.access.own-template-only",
