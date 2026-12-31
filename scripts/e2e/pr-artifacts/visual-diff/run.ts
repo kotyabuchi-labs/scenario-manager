@@ -30,8 +30,12 @@ import type { ShotStore } from './shotStore';
 
 /** 撮る Story の上限。ページの Story を先に数える。 */
 const MAX_STORIES = 80;
-/** Artifacts に載せる1件の本文の上限。超える分は「Visual Diff 2」「Visual Diff 3」…に分けて載せる。 */
-const MAX_REPORT_BYTES = 3 * 1024 * 1024;
+/**
+ * Artifacts に載せる1件の本文の上限（バイト）。超える分は「Visual Diff 2」「Visual Diff 3」…に分けて載せる。
+ * 2026-12-31 に Actions から測ると、1 MiB（1,048,576）は3回とも通り、1,064,960 以上はすべて 422（body exceeds the size limit）だった。
+ * GitHub の文書に上限の値は無い。
+ */
+const MAX_REPORT_BYTES = 1000 * 1024;
 /** 同時に開くページの数。CI のランナーは 4 コア。 */
 const CONCURRENCY = 4;
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
