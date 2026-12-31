@@ -1,0 +1,47 @@
+[
+  {
+    "scenarioId": "bottom-nav-stories",
+    "title": "スマホの下のナビの収まり",
+    "cases": [
+      {
+        "title": "どのタブを選んでも、左右の余白と高さをそろえて収まる",
+        "caseId": "storybook-bottom-nav-layout",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "bottom-nav-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "module:src/components/blocks/BottomNav/BottomNav.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "four-tabs-320",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "four-tabs-375",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "four-tabs-430",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

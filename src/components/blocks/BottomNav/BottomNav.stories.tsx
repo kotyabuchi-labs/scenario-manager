@@ -51,6 +51,15 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = { name: '既定' };
 
 /** 現在のページに応じて、選んでいるタブを広げて名前を出す。 */
+export const HomePage: Story = {
+  name: 'ホーム',
+  parameters: {
+    isSignedIn: true,
+    nextjs: { appDirectory: true, navigation: { pathname: '/home' } },
+  },
+};
+
+/** いちばん長い名前のタブ。幅 320px でも右の丸いボタンまで収まる。 */
 export const SessionsPage: Story = {
   name: 'セッション',
   parameters: {

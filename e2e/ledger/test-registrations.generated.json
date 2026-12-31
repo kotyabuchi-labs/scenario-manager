@@ -7066,6 +7066,57 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/bottom-nav-layout.spec.ts",
+      "titlePath": [
+        "下のナビは幅320pxで、どのタブを選んでも左右の余白をそろえて収まる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/bottom-nav-layout.spec.ts\",[\"下のナビは幅320pxで、どのタブを選んでも左右の余白をそろえて収まる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7b387c613afd8b7515c44736e9518469b3d5568cd920f19bc176f47bc0282058",
+      "serialGroup": null,
+      "caseId": "storybook-bottom-nav-layout",
+      "variant": "four-tabs-320",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/bottom-nav-layout.spec.ts",
+      "titlePath": [
+        "下のナビは幅375pxで、どのタブを選んでも左右の余白をそろえて収まる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/bottom-nav-layout.spec.ts\",[\"下のナビは幅375pxで、どのタブを選んでも左右の余白をそろえて収まる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7b387c613afd8b7515c44736e9518469b3d5568cd920f19bc176f47bc0282058",
+      "serialGroup": null,
+      "caseId": "storybook-bottom-nav-layout",
+      "variant": "four-tabs-375",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/bottom-nav-layout.spec.ts",
+      "titlePath": [
+        "下のナビは幅430pxで、どのタブを選んでも左右の余白をそろえて収まる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/bottom-nav-layout.spec.ts\",[\"下のナビは幅430pxで、どのタブを選んでも左右の余白をそろえて収まる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7b387c613afd8b7515c44736e9518469b3d5568cd920f19bc176f47bc0282058",
+      "serialGroup": null,
+      "caseId": "storybook-bottom-nav-layout",
+      "variant": "four-tabs-430",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/channel-templates.spec.ts",
       "titlePath": [
         "PCでは一覧と並び・見本が横に並び、設定を手前に重ねて開き、ドラッグと設定の変更が並びと見本に反映される"
