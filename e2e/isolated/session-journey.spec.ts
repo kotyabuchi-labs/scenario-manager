@@ -1,3 +1,4 @@
+import { fixtureUserName } from '../fixtures/fixtureUserName';
 import { expect, sessionJourneyTest as test } from '../fixtures/test';
 import {
   longDateLabel,
@@ -278,9 +279,9 @@ test(
     await test.step('GMがセッションを取り消す', async () => {
       await gmDetail.goto(session.sessionId);
       await gmDetail.cancelSession('体調不良のため');
-      await expect(gmDetail.phaseSection).toContainText(
-        'このセッションはキャンセルされました。',
-      );
+      await expect(
+        gm.getByRole('main').getByText('中止', { exact: true }),
+      ).toBeVisible();
     });
 
     await test.step('PLが中止の通知を受け取る', async () => {
@@ -409,7 +410,7 @@ test(
       await expect(detail.participationDialog).toBeHidden();
       await expect(
         newcomer.getByRole('region', { name: '承認待ち', exact: true }),
-      ).toContainText('参加申請の承認をお待ちください');
+      ).toBeVisible();
     });
 
     await test.step('GMに、登録した表示名とメッセージで申請が届く', async () => {
@@ -460,7 +461,7 @@ test(
       await scenario.goto(scenarioId);
       await expect(scenario.title).toHaveText(scenarioName);
       await expect(link).toHaveCount(isListed ? 1 : 0);
-      await new UserPage(page).goto(creatorId);
+      await new UserPage(page).goto(fixtureUserName(creatorId));
       const hosted = page.getByRole('region', { name: /主催中の募集/ });
       if (isListed) await expect(hosted.getByRole('link')).toHaveCount(1);
       else
@@ -498,7 +499,7 @@ test(
     });
 
     await test.step('GMがアプリの中でPLに招待を送り、開き直すと「招待済み」になっている', async () => {
-      const userName = `e2e_${actors.applicant.identity.appUserId.toLowerCase()}`;
+      const userName = fixtureUserName(actors.applicant.identity.appUserId);
       const { dialog, search, candidates } = await gmDetail.openInvite();
       await search.fill(userName);
       await dialog.getByText(`@${userName}`, { exact: true }).click();

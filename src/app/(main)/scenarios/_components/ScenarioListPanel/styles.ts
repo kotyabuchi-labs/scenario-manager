@@ -83,15 +83,6 @@ export const searchHelpTriggerLabel = underlineLabel;
 
 // ===== 検索の書き方（ダイアログの中身） =====
 
-const helpCode = {
-  px: '1',
-  borderRadius: 'sm',
-  bg: 'bg.tint',
-  color: 'text.title',
-  fontFamily: 'mono',
-  fontSize: 'xs',
-} as const;
-
 export const searchHelp = css({
   display: 'flex',
   flexDirection: 'column',
@@ -105,43 +96,37 @@ export const searchHelp = css({
   color: 'text.body',
   lineHeight: 'relaxed',
   _focusVisible: { outline: 'focusRing', outlineOffset: '-0.5' },
-  '& code': helpCode,
-  '& kbd': { ...helpCode, fontFamily: 'body', fontWeight: 'medium' },
 });
 
-export const searchHelpSection = css({
-  display: 'flex',
-  flexDirection: 'column',
+export const searchHelpTable = css({
   flexShrink: '0',
-  gap: '1.5',
+  w: 'full',
+  borderCollapse: 'collapse',
+  '& th': {
+    pb: '2',
+    color: 'text.secondary',
+    fontSize: 'xs',
+    fontWeight: 'medium',
+    textAlign: 'start',
+  },
+  '& td': { py: '1', verticalAlign: 'middle' },
+  '& td:first-child': { pe: '3' },
 });
 
-export const searchHelpHeading = css({
-  fontSize: 'bodyCompact',
-  fontWeight: 'semibold',
+export const searchHelpExample = css({
+  minH: '8',
+  px: '2',
+  py: '1',
+  borderRadius: 'sm',
+  bg: 'bg.tint',
   color: 'text.title',
-});
-
-export const searchHelpKeys = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
-});
-
-export const searchHelpKeyRow = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1.5',
-  px: '3',
-  py: '2.5',
-  borderRadius: 'xl-plus',
-  bg: 'bg.sunken',
-  '& dd': { fontSize: 'supporting' },
-});
-
-export const searchHelpKeyTarget = css({
-  color: 'text.title',
-  fontWeight: 'semibold',
+  fontFamily: 'mono',
+  fontSize: 'xs',
+  textAlign: 'start',
+  overflowWrap: 'anywhere',
+  cursor: 'pointer',
+  _hover: { bg: 'bg.muted' },
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
 export const searchStatus = css({

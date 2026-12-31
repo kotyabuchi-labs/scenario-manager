@@ -75,7 +75,7 @@ run directoryには`manifest.json`、`owner.json`、`runtime.json`、`replay.jso
 
 ### イメージの取得元
 
-専用 Supabase のイメージは `ghcr.io/supabase` から取る（`environmentProbe.ts` の `IMAGE_REGISTRY` を、起動のコマンドにだけ `SUPABASE_INTERNAL_IMAGE_REGISTRY` として渡す）。CI では `supabase start` がそのまま取得し、失敗したら[起動に失敗したときの原因](#起動に失敗したときの原因)の分類に残る。クラウドの準備スクリプトは、同じ値を読んで、先に取ったイメージの名前を合わせる。CLI の既定の `public.ecr.aws` は、CI の共用 IP で匿名取得の上限に当たり、イメージの無い1回目の起動が時々失敗した（2026-12-24 に `image-pull` / `rate-limited` と確認）。どちらも Supabase が同じイメージを配る公式の配布元で、使う5つの digest が一致することを確かめてある。`supabase/setup-cli` も CI で同じ値を設定するが、子プロセスには許可した環境変数しか渡さないので届かない。
+専用 Supabase のイメージは `ghcr.io/supabase` から取る（`environmentProbe.ts` の `IMAGE_REGISTRY` を、起動のコマンドにだけ `SUPABASE_INTERNAL_IMAGE_REGISTRY` として渡す）。CI では job の最初から `scripts/ci/prefetch-supabase-images.sh` が裏で取り始め、足りない分は `supabase start` が取得する。その取得に失敗したら[起動に失敗したときの原因](#起動に失敗したときの原因)の分類に残る。クラウドの準備スクリプトは、同じ値を読んで、先に取ったイメージの名前を合わせる。CLI の既定の `public.ecr.aws` は、CI の共用 IP で匿名取得の上限に当たり、イメージの無い1回目の起動が時々失敗した（2026-12-24 に `image-pull` / `rate-limited` と確認）。どちらも Supabase が同じイメージを配る公式の配布元で、使う5つの digest が一致することを確かめてある。`supabase/setup-cli` も CI で同じ値を設定するが、子プロセスには許可した環境変数しか渡さないので届かない。
 
 ### 起動に失敗したときの原因
 

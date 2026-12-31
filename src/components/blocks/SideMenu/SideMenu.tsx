@@ -28,7 +28,7 @@ export const SideMenu = () => {
   const openAuthPrompt = useAuthPrompt();
 
   const items = getSideMenuItems(
-    !isLoading && isAuthenticated ? user?.userId : undefined,
+    !isLoading && isAuthenticated ? user?.userName : undefined,
   );
   const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (isAuthenticated) return;
@@ -40,7 +40,7 @@ export const SideMenu = () => {
   };
 
   const renderNavLink = (item: NavItem) => {
-    const active = isNavItemActive(item.href, pathname);
+    const active = isNavItemActive(item, pathname);
     return (
       <Link
         key={item.href}

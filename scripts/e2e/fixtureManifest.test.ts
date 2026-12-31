@@ -182,6 +182,30 @@ describe('fixture journal', () => {
     expect(await readFile(journal.path, 'utf8')).not.toContain('private-admin');
   });
 
+  it('まとめて渡した件は1回で保存し、1件でも不正ならどれも保存しない', async () => {
+    const journal = await createFixtureJournal(await setup(), identity);
+    vi.mocked(rename).mockClear();
+    await journal.reserve(auth, user);
+    expect(rename).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(await readFile(journal.path, 'utf8')).resources).toEqual([
+      { resource: auth, status: 'reserved' },
+      { resource: user, status: 'reserved' },
+    ]);
+    await expect(
+      journal.record(auth, { ...user, id: '01J00000000000000000000009' }),
+    ).rejects.toThrow('予約');
+    await expect(
+      journal.reserve(
+        { ...auth, id: '22222222-2222-4222-8222-222222222222' },
+        auth,
+      ),
+    ).rejects.toThrow('予約済み');
+    expect(journal.snapshot().resources).toEqual([
+      { resource: auth, status: 'reserved' },
+      { resource: user, status: 'reserved' },
+    ]);
+  });
+
   it('予約なしの成功記録・同じIDの再予約・identity変更を拒否する', async () => {
     const journal = await createFixtureJournal(await setup(), identity);
     await expect(journal.record(auth)).rejects.toThrow('予約');

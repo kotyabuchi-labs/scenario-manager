@@ -8,7 +8,9 @@ export const MoveTracker = ({ children }: PropsWithChildren) => {
   const [movedTo, setMovedTo] = useState('');
 
   useEffect(() => {
-    getRouter().push.mockImplementation((href: string) => setMovedTo(href));
+    const { push, replace } = getRouter();
+    push.mockImplementation((href: string) => setMovedTo(href));
+    replace.mockImplementation((href: string) => setMovedTo(href));
   }, []);
 
   return (

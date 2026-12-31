@@ -582,12 +582,18 @@ describe('変更選択の準備境界', () => {
     );
     expect(result.revisions).toEqual(ciRevisions);
     expect(result.eventPolicy).toEqual(eventPolicy);
+    expect(vi.mocked(buildSnapshotInventories)).toHaveBeenCalledTimes(
+      isPullRequest ? 1 : 0,
+    );
     if (isPullRequest) {
       expect(result.decision.mode).toBe(
         deferRunnerSelection ? 'direct' : 'docs-only',
       );
     } else {
       expectFull(result, 'FORCED_FULL');
+      const reasons = result.decision.reasons.map(({ code }) => code);
+      expect(reasons).toContain('GRAPH_SKIPPED_BY_POLICY');
+      expect(reasons).not.toContain('GRAPH_UNAVAILABLE');
     }
   });
 
@@ -624,6 +630,50 @@ describe('変更選択の準備境界', () => {
     expect(planned.effective).toBeNull();
     const local = await prepareChangedVerification({ root, prefix, env });
     expect(local.decision.mode).toBe('docs-only');
+  });
+
+  it.each([
+    ['e2e/fixtures/actor.ts', undefined, true, 'BROAD_CHANGE'],
+    ['tsconfig.json', undefined, true, 'BROAD_CHANGE'],
+    ['docs/moved.md', 'e2e/fixtures/actor.ts', true, 'BROAD_CHANGE'],
+    ['docs/moved.md', 'supabase/migrations/one.sql', true, 'DATABASE_WIDE'],
+    ['e2e/fixtures-extra/helper.ts', undefined, false, undefined],
+    ['src/components/elements/Button/index.ts', undefined, false, undefined],
+  ] as const)('PRで環境規則に直接一致したときだけ全non-app登録を確定する %s', async (path, oldPath, skip, cause) => {
+    useEventPolicy({
+      event: 'pull_request',
+      eventRef: 'refs/pull/1/merge',
+      impactBase: revisions.base,
+      execution: 'direct-plus-smoke',
+    });
+    vi.mocked(captureGitSnapshot).mockReturnValue({
+      snapshot: snapshotFixture([
+        oldPath
+          ? { origin: 'committed', status: 'R', oldPath, newPath: path }
+          : { origin: 'committed', status: 'M', newPath: path },
+        { origin: 'committed', status: 'M', newPath: scenariosFile },
+      ]),
+    });
+    const result = await prepareChangedVerification({
+      root,
+      prefix,
+      env,
+      deferRunnerSelection: true,
+    });
+    expect(buildSnapshotInventories).toHaveBeenCalledTimes(skip ? 0 : 1);
+    const codes = result.decision.reasons.map((row) => row.code);
+    if (skip) {
+      const keys = selection.fullPlan.requirements
+        .filter((row) => row.profile !== 'app')
+        .map((row) => row.key)
+        .sort();
+      expect(result.decision.mode).toBe('direct');
+      expect(result.decision.requestedRequiredKeys).toEqual(keys);
+      expect(result.effective?.effectiveRequiredKeys).toEqual(keys);
+      expect(codes).toContain(cause);
+      expect(codes).toContain('GRAPH_SKIPPED_BY_POLICY');
+      expect(codes).not.toContain('GRAPH_UNAVAILABLE');
+    } else expect(codes).not.toContain('GRAPH_SKIPPED_BY_POLICY');
   });
 
   it('キューは差分を選ばず、全件の計画を分割に渡す', async () => {

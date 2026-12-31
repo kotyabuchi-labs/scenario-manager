@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import { Users } from '@phosphor-icons/react/ssr';
+import { LockSimple, Users } from '@phosphor-icons/react/ssr';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { countConfirmedParticipants } from '../../../participantCount';
@@ -11,17 +11,26 @@ import { isLastKeeper } from '../../lastKeeper';
 import * as styles from '../../styles';
 import { AddParticipantDialog } from './AddParticipantDialog';
 import { ParticipantMenu } from './ParticipantMenu';
+import { PlayerSlotSelect } from './PlayerSlotSelect';
 import { countPendingCharacterSheets } from './pendingCharacterSheets';
+import {
+  describeSlot,
+  listSlotHolders,
+  participantName,
+} from './playerSlotAssignments';
 import {
   RemoveParticipantDialog,
   type RemoveParticipantTarget,
 } from './RemoveParticipantDialog';
 import { RequestCharacterSheetsButton } from './RequestCharacterSheetsButton';
 import { SessionParticipantCard } from './SessionParticipantCard';
+import { usePlayerSlots } from './usePlayerSlots';
 
 import { ParticipantCard } from '@/components/blocks/ParticipantCard';
+import { Badge } from '@/components/elements/badge';
 import { LinkButton } from '@/components/elements/link-button';
 import { ParticipantStatuses, SessionPhases } from '@/db/enum';
+import { countPlayerSlots } from '@/lib/playerSlots';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { SessionParticipantView, UserRole } from '../../../interface';
@@ -36,7 +45,13 @@ type ParticipantsSectionProps = {
   keeperUserId: string | null;
   sessionId: string;
   sessionPhase: SessionPhase;
-  isFull: boolean;
+  /** 満席のときに出す札 */
+  fullSeatLabel: string | null;
+  remainingSeatCount: number | null;
+  /** 基本情報の編集を開き、参加上限の人数に移る */
+  onEditCapacity: () => void;
+  /** プレイヤーの PC 番号を選べる人（進行役）か */
+  canAssignPlayerSlots: boolean;
 };
 
 const participantOrder = { KEEPER: 0, PLAYER: 1, SPECTATOR: 2 };
@@ -50,9 +65,14 @@ export const ParticipantsSection = ({
   keeperUserId,
   sessionId,
   sessionPhase,
-  isFull,
+  fullSeatLabel,
+  remainingSeatCount,
+  onEditCapacity,
+  canAssignPlayerSlots,
 }: ParticipantsSectionProps) => {
   const titleId = useId();
+  const slotHintId = useId();
+  const { assignments, selectSlot } = usePlayerSlots(sessionId, participants);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [removeTarget, setRemoveTarget] =
     useState<RemoveParticipantTarget | null>(null);
@@ -83,12 +103,26 @@ export const ParticipantsSection = ({
   const isBeforeSession =
     sessionPhase === SessionPhases.RECRUITING.value ||
     sessionPhase === SessionPhases.PREPARATION.value;
-  const canChangeMembers = isManager && !isEndedPhase(sessionPhase);
+  const isEnded = isEndedPhase(sessionPhase);
+  const canChangeMembers = isManager && !isEnded;
+  const slotHolders = listSlotHolders(participants);
+  const canSelectSlots =
+    canAssignPlayerSlots && !isEnded && slotHolders.length > 0;
+  // 席を減らしたあとも、割り当て済みの番号は選択肢に残す
+  const slotCount = Math.max(
+    countPlayerSlots({
+      maxParticipantCount: maxPlayer,
+      remainingSeatCount,
+      confirmedPlayerCount: slotHolders.length,
+    }),
+    ...assignments.map(({ slot }) => slot),
+  );
 
-  const openRemoveDialog = ({ userId, user }: SessionParticipantView) => {
+  const openRemoveDialog = (participant: SessionParticipantView) => {
+    const { userId } = participant;
     setRemoveTarget({
       userId,
-      name: user.nickname || user.userName,
+      name: participantName(participant),
       isLastKeeper: isLastKeeper(participants, userId),
       isCreator: userId === creatorUserId,
     });
@@ -139,34 +173,88 @@ export const ParticipantsSection = ({
               sessionId={sessionId}
               participants={participants}
               hasKeeper={keeperUserId !== null}
-              isFull={isFull}
+              fullSeatLabel={fullSeatLabel}
+              onEditCapacity={onEditCapacity}
             />
           </div>
         )}
       </div>
 
+      {canSelectSlots && (
+        <div id={slotHintId} className={styles.participants_slotHint}>
+          担当PC（Discordの権限と共通）
+          <Badge
+            size="xs"
+            variant="muted"
+            icon={<LockSimple size={12} aria-hidden="true" />}
+          >
+            GMと本人だけに表示
+          </Badge>
+        </div>
+      )}
+
       {sortedParticipants.length > 0 || vacantSeats.length > 0 ? (
         <ul className={styles.participants_list}>
-          {sortedParticipants.map((participant) => (
-            <SessionParticipantCard
-              key={participant.userId}
-              sessionId={sessionId}
-              participant={participant}
-              isCurrentUser={participant.userId === currentUserId}
-              isSessionCreator={participant.userId === creatorUserId}
-              isManager={isManager}
-              menu={
-                canChangeMembers && participant.userId !== currentUserId ? (
-                  <ParticipantMenu
-                    name={
-                      participant.user.nickname || participant.user.userName
-                    }
-                    onRemove={() => openRemoveDialog(participant)}
-                  />
-                ) : null
-              }
-            />
-          ))}
+          {sortedParticipants.map((participant) => {
+            const { slot, owners, overlappingNames } = describeSlot(
+              slotHolders,
+              assignments,
+              participant.userId,
+            );
+            const slotErrorId = `${slotHintId}-${participant.userId}`;
+            return (
+              <SessionParticipantCard
+                key={participant.userId}
+                sessionId={sessionId}
+                participant={participant}
+                isCurrentUser={participant.userId === currentUserId}
+                isSessionCreator={participant.userId === creatorUserId}
+                isManager={isManager}
+                playerSlot={
+                  canSelectSlots && slotHolders.includes(participant) ? (
+                    <PlayerSlotSelect
+                      playerName={participantName(participant)}
+                      slot={slot}
+                      slotCount={slotCount}
+                      owners={owners}
+                      isOverlapping={overlappingNames.length > 0}
+                      describedBy={`${slotHintId} ${slotErrorId}`}
+                      onSelect={(selected) =>
+                        selectSlot(participant.userId, selected)
+                      }
+                    />
+                  ) : (
+                    slot !== null && (
+                      <span className={styles.participants_slotText}>
+                        PC{slot}
+                      </span>
+                    )
+                  )
+                }
+                playerSlotError={
+                  overlappingNames.length > 0 && (
+                    <p
+                      id={slotErrorId}
+                      role="alert"
+                      className={styles.participants_slotError}
+                    >
+                      PC{slot}が
+                      {overlappingNames.map((name) => `${name}さん`).join('・')}
+                      と重なっています
+                    </p>
+                  )
+                }
+                menu={
+                  canChangeMembers && participant.userId !== currentUserId ? (
+                    <ParticipantMenu
+                      name={participantName(participant)}
+                      onRemove={() => openRemoveDialog(participant)}
+                    />
+                  ) : null
+                }
+              />
+            );
+          })}
           {vacantSeats.map((seat) => (
             <ParticipantCard key={seat} variant="vacant" />
           ))}

@@ -78,7 +78,7 @@ const setup = (firstPage = result('最初の募集')) => {
     ),
     { pages: [firstPage], pageParams: [0] },
   );
-  const { container } = render(
+  const { container, unmount } = render(
     <RecruitmentBrowse systems={systems} fetcher={fetcher} />,
     { wrapper: createQueryTestWrapper({ queryClient, onUrlUpdate }) },
   );
@@ -91,7 +91,7 @@ const setup = (firstPage = result('最初の募集')) => {
   };
   // Ark の Combobox は読み上げ用の role="alert" を body 直下に足すので、画面の中だけを探す
   const view = within(container);
-  return { fetcher, onUrlUpdate, queryClient, search, user, view };
+  return { fetcher, onUrlUpdate, queryClient, search, unmount, user, view };
 };
 
 const INVALID_SEARCH_GUIDE =
@@ -265,9 +265,6 @@ describe('募集一覧', () => {
       request.resolve(Response.json({ sessions: [], totalCount: 0 })),
     );
     expect(await screen.findByText(emptyMessage)).toBeVisible();
-    expect(
-      screen.getByText('状態やゲームシステムの条件を外してみてください'),
-    ).toBeVisible();
     expect(screen.getByText('0件')).toHaveAttribute('aria-live', 'polite');
     expect(
       screen.queryByRole('status', { name: '募集を読み込み中' }),
@@ -629,7 +626,32 @@ describe('募集一覧', () => {
     );
   });
 
-  it('もっと見るで次のページを読み込み、最後まで表示したことを知らせる', async () => {
+  it(
+    '日程が未定で外れた募集があるときだけ、その件数を1つ出す',
+    { meta: { criteria: ['recruitments.list.undated-count'] } },
+    () => {
+      for (const [undatedCount, shown] of [
+        [3, 1],
+        [0, 0],
+        [undefined, 0],
+      ] as const) {
+        const { unmount } = setup({
+          ...result('最初の募集'),
+          ...(undatedCount === undefined ? {} : { undatedCount }),
+        });
+        expect(
+          screen.queryAllByText(/^日程が未定の募集\d+件は表示されていません$/),
+        ).toHaveLength(shown);
+        if (shown === 1)
+          expect(
+            screen.getByText('日程が未定の募集3件は表示されていません'),
+          ).toBeVisible();
+        unmount();
+      }
+    },
+  );
+
+  it('もっと見るで次のページを読み込み、最後まで表示するとボタンを消す', async () => {
     const request = Promise.withResolvers<Response>();
     const { fetcher, user } = setup({ ...result('最初の募集'), totalCount: 2 });
     fetcher.mockImplementationOnce(() => request.promise);
@@ -652,7 +674,6 @@ describe('募集一覧', () => {
     await act(async () => request.resolve(nextPage));
     expect(await screen.findByRole('link', { name: '次の募集' })).toBeVisible();
     expect(screen.getByRole('link', { name: '最初の募集' })).toBeVisible();
-    expect(screen.getByText('すべての募集を表示しました')).toBeVisible();
     expect(loadMore).not.toBeInTheDocument();
   });
 

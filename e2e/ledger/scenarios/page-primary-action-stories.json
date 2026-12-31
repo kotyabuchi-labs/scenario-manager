@@ -40,7 +40,7 @@
       },
       {
         "caseId": "storybook-profile-form-actions",
-        "title": "プロフィールを編集して取り消し、更新し、ログアウトする",
+        "title": "プロフィールを編集して取り消し、更新する",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "page-primary-action-stories",
@@ -52,17 +52,12 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:d4c5ebb5c24c62c39d8e89e5aa679f83742cb6979b731d515c95eb9ce9ea266c",
+            "target": "surface:db24f013b6d3bf2b4a64e2732ad4e7b69b88b59affc313ed1033213b82b8bad0",
             "aspect": "render",
             "layer": "storybook"
           },
           {
             "target": "surface:a908cf5e404a3058a9a1488a4227dae796ffc04bb9c1c8cf5d01fd655f971b48",
-            "aspect": "render",
-            "layer": "storybook"
-          },
-          {
-            "target": "surface:80d8b68e1686986b67bf08f63a8013661698302b352ebbad2cd0d9e308ab2ac1",
             "aspect": "render",
             "layer": "storybook"
           }
@@ -238,6 +233,126 @@
             "project": "",
             "runtime": "storybook",
             "variant": "author-confirm-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-sent-post-link",
+        "title": "フィードバックを送ったあと、送った投稿へのリンク「投稿を見る」が出る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:2bf55027369da017466510496862670e99a3a8d39181aa2fd953dd652b443184",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0d28bd1858cda53692fb8b9e96fa8f04fe6834a9ad48de4e7f543cabb4520af2",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sent-post-link-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-about-toc-link",
+        "title": "サービスについての目次の項目は節へのリンクで、押すと今いる節になる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:4bd3e101a220e3c1ea3095faa77fd4069915c09dbad2678b94f44d5abf16d597",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2bd85e558d01aeee9da1421409b9ccc8b1d0260276f2411f9d0ac1759754e0b3",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "about-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-user-toc-link",
+        "title": "マイページの目次の項目は節へのリンクで、押すと今いる節になる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:800c5617eeb51a80de738abe467209feaa9d998f00197f36e9f5f98e5756083b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f9c144ac572f95e2cd7fba8aa388aa6077db91030c1f81a567eeb2491b9a61f7",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "user-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-user-toc-link-mobile",
+        "title": "スマホのマイページは目次のダイアログから節へ移ると、ダイアログが閉じる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-primary-action-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:bb18801e91545f83fb302939e33b9e5d52fef667c6c89bfa38c3e429ba436514",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:79dbd7972c2bf494eb01eb8bc38401d00765773166232e83703077612d7bf596",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "user-390",
             "actorBindings": []
           }
         ],

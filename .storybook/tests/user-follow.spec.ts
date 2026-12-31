@@ -60,7 +60,7 @@ test(
       await followingButton.click();
       await expect(
         following.getByRole('link', { name: 'あおい', exact: true }),
-      ).toHaveAttribute('href', '/users/follow-aoi');
+      ).toHaveAttribute('href', '/users/@aoi_trpg');
       await expect(
         following.getByRole('button', { name: /さんの操作$/ }),
       ).toHaveCount(0);
@@ -77,7 +77,7 @@ test(
       await expect(followers.getByRole('listitem')).toHaveCount(4);
       await expect(
         followers.getByRole('link', { name: '雨宮', exact: true }),
-      ).toHaveAttribute('href', '/users/follow-amamiya');
+      ).toHaveAttribute('href', '/users/@amamiya');
       await page.keyboard.press('Escape');
       await expect(followers).toHaveCount(0);
       await expect(followersButton).toBeFocused();

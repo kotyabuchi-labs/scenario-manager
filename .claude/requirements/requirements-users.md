@@ -6,7 +6,7 @@
 
 ## 1. 目的
 
-セッションや募集で一緒に遊ぶ相手が、どんな人で、どんな卓を遊んできたかを確かめられるようにする。利用者のページ（`/users/[id]`）は、プロフィール（表示名・ユーザーID・自己紹介）と、主催中の募集・遊んだセッション・書いたレビューをまとめて見せる。自分のページは、ほかの人からの見え方の確認と、プロフィール設定への入口を兼ねる。
+セッションや募集で一緒に遊ぶ相手が、どんな人で、どんな卓を遊んできたかを確かめられるようにする。利用者のページ（`/users/@{ユーザーID}`）は、プロフィール（表示名・ユーザーID・自己紹介）と、主催中の募集・遊んだセッション・書いたレビューをまとめて見せる。自分のページは、ほかの人からの見え方の確認と、プロフィール設定への入口を兼ねる。
 
 ## 2. 利用者と権限
 
@@ -16,7 +16,7 @@
 |--------|-----------|-------------|
 | 未ログイン | 利用者のページを見る（遊んだセッションは全体公開のものだけ） | 全体公開でないセッションを見る、利用者の Discord のアカウント ID・認証の ID・DM の受け取り設定を読む |
 | ログイン済み | 利用者のページを見る（遊んだセッションは自分が読めるものだけ） | 他人のプロフィールを編集する、他人の Discord のアカウント ID・認証の ID・DM の受け取り設定を読む |
-| 本人 | 上に加えて、自分のページからプロフィール設定へ移る | — |
+| 本人 | 上に加えて、自分のページからプロフィール設定へ移る（スマホではアプリ設定へも。[requirements-settings.md](requirements-settings.md)） | — |
 
 ```criteria
 - id: users.access.guest-can-view
@@ -49,7 +49,7 @@
 
 ### 対象
 
-- 利用者のページ（`/users/[id]`）の表示: プロフィールの面、主催中の募集、遊んだセッション、書いたレビュー、目次
+- 利用者のページ（`/users/@{ユーザーID}`）の表示: プロフィールの面、主催中の募集、遊んだセッション、書いたレビュー、目次
 - 存在しない利用者・取得に失敗したときの表示
 
 ### 範囲外
@@ -115,12 +115,31 @@
   statement: 「/users/@」にユーザーIDを続けた URL（たとえば /users/@taro）を開くと、そのユーザーIDの利用者のページが表示される
 - id: users.url.by-internal-id
   kind: behavior
-  status: active
+  status: retired
   statement: 利用者の内部の ID を使った URL（/users/{内部の ID}）を開いても、その利用者のページが表示される
 - id: users.url.site-links
   kind: behavior
   status: active
-  statement: サイトの中の利用者のページへのリンク（セッションの参加者、募集の主催者、ヘッダーのマイページ、プロフィール設定の「公開プロフィールを開く」など）は、リンク先が「/users/@{ユーザーID}」の形になっている
+  statement: サイトの中の利用者のページへのリンクは、リンク先が「/users/@{ユーザーID}」の形になっている
+  conditions:
+    - id: side-menu
+      expectation: PC のサイドメニューの「マイページ」のリンク先が、本人の「/users/@{ユーザーID}」になっている
+    - id: header-avatar
+      expectation: スマホのヘッダーのアバター（マイページ）のリンク先が、本人の「/users/@{ユーザーID}」になっている
+    - id: public-profile
+      expectation: プロフィール設定の「公開プロフィールを開く」のリンク先が、入力中の値ではなく保存済みのユーザーIDの「/users/@{ユーザーID}」になっている
+    - id: recruitment-host
+      expectation: 募集の詳細の GM の名前のリンク先が、GM の「/users/@{ユーザーID}」になっている
+    - id: session-gm
+      expectation: 過去のセッションの詳細の GM の名前のリンク先が、GM の「/users/@{ユーザーID}」になっている
+    - id: applicant
+      expectation: 参加申請の管理の申請者の名前のリンク先が、申請者の「/users/@{ユーザーID}」になっている
+    - id: review-author
+      expectation: シナリオの詳細のレビューの投稿者の名前のリンク先が、投稿者の「/users/@{ユーザーID}」になっている
+    - id: video-poster
+      expectation: シナリオの詳細のプレイ動画の投稿者の名前のリンク先が、投稿者の「/users/@{ユーザーID}」になっている
+    - id: follow-people
+      expectation: フォロー中とフォロワーの一覧の名前のリンク先が、その人の「/users/@{ユーザーID}」になっている
 - id: users.url.renamed-not-found
   kind: behavior
   status: active
@@ -189,8 +208,12 @@
   statement: 遊んだセッションが100件を超える利用者のページを開くと、開催日時の新しい100件だけが表示される
 - id: users.history.limit-notice
   kind: behavior
-  status: active
+  status: retired
   statement: 遊んだセッションが100件を超える利用者のページを開くと、遊んだセッションの一覧の下に「新しい100件を表示しています」と表示される。100件以下の利用者には表示しない
+- id: users.history.limit-badge
+  kind: behavior
+  status: active
+  statement: 遊んだセッションが100件を超える利用者のページを開くと、「遊んだセッション」の見出しの横に「直近100件」と表示される。100件以下の利用者には表示しない
 - id: users.history.row
   kind: behavior
   status: active
@@ -284,12 +307,20 @@
   statement: 存在しない利用者のページを開くと、見つからないことを伝える画面が表示され、タブの題名は「ユーザーが見つかりません」になる
 - id: users.page.load-error
   kind: behavior
-  status: active
+  status: retired
   statement: 利用者のページの表示に要るデータ（プロフィール・遊んだセッション・主催中の募集・レビューのいずれか）の取得に失敗すると、「公開プロフィールの取得に失敗しました」と再試行のボタンが表示される
-- id: users.page.viewer-check-error
+- id: users.page.load-failed
   kind: behavior
   status: active
+  statement: 利用者のページの表示に要るデータ（プロフィール・遊んだセッション・主催中の募集・レビューのいずれか）の取得に失敗すると、「公開プロフィールを取得できませんでした」と再試行のボタンが表示される
+- id: users.page.viewer-check-error
+  kind: behavior
+  status: retired
   statement: 存在する利用者のページを開いたとき、見ている人の認証または利用者情報の取得に失敗すると、「公開プロフィールの取得に失敗しました」と再試行のボタンが表示される
+- id: users.page.viewer-check-failed
+  kind: behavior
+  status: active
+  statement: 存在する利用者のページを開いたとき、見ている人の認証または利用者情報の取得に失敗すると、「公開プロフィールを取得できませんでした」と再試行のボタンが表示される
 ```
 
 
@@ -354,7 +385,8 @@
     - ページ送り・続きを読む: 今の利用者の規模では要らない
     - 回数も直近100件の中で数える: 100件を超える利用者の回数が実際より小さくなる
 - id: users.decision.history-limit-notice
-  status: accepted
+  status: superseded
+  supersededBy: users.decision.history-limit-badge
   decision: 遊んだセッションが100件を超えるときだけ、新しい100件を表示していることを一覧の下で知らせる
   reason: 回数は全件から数えるので、100件を超える利用者は回数と一覧の行数が合わなくなる。その理由を画面で分かるようにする（ユーザー確認 2026-12-19）
   rejected:
@@ -376,13 +408,17 @@
   reason: 同じ意味は同じ表示
 - id: users.decision.url-by-user-name
   status: accepted
-  decision: 利用者のページの URL は「/users/@{ユーザーID}」にし、サイトの中のリンクもこの形にそろえる。内部の ID の URL（/users/{内部の ID}）も引き続き開ける。ユーザーIDを変えたあとの古い URL は見つからない画面にし、転送しない
-  reason: 人に伝えやすく、プロフィール設定の補足文（「プロフィールのURLになります」）とも合う。「@」を付けると、内部の ID と同じ形のユーザーIDがあっても見分けられ、画面の表示（「@taro」）とも同じ形になる。内部の ID の URL を残すのは、既に共有されたリンクを切らないため。転送しないのは、ユーザーIDの変更の履歴を持たずに済ませるため。古いユーザーIDはほかの利用者が取り直せるので、共有済みの古い URL が別の人のページを開くことがある（ユーザー確認 2026-12-19）
+  decision: 利用者のページの URL は「/users/@{ユーザーID}」にし、サイトの中のリンクもこの形にそろえる。開けるのはこの形だけにする。ユーザーIDを変えたあとの古い URL は見つからない画面にし、転送しない
+  reason: 人に伝えやすい。「@」を付けると、画面の表示（「@taro」）と同じ形になる。転送しないのは、ユーザーIDの変更の履歴を持たずに済ませるため。古いユーザーIDはほかの利用者が取り直せるので、共有済みの古い URL が別の人のページを開くことがある（ユーザー確認 2026-12-19）。2026-12-19 には内部の ID の URL（/users/{内部の ID}）も開けるまま残すと決めたが、古い URL のための互換は持たないことにしてやめた（users.url.by-internal-id。ユーザー確認 2026-12-31）
   rejected:
-    - 内部の ID の URL だけにして補足文を直す: ユーザーIDで開けることを選んだ
-    - /users/{ユーザーID}（@ なし）: 26文字の英大文字と数字だけのユーザーIDが内部の ID と見分けられない
+    - 内部の ID の URL だけにする: ユーザーIDで開けることを選んだ
+    - /users/{ユーザーID}（@ なし）: 画面に出るユーザーIDの形（「@taro」）とそろわない
     - 古いユーザーIDの URL を新しい URL へ転送する: 変更の履歴を持つ必要がある
     - サイトの中のリンクは内部の ID のまま: ユーザーIDの URL にそろえることを選んだ
+- id: users.decision.site-links-lint
+  status: accepted
+  decision: サイトの中のリンクを内部の ID で組み立てる書き方（/users/ のあとに「@」が無い文字列）は、Biome のプラグイン（`biome-plugins/no-internal-user-url.grit`）で止め、理由と直し方をエラーの文言に書く
+  reason: リンクを押すまで、開けない URL だと気づけない。文書だけでは漏れるので、リンターで縛る（ユーザー確認 2026-12-28）
 - id: users.decision.host-is-gm
   status: accepted
   decision: 「主催中の募集」の主催は、セッションの GM とする。作成者ではない
@@ -428,6 +464,10 @@
   status: accepted
   decision: 利用者の一覧のページ（/users）は作らない
   reason: 中身の無い空のページで、ナビからも使われていなかった（ユーザー確認 2026-12-03）
+- id: users.decision.history-limit-badge
+  status: accepted
+  decision: 遊んだセッションが100件を超えるときだけ、見出しの横に「直近100件」の札を出す
+  reason: 回数は全件から数えるので、100件を超える利用者は回数と一覧の行数が合わなくなる。その理由を、文章ではなく札で示す（ユーザー指示 2026-12-30）
 ```
 
 ## 10. 未決定事項

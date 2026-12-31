@@ -53,7 +53,7 @@ test(
         const sample = document.createElement('span');
         element.append(sample);
         try {
-          sample.style.backgroundColor = 'var(--colors-bg-sunken)';
+          sample.style.backgroundColor = 'var(--colors-bg-field)';
           const resting = getComputedStyle(sample).backgroundColor;
           sample.style.backgroundColor = 'var(--colors-bg-card-hover)';
           return { resting, focused: getComputedStyle(sample).backgroundColor };

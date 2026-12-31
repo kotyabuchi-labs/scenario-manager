@@ -438,7 +438,7 @@ describe('SignupModal', () => {
       const user = userEvent.setup();
       vi.mocked(registerUser).mockResolvedValueOnce({
         success: false,
-        error: 'ユーザー登録に失敗しました',
+        error: 'ユーザー登録を完了できませんでした',
       });
       render(<Step2Default />);
       const announced = screen.getByRole('status');
@@ -451,7 +451,7 @@ describe('SignupModal', () => {
 
       await user.click(await screen.findByRole('button', { name: '受け取る' }));
       expect(await screen.findByRole('alert')).toHaveTextContent(
-        'ユーザー登録に失敗しました',
+        'ユーザー登録を完了できませんでした',
       );
       // 同じ文のままだと、もう一度スキップしても読み上げられない
       expect(announced).toBeEmptyDOMElement();
@@ -467,13 +467,13 @@ describe('SignupModal', () => {
   it('追加情報に自己紹介と好きなシナリオだけを表示する', () => {
     render(<Step2Default />);
 
-    const bio = screen.getByLabelText('自己紹介（500文字以内）');
+    const bio = screen.getByLabelText('自己紹介');
     expect(bio).toHaveAttribute(
       'placeholder',
       '例: TRPGが大好きです。CoC7版をメインに遊んでいます。',
     );
     expect(bio).toHaveAccessibleDescription('0 / 500文字');
-    const scenarios = screen.getByLabelText('好きなシナリオ（500文字以内）');
+    const scenarios = screen.getByLabelText('好きなシナリオ');
     expect(scenarios).toHaveAttribute('placeholder', '例: 狂気山脈、悪霊の家');
     expect(scenarios).toHaveAccessibleDescription('0 / 500文字');
     expect(screen.queryByText('好きなシステム')).not.toBeInTheDocument();
@@ -538,7 +538,7 @@ describe('SignupModal', () => {
       meta: {
         criteria: [
           'profile.signup.dm-choice-completes',
-          'profile.signup.success',
+          'profile.signup.completed',
           'profile.a11y.signup-focus',
         ],
       },
@@ -559,9 +559,6 @@ describe('SignupModal', () => {
         discordDmEnabled: true,
       });
       const dialog = screen.getByRole('dialog');
-      expect(
-        within(dialog).getByText('プロフィールはいつでも編集できます'),
-      ).toBeVisible();
       expect(
         within(dialog).getAllByText('登録が完了しました！').at(-1),
       ).toBeVisible();
@@ -625,13 +622,13 @@ describe('SignupModal', () => {
 
   it(
     '登録に失敗すると通知の手順に留まって警告し、入力を保ったまま選び直せる',
-    { meta: { criteria: ['profile.signup.failure'] } },
+    { meta: { criteria: ['profile.signup.failed'] } },
     async () => {
       const user = userEvent.setup();
       vi.mocked(registerUser)
         .mockResolvedValueOnce({
           success: false,
-          error: 'ユーザー登録に失敗しました',
+          error: 'ユーザー登録を完了できませんでした',
         })
         .mockRejectedValueOnce(new Error('network error'));
       render(<Step2Filled />);
@@ -641,7 +638,7 @@ describe('SignupModal', () => {
       for (const answer of ['受け取る', '受け取らない']) {
         await user.click(await screen.findByRole('button', { name: answer }));
         expect(await screen.findByRole('alert')).toHaveTextContent(
-          'ユーザー登録に失敗しました',
+          'ユーザー登録を完了できませんでした',
         );
         expect(screen.getByRole('heading', { name: QUESTION })).toBeVisible();
       }
@@ -668,7 +665,7 @@ describe('SignupModal', () => {
     const user = userEvent.setup();
     vi.mocked(registerUser).mockResolvedValueOnce({
       success: false,
-      error: 'ユーザー登録に失敗しました',
+      error: 'ユーザー登録を完了できませんでした',
     });
     render(<Step3Default />);
 

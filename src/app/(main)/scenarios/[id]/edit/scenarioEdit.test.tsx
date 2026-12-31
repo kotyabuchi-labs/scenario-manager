@@ -286,7 +286,7 @@ describe('編集の画面を開く', () => {
     'シナリオ・ゲームシステム・タグのどれかを読み込めないと、フォームの代わりに理由と「再試行」を出す',
     {
       meta: {
-        criteria: ['scenarios.edit.error.load-failed'],
+        criteria: ['scenarios.edit.error.load-failed-named'],
         commonEvidence: [
           'scenario-edit-load-failed',
           'scenario-edit-page-load-failed',
@@ -306,7 +306,7 @@ describe('編集の画面を開く', () => {
           ));
           const alert = within(screen.getByRole('alert'));
           expect(
-            alert.getByText('シナリオの編集に必要な情報の取得に失敗しました'),
+            alert.getByText('シナリオの編集に必要な情報を取得できませんでした'),
           ).toBeVisible();
           expect(screen.queryByText(/statement timeout/)).toBeNull();
           expect(screen.queryByRole('form')).toBeNull();
@@ -380,13 +380,18 @@ describe('入力欄', () => {
   );
 
   it(
-    '「保存する」のそばで、規約への同意と使ってよい画像を示す',
-    { meta: { criteria: ['scenarios.edit.form.terms-note'] } },
+    '「保存する」のそばで規約への同意を、画像の欄で使ってよい画像を示す',
+    { meta: { criteria: ['scenarios.edit.form.terms-agreement'] } },
     async () => {
       await openPage();
       expect(save()).toHaveAccessibleDescription(
-        /保存すると、\s*利用規約\s*（新しいタブで開く）\s*に同意したものとみなされます。.*画像は、ご自身で作成したもの、または権利者がWebサイトへの掲載を許可しているものを利用してください。/,
+        /保存すると、\s*利用規約\s*（新しいタブで開く）\s*に同意したものとみなされます。/,
       );
+      expect(
+        screen.getByText(
+          'ご自身で作成した画像か、掲載を許可された画像を使用してください。',
+        ),
+      ).toBeVisible();
     },
   );
 });
@@ -575,7 +580,7 @@ describe('保存できないとき', () => {
     'DB の失敗では、入力を保ったまま知らせて、もう一度保存できる',
     {
       meta: {
-        criteria: ['scenarios.edit.error.save-failed'],
+        criteria: ['scenarios.edit.error.save-failed-named'],
         commonEvidence: ['scenario-edit-save-failed'],
       },
     },
@@ -585,7 +590,7 @@ describe('保存できないとき', () => {
       );
       const { user } = await openPage();
       await user.click(save());
-      await expectAnnounced('シナリオの更新に失敗しました');
+      await expectAnnounced('シナリオを更新できませんでした');
       expect(screen.queryByText(/connection refused/)).toBeNull();
       expect(push).not.toHaveBeenCalled();
       expectUnchangedInput();
@@ -635,7 +640,7 @@ describe('保存できないとき', () => {
 
   it(
     '画像のアップロードに失敗すると、入力を保ったまま知らせ、保存しない',
-    { meta: { criteria: ['scenarios.edit.error.upload-failed'] } },
+    { meta: { criteria: ['scenarios.edit.error.upload-failed-named'] } },
     () =>
       forEachCase(
         [
@@ -661,7 +666,9 @@ describe('保存できないとき', () => {
           await chooseImage(user);
           await user.click(save());
           expect(
-            await screen.findByText('画像のアップロードに失敗しました'),
+            await screen.findByText(
+              'サムネイル画像をアップロードできませんでした',
+            ),
           ).toBeVisible();
           expect(put).toHaveBeenCalledTimes(putCount);
           expectUnchangedInput();

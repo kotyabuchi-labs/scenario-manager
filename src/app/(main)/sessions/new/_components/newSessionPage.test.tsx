@@ -47,7 +47,7 @@ it(
         ],
         [
           () => vi.mocked(getAllSystems).mockResolvedValue(down),
-          '取得に失敗しました',
+          'セッションを取得できませんでした',
         ],
       ] as const,
       async ([fail, message]) => {

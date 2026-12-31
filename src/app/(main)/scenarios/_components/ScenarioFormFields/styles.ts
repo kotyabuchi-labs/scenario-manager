@@ -20,6 +20,12 @@ export const thumbnailField = css({
   maxW: 'full',
 });
 
+export const thumbnailUsage = css({
+  mt: '1.5',
+  color: 'text.secondary',
+  fontSize: 'xs',
+});
+
 export const thumbnailPreview = css({
   position: 'relative',
   h: 'thumbnail.height',

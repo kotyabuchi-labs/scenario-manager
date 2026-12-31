@@ -116,7 +116,7 @@ pnpm storybook      # http://localhost:6006
 | `pnpm typecheck` | 型検査 |
 | `pnpm test:unit` | DB を使わない unit・DOM・component テスト（unit と DOM は UTC と日本時間の両方） |
 | `pnpm test:e2e-tools` | 台帳や自動抽出など、検査ツール自身のテスト |
-| `pnpm test:integration:local` | 専用のローカル Supabase で integration テストを流す |
+| `pnpm test:integration:local` | 専用のローカル Supabase で pgTAP と integration テストを流す |
 | `pnpm quality:changed --base <ref>` | 変更に合わせて lint・型・テスト・台帳の検査をまとめて流す |
 | `pnpm requirements:check` | 要件定義書の criteria の書式を検査する |
 | `pnpm storybook` | Storybook（port 6006） |

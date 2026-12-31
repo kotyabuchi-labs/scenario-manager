@@ -26,3 +26,8 @@ export const card_hint = css({
   color: 'text.secondary',
   fontSize: 'sm',
 });
+
+export const card_badge = css({
+  alignSelf: 'flex-start',
+  justifySelf: 'start',
+});

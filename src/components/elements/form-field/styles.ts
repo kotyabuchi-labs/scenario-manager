@@ -44,7 +44,8 @@ export const formField_hiddenLegend = css({ srOnly: true });
 // 必須マーク
 export const formField_required = css({
   color: 'error.default',
-  ml: '0.5',
+  fontSize: 'xs',
+  ml: '2',
 });
 
 // ヒントテキスト

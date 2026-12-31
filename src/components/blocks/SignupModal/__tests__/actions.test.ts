@@ -265,7 +265,7 @@ describe('registerUser', () => {
 
     expect(await registerUser(basicProfile)).toEqual({
       success: false,
-      error: 'ユーザー登録に失敗しました',
+      error: 'ユーザー登録を完了できませんでした',
     });
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
   });
@@ -276,7 +276,7 @@ describe('registerUser', () => {
 
     expect(await registerUser(basicProfile)).toEqual({
       success: false,
-      error: 'ユーザー登録に失敗しました',
+      error: 'ユーザー登録を完了できませんでした',
     });
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
   });
@@ -289,7 +289,7 @@ describe('registerUser', () => {
 
     expect(await registerUser(basicProfile)).toEqual({
       success: false,
-      error: 'ユーザー登録に失敗しました。ログインが必要です',
+      error: 'ユーザー登録を完了できませんでした。ログインが必要です',
     });
     expect(rpc).not.toHaveBeenCalled();
   });
@@ -300,7 +300,7 @@ describe('registerUser', () => {
 
     expect(await registerUser(basicProfile)).toEqual({
       success: false,
-      error: 'ユーザー登録に失敗しました',
+      error: 'ユーザー登録を完了できませんでした',
     });
     expect(rpc).not.toHaveBeenCalled();
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
@@ -312,7 +312,7 @@ describe('registerUser', () => {
 
     expect(await registerUser(basicProfile)).toEqual({
       success: false,
-      error: 'ユーザー登録に失敗しました',
+      error: 'ユーザー登録を完了できませんでした',
     });
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
   });

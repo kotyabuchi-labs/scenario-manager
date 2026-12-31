@@ -66,6 +66,7 @@ const renderHeader = (unreadCount?: number) => {
 const loggedIn: AuthContextType = {
   user: {
     userId: 'test-user',
+    userName: 'test_user',
     discordId: 'discord-123',
     nickname: 'Test',
     avatar: null,
@@ -199,6 +200,7 @@ describe('GlobalHeader', () => {
       mockUseAuth.mockReturnValue({
         user: {
           userId: 'test-user',
+          userName: 'test_user',
           discordId: 'discord-123',
           nickname: 'Test',
           avatar: null,
@@ -288,46 +290,47 @@ describe('GlobalHeader', () => {
     });
 
     it('ユーザー詳細でレンダリングできる', () => {
-      mockPathname.mockReturnValue('/users/another-user');
+      mockPathname.mockReturnValue('/users/@another_user');
       renderHeader();
       expect(screen.getByRole('banner')).toBeInTheDocument();
     });
   });
 
   describe('マイページ', () => {
-    it.each([
-      ['/scenarios', undefined],
-      ['/users/%E3%81%AF%E3%82%8B%E3%81%8B', 'page'],
-    ])('%s ではアバターを本人のマイページへのリンクにする（aria-current=%s）', (pathname, current) => {
-      mockPathname.mockReturnValue(pathname);
-      mockUseAuth.mockReturnValue({
-        user: {
-          userId: 'はるか',
-          discordId: 'discord-123',
-          nickname: 'はるか',
-          avatar: null,
-          role: 'MEMBER',
-        },
-        discordMeta: null,
-        isLoading: false,
-        isAuthenticated: true,
-        isNewUser: false,
-        isUnavailable: false,
-        setUser: vi.fn(),
-        clearUser: vi.fn(),
-      });
-      renderHeader();
+    it(
+      'アバターを本人のマイページへのリンクにし、自分のページを開いているときだけ現在地にする',
+      { meta: { criteria: ['users.url.site-links#header-avatar'] } },
+      () => {
+        mockUseAuth.mockReturnValue({
+          user: {
+            userId: 'u_1',
+            userName: 'haruka',
+            discordId: 'discord-123',
+            nickname: 'はるか',
+            avatar: null,
+            role: 'MEMBER',
+          },
+          discordMeta: null,
+          isLoading: false,
+          isAuthenticated: true,
+          isNewUser: false,
+          isUnavailable: false,
+          setUser: vi.fn(),
+          clearUser: vi.fn(),
+        });
+        const myPage = () => screen.getByRole('link', { name: 'マイページ' });
 
-      const myPage = screen.getByRole('link', { name: 'マイページ' });
-      expect(myPage).toHaveAttribute(
-        'href',
-        '/users/%E3%81%AF%E3%82%8B%E3%81%8B',
-      );
-      if (current === undefined) {
-        expect(myPage).not.toHaveAttribute('aria-current');
-      } else {
-        expect(myPage).toHaveAttribute('aria-current', current);
-      }
-    });
+        mockPathname.mockReturnValue('/scenarios');
+        const { unmount } = renderHeader();
+        expect(myPage()).toHaveAttribute('href', '/users/@haruka');
+        expect(myPage()).not.toHaveAttribute('aria-current');
+        unmount();
+
+        mockPathname.mockReturnValue('/users/@haruka');
+        renderHeader();
+        expect(myPage()).toHaveAttribute('href', '/users/@haruka');
+        expect(myPage()).toHaveAttribute('aria-current', 'page');
+      },
+    );
   });
 });

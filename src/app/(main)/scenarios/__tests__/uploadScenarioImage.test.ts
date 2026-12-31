@@ -59,7 +59,9 @@ describe('uploadScenarioImage', () => {
 
     expect(result.success).toBe(false);
     if (!result.success)
-      expect(result.error.message).toBe('画像のアップロードに失敗しました');
+      expect(result.error.message).toBe(
+        'サムネイル画像をアップロードできませんでした',
+      );
   });
 
   it('通信に失敗したら、共通の文言で失敗にする', async () => {
@@ -69,6 +71,8 @@ describe('uploadScenarioImage', () => {
 
     expect(result.success).toBe(false);
     if (!result.success)
-      expect(result.error.message).toBe('画像のアップロードに失敗しました');
+      expect(result.error.message).toBe(
+        'サムネイル画像をアップロードできませんでした',
+      );
   });
 });

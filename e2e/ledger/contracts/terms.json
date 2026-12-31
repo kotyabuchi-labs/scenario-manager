@@ -132,17 +132,17 @@
     "notApplicable": []
   },
   {
-    "target": "surface:6fc2100140aeb18088825af790b3bf591c0cffd317aa4d84bb2da9849d21e7f1",
+    "target": "surface:0ee72650cc94ad5b86ee673abb6aa824cc40949cfc04a8974f78aeaf9f2cae5f",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "プロフィール設定をPCとスマホで開くと「利用規約」が表示され、リンク先が利用規約のページである。",
+        "expectation": "アプリ設定をPCとスマホで開くと「利用規約」が表示され、リンク先が利用規約のページである。",
         "basis": [
           ".claude/requirements/requirements-terms.md",
           ".storybook/tests/terms-page.spec.ts",
-          "src/app/(main)/profile/_components/PolicyLinks.tsx"
+          "src/app/(main)/settings/_components/PolicyLinks.tsx"
         ],
         "executions": [
           {

@@ -363,7 +363,7 @@ for (const { variant, viewport } of [
             'pages-feedback-詳細--parts-load-error',
             viewport,
           );
-          const message = `${subject}を取得できませんでした。時間をおいてもう一度お試しください。`;
+          const message = `${subject}を取得できませんでした`;
           const status = detail.getByText(message, { exact: true });
           // どの「再試行」も同じ名前なので、失敗の文を説明に持つものを選ぶ
           const retry = detail.locator(

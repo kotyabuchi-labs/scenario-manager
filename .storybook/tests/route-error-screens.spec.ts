@@ -6,21 +6,29 @@ const viewports = [
 ] as const;
 
 const routes = [
-  { name: '募集', message: 'セッションの取得に失敗しました' },
-  { name: 'セッション', message: 'セッションの取得に失敗しました' },
-  { name: '公開プロフィール', message: '公開プロフィールの取得に失敗しました' },
+  { name: '募集', message: '募集を取得できませんでした' },
+  { name: 'セッション', message: 'セッションを取得できませんでした' },
+  {
+    name: '公開プロフィール',
+    message: '公開プロフィールを取得できませんでした',
+  },
   {
     name: 'プロフィール設定',
-    message: 'プロフィールの取得に失敗しました',
+    message: 'プロフィールを取得できませんでした',
+  },
+  { name: 'アプリ設定', message: 'アプリ設定を取得できませんでした' },
+  {
+    name: 'チャンネル構成',
+    message: 'チャンネル構成を取得できませんでした',
   },
   { name: 'シナリオの詳細', message: 'シナリオを読み込めませんでした' },
   {
     name: 'シナリオの登録',
-    message: 'ゲームシステムとタグの取得に失敗しました',
+    message: 'システムとタグの一覧を取得できませんでした',
   },
   {
     name: 'シナリオの編集',
-    message: 'シナリオの編集に必要な情報の取得に失敗しました',
+    message: 'シナリオの編集に必要な情報を取得できませんでした',
   },
   {
     name: 'フィードバック詳細',
@@ -38,7 +46,7 @@ const routes = [
 
 for (const { variant, viewport } of viewports) {
   test(
-    `10画面のエラーと再試行を${viewport.width}pxで確認する`,
+    `12画面のエラーと再試行を${viewport.width}pxで確認する`,
     {
       tag: [
         '@case:storybook-route-error-retry',

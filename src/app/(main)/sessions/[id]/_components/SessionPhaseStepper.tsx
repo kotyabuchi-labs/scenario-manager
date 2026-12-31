@@ -71,11 +71,6 @@ export const SessionPhaseStepper = ({
         </ol>
         {actions}
       </div>
-      {phase === SessionPhases.CANCELLED.value ? (
-        <p className={styles.phaseOverview_cancelNote}>
-          このセッションはキャンセルされました。必要に応じて参加者への連絡と関連リンクの整理を行ってください。
-        </p>
-      ) : null}
     </section>
   );
 };

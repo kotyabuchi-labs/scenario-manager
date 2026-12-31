@@ -27,6 +27,7 @@ const loggedInAuth: AuthContextType = {
   ...loggedOutAuth,
   user: {
     userId: 'u_1',
+    userName: 'haruka',
     discordId: 'd_1',
     nickname: 'はるか',
     avatar: null,
@@ -143,8 +144,10 @@ describe('SideMenu', () => {
     });
 
     it.each([
-      ['/users/u_1', 'マイページ'],
-      ['/profile', '設定'],
+      ['/users/@haruka', 'マイページ'],
+      ['/profile', 'マイページ'],
+      ['/settings', 'アプリ設定'],
+      ['/settings/channel-templates', 'アプリ設定'],
     ])('%s を開くと %s が現在地になる', (pathname, name) => {
       mockUseAuth.mockReturnValue(loggedInAuth);
       mockPathname.mockReturnValue(pathname);
@@ -154,28 +157,8 @@ describe('SideMenu', () => {
       ).toHaveAccessibleName(name);
     });
 
-    it('日本語のユーザーIDでも本人のページを現在地として表示する', () => {
-      const userId = 'はるか';
-      const pathname = `/users/${encodeURIComponent(userId)}`;
-      mockUseAuth.mockReturnValue({
-        ...loggedInAuth,
-        user: {
-          userId,
-          discordId: 'd_1',
-          nickname: 'はるか',
-          avatar: null,
-          role: 'MEMBER',
-        },
-      });
-      mockPathname.mockReturnValue(pathname);
-      render(<SideMenu />);
-      expect(
-        screen.getByRole('link', { name: 'マイページ', current: 'page' }),
-      ).toHaveAttribute('href', pathname);
-    });
-
     it.each([
-      '/users/another-user',
+      '/users/@another_user',
       '/about',
     ])('%s ではメニュー項目を現在地にしない', (pathname) => {
       mockUseAuth.mockReturnValue(loggedInAuth);
@@ -186,10 +169,10 @@ describe('SideMenu', () => {
   });
 
   describe('未ログイン時', () => {
-    it('マイページ・設定を表示しない', () => {
+    it('マイページ・アプリ設定を表示しない', () => {
       render(<SideMenu />);
       expect(screen.queryByRole('link', { name: 'マイページ' })).toBeNull();
-      expect(screen.queryByRole('link', { name: '設定' })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'アプリ設定' })).toBeNull();
     });
 
     it('ホームを開こうとするとログインを促す', async () => {
@@ -204,20 +187,31 @@ describe('SideMenu', () => {
   });
 
   describe('ログイン時', () => {
-    it('上の最後に本人の公開プロフィール、下の最後に設定を表示する', () => {
-      mockUseAuth.mockReturnValue(loggedInAuth);
-      render(<SideMenu />);
-      const nav = screen.getByRole('navigation', { name: 'メインメニュー' });
-      const myPage = within(nav).getByRole('link', { name: 'マイページ' });
-      const settings = screen.getByRole('link', { name: '設定' });
-      expect(myPage).toHaveAttribute('href', '/users/u_1');
-      expect(within(nav).getAllByRole('link').at(-1)).toBe(myPage);
-      expect(settings).toHaveAttribute('href', '/profile');
-      expect(screen.getAllByRole('link').at(-1)).toBe(settings);
-      expect(screen.getAllByRole('link')).toHaveLength(8);
-      expect(
-        screen.queryByRole('button', { name: 'シナリオを登録' }),
-      ).not.toBeInTheDocument();
-    });
+    it(
+      '上の最後に本人の公開プロフィール、下の最後にアプリ設定を表示する',
+      {
+        meta: {
+          criteria: [
+            'users.url.site-links#side-menu',
+            'settings.entry.menus#side-menu',
+          ],
+        },
+      },
+      () => {
+        mockUseAuth.mockReturnValue(loggedInAuth);
+        render(<SideMenu />);
+        const nav = screen.getByRole('navigation', { name: 'メインメニュー' });
+        const myPage = within(nav).getByRole('link', { name: 'マイページ' });
+        const settings = screen.getByRole('link', { name: 'アプリ設定' });
+        expect(myPage).toHaveAttribute('href', '/users/@haruka');
+        expect(within(nav).getAllByRole('link').at(-1)).toBe(myPage);
+        expect(settings).toHaveAttribute('href', '/settings');
+        expect(screen.getAllByRole('link').at(-1)).toBe(settings);
+        expect(screen.getAllByRole('link')).toHaveLength(8);
+        expect(
+          screen.queryByRole('button', { name: 'シナリオを登録' }),
+        ).not.toBeInTheDocument();
+      },
+    );
   });
 });

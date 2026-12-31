@@ -24,6 +24,7 @@ const {
   ScheduleRequestedOnReschedule,
   ScheduleRequestedOnRescheduleWithoutMessage,
   DateConfirmed,
+  ScenarioDecided,
   SessionCancelled,
   SessionInvited,
   CharacterSheetRequested,
@@ -251,6 +252,22 @@ describe('通知の行の文言', () => {
   );
 
   it(
+    'シナリオが決まった通知は、2行目にシナリオ名を出し、押すとセッションの詳細に移る',
+    { meta: { criteria: ['notifications.display.scenario-decided'] } },
+    () => {
+      render(<ScenarioDecided />);
+      expect(readLines()).toEqual({
+        title: '「深海卓」のシナリオが決まりました',
+        detail: '狂気山脈',
+      });
+      expect(screen.getByRole('link')).toHaveAttribute(
+        'href',
+        '/sessions/session-deepsea',
+      );
+    },
+  );
+
+  it(
     '中止の通知は、2行目を出さない',
     { meta: { criteria: ['notifications.display.session-cancelled'] } },
     () => {
@@ -277,17 +294,17 @@ describe('通知の行の文言', () => {
 
 describe('通知の行の未読', () => {
   it(
-    '未読の行には「未読」を出す',
-    { meta: { criteria: ['notifications.display.unread-label'] } },
+    '未読の行は、時刻のあとに「未読」と読み上げられる',
+    { meta: { criteria: ['notifications.display.unread-dot'] } },
     () => {
       render(<ApplicationReceived />);
-      expect(screen.getByRole('link')).toHaveTextContent('未読');
+      expect(screen.getByRole('link')).toHaveTextContent(/未読$/);
     },
   );
 
   it(
-    '既読の行には「未読」を出さない',
-    { meta: { criteria: ['notifications.display.unread-label'] } },
+    '既読の行は、「未読」と読み上げられない',
+    { meta: { criteria: ['notifications.display.unread-dot'] } },
     () => {
       render(<Read />);
       expect(screen.getByRole('link')).not.toHaveTextContent('未読');

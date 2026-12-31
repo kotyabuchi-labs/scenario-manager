@@ -17,9 +17,6 @@ export const HomeGuest = () => {
           <h2 id="home-guest-title" className={styles.statusTitle}>
             ホームはログイン後に利用できます
           </h2>
-          <p className={styles.statusDescription}>
-            参加予定のセッションや最近の活動を、ここでまとめて確認できます。
-          </p>
           <Button
             status="primary"
             onClick={() =>

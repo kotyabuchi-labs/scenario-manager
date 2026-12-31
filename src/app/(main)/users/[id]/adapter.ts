@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { isNil } from 'ramda';
 
 import { comparePlayRecordsByStart, MAX_PLAY_RECORDS } from './playStats';
@@ -58,31 +59,46 @@ const playedByFilter = (userId: string) =>
   `keeper_id.eq.${quoteFilterValue(userId)},profile_participant.not.is.null`;
 
 /**
- * ユーザーIDでユーザーを取得する
+ * ページの URL の /users/ に続く部分（「@」とユーザーID）が指す利用者を取得する。
+ * 「@」で始まらない URL は、どの利用者のものでもない。
+ * メタデータと本文の両方で要るので、1つの要求の中で使い回す。
  */
-export const getUserById = async (
-  userId: string,
-): Promise<
-  Result<Pick<
-    User,
-    'userName' | 'nickname' | 'bio' | 'image' | 'createdAt' | 'lastloginAt'
-  > | null>
-> => {
-  try {
-    const supabase = await createDbClient();
-    const { data, error } = await supabase
-      .from('users')
-      .select('user_name, nickname, bio, image, created_at, lastlogin_at')
-      .eq('user_id', userId)
-      .maybeSingle();
+export const getUserByPageId = cache(
+  async (
+    pageId: string,
+  ): Promise<
+    Result<Pick<
+      User,
+      | 'userId'
+      | 'userName'
+      | 'nickname'
+      | 'bio'
+      | 'image'
+      | 'createdAt'
+      | 'lastloginAt'
+    > | null>
+  > => {
+    try {
+      // Next.js は、URL の「@」を %40 にして渡す。
+      const id = decodeURIComponent(pageId);
+      if (!id.startsWith('@')) return ok(null);
+      const supabase = await createDbClient();
+      const { data, error } = await supabase
+        .from('users')
+        .select(
+          'user_id, user_name, nickname, bio, image, created_at, lastlogin_at',
+        )
+        .eq('user_name', id.slice(1))
+        .maybeSingle();
 
-    if (!isNil(error)) throw error;
-    return ok(isNil(data) ? null : camelCaseKeys(data));
-  } catch (error) {
-    logger.error`ユーザーの取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('ユーザーの取得に失敗しました'));
-  }
-};
+      if (!isNil(error)) throw error;
+      return ok(isNil(data) ? null : camelCaseKeys(data));
+    } catch (error) {
+      logger.error`ユーザーの取得に失敗しました（pageId: ${pageId}）: ${error}`;
+      return err(new Error('ユーザーを取得できませんでした'));
+    }
+  },
+);
 
 /** 閲覧者が読める、対象ユーザーの完了・中止セッションを、新しい順に上限まで取得する。 */
 export const getUserPlayRecords = async (
@@ -165,7 +181,7 @@ export const getUserPlayRecords = async (
     });
   } catch (error) {
     logger.error`プレイ記録の取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('プレイ記録の取得に失敗しました'));
+    return err(new Error('プレイ記録を取得できませんでした'));
   }
 };
 
@@ -205,7 +221,7 @@ export const getCompletedPlays = async (
     }
   } catch (error) {
     logger.error`完了したセッションの取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('完了したセッションの取得に失敗しました'));
+    return err(new Error('完了したセッションを取得できませんでした'));
   }
 };
 
@@ -231,7 +247,7 @@ export const getHostedRecruitments = async (
     return ok(sessions);
   } catch (error) {
     logger.error`主催中の募集の取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('主催中の募集の取得に失敗しました'));
+    return err(new Error('主催中の募集を取得できませんでした'));
   }
 };
 
@@ -273,6 +289,6 @@ export const getUserReviews = async (
     }
   } catch (error) {
     logger.error`レビューの取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('レビューの取得に失敗しました'));
+    return err(new Error('レビューを取得できませんでした'));
   }
 };

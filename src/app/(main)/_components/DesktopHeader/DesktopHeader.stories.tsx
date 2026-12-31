@@ -9,6 +9,7 @@ import type { AuthUser } from '@/context/auth-context';
 
 const mockUser: AuthUser = {
   userId: 'u_1',
+  userName: 'haruka',
   discordId: 'd_1',
   nickname: 'はるか',
   avatar: null,

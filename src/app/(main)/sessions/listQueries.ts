@@ -15,7 +15,7 @@ import type {
   HistorySession,
   HistorySortOption,
   NextUpcomingSession,
-  PublicSession,
+  PublicSearchResult,
   PublicSortOption,
   RoleFilterValue,
   SearchResult,
@@ -222,7 +222,7 @@ export const publicListQueryOptions = (
   fetcher: typeof fetch = fetch,
 ) => {
   const queryKey = sessionListKeys.public(viewerId, query);
-  return sessionListQueryOptions<SearchResult<PublicSession>, typeof queryKey>(
+  return sessionListQueryOptions<PublicSearchResult, typeof queryKey>(
     queryKey,
     (offset) => buildPublicListUrl(query, offset),
     fetcher,

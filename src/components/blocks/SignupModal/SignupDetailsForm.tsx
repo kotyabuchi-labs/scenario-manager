@@ -44,13 +44,10 @@ export const SignupDetailsForm = ({
       className={styles.stepForm}
       noValidate
     >
-      <div className={styles.optionalIntro}>
-        <h3 className={styles.optionalTitle}>追加情報（任意）</h3>
-        <p>スキップして後から設定することもできます</p>
-      </div>
+      <h3 className={styles.stepTitle}>追加情報</h3>
       <FormField
         id={bioId}
-        label={`自己紹介（${PROFILE_TEXT_MAX_LENGTH}文字以内）`}
+        label="自己紹介"
         error={errors.bio}
         errorId={bioErrorId}
       >
@@ -73,7 +70,7 @@ export const SignupDetailsForm = ({
 
       <FormField
         id={scenariosId}
-        label={`好きなシナリオ（${PROFILE_TEXT_MAX_LENGTH}文字以内）`}
+        label="好きなシナリオ"
         error={errors.favoriteScenarios}
         errorId={scenariosErrorId}
       >

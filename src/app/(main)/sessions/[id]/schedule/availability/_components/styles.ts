@@ -2,6 +2,14 @@ import { css } from '@/styled-system/css';
 
 export const loadingCalendarNext = css({ justifySelf: 'end' });
 
+// 曜日の行（28px）と、間を 4px 空けた5週分の日付の高さ（ScheduleCalendar の calendar_day の最小の高さ）
+export const loadingCalendarGrid = css({
+  h: {
+    base: '[calc(token(sizes.7) + 5 * token(sizes.16) + 4 * token(spacing.1))]',
+    sm: '[calc(token(sizes.7) + 5 * token(sizes.20) + 4 * token(spacing.1))]',
+  },
+});
+
 export const sectionStack = css({
   display: 'grid',
   gap: '4',

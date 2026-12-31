@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { PencilSimple } from '@phosphor-icons/react/ssr';
+import { GearSix, PencilSimple } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { FollowButton } from './FollowButton';
@@ -112,15 +112,28 @@ export const UserProfilePanel = ({
         </p>
 
         {isOwnProfile ? (
-          <LinkButton
-            href="/profile"
-            variant="subtle"
-            status="secondary"
-            size="sm"
-          >
-            <PencilSimple aria-hidden="true" />
-            プロフィールを編集
-          </LinkButton>
+          <div className={styles.profile_settingsLinks}>
+            <LinkButton
+              href="/profile"
+              variant="subtle"
+              status="secondary"
+              size="sm"
+            >
+              <PencilSimple aria-hidden="true" />
+              プロフィールを編集
+            </LinkButton>
+            {/* PC ではサイドメニューとヘッダーから開けるので、どちらも無い幅だけに出す */}
+            <LinkButton
+              href="/settings"
+              variant="subtle"
+              status="secondary"
+              size="sm"
+              className={styles.profile_appSettingsLink}
+            >
+              <GearSix aria-hidden="true" />
+              アプリ設定
+            </LinkButton>
+          </div>
         ) : null}
       </div>
     </BrowsePanel>

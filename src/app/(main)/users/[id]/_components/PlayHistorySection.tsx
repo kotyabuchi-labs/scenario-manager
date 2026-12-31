@@ -13,6 +13,7 @@ import {
   PlayHistoryMonths,
   PlayHistoryRow,
 } from '@/components/blocks/PlayHistoryRow';
+import { Badge } from '@/components/elements/badge';
 import { RadioGroup } from '@/components/elements/radio-group';
 import { ParticipantTypes } from '@/db/enum';
 import { toSessionSchedule } from '@/lib/sessionSchedule';
@@ -82,9 +83,16 @@ export const PlayHistorySection = ({
       aria-labelledby={headingId}
       className={styles.history_section}
     >
-      <h2 id={headingId} className={browseDetailSectionTitle}>
-        {label}
-      </h2>
+      <div className={styles.history_header}>
+        <h2 id={headingId} className={browseDetailSectionTitle}>
+          {label}
+        </h2>
+        {isLimited ? (
+          <Badge size="sm" variant="muted">
+            直近{MAX_PLAY_RECORDS}件
+          </Badge>
+        ) : null}
+      </div>
       <RadioGroup
         aria-label="役割で絞り込む"
         variant="segment"
@@ -95,11 +103,6 @@ export const PlayHistorySection = ({
         }}
       />
       <div className={styles.history_body}>{history}</div>
-      {isLimited && (
-        <p className={styles.history_limitNotice}>
-          新しい{MAX_PLAY_RECORDS}件を表示しています
-        </p>
-      )}
     </section>
   );
 };

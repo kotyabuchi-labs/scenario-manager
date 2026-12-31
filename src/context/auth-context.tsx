@@ -22,6 +22,7 @@ type UserRole = Database['public']['Enums']['role'];
 
 interface AuthUser {
   userId: string;
+  userName: string;
   discordId: string | null;
   nickname: string;
   avatar: string | null;
@@ -98,7 +99,7 @@ export const AuthProvider = ({
 
     // 本人の行を取得
     const { data: dbUser, error } = await selectCurrentUser(supabase)
-      .select('user_id, discord_account_id, nickname, image, role')
+      .select('user_id, user_name, discord_account_id, nickname, image, role')
       .maybeSingle();
 
     if (!isNil(error)) {
@@ -111,6 +112,7 @@ export const AuthProvider = ({
       // 既存ユーザー
       setUserState({
         userId: dbUser.user_id,
+        userName: dbUser.user_name,
         discordId: dbUser.discord_account_id,
         nickname: dbUser.nickname,
         avatar: dbUser.image,

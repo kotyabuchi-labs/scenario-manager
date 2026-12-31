@@ -33,8 +33,10 @@ export type SectionTocProps = {
   ariaLabelledBy?: string;
   /** 詳細ペインの外でスクロール領域を指定する場合に渡す。 */
   scrollViewportRef?: RefObject<HTMLDivElement | null>;
-  /** progress の行に補足を出す。完了を示す行に isComplete を指定する。 */
-  details?: Partial<Record<string, { note: string; isComplete?: boolean }>>;
+  /** progress の行の、必須の印と完了の状態。印の無い行は、書かなくてもよい区分を表す。 */
+  details?: Partial<
+    Record<string, { isRequired?: boolean; isComplete?: boolean }>
+  >;
   /**
    * 現在地を外部制御する場合に指定。未指定なら IntersectionObserver で自動追従。
    */
@@ -104,28 +106,30 @@ export const SectionToc = ({
       removeScrollListener?.();
       clearTimeout(timer);
       const visible = new Set<Element>();
-      const updateActive = (isAtEnd: boolean) => {
-        // 末尾までスクロールしても最後の区画が上側の帯に届かない場合がある。
-        const next = isAtEnd
-          ? elements.at(-1)?.id
-          : elements.findLast((element) => visible.has(element))?.id;
+      // 短い区画では、先頭にいても後ろの区画が上側の帯に入り、末尾まで動かしても最後の区画が
+      // 帯に届かないことがある。両端では帯を見ずに、最初と最後の区画を現在地にする。
+      const getEdgeSection = () => {
+        if (isNil(root)) return undefined;
+        if (root.scrollTop <= 1) return elements.at(0);
+        const maxScrollTop = root.scrollHeight - root.clientHeight;
+        return maxScrollTop - root.scrollTop <= 1 ? elements.at(-1) : undefined;
+      };
+      let edgeSection = getEdgeSection();
+      const updateActive = () => {
+        const next = (
+          edgeSection ?? elements.findLast((element) => visible.has(element))
+        )?.id;
         clearTimeout(timer);
         if (isNil(next) || !isNil(selectedIdRef.current)) return;
         timer = setTimeout(() => {
           if (isNil(selectedIdRef.current)) setAutoActive(next);
         }, 140);
       };
-      const isAtScrollEnd = () => {
-        if (isNil(root)) return false;
-        const maxScrollTop = root.scrollHeight - root.clientHeight;
-        return maxScrollTop > 0 && maxScrollTop - root.scrollTop <= 1;
-      };
-      let wasAtEnd = isAtScrollEnd();
       const handleScroll = () => {
-        const isAtEnd = isAtScrollEnd();
-        if (wasAtEnd === isAtEnd) return;
-        wasAtEnd = isAtEnd;
-        updateActive(isAtEnd);
+        const nextEdge = getEdgeSection();
+        if (edgeSection === nextEdge) return;
+        edgeSection = nextEdge;
+        updateActive();
       };
       root?.addEventListener('scroll', handleScroll, { passive: true });
       removeScrollListener = () =>
@@ -140,7 +144,8 @@ export const SectionToc = ({
           }
 
           // 通過するだけの区画は停止後まで切り替えない。
-          updateActive(isAtScrollEnd());
+          edgeSection = getEdgeSection();
+          updateActive();
         },
         {
           root,
@@ -273,8 +278,8 @@ export const SectionToc = ({
                 {section.label}
               </span>
             )}
-            {detail ? (
-              <span className={styles.rowNote}>{detail.note}</span>
+            {detail?.isRequired ? (
+              <span className={styles.rowRequired}>必須</span>
             ) : null}
           </a>
         );

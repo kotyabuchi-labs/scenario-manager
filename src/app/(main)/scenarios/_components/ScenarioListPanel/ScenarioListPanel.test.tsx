@@ -288,9 +288,7 @@ describe('ScenarioListPanel', () => {
       query,
     );
 
-    expect(
-      screen.getByText('ログインするとお気に入りやプレイ記録で絞り込めます'),
-    ).toBeVisible();
+    expect(screen.getByText(/で絞り込むにはログインが必要です$/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'ログイン' })).toBeVisible();
   });
 

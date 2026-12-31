@@ -933,5 +933,12 @@
         }
       }
     ]
+  },
+  {
+    "target": "surface:d2adea4a46fb26d694957e0b2cb38013ae1fe1bfa3937b9b9cdefaefc4d971bb",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/applications/_components/ApplicationApprovalContent.tsx"
+    }
   }
 ]

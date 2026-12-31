@@ -36,6 +36,8 @@ type ParticipantWithUser = Omit<
   SessionParticipant,
   'applicationMessage' | 'withdrawalReason'
 > & {
+  /** 担当する PC 番号。進行役と本人以外には、割り当てがあっても null */
+  playerSlot: number | null;
   user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
 };
 
@@ -108,6 +110,7 @@ type SessionParticipantView = Pick<
   | 'characterSheetUrl'
   | 'hasCharacterSheet'
 > & {
+  playerSlot: number | null;
   user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
 };
 
@@ -257,7 +260,10 @@ type UpcomingSessionPage = SearchResult<UpcomingSession> & {
 };
 
 // 公開卓検索結果
-type PublicSearchResult = SearchResult<PublicSession>;
+type PublicSearchResult = SearchResult<PublicSession> & {
+  /** 開催日で絞った最初のページだけが持つ、同じ条件で日程が未定の募集の件数 */
+  undatedCount?: number;
+};
 
 // カレンダー用データ
 type CalendarSession = Pick<

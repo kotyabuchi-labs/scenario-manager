@@ -3,8 +3,6 @@
 import { useId, useRef } from 'react';
 import { SignIn } from '@phosphor-icons/react/ssr';
 
-import * as styles from './styles';
-
 import { PolicyNote } from '@/components/blocks/PolicyNote';
 import { Button } from '@/components/elements/button/button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
@@ -56,9 +54,6 @@ export const AuthPromptDialog = ({
         </>
       }
     >
-      <p className={styles.note}>
-        Discordアカウントで続けられます。初めての方は認証後にプロフィールを登録できます。
-      </p>
       <PolicyNote id={policyNoteId} />
     </Modal>
   );

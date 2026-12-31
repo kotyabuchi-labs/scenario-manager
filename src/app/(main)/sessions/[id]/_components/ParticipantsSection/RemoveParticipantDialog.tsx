@@ -3,6 +3,7 @@
 import { useId, useRef, useState, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Bell } from '@phosphor-icons/react/ssr';
 import { useRouter } from 'next/navigation';
 
 import { removeParticipantAction } from '../../actions';
@@ -182,9 +183,6 @@ export const RemoveParticipantDialog = ({
         <div className={styles.dialog_field}>
           <label htmlFor={messageId} className={styles.dialog_label}>
             {name}さんへのメッセージ
-            <span className={styles.optionalBadge} aria-hidden>
-              任意
-            </span>
           </label>
           <Textarea
             id={messageId}
@@ -212,15 +210,18 @@ export const RemoveParticipantDialog = ({
             </div>
           ) : null}
         </div>
-        <p id={noteId} className={styles.dialog_note}>
+        <div id={noteId} className={styles.dialog_note}>
           {target?.isLastKeeper ? (
             <strong>{KEEPER_LEAVES_WARNING}</strong>
           ) : null}
           {target?.isCreator ? (
             <strong>{creatorLosesManagementWarning(name)}</strong>
           ) : null}
-          メッセージを書かなくても、外したことは本人に通知されます。
-        </p>
+          <p className={styles.dialog_noteLine}>
+            <Bell size={16} aria-hidden="true" />
+            本人に通知されます
+          </p>
+        </div>
       </form>
     </Modal>
   );

@@ -1,3 +1,4 @@
+import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const loadConfig = async () => {
@@ -16,8 +17,26 @@ describe('専用Next環境のbuildとreadiness契約', () => {
     vi.stubEnv('SCENARIO_E2E_BUILD_ID', '012345abcdef');
     const config = await loadConfig();
     expect(config.distDir).toBeUndefined();
-    expect(config.typescript?.tsconfigPath).toBeUndefined();
+    expect(config.typescript).toBeUndefined();
     expect(await config.headers?.()).toEqual([]);
+  });
+
+  it('型検査を省くE2Eのビルドの対象を、typecheckがすべて検査する', async () => {
+    vi.stubEnv('SCENARIO_E2E_BUILD', '1');
+    vi.stubEnv('SCENARIO_E2E_BUILD_ID', '012345abcdef');
+    expect((await loadConfig()).typescript?.ignoreBuildErrors).toBe(true);
+    const root = process.cwd();
+    const { config } = ts.readConfigFile('tsconfig.json', ts.sys.readFile);
+    const filesOf = (overrides: object) =>
+      ts.parseJsonConfigFileContent({ ...config, ...overrides }, ts.sys, root)
+        .fileNames;
+    const checked = new Set(filesOf({}));
+    const built = filesOf({
+      include: ['src/**/*.ts', 'src/**/*.tsx', 'next.config.ts'],
+      exclude: [],
+    });
+    expect(built.length).toBeGreaterThan(0);
+    expect(built.filter((file) => !checked.has(file))).toEqual([]);
   });
 
   it('ビルドID別の出力先・型設定・readinessヘッダーを揃える', async () => {

@@ -41,17 +41,12 @@ describe('AboutContent', () => {
     }
   });
 
-  it('フィードバックと末尾のシナリオ検索のリンクを表示する', () => {
+  it('フィードバックへ移動できる', () => {
     render(<AboutContent years="2026" />);
 
     expect(
       screen.getByRole('link', { name: 'フィードバックを見る' }),
     ).toHaveAttribute('href', '/feedback');
-    const scenarioLinks = screen.getAllByRole('link', {
-      name: 'シナリオを探す',
-    });
-    expect(scenarioLinks).toHaveLength(2);
-    expect(scenarioLinks.at(-1)).toHaveAttribute('href', '/scenarios');
   });
 
   it(

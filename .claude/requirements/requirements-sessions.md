@@ -152,8 +152,12 @@
 ```criteria
 - id: sessions.visibility.choices
   kind: behavior
-  status: active
+  status: retired
   statement: セッションの作成画面と基本情報の編集では、公開範囲を「全体公開」「フォロワーのみ」「URLを知っている人だけ」の3つから1つ選べ、「フォロワーのみ」を選ぶと GM のフォロワーだけが見られること、「URLを知っている人だけ」を選ぶと募集の一覧や検索に出ないことが、保存や作成のボタンの近くか見え方の欄に表示される
+- id: sessions.visibility.choice-cards
+  kind: behavior
+  status: active
+  statement: セッションの作成画面と基本情報の編集では、公開範囲を「全体公開」「フォロワーのみ」「URLを知っている人だけ」の3つから1つ選べ、選択肢のそれぞれに、募集一覧に表示されること・GMのフォロワーにだけ表示されること・募集一覧には表示されないことが添えられる
 - id: sessions.visibility.default
   kind: behavior
   status: active
@@ -237,12 +241,20 @@
 ```criteria
 - id: sessions.access.viewer-check-error
   kind: behavior
-  status: active
+  status: retired
   statement: 存在するセッションの詳細・募集の詳細・履歴の詳細の URL を開いたとき、見ている人の認証または利用者情報の取得に失敗すると、見つからない画面や未ログインの人向けの表示の代わりに、「セッションの取得に失敗しました」と再試行のボタンが表示される
-- id: sessions.access.history-viewer-check-error
+- id: sessions.access.viewer-check-failed
   kind: behavior
   status: active
+  statement: 存在するセッションの詳細・募集の詳細・履歴の詳細の URL を開いたとき、見ている人の認証または利用者情報の取得に失敗すると、見つからない画面や未ログインの人向けの表示の代わりに、「セッションを取得できませんでした」（募集の詳細では「募集を取得できませんでした」）と再試行のボタンが表示される
+- id: sessions.access.history-viewer-check-error
+  kind: behavior
+  status: retired
   statement: ログイン済みの利用者が過去のセッションの一覧を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
+- id: sessions.access.history-viewer-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が過去のセッションの一覧を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションを取得できませんでした」と再試行のボタンが表示される
 - id: sessions.invite.error
   kind: behavior
   status: active
@@ -330,6 +342,10 @@
   reason: 関係者のフォロワーのみのセッションを混ぜると、同じ検索条件でも利用者ごとに結果が変わり、共有した検索の URL の結果が人によって違う
   rejected:
     - 関係者には検索でも出す: 件数や並びが利用者ごとに変わる
+- id: sessions.decision.visibility-in-cards
+  status: accepted
+  decision: 公開範囲ごとに誰に見えるかは、離れた見え方の欄ではなく、選択肢の中に添える
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。選ぶ前に3つを見比べられる
 ```
 
 ## 10. 未決定事項

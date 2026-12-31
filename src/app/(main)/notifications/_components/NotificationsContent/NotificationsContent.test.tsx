@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -152,6 +152,106 @@ describe('通知の画面の絞り込み', () => {
       expect(viewButton('すべて')).toHaveAttribute('aria-pressed', 'true');
     },
   );
+});
+
+describe('狭い画面の種類のチェックボックス', () => {
+  const check = (name: RegExp) =>
+    within(screen.getByRole('group', { name: '表示する種類' })).getByRole(
+      'checkbox',
+      { name },
+    );
+
+  it(
+    '最初は両方にチェックが入り、「フィードバック」を外すとセッションの通知だけが出る',
+    { meta: { criteria: ['notifications.list.filter-category-checks'] } },
+    async () => {
+      const user = renderAt('?view=all');
+      expect(check(/^セッション/)).toBeChecked();
+      expect(check(/^フィードバック/)).toBeChecked();
+      await user.click(check(/^フィードバック/));
+      expect(shownTitles()).toEqual([SESSION_UNREAD, SESSION_READ]);
+      expect(check(/^フィードバック/)).not.toBeChecked();
+      // もう一度チェックすると、両方の通知が出る
+      await user.click(check(/^フィードバック/));
+      expect(shownTitles()).toHaveLength(4);
+    },
+  );
+
+  it(
+    'すべて外すと1件も出さず、種類が選ばれていないことを出す。「すべて既読にする」は押せない',
+    {
+      meta: {
+        criteria: [
+          'notifications.list.filter-category-none',
+          'notifications.list.filter-category-select-all',
+        ],
+      },
+    },
+    async () => {
+      const user = renderAt('?view=all');
+      await user.click(check(/^セッション/));
+      await user.click(check(/^フィードバック/));
+      expect(shownTitles()).toEqual([]);
+      expect(screen.getByText('通知の種類が選ばれていません')).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: 'すべて既読にする' }),
+      ).toHaveAttribute('aria-disabled', 'true');
+      // 1つ選び直すと、その種類だけが出る
+      await user.click(check(/^フィードバック/));
+      expect(shownTitles()).toEqual([FEEDBACK_UNREAD, FEEDBACK_READ]);
+      // まとめて選び直すと、すべての種類が出る
+      await user.click(check(/^フィードバック/));
+      await user.click(
+        screen.getByRole('button', { name: 'すべての種類を選択' }),
+      );
+      expect(check(/^セッション/)).toBeChecked();
+      expect(check(/^フィードバック/)).toBeChecked();
+      expect(shownTitles().length).toBeGreaterThan(2);
+    },
+  );
+});
+
+describe('既読にした通知が「未読だけ」の一覧から消えるとき', () => {
+  const rows = () =>
+    screen
+      .getAllByRole('listitem', { hidden: true })
+      .filter((row) => row.querySelector('[data-part="title"]') !== null);
+
+  it(
+    '行は閉じる動きの間だけ操作できない形で残り、終わると消える',
+    { meta: { criteria: ['notifications.list.leave-by-closing'] } },
+    async () => {
+      vi.mocked(markAllNotificationsReadAction).mockResolvedValue(
+        ok(undefined),
+      );
+      const user = renderAt();
+      await user.click(
+        screen.getByRole('button', { name: 'すべて既読にする' }),
+      );
+      expect(rows()).toHaveLength(2);
+      for (const row of rows()) expect(row).toHaveAttribute('inert');
+      await waitFor(() => expect(shownTitles()).toEqual([]));
+      expect(screen.getByText('未読の通知はありません')).toBeVisible();
+    },
+  );
+
+  it('絞り込みを変えて一覧から外れる行は、残さずにすぐ入れ替える', async () => {
+    const user = renderAt('?view=all');
+    await user.click(viewButton('未読だけ'));
+    expect(rows()).toHaveLength(2);
+    for (const row of rows()) expect(row).not.toHaveAttribute('inert');
+  });
+
+  it('既読にできなかったら、閉じかけた行を元に戻す', async () => {
+    vi.mocked(markAllNotificationsReadAction).mockResolvedValue(
+      err({ message: '保存の失敗の内部の文' }),
+    );
+    const user = renderAt();
+    await user.click(screen.getByRole('button', { name: 'すべて既読にする' }));
+    expect(await screen.findByText('未読 2件')).toBeInTheDocument();
+    expect(shownTitles()).toEqual([SESSION_UNREAD, FEEDBACK_UNREAD]);
+    for (const row of rows()) expect(row).not.toHaveAttribute('inert');
+  });
 });
 
 describe('通知の画面の空の表示', () => {

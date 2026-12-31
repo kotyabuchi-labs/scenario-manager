@@ -32,8 +32,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 未ログインの利用者が一覧を開くと、分類の件数は「すべて」にだけ表示され、「お気に入り」「プレイ済み」「未プレイ」には表示されない
 - id: scenarios.browse.access.guest-category-url
   kind: behavior
-  status: active
+  status: retired
   statement: 未ログインの利用者が分類の条件を含む一覧の URL を開くと、シナリオは表示されず、「ログインするとお気に入りやプレイ記録で絞り込めます」と「ログイン」ボタンが表示される
+- id: scenarios.browse.access.guest-category-login
+  kind: behavior
+  status: active
+  statement: 未ログインの利用者が分類の条件を含む一覧の URL を開くと、シナリオは表示されず、条件がお気に入りなら「お気に入りで絞り込むにはログインが必要です」、プレイ済み・未プレイなら「プレイ記録で絞り込むにはログインが必要です」と、「ログイン」ボタンが表示される
 - id: scenarios.browse.access.guest-favorite-prompts-login
   kind: behavior
   status: active
@@ -211,8 +215,16 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 登録されていないタグ名・システム名を除く条件にして検索すると、検索欄の下に見つからないことが表示され、結果はその条件が無いときと同じシナリオが表示される
 - id: scenarios.browse.keyword.normalized-name
   kind: behavior
-  status: planned
+  status: active
   statement: シナリオ名の検索では、ひらがなとカタカナ、全角と半角の英数字・カナを区別しない。「くとぅるふ」で「クトゥルフ」を含むシナリオが、「ＣｏＣ」で「CoC」を含むシナリオが表示される
+- id: scenarios.browse.keyword.normalized-key-values
+  kind: behavior
+  status: active
+  statement: 検索欄に書く作者・タグ・システムの名前でも、ひらがなとカタカナ、全角と半角の英数字・カナ、英字の大文字と小文字を区別しない。例えば `tags:ほらー` でタグ「ホラー」のシナリオが、`author:ヤマダ` で作者が「やまだ」のシナリオが表示される
+- id: scenarios.browse.keyword.exact-name-first
+  kind: behavior
+  status: active
+  statement: 表記の違いだけの名前を持つタグ・システムが複数あるとき、検索欄に書いた文字と同じ名前のものが条件になる
 - id: scenarios.browse.keyword.completion
   kind: behavior
   status: active
@@ -223,8 +235,16 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 検索欄の「検索欄をクリア」を押すと入力した文字が消え、結果と URL は変わらない
 - id: scenarios.browse.keyword.syntax-help
   kind: behavior
-  status: active
+  status: retired
   statement: 「検索の書き方」を押すと、使えるキー・除外・引用符・入力中の操作を説明するダイアログが開く
+- id: scenarios.browse.keyword.syntax-examples
+  kind: behavior
+  status: active
+  statement: 「検索の書き方」を押すと、書き方の例と、絞り込まれるシナリオを並べた表のダイアログが開く
+- id: scenarios.browse.keyword.example-fill
+  kind: behavior
+  status: active
+  statement: 「検索の書き方」の例を押すと、ダイアログが閉じて検索欄の文字がその例に置き換わり、検索欄にフォーカスが移る。結果と URL は、Enter で確定するまで変わらない
 ```
 
 ### 5.3 絞り込み
@@ -369,7 +389,6 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
       expectation: 一覧の領域が広く、カードの領域だけがスクロールするとき、読み込んだ分のカードとカードの領域のスクロール位置が戻る
     - id: page-scroll
       expectation: 一覧の領域の幅が 1072px 未満で、ページ全体がスクロールするとき、読み込んだ分のカードとページのスクロール位置が戻る
-      reason: 狭い幅で一覧に戻る操作をブラウザで通して確かめるテストが無い。部品のテストは、スクロールの指示を出すところまでしか見られない
 - id: scenarios.browse.url.return-focuses-link
   kind: behavior
   status: active
@@ -478,8 +497,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
       expectation: 詳細を開いている間の縮めた一覧の絞り込みで適用したときに、検索は行われず、理由が表示され、それまでの結果と選んだ条件が残る
 - id: scenarios.browse.error.fetch-failed
   kind: behavior
-  status: active
+  status: retired
   statement: シナリオの取得に失敗すると、「シナリオの取得に失敗しました」と「再試行」ボタンが表示され、既に表示しているカードは消えない
+- id: scenarios.browse.error.fetch-failed-named
+  kind: behavior
+  status: active
+  statement: シナリオの取得に失敗すると、「シナリオの一覧を取得できませんでした」と「再試行」ボタンが表示され、既に表示しているカードは消えない
 - id: scenarios.browse.error.retry
   kind: behavior
   status: active
@@ -559,8 +582,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   statement: 見つからないタグ・システムの知らせは、status としてスクリーンリーダーに読み上げられる
 - id: scenarios.browse.a11y.fetch-error-alert
   kind: constraint
-  status: active
+  status: retired
   statement: 「シナリオの取得に失敗しました」は、alert としてスクリーンリーダーに読み上げられる
+- id: scenarios.browse.a11y.fetch-failed-alert
+  kind: constraint
+  status: active
+  statement: 「シナリオの一覧を取得できませんでした」は、alert としてスクリーンリーダーに読み上げられる
 - id: scenarios.browse.a11y.query-too-long-alert
   kind: constraint
   status: active
@@ -654,6 +681,12 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   reason: 名前をうろ覚えでも見つけられるようにするため。語ごとに分けても、囲んだ並びを含むシナリオは必ず結果に残る
   rejected:
     - 引用符で囲んだ言葉は並びのまま探す: URL の `q` と検索の関数に語の区切りを別に持たせる作り直しが要り、並びで絞りたい場面はまだ無い
+- id: scenarios.decision.browse-normalized-matching
+  status: accepted
+  decision: 検索の言葉と名前の両方を、NFKC（全角・半角）・小文字・カタカナにそろえてから比べる。対象はシナリオ名・作者・タグ・システムとし、除外の指定でも同じにする
+  reason: 名前の表記は登録した人によって違い、同じ読みで見つからないと、無いものと思われてしまうため。どれか1つだけそろえると、同じ検索欄の中で当たり方が変わって分かりにくい
+  rejected:
+    - 読みの近い文字（「ー」と「-」、「〜」と「～」、漢字とその読み）も同じに扱う: 別の名前まで当たるようになり、そろえる範囲に切りが無い
 - id: scenarios.decision.browse-keyword-replaces
   status: accepted
   decision: 検索欄と左の絞り込みは双方向に同期し、正は URL にする。検索欄で Enter を押すと、書いた内容で条件全体を置き換える
@@ -766,6 +799,10 @@ TRPG のシナリオを探している利用者（週末に卓を立てる GM、
   status: accepted
   decision: 縮めた一覧の絞り込みは、ダイアログの中で選んでから「この条件で表示」で反映する。広い一覧の左の絞り込みは押した時点で反映する
   reason: 縮めた一覧は詳細と並んでいて結果の変化が見えにくく、まとめて決めてから反映した方が分かりやすいため
+- id: scenarios.decision.browse-syntax-examples
+  status: accepted
+  decision: 「検索の書き方」は文章で説明せず、書き方の例と結果の表にし、例を押すと検索欄に入るようにする
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。除外・引用符・片側だけの範囲も例で示す
 ```
 
 ## 10. 未決定事項

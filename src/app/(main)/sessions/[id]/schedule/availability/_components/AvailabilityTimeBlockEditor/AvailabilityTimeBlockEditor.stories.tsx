@@ -1,6 +1,5 @@
 import { fn } from 'storybook/test';
 
-import { editorNote } from '../ConfirmAvailabilityWorkspace/styles';
 import { AvailabilityTimeBlockEditor } from './AvailabilityTimeBlockEditor';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
@@ -38,13 +37,7 @@ export const WithTimeControls: Story = { name: '時間調整付き' };
 export const InlineAction: Story = {
   name: '入力欄の横に追加ボタン',
   args: {
-    header: (
-      <BrowsePanelHeader
-        id={headingId}
-        title="日程を追加"
-        titleAddon={<p className={editorNote}>30分単位 / 日跨ぎ可</p>}
-      />
-    ),
+    header: <BrowsePanelHeader id={headingId} title="日程を追加" />,
     actionPlacement: 'inline',
     actionLabel: '追加',
     showTimeControls: false,

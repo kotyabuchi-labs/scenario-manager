@@ -142,7 +142,7 @@
 - 募集の一覧と募集詳細からの申請（募集の要件定義書。担当は別）
 - セッション作成時に参加者を指定する操作（セッション作成の要件定義書）
 - 日程調整とスケジュールの提出（[requirements-sessions-schedule.md](requirements-sessions-schedule.md)）。辞退した人と交代で外れた前の GM のスケジュールの扱いも、[requirements-sessions-schedule.md](requirements-sessions-schedule.md)の `sessions.schedule.withdrawn-kept`
-- PC（HO）番号の割り当て（Issue #40 で扱う）
+- PC（HO）番号の割り当て（[requirements-sessions-pc-numbers.md](requirements-sessions-pc-numbers.md)）
 
 参加の枠は GM・プレイヤー・観戦者、参加の状態は申請中・確定・辞退済みの3つ。拒否された申請は記録に残らない（`sessions.participation.rule.reject-allows-reapply`）。
 
@@ -387,7 +387,7 @@
 - id: sessions.participation.remove.confirm
   kind: behavior
   status: active
-  statement: 「参加者から外す」を押すと、任意の「〜さんへのメッセージ」の欄と、メッセージが無くても本人に通知されることを示す「〜さんを参加者から外す」のダイアログが開き、フォーカスはメッセージの欄にあり、「キャンセル」を押すとその人は参加者の欄に残る
+  statement: 「参加者から外す」を押すと、任意の「〜さんへのメッセージ」の欄と、「本人に通知されます」の表示がある「〜さんを参加者から外す」のダイアログが開き、フォーカスはメッセージの欄にあり、「キャンセル」を押すとその人は参加者の欄に残る
 - id: sessions.participation.remove.done
   kind: behavior
   status: active
@@ -437,16 +437,28 @@
   statement: 候補から利用者を選ぶと、参加の枠としてプレイヤーと観戦者を選べ、GM が決まっていないセッションでは GM も選べる
 - id: sessions.participation.add.done
   kind: behavior
-  status: active
+  status: retired
   statement: 利用者と枠を選んで「追加する」を押して成功すると、ダイアログが閉じ、その人が参加者の欄に表示され、「〜さんを参加者に追加しました」が表示される
+- id: sessions.participation.add.confirm-done
+  kind: behavior
+  status: active
+  statement: 利用者と枠を選んで「参加を確定」を押して成功すると、ダイアログが閉じ、その人が参加者の欄に表示され、「〜さんを参加者に追加しました」が表示される
 - id: sessions.participation.add.persists
   kind: behavior
   status: active
   statement: 参加者を追加したあとに追加された人がセッション詳細を開くと、確定した参加者として表示される
 - id: sessions.participation.add.seat-full
   kind: behavior
-  status: active
+  status: retired
   statement: プレイヤーの席が埋まっているときは、「参加者を追加」のダイアログでプレイヤーの枠を選べず、「プレイヤーの席が埋まっています。基本情報の参加上限数を増やすと追加できます」が表示される
+- id: sessions.participation.add.full-badge
+  kind: behavior
+  status: active
+  statement: プレイヤーの席が埋まっているときは、「参加者を追加」のダイアログでプレイヤーの枠を選べず、枠に「満席 4 / 4」のように確定した人数と上限が表示される
+- id: sessions.participation.add.raise-max
+  kind: behavior
+  status: active
+  statement: 席が埋まっているときの「参加者を追加」のダイアログで「参加上限を変更」を押すと、ダイアログが閉じ、基本情報の編集が開いて参加上限の人数にフォーカスが移る
 ```
 
 ## 6. 業務ルールと不変条件
@@ -709,8 +721,12 @@
   statement: 「参加者を追加」のダイアログで利用者の検索に失敗すると、検索欄の近くに「利用者を検索できませんでした」と再試行できる案内が表示される
 - id: sessions.participation.error.viewer-check
   kind: behavior
-  status: active
+  status: retired
   statement: ログイン済みの利用者が参加申請の管理画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションの取得に失敗しました」と再試行のボタンが表示される
+- id: sessions.participation.error.viewer-check-failed
+  kind: behavior
+  status: active
+  statement: ログイン済みの利用者が参加申請の管理画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションを取得できませんでした」と再試行のボタンが表示される
 - id: sessions.participation.error.viewer-reason
   kind: behavior
   status: active
@@ -958,6 +974,10 @@
   status: accepted
   decision: 旧要件の申請のダイアログにあった「あなたのプロフィールが主催者に表示されます」の注意書きは作らない。辞退したセッションが参加予定の一覧から消えることは、予定の一覧の要件定義書に任せる
   reason: 2026-12-19 にユーザーが決めた。主催者は申請のカードから申請者のページに移れるので、注意書きが無くても公開の範囲は変わらない
+- id: sessions.decision.participation-full-badge
+  status: accepted
+  decision: 満席は「満席 4 / 4」の札で示し、その場から参加上限の編集へ移れるようにする。参加者を追加するボタンは「参加を確定」とする
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。押したあとに何が起きるかをボタンの名前で、次にできることをボタンで示すため、申請や承認が要らないことや上限の増やし方の説明文を置かない
 ```
 
 ## 10. 未決定事項

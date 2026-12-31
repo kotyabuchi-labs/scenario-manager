@@ -98,10 +98,7 @@ test(
 
       await submit.goto(sessionId);
       await expect(
-        page.getByText(
-          '日程の再調整中です。参加できる日時に変更があれば、直して保存してください',
-          { exact: true },
-        ),
+        page.getByText('日程の再調整中', { exact: true }),
       ).toBeVisible();
       await expect(submit.submissionStatus).toHaveText(/に提出済み$/);
       await expect(submit.myTimeBlockRows).toHaveCount(1);

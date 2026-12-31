@@ -3,7 +3,7 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { registerUserSchema } from './schema';
+import { REGISTRATION_FAILED_MESSAGE, registerUserSchema } from './schema';
 
 import { isUserNameTakenError } from '@/db/helpers';
 import { isAuthUnavailable } from '@/lib/authError';
@@ -16,7 +16,6 @@ import { err, ok, type Result } from '@/types/result';
 import type { RegisterUserInput } from './schema';
 
 const logger = getAppLogger(['app', 'auth']);
-const REGISTRATION_FAILED_MESSAGE = 'ユーザー登録に失敗しました';
 type RegisterUserResult =
   | { success: true; userId: string }
   | { success: false; error: string; field?: 'userName' };

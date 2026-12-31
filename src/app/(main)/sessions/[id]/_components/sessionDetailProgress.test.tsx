@@ -320,8 +320,8 @@ describe('募集の再開', () => {
   );
 
   it(
-    'プレイヤーの席が埋まっているときだけ、参加上限数を増やす必要があることを確認で伝える',
-    { meta: { criteria: ['sessions.detail.phase.reopen-full-note'] } },
+    'プレイヤーの席が埋まっているときだけ、確認に満席の人数を出し、参加上限を変える欄へ移れる',
+    { meta: { criteria: ['sessions.detail.phase.reopen-full'] } },
     async () => {
       const user = userEvent.setup();
       const participants = [gm, player];
@@ -339,10 +339,22 @@ describe('募集の再開', () => {
           remainingSeatCount,
         });
         const dialog = await openReopen(user);
-        const full =
-          'プレイヤーの席は埋まっています。新しく迎えるには、参加上限数を増やしてください。';
-        if (isFull) expect(dialog).toHaveAccessibleDescription(full);
-        else expect(dialog).not.toHaveTextContent('席は埋まっています');
+        if (!isFull) {
+          expect(dialog).not.toHaveTextContent('満席');
+          continue;
+        }
+        expect(within(dialog).getByText('満席 1 / 1')).toBeVisible();
+        await user.click(
+          within(dialog).getByRole('button', { name: '参加上限を変更' }),
+        );
+        await waitFor(() =>
+          expect(screen.queryByRole('alertdialog')).toBeNull(),
+        );
+        const capacity = await region('基本情報').findByRole('spinbutton', {
+          name: '参加上限の人数',
+        });
+        await waitFor(() => expect(capacity).toHaveFocus());
+        expect(updateSessionPhaseAction).not.toHaveBeenCalled();
       }
     },
   );
@@ -357,7 +369,7 @@ describe('募集の再開', () => {
     },
     async () => {
       const user = userEvent.setup();
-      const message = 'フェーズの変更に失敗しました';
+      const message = 'セッションの状態を変更できませんでした';
       vi.mocked(updateSessionPhaseAction).mockResolvedValue(err({ message }));
       await openAsManager({ sessionPhase: 'PREPARATION' });
       const dialog = await openReopen(user);

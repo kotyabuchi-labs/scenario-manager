@@ -417,6 +417,40 @@
         "satisfies": ["sessions.detail.info.scenario-change-phase"]
       },
       {
+        "caseId": "session-detail-scenario-notice",
+        "title": "シナリオを決める・変えるたびに、確定した参加者と申請中の人に通知が1件ずつでき、解除ではできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateBasicInfoAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "notifications.create.scenario-decided",
+          "notifications.create.no-notice-on-scenario-cleared"
+        ]
+      },
+      {
         "caseId": "session-detail-stale",
         "title": "ほかの主催者が先に更新していると、基本情報の保存・フェーズの変更・完了を受け付けない",
         "status": "implemented",

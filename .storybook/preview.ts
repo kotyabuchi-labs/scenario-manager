@@ -19,6 +19,8 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(import('../src/app/(main)/feedback/actions.ts'));
   sb.mock(import('../src/app/(main)/notifications/actions.ts'));
   sb.mock(import('../src/app/(main)/profile/actions.ts'));
+  sb.mock(import('../src/app/(main)/settings/actions.ts'));
+  sb.mock(import('../src/app/(main)/settings/channel-templates/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/[id]/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/[id]/edit/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/new/actions.ts'));
@@ -39,6 +41,9 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   // 未ログインの画面でも、本物の Supabase クライアントを作らない（接続先の環境変数が無くても描画できる）
   sb.mock(import('../src/lib/supabase/client.ts'));
 }
+
+// アプリのルートレイアウトと同じ言語にする。文節での折り返し（globals.css）は日本語の文書でだけ働く
+if (typeof document !== 'undefined') document.documentElement.lang = 'ja';
 
 // globals.css でアプリと同じフォントと CSS 変数を読み込む。
 const preview: Preview = {

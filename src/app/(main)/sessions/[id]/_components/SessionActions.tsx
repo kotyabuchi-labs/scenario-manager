@@ -14,7 +14,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { isSessionFull } from '../../participantCount';
+import { getFullSeatLabel } from '../../participantCount';
 import { sessionSubpageHref } from '../../routeState';
 import { cancelApplicationAction, updateSessionPhaseAction } from '../actions';
 import { isLastKeeper } from '../lastKeeper';
@@ -77,6 +77,8 @@ type SessionActionsProps = {
   /** 参加者の申請ステータス（guest以外で取得可能な場合） */
   participantStatus?: string | undefined;
   hasAvailabilitySubmission?: boolean;
+  /** 基本情報の編集を開き、参加上限の人数に移る */
+  onEditCapacity: () => void;
 };
 
 const renderActionIcon = (action: SessionActionDescriptor) => {
@@ -107,6 +109,7 @@ export const SessionActions = ({
   placement = 'phase',
   participantStatus,
   hasAvailabilitySubmission = false,
+  onEditCapacity,
 }: SessionActionsProps) => {
   const openAuthPrompt = useContext(AuthPromptContext);
   const [openDialog, setOpenDialog] = useState<NonNullable<
@@ -322,7 +325,6 @@ export const SessionActions = ({
         onOpenChange={({ open }) => !open && setOpenDialog(null)}
         onExitComplete={() => setCloseRecruitingError(null)}
         title="募集を締め切りますか？"
-        description="締め切ると、新しい参加申請を受け付けなくなります。"
         confirmLabel="締め切る"
         onConfirm={handleCloseRecruiting}
         pending={isPhaseUpdatePending}
@@ -331,7 +333,8 @@ export const SessionActions = ({
       <ReopenRecruitingDialog
         sessionId={session.gameSessionId}
         expectedUpdatedAt={session.updatedAt}
-        isFull={isSessionFull(session)}
+        fullSeatLabel={getFullSeatLabel(session)}
+        onEditCapacity={onEditCapacity}
         open={openDialog === 'reopenRecruiting'}
         onOpenChange={({ open }) => changeDialog('reopenRecruiting', open)}
       />

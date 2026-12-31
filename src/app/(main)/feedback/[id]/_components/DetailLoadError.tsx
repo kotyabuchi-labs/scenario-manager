@@ -28,9 +28,7 @@ export const DetailLoadError = ({ subject }: DetailLoadErrorProps) => {
       />
       {/* 再試行がもう一度失敗したことも読み上げで伝わるよう、待つ間は文を入れ替える */}
       <output id={messageId} className={styles.detailLoadError_message}>
-        {isRetrying
-          ? '読み込んでいます'
-          : `${subject}を取得できませんでした。時間をおいてもう一度お試しください。`}
+        {isRetrying ? '読み込んでいます' : `${subject}を取得できませんでした`}
       </output>
       <RetryButton
         variant="ghost"

@@ -39,6 +39,41 @@ export type Database = {
   };
   public: {
     Tables: {
+      discord_channel_templates: {
+        Row: {
+          channels: Json;
+          created_at: string;
+          name: string;
+          owner_user_id: string;
+          template_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          channels: Json;
+          created_at?: string;
+          name: string;
+          owner_user_id: string;
+          template_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          channels?: Json;
+          created_at?: string;
+          name?: string;
+          owner_user_id?: string;
+          template_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'discord_channel_templates_owner_user_id_fkey';
+            columns: ['owner_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       discord_guilds: {
         Row: {
           configured_by_discord_id: string;
@@ -483,6 +518,35 @@ export type Database = {
           },
         ];
       };
+      notification_opt_outs: {
+        Row: {
+          channel: Database['public']['Enums']['notification_channel'];
+          created_at: string;
+          kind: Database['public']['Enums']['notification_opt_out_kind'];
+          user_id: string;
+        };
+        Insert: {
+          channel: Database['public']['Enums']['notification_channel'];
+          created_at?: string;
+          kind: Database['public']['Enums']['notification_opt_out_kind'];
+          user_id: string;
+        };
+        Update: {
+          channel?: Database['public']['Enums']['notification_channel'];
+          created_at?: string;
+          kind?: Database['public']['Enums']['notification_opt_out_kind'];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_opt_outs_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       notifications: {
         Row: {
           actor_id: string | null;
@@ -913,6 +977,32 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'users';
             referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      session_player_slots: {
+        Row: {
+          session_id: string;
+          slot: number;
+          user_id: string;
+        };
+        Insert: {
+          session_id: string;
+          slot: number;
+          user_id: string;
+        };
+        Update: {
+          session_id?: string;
+          slot?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'session_player_slots_participant_fkey';
+            columns: ['session_id', 'user_id'];
+            isOneToOne: true;
+            referencedRelation: 'session_participants';
+            referencedColumns: ['session_id', 'user_id'];
           },
         ];
       };
@@ -1369,6 +1459,7 @@ export type Database = {
       };
       is_moderator: { Args: never; Returns: boolean };
       is_session_manager: { Args: { p_session_id: string }; Returns: boolean };
+      is_session_master: { Args: { p_session_id: string }; Returns: boolean };
       left_session_link_id: {
         Args: { '': Database['public']['Tables']['notifications']['Row'] };
         Returns: {
@@ -1381,6 +1472,7 @@ export type Database = {
           error: true;
         } & 'the function public.left_session_name with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
+      normalize_search_text: { Args: { p_value: string }; Returns: string };
       record_current_user_login: { Args: never; Returns: undefined };
       register_current_user: {
         Args: {
@@ -1461,6 +1553,10 @@ export type Database = {
           p_message: string;
           p_session_id: string;
         };
+        Returns: undefined;
+      };
+      save_session_player_slots: {
+        Args: { p_base: Json; p_session_id: string; p_slots: Json };
         Returns: undefined;
       };
       search_scenarios: {
@@ -1547,6 +1643,12 @@ export type Database = {
         | 'WONT_FIX'
         | 'DUPLICATE';
       handout_type: 'NONE' | 'PUBLIC' | 'SECRET';
+      notification_channel: 'DISCORD_DM';
+      notification_opt_out_kind:
+        | 'SESSION_DAY_BEFORE'
+        | 'SESSION_HOUR_BEFORE'
+        | 'SCHEDULE_NOT_SUBMITTED'
+        | 'DATE_NOT_CONFIRMED';
       notification_type:
         | 'SESSION_INVITED'
         | 'APPLICATION_RECEIVED'
@@ -1559,6 +1661,7 @@ export type Database = {
         | 'SCHEDULE_REQUESTED_ON_APPROVAL'
         | 'SCHEDULE_REQUESTED_ON_RESCHEDULE'
         | 'DATE_CONFIRMED'
+        | 'SCENARIO_DECIDED'
         | 'SESSION_CANCELLED'
         | 'CHARACTER_SHEET_REQUESTED'
         | 'FEEDBACK_STATUS_CHANGED'
@@ -1721,6 +1824,13 @@ export const Constants = {
         'DUPLICATE',
       ],
       handout_type: ['NONE', 'PUBLIC', 'SECRET'],
+      notification_channel: ['DISCORD_DM'],
+      notification_opt_out_kind: [
+        'SESSION_DAY_BEFORE',
+        'SESSION_HOUR_BEFORE',
+        'SCHEDULE_NOT_SUBMITTED',
+        'DATE_NOT_CONFIRMED',
+      ],
       notification_type: [
         'SESSION_INVITED',
         'APPLICATION_RECEIVED',
@@ -1733,6 +1843,7 @@ export const Constants = {
         'SCHEDULE_REQUESTED_ON_APPROVAL',
         'SCHEDULE_REQUESTED_ON_RESCHEDULE',
         'DATE_CONFIRMED',
+        'SCENARIO_DECIDED',
         'SESSION_CANCELLED',
         'CHARACTER_SHEET_REQUESTED',
         'FEEDBACK_STATUS_CHANGED',

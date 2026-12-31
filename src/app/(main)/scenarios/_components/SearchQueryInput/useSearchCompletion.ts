@@ -106,12 +106,20 @@ export const useSearchCompletion = ({
     updateSelection(input);
   };
 
-  const handleApply = (item: SearchCompletionItem) => {
-    if (isNil(completion) || isComposing.current) return;
-    const next = applySearchCompletion(value, completion, item);
+  /** 検索欄の文字を差し替え、カーソルを置き直す。補完のほか「検索の書き方」の例でも使う */
+  const handleApply = (next: CompletionState) => {
+    if (isComposing.current) return;
     pendingSelection.current = next;
-    setSelection({ ...next, index: completion.kind === 'key' ? 0 : null });
+    setSelection(next);
     onChange(next.text);
+  };
+
+  const handleComplete = (item: SearchCompletionItem) => {
+    if (isNil(completion)) return;
+    handleApply({
+      ...applySearchCompletion(value, completion, item),
+      index: completion.kind === 'key' ? 0 : null,
+    });
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -141,7 +149,7 @@ export const useSearchCompletion = ({
       case 'Tab':
         if (event.shiftKey) break;
         event.preventDefault();
-        handleApply(activeItem);
+        handleComplete(activeItem);
         break;
       case 'Enter':
         // 次の場合は補完せず、Enter をそのまま検索に回す（候補は Tab で選べる）
@@ -150,7 +158,7 @@ export const useSearchCompletion = ({
         if (completion?.kind === 'key' || completion?.isComplete === true)
           break;
         event.preventDefault();
-        handleApply(activeItem);
+        handleComplete(activeItem);
         break;
       case 'Escape':
         event.preventDefault();
@@ -193,6 +201,7 @@ export const useSearchCompletion = ({
     handleCompositionEnd,
     handleKeyDown,
     handleKeyUp,
+    handleComplete,
     handleApply,
     handleSubmit,
   };

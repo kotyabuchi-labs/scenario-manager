@@ -125,6 +125,10 @@ export const follow_errorIcon = css({
   fontSize: '2xl',
 });
 
+export const profile_settingsLinks = css({ display: 'grid', gap: '2' });
+
+export const profile_appSettingsLink = css({ lg: { display: 'none' } });
+
 export const profile_bio = css({
   color: 'text.body',
   fontSize: 'sm',
@@ -244,12 +248,14 @@ export const history_section = css({
   minWidth: '0',
 });
 
-export const history_body = css({
-  gridColumn: '1 / -1',
+export const history_header = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+  minW: '0',
 });
 
-export const history_limitNotice = css({
+export const history_body = css({
   gridColumn: '1 / -1',
-  color: 'text.secondary',
-  fontSize: 'sm',
 });

@@ -19,12 +19,10 @@ const CONTENT = {
   upcoming: {
     icon: <CalendarX />,
     title: '参加予定のセッションはありません',
-    description: '公開卓を探すか、自分でセッションを作成してみましょう',
   },
   history: {
     icon: <ClockCounterClockwise />,
     title: '参加履歴はまだありません',
-    description: 'セッションに参加すると、ここに履歴が表示されます',
   },
 } as const;
 

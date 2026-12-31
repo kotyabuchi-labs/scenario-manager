@@ -3,8 +3,4 @@ import type { SessionPagePanel } from '../../../sessions/_components/SessionPage
 
 export const RECRUITMENT_PAGE_HEADING = {
   title: '募集',
-  description: '参加するセッションを見つける',
-} satisfies Pick<
-  ComponentProps<typeof SessionPagePanel>,
-  'title' | 'description'
->;
+} satisfies Pick<ComponentProps<typeof SessionPagePanel>, 'title'>;

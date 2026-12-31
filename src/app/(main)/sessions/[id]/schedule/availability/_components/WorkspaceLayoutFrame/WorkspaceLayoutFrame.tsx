@@ -5,10 +5,12 @@ import { Dialog } from '@ark-ui/react/dialog';
 import { Portal } from '@ark-ui/react/portal';
 import { ArrowLeft } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
 import { browseCompactBackLink } from '@/components/blocks/BrowsePanel';
+import { Badge } from '@/components/elements/badge';
 import { ModalCloseButton } from '@/components/elements/modal';
 
 import type { ReactNode } from 'react';
@@ -56,10 +58,19 @@ export const WorkspaceLayoutFrame = ({
                 <h1 id={headingId} className={styles.workspaceTitle}>
                   {heading.title}
                 </h1>
+                {isNil(heading.badge) ? null : (
+                  <Badge size="sm" variant="warning">
+                    {heading.badge}
+                  </Badge>
+                )}
                 <p className={styles.workspaceDescription}>
                   <span>{heading.sessionName}</span>
-                  <span aria-hidden="true"> ・ </span>
-                  <span>{heading.description}</span>
+                  {isNil(heading.description) ? null : (
+                    <>
+                      <span aria-hidden="true"> ・ </span>
+                      <span>{heading.description}</span>
+                    </>
+                  )}
                 </p>
               </div>
             </header>

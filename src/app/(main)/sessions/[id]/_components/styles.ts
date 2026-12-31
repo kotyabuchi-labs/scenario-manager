@@ -185,14 +185,6 @@ export const participantTypeCard_description = css({
   color: 'text.body',
 });
 
-export const optionalBadge = css({
-  display: 'inline',
-  ml: '1.5',
-  fontSize: 'xs',
-  color: 'text.secondary',
-  fontWeight: 'normal',
-});
-
 export const charCount = cva({
   base: {
     display: 'flex',
@@ -226,11 +218,37 @@ export const dialog_field = css({
   gap: '2',
 });
 
+/** 欄の名前と、書いた内容が誰に届くかの札を並べる */
+export const dialog_labelRow = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+});
+
 export const dialog_label = css({
   fontSize: 'sm',
   fontWeight: 'medium',
   color: 'text.secondary',
 });
+
+/** 補足の1行。何についての補足かをアイコンで示す */
+export const dialog_noteLine = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1.5',
+});
+
+/** 満席の札と、参加上限の編集へ移るボタン */
+export const dialog_seatFull = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+});
+
+/** 選択肢のすぐ下に置く、別の設定へ移るボタン */
+export const dialog_inlineAction = css({ alignSelf: 'flex-start' });
 
 /** 送信ボタンのすぐ上に置く補足 */
 export const dialog_note = css({
@@ -240,6 +258,22 @@ export const dialog_note = css({
 });
 
 // 再調整ダイアログ: 取り消す日程と、実際に遊んだ日の選択
+export const reschedule_playedDate = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+});
+
+export const reschedule_playedLabel = cva({
+  variants: {
+    cancelled: {
+      true: { textDecoration: 'line-through', color: 'text.secondary' },
+      false: {},
+    },
+  },
+});
+
 export const reschedule_dates = css({
   display: 'flex',
   flexDirection: 'column',
@@ -274,34 +308,6 @@ export const reschedule_played = css({
 });
 
 // 警告ボックス（辞退ダイアログ用、極薄赤背景）
-export const dialog_warningBox = css({
-  display: 'flex',
-  alignItems: 'flex-start',
-  gap: '2.5',
-  px: '3.5',
-  py: '3',
-  borderRadius: '2xl',
-  bg: 'bg.error',
-  color: 'error.text',
-  fontSize: 'sm',
-  lineHeight: 'relaxed',
-});
-
-export const dialog_warningBox_icon = css({
-  flexShrink: '0',
-  mt: '0.5',
-});
-
-export const dialog_warningBox_content = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
-});
-
-export const dialog_warningBox_description = css({
-  color: 'text.body',
-});
-
 export const dialog_requiredBadge = css({
   fontSize: 'xs',
   color: 'error.text',

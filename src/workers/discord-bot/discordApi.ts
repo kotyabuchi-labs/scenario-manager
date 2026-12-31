@@ -1,4 +1,3 @@
-import { OverwriteType } from 'discord-api-types/v10';
 import { isNil } from 'ramda';
 
 import { fromEpochMs } from '@/lib/dateTime';
@@ -7,6 +6,7 @@ import { err, ok, type Result } from '@/types/result';
 import type {
   RESTPostAPIChannelMessageJSONBody,
   RESTPostAPIGuildChannelJSONBody,
+  RESTPutAPIChannelPermissionJSONBody,
 } from 'discord-api-types/v10';
 import type { DiscordBotEnv } from './env';
 
@@ -207,18 +207,18 @@ export const deleteChannel = async (
   return result;
 };
 
-/** メンバー個別の閲覧権限を付ける（同じ内容で何度呼んでもよい） */
+/** メンバー個別の権限を付ける（同じ内容で何度呼んでもよい） */
 export const grantMemberPermission = async (
   env: DiscordBotEnv,
   channelId: string,
   discordUserId: string,
-  allow: bigint,
+  overwrite: RESTPutAPIChannelPermissionJSONBody,
 ): Promise<Result<void>> => {
   const result = await requestJson(
     env,
     'PUT',
     `/channels/${channelId}/permissions/${discordUserId}`,
-    { type: OverwriteType.Member, allow: allow.toString() },
+    overwrite,
   );
   return result.success ? ok(undefined) : result;
 };

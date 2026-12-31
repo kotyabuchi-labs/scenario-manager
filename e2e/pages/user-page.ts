@@ -15,8 +15,8 @@ export class UserPage extends BasePage {
     });
   }
 
-  async goto(userId: string) {
-    await this.navigate(`/users/${userId}`);
+  async goto(userName: string) {
+    await this.navigate(`/users/@${userName}`);
   }
 
   /** 自分のページで、フォロー中かフォロワーの一覧を開く */

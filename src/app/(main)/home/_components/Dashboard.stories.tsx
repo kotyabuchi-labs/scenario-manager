@@ -78,12 +78,12 @@ export const Empty: Story = {
 };
 
 export const TodoLoadError: Story = {
-  name: 'あなたの番のみ読み込み失敗',
+  name: '返事・提出待ちのみ読み込み失敗',
   args: { todos: null },
 };
 
 export const ActivityLoadError: Story = {
-  name: 'アクティビティのみ読み込み失敗',
+  name: '最近の動きのみ読み込み失敗',
   args: { activities: null },
 };
 

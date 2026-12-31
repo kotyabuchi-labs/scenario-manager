@@ -39,14 +39,25 @@ const observed = [\`/sessions/\${id}\`, \`/sessions/\${session.gameSessionId}/ap
     ]);
   });
 
+  it('「@」のあとを差し込みが占めるリンクも、その位置が動的なページに対応づける', () => {
+    expect(
+      resolutionsOf(
+        1,
+        `
+declare const name: string;
+const observed = [\`/sessions/@\${name}\`];`,
+      ),
+    ).toEqual([{ kind: 'resolved', targetIds: [SESSION] }]);
+  });
+
   it('区切りの一部だけの差し込み・呼出・未定義を含む値・クエリ付き・catch-allは確定しない', () => {
     const resolutions = resolutionsOf(
-      5,
+      6,
       `
 declare const id: string;
 declare const maybe: string | undefined;
 declare function encode(value: string): string;
-const observed = [\`/sessions/s-\${id}\`, \`/sessions/\${encode(id)}\`, \`/sessions/\${maybe}\`, \`/sessions/\${id}?tab=1\`, \`/users/\${id}\`];`,
+const observed = [\`/sessions/s-\${id}\`, \`/sessions/@\${id}-\${id}\`, \`/sessions/\${encode(id)}\`, \`/sessions/\${maybe}\`, \`/sessions/\${id}?tab=1\`, \`/users/\${id}\`];`,
     );
     for (const resolution of resolutions)
       expect(resolution).toMatchObject({ kind: 'unresolved' });

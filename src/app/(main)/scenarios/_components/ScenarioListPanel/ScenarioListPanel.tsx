@@ -3,7 +3,7 @@
 import { useCallback, useId, useState } from 'react';
 import { CaretDown } from '@phosphor-icons/react/ssr';
 
-import { requiresCategoryLogin } from '../../searchParams';
+import { getCategoryLoginMessage } from '../../searchParams';
 import { ScenarioCompactPane } from '../ScenarioCompactPane';
 import { ScenarioFilterSheet, ScenarioFilters } from '../ScenarioFilters';
 import { ScenarioList } from '../ScenarioList';
@@ -136,7 +136,7 @@ export const ScenarioListPanel = ({
       returnTo: listHref,
     });
   }, [openAuthPrompt, listHref]);
-  const requiresLogin = requiresCategoryLogin(
+  const loginMessage = getCategoryLoginMessage(
     draftState.committed,
     categoryCounts,
   );
@@ -151,7 +151,7 @@ export const ScenarioListPanel = ({
       <span>
         {isFavoriteUnknown
           ? 'お気に入りの状態を確認できませんでした'
-          : 'シナリオの取得に失敗しました'}
+          : 'シナリオの一覧を取得できませんでした'}
       </span>
       <RetryButton
         variant="outline"
@@ -287,7 +287,7 @@ export const ScenarioListPanel = ({
                 isLoading={isLoading}
                 isFetching={isFetching}
                 onReset={handleClear}
-                requiresLogin={requiresLogin}
+                loginMessage={loginMessage}
                 onRequireLogin={handleRequireLogin}
                 listHref={listHref}
               />

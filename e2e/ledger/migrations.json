@@ -2760,6 +2760,1451 @@
           "reference": "e2e/ledger/contracts/feedback-detail-operation-stories.json#surface:48de5d47b611641efc1c084aba811ec26b8b1275bab9f677c3ce1469dd748e16"
         }
       ]
+    },
+    {
+      "base": "d7ca4952ca97e96cda652d8f31302e50833cb5f1",
+      "policy": [
+        {
+          "deltaId": "33f878224c4d42bb9af15d581720cbe9e1e63b5d3c1150d7cf2fac25f435c5d3",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "3545440aa12d31b4acded9fda68483e5a81d7a56d730f3805b353c4b6d6198d0",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "78b416e8e27631e8e2bfb396adddf4fc50a52d21f85a1bb06bb6e122c212c41f",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "8ddaa635e3b4c4aa48cbf49712d59e728197e98a91492ca6a8291b24e5f9f0ab",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。case が指す操作を新しい ID に付け替えただけで、確かめる操作の数と観測は減らしていない。",
+          "reference": "e2e/ledger/scenarios/session-schedule-stories.json#storybook-schedule-submit-leave"
+        },
+        {
+          "deltaId": "a42a8fa48d0e391032adb1cd4dfab110df1a44bab9ba0a15c9423cb47726f336",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "b26c1a0573309977dd03c4ca95a3c5c88f396d60862c18e0504b50849ec1984e",
+          "reason": "新しい削除の操作の、入力の検証。受け取るのはIDだけで、本人の行に一致しなければ何も消えないので、確かめる検証が無い",
+          "reference": "src/app/(main)/profile/channel-templates/adapter.ts"
+        },
+        {
+          "deltaId": "d53544f49ef85dc658025f73dfb7466e23d18d0cb89d9745bb548e1e43439e58",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "e8e31f70be422d07722940755df691fa47684da537944d79056f9f52ca16b94a",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。case が指す操作を新しい ID に付け替えただけで、確かめる操作の数と観測は減らしていない。",
+          "reference": "e2e/ledger/scenarios/session-schedule-stories.json#storybook-schedule-confirm-leave"
+        },
+        {
+          "deltaId": "ec04c4a1f04712e093e75896de97e4fdb098e99ceae9040709020e468a091fe0",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "ed8826b333e64c3a39e72ddb5931b365100c3c660f2479b77ac944dd1678870b",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        },
+        {
+          "deltaId": "fa2277a23a48c033a43392a3cf5d91467c6d647627e0ae2b94461faf2041f84b",
+          "reason": "離れる前の確認（LeaveGuard）をチャンネル構成の編集でも使うため共通部品に移し、操作の ID が変わった。契約を新しい ID に付け替えただけで、期待する結果と確かめ方は変えていない。",
+          "reference": "e2e/ledger/contracts/session-schedule-stories.json"
+        }
+      ]
+    },
+    {
+      "base": "746778ce685ad2e6f51dfee04c63ae820da0083d",
+      "policy": [
+        {
+          "deltaId": "284e560be9773d4bef46c92d54b56403b7c7311c1662c91eab92d2c2fb23d62b",
+          "reason": "空の表示に「種類が選ばれていません」を足し、「すべての通知を見る」の操作のIDが変わった。同じcaseが新しいIDで確かめる。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "445306261c6f2db5abbd0312c651ea2091bb9997517522f27a4e517d1807c337",
+          "reason": "検索欄の右端をシナリオ一覧と同じ「検索欄をクリア」と「Enterで検索」にしたため、件数を見出しの右へ移した。新しい約束は feedback.list.result-count-in-heading。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "550bc94b37bd1f6fa44ec6ecfb1159faca7116e932202f0f78a02c0bad9828bc",
+          "reason": "検索をシナリオ一覧と同じくEnterで確定する形に変えた（利用者の決定）。新しい約束は feedback.list.search-on-enter。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "6a1c183e2d40ca04e4eab4774713dc110b10d784100a9620ec0a7cbdbbbfa499",
+          "reason": "未読は右上の点だけで示し、文字は読み上げにだけ残す（利用者の決定）。新しい約束は notifications.display.unread-dot。",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "8701ff8b06e84428db7582153e0a166ccba605a413011e054f7dfbec8ab1ba2a",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "8bcb629d479d612397bb7e6ac519b1067733bef2461ec1b7c2736f1635d14749",
+          "reason": "スマホでは種類の列を出さずチェックボックスにしたため、列の操作の確認をPCだけのcase storybook-notifications-category へ移した。スマホは storybook-notifications-category-checks が確かめる。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "8ef712e33084ccd81c4668e7142f93f97bc68d22fb63ca6073f87117a9567172",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "9cc10c3e105b7bcc58006396721c9b06b6170e2a5cc9b3d3e2d81000c4a67790",
+          "reason": "入力欄の地を、どの背景でも下地との差がそろう半透明の bg.field に変えた（利用者の決定）。フォーカスで地が変わりリングが出ることは同じcaseで確かめ続ける。",
+          "reference": ".storybook/tests/input-appearance.spec.ts"
+        },
+        {
+          "deltaId": "a17ab1eff11ac90dc8e9ca4293438517d53988d757ea31f4a6c4426e427dc090",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "a60bee3ce63b031bde35507c22d7981d3315afa97bc3efa2379dbdedc80c6d78",
+          "reason": "サービスについてのページの本文末尾の「シナリオを探す」は、上の「できること」の同じリンクと重なるため利用者の指摘で削除した。シナリオ一覧への入口は「できること」のカードに残る。",
+          "reference": "src/app/(main)/about/_components/AboutContent.test.tsx"
+        },
+        {
+          "deltaId": "a8fed26f6764d3709f7add384f8100636eded9d2126393ee004bf5f92f99a051",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "b0b057ecd3dd52dc5d73b9d26bf173cf81909847c635413a254e9711a391b4be",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "b2101c92b6aa529dc8b1a364d35ecc19f32313727b5834b31a6048f9ee8881de",
+          "reason": "本文末尾の「シナリオを探す」を削除したので、その確認だけを外した。フィードバックへの移動は引き続き確かめる。",
+          "reference": "e2e/landing-guest.spec.ts"
+        },
+        {
+          "deltaId": "b36c1c55c118d0a77db6d72d652e808176942e46e51e8ccec64349d41f296a76",
+          "reason": "種類の列はPCの幅だけで出すようにした（利用者の決定）。スマホの幅では押せないので、実行条件をPCだけにし、期待もPCの列の動きだけにした。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "c558a4da1bfae1582cd1c8d1d6a9b7bfad11d3ccbe057592397616ea22c1d003",
+          "reason": "検索欄を SearchField に置き換えて操作のIDが変わった。入力・送信・クリア・余白を押したときのフォーカスを、新しいIDで同じcaseから確かめる。",
+          "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        },
+        {
+          "deltaId": "dbaafbd34c8a072f3132297f7a7559cf28b01508e39d3b69895412a27a08d15c",
+          "reason": "空の表示に「種類が選ばれていません」を足し、「すべての通知を見る」の操作のIDが変わった。同じcaseが新しいIDで確かめる。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "e640f8d4584fd8475d5f715835a2b0855c0b17a8ea3cf8a64d05a847bc4f0d58",
+          "reason": "検索欄を SearchField に置き換えて操作のIDが変わった。同じcaseが新しいIDで、入力してもEnterまで変わらないこと・Enterでの検索・クリア・フォーカスを確かめる。",
+          "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        },
+        {
+          "deltaId": "efa783eafb3939e7a1b2b2570c401430da359bf412c89591503862b7ed5580a3",
+          "reason": "検索欄を SearchField に置き換えて操作のIDが変わった。同じcaseが新しいIDで、入力してもEnterまで変わらないこと・Enterでの検索・クリア・フォーカスを確かめる。",
+          "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        }
+      ]
+    },
+    {
+      "base": "b5ac062d3be54974e1616e08a19ce434d07de892",
+      "policy": [
+        {
+          "deltaId": "4ef8d59fc2abd78bc4ed082328db7f95f8b37a3bf59247d99ee21fa2023e74c3",
+          "reason": "シナリオ名・作者・タグ・システムを、かなとカナ、全角と半角、大文字と小文字を区別せずに探すようにしたため、契約の文と根拠に足した。確かめる観点は減らさず、新しい case scenario-search-normalized で表記の違う名前の検索と除外を確かめる。",
+          "reference": "src/app/(main)/scenarios/__tests__/scenarioSearch.integration.test.ts"
+        },
+        {
+          "deltaId": "a2ae215bd9f97b6673682d089695acd2f68518f4cbe6beea64108efe9e675511",
+          "reason": "シナリオ名・作者・タグ・システムを、かなとカナ、全角と半角、大文字と小文字を区別せずに探すようにしたため、契約の文と根拠に足した。確かめる観点は減らさず、新しい case scenario-search-normalized で表記の違う名前の検索と除外を確かめる。",
+          "reference": "src/app/(main)/scenarios/__tests__/scenarioSearch.integration.test.ts"
+        }
+      ]
+    },
+    {
+      "base": "3ea4e8892592e9855c21067ffbf6910e51815da1",
+      "policy": [
+        {
+          "deltaId": "87c0c5445c049485465b4c4d670205c79b0e5fdd79e2c71bac330e3bc717f3f9",
+          "reason": "基本情報の保存でシナリオを決めた・変えたときに、確定と参加待ちの参加者へ通知を1件ずつ作る約束を足した。確かめる観点は減らさず、新しい case session-detail-scenario-notice で、決めた・変えたときの宛先と、同じシナリオの保存・未定に戻したときに増えないことを確かめる。",
+          "reference": "src/app/(main)/sessions/[id]/__tests__/sessionDetailSave.integration.test.ts"
+        }
+      ]
+    },
+    {
+      "base": "cedae733e336895c55fb7c352696fcc87c92e77c",
+      "policy": [
+        {
+          "deltaId": "0364870e90dfe63fcf146bca4c3acf27ab2315c8489c6c86a48ce61778624fd9",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.detail.sessions.none` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-detail.md"
+        },
+        {
+          "deltaId": "0614aa8a051952d58dd514afe209bebe2473175b97f28f23ec2980511868a238",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "0e468e2f3ef7f14bec43f1eeae0ccfe699c345933ef7022f14b160a4793d7db9",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.update.reset-to-saved` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "121df47d16f5d656ac7b7283adbba7c2bca20cc27363cef24e4d05955c7b1d12",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/scenario-compact-search.spec.ts"
+        },
+        {
+          "deltaId": "1ad96169510c5fe16265c7b81a03546d3d37e6c0b8a191f8bd0e65eb96289c47",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.channel-templates.save.unchanged` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "1fe08e7aa64dbea84d9ada3e0ecf7ff065be34c8d6a862b27837ce98cc47d890",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "2084a45bf9e0ff099980d15eb8951e93972bc936d181dd17a33ed627715a7537",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:98372fed… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-new-form.spec.ts"
+        },
+        {
+          "deltaId": "28e7abf70073ddd4b518bae96434a45b36fa2994100e7a53bb823c9e3d6d4a15",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "2b6495862515f6ad7229f90eec961a35e50713ec1c2a769de356855c7985804a",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/feedback-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "33fb4503a1aaceedcd80d3dcdbd27f0874e4d1936521af4c3d4f228702128f57",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.schedule.reschedule.past-blocks` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "3573f878ca9602af9553d5db3f0e0eeca1384242d426cbf58b8958cdff2e9ba8",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:9eccf860… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "3590f353f3dadbb05cf4b2cf74d41aa8cb87e9e9363ddc48fbb9fc1bb7c78aa2",
+          "reason": "同意の判断に要らない補足の文をなくした（`auth.dm` の decisions）。届くお知らせは名前・対象・時刻の札で示し、`auth.dm.notice-times` で確かめる。",
+          "reference": ".claude/requirements/requirements-auth.md"
+        },
+        {
+          "deltaId": "3c699f2d23664f94c918b24cc35dbed6272c4bba620fbc61fb647b5bef502f8a",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "3f3532565fc9854bf22b5284c6441619e83de2875d8bce2708d83523274f461d",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.participation.add.confirm-done` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "3f6b1504c4d0666e84d2313cfa4f1e1f550e7a45e92834ed468611207807eeb9",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "40e69c93d4b010ee69ab05a41d7f8219cab4caaba67b9ac9864389945a9080f4",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.pc-numbers.assign.badges` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-pc-numbers.md"
+        },
+        {
+          "deltaId": "4124668f22965f8c50a876e2295faac95d76df8ede940bc7060ef72b98019dc4",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `feedback.post.sent` で確かめる。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "429f457839e5477884b0d846a582d605fc6175e1390947651e65ea82f2d89569",
+          "reason": "公開範囲の説明を、プレビューの文から選択肢のカードの中へ移したので、選択が移ることを確かめる。",
+          "reference": ".storybook/tests/session-new-form.spec.ts"
+        },
+        {
+          "deltaId": "453be2b1dae97e979f5dbb267c67859bede2818a5902b53fdf0ee6604eb09566",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.review.spoiler.badge-revealed` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-review.md"
+        },
+        {
+          "deltaId": "4b4a3d71d49c8e514c9958f6b658b96dab2f91041525ec4cbe72ce72956222d9",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:7f01a83e… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenarios-browse.spec.ts"
+        },
+        {
+          "deltaId": "4b6bad031bded3cc714a0aabd63c0eae736f9f949edf7da2845411d5dfa63f0c",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "500b3b4802bad944bcfea78076879dc7b0e17c93e6106398a77675087c21ad86",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.view.avatar-discord-mark` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "581c433c3234d7a6f6b19c20e560b9faf9c07f1f5b832540f51c4e4cdddc1c47",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:612d2d16… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/channel-templates.spec.ts"
+        },
+        {
+          "deltaId": "5b8026427caa6b146a0f869dc4e9ce14259ab3e37d13191f68ff4cf8851149f5",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:9d965215… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/channel-templates.spec.ts"
+        },
+        {
+          "deltaId": "5f6c30752b4fbbb6aae9ee171dcf97e3241f29b43fceac979376b0ec8a602f62",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "6830943c624a76566755b5f5d835dd6319792b4de27a5e60ce7aacc5e1f2d333",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `feedback.post.disclosure` で確かめる。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "69e11154d7890e35f1101b56917c5a6fe2782fc90e8910e1d40008499f626631",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.browse.access.guest-category-login` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "6a470960063fe0079111ef6fc8b581cddd5c55eeff763262683bddfafe7f3fb1",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.schedule.reschedule.played-dates` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "705c4d6053c634ef1953f4c73c886d83777e5a25bff3a05600d82eb8aacf627e",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:0535c1ef… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenario-compact-search.spec.ts"
+        },
+        {
+          "deltaId": "70ec2dcf927bb9b109cd0cf4bfb8571fc57a251b85a98f56f3e54c38f719c322",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/channel-templates.spec.ts"
+        },
+        {
+          "deltaId": "724132fc9971c5332c797b62e95b26b05f993c19436c20c1626e88aa741a164f",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/session-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "765a76e5bf48a79ebf1c031ea96f4dc85710fac569a9147b1c56450f4b1c1c1d",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.channel-templates.edit.access-choices` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "783a885e0513d11480f5de34f8603ade85a13d5f031fbc8bd746eb758ba1ceb7",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/feedback-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "7a06d7f763a117a20e5180f119735ba4fa1800c1029d4d4f1ec9a7b1022a7d57",
+          "reason": "PC の設定を、並びの横の狭い列から、押したときに広く重ねて開く面に変えたので、旧 ID を retired にし、profile.channel-templates.layout.pc-overlay を足した。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "7a39a251ae1fafa474b4bdd6280d247d52dfe9be92eb04bc497cf7cebd268f83",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.schedule.reschedule.badge` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "7c81e51cab64110e490d87eb4ef6d558585dee704e769ff4d1cd4d21029730af",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "7cbe88804a19e3481b2d9c9cb1dd2bce1c95933393f3fbb62155b23008d8c6d2",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。区画の見出しも「返事・提出待ち」に変えた。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "7ce110eb40082c25dee6f422e9fe55f0a92c2ba64c384f525e0ec0766a788e5c",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "7e8b3e86b62a56ca718801512c19e6448a2508e89e92ed05eacb6e41d87bd3c6",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/feedback-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "7fa32080480ff41c73166c42041b8c3a4413bb3e9a253797c65b2272fe760315",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:cb57fe4b… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "89043215f636c35d95591ad91af8ba15e024219486142e5c93d11910896244e9",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:9c79def1… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-review-write.spec.ts"
+        },
+        {
+          "deltaId": "8a87f8d0226781c02e92a84cefa9d7d5f3b0449f4b9c6bed0a9a4b33adb84791",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/session-new-form.spec.ts"
+        },
+        {
+          "deltaId": "8c3c56a846e41d178b85b96f98bd527717429c9ad8213794c001293347633253",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `users.history.limit-badge` で確かめる。",
+          "reference": ".claude/requirements/requirements-users.md"
+        },
+        {
+          "deltaId": "8d7b559b80bdf23816d233092959abf5b04fbbfdb1ceba4d6f41b95bdc97cd15",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "8e0aebcb5b295ac897e0b8fcafde856d666abf31330c08af628498a67dc3ce0f",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "9153995fe03fd4771adef53aeea4b37e267ac3c9a5022a6438dcccf32119578e",
+          "reason": "区画の見出しを「返事・提出待ち」に変えたので、期待を合わせた。",
+          "reference": "e2e/auth/home.spec.ts"
+        },
+        {
+          "deltaId": "95bc97f68847f6907f93b0396f273ce32a78b6f194457f968faa11d2afa7e96f",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "95f1f175c28343704b031bb3aba154c10ca5dd617c44e99e27f846c80ab4fb83",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.schedule.recommend.group-title` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "9c1eaace453510854e7df24c46a674fe801f769edefec9ce8b2b7c7de1f896bd",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.channel-templates.edit.per-player-access` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "a09b55c0a201ae46247156d16f030ebf980645c0ca9b5b27954f9e05fb21ddd4",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.review.spoiler.badge-hidden` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-review.md"
+        },
+        {
+          "deltaId": "a16cbcfe1d4e9738e1f604d25d8797489bf87d839740b6763a26ff8b90975ed4",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "a1eb68927e4369e6a5dab552567578c3c7837566cdeff404d9809c5b76462f4c",
+          "reason": "一覧の終わりの文をなくし、「もっと見る」が消えることで示すようにしたので、期待を合わせた。",
+          "reference": ".storybook/tests/recruitment-list-operations.spec.ts"
+        },
+        {
+          "deltaId": "a2214e20b259cdfeb0467edb382d1f8c9118a830a48dc7a5b0d710b6a94cbf65",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:ef635f98… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenario-review-write.spec.ts"
+        },
+        {
+          "deltaId": "a31a96a18647f99263d34ff725c9064ec2889147a625011b9cfd38fb15992f65",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.detail.links.members-only-badge` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "aa6a3295dfa9228bf600a25f67f45c027c97612e77b0600e308d9117cda3591e",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:1676e901… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenario-compact-search.spec.ts"
+        },
+        {
+          "deltaId": "aaf7366b9b7a697a3646b35bf76741dfb0e4e8dced9f054090aa2f60c58eba9e",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.participation.add.full-badge` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "ab82f0a3490b97f934d18fcf6b19a62e3ce6838f50055c792b08b8da791c906e",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/session-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "aeaa51c53aea9acb73a50facfc85690ad7b52a298df543a06663c9f9597d2c49",
+          "reason": "失敗したときの文から、隣の「再試行」と重なる案内をなくしたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "af500bf50342f5585ed77902f5e45f3f3cc104ba933b5449a9217ba3c6b317bc",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.detail.phase.reopen-full` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "af901a0bcb754b11fb3f3e714dbda712c74b23927b063eb3f1637005230d4173",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.list.error.section-fetch-short` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "b16bd1af546a4a11bdf36c85d652836e9712a1d41a9eb9f9c72cf03bf04950d6",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "b507cfe56c8e5d81bf87a6702cbd133a730f455b26a286fc766677159d9f923b",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.update.unchanged` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "b8234ac88d44db6a032dc5ea35512c9ffc6521d3079461594526d24bd0333293",
+          "reason": "一覧の終わりの文をなくし、「もっと見る」が消えることで示すようにしたので、期待を合わせた。",
+          "reference": ".storybook/tests/feedback-browse-operations.spec.ts"
+        },
+        {
+          "deltaId": "ba9d8bd1515886095ed3f6c3c6949358cf6020a8098ffd7c3b75492190e895d8",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.new.submit.terms-agreement` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "bad1d92c38e66bb79cf11ffa44ea63c42cad3e59cb87a677524ee28bf415608f",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.channel-templates.list.none-yet` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "bc940231ad81f93fd54f19455e0e57f3fc3e435b9941824596a10face28b15d2",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:0683e73b… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/channel-templates.spec.ts"
+        },
+        {
+          "deltaId": "be59f46472c3e1afcfde6b06cbc0118f1adee861529330a4e48043a85a7ed61b",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/scenarios-browse.spec.ts"
+        },
+        {
+          "deltaId": "c08acea0814df43ca525de06b608302893ea9c95a9c73819c2bdff4c81fcd3b8",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:bf80753c… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-review-write.spec.ts"
+        },
+        {
+          "deltaId": "c0b1b7810a40e2f03668d0f7de3d97c7de9355f4df109cdd0cc3dcf8599fe696",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `auth.dm.notice-times` で確かめる。",
+          "reference": ".claude/requirements/requirements-auth.md"
+        },
+        {
+          "deltaId": "c136d537220447383b30b5822bd116ff590b24b67c7657bcabc2706dcc92f123",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/session-review-write.spec.ts"
+        },
+        {
+          "deltaId": "c9f9a6dcf1544a0b12f990776f7322066af4af74707e6387389bd624903919c0",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.schedule.confirm.submission-progress` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "cbeb44fc5884b39de03db30c9cb92fc8d5c8bd2d2b52b9dd4f9360bbaa94d25e",
+          "reason": "一覧の終わりは「もっと見る」が消えることで伝わるので、終わりの文をなくした。すべて読み込めることは `feedback.list.load-all` で確かめる。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "cd5be697a66ecc4de0e854f29407a5b736c06a0660265193656b3319d2045aff",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `feedback.element.admin.snapshot-time` で確かめる。",
+          "reference": ".claude/requirements/requirements-feedback-element.md"
+        },
+        {
+          "deltaId": "d06e7d5d5b02765081ed3432c1ae516aa503f103f78780e97cf9980f00098ff7",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.signup.completed` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "d30d8e6ef133e126e970e95bd765b2b753e2b0092905873fd70618ed6c5fc92f",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:d23b8c0c… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenario-review-write.spec.ts"
+        },
+        {
+          "deltaId": "d71cd26cebe3e82745bbd3140cc9dc3503afd45cb300fbd8c12cc38935204998",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "dd2a74e2eedc66a6ec5d330ebbf0b81acba732fdff01516b4c621d4796788d17",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.edit.form.terms-agreement` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-edit.md"
+        },
+        {
+          "deltaId": "decf04a2bef92b953ff67653d09a7348c6c016759e1586fc7f75fba3792830a5",
+          "reason": "プレビューの説明を「募集一覧に非表示・シナリオ未設定」の札に置き換えたので、札が消えることを確かめる。",
+          "reference": ".storybook/tests/session-new-form.spec.ts"
+        },
+        {
+          "deltaId": "df07e1a2d59ecd64348c0907a6283ba32b8fd4f1757818b2eda92cc5ef82f5da",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:7c3b907e… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/channel-templates.spec.ts"
+        },
+        {
+          "deltaId": "df7072ee2a0c9d6803104f5825de04c29dbc8b8d6409dec5f499317465fe806a",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `first` で確かめる。",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "e4b6ebcc2afd06e5664dc032b5686320196c060ba448e0478f165de7b9245eb7",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:062d40c7… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-detail-operations.spec.ts"
+        },
+        {
+          "deltaId": "e5926e33244452a02dad20cd88b0ae7b12ad7211d655e40e9118025d4c3ec31a",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.list.error.load-more-short` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "e9c2e32e1294fab1a5861b088c83809e60a75151fc896bd246a93080454044ae",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "ea9d85c1ca4d70f71ac0c292d96f63ac65dfe9f320e4cb3f5f42778a05fe9a95",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `scenarios.browse.keyword.syntax-examples` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "eb36c3cf3f65ed73dc96adc6351ae3d7cf0132d0eeee6c276e08408a557d659e",
+          "reason": "チャンネルの設定を重ねて開く面に移し、並びを囲む部品も変わったので、操作の ID が変わった。契約と case の結び付きを新しい ID に付け替え、同じ操作を同じ Story で確かめている。",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+        },
+        {
+          "deltaId": "efdd978b4eecf166591db2e3458c72c6949b6933739a69ab51611a1763ed9bb5",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `profile.channel-templates.save.unsaved` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+        },
+        {
+          "deltaId": "f1738788ada7a5a163494e14e9c6a58fdfad14dc03b337d2d8ec73e80e9fac3b",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:43d18e8b… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/session-new-form.spec.ts"
+        },
+        {
+          "deltaId": "f519cf7cb430deb5e075d3e594d774eb5e3ce1a5ffcfd54ddef577c7f57049dd",
+          "reason": "操作のIDが変わったので、確かめる先を新しいIDに付け替えた。確かめる操作は減らしていない。",
+          "reference": ".storybook/tests/scenario-review-write.spec.ts"
+        },
+        {
+          "deltaId": "fa72be0b45d923ac9d4e9ee2667c6c23616dabb73229e3cd0fd7684e9f6be5bc",
+          "reason": "文章での説明を、札・件数・図・短い文などの表示に置き換えた（利用者の決定）。新しい約束は `sessions.visibility.choice-cards` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions.md"
+        },
+        {
+          "deltaId": "fb30debecb6dd6f9900dd82bf90e9f01268894210ecf9dcbecac9f53cbdb2b38",
+          "reason": "部品の分け方か表示の名前を変えて、操作のIDが surface:78f34d3f… に変わった。同じcaseが新しいIDで、同じ操作を確かめる。",
+          "reference": ".storybook/tests/scenarios-browse.spec.ts"
+        }
+      ]
+    },
+    {
+      "base": "900c86db9ef7838865115593f4631a2f2388ca55",
+      "policy": [
+        {
+          "deltaId": "014f17150d00f8d8b95458ad569d516d668c6fc3e88768241cd5f3009f25d3d9",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.detail.error.sessions-load-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-detail.md"
+        },
+        {
+          "deltaId": "01c3b7fef77ef340fd90d087dda3dea504af74277f856269d03034510bf99190",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.list.error.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-list.md"
+        },
+        {
+          "deltaId": "034af90e6ce9ba73725cc96d755684e05a57d74e2778334e3be052cbf09566fb",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.access.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions.md"
+        },
+        {
+          "deltaId": "06ff14c82416f2c15737c3478dda4c2bbc165915c7a11c9162305cf3fdceb4c6",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.new.error.load-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "0b2568e0ea33cc3c9a6086df7fedc1b99d5d4c4c57d75d5e7fb2a8dfdd8b850b",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `profile.update.failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "0ec9658b64453d8ecd1d3f9cde975a9f34028b3a130328742ffd566ea885cf33",
+          "reason": "ホームの「最近のアクティビティ」を「最近の動き」に言い換えたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-load-errors.spec.ts"
+        },
+        {
+          "deltaId": "0f0697b48594e472c34460e116474f61d6920302c8d84cb7937735a0ab097dda",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `profile.account.logout-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "113015923a71f2ed682bd6e5d671ce8a35cb48a1a97c983c2e9c80ad75176158",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.edit.error.upload-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-edit.md"
+        },
+        {
+          "deltaId": "1156899f2fe6e1675d93bc6bbc9c042940ca791c7943485f7d40dc7ac36a53c7",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `notifications.error.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "2d7116998f0c2e0445f3daf60ca4999a3af5c388daee8e2d37aa640b10979ae7",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "2f1e5887764123fb34c4b8ef12bd668164e5cd2e8e5c8f0187317e461b0cbef2",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `notifications.error.list-load-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-notifications.md"
+        },
+        {
+          "deltaId": "3c1d24cfdca58aecab84aeb6142a115d863de353dd4d47e74014023fdd3aa2c8",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "3d2b102771e2d46f58668b6668524710f300b51c8f73d999c3510c24611d3068",
+          "reason": "ホームの「最近のアクティビティ」を「最近の動き」に言い換えたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": "e2e/auth/home.spec.ts"
+        },
+        {
+          "deltaId": "3ed331cc19896319a78833296c9b1fd57447f415505544ee0b3f084fc0221a93",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.browse.a11y.fetch-failed-alert` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "42e234fe4ce630ca6f91acc4e5fa240facdfa140adaf3dc04e3e804e409f8ff6",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "437ec805831f4c3e03f2967c77db8c510c229a74745691e225587673fc923780",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.history.error.review-load-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-history.md"
+        },
+        {
+          "deltaId": "57af7f4fa0134d9bf683a601faa5e995ea3c70f63e7a0bcb54b350f43a6697b1",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "5d19b2b2a1b859723bc266fad68ec60df6a130ea77c50c68fe27d93138fa3560",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.video.list.load-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-video.md"
+        },
+        {
+          "deltaId": "62b1df3f629a39f70b90d1170408263cad46e22ae225c6931edda1bc26444b6c",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.participation.error.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-participation.md"
+        },
+        {
+          "deltaId": "71c410ea719f5008a4108012f27ddc9914dfde91150b9ba4aba002862b361361",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/notifications-page.spec.ts"
+        },
+        {
+          "deltaId": "797b21c5258134c42576540bd57da650875b0ee743f9f57d55666415fe6779b6",
+          "reason": "ホームの「最近のアクティビティ」を「最近の動き」に言い換えたので、期待する文を合わせた。確かめる操作は変えていない。",
+          "reference": ".storybook/tests/home-activity.spec.ts"
+        },
+        {
+          "deltaId": "7a6aa7dde59a481e5f2e717387ef24e40b1d758053c2162ece194a4e2d743530",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.new.error.save-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "98af32caa2c009cf49a4af0dfc8a4cdc5257c6282099bba9aff2d81d9a29d5be",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `users.page.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-users.md"
+        },
+        {
+          "deltaId": "9a39774899fd0f5a54ce3441844ea243c46969709cf38a55355de0f16ebf6a6a",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.new.error.upload-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "a0a1e9165a7910575001cf22032e035d78f3f3ad9955ee9a58c2abe935ed2094",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.review.list.more-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-review.md"
+        },
+        {
+          "deltaId": "b1d47bf352fa474a73c8ff6d96acde0bb8598672bd1f805a7b2f41824de1ecc6",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "b409e6eff72ca4073c3204dc7619d416d02195acfcd3455853654506714ff225",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `profile.signup.failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-profile.md"
+        },
+        {
+          "deltaId": "b4fd2a041de450bfb03f904709d9fbd87d7335e0fa5f94e8689075b97ac76f19",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "bd6ce50447c405c99ef2efe9cee1d1d7c952eeb34a2e3248e2212c9474eba2ee",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.edit.error.load-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-edit.md"
+        },
+        {
+          "deltaId": "cae8970697220200e5cb5af9801275d29932b9df48d2610582e1c937175925dc",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.detail.view.load-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-detail.md"
+        },
+        {
+          "deltaId": "caf9249e620ede7a76150d3e2a00dc93a833054bc6c90c407dbd6022657117e6",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `users.page.load-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-users.md"
+        },
+        {
+          "deltaId": "ccf39fe9216d85699edd85a5853854a41f31acd5ac63fc981c9fb6ab47d47cb4",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `auth.login.failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-auth.md"
+        },
+        {
+          "deltaId": "d206fd3d221b031e0e1bd8f0c94d0c99c1a540acfc0c91497c7c977270174944",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.schedule.error.viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md"
+        },
+        {
+          "deltaId": "e53b37193a3944f290b2c22a017111b63b23b8f02fdf391875953db4337c1c86",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。期待する文を合わせただけで、確かめる操作は変えていない。",
+          "reference": ".storybook/tests/route-error-screens.spec.ts"
+        },
+        {
+          "deltaId": "e63862676b80240b11d49fe4b3b20cd77e52f203ad64a07a185061315ad292ec",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `sessions.access.history-viewer-check-failed` で確かめる。",
+          "reference": ".claude/requirements/requirements-sessions.md"
+        },
+        {
+          "deltaId": "ed3840dcef9698768196149e660133f5f8b5db74ed07f35de38a6138043577f4",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.browse.error.fetch-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-browse.md"
+        },
+        {
+          "deltaId": "f870426614ba25c9a7f81dac3c15a643274eb5ee6fc20ba7faabcac0e4e429a8",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.review.list.load-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-review.md"
+        },
+        {
+          "deltaId": "ffc3b35ee87a612550a92cd4127d6425c7e459dcbfa2e33af853531f85e52e77",
+          "reason": "失敗の文を「〜できませんでした」にそろえ、何の話かが分かる名前を入れた（#388）。新しい約束は `scenarios.edit.error.save-failed-named` で確かめる。",
+          "reference": ".claude/requirements/requirements-scenarios-edit.md"
+        }
+      ]
+    },
+    {
+      "base": "2df1523da3bf98088069ea4974626a04d0893b4c",
+      "policy": [
+        {
+          "deltaId": "3c73c874fb276b3f2280be6399370a59dfa9b083e8cd02873596a174a9edfc25",
+          "reason": "利用者のページを /users/@ユーザーID で開けるようにしたので、期待する結果に、ユーザーIDの URL・内部の ID の URL・ユーザーIDを変えたあとの古い URL を書き足した。これまでの条件は残している。",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        },
+        {
+          "deltaId": "b9793ce693d6b7b9778dcad7042ff0f3607dbba84ba2f41ff501e4f6d52f716f",
+          "reason": "サイトの中の利用者のページへのリンクを /users/@ユーザーID の形にそろえた。同じ Story で、リンク先が新しい形になっていることを確かめる。",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        },
+        {
+          "deltaId": "fc597d31ac464fc31986af5ac1755b3067a217c4b58e1e6cb4a248af9bc41778",
+          "reason": "サイトの中の利用者のページへのリンクを /users/@ユーザーID の形にそろえた。同じ画面で、リンク先が新しい形になっていることを確かめる。",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        }
+      ]
+    },
+    {
+      "base": "960109fdff9acacd75da4ae87856aa5f88010873",
+      "policy": [
+        {
+          "deltaId": "04a2efb942417f756f51bebc4b619ec38efe1a8ac2051d10a1690ac90fa18da3",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:3193d229250340646df890e4ff24a42e418bba052399a3d32b37b13feb68530a"
+        },
+        {
+          "deltaId": "0825c17a7d069a16882c41ec94d2f58bf241cf4fa25557496df543506db8d656",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-own-only"
+        },
+        {
+          "deltaId": "089a4cbfc7e723ac0bd3153d0889198fd41b1fe18c726a6cdb63b54711499253",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:0ee9525fa05772f651cf14dabcab0bdac93d2d0a17752128b4b8dee6c440a96a"
+        },
+        {
+          "deltaId": "0b8cb08c8e3e6751b27d75859f4e18fc00a8443edb5391eaa01d52b3ad3e47de",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-not-found"
+        },
+        {
+          "deltaId": "0d019aca241438717272d54bafd256b241273a93b7cde5a123bc637d18193d07",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.saved-notice に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "0df90301a713d9090e6a820445c6d5ae9f270981cfa2e2dead8dd472ac28c96a",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、シナリオの名前を settings-logout に変えた。case は減らしていない",
+          "reference": "e2e/ledger/scenarios/logout.json"
+        },
+        {
+          "deltaId": "0ee2ed74bdc6e6811a5ccabbbd2078218611ca2b75792399e66b0a3a5e61202e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:a8a777aaedaec4dfca9049869282dc460ccd2edb1ce5c62eabceebaa38c23f10"
+        },
+        {
+          "deltaId": "10bbce913be1d8d46276671b86170d7d7b02d6d638c108757802827ff31fa966",
+          "reason": "統合テストの置き場所がアプリ設定の下に変わったので、根拠のファイルを直した。期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "1558b0726698939548407fa4007013d6a8ff49abfdf5041b36848791cd1ea12d",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:7757341d0d2a621b2e2b1cf8540840bea96c2faa8b0b107ca011ce6b40530724"
+        },
+        {
+          "deltaId": "15a467a3e54f3226d609f0898002a08f8873d350f877e16f85c65028e7974ee3",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json#surface:706d556a95573d9eb243b094338173e626e42230067727abb0c28dd44ca14c9c"
+        },
+        {
+          "deltaId": "19f47f443d5a1b80b292f718b8c837bcc571052ed8dfe7edd78461206f36323b",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:63d9391626f54e054e13a64a24b6f578465ddb58804083f9a18e2a91a20dde96"
+        },
+        {
+          "deltaId": "1b03610d81d53473bbb11d6bd5fc923a2ea9e53f4b2c16f9c78baa0ea02bc00a",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/terms.json#storybook-terms-page"
+        },
+        {
+          "deltaId": "22166caa6471d938968edb255b79ed0423ebbc48fde6ead2954b0980c6cd2b3f",
+          "reason": "「ログアウト」をプロフィール設定からアプリ設定へ移したので、操作の ID と、確かめる Story が変わった。押すと送信中になる確認は同じ",
+          "reference": "e2e/ledger/contracts/app-settings-stories.json#surface:b155f0ea7e50adeb8a45caa47774ffe12c8b097016e3cf528728f51a19e1d4cb"
+        },
+        {
+          "deltaId": "25754b463614a69b7650f0984641e0aaaa509135ef5cfae02d8e8b3db3ccc81a",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:ce7db6ebeb44a665473561acb602b18dda09e1f64cb923b044bf2a09bb41e83f"
+        },
+        {
+          "deltaId": "25b3fd08510cb3e5dafebaab3f4ae62a7bc1335ddedcfa5c4152e672e190e28a",
+          "reason": "統合テストの置き場所がアプリ設定の下に変わったので、根拠のファイルを直した。期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "2686869f8f0ce4a6fc2ccdd8d1c39e20e4426cf16e9a6b8133938c0b38df29ae",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/route-loading-stories.json#storybook-route-loading-forms"
+        },
+        {
+          "deltaId": "27f6cd05264a8a315fc7ed7a584b57b8fe1b3f8f5efbf3bb957fccfb3d7c868f",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json#surface:abb8353dcab276c62981a3ce2c34a6b932024a003485477b09dedbe99ef6b43a"
+        },
+        {
+          "deltaId": "285a91b0174818494f83489a0ec96ace083a04f0e7c896e8c16ceb176360ea9e",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/detail-panel-stories.json#storybook-user-detail-layout-desktop"
+        },
+        {
+          "deltaId": "29d7762daeca21b4e81e132eeeba2e0c0c4cce9e450bffc8a23afc6f3cf6544b",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/channel-templates.json"
+        },
+        {
+          "deltaId": "2c01bc3c1606a7dcb34a9d82f6d7b35ea0bb29ca62bbec8721890137f1889199",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-user-deleted"
+        },
+        {
+          "deltaId": "2c4df48ab83c8245af5f008416ab33a4e7ff6222dd985afb8efde6b6b9e4c3bc",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-limit"
+        },
+        {
+          "deltaId": "2ca0d09e29b38eb5c891ec744e9e01623f5d0065c58bfbe424afba06810b5645",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:24998c42b5bd11096e817e51a4e27649eb7477d6691548b4775837b53eef7a44"
+        },
+        {
+          "deltaId": "2dbc2ce2000be3765896cf4877defbf84cb9599638e7413f569348e2b135b271",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:d7e26b86d4caec09f373393170de1747a049cb2aa1a249a592e02538652a5645"
+        },
+        {
+          "deltaId": "2e259850d65feb3fe62218f5522349544c28f8af0e6ba26336326515ce420882",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.account.logout に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "2e43f0f35c7ffae2c6171b5028fefd8ad3c061a9ca0a0a9aa2b57298140dc785",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:1190dde16926bbb7d5865734ea3a418d0a99246a03b7a86046ce7db1076bac28"
+        },
+        {
+          "deltaId": "2fa7e6ee1cb236a5453ce98d991df3bc5a070c77ad80164a2f2fe5c674828c10",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:62140853383f0749aa4c553cd3631397caceeeeb8a45c1aa97578cbe0d043b65"
+        },
+        {
+          "deltaId": "351d73ecae3be805c2f4d5ac4b3230b1e977d5e1291ffa7bc466abf81782d367",
+          "reason": "ログアウトのボタンがアプリ設定へ移ったので、押す画面の名前を直した。移る先とログインの案内の確認は変えていない",
+          "reference": "e2e/ledger/contracts/logout.json"
+        },
+        {
+          "deltaId": "3b8b21fb3fb442eb224c653dc25f778822e914c786157b53a0810f61d145f872",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-keyboard"
+        },
+        {
+          "deltaId": "3f2c682e3dd288cd7ab14e6aa1d19379ab0f67c034f41efda0393d09c016a6b8",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/route-error-screens.json"
+        },
+        {
+          "deltaId": "3fd1fb4086cb294473871f655ce95db6eb83409713c486caddaf776e7a0a978a",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:a1b314f9f097da81288a88688c7382f25b6e445fc95c469d0830d9b5023e2323"
+        },
+        {
+          "deltaId": "44013cad7e83cb901c0f44f45e6ea2b53909df6dcf5f2ef25d9d1953543a919a",
+          "reason": "DM通知のスイッチがアプリ設定へ移り、更新中に止める操作から外れたので、約束を profile.update.pending-locked に置き換えた。入力欄と更新のボタンを止める約束は残している",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "444fa154da673c0b7678f9217fce00ff6223408069065947dda3f103cd29f3ce",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-logout に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/logout.json#settings-logout"
+        },
+        {
+          "deltaId": "44fb0559255a9f790951ab8ad6a5238087a9f8d7082d6701dbdf28cfd077ddbb",
+          "reason": "アバターの導線の期待に、アプリ設定へ移れることを足した。今ある期待はそのまま残し、確かめる範囲を狭めていない",
+          "reference": "e2e/ledger/contracts/authenticated-navigation-avatar.json"
+        },
+        {
+          "deltaId": "47d84de45cbe0ea09c766cbab6f4f2c41f1516fed24bab1546d2ad40a6fcf35e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:480a401c13f756a8f19a195ef95fc5145122104c631f7bd6d7627ba2432dfd78"
+        },
+        {
+          "deltaId": "4c0f6ebd6524821542726e2777ff96aa59486732afb85a0b228bfbf30e460d65",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/route-error-screens.json#storybook-route-error-retry"
+        },
+        {
+          "deltaId": "511fdf18b604e22d215ba2b0c281a4d03d24c3eee4f17fcf3b16718e6f695f39",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:d6ca7250d9bc28e6dbdebf29d7e50d811373c8df466f1918e55477f7894d5f04"
+        },
+        {
+          "deltaId": "517f965e89d0b011a0054f5b95772cf45892b16d702ee9089bb29d8675904017",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/guest-entry-login-prompts.json#guest-channel-templates-login-prompt"
+        },
+        {
+          "deltaId": "52b3e25d041cb53a168dd2d38d2f4f6fd2de5298ec2b7cf61d48f969e1e7e0ec",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:026fbd79794c63a1fe4ba282fe2c2c4a3191ad56be75f77853d16eacf2ac8e7b"
+        },
+        {
+          "deltaId": "5a1f5eb524f621ebfd18c625c216ff0a25599ac3ab2f8818de21228c54807b99",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:f81b6337fadf37f14a1a9ddc1461d83432e729cc638bae7852a85cc3da2002b4"
+        },
+        {
+          "deltaId": "5b7f2d532e76a1ea4708cc5eeced867ed75c8c90b336545afb4dba735f439f30",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:c9c3e2aee0155d4de0ca9a761adfc2b84fa672c16e3384f38196281022ea57db"
+        },
+        {
+          "deltaId": "5bb31e1b431c962e10fb83a739dbd21ca64a557f6788dbbeeef098106cb4ff0b",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.save-failure に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "5d8938cf381bd66bc777821eb16c336514f18402286cc86f3eb1f73055936b47",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-conflict"
+        },
+        {
+          "deltaId": "5dda07db55a1bb6647dc56f9fa27e5b152c00e5c772fc6c46e9edad231c35f38",
+          "reason": "「プロフィールを編集」の隣に「アプリ設定」を足したので、操作の ID が変わった。遷移先と置き場所の確認は新しい ID に付け替え、減らしていない",
+          "reference": "e2e/ledger/contracts/detail-panel-stories.json#surface:a6b5affe5f6d0992b214d1cd15430c1440e3781b16071432df8e43d568db6fd3"
+        },
+        {
+          "deltaId": "5deec9f3772e491d30c4041c4fe008006a5d7e3dd10bc0add864d99f06289d46",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:198724f7cee8b718faa6c265c50e8c30f81c64874d694f1d4885064b71df8f2b"
+        },
+        {
+          "deltaId": "5eaae3b4ed76a89e3631be08b42e18ffbc8206143af631dbc7d78719fbbf9484",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-list"
+        },
+        {
+          "deltaId": "61aa18b53eddece4f103a4146f2179f24c2dfb7dbeae473ab1f26d4106b588b7",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:5a083023c8b3696923347e97b7f1d95b75c5f56fafc06bfe164ce6464cbde658"
+        },
+        {
+          "deltaId": "6200cab3f37ea5190baba870b8a5cc52f584fccd1ea8fdb077ede19b3c5aa38e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:e48e54a5f3a5e0a30fe011026642e1f649ef50e94a12a07e9d1313b3f5c3c642"
+        },
+        {
+          "deltaId": "62c0f9bc394ee8005942c13210d0cc2dc91b8cbd54f8906ab025fe067921924e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:8da6e02f542ef48cdf78d0609358777a600976a745836c8b48da61d8e254f8a7"
+        },
+        {
+          "deltaId": "64917ccc45de5b930dd5e4b4aec99e4dee0312dbb72ac691733562b7d83aeea3",
+          "reason": "統合テストの置き場所がアプリ設定の下に変わったので、根拠のファイルを直した。期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "64b533731ea88411bb321a71ea03f6eb5dfacea06a4955ecca16e775bc1baddc",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:f12154bb88adf218bd9b08133bfabfe3ab7f2d9298c0d192374b50fe7450e4cc"
+        },
+        {
+          "deltaId": "6e078a7a47c39e3c87f0e29ce5730482285b97e7b063c3bc3f23bc2657dc7965",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-atomic に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-atomic"
+        },
+        {
+          "deltaId": "6e3a50f0be87ceb6fec3e9247fb6506aa3fdbfd4d1e339cd9a92d9f7e6e8639c",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.account.logout-failed に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "733de874eb9e4b7dfdc1be485a01e49241da6b2a663486e214b2c0ce90b5c036",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "74c1d86d5e3af38b5f75064ea0741a61dc6745be6b0b76e150c38d12e08467da",
+          "reason": "DM通知のスイッチがプロフィールの入力欄と別の画面になり、切り替えても入力中の内容に触れることが無くなった",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "7a535dabbb3fd75aaeb53e3ad9d910866e7b4d7d1b56a409d8b8a0a64e41d755",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:4cc140d9ef1bc8aed23f9f24014e8327fabb796aaf1d261aff50070508f7ca07"
+        },
+        {
+          "deltaId": "7c3cf0be31bc92c69cf7b91639c9f2689f847bd1df798d6d106c9e07e084b1a5",
+          "reason": "ログアウトのテストの名前を logout.spec.ts に変えたので、根拠のファイルを直した。期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/logout.json"
+        },
+        {
+          "deltaId": "7c6ac44e2b10466ec4a49083dd03fb3d44c1aad2d8cb139566802c5b525daa60",
+          "reason": "統合テストの置き場所がアプリ設定の下に変わったので、根拠のファイルを直した。期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "7d09a01ff8fe0100e1f1203092cef0049c4e7857f4ceda4096f05b33b71ef3d8",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.toggle-save に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "7e6168b1fef7220273b3e3db809fa276de88bfad969001fdeb7d4be9cc6f0b33",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-leave"
+        },
+        {
+          "deltaId": "7fc377ebd8c47b0a30ba43c2c374f81d94d45600e4f78dc19b3018ffbe1c12eb",
+          "reason": "DM通知のスイッチの置き場所がプロフィール設定からアプリ設定に変わったので、答えが出る画面の名前を直した。確かめる内容は変えていない",
+          "reference": "e2e/ledger/contracts/auth-discord-dm.json"
+        },
+        {
+          "deltaId": "840b272a965073e099a0813d2bae5324113f977d034c6a1a8c4585b8398c22fb",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:8854591c7d71df93abe2f0815961719cbecd054484a0990993cd7ba33cb5e7d5"
+        },
+        {
+          "deltaId": "853848ec0a616cda294a1a48468afed43edb296a4e0cb7d5d7d940c52b6b426f",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-guest-deny"
+        },
+        {
+          "deltaId": "857cb389fb29168bba12081ba2fefde49dd6e3ba7b7c7893b15929bcfbe52802",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:dadd5e7a67c4c357dab867411615030495da7f86110a61e25f751f10275d95d2"
+        },
+        {
+          "deltaId": "893f437be12e4baf778f9049d73c3cd846de93e862b14083e7144a4f49eee2f2",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.persists に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "8b58d428dc40757d2ca3b83a9b8dcf395cf6ea785c7caa3ee2817f674641b9fd",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
+        },
+        {
+          "deltaId": "8bc31f4f5e3b26f58180f22daa2470e90d713fcff43d32efaa72195236f69c50",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:7d2a020a34ea4b15494d50df262d8f1843635a63e3f08c87678288a59c2ba0d5"
+        },
+        {
+          "deltaId": "8d90d7f27053b6cb2ed688cf544049d37198a04542d715d051a9c1410af36f5f",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-save"
+        },
+        {
+          "deltaId": "8de7df7111151412e599c1365c40aea7c819e05604181f4ded8d62f3e7f73470",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.current-setting に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "8e131a0efd64e2f580e6b0c771f7a6ac3884cea86beb5559a178653be62522f6",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:fbe3a92144c305f7b06ddc527e0facf46c15fc306716248754bdf6d724cb8535"
+        },
+        {
+          "deltaId": "936d6d379ee42a3474d6c151405ebfd1f79460c287429194d54a54576708864e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:08abe973f9cfcf3646778033f17e5bf8d1f8156a1cab7ac7adff2feed67b9162"
+        },
+        {
+          "deltaId": "94255c36cd6f967a7697b73434d010faf003190ffe094be0e209587b1983f76e",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-persists に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+        },
+        {
+          "deltaId": "954df9c9d638063aca509d8de0e49e744493513582ff94c00de290c1138a037c",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:5d48a0e8aebbe3e5b722cfbdaea8b0390bc4b0dd86eba1b81bb3d71d07d68596"
+        },
+        {
+          "deltaId": "9653d2a034ce0a719c01910dca7511ab89dc065bc65bfdc04b018b67106018a5",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/route-loading-stories.json"
+        },
+        {
+          "deltaId": "98d01fa84b51c555b629e8f1993d6a2ff0638be61a55164a5ac671895929d635",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/page-primary-action-stories.json#surface:db24f013b6d3bf2b4a64e2732ad4e7b69b88b59affc313ed1033213b82b8bad0"
+        },
+        {
+          "deltaId": "9a0bb4fa33fffaea9268d1c05ec20773c4fbd7b05e7f9a843482b7a5bec86b19",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:3a22c4835c5ec0607c9a52db3122740e3d584b5b2769f705798d9b8bb88ec528"
+        },
+        {
+          "deltaId": "9a28ab061323456575185ff011ac3611df8a7c22befbe9f1dceec2f42eaa2094",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:a9a368a174a6dc0f78199dca6ddae495eb05a131020e11c7c31e4f8af822096a"
+        },
+        {
+          "deltaId": "9ea769c8c5e93450eaf19f08895d5e74c009846fa27153c391f4dc5d73e34db2",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.view.account に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "9eafd2ed4474a0c95ebba997901590b811cb2ffd75c62bceb02567d3a0bfac46",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/terms.json#surface:0ee72650cc94ad5b86ee673abb6aa824cc40949cfc04a8974f78aeaf9f2cae5f"
+        },
+        {
+          "deltaId": "a079c39c9c9a8be8a2a8e960a178073b57025093003603b094b4ed11430e716a",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:07f7c58ec1880b17f20c0a35c168672645005568903c21b375210d803a980a5f"
+        },
+        {
+          "deltaId": "a34a78001c87a372ca730eaaec96354b5649bfa80646caa68d157074f2a5b9d9",
+          "reason": "「ログアウト」をアプリ設定へ移したので、その確認を storybook-app-settings-actions に移した。プロフィールの編集・取り消し・更新の確認は残している",
+          "reference": "e2e/ledger/scenarios/page-primary-action-stories.json#storybook-profile-form-actions"
+        },
+        {
+          "deltaId": "a5ea04d9b5b664bbc362bdb504023e18162d148cb3a4fd6e44ed944b121303b9",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/guest-entry-login-prompts.json#surface:11c27e0cc62cf33dd2c2edcfc74121ed5c39922be46d8b471773ac8fa6b0ef07"
+        },
+        {
+          "deltaId": "a84fac2b5b739e013f1b8d5a921b8f85f6698017edf3e7f4249feb1e51e9a914",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-save に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-save"
+        },
+        {
+          "deltaId": "a8d5b591330e5fe730cabc172a27ab57d638f52fb032214f092dcaaf5b31eb8f",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:0a1edb678f872c73f5abbff727d9f1cfa09a9572ad9be0612fd2315afe0eea07"
+        },
+        {
+          "deltaId": "ae7102a310bd8e31a74e1409279185451af629c9a2c810534bc73031fe4c7ceb",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:4af43b8d11c1239845a68c06e870021f6c7a2e7e0f0325eeac52aaa29bac77d3"
+        },
+        {
+          "deltaId": "b0f906e059af939917ead17d56527e0154ec77b1fa2cec3fbfec91011699c368",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:c91ef8039f763e098659ce2410b633c20ce8868fe3c29b41c20b187960e4efb4"
+        },
+        {
+          "deltaId": "b814007d2fc2a337bd10de326e3d44d975e65fb3cbbb4d10b468d75618cce02e",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:30feaca2bc6a420d5f3bcee76b115d0d5a1e2fc7ac3e1eca25ffbd4b09661709"
+        },
+        {
+          "deltaId": "b9b03e48dadbdb8e0ae66aa1a720037cbedb2e24cc8fc27fa4f913125cd9a85d",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:2e358fe3ffa0deb513793d08cec7e1ab8d39ea112f77581fab660bfb78fdd2c1"
+        },
+        {
+          "deltaId": "bbecb8993cb9797f311e446a1e50d6eb8bcdd0c5057b1381ec97f60e814794ed",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/privacy.json#storybook-privacy-page"
+        },
+        {
+          "deltaId": "c89322e28351c3cac1f00ce043e6e91fbb8f99cd882ef9690f999f11d56aa74a",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/channel-templates.json"
+        },
+        {
+          "deltaId": "ca1e064eea39157f7f35c0e38a3dd485ed8c87e01b1d6eac39193bdcea607904",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-delete"
+        },
+        {
+          "deltaId": "cb900a88d9354e1143829aa7c889053c8f3cb92f681cb580bb7f8a8ffc26934f",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/guest-entry-login-prompts.json#surface:204193701ff86543f903eeaf422f4f159d6253eabea32d7f0cc23e697f5fde73"
+        },
+        {
+          "deltaId": "d019ea4be49289ae744d4901ec1e318ac8a62cac3ba7f8f923ae1b5e53a6f905",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:2f1871ef84c82f4a9aab980028a81ca5e50be6ece0803f53c0325d71ef31b4a3"
+        },
+        {
+          "deltaId": "d4de31bf3a2a4a9417623099995e93cf13bc3bd27e65f5f43b1ea85c843e475d",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-guest-deny に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-guest-deny"
+        },
+        {
+          "deltaId": "d620df8a108e30a1f96a264abd67a83dac934cda8a0b049908c636bf58fbb742",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-own-only に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-own-only"
+        },
+        {
+          "deltaId": "d64e6a267f76a073e9385562eb452f053fafa3c56e456d6963fd458a6be641fc",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-created-unaffected"
+        },
+        {
+          "deltaId": "d6bd467695b626010d27fb3be53ae0b6ae241951895db5b3bf758404032bc8ab",
+          "reason": "アプリ設定を /settings に分け、入口のファイルを移した。契約を新しい入口に付け替えただけで、期待する結果は変えていない",
+          "reference": "e2e/ledger/contracts/guest-entry-login-prompts.json"
+        },
+        {
+          "deltaId": "d6dabf66e77b7082068742d851da867bfdf4855079c8af8b1de302b9b03aeadf",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-edit"
+        },
+        {
+          "deltaId": "dc374e4c7d6c442257495fa7f71cb3285fa980773b903d505030d1f3039f7c77",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-sheet"
+        },
+        {
+          "deltaId": "dcd9139d8cf149ec89ddbea54045849f2a1e7cc3375dd21e132df21dace1ece8",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:8cafe396102eb182363b74bd237cab473f104765d6ea7f5f62a94c71f90e9909"
+        },
+        {
+          "deltaId": "dfa2250701b997d2aef708e7449bab64e2e5e7a83c3f2ca3d888cabb8bbd709b",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:3419bd6abc3b0c735cbd4feb77fe7fb4518fe888ab6b85dfc5e3f47b58006ad5"
+        },
+        {
+          "deltaId": "e2f0323ffd77b60dc37a00a7d8ad49c32d1037f7295760e98d79f045fdab71c3",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、case の名前を settings-dm-invalid に変えた。確かめる内容は変えていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-invalid"
+        },
+        {
+          "deltaId": "e44dbf64af842be6d7299add33374e66c728d9e763956c9e7925b342d802c0c6",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:dcebee96d2d854ecc0aed69fc766e21873035fdcd21010bb4cbe5ff3861a2415"
+        },
+        {
+          "deltaId": "e79dbb20f65026d7814c7805379e1bd6ca9f1b94edca861fd0965cb01dc78ab0",
+          "reason": "DM通知とログアウトをアプリ設定へ移したので、シナリオの名前を settings-discord-dm に変えた。case は減らしていない",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json"
+        },
+        {
+          "deltaId": "ebb1dd3ea4cb109f235cee293e41b2a612ccb30d51378522dc9767b9562e63d2",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/privacy.json#surface:6fa4360a8908f347e09bca61205fc8a1c25f82d9c47ab213834c458c8fe3a73f"
+        },
+        {
+          "deltaId": "ec04cc2cc2ac0a42badfedaa0ae40465dd59b8d6745dc3462d18079c928db0c4",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:f20b0556f0a4bfa44daa56dec4d23b671703343866fb374410f75fb552f3d40b"
+        },
+        {
+          "deltaId": "f17806de0e2f7cd83aaab1e5682aab645887623f673129acb0405b7d5e1fccc9",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-concurrent"
+        },
+        {
+          "deltaId": "f1e19edae8e082d3a6e4b5e602216f9678fbb96b4176c09a31fd23c652f2b538",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-delete"
+        },
+        {
+          "deltaId": "f2d8ff8e6ef5956d254e6d75dbe7f2f8838e048600148683d3a822ad29bc33c3",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:120c58e490257868f99f13c38df676e67078517e67d6161d5c730d85ada62603"
+        },
+        {
+          "deltaId": "f33f6890e233b4bc11d83930efc068f1eb92804b3e3fb35bb049fd38747b3d70",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:b4ed8ae5d00f66c3d1d12755f2a2c8cdc5ae6fb403d2b396900da8f6516d6b1a"
+        },
+        {
+          "deltaId": "f45527142af8a199ab8528aed03799a16202650e6a1b6726735a2ec5ccc1c2f9",
+          "reason": "アプリ設定を /settings に分け、この操作の画面か部品の置き場所が変わったので、操作の ID が変わった。契約を新しい ID に付け替えただけで、確かめ方は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates-stories.json#surface:96edaa563e33db5eb0e1fafd83a9d08148b41c9d9c28784e49cd1301f4261ec7"
+        },
+        {
+          "deltaId": "f596bc722c2940afa768b887322dcfb25306e80e4be598d43a2b76b86942e4b6",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.dm.pending に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "f923b6b0df7c425293e022da6cdcbb84ef733306219277a0bf56e4a00c59c0e8",
+          "reason": "入口のファイルを移したので、同じ適用外の理由を新しい入口に付け替えた。今ある契約は減らしていない",
+          "reference": "e2e/ledger/contracts/channel-templates.json"
+        },
+        {
+          "deltaId": "fa4b44d9580b815c557b64c47c27b9d2610669c28c91239e9e070319fbd48437",
+          "reason": "アプリ設定を分けたので、同じ約束を settings.a11y.dm-switch に移した。確かめるテストも移し、約束は弱めていない",
+          "reference": ".claude/requirements/requirements-profile.md の profile.decision.app-settings-moved"
+        },
+        {
+          "deltaId": "fc6e1e68665db6a793b1b032057b3bdd2ec942b6d18528bf199e2a9ca46ac608",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/detail-panel-stories.json#storybook-user-detail-own-profile-link"
+        },
+        {
+          "deltaId": "fe21aebdd1435555230c4ad78d1332fa1537d57030fe18604a55f0c58114dd73",
+          "reason": "移した画面の入口と操作の ID が変わったので、確かめる先を新しい ID に付け替えた。画面での確認は減らしていない",
+          "reference": "e2e/ledger/scenarios/channel-templates.json#channel-template-input"
+        }
+      ]
+    },
+    {
+      "base": "bb9387d8772d647adf0d5e9e645eb81477b7feff",
+      "policy": [
+        {
+          "deltaId": "1ec66096081e7eaa75bba4f1b9a0df6d6b3d3108f94287a7fcfaf1ee8969850c",
+          "reason": "内部の ID の URL を開けなくしたので、期待する結果から外した。ユーザーIDの URL と、見つからない画面の確認は残している",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        },
+        {
+          "deltaId": "2e8e856ce92fb29cc408fafb455a727d11b10720a70dc147db80d416d8552ff7",
+          "reason": "古い URL のための互換は持たないと決めたので、内部の ID の URL で開ける約束をやめた",
+          "reference": ".claude/requirements/requirements-users.md#users.decision.url-by-user-name"
+        }
+      ]
     }
   ]
 }

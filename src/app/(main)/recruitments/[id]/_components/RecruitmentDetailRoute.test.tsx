@@ -82,6 +82,7 @@ const mockDetail = (viewer: Viewer) => {
       timeline: [],
       systems: [],
       hasAvailabilitySubmission: false,
+      canAssignPlayerSlots: false,
     }),
   );
 };
@@ -102,7 +103,7 @@ describe('募集詳細のルート', () => {
   });
 
   it('取得時のその他のエラーは呼び出し元に渡す', async () => {
-    const error = new Error('募集詳細の取得に失敗しました');
+    const error = new Error('募集の詳細を取得できませんでした');
     vi.mocked(loadSessionDetailView).mockResolvedValue(err(error));
 
     await expect(RecruitmentDetailRoute({ id })).rejects.toBe(error);

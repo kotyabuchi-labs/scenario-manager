@@ -9,6 +9,8 @@ import ScenarioError from './scenarios/(browse)/[id]/error';
 import ScenarioEditError from './scenarios/[id]/edit/error';
 import ScenarioNewError from './scenarios/new/error';
 import SessionError from './sessions/error';
+import ChannelTemplatesError from './settings/channel-templates/error';
+import SettingsError from './settings/error';
 import UserError from './users/[id]/error';
 
 import { ViewerUnavailablePage } from '@/components/blocks/ViewerUnavailable';
@@ -21,6 +23,7 @@ const routeError = new Error('Storybookでエラー画面を表示するため�
 const noop = () => {};
 
 const RouteErrorScreens = () => {
+  const [channelTemplatesRetries, setChannelTemplatesRetries] = useState(0);
   const [createPageRetries, setCreatePageRetries] = useState(0);
   const [feedbackRetries, setFeedbackRetries] = useState(0);
   const [profileRetries, setProfileRetries] = useState(0);
@@ -30,6 +33,7 @@ const RouteErrorScreens = () => {
   const [scenarioListRetries, setScenarioListRetries] = useState(0);
   const [scenarioNewRetries, setScenarioNewRetries] = useState(0);
   const [sessionRetries, setSessionRetries] = useState(0);
+  const [settingsRetries, setSettingsRetries] = useState(0);
   const [userRetries, setUserRetries] = useState(0);
 
   // 作成ページとシナリオの一覧は error.tsx ではなく画面の中身として出すので、押すとルーターで取り直す
@@ -67,6 +71,21 @@ const RouteErrorScreens = () => {
         <ProfileError
           error={routeError}
           retry={() => setProfileRetries((count) => count + 1)}
+        />
+      </section>
+      <section aria-label="アプリ設定" data-retry-count={settingsRetries}>
+        <SettingsError
+          error={routeError}
+          retry={() => setSettingsRetries((count) => count + 1)}
+        />
+      </section>
+      <section
+        aria-label="チャンネル構成"
+        data-retry-count={channelTemplatesRetries}
+      >
+        <ChannelTemplatesError
+          error={routeError}
+          retry={() => setChannelTemplatesRetries((count) => count + 1)}
         />
       </section>
       <section aria-label="シナリオの詳細" data-retry-count={scenarioRetries}>

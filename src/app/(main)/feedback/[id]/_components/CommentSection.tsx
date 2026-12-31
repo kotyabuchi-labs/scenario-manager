@@ -60,6 +60,7 @@ export const CommentSection = ({
     (current, newComment: CommentWithUser) => [...current, newComment],
   );
 
+  const authorBadgeId = useId();
   const {
     register,
     handleSubmit,
@@ -194,7 +195,7 @@ export const CommentSection = ({
               aria-label="コメント"
               focusStyle="field"
               aria-invalid={Boolean(errors.content)}
-              placeholder="議論に参加したり、応援コメントを書きましょう..."
+              placeholder="例: スマホの募集一覧でも、同じことが起きました"
               rows={3}
               maxLength={1000}
               // 送れなかったときに内容を戻すので、待つ間に書いたものを上書きしない
@@ -208,13 +209,16 @@ export const CommentSection = ({
             ) : null}
             <div className={styles.commentForm_actions}>
               {isModerator ? (
-                <p className={styles.commentSection_help}>
-                  運営として投稿すると「運営チーム」が付きます
-                </p>
+                <span id={authorBadgeId}>
+                  <Badge size="xs" variant="subtle">
+                    運営チーム
+                  </Badge>
+                </span>
               ) : null}
               <Button
                 ref={submitButtonRef}
                 type="submit"
+                aria-describedby={isModerator ? authorBadgeId : undefined}
                 status="primary"
                 size="md"
                 disabled={isPending}

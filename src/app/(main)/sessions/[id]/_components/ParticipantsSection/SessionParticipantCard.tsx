@@ -1,5 +1,6 @@
 import * as styles from '../../styles';
 import { CharacterSheetEdit } from './CharacterSheetEdit';
+import { participantName } from './playerSlotAssignments';
 
 import { ParticipantCard } from '@/components/blocks/ParticipantCard';
 import { ParticipantTypes } from '@/db/enum';
@@ -13,6 +14,10 @@ type SessionParticipantCardProps = {
   isCurrentUser: boolean;
   isSessionCreator: boolean;
   isManager?: boolean;
+  /** 担当する PC の欄（進行役）か番号（終わったセッションの進行役と本人） */
+  playerSlot?: ReactNode;
+  /** PC 番号の重なりのエラー */
+  playerSlotError?: ReactNode;
   /** 主催者のための操作のメニュー */
   menu?: ReactNode;
 };
@@ -23,11 +28,13 @@ export const SessionParticipantCard = ({
   isCurrentUser,
   isSessionCreator,
   isManager = false,
+  playerSlot,
+  playerSlotError,
   menu,
 }: SessionParticipantCardProps) => {
   const { user, participantType, characterSheetUrl, hasCharacterSheet } =
     participant;
-  const displayName = user.nickname || user.userName;
+  const displayName = participantName(participant);
   const isPlayer = participantType === ParticipantTypes.PLAYER.value;
   const showMissing =
     isPlayer && !hasCharacterSheet && (isManager || isCurrentUser);
@@ -45,6 +52,7 @@ export const SessionParticipantCard = ({
       image={user.image}
       participantType={participantType}
       isHost={isSessionCreator}
+      assignment={playerSlot}
       action={menu}
       detail={
         isCurrentUser && participantType !== ParticipantTypes.KEEPER.value ? (
@@ -72,6 +80,7 @@ export const SessionParticipantCard = ({
           </span>
         )
       }
+      error={playerSlotError}
     />
   );
 };

@@ -1,0 +1,81 @@
+[
+  {
+    "scenarioId": "settings-logout",
+    "title": "ログアウト",
+    "cases": [
+      {
+        "caseId": "settings-logout",
+        "title": "アプリ設定からログアウトすると、トップへ移り、ログインの入口が出る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(auth)/logout/actions.ts#logout",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.account.logout"]
+      },
+      {
+        "caseId": "header-logout",
+        "title": "PC のヘッダーのユーザーメニューからログアウトすると、トップへ移り、ログインの入口が出る",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "surface:7564702c9de26d0041999272b5ca5d1c533c100192e79ce5f3b8fa02fd7da90f",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

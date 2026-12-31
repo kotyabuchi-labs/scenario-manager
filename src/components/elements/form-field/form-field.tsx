@@ -12,10 +12,8 @@ type FormFieldProps = {
   labelAside?: ReactNode;
   /** 入力要素のID（指定時はlabel要素を使用、未指定時はfieldset/legendを使用） */
   id?: string;
-  /** 必須マーク表示 */
+  /** 必須の印を出すか。印の無い欄は、書かなくてもよい欄を表す */
   required?: boolean;
-  /** 必須マークの文言 */
-  requiredText?: string;
   /** グループの legend を読み上げ用に残して視覚的に隠す。 */
   hideLegend?: boolean;
   /** エラーオブジェクト（React Hook Form互換） */
@@ -26,8 +24,6 @@ type FormFieldProps = {
   'aria-describedby'?: string | undefined;
   /** ヒントテキスト */
   hint?: string;
-  /** 入力欄から参照するヒントの ID */
-  hintId?: string;
   /** 入力要素 */
   children: ReactNode;
 };
@@ -55,19 +51,15 @@ export const FormField = ({
   labelAside,
   id,
   required = false,
-  requiredText = '*',
   hideLegend = false,
   error,
   errorId,
   'aria-describedby': groupDescription,
   hint,
-  hintId,
   children,
 }: FormFieldProps) => {
   const hintText = !isNil(hint) && (
-    <p id={hintId} className={styles.formField_hint}>
-      {hint}
-    </p>
+    <p className={styles.formField_hint}>{hint}</p>
   );
 
   // idが指定されている場合はlabel要素を使用
@@ -75,9 +67,7 @@ export const FormField = ({
     const fieldLabel = (
       <label htmlFor={id} className={styles.formField_label}>
         {label}
-        {required && (
-          <span className={styles.formField_required}>{requiredText}</span>
-        )}
+        {required && <span className={styles.formField_required}>必須</span>}
       </label>
     );
 
@@ -110,9 +100,7 @@ export const FormField = ({
         }
       >
         {label}
-        {required && (
-          <span className={styles.formField_required}>{requiredText}</span>
-        )}
+        {required && <span className={styles.formField_required}>必須</span>}
       </legend>
       {children}
       {hintText}

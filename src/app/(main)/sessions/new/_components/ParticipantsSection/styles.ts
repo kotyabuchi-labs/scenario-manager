@@ -109,8 +109,3 @@ export const membersList = css({
   gap: '1.5',
   listStyle: 'none',
 });
-
-export const membersEmpty = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
-});

@@ -108,7 +108,7 @@ describe('基本情報の公開範囲', () => {
     );
   });
 
-  it('選んだ公開範囲の見え方が、入力欄の説明として読み上げられる', async () => {
+  it('公開範囲の見え方が、選択肢の説明として読み上げられる', async () => {
     const user = userEvent.setup();
     render(<BasicInfoSection session={mockSession} showEditButton />);
     await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
@@ -116,13 +116,49 @@ describe('基本情報の公開範囲', () => {
       screen.getByRole('radio', { name: 'URLを知っている人だけ' }),
     );
     expect(
-      screen.getByRole('radiogroup', { name: '公開範囲' }),
-    ).toHaveAccessibleDescription('募集の一覧や検索には表示されません。');
+      screen.getByRole('radio', { name: 'URLを知っている人だけ' }),
+    ).toHaveAccessibleDescription('募集一覧には表示されません');
   });
+
+  it(
+    '参加上限をオフにすると人数の欄を隠して上限なしで保存し、オンに戻すと人数を決められる',
+    { meta: { criteria: ['sessions.detail.info.max-switch'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(updateBasicInfoAction).mockResolvedValue(ok(undefined));
+      render(
+        <BasicInfoSection
+          session={{ ...mockSession, maxParticipantCount: 4 }}
+          showEditButton
+        />,
+      );
+      await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
+      const capacity = () =>
+        screen.queryByRole('spinbutton', { name: '参加上限の人数' });
+      const limit = screen.getByRole('switch', { name: '参加上限' });
+      expect(limit).toBeChecked();
+      expect(capacity()).toHaveValue('4');
+
+      await user.click(limit);
+      expect(capacity()).toBeNull();
+      await user.click(limit);
+      expect(capacity()).toHaveValue('4');
+
+      await user.click(limit);
+      await user.click(screen.getByRole('button', { name: '保存' }));
+      await waitFor(() =>
+        expect(updateBasicInfoAction).toHaveBeenCalledWith(
+          mockSession.gameSessionId,
+          mockSession.updatedAt,
+          expect.objectContaining({ maxParticipantCount: 0 }),
+        ),
+      );
+    },
+  );
 
   it('保存に失敗すると公開範囲が戻り、エラーが表示される', async () => {
     vi.mocked(updateBasicInfoAction).mockResolvedValue(
-      err({ message: '基本情報の更新に失敗しました' }),
+      err({ message: '基本情報を保存できませんでした' }),
     );
     const user = userEvent.setup();
     render(<BasicInfoSection session={mockSession} showEditButton />);
@@ -134,7 +170,7 @@ describe('基本情報の公開範囲', () => {
     await user.click(screen.getByRole('button', { name: '保存' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      '基本情報の更新に失敗しました',
+      '基本情報を保存できませんでした',
     );
     await waitFor(() => expect(choice).not.toBeChecked());
     expect(screen.getByRole('radio', { name: '全体公開' })).toBeChecked();

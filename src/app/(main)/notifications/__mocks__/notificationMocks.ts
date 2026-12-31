@@ -20,6 +20,7 @@ const session = (
   session_name: name,
   schedule_phase: blocks.length > 0 ? 'CONFIRMED' : 'ADJUSTING',
   schedule_blocks: blocks,
+  scenario: { name: '狂気山脈' },
 });
 
 const base: NotificationItem = {
@@ -136,6 +137,11 @@ export const notificationExamples = {
       },
     ]),
   },
+  scenarioDecided: {
+    ...base,
+    type: 'SCENARIO_DECIDED',
+    session: session('深海卓'),
+  },
   sessionCancelled: {
     ...base,
     type: 'SESSION_CANCELLED',
@@ -194,6 +200,7 @@ export const makeApprovedNotification = (
     session_name: `卓${index}`,
     schedule_phase: 'ADJUSTING',
     schedule_blocks: [],
+    scenario: null,
   },
   ...overrides,
 });

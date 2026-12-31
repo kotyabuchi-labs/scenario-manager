@@ -35,7 +35,7 @@ type RadioGroupItem = {
   leadingVisual?: ReactNode;
 };
 
-type RadioGroupVariant = 'chip' | 'list' | 'card' | 'segment';
+type RadioGroupVariant = 'chip' | 'list' | 'card' | 'segment' | 'option';
 
 type RadioGroupProps = {
   /** 選択肢リスト */
@@ -54,10 +54,15 @@ type RadioGroupProps = {
   orientation?: 'horizontal' | 'vertical';
   /**
    * 見た目。chip: チップ（既定） / list: 縦並びの一覧 / card: 説明つきの選択カード /
-   * segment: 1つの帯の中の切り替え
+   * segment: 1つの帯の中の切り替え / option: 1つずつ離れたボタン形の選択肢
    * @default 'chip'
    */
   variant?: RadioGroupVariant;
+  /**
+   * 横に並べた option の幅。equal: 同じ幅に分ける / hug: 文字の幅に合わせる
+   * @default 'equal'
+   */
+  itemWidth?: 'equal' | 'hug';
 } & Omit<RadioGroupRootProps, 'value' | 'onValueChange'>;
 
 /**
@@ -87,6 +92,7 @@ export const RadioGroup = ({
   defaultValue,
   orientation = 'horizontal',
   variant = 'chip',
+  itemWidth = 'equal',
   ...rest
 }: RadioGroupProps) => {
   const isList = variant === 'list';
@@ -103,7 +109,7 @@ export const RadioGroup = ({
       {...rest}
     >
       <div
-        className={`${styles.radioGroup_items({ variant, orientation })} ${isList ? host : ''}`}
+        className={`${styles.radioGroup_items({ variant, orientation, itemWidth })} ${isList ? host : ''}`}
       >
         {isList && <SelectionIndicator />}
         {items.map((item) => (
@@ -113,7 +119,7 @@ export const RadioGroup = ({
             disabled={item.disabled}
             onClickCapture={item.onClickCapture}
             // list は行のホバーで名前に下線を出す（group）
-            className={`${styles.radioGroup_item({ variant })}${isList ? ' group' : ''}`}
+            className={`${styles.radioGroup_item({ variant, orientation })}${isList ? ' group' : ''}`}
           >
             <ArkRadioGroup.ItemControl
               className={styles.radioGroup_itemControl({ variant })}

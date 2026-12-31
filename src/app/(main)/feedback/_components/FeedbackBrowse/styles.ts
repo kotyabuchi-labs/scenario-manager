@@ -42,22 +42,13 @@ export const sort = css({
   whiteSpace: 'nowrap',
 });
 
-export const count = css({
-  fontSize: 'sm',
-  fontWeight: 'semibold',
-  color: 'text.secondary',
-  whiteSpace: 'nowrap',
-});
+/** 見た目の件数はバッジで出し、変わったときの読み上げはこちらに任せる */
+export const count = css({ srOnly: true });
 
 export const cards = css({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr)',
   gap: '3',
-});
-
-export const status = css({
-  fontSize: 'sm',
-  color: 'text.secondary',
 });
 
 export const notice = css({

@@ -16,19 +16,28 @@ export const semanticTokens = {
       frame: { value: '{colors.mist.25}' },
       // 手前に浮く白い面（メニュー・ポップオーバー・チェックやつまみの白い地）
       raised: { value: '{colors.white}' },
-      // 白より一段沈んだ面（補助ボタン・情報タイル・field 型入力欄の地・読み取り専用の欄・一覧項目のホバー/キーボード強調）
+      // 白より一段沈んだ面（補助ボタン・情報タイル・一覧項目のホバー/キーボード強調）
       sunken: { value: '{colors.mist.50}' },
-      // 控えめな面（タグ・入力欄・項目のホバー）
+      // 控えめな面（タグ・項目のホバー）
       subtle: { value: '{colors.mist.75}' },
       // 濃い塗りで強調する選択中の面
       selectedStrong: { value: '{colors.mist.900}' },
-      // 面より一段濃い地（小さなラベル・中立の状態のピル・選択中の項目・入力欄のホバー）
+      // 面より一段濃い地（小さなラベル・中立の状態のピル・選択中の項目）
       muted: { value: '{colors.mist.100}' },
       // muted より一段濃い地。半透明のパネルの上に置いても輪郭が分かる、小さな塊の地（日付ブロックなど）
       strong: { value: '{colors.mist.200}' },
-      // 下地に本文色を薄く重ねる半透明の地。パネル・カード・ページのどの上でも一段濃く見える小さな塊（ラベル・件数・状態のピル・補助ボタン）
+      // 下地に本文色を薄く重ねる半透明の地。パネル・カード・ページのどの上でも一段濃く見える小さな塊（ラベル・件数・状態のピル・補助ボタン）と、読み取り専用の入力欄
       tint: {
         value: 'color-mix(in oklch, {colors.mist.800} 6%, transparent)',
+      },
+      // 入力欄の地。下地に墨色を薄く重ね、ページ・パネル・カード・ダイアログのどの上でも下地との差をそろえる（コントラスト比 約1.17）。
+      // 線を引かずに欄の形を示すための地なので、入力欄のほかには使わない
+      field: {
+        value: 'color-mix(in oklch, {colors.mist.900} 8%, transparent)',
+      },
+      // 入力欄のホバー
+      fieldHover: {
+        value: 'color-mix(in oklch, {colors.mist.900} 11%, transparent)',
       },
       // 行・項目のホバー（下地に白を重ねる。要素は動かさない）
       hover: { value: '{colors.whiteA.45}' },
@@ -68,7 +77,9 @@ export const semanticTokens = {
       body: { value: '{colors.mist.800}' },
       // サブテキスト・補足。入力欄や中立の状態を示すラベルの文字にも使う
       secondary: { value: '{colors.mist.600}' },
-      // プレースホルダー・無効の文字
+      // 入力欄の地（bg.field）の上の案内文字・アイコン・単位。地が濃い分、secondary より一段濃くして読めるようにする
+      fieldHint: { value: '{colors.mist.650}' },
+      // 無効の文字
       placeholder: { value: '{colors.mist.500}' },
       // 白テキスト（濃い背景上）
       white: { value: '{colors.white}' },

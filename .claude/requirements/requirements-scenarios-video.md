@@ -93,8 +93,12 @@
   statement: 表示できる動画が無いシナリオでは「まだプレイ動画がありません」が表示される
 - id: scenarios.video.list.load-failed
   kind: behavior
-  status: active
+  status: retired
   statement: プレイ動画の読み込みに失敗すると、プレイ動画の節に「読み込めませんでした」と表示され、0件のときの表示は出さない
+- id: scenarios.video.list.load-failed-named
+  kind: behavior
+  status: active
+  statement: プレイ動画の読み込みに失敗すると、プレイ動画の節に「プレイ動画を読み込めませんでした」と表示され、0件のときの表示は出さない
 - id: scenarios.video.list.platform
   kind: behavior
   status: active

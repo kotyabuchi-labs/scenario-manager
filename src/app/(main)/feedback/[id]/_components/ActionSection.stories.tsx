@@ -82,7 +82,7 @@ export const DeleteError: Story = {
   args: authorNewArgs,
   beforeEach: () => {
     mocked(deleteFeedbackAction).mockResolvedValueOnce(
-      err(new Error('削除に失敗しました')),
+      err(new Error('投稿を削除できませんでした')),
     );
   },
   play: async (context) => {

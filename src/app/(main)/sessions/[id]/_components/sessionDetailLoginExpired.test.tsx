@@ -281,7 +281,7 @@ const forms: Form[] = [
       await user.click(await screen.findByRole('radio', { name: /代役の人/ }));
       await user.click(screen.getByRole('radio', { name: '観戦者' }));
     },
-    submit: '追加する',
+    submit: '参加を確定',
     summary: '参加者を追加できませんでした',
     expectInput: () => {
       expect(screen.getByRole('radio', { name: /代役の人/ })).toBeChecked();

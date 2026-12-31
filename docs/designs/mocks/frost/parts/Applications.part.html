@@ -25,9 +25,9 @@
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">参加申請</span>
                     <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">ゆずさんが「夜明けのない図書館 タイマン」に参加を申請しました</span>
                   </span>
-                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                  <span style="flex: 0 0 auto; display: flex; align-items: center; align-self: flex-start; gap: 5px">
                     <span style="font-size: 11px; color: #5f6962">10:24</span>
-                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                    <span role="img" aria-label="未読" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>
                   </span>
                 </a>
               </li>
@@ -38,9 +38,9 @@
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">フィードバック</span>
                     <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「ダークモードに対応してほしい」が対応中になりました</span>
                   </span>
-                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                  <span style="flex: 0 0 auto; display: flex; align-items: center; align-self: flex-start; gap: 5px">
                     <span style="font-size: 11px; color: #5f6962">9:02</span>
-                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                    <span role="img" aria-label="未読" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>
                   </span>
                 </a>
               </li>
@@ -51,9 +51,9 @@
                     <span style="font-size: 11px; font-weight: 600; color: #5f6962">スケジュール</span>
                     <span class="u" style="font-size: 13px; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">「深海卓 第2回」の日程を再調整します。スケジュールを見直してください</span>
                   </span>
-                  <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px">
+                  <span style="flex: 0 0 auto; display: flex; align-items: center; align-self: flex-start; gap: 5px">
                     <span style="font-size: 11px; color: #5f6962">昨日 21:40</span>
-                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #151e18"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>未読</span>
+                    <span role="img" aria-label="未読" style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}"></span>
                   </span>
                 </a>
               </li>
@@ -130,7 +130,7 @@
           <label for="q" style="padding: 0 4px; font-size: 13px; font-weight: 600; color: #3f4942">申請者名で検索</label>
           <span style="position: relative; display: block">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f6962" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 14px"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
-            <input id="q" class="field" type="search" value="{{q}}" onInput="{{typeQ}}" placeholder="名前で検索" style="height: 44px; padding: 0 14px 0 38px; font-size: 14px">
+            <input id="q" class="field" type="search" value="{{q}}" onInput="{{typeQ}}" placeholder="例: はなこ" style="height: 44px; padding: 0 14px 0 38px; font-size: 14px">
           </span>
         </div>
       </aside>
@@ -180,7 +180,7 @@
         <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
           <div class="surface" style="padding: 40px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
             <strong style="font-size: 16px">{{emptyTitle}}</strong>
-            <span style="font-size: 14px; color: #5f6962">{{emptyText}}</span>
+            <sc-if value="{{canClear}}" hint-placeholder-val="{{ false }}"><button type="button" class="ghost u-host" onClick="{{clearQ}}" style="height: 40px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #303d34"><span class="u">検索をクリア</span></button></sc-if>
           </div>
         </sc-if>
 
@@ -297,7 +297,8 @@ class Component extends DCLogic {
       apps,
       empty,
       emptyTitle: q !== '' ? '検索条件に一致する申請はありません' : { PENDING: '承認待ちの申請はありません', CONFIRMED: '承認済みの申請はありません', ALL: '申請はありません' }[this.state.filter],
-      emptyText: q !== '' ? '名前の一部で検索できます' : this.state.filter === 'CONFIRMED' ? '' : '新しい申請が届くとここに表示されます',
+      canClear: q !== '',
+      clearQ: () => this.setState({ q: '' }),
       hasToast: this.state.toast !== '',
       toast: this.state.toast,
       confirmOpen: target !== undefined,

@@ -190,14 +190,14 @@ vi.mock('@opennextjs/cloudflare', () => ({
   getCloudflareContext: () => ({ env: { SCENARIO_IMAGES: bucket } }),
 }));
 vi.mock('./users/[id]/adapter', () => ({
-  getUserById: async (id: string) => {
+  getUserByPageId: async (pageId: string) => {
     const row = server.row;
     return ok(
-      isNil(row) || row.user_id !== id
+      isNil(row) || pageId !== `@${row.user_name}`
         ? null
         : {
             userId: row.user_id,
-            userName: 'haruka',
+            userName: row.user_name,
             nickname: row.nickname,
             bio: null,
             image: row.image,
@@ -530,12 +530,10 @@ describe('ログインの入口', () => {
       expect(signInWithOAuth).not.toHaveBeenCalled();
       expect(currentUrl()).toBe('/scenarios');
       // 案内を閉じたあとは、画面の操作を受け付ける
-      const [tone] = screen.getAllByRole('combobox', { name: '配色' });
-      if (isNil(tone)) throw new Error('配色の選択がありません');
-      await user.click(tone);
-      await waitFor(() =>
-        expect(tone).toHaveAttribute('aria-expanded', 'true'),
-      );
+      const [entry] = screen.getAllByRole('link', { name: 'ホーム' });
+      if (isNil(entry)) throw new Error('ホームのリンクがありません');
+      await user.click(entry);
+      await waitFor(() => expect(authPrompt()).toBeVisible());
     },
   );
 
@@ -776,7 +774,7 @@ describe('認証のあと', () => {
       expect(links).toHaveLength(2);
       for (const link of links) {
         const [, id = ''] =
-          /^\/users\/([^/]+)$/.exec(link.getAttribute('href') ?? '') ?? [];
+          /^\/users\/(@[^/]+)$/.exec(link.getAttribute('href') ?? '') ?? [];
         const { unmount } = render(
           await UserProfilePage({ params: Promise.resolve({ id }) }),
         );
@@ -791,7 +789,7 @@ describe('認証のあと', () => {
 
 describe('認証を始めた画面への戻り', () => {
   const START = '/scenarios?system=coc&sort=rating#results';
-  const LOGIN_FAILURE = 'ログインに失敗しました。もう一度お試しください。';
+  const LOGIN_FAILURE = 'ログインできませんでした。もう一度お試しください。';
   /** Discord の同意画面の「キャンセル」で戻るときの URL */
   const CANCELED =
     'error=access_denied&error_description=The+resource+owner+denied+the+request';
@@ -996,7 +994,7 @@ describe('認証を始めた画面への戻り', () => {
     '認証を始められないか認証の処理に失敗すると、元の画面で1つだけ知らせ、もう一度ログインを始められる',
     {
       meta: {
-        criteria: ['auth.login.failure', 'common.notice.retry-replaces#login'],
+        criteria: ['auth.login.failed', 'common.notice.retry-replaces#login'],
       },
     },
     async () => {
@@ -1288,7 +1286,10 @@ it('確認できなかった画面を取り直して未ログインと分かる�
       <AuthProvider initialIsUnavailable={isUnavailable}>
         <AuthPromptProvider>
           {isUnavailable ? null : (
-            <LoginRequired message="作成するにはログインが必要です" />
+            <LoginRequired
+              title="セッションを作成"
+              message="作成するにはログインが必要です"
+            />
           )}
         </AuthPromptProvider>
       </AuthProvider>

@@ -1,17 +1,26 @@
 import * as panelStyles from './_components/styles';
-import { profileGrid, profileShell } from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import {
+  formFooter,
+  formFooter_actions,
+} from '@/components/blocks/FormFooter/styles';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
+import {
+  settings_grid,
+  settings_section,
+  settings_sections,
+  settings_shell,
+} from '@/styles/settingsPage';
 
 export default function ProfileLoading() {
   return (
     <SkeletonStatus
       label="プロフィール設定を読み込み中"
-      className={profileShell}
+      className={settings_shell}
     >
-      <div className={profileGrid}>
-        <BrowsePanel>
+      <div className={settings_grid}>
+        <BrowsePanel layout="list">
           <div className={panelStyles.preview_body}>
             <Skeleton width="80%" height={24} withA11y={false} />
             <Skeleton width="65%" withA11y={false} />
@@ -26,10 +35,11 @@ export default function ProfileLoading() {
           </div>
         </BrowsePanel>
         <BrowsePanel
+          layout="list"
           overlay={
-            <div className={panelStyles.footer}>
+            <div className={formFooter}>
               <Skeleton width="40%" withA11y={false} />
-              <div className={panelStyles.footer_actions}>
+              <div className={formFooter_actions}>
                 <Skeleton
                   variant="rectangle"
                   width={112}
@@ -46,8 +56,8 @@ export default function ProfileLoading() {
             </div>
           }
         >
-          <div className={panelStyles.form_sections}>
-            <section className={panelStyles.form_section}>
+          <div className={settings_sections}>
+            <section className={settings_section}>
               <Skeleton width={120} height={20} withA11y={false} />
               <div className={panelStyles.form_fields}>
                 {['nickname', 'userName'].map((field) => (
@@ -65,31 +75,6 @@ export default function ProfileLoading() {
               <div className={panelStyles.field}>
                 <Skeleton width={72} withA11y={false} />
                 <Skeleton variant="rectangle" height={120} withA11y={false} />
-              </div>
-            </section>
-            <section className={panelStyles.form_section}>
-              <Skeleton width={120} height={20} withA11y={false} />
-              <Skeleton variant="rectangle" height={68} withA11y={false} />
-              <Skeleton width="70%" withA11y={false} />
-            </section>
-            <section className={panelStyles.form_section}>
-              <Skeleton width={120} height={20} withA11y={false} />
-              <div>
-                {['login', 'role', 'registeredDate'].map((item) => (
-                  <div className={panelStyles.account_row} key={item}>
-                    <Skeleton width={80} withA11y={false} />
-                    <Skeleton width="60%" withA11y={false} />
-                  </div>
-                ))}
-              </div>
-              <div className={panelStyles.account_actions}>
-                <Skeleton width="55%" withA11y={false} />
-                <Skeleton
-                  variant="rectangle"
-                  width={96}
-                  height={40}
-                  withA11y={false}
-                />
               </div>
             </section>
           </div>

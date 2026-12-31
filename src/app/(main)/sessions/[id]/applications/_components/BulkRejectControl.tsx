@@ -3,6 +3,7 @@
 import { useId, useRef, useState, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Bell } from '@phosphor-icons/react/ssr';
 
 import * as fieldStyles from '../../_components/styles';
 import { ORGANIZER_MESSAGE_MAX_LENGTH } from '../../schema';
@@ -17,6 +18,7 @@ import { UNKNOWN_OUTCOME } from '../unknownOutcome';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea';
@@ -138,15 +140,24 @@ export const BulkRejectControl = ({
         tone="negative"
         open={isOpen}
         title={`承認待ち ${targetCount} 件をすべて拒否しますか？`}
-        description="拒否したあとで取り消すことはできません。申請者には、見送りになったことと、書いた理由が通知で届きます。理由は書かなくてもかまいません。"
+        description="拒否したあとで取り消すことはできません。"
         confirmLabel="すべて拒否する"
         onOpenChange={({ open }) => setIsOpen(open)}
         onConfirm={() => void handleSubmit(onSubmit)()}
       >
         <div className={fieldStyles.dialog_field}>
-          <label htmlFor={reasonId} className={fieldStyles.dialog_label}>
-            拒否の理由
-          </label>
+          <div className={fieldStyles.dialog_labelRow}>
+            <label htmlFor={reasonId} className={fieldStyles.dialog_label}>
+              拒否の理由
+            </label>
+            <Badge
+              size="xs"
+              variant="muted"
+              icon={<Bell size={12} aria-hidden="true" />}
+            >
+              申請者に通知
+            </Badge>
+          </div>
           <Textarea
             id={reasonId}
             {...register('reason')}

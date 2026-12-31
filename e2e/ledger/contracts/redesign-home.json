@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "作成者がホームを開くと、「予定されているセッション」「新着おすすめシナリオ」「あなたの番」のセクションが表示される。「すべて見る」は /sessions、「セッションを作成」は /sessions/new、「シナリオを探す」は /scenarios へのリンクで、アクティビティは3つのタブで絞り込める。",
+        "expectation": "作成者がホームを開くと、「予定されているセッション」「新着おすすめシナリオ」「返事・提出待ち」のセクションが表示される。「すべて見る」は /sessions、「セッションを作成」は /sessions/new、「シナリオを探す」は /scenarios へのリンクで、「最近の動き」は3つのタブで絞り込める。",
         "basis": ["src/app/(main)/home/page.tsx", "e2e/auth/home.spec.ts"],
         "executions": [
           {

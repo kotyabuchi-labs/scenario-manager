@@ -143,7 +143,14 @@ describe('レビューの一覧', () => {
 
   it(
     'カードに、投稿者のアイコンと詳細へのリンク、星の数、投稿した日付、公開コメントを出す',
-    { meta: { criteria: ['scenarios.review.list.card'] } },
+    {
+      meta: {
+        criteria: [
+          'users.url.site-links#review-author',
+          'scenarios.review.list.card',
+        ],
+      },
+    },
     () => {
       vi.useFakeTimers({
         now: new Date('2026-12-10T03:00:00Z'),
@@ -168,7 +175,7 @@ describe('レビューの一覧', () => {
         const card = cardOf(user.nickname);
         expect(card.getByRole('link', { name: user.nickname })).toHaveAttribute(
           'href',
-          `/users/${user.userId}`,
+          `/users/@${user.userName}`,
         );
         expect(card.getByText(user.nickname.slice(0, 1))).toBeVisible();
         expect(card.getByText(date)).toBeVisible();
@@ -361,7 +368,7 @@ describe('続きの読み込みと並び替え', () => {
 
   const expectLoadError = async () => {
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent(/^読み込めませんでした$/);
+    expect(alert).toHaveTextContent(/^レビューを読み込めませんでした$/);
     expect(retryButton()).toBeVisible();
     expect(screen.queryByText(/レビューがありません/)).toBeNull();
   };
@@ -370,7 +377,7 @@ describe('続きの読み込みと並び替え', () => {
     '続きか並び替えの読み込みに失敗しても、表示していたレビューを残し、もう一度読み込める',
     {
       meta: {
-        criteria: ['scenarios.review.list.more-failed'],
+        criteria: ['scenarios.review.list.more-failed-named'],
         commonEvidence: ['scenario-review-load-more-failure'],
       },
     },
@@ -481,7 +488,9 @@ describe('続きの読み込みと並び替え', () => {
     { meta: { criteria: ['scenarios.review.error.count-load'] } },
     () => {
       open({ firstPage: { ...firstPage, totalCount: null } });
-      expect(screen.getByText('件数を確認できませんでした')).toBeVisible();
+      expect(
+        screen.getByText('レビューの件数を確認できませんでした'),
+      ).toBeVisible();
       expect(screen.queryByText(/件$/)).toBeNull();
       expect(authors()).toEqual(names(1, 10));
       expect(loadMore()).toBeVisible();
@@ -498,21 +507,19 @@ describe('ネタバレ', () => {
 
   it(
     'ネタバレの感想があるレビューだけ、本文の代わりに隠していることを出す',
-    { meta: { criteria: ['scenarios.review.spoiler.hidden'] } },
+    { meta: { criteria: ['scenarios.review.spoiler.badge-hidden'] } },
     () => {
       open({ reviews: secrets });
 
       for (const nickname of ['あおい', 'いつき']) {
         const card = cardOf(nickname);
-        expect(card.getByText('ネタバレを含むため隠しています')).toBeVisible();
+        expect(card.getByText('ネタバレ')).toBeVisible();
         expect(card.getByRole('button', { name: '表示する' })).toBeVisible();
         expect(card.getByText(`${nickname}の公開コメント`)).toBeVisible();
       }
       expect(screen.queryByText('犯人は灯台守')).toBeNull();
       expect(screen.queryByText('町は夢の中')).toBeNull();
-      expect(
-        cardOf('うた').queryByText('ネタバレを含むため隠しています'),
-      ).toBeNull();
+      expect(cardOf('うた').queryByText('ネタバレ')).toBeNull();
       expect(
         cardOf('うた').queryByRole('button', { name: '表示する' }),
       ).toBeNull();
@@ -530,9 +537,7 @@ describe('ネタバレ', () => {
       );
 
       expect(cardOf('あおい').getByText('犯人は灯台守')).toHaveFocus();
-      expect(
-        cardOf('いつき').getByText('ネタバレを含むため隠しています'),
-      ).toBeVisible();
+      expect(cardOf('いつき').getByText('ネタバレ')).toBeVisible();
       expect(screen.queryByText('町は夢の中')).toBeNull();
     },
   );

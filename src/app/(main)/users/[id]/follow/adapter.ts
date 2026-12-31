@@ -64,7 +64,7 @@ export const getFollowing = async (
     return ok(await readPeople(userId, 'following'));
   } catch (error) {
     logger.error`フォロー中の取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('フォロー中の取得に失敗しました'));
+    return err(new Error('フォロー中を取得できませんでした'));
   }
 };
 
@@ -80,7 +80,7 @@ export const getFollowPeople = async (
     return ok({ following, followers });
   } catch (error) {
     logger.error`フォロー中とフォロワーの取得に失敗しました（userId: ${userId}）: ${error}`;
-    return err(new Error('フォロー中とフォロワーの取得に失敗しました'));
+    return err(new Error('フォロー中とフォロワーを取得できませんでした'));
   }
 };
 
@@ -101,7 +101,7 @@ export const getIsFollowing = async ({
     return ok(!isNil(data));
   } catch (error) {
     logger.error`フォローの取得に失敗しました（followeeId: ${followeeId}）: ${error}`;
-    return err(new Error('フォローの取得に失敗しました'));
+    return err(new Error('フォローを取得できませんでした'));
   }
 };
 

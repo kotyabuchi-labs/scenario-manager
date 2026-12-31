@@ -7,21 +7,24 @@ import * as styles from './styles';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { Avatar } from '@/components/elements/avatar';
+import { DiscordIcon } from '@/components/elements/DiscordIcon';
 import { LinkButton } from '@/components/elements/link-button';
+import { settings_title } from '@/styles/settingsPage';
 
 import type { Control } from 'react-hook-form';
 import type { UserRow } from '@/db/helpers';
 import type { ProfileFormValues } from './schema';
 
 type ProfilePreviewProps = {
-  userId: UserRow['userId'];
+  /** 保存済みのユーザーID。入力中の値の URL は、保存するまで開けない */
+  savedUserName: UserRow['userName'];
   avatar: UserRow['image'];
   control: Control<ProfileFormValues>;
 };
 
 /** 入力中の表示名・ユーザーID・自己紹介を公開プロフィールの形で表示する。 */
 export const ProfilePreview = ({
-  userId,
+  savedUserName,
   avatar,
   control,
 }: ProfilePreviewProps) => {
@@ -36,17 +39,26 @@ export const ProfilePreview = ({
   return (
     <BrowsePanel layout="list" aria-labelledby="profile-settings-title">
       <div className={styles.preview_body}>
-        <h1 id="profile-settings-title" className={styles.preview_title}>
+        <h1 id="profile-settings-title" className={settings_title}>
           プロフィール設定
         </h1>
         <h2 className={styles.preview_subtitle}>ほかの人からの見え方</h2>
         <div className={styles.preview_card} data-user-value>
-          <Avatar
-            size="xl"
-            src={avatar ?? ''}
-            alt={`${displayName}のプロフィール画像`}
-            initial={Array.from(nickname.trim())[0] ?? '?'}
-          />
+          <div className={styles.preview_avatar}>
+            <Avatar
+              size="xl"
+              src={avatar ?? ''}
+              alt={`${displayName}のプロフィール画像`}
+              initial={Array.from(nickname.trim())[0] ?? '?'}
+            />
+            <span
+              role="img"
+              aria-label="Discordのアイコン"
+              className={styles.preview_avatarSource}
+            >
+              <DiscordIcon size={18} aria-hidden />
+            </span>
+          </div>
           <strong className={styles.preview_name}>{displayName}</strong>
           <span className={styles.preview_handle}>@{userName}</span>
           <p className={styles.preview_bio} data-empty={isBioEmpty}>
@@ -54,7 +66,7 @@ export const ProfilePreview = ({
           </p>
         </div>
         <LinkButton
-          href={`/users/${userId}`}
+          href={`/users/@${savedUserName}`}
           variant="subtle"
           status="secondary"
           size="sm"
@@ -62,9 +74,6 @@ export const ProfilePreview = ({
           公開プロフィールを開く
           <ArrowRight aria-hidden="true" />
         </LinkButton>
-        <p className={styles.field_hint}>
-          プロフィール画像には Discord のアイコンが表示されます。
-        </p>
       </div>
     </BrowsePanel>
   );

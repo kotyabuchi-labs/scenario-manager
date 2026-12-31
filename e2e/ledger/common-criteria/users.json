@@ -512,17 +512,17 @@
     }
   },
   {
-    "target": "surface:448ea7a211125dfa578124b49f6e3250c9895bfcdc28ff4863869bcaaf55ddf5",
-    "exempt": {
-      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
-      "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx"
-    }
-  },
-  {
     "target": "surface:457db503f386ac8b9ee82aafe544778e9af1935c77502119fb91b008cc80137f",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeopleDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:4728177d6c00789206551d1378e7307ae378811a8f84d5776a13d11d78191975",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx"
     }
   },
   {
@@ -749,6 +749,13 @@
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/users/[id]/_components/FollowPeople/FollowPeople.tsx"
+    }
+  },
+  {
+    "target": "surface:a6b5affe5f6d0992b214d1cd15430c1440e3781b16071432df8e43d568db6fd3",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/users/[id]/_components/UserProfilePanel.tsx"
     }
   },
   {

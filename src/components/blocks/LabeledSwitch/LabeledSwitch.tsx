@@ -7,11 +7,14 @@ import * as styles from './styles';
 
 import { Switch } from '@/components/elements/switch';
 
+import type { ReactNode } from 'react';
 import type { SwitchProps } from '@/components/elements/switch';
 
 type LabeledSwitchProps = {
   label: string;
-  description?: string;
+  /** 名前の前に置く飾り（画面のどこに効くかを示す色の見本など） */
+  leadingVisual?: ReactNode;
+  description?: ReactNode;
   checked: boolean;
   onCheckedChange: NonNullable<SwitchProps['onCheckedChange']>;
   disabled?: boolean;
@@ -20,6 +23,7 @@ type LabeledSwitchProps = {
 /** 名前と補足を表示するオン・オフのスイッチ。 */
 export const LabeledSwitch = ({
   label,
+  leadingVisual,
   description,
   checked,
   onCheckedChange,
@@ -39,8 +43,13 @@ export const LabeledSwitch = ({
         className={styles.labeledSwitch_text}
         data-disabled={disabled || undefined}
       >
-        <span id={labelId} className={styles.labeledSwitch_label}>
-          {label}
+        <span className={styles.labeledSwitch_heading}>
+          {isNil(leadingVisual) ? null : (
+            <span aria-hidden="true">{leadingVisual}</span>
+          )}
+          <span id={labelId} className={styles.labeledSwitch_label}>
+            {label}
+          </span>
         </span>
         {descriptionId ? (
           <span id={descriptionId} className={styles.labeledSwitch_description}>

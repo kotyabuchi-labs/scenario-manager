@@ -60,8 +60,6 @@ export const UpcomingSessions = ({ upcoming }: UpcomingSessionsProps) => {
             {upcoming.hasMore
               ? '取得した範囲に参加予定のセッションはありません'
               : '参加予定のセッションはまだありません'}
-            <br />
-            公開卓を探してみませんか？
           </p>
           <LinkButton
             href="/recruitments"

@@ -4,17 +4,13 @@ import { useId } from 'react';
 import { Check, Minus } from '@phosphor-icons/react/ssr';
 
 import { ConfirmTimeBlocksPanel } from '../ConfirmTimeBlocksPanel';
-import {
-  helperText,
-  panelEmptyMessage,
-  sectionStack,
-  timeBlockDateTime,
-} from '../styles';
+import { sectionStack, timeBlockDateTime } from '../styles';
 import {
   formatCandidateSum,
   formatCoverageLabel,
   formatTimeBlockDateTimeRange,
 } from '../timeBlockPresentation';
+import { SubmissionProgress } from './SubmissionProgress';
 import * as styles from './styles';
 
 import {
@@ -41,7 +37,8 @@ type ConfirmSidebarContentProps = {
   onClickRecommendation: (item: RecommendationItem) => void;
   onRemoveTimeBlock: (index: number) => void;
   isPending?: boolean;
-  emptyMessage?: string;
+  submittedCount: number;
+  memberCount: number;
   error?: RecommendationError | undefined;
 };
 
@@ -51,7 +48,8 @@ export const ConfirmSidebarContent = ({
   onClickRecommendation,
   onRemoveTimeBlock,
   isPending = false,
-  emptyMessage = 'スケジュールが不足しています。参加者の提出後におすすめ候補を表示します。',
+  submittedCount,
+  memberCount,
   error,
 }: ConfirmSidebarContentProps) => {
   const recommendationHeadingId = useId();
@@ -63,12 +61,14 @@ export const ConfirmSidebarContent = ({
           <BrowsePanelHeader
             id={recommendationHeadingId}
             title="おすすめ候補"
-            description="クリックで確定候補に追加 / 解除"
           />
           {groups.length === 0 ? (
-            <p className={panelEmptyMessage}>{emptyMessage}</p>
+            <SubmissionProgress
+              submittedCount={submittedCount}
+              memberCount={memberCount}
+            />
           ) : (
-            groups.map(({ group, title, note, items }) => (
+            groups.map(({ group, title, items }) => (
               <div key={group} className={styles.recommendationGroup}>
                 <h3
                   id={`${recommendationHeadingId}-${group}`}
@@ -76,7 +76,6 @@ export const ConfirmSidebarContent = ({
                 >
                   {title}
                 </h3>
-                {note ? <p className={helperText}>{note}</p> : null}
                 <ul
                   className={styles.sidebarList}
                   aria-labelledby={`${recommendationHeadingId}-${group}`}

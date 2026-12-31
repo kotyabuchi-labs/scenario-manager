@@ -390,7 +390,9 @@ test(
   },
   async ({ page }) => {
     await openPageStory(page, 'pages-sessions-一覧--failed');
-    await expect(page.getByText('一覧を取得できませんでした。')).toBeVisible();
+    await expect(
+      page.getByText('セッションの一覧を取得できませんでした'),
+    ).toBeVisible();
   },
 );
 
@@ -538,8 +540,10 @@ test(
       exact: true,
     });
     await search.fill('存在しない固有のフィードバック');
+    await search.press('Enter');
     await expect(results.getByText('0件', { exact: true })).toBeVisible();
     await search.clear();
+    await search.press('Enter');
     const categories = page.getByRole('radiogroup', { name: '種類' });
     const bugCategory = categories.getByRole('radio', { name: /不具合/ });
     await categories.getByText('不具合', { exact: true }).click();

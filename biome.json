@@ -115,6 +115,10 @@
       "plugins": ["./biome-plugins/no-focus-condition.grit"]
     },
     {
+      "includes": ["src/**/*.test.ts", "src/**/*.test.tsx"],
+      "plugins": ["./biome-plugins/no-vacuous-test.grit"]
+    },
+    {
       "includes": [
         "src/**/*.ts",
         "src/**/*.tsx",
@@ -128,6 +132,28 @@
         "!src/lib/dateTime.ts"
       ],
       "plugins": ["./biome-plugins/no-raw-date-parsing.grit"]
+    },
+    {
+      "includes": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "!**/*.stories.tsx",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/__tests__/**",
+        "!**/__mocks__/**"
+      ],
+      "plugins": ["./biome-plugins/no-internal-user-url.grit"]
+    },
+    {
+      "includes": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/__tests__/**"
+      ],
+      "plugins": ["./biome-plugins/no-vague-failure-text.grit"]
     },
     {
       "includes": [

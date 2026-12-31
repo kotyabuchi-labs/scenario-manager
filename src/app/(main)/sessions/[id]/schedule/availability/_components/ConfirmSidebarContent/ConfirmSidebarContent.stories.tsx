@@ -58,7 +58,6 @@ const recommendationGroups: RecommendationGroup[] = [
   {
     group: 'required_users_only',
     title: '観戦者を除けば参加できる候補',
-    note: 'ここから下は観戦者が参加できない候補です',
     items: [
       {
         recommendationId: 'rec-2',
@@ -126,6 +125,8 @@ const meta = {
     layout: 'padded',
   },
   args: {
+    submittedCount: 4,
+    memberCount: 4,
     onClickRecommendation: fn(),
     onRemoveTimeBlock: fn(),
   },
@@ -147,7 +148,13 @@ export const NoCandidates: Story = {
   args: {
     groups: [],
     selectedTimeBlocks: [],
+    submittedCount: 1,
   },
+};
+
+export const NoCommonTime: Story = {
+  name: '全員が提出しても候補なし',
+  args: { groups: [], selectedTimeBlocks: [] },
 };
 
 export const WithError: Story = {

@@ -1,22 +1,29 @@
+import { flatColumnsOnPhone } from '@/components/blocks/BrowsePanel/styles';
 import { css, cva, cx } from '@/styled-system/css';
 
 export const srOnly = css({ srOnly: true });
 
+// 一覧と詳細の外枠（TwoPaneShell）を使わない画面なので、アプリ外枠に余白がない lg 未満だけ、面の周りに余白を取る。
 export const pageContainer = css({
   containerType: 'inline-size',
   containerName: 'home',
+  p: '6',
+  lg: { p: '0' },
 });
 
-export const pageGrid = css({
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  gap: '5',
-  '@container home (min-width: 1072px)': {
-    gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
-    gridTemplateRows: 'minmax(0, 1fr)',
-    h: 'desktopContentHeight',
-  },
-});
+export const pageGrid = cx(
+  flatColumnsOnPhone,
+  css({
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    gap: '5',
+    '@container home (min-width: 1072px)': {
+      gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
+      gridTemplateRows: 'minmax(0, 1fr)',
+      h: 'desktopContentHeight',
+    },
+  }),
+);
 
 export const sidebarColumn = css({
   display: 'flex',
@@ -29,16 +36,19 @@ export const mainContainer = css({
   containerName: 'home-main',
 });
 
-export const mainGrid = css({
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  alignItems: 'start',
-  gap: '8',
-  '@container home-main (min-width: 1080px)': {
-    gridTemplateColumns: 'minmax(0, 1fr) token(sizes.asideColumnWidth)',
-    gap: '7',
-  },
-});
+export const mainGrid = cx(
+  flatColumnsOnPhone,
+  css({
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    alignItems: 'start',
+    gap: '8',
+    '@container home-main (min-width: 1080px)': {
+      gridTemplateColumns: 'minmax(0, 1fr) token(sizes.asideColumnWidth)',
+      gap: '7',
+    },
+  }),
+);
 
 export const mainColumn = css({
   containerType: 'inline-size',
@@ -158,17 +168,14 @@ export const statusContent = css({
   flexDirection: 'column',
   alignItems: 'flex-start',
   gap: '4',
+  // スマホでは面を外して地に直接並べるので、画面の端との余白をここで取る
+  mdDown: { p: '6' },
 });
 
 export const statusTitle = css({
   fontSize: 'md',
   fontWeight: 'semibold',
   color: 'text.title',
-});
-
-export const statusDescription = css({
-  color: 'text.secondary',
-  lineHeight: 'relaxed',
 });
 
 export const mainSection = css({
@@ -233,8 +240,6 @@ export const activitySkeleton_filters = css({
   display: 'flex',
   gap: '1',
 });
-
-export const calendarSkeleton_weekday = css({ mx: 'auto' });
 
 const activityIconCircle = {
   display: 'grid',

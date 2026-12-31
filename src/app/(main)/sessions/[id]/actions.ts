@@ -19,6 +19,7 @@ import {
   getSessionPhase,
   requestCharacterSheets,
   rescheduleSession,
+  savePlayerSlots,
   updateCharacterSheetUrl,
   updateSessionBasicInfo,
   updateSessionMemo,
@@ -32,6 +33,7 @@ import {
   CHARACTER_SHEET_FAILED_MESSAGE,
   INVALID_SESSION_ID_MESSAGE,
   MEMO_FAILED_MESSAGE,
+  PLAYER_SLOTS_FAILED_MESSAGE,
   REMOVE_PARTICIPANT_FAILED_MESSAGE,
   RESCHEDULE_FAILED_MESSAGE,
 } from './messages';
@@ -43,6 +45,7 @@ import {
   characterSheetSchema,
   completeSessionSchema,
   participationRequestSchema,
+  playerSlotsSchema,
   removeParticipantSchema,
   rescheduleSchema,
   sessionBasicInfoSchema,
@@ -53,7 +56,11 @@ import {
 
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { ParticipantStatuses } from '@/db/enum';
-import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import {
+  type ActionFailure,
+  isUserFacingError,
+  toActionFailure,
+} from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
@@ -70,6 +77,7 @@ import type {
   CharacterSheetRequestStatus,
   CompleteSessionValues,
   ParticipationRequestValues,
+  PlayerSlotsValues,
   RemoveParticipantValues,
   RescheduleValues,
   SessionBasicInfoValues,
@@ -443,7 +451,7 @@ export const withdrawFromSessionAction = async (
   sessionId: string,
   data: WithdrawValues,
 ): Promise<Result<void, SaveFailure>> => {
-  const failureMessage = '辞退処理に失敗しました';
+  const failureMessage = '辞退できませんでした';
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -565,6 +573,42 @@ export const removeParticipantAction = async (
 };
 
 /**
+ * プレイヤーの PC 番号を、全員分まとめて保存する（進行役のみ。進行役かは DB の関数が確かめる）
+ */
+export const savePlayerSlotsAction = async (
+  sessionId: string,
+  input: PlayerSlotsValues,
+): Promise<Result<void, SaveFailure>> => {
+  const failureMessage = PLAYER_SLOTS_FAILED_MESSAGE;
+  if (!isValidUlid(sessionId)) {
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
+  }
+  const parsed = playerSlotsSchema.safeParse(input);
+  if (!parsed.success) {
+    return err({ message: parsed.error.issues[0]?.message ?? failureMessage });
+  }
+
+  try {
+    const viewer = await getCurrentUserId();
+    if (!viewer.success) return err(viewer.error);
+
+    const result = await savePlayerSlots(sessionId, parsed.data);
+    if (!result.success) {
+      logger.error`PC番号の保存のエラー: ${result.error}`;
+      // 開いているあいだに変わっていたので、いまの番号と参加者を画面に届ける
+      if (isUserFacingError(result.error)) revalidateSession(sessionId);
+      return err(toActionFailure(result.error, failureMessage));
+    }
+
+    revalidateSession(sessionId);
+    return ok(undefined);
+  } catch (e) {
+    logger.error`${failureMessage}: ${e}`;
+    return err({ message: failureMessage });
+  }
+};
+
+/**
  * 確定した日程を取り消し、参加者にスケジュールの見直しを頼む
  */
 export const rescheduleSessionAction = async (
@@ -610,7 +654,7 @@ export const cancelApplicationAction = async (
   sessionId: string,
   _data: CancelApplicationValues,
 ): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = '申請の取り消しに失敗しました';
+  const failureMessage = '参加申請を取り消せませんでした';
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -644,7 +688,7 @@ export const cancelSessionAction = async (
   sessionId: string,
   data: CancelSessionValues,
 ): Promise<Result<void, SaveFailure>> => {
-  const failureMessage = 'セッションの取り消しに失敗しました';
+  const failureMessage = 'セッションを取り消せませんでした';
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -684,7 +728,7 @@ export const completeSessionAction = async (
   expectedUpdatedAt: string,
   data: CompleteSessionValues,
 ): Promise<Result<void, SaveFailure>> => {
-  const failureMessage = 'セッションの完了処理に失敗しました';
+  const failureMessage = 'セッションを完了にできませんでした';
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -739,7 +783,7 @@ export const updateSessionPhaseAction = async (
   phase: Database['public']['Enums']['session_phase'],
   expectedUpdatedAt: string,
 ): Promise<Result<void, ActionFailure>> => {
-  const failureMessage = 'フェーズの変更に失敗しました';
+  const failureMessage = 'セッションの状態を変更できませんでした';
   try {
     // 認証チェック
     const viewer = await getCurrentUserId();

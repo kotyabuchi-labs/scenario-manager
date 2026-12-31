@@ -406,7 +406,7 @@ describe.sequential('シナリオの編集', () => {
             }),
           ).toEqual({
             success: false,
-            error: { message: 'シナリオの更新に失敗しました' },
+            error: { message: 'シナリオを更新できませんでした' },
           });
           expect(await readScenarios()).toEqual(before);
 

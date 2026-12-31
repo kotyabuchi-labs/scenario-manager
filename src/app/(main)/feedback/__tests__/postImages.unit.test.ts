@@ -218,7 +218,7 @@ describe('deleteFeedbackの画像の削除', () => {
       '対象の行が無かった',
       { code: 'PGRST116', details: 'The result contains 0 rows' },
       406,
-      'フィードバックの削除に失敗しました',
+      'フィードバックを削除できませんでした',
     ],
   ])('投稿の削除で%sときは、失敗を返す', async (_, body, status, message) => {
     mockFeedback(SCREENSHOT_KEY).mockResolvedValueOnce(

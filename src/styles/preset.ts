@@ -61,6 +61,16 @@ export default definePreset({
             transform: 'translateY(0)',
           },
         },
+        slideInFromRight: {
+          '0%': {
+            opacity: '0',
+            transform: 'translateX(var(--spacing-4))',
+          },
+          '100%': {
+            opacity: '1',
+            transform: 'translateX(0)',
+          },
+        },
         // スマホのシート。指で下げた位置（Ark Drawer の --drawer-translate-y）から出入りする
         sheetIn: {
           '0%': { transform: 'translate3d(0, 100%, 0)' },
@@ -73,6 +83,11 @@ export default definePreset({
             transform: 'translate3d(0, var(--drawer-translate-y, 0px), 0)',
           },
           '100%': { transform: 'translate3d(0, 100%, 0)' },
+        },
+        // 行を上に閉じて消す。行の中身は最小の高さに関わらず切り取る
+        collapseUp: {
+          '0%': { gridTemplateRows: 'minmax(0, 1fr)', opacity: '1' },
+          '100%': { gridTemplateRows: 'minmax(0, 0fr)', opacity: '0' },
         },
         slideOutDown: {
           '0%': {

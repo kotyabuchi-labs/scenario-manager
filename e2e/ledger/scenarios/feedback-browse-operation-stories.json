@@ -27,12 +27,22 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:2bef8af1d3dc4bd0b8fe1699e8d989a6eec0572c967479784af491fd20619a6c",
+            "target": "surface:e3f8ba280f96c8bbd29ee4b3c2d1eeb15cd44fca993b76de505a591e39d68b69",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:2b71e39496b62cb256fd7b0c0d29824604effa4c25303d6fd34666cdfc520fee",
+            "target": "surface:87d7b0fa0052151fc8d63c2d2edc32ea3efefaf520ddb681f94f4116d6f13fbc",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1684624fd8f73d6e9f418653373b9243596bddffb977cfcd4c2b19ffe6829047",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9319a5f839271583b78e80a62052028c78ebcc991f67c871492766e91df98ef1",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -92,6 +102,31 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-list-empty-post",
+        "title": "条件に合う投稿が無いとき、一覧の「フィードバックを送る」から投稿の画面を開ける",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "empty-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:c10e4193c4070672dad676062e108f1e2bcc3619df23ddcd6d751418f9aae917",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
       },
       {
         "caseId": "storybook-feedback-list-filter-sheet",

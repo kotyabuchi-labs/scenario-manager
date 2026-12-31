@@ -202,14 +202,14 @@ export const SubmitError: Story = {
   beforeEach: () => {
     mocked(registerUser).mockResolvedValueOnce({
       success: false,
-      error: 'ユーザー登録に失敗しました',
+      error: 'ユーザー登録を完了できませんでした',
     });
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
     await userEvent.click(canvas.getByRole('button', { name: '受け取る' }));
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
-      'ユーザー登録に失敗しました',
+      'ユーザー登録を完了できませんでした',
     );
   },
 };

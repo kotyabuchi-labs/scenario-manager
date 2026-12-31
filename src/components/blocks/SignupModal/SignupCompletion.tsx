@@ -8,6 +8,5 @@ export const SignupCompletion = () => (
       <Check size={32} weight="bold" />
     </span>
     <strong className={styles.completionTitle}>登録が完了しました！</strong>
-    <span>プロフィールはいつでも編集できます</span>
   </div>
 );

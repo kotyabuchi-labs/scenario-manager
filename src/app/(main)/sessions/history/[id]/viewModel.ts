@@ -155,6 +155,7 @@ export const loadEndedSessionView = async (
       scenario,
       gm: {
         userId: gm.userId,
+        userName: gm.userName,
         displayName: gmParticipant?.nickname ?? gm.userName,
         image: gmParticipant?.image ?? null,
       },

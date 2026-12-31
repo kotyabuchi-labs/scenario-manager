@@ -6,6 +6,10 @@ import { PARTICIPANT_ERROR_MESSAGES } from '../participantAdapter';
 import { PERMISSION_DENIED_CODE, PHASE_DENIED_CODE } from '../rpcErrorCodes';
 import { PHASE_DENIED_MESSAGE } from '../sessionPhase';
 import {
+  PLAYER_SLOTS_CONFLICT_MESSAGE,
+  PLAYER_SLOTS_DENIED_MESSAGE,
+} from './messages';
+import {
   CHARACTER_SHEET_REQUEST_FAILED_MESSAGE,
   characterSheetRequestStatusSchema,
 } from './schema';
@@ -41,6 +45,8 @@ import type {
 } from '../interface';
 import type {
   CharacterSheetRequestStatus,
+  PlayerSlotAssignment,
+  PlayerSlotsValues,
   RescheduleValues,
   SessionBasicInfoValues,
 } from './schema';
@@ -68,11 +74,12 @@ const transformUserRef = (
 /** 参加者リストを変換する（WITHDRAWN除外済み前提） */
 const transformParticipants = (
   rawParticipants: Array<Record<string, unknown>>,
-  sheetUrlByUserId: PrivateFields['sheetUrlByUserId'],
+  { sheetUrlByUserId, slotByUserId }: PrivateFields,
 ) =>
   rawParticipants.map((p) => ({
     ...camelCaseKeys(p),
     characterSheetUrl: sheetUrlByUserId.get(String(p.user_id)) ?? null,
+    playerSlot: slotByUserId.get(String(p.user_id)) ?? null,
     user: camelCaseKeys(toRecord(p.users)),
   }));
 
@@ -93,20 +100,22 @@ const transformLinks = (rawLinks: unknown): SessionLink[] =>
 type PrivateFields = {
   sessionMemo: string | null;
   sheetUrlByUserId: ReadonlyMap<string, string | null>;
+  slotByUserId: ReadonlyMap<string, number>;
 };
 
 const NO_PRIVATE_FIELDS: PrivateFields = {
   sessionMemo: null,
   sheetUrlByUserId: new Map(),
+  slotByUserId: new Map(),
 };
 
-/** 閲覧者が見てよい値だけを、DB の関数から取得する（GMメモは主催者、キャラシの URL は主催者と本人）。 */
+/** 閲覧者が見てよい値だけを取得する（GMメモは主催者、キャラシの URL は主催者と本人、PC 番号は進行役と本人）。 */
 const getPrivateFields = async (
   sessionId: string,
 ): Promise<Result<PrivateFields>> => {
   const supabase = await createDbClient();
   const args = { p_session_id: sessionId };
-  const [notes, participants] = await Promise.all([
+  const [notes, participants, slots] = await Promise.all([
     supabase
       .rpc('get_session_manager_notes', args, { get: true })
       .select('session_memo')
@@ -114,8 +123,12 @@ const getPrivateFields = async (
     supabase
       .rpc('get_session_participant_private_fields', args, { get: true })
       .select('user_id, character_sheet_url'),
+    supabase
+      .from('session_player_slots')
+      .select('user_id, slot')
+      .eq('session_id', sessionId),
   ]);
-  const error = notes.error ?? participants.error;
+  const error = notes.error ?? participants.error ?? slots.error;
   if (!isNil(error)) {
     logger.error`主催者・本人だけの値の取得エラー（sessionId: ${sessionId}）: ${error.message}`;
     return err(new Error('セッションの情報を取得できませんでした'));
@@ -127,6 +140,9 @@ const getPrivateFields = async (
         row.user_id,
         row.character_sheet_url,
       ]),
+    ),
+    slotByUserId: new Map(
+      (slots.data ?? []).map(({ user_id, slot }) => [user_id, slot]),
     ),
   });
 };
@@ -229,7 +245,7 @@ export const getSessionDetail = cache(
         ),
         participants: transformParticipants(
           rawParticipants,
-          privateFields.data.sheetUrlByUserId,
+          privateFields.data,
         ),
         links: transformLinks(data.session_links),
         keeper: transformUserRef(data.keeper),
@@ -481,6 +497,46 @@ export const rescheduleSession = async (
   }
 };
 
+// ほかの進行役が先に番号を変えているときと、終わったセッションや確定したプレイヤーでない人の番号を
+// 保存しようとしたときに、RPC が返す SQLSTATE
+const SLOTS_CONFLICT_CODE = 'PT409';
+const SLOTS_DENIED_CODE = '22023';
+
+const toSlotsArgument = (assignments: PlayerSlotAssignment[]) =>
+  Object.fromEntries(assignments.map(({ userId, slot }) => [userId, slot]));
+
+/**
+ * プレイヤーの PC 番号を、全員分まとめて保存する。
+ * 進行役かとセッションの状態の確認、先に変えられていないかの確認、保存を、DB の関数1回で行う
+ */
+export const savePlayerSlots = async (
+  sessionId: string,
+  { base, slots }: PlayerSlotsValues,
+): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { error } = await supabase.rpc('save_session_player_slots', {
+      p_session_id: sessionId,
+      p_base: toSlotsArgument(base),
+      p_slots: toSlotsArgument(slots),
+    });
+
+    if (error?.code === PERMISSION_DENIED_CODE) {
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
+    }
+    if (error?.code === SLOTS_CONFLICT_CODE) {
+      return err(userFacingError(PLAYER_SLOTS_CONFLICT_MESSAGE));
+    }
+    if (error?.code === SLOTS_DENIED_CODE) {
+      return err(userFacingError(PLAYER_SLOTS_DENIED_MESSAGE));
+    }
+    if (!isNil(error)) return err(new Error(error.message));
+    return ok(undefined);
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
 /**
  * セッションメモを更新する（session_memo カラムを使用）
  * 認可チェックは呼び出し元の Action 側（isSessionManager）で実施済み
@@ -582,36 +638,6 @@ export const updateSessionBasicInfo = async (
 };
 
 /**
- * セッションリンク一覧を取得する
- */
-export const getSessionLinks = async (
-  sessionId: string,
-): Promise<Result<SessionLink[]>> => {
-  try {
-    const supabase = await createDbClient();
-
-    const { data, error } = await supabase
-      .from('session_links')
-      .select('*')
-      .eq('session_id', sessionId);
-
-    if (error) {
-      logger.error`セッションリンク取得エラー: ${error.message}`;
-      return err(new Error(error.message));
-    }
-
-    const links = (data ?? []).map(
-      (l) => camelCaseKeys(toRecord(l)) as SessionLink,
-    );
-
-    return ok(links);
-  } catch (e) {
-    logger.error`getSessionLinks 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
-  }
-};
-
-/**
  * セッションリンクをUpsertする（linkId があれば更新、なければ挿入）
  */
 export const upsertSessionLink = async (
@@ -703,7 +729,6 @@ export const deleteSessionLink = async (
 
 /**
  * キャラクターシートURLを更新する
- * TODO: session_participants テーブルに character_sheet_url カラムが存在しない場合は要追加
  */
 export const updateCharacterSheetUrl = async (
   sessionId: string,

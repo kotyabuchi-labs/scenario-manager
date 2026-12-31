@@ -1,12 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  CaretDown,
-  EyeSlash,
-  PencilSimple,
-  Trash,
-} from '@phosphor-icons/react/ssr';
+import { EyeSlash, PencilSimple, Trash } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
@@ -26,7 +21,7 @@ import type { ReviewRole } from '@/lib/reviewRole';
 type ReviewCardHeader =
   | {
       kind: 'author';
-      user: Pick<UserRow, 'userId' | 'nickname' | 'image'>;
+      user: Pick<UserRow, 'userName' | 'nickname' | 'image'>;
       role: ReviewRole;
     }
   | {
@@ -79,6 +74,12 @@ export const ReviewCard = ({
 
   const postedDate = (
     <time dateTime={createdAt}>{formatCompactDateJst(createdAt)}</time>
+  );
+
+  const spoilerBadge = (
+    <Badge size="sm" variant="subtle" icon={<EyeSlash aria-hidden="true" />}>
+      ネタバレ
+    </Badge>
   );
 
   return (
@@ -135,7 +136,7 @@ export const ReviewCard = ({
                     aria-hidden="true"
                   />
                   <Link
-                    href={`/users/${header.user.userId}`}
+                    href={`/users/@${header.user.userName}`}
                     className={`group ${styles.reviewCard_title}`}
                   >
                     <span className={underlineLabel}>
@@ -219,10 +220,7 @@ export const ReviewCard = ({
             ) : null}
             {isNil(spoilerComment) ? null : isRevealed ? (
               <div className={styles.reviewCard_revealed}>
-                <p className={styles.reviewCard_spoilerLabel}>
-                  <CaretDown size={12} weight="fill" aria-hidden="true" />
-                  以下ネタバレ含む
-                </p>
+                {spoilerBadge}
                 <p
                   ref={spoilerRef}
                   className={styles.reviewCard_commentText}
@@ -233,10 +231,7 @@ export const ReviewCard = ({
               </div>
             ) : (
               <div className={styles.reviewCard_spoiler}>
-                <span className={styles.reviewCard_spoilerMessage}>
-                  <EyeSlash size={18} aria-hidden="true" />
-                  ネタバレを含むため隠しています
-                </span>
+                {spoilerBadge}
                 <Button
                   type="button"
                   variant="subtle"

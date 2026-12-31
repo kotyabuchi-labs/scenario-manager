@@ -3,30 +3,24 @@
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { profileGrid, profileShell } from '../styles';
 import { ProfileEditForm } from './ProfileEditForm';
 import { ProfilePreview } from './ProfilePreview';
 import { profileFormSchema } from './schema';
 
+import { settings_grid, settings_shell } from '@/styles/settingsPage';
+
 import type { UserRow } from '@/db/helpers';
-import type { ProfileAccount } from '../viewModel';
 import type { ProfileFormValues } from './schema';
 
 type ProfileSettingsProps = {
-  userId: UserRow['userId'];
   avatar: UserRow['image'];
   initialValues: ProfileFormValues;
-  discordDmEnabled: UserRow['discordDmEnabled'];
-  account: ProfileAccount;
 };
 
 /** 同じフォームの入力値を編集欄と公開プロフィールのプレビューに使う。 */
 export const ProfileSettings = ({
-  userId,
   avatar,
   initialValues,
-  discordDmEnabled,
-  account,
 }: ProfileSettingsProps) => {
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -35,18 +29,15 @@ export const ProfileSettings = ({
   });
 
   return (
-    <div className={profileShell}>
-      <div className={profileGrid}>
+    <div className={settings_shell}>
+      <div className={settings_grid}>
         <ProfilePreview
-          userId={userId}
+          savedUserName={initialValues.userName}
           avatar={avatar}
           control={form.control}
         />
         <FormProvider {...form}>
-          <ProfileEditForm
-            discordDmEnabled={discordDmEnabled}
-            account={account}
-          />
+          <ProfileEditForm />
         </FormProvider>
       </div>
     </div>

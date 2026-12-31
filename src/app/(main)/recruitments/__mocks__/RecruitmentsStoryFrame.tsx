@@ -128,11 +128,28 @@ const searchRecruitments = (input: FetchInput) => {
   return filtered;
 };
 
+/** 開催日で絞ったときに外れる、日程が未定の募集の件数。 */
+const countUndated = (input: FetchInput) => {
+  const url = new URL(String(input), 'http://storybook.local');
+  const { searchParams } = url;
+  if (!searchParams.has('dateFrom') && !searchParams.has('dateTo')) return {};
+  searchParams.delete('dateFrom');
+  searchParams.delete('dateTo');
+  const undated = searchRecruitments(url).filter(({ scheduleDate }) =>
+    isNil(scheduleDate),
+  );
+  return { undatedCount: undated.length };
+};
+
 export const recruitmentListArgs = {
   systems,
   fetcher: async (input: FetchInput) => {
     const filtered = searchRecruitments(input);
-    return Response.json({ sessions: filtered, totalCount: filtered.length });
+    return Response.json({
+      sessions: filtered,
+      totalCount: filtered.length,
+      ...countUndated(input),
+    });
   },
 } satisfies ComponentProps<typeof RecruitmentBrowse>;
 

@@ -10,6 +10,6 @@ export default function ErrorPage({
   retry: () => void;
 }) {
   return (
-    <RouteError message="セッションの取得に失敗しました" onRetry={retry} />
+    <RouteError message="セッションを取得できませんでした" onRetry={retry} />
   );
 }

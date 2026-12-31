@@ -1,13 +1,11 @@
 import { isNil } from 'ramda';
-import { z } from 'zod';
 
+import { readRowsIn } from './fixtureRows';
 import { fixtureResourceKey, fixtureResourceSchema } from './fixtureSchema';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../src/db/types';
 import type { FixtureCleanup, FixtureResource } from './fixtureSchema';
-
-const row = z.record(z.string(), z.unknown());
 
 type ChildTable =
   | 'feedbacks'
@@ -103,54 +101,73 @@ const toResource = (table: ChildTable, data: Record<string, unknown>) => {
   }
 };
 
-/** UI・RPC・トリガーの生成行を、所有親の直下で観測する。所有userの確認とjournal保存は呼出元で行う。 */
-export const collectFixtureChildren = async (
-  client: SupabaseClient<Database>,
-  parent: FixtureResource,
-): Promise<{
+type ParentKind = keyof typeof SOURCES;
+type Discovery = {
   children: FixtureResource[];
   issues: FixtureCleanup['issues'];
-}> => {
-  const children: FixtureResource[] = [];
-  const issues: FixtureCleanup['issues'] = [];
-  if (
-    parent.kind !== 'users' &&
-    parent.kind !== 'game_sessions' &&
-    parent.kind !== 'feedbacks'
-  )
-    return { children, issues };
-  for (const { table, column } of SOURCES[parent.kind]) {
-    const reference = { table, column };
-    try {
-      const result = await client.from(table).select('*').eq(column, parent.id);
-      if (!isNil(result.error) || !Array.isArray(result.data)) {
-        issues.push({
-          code: 'OBSERVATION_FAILED',
-          resource: fixtureResourceKey(parent),
-          reference,
-        });
+};
+
+const isParent = (
+  resource: FixtureResource,
+): resource is Extract<FixtureResource, { kind: ParentKind }> =>
+  Object.hasOwn(SOURCES, resource.kind);
+
+/**
+ * UI・RPC・トリガーの生成行を、所有親の直下で観測し、親のkeyごとに返す。
+ * 表と列ごとに、同じ種類の親をまとめて1回で読む。所有userの確認とjournal保存は呼出元で行う。
+ */
+export const collectFixtureChildren = async (
+  client: SupabaseClient<Database>,
+  resources: readonly FixtureResource[],
+): Promise<Map<string, Discovery>> => {
+  const parents = resources.filter(isParent);
+  const found = new Map<string, Discovery>(
+    parents.map((parent) => [
+      fixtureResourceKey(parent),
+      { children: [], issues: [] },
+    ]),
+  );
+  const sources = Object.entries(SOURCES).flatMap(([kind, tables]) => {
+    const targets = parents.filter((parent) => parent.kind === kind);
+    return targets.length === 0
+      ? []
+      : tables.map((source) => ({ ...source, targets }));
+  });
+  const observed = await Promise.all(
+    sources.map(async (source) => {
+      try {
+        const rows = await readRowsIn(
+          client,
+          source.table,
+          source.column,
+          source.targets.map(({ id }) => id),
+        );
+        return { ...source, rows };
+      } catch {
+        return { ...source, rows: null };
+      }
+    }),
+  );
+  for (const { table, column, targets, rows } of observed)
+    for (const parent of targets) {
+      const resource = fixtureResourceKey(parent);
+      const entry = found.get(resource);
+      if (isNil(entry)) continue;
+      const reference = { table, column };
+      if (isNil(rows)) {
+        entry.issues.push({ code: 'OBSERVATION_FAILED', resource, reference });
         continue;
       }
-      for (const raw of result.data) {
-        const data = row.parse(raw);
-        const parsed = fixtureResourceSchema.safeParse(toResource(table, data));
-        if (!parsed.success || data[column] !== parent.id) {
-          issues.push({
+      for (const row of rows.filter((value) => value[column] === parent.id)) {
+        const parsed = fixtureResourceSchema.safeParse(toResource(table, row));
+        if (parsed.success) entry.children.push(parsed.data);
+        else
+          entry.issues.push({
             code: 'OWNERSHIP_MISMATCH',
-            resource: fixtureResourceKey(parent),
+            resource,
             reference,
           });
-          continue;
-        }
-        children.push(parsed.data);
       }
-    } catch {
-      issues.push({
-        code: 'OBSERVATION_FAILED',
-        resource: fixtureResourceKey(parent),
-        reference,
-      });
     }
-  }
-  return { children, issues };
+  return found;
 };

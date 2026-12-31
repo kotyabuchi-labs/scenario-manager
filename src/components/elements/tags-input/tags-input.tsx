@@ -145,7 +145,6 @@ export const TagsInput = ({
   );
 
   const getListStyle = () => {
-    if (disabled) return styles.tagsInputListDisabled;
     if (error) return styles.tagsInputListError;
     return styles.tagsInputList;
   };

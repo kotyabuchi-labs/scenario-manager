@@ -83,9 +83,6 @@ export const DayTimeline = ({
       <BrowsePanelHeader
         id={headingId}
         title={`${dateLabel}の参加できる時間`}
-        {...(hasRequiredMembers
-          ? { description: '濃い帯は全員がそろう時間' }
-          : {})}
       />
       <div className={styles.dayTimeline_frame}>
         {/* 名前の列は横に動かす領域の外に置き、帯を動かしても見えたままにする。

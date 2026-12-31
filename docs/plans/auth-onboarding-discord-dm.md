@@ -38,7 +38,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 ## 先行して実装した範囲
 
-初回ログインの3手順目（DM通知の同意）と、プロフィール設定の「Discord DM通知」スイッチを、2026-12-23 に下の Batch から切り出して先に実装した。続けて、登録済みで未回答の人への確認のダイアログも切り出して実装した。各 Batch では、済んだものを作り直さず、残りだけを行う。
+初回ログインの3手順目（DM通知の同意）と、プロフィール設定の「Discord DM通知」スイッチを、2026-12-23 に下の Batch から切り出して先に実装した。続けて、登録済みで未回答の人への確認のダイアログも切り出して実装した。スイッチはそのあとアプリ設定（`/settings`）へ移した（[要件](../../.claude/requirements/requirements-settings.md)）。各 Batch では、済んだものを作り直さず、残りだけを行う。
 
 | Batch | 済んだこと | 残り |
 |---|---|---|
@@ -88,7 +88,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 | 本人取得・公開画面のアダプタ | Batch 6〜11、17〜18。各既存contract・caseを保持。公開プロフィール、セッション履歴・集計、参加者、フィードバック、通知、ホーム |
 | SignupModalユーザーID使用可否・フォーム・登録Action | Batch 12〜14、25〜28。合法値のblur、通信失敗・応答競合・重複、三手順の選択と完了・フォーカス |
 | 共通レイアウトの既存DM確認 | Batch 21〜22、28。公開前の認証、OAuth成功後の状態、回答、同時回答・別人の保存拒否、A11y |
-| /profile表示・Switchと設定Action | Batch 11、23〜24。取得失敗/未登録を同じURLで表示、即保存・再表示、失敗と下書き保持 |
+| /profile表示・Switchと設定Action（Switchは/settingsへ移設済み） | Batch 11、23〜24。取得失敗/未登録を同じURLで表示、即保存・再表示、失敗と下書き保持 |
 | Botの送信入口 | Batch 16、29〜30。実DB integrationで本人identity照合・最新同意・本文POST・リクエスト予算。 |
 
 新規 `auth-onboarding` fixture は anonymous、認証だけの未登録（Auth UUIDにアプリ行なし、Discord identityあり）、既存未回答、回答済み（オン・オフ）、別の登録済み利用者を別UUIDで用意する。既存actorのroleを活用し、必要な差分をfixtureの状態で表現する。実際のDB・Server Action・アクセス権の保証はintegration。ログイン成功のOAuth境界はcallbackのunit/routeテストでコード交換の成否と目印のCookieの発行を確かめ、その後のUIは本物の専用DBユーザー・認証Cookie＋テストが入れる同じ形の目印のCookieを用いるisolatedで確かめる。実Discordを要求するテストは任意の手動検証のみ。
@@ -481,7 +481,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 - [ ] 完了
 
-- 満たす criteria: `auth.login.cancel`、`auth.login.failure`、`auth.return.original-page`、`auth.return.default-home`、`auth.return.reject-external`、`auth.layout.desktop-login`、`auth.layout.mobile-login`
+- 満たす criteria: `auth.login.cancel`、`auth.login.failed`、`auth.return.original-page`、`auth.return.default-home`、`auth.return.reject-external`、`auth.layout.desktop-login`、`auth.layout.mobile-login`
 - 対象ファイル: src/hooks/useDiscordAuth.ts、src/lib/authReturnTo.ts、src/app/(auth)/auth/callback/route.ts、src/app/(main)/_components/MainLayoutContent/AuthPopupListener.tsx、src/lib/__tests__/authReturnTo.test.ts、callback/__tests__/route.test.ts、AuthPopupListener.test.tsx、e2e/landing-guest.spec.ts
 - 変更内容: ランディングは明示的に/home、その他の認証要求は現在のpathname/search/hashを保存する。共通のURL正規化をcallbackでも利用し、外部・認証ルート・旧廃止ルートへの戻りを許可しない。PCでウィンドウがブロックされた場合も扱い、SPは成功/取消/失敗を戻り先で表示する。認証要求IDを結果に結び、別タブへの誤配信、古い要求の応答、storage消去失敗をテスト。ユーザーが認証を拒否したerrorは取消とし、認証エラー時は確定文言を表示。戻り先URLのスクリプト注入や未検証リダイレクトを避ける。 開始タブに乱数request IDと開始URLをsessionStorageで保持し、同一リクエストのcallbackへ許可リストに合う形で渡す（/auth/callback?request=…、OAuth stateとPKCEの検証はSupabaseに委ね、アプリは開始タブに保持したrequest IDとcallback結果のIDを照合する。アプリからSupabaseの内部stateを取得・比較する前提を置かない。OAuth redirect allowlistとlocal/prod callbackを確認）。BroadcastChannelのresultはIDが一致する開始タブだけが消費、それ以外は画面遷移しない。同一タブではsessionStorageの要求と照合する。成功時の戻り先はランディングだけ/home、取消・失敗は開始URLそのもの（ランディング/）。未認証キャンセル/失敗でDMマーカーを作らない。要求は完了・取消・失敗で消去し、古い応答を無視。e2e/landing-guest.spec.tsのredirect URI固定末尾assertionをcallback path＋許されたrequestパラメータの検証に更新し、失敗メッセージが一度だけ表示されることも確認。 hookの引数未指定時もランディング（/）なら成功時/home、ヘッダーの開始ページならURLを取得するため、後続のヘッダー変更前も認証の戻り先の契約を守れる。
 
@@ -599,7 +599,7 @@ Discord認証とプロフィール登録は動いているが、登録は2手順
 
 - [ ] 完了
 
-- 満たす criteria: `profile.signup.steps`、`profile.signup.cannot-dismiss`、`profile.signup.back-keeps-input`、`profile.signup.skip-to-notification`、`profile.signup.details-next`、`profile.signup.details-back`、`profile.signup.dm-choice-completes`、`profile.signup.pending`、`profile.signup.failure`、`profile.signup.user-name-taken`、`profile.signup.success`、`auth.signup.atomic-registration`、`profile.access.signup-requires-login`、`profile.access.signup-own-account`、`profile.account.one-per-login`、`auth.dm.new-prompt`
+- 満たす criteria: `profile.signup.steps`、`profile.signup.cannot-dismiss`、`profile.signup.back-keeps-input`、`profile.signup.skip-to-notification`、`profile.signup.details-next`、`profile.signup.details-back`、`profile.signup.dm-choice-completes`、`profile.signup.pending`、`profile.signup.failed`、`profile.signup.user-name-taken`、`profile.signup.success`、`auth.signup.atomic-registration`、`profile.access.signup-requires-login`、`profile.access.signup-own-account`、`profile.account.one-per-login`、`auth.dm.new-prompt`
 - 対象ファイル: src/components/blocks/SignupModal/SignupModal.tsx・actions.ts・__mocks__/actions.ts・SignupModal.test.tsx・__tests__/registration.integration.test.ts・__tests__/actions.test.ts、supabase/migrations/<timestamp>_withdraw_legacy_user_insert.sql、scripts/e2e/environmentCatalogExpected.ts（grantのみで生成型・件数が変わらないことを確認）
 - 変更内容: 登録Actionは画面取得時の本人/sessionと明示booleanを必須にしてregister_current_userへ接続（RPC側でauth.uid/session_id照合）。SignupModalで2手順目の次へ/スキップを通知への遷移に変え、最後の受け取る/受け取らないの選択で同じINSERTを呼ぶ。モックの返却値・旧テストを同じ切替で更新し、一般ロールの旧直接INSERTを撤回。フォーム状態、スキップで任意値を空にする、戻る、重複エラーで基本情報に戻る、失敗で通知に留まり両回答可能、同時押下を防ぐ、完了画面を検証。Action/RPC・UIとDBの入力制約は既に準備済み。DB直呼出しの旧INSERT拒否、認証必須、本人identity、二重登録、本人/session不一致、両回答値、失敗時の原子性を直接DBのintegrationテストで合格させる。残りのUI表示/A11yは次Batchに独立させる。この切替は1コミットで行い、入力未提示の旧クライアントにfalseを補わない。生成型/カタログ期待値・契約/ケース（既存/新設）は切替と同じコミットで更新する。 切替直前の準備Batchでフォームの表示・schema・RPCのsignature・契約の汎用fixtureを確定済みとする。台帳の予備7ファイルはcase/contract・criteria-pending・inventory・pending-baseline・surface-pending・必要なsurface-migrationを想定。grant撤回は型や件数の変わらない変更なので src/db/types.ts/environmentCatalog.test.ts は確認だけ。
 

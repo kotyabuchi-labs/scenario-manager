@@ -39,6 +39,7 @@ const mockVideos: VideoLinkWithSession[] = [
     },
     user: {
       userId: 'user-1',
+      userName: 'taro',
       nickname: 'たろう',
     },
   },
@@ -56,6 +57,7 @@ const mockVideos: VideoLinkWithSession[] = [
     },
     user: {
       userId: 'user-2',
+      userName: 'hanako',
       nickname: 'はなこ',
     },
   },
@@ -73,6 +75,7 @@ const mockVideos: VideoLinkWithSession[] = [
     },
     user: {
       userId: 'user-3',
+      userName: 'jiro',
       nickname: 'じろう',
     },
   },
@@ -90,6 +93,7 @@ const mockVideos: VideoLinkWithSession[] = [
     },
     user: {
       userId: 'user-4',
+      userName: 'saburo',
       nickname: 'さぶろう',
     },
   },
@@ -151,7 +155,7 @@ export const ManyVideos: Story = {
         createdAt: '2024-01-20',
         updatedAt: '2024-01-20',
         session: { gameSessionId: 'session-5' },
-        user: { userId: 'user-5', nickname: 'しろう' },
+        user: { userId: 'user-5', userName: 'shiro', nickname: 'しろう' },
       },
       {
         videoLinkId: 'video-6',
@@ -163,7 +167,7 @@ export const ManyVideos: Story = {
         createdAt: '2024-01-21',
         updatedAt: '2024-01-21',
         session: { gameSessionId: 'session-6' },
-        user: { userId: 'user-6', nickname: 'ごろう' },
+        user: { userId: 'user-6', userName: 'goro', nickname: 'ごろう' },
       },
     ],
   },

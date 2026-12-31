@@ -78,8 +78,8 @@ for (const { variant, viewport, suffix } of devices) {
         await expect(link).toHaveAttribute('href', '/terms');
       });
 
-      await test.step('プロフィール設定のリンク', async () => {
-        await openStory(page, `pages-profile-設定--default${suffix}`);
+      await test.step('アプリ設定のリンク', async () => {
+        await openStory(page, `pages-settings-アプリ設定--default${suffix}`);
         const link = page
           .getByRole('main')
           .getByRole('link', { name: '利用規約', exact: true });

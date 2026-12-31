@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getCompletedPlays,
   getHostedRecruitments,
-  getUserById,
+  getUserByPageId,
   getUserPlayRecords,
   getUserReviews,
 } from '../adapter';
@@ -361,37 +361,46 @@ describe('getUserReviews', () => {
 });
 
 describe('ユーザー詳細データの空と取得失敗', () => {
+  /** 利用者は URL の「@」とユーザーIDで、ほかは内部の ID で引く。どちらの関数にも同じ値を渡す */
+  const target = '@shiori_gm';
   it.each([
     [getUserPlayRecords, { records: [], isLimited: false }],
     [getCompletedPlays, []],
     [getHostedRecruitments, []],
     [getUserReviews, []],
-    [getUserById, null],
+    [getUserByPageId, null],
   ] as const)('%p は該当データがなければ空で成功する', async (getData, empty) => {
     mockDb(() => Response.json([]));
 
-    expect(await getData(userId)).toEqual(ok(empty));
+    expect(await getData(target)).toEqual(ok(empty));
     expect(logError).not.toHaveBeenCalled();
   });
 
   it.each([
-    [getUserPlayRecords, 'プレイ記録の取得に失敗しました'],
-    [getCompletedPlays, '完了したセッションの取得に失敗しました'],
-    [getHostedRecruitments, '主催中の募集の取得に失敗しました'],
-    [getUserReviews, 'レビューの取得に失敗しました'],
-    [getUserById, 'ユーザーの取得に失敗しました'],
-  ] as const)('%p はDBエラー時に記録し固定文言を返す', async (getData, message) => {
+    [getUserPlayRecords, 'プレイ記録'],
+    [getCompletedPlays, '完了したセッション'],
+    [getHostedRecruitments, '主催中の募集'],
+    [getUserReviews, 'レビュー'],
+    [getUserByPageId, 'ユーザー'],
+  ] as const)('%p はDBエラー時に記録し固定文言を返す', async (getData, subject) => {
     mockDb(() =>
       Response.json({ message: 'internal database error' }, { status: 400 }),
     );
 
-    const result = await getData(userId);
+    const result = await getData(target);
 
-    expect(result).toMatchObject({ success: false, error: { message } });
-    // LogTape のタグ付きテンプレートなので、文字列の部分・userId・エラーの順で渡る
+    expect(result).toMatchObject({
+      success: false,
+      error: { message: `${subject}を取得できませんでした` },
+    });
+    // LogTape のタグ付きテンプレートなので、文字列の部分・ID・エラーの順で渡る
     expect(logError).toHaveBeenCalledWith(
-      expect.arrayContaining([`${message}（userId: `]),
-      userId,
+      expect.arrayContaining([
+        expect.stringMatching(
+          new RegExp(`^${subject}の取得に失敗しました（(?:userId|pageId): $`),
+        ),
+      ]),
+      target,
       expect.anything(),
     );
   });
@@ -401,6 +410,6 @@ describe('getUserViewModel', () => {
   it('対象ユーザーが見つからないときは成功のnullを返す', async () => {
     mockDb(() => Response.json([]));
 
-    expect(await getUserViewModel(userId)).toEqual(ok(null));
+    expect(await getUserViewModel('@shiori_gm')).toEqual(ok(null));
   });
 });

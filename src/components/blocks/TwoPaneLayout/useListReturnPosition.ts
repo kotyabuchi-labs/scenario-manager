@@ -117,7 +117,9 @@ export const useListReturnPosition = ({
       if (scroller instanceof HTMLElement) {
         scroller.scrollTop = position.scrollTop;
       } else {
-        scroller.scrollTo({ top: position.scrollTop, behavior: 'auto' });
+        // html の scroll-behavior: smooth に従うと、動き終わる前の位置でリンクが画面外と判定され、
+        // 画面の端に寄せ直してしまう。
+        scroller.scrollTo({ top: position.scrollTop, behavior: 'instant' });
       }
       (target ?? pane).focus({ preventScroll: true });
       if (!isNil(target)) scrollTargetIntoView(target, scroller);

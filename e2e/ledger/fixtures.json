@@ -82,6 +82,10 @@
     "actors": []
   },
   {
+    "id": "bottom-nav-stories",
+    "actors": []
+  },
+  {
     "id": "feedback-vote",
     "actors": ["creator-only", "outsider"]
   },
@@ -115,6 +119,10 @@
   },
   {
     "id": "session-member-changes-stories",
+    "actors": []
+  },
+  {
+    "id": "session-player-slots-stories",
     "actors": []
   },
   {
@@ -171,6 +179,10 @@
   },
   {
     "id": "user-follow-stories",
+    "actors": []
+  },
+  {
+    "id": "channel-templates-stories",
     "actors": []
   }
 ]

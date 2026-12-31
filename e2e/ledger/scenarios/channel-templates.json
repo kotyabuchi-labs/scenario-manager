@@ -1,0 +1,322 @@
+[
+  {
+    "scenarioId": "channel-templates",
+    "title": "チャンネル構成のテンプレートの保存と削除",
+    "cases": [
+      {
+        "caseId": "channel-template-save",
+        "title": "保存したテンプレートは、開き直しても名前とチャンネルがそのまま残り、更新の新しい順に並ぶ",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.channel-templates.create.save#persists",
+          "profile.channel-templates.save.success#persists"
+        ]
+      },
+      {
+        "caseId": "channel-template-guest-deny",
+        "title": "ログインしていない呼び出しでは、どの経路でもテンプレートを読めず、増えも変わりも消えもしない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#deleteChannelTemplateAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.channel-templates.access.write-requires-login#save",
+          "profile.channel-templates.access.write-requires-login#delete"
+        ]
+      },
+      {
+        "caseId": "channel-template-own-only",
+        "title": "他人のテンプレートは、一覧にも URL の指定にも DB の直接の読み出しにも出ず、変えることも消すこともできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#deleteChannelTemplateAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.channel-templates.access.own-only-read",
+          "profile.channel-templates.access.own-only-write#create",
+          "profile.channel-templates.access.own-only-write#update",
+          "profile.channel-templates.access.own-only-write#delete"
+        ]
+      },
+      {
+        "caseId": "channel-template-input",
+        "title": "規則に合わない内容は、画面を通さずに保存の操作を呼んでも保存されない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.channel-templates.input.valid-content#template-name",
+          "profile.channel-templates.input.valid-content#channel-name",
+          "profile.channel-templates.input.valid-content#pcs-required",
+          "profile.channel-templates.input.valid-content#channel-count",
+          "profile.channel-templates.input.valid-content#text-required"
+        ]
+      },
+      {
+        "caseId": "channel-template-limit",
+        "title": "20件を超える分は、同時に送っても DB を直接呼んでも保存されず、消すとまた作れる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.channel-templates.input.per-user-limit"]
+      },
+      {
+        "caseId": "channel-template-concurrent",
+        "title": "2つの画面で開いて片方で保存すると、もう片方の古い内容は受け付けられず、先に保存した内容が残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.channel-templates.rule.concurrent-save"]
+      },
+      {
+        "caseId": "channel-template-delete",
+        "title": "削除したテンプレートは開き直しても戻らず、既に消えているものを消しても同じ結果になる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#deleteChannelTemplateAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "profile.channel-templates.delete.done#persists",
+          "profile.channel-templates.delete.already-gone"
+        ]
+      },
+      {
+        "caseId": "channel-template-user-deleted",
+        "title": "利用者を削除すると、その利用者のテンプレートだけが消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.channel-templates.rule.user-deleted"]
+      },
+      {
+        "caseId": "channel-template-created-unaffected",
+        "title": "テンプレートを直しても消しても、作成済みのチャンネルの記録は変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/channel-templates/actions.ts#deleteChannelTemplateAction",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["profile.channel-templates.rule.created-unaffected"]
+      }
+    ]
+  }
+]

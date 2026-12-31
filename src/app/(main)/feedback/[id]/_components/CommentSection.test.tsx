@@ -16,6 +16,7 @@ vi.mock('../../actions', () => ({ createCommentAction: vi.fn() }));
 
 const member: AuthUser = {
   userId: 'comment-viewer',
+  userName: 'viewer',
   discordId: null,
   nickname: '閲覧者',
   avatar: null,
@@ -76,10 +77,12 @@ describe('コメント欄', () => {
     );
     expect(textbox).toHaveAttribute(
       'placeholder',
-      '議論に参加したり、応援コメントを書きましょう...',
+      '例: スマホの募集一覧でも、同じことが起きました',
     );
     expect(screen.getByRole('button', { name: 'コメントする' })).toBeVisible();
-    expect(screen.queryByText(/運営として投稿すると/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'コメントする' }),
+    ).not.toHaveAccessibleDescription();
     expect(screen.queryByText(/通知が届きます/)).not.toBeInTheDocument();
   });
 
@@ -93,13 +96,20 @@ describe('コメント欄', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('運営には投稿欄にバッジの案内を表示する', () => {
-    renderComments({}, { ...member, role: 'MODERATOR' });
+  it(
+    '運営には、コメントに付く「運営チーム」の札を送るボタンの横に表示する',
+    {
+      meta: { criteria: ['feedback.comment.moderator-badge-preview'] },
+    },
+    () => {
+      renderComments({ comments: [] }, { ...member, role: 'MODERATOR' });
 
-    expect(
-      screen.getByText('運営として投稿すると「運営チーム」が付きます'),
-    ).toBeVisible();
-  });
+      expect(screen.getByText('運営チーム')).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: 'コメントする' }),
+      ).toHaveAccessibleDescription('運営チーム');
+    },
+  );
 
   it(
     '通信が途切れて応答が返らなくても、加えたコメントを消し、書いた内容を戻して知らせる',

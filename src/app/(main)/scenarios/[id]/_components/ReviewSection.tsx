@@ -252,7 +252,7 @@ export const ReviewSection = ({
           </h2>
           {isNil(totalCount) ? (
             <span className={styles.reviewSection_note}>
-              件数を確認できませんでした
+              レビューの件数を確認できませんでした
             </span>
           ) : (
             <Badge size="sm" variant="muted">
@@ -308,7 +308,7 @@ export const ReviewSection = ({
         <div className={styles.section_empty}>
           <p className={styles.section_emptyText}>
             <FileText size={14} aria-hidden="true" />
-            まだレビューがありません。最初の感想を書いてみませんか？
+            まだレビューがありません
           </p>
         </div>
       ) : (
@@ -344,7 +344,7 @@ export const ReviewSection = ({
           {hasLoadError ? (
             <p role="alert" className={styles.reviewSection_errorText}>
               <Warning size={14} aria-hidden="true" />
-              読み込めませんでした
+              レビューを読み込めませんでした
             </p>
           ) : null}
           <Button

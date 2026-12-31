@@ -10,7 +10,6 @@ import { parseAvailabilityDraft } from '../../schema';
 import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
 import { BaseAvailabilityCalendar } from '../BaseAvailabilityCalendar';
 import { buildSubmitCalendarDays, calendarLegendItems } from '../calendarDays';
-import { LeaveGuard } from '../LeaveGuard';
 import { SubmitSidebarContent } from '../SubmitSidebarContent';
 import { SubmitTimeBlocksPanel } from '../SubmitTimeBlocksPanel';
 import { SubmitWorkspaceLayout } from '../SubmitWorkspaceLayout';
@@ -20,6 +19,7 @@ import { useTimeBlocksDraft } from '../useTimeBlocksDraft';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import { LeaveGuard } from '@/components/blocks/LeaveGuard';
 import {
   getUpcomingTimeBlocks,
   hasNewPastTimeBlock,
@@ -245,11 +245,7 @@ export const SubmitAvailabilityWorkspace = ({
             <AvailabilityTimeBlockEditor
               labelledBy={editorHeadingId}
               header={
-                <BrowsePanelHeader
-                  id={editorHeadingId}
-                  title={editorTitle}
-                  description="30分単位 / 日跨ぎ可"
-                />
+                <BrowsePanelHeader id={editorHeadingId} title={editorTitle} />
               }
               actionLabel="スケジュールを追加"
               actionPlacement="below"

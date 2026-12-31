@@ -64,6 +64,15 @@ describe('通知の表示の組み立て', () => {
     ).toBeNull();
   });
 
+  it('シナリオが決まった通知で、そのあとシナリオが解除されていれば2行目を出さない', () => {
+    expect(
+      buildNotificationView({
+        ...notificationExamples.scenarioDecided,
+        session: { ...confirmedSession(), scenario: null },
+      })?.detail,
+    ).toBeNull();
+  });
+
   it('枠が複数あるときは、いちばん早い日程を出す', () => {
     const session = confirmedSession();
     expect(

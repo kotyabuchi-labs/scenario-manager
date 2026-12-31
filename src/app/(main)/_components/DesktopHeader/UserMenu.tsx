@@ -1,6 +1,6 @@
 'use client';
 
-import { SignOut, User } from '@phosphor-icons/react/ssr';
+import { GearSix, SignOut, User } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
@@ -16,7 +16,7 @@ type UserMenuProps = {
   avatarUrl: string | null;
 };
 
-/** ヘッダー右上のアバター。クリックでプロフィール設定とログアウトのメニューを開く。 */
+/** ヘッダー右上のアバター。クリックで2つの設定とログアウトのメニューを開く。 */
 export const UserMenu = ({ displayName, avatarUrl }: UserMenuProps) => {
   const { isPending, handleLogout } = useLogout();
 
@@ -43,6 +43,12 @@ export const UserMenu = ({ displayName, avatarUrl }: UserMenuProps) => {
               <Link href="/profile">
                 <User aria-hidden="true" />
                 <Menu.ItemText>プロフィール設定</Menu.ItemText>
+              </Link>
+            </Menu.Item>
+            <Menu.Item value="settings" asChild>
+              <Link href="/settings">
+                <GearSix aria-hidden="true" />
+                <Menu.ItemText>アプリ設定</Menu.ItemText>
               </Link>
             </Menu.Item>
           </Menu.ItemGroup>

@@ -23,7 +23,7 @@ export const LoginPrompt = ({ message }: LoginPromptProps) => {
 
   return (
     <div className={styles.loginPrompt}>
-      <span className={styles.loginPromptText}>{message}</span>
+      <h1 className={styles.loginPromptText}>{message}</h1>
       <Button
         status="primary"
         onClick={() => openAuthPrompt({ message, returnTo })}

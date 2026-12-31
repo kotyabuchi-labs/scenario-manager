@@ -264,13 +264,6 @@ export const scenarioListEmptyText = css({
   textAlign: 'center',
 });
 
-export const scenarioListEmptySubtext = css({
-  fontSize: 'xs',
-  fontWeight: 'normal',
-  color: 'text.secondary',
-  textAlign: 'center',
-});
-
 // 空状態アクションボタン群
 export const scenarioListEmptyActions = css({
   display: 'flex',

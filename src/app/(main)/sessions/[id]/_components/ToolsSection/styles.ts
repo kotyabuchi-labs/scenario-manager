@@ -104,9 +104,3 @@ export const linkForm_label = css({
   fontWeight: 'medium',
   color: 'text.body',
 });
-
-export const linkForm_optionalBadge = css({
-  fontSize: 'xs',
-  fontWeight: 'normal',
-  color: 'text.secondary',
-});

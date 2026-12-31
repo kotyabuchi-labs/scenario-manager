@@ -6,7 +6,7 @@
 
 ## 1. 目的
 
-利用者が、セッションや募集で一緒に遊ぶ相手に見せる自分のプロフィール（表示名・ユーザーID・自己紹介）を、初回のログインのあとに登録し、そのあとはほかの人からの見え方を確かめながら直せるようにする。あわせて、ログインしているアカウント（ログイン方法・権限・登録日）を確かめ、ログアウトできるようにする。表示名・ユーザーID・自己紹介・好きなシナリオの入力の規則は、この文書を正本にする。
+利用者が、セッションや募集で一緒に遊ぶ相手に見せる自分のプロフィール（表示名・ユーザーID・自己紹介）を、初回のログインのあとに登録し、そのあとはほかの人からの見え方を確かめながら直せるようにする。表示名・ユーザーID・自己紹介・好きなシナリオの入力の規則は、この文書を正本にする。
 
 ## 2. 利用者と権限
 
@@ -16,7 +16,7 @@
 |--------|-----------|-------------|
 | 未ログイン | なし（ログインを案内する） | プロフィールを登録する・見る・直す |
 | ログイン済み・未登録 | 初回の登録で、ユーザーID・表示名・自己紹介・好きなシナリオを入れ、DM通知の受信を選んで登録する | 2人目の利用者を登録する |
-| ログイン済み（本人） | 自分の表示名・ユーザーID・自己紹介を直す、DM通知の受信を切り替える、ログアウトする | 他人のプロフィールを直す、自分の権限・認証の情報を書き換える |
+| ログイン済み（本人） | 自分の表示名・ユーザーID・自己紹介を直す | 他人のプロフィールを直す、自分の権限・認証の情報を書き換える |
 
 ```criteria
 - id: profile.access.guest-login-required
@@ -50,15 +50,16 @@
 ### 対象
 
 - 初回の登録のダイアログ（プロフィール設定の3手順・完了の表示）の入力と送信
-- プロフィール設定の「通知」で、Discord DM通知の受信設定を切り替えること
-- プロフィール設定（`/profile`）: ほかの人からの見え方のプレビュー、表示名・ユーザーID・自己紹介の編集、アカウントの情報、ログアウト
+- プロフィール設定（`/profile`）: ほかの人からの見え方のプレビュー、表示名・ユーザーID・自己紹介の編集
 - 表示名・ユーザーID・自己紹介・好きなシナリオの入力の規則
 
 ### 範囲外
 
-- 利用者のページ（`/users/[id]`）の表示（[requirements-users.md](requirements-users.md)）
+- 利用者のページ（`/users/@{ユーザーID}`）の表示（[requirements-users.md](requirements-users.md)）
 - 初回ログインのあとに登録のダイアログを出すこと、登録を終えたあとにどのページに留まるか（ログインの流れ。[requirements-auth.md](requirements-auth.md)）。登録を終えたあとのヘッダーとマイページの表示は、この文書の 5.4（profile.signup.after-complete）
 - プロフィール画像の取得と差し替え（Discord のアイコンをログインのたびに写す。[requirements-auth.md](requirements-auth.md)）
+- 配色・Discord DM通知の受信設定・チャンネル構成の入口・アカウントの情報・ログアウト（アプリ設定。[requirements-settings.md](requirements-settings.md)）
+- チャンネル構成テンプレートの一覧と編集（[requirements-profile-channel-templates.md](requirements-profile-channel-templates.md)）
 - DM確認の表示内容・回答の記録・既存利用者への確認・Botの送信対象（[requirements-auth.md](requirements-auth.md) の 5.4・6）
 
 ## 4. 利用者の流れ
@@ -75,15 +76,13 @@
 
 ### プロフィール設定
 
-1. 利用者が、サイドメニューの「設定」か、自分のページの「プロフィールを編集」からプロフィール設定を開く。
+1. 利用者が、アバターのメニューの「プロフィール設定」か、自分のページの「プロフィールを編集」からプロフィール設定を開く。
 2. 右の面で表示名・ユーザーID・自己紹介を直す。左の面の「ほかの人からの見え方」に、入力がそのまま映る。
    - 入力が規則に合わないと、欄の下にエラーが出て、更新できない。
    - 「変更を取り消す」で、最後に保存した値に戻る。
 3. 「更新する」を押す。成功すると「プロフィールを更新しました」と表示される。
    - 失敗すると、入力を保ったままエラーを表示する。
 4. 「公開プロフィールを開く」で、自分のページで見え方を確かめる。
-5. アカウントの欄で、ログイン方法・権限・登録日を確かめる。「ログアウト」でログアウトする。
-6. 「通知」のDiscord DM通知のスイッチで、受信するかを変更する。
 
 ## 5. 機能要件
 
@@ -128,16 +127,24 @@
   statement: プロフィール画像には Discord のアイコンが表示され、画像を変える入力欄は無く、「Discord 側で変更してください」という案内が表示される
 - id: profile.view.avatar-discord-icon
   kind: behavior
-  status: active
+  status: retired
   statement: プロフィール画像には Discord のアイコンが表示され、画像を変える入力欄は無く、「プロフィール画像には Discord のアイコンが表示されます。」という案内が表示される
-- id: profile.view.account
+- id: profile.view.avatar-discord-mark
   kind: behavior
   status: active
+  statement: プロフィール画像には Discord のアイコンが表示され、画像を変える入力欄は無く、画像の右下に Discord のマークが重なる
+- id: profile.view.account
+  kind: behavior
+  status: retired
   statement: アカウントの欄に、ログイン方法（Discord と、Discord の表示名が分かればその名前）・権限・登録日が表示される
 - id: profile.view.bio-count
   kind: behavior
   status: active
   statement: 自己紹介の欄の下に、入力している文字数と上限を「12 / 500」の形で表示し、入力するたびに数が変わる
+- id: profile.view.nickname-count
+  kind: behavior
+  status: active
+  statement: 表示名の欄の下に、入力している文字数と上限を「3 / 50」の形で表示し、入力するたびに数が変わる
 ```
 
 ### 5.2 更新
@@ -145,20 +152,32 @@
 ```criteria
 - id: profile.update.no-change
   kind: behavior
-  status: active
+  status: retired
   statement: 開いてから何も変えていない間は、状態に「変更はありません」と表示され、「更新する」と「変更を取り消す」は押しても何も起きない（aria-disabled）
+- id: profile.update.unchanged
+  kind: behavior
+  status: active
+  statement: 開いてから何も変えていない間は、状態には何も表示されず、「更新する」と「変更を取り消す」は押しても何も起きない（aria-disabled）
 - id: profile.update.dirty
   kind: behavior
   status: active
   statement: 欄の値を変えると、状態に「未保存の変更があります」と表示され、「更新する」と「変更を取り消す」が押せるようになる
 - id: profile.update.reset
   kind: behavior
-  status: active
+  status: retired
   statement: 値を変えたあとに「変更を取り消す」を押すと、欄と見え方が最後に保存した値に戻り、状態は「変更はありません」になる
-- id: profile.update.pending
+- id: profile.update.reset-to-saved
   kind: behavior
   status: active
+  statement: 値を変えたあとに「変更を取り消す」を押すと、欄と見え方が最後に保存した値に戻り、状態の表示が消える
+- id: profile.update.pending
+  kind: behavior
+  status: retired
   statement: 「更新する」を押してから応答が返るまで、状態に「プロフィールを更新しています」と表示され、欄は書き換えられず、「更新する」「変更を取り消す」「ログアウト」は押しても何も起きない
+- id: profile.update.pending-locked
+  kind: behavior
+  status: active
+  statement: 「更新する」を押してから応答が返るまで、状態に「プロフィールを更新しています」と表示され、欄は書き換えられず、「更新する」「変更を取り消す」は押しても何も起きない
 - id: profile.update.success
   kind: behavior
   status: active
@@ -177,17 +196,21 @@
   statement: 自己紹介を空にして更新に成功すると、自分の利用者のページの自己紹介は「自己紹介はまだありません」と表示される
 ```
 
-### 5.3 ログアウト
+### 5.3 ログアウト（アプリ設定へ移した。[requirements-settings.md](requirements-settings.md)）
 
 ```criteria
 - id: profile.account.logout
   kind: behavior
-  status: active
+  status: retired
   statement: アカウントの欄の「ログアウト」を押すと、ログアウトしてトップ（/）へ移り、ヘッダーにログインの入口が表示される
 - id: profile.account.logout-failure
   kind: behavior
-  status: active
+  status: retired
   statement: ログアウトに失敗すると、プロフィール設定に留まり、「ログアウトに失敗しました」と表示され、もう一度「ログアウト」を押せる
+- id: profile.account.logout-failed
+  kind: behavior
+  status: retired
+  statement: ログアウトに失敗すると、プロフィール設定に留まり、「ログアウトできませんでした。時間をおいてもう一度お試しください」と表示され、もう一度「ログアウト」を押せる
 ```
 
 ### 5.4 初回の登録
@@ -239,8 +262,12 @@
   statement: 初回の登録の2段目で、システムのチップを複数選んで登録すると、選んだシステムが好きなシステムとして保存される
 - id: profile.signup.success
   kind: behavior
-  status: active
+  status: retired
   statement: 規則に合う値で登録に成功すると、「登録が完了しました！」と「プロフィールはいつでも編集できます」、「はじめる」のボタンが表示される
+- id: profile.signup.completed
+  kind: behavior
+  status: active
+  statement: 規則に合う値で登録に成功すると、「登録が完了しました！」と「はじめる」のボタンが表示される
 - id: profile.signup.persists
   kind: behavior
   status: active
@@ -251,8 +278,12 @@
   statement: ほかの利用者が使っているユーザーIDで登録を押すと、1段目に戻り、ユーザーIDの欄に「このユーザーIDは既に使用されています」と表示され、ほかの欄の入力は残っている
 - id: profile.signup.failure
   kind: behavior
-  status: active
+  status: retired
   statement: ユーザーIDの重複以外の理由で最終手順の登録に失敗すると、通知の確認画面に留まり、「ユーザー登録に失敗しました」と表示され、入力を保ったまま、もう一度回答を選んで登録できる
+- id: profile.signup.failed
+  kind: behavior
+  status: active
+  statement: ユーザーIDの重複以外の理由で最終手順の登録に失敗すると、通知の確認画面に留まり、「ユーザー登録を完了できませんでした」と表示され、入力を保ったまま、もう一度回答を選んで登録できる
 - id: profile.signup.user-name-check-on-blur
   kind: behavior
   status: active
@@ -275,28 +306,32 @@
   statement: 3段目で「受け取る」か「受け取らない」を押してから登録の応答が返るまでは、どちらのボタンを押しても登録の操作は再送されない
 ```
 
-### 5.5 Discord DM通知の設定
+### 5.5 Discord DM通知の設定（アプリ設定へ移した。[requirements-settings.md](requirements-settings.md)）
 
 ```criteria
 - id: profile.dm.current-setting
   kind: behavior
-  status: active
+  status: retired
   statement: 登録済みの利用者が自分のプロフィール設定を開くと、「通知」欄の「Discord DM通知」のスイッチは保存済みの受信設定を示す
 - id: profile.dm.toggle-save
   kind: behavior
-  status: active
+  status: retired
   statement: Discord DM通知のスイッチを切り替えると、「更新する」を押さなくてもその設定が保存される
+- id: profile.dm.saved-notice
+  kind: behavior
+  status: retired
+  statement: Discord DM通知のスイッチのそばには、ふだんは何も表示されず、切り替えた設定が保存された直後だけ「保存しました」と表示される
 - id: profile.dm.persists
   kind: behavior
-  status: active
+  status: retired
   statement: Discord DM通知の設定の切り替えが保存されたあとプロフィール設定を開き直すと、スイッチは最後に保存した状態を示す
 - id: profile.dm.pending
   kind: behavior
-  status: active
+  status: retired
   statement: Discord DM通知のスイッチの保存中にスイッチを再び操作しても、新たな設定変更は送信されない
 - id: profile.dm.keeps-form-draft
   kind: behavior
-  status: active
+  status: retired
   statement: プロフィールの未保存の変更がある状態でDiscord DM通知の設定を切り替えても、入力していたプロフィールの内容は欄に残る
 ```
 
@@ -377,11 +412,15 @@
   statement: ほかの利用者が使っているユーザーIDにして「更新する」を押すと、ユーザーIDの欄の下に「このユーザーIDは既に使用されています」と表示されて欄へ移り、欄の入力は保たれ、直してもう一度更新できる。押す直前にほかの利用者が同じユーザーIDを取った場合も同じ表示になる
 - id: profile.update.failure
   kind: behavior
-  status: active
+  status: retired
   statement: ユーザーIDの重複とログインが切れていたこと以外の理由で更新に失敗すると、状態に「プロフィールの更新に失敗しました」と表示され、欄の入力は保たれ、もう一度更新できる。DB や通信のエラーの文はそのまま表示しない
-- id: profile.dm.save-failure
+- id: profile.update.failed
   kind: behavior
   status: active
+  statement: ユーザーIDの重複とログインが切れていたこと以外の理由で更新に失敗すると、状態に「プロフィールを更新できませんでした」と表示され、欄の入力は保たれ、もう一度更新できる。DB や通信のエラーの文はそのまま表示しない
+- id: profile.dm.save-failure
+  kind: behavior
+  status: retired
   statement: Discord DM通知の設定の保存に失敗すると、スイッチが最後に保存した設定に戻り、保存の失敗が表示され、再試行できる
 ```
 
@@ -395,7 +434,7 @@
 - id: profile.a11y.status-announced
   kind: constraint
   status: active
-  statement: 更新の状態（変更なし・未保存・更新中・成功・失敗・入力エラー）の文言は、変わるたびに支援技術に読み上げられる
+  statement: 更新の状態（未保存・更新中・成功・失敗・入力エラー）の文言は、変わるたびに支援技術に読み上げられる
 - id: profile.a11y.signup-labels
   kind: constraint
   status: active
@@ -410,7 +449,7 @@
   statement: 初回の登録で「次へ」「戻る」を押すと、移った段の最初の欄または通知の見出しにフォーカスが移る。ユーザーIDの重複で1段目に戻ったときはユーザーIDの欄に、登録を終えたときは「はじめる」にフォーカスが移る
 - id: profile.a11y.dm-switch
   kind: constraint
-  status: active
+  status: retired
   statement: Discord DM通知のスイッチは「Discord DM通知」のアクセシブル名を持ち、オン・オフの状態が支援技術に伝わる
 - id: profile.layout.pc
   kind: constraint
@@ -430,7 +469,8 @@
   decision: 今はプロフィール画像に Discord のアイコンを使い、アプリでは変えられない。画像のアップロードは後回し（planned）にする
   reason: 旧要件（2026-01）で、Discord から取得した画像をそのまま使い、アップロードは将来検討としていた（ユーザー確認 2026-12-19 で planned に残す）
 - id: profile.decision.avatar-note-short
-  status: accepted
+  status: superseded
+  supersededBy: profile.decision.note-to-ui
   decision: プロフィール画像の案内は「プロフィール画像には Discord のアイコンが表示されます。」の1文だけにする（`profile.view.avatar-from-discord` を `profile.view.avatar-discord-icon` に置き換える）
   reason: 案内はこの1文で足りる（ユーザー指示 2026-12-23）
 - id: profile.decision.self-edit-only
@@ -456,7 +496,7 @@
     - Server Action で守れば足りる: 直接の書き込みで規則が破れる
 - id: profile.decision.update-failure-message
   status: accepted
-  decision: 更新に失敗したときは、ユーザーIDの重複なら重複の文言、それ以外は「プロフィールの更新に失敗しました」を出し、入力を保つ。自分のプロフィールの読み込みに失敗したときは、利用者のページと同じく、失敗したことと再試行を出す
+  decision: 更新に失敗したときは、ユーザーIDの重複なら重複の文言、それ以外は「プロフィールを更新できませんでした」を出し、入力を保つ。自分のプロフィールの読み込みに失敗したときは、利用者のページと同じく、失敗したことと再試行を出す
   reason: DB の英語のエラー文は利用者に意味が通じず、何も言わずにトップへ移ると何が起きたか分からない（ユーザー確認 2026-12-19）
   rejected:
     - DB のエラー文をそのまま出す・読み込みの失敗でトップへ移る（今の実装）: 利用者が原因も次の操作も分からない
@@ -484,7 +524,8 @@
   rejected:
     - 2段目のスキップで登録を完了する（profile.signup.skip）: 通知確認の手順を飛ばしてしまう
 - id: profile.decision.dm-immediate-save
-  status: accepted
+  status: superseded
+  supersededBy: settings.decision.immediate-save
   decision: Discord DM通知の設定はスイッチの操作で即保存する
   reason: "本人の受信の意思をその場で反映するため（Issue #38）"
 - id: profile.decision.no-user-name-history
@@ -506,7 +547,8 @@
   decision: 初回の登録の2段目の好きなシステム（旧要件と画面モックにある）は、今は作らず planned にする
   reason: シナリオを選ぶ材料として使い道は見えるが、保存先も見せ方もまだ決まっていない（ユーザー確認 2026-12-19）
 - id: profile.decision.logout-failure
-  status: accepted
+  status: superseded
+  supersededBy: settings.decision.logout-failure
   decision: ログアウトに失敗したら、プロフィール設定に留まって失敗を表示する
   reason: 失敗しても何も出ないと、ログアウトできたかが分からない（ユーザー確認 2026-12-19）
   rejected:
@@ -519,6 +561,14 @@
   status: accepted
   decision: 変更が無い・入力エラーがある・送信中の間は「更新する」を aria-disabled にし、押しても送らない
   reason: 画面モックの送信の段に合わせた。押せない理由は状態の文言で伝える（計画 profile-mock-redesign（9934d3bf））
+- id: profile.decision.note-to-ui
+  status: accepted
+  decision: 画面の説明文をやめ、画像に重ねる Discord のマーク・文字数・保存した直後の知らせで示す（`profile.view.avatar-discord-icon` を `profile.view.avatar-discord-mark` に、`profile.update.no-change` を `profile.update.unchanged` に、`profile.update.reset` を `profile.update.reset-to-saved` に置き換える）
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。ユーザーIDの「プロフィールのURLになります」も消す。あとで URL はユーザーIDの形になったが（`users.decision.url-by-user-name`）、画面の文章では説明しない
+- id: profile.decision.app-settings-moved
+  status: accepted
+  decision: 通知・チャンネル構成・アカウント・ログアウトの約束は requirements-settings.md へ移す（`profile.dm.*`・`profile.view.account`・`profile.account.*`・`profile.a11y.dm-switch` をやめて `settings.*` に置き換え、更新中に押せない操作からログアウトを外して `profile.update.pending` を `profile.update.pending-locked` に置き換える。`profile.dm.keeps-form-draft` は、同じ画面に編集の欄が無くなったのでやめる）
+  reason: 画面を分けた（`settings.decision.split-from-profile`）
 ```
 
 ## 10. 未決定事項

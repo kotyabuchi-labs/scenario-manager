@@ -11,7 +11,7 @@ const meta = {
     layout: 'fullscreen',
     nextjs: {
       appDirectory: true,
-      navigation: { pathname: `/users/${ownUserViewModel.user.userId}` },
+      navigation: { pathname: `/users/@${ownUserViewModel.user.userName}` },
     },
   },
   globals: { viewport: { value: 'desktop1920', isRotated: false } },

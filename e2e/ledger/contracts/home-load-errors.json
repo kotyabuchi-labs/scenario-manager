@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「最近のアクティビティ」の区画に「アクティビティを取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「最近の動き」の区画に「最近の動きを取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/ActivityTimeline.tsx",
           "src/app/(main)/home/_components/SectionLoadError.tsx",
@@ -40,7 +40,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「新着おすすめシナリオ」の区画に「新着おすすめシナリオを取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「新着おすすめシナリオ」の区画に「新着おすすめシナリオを取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/NewScenarios.tsx",
           "src/app/(main)/home/_components/SectionLoadError.tsx",
@@ -74,7 +74,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「ホームを表示できませんでした」の区画に「利用者情報を取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「ホームを表示できませんでした」の区画に「利用者情報を取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/HomeUnavailable.tsx",
           "src/app/(main)/home/_components/SectionLoadError.tsx",
@@ -108,7 +108,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「セッションカレンダー」の区画に「開催日程を取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「セッションカレンダー」の区画に「開催日程を取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/HomeCalendar.tsx",
           "src/app/(main)/home/_components/SectionLoadError.tsx",
@@ -142,7 +142,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「あなたの番」の区画に「返事や提出が必要な卓を取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「返事・提出待ち」の区画に「返事や提出が必要な卓を取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/TodoSection/TodoSection.tsx",
           "src/app/(main)/home/_components/SectionLoadError.tsx",
@@ -176,7 +176,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「予定されているセッション」の区画に「日程を取得できませんでした。時間をおいて再度お試しください」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
+        "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「予定されているセッション」の区画に「日程を取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/UpcomingSessions.tsx",
           "src/app/(main)/home/_components/SectionLoadError.tsx",

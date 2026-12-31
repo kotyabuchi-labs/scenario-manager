@@ -72,7 +72,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "通知の読み出しに失敗したときの画面をPCとスマホで表示し、「通知の取得に失敗しました」と再試行のボタンを出す。",
+        "expectation": "通知の読み出しに失敗したときの画面をPCとスマホで表示し、「通知を取得できませんでした」と再試行のボタンを出す。",
         "basis": [
           ".storybook/tests/notifications-page.spec.ts",
           "src/app/(main)/notifications/NotificationsPage.stories.tsx",
@@ -231,7 +231,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:8284e0fec32f0d2ddfbda7b6900cb46475b8607b8122320863aee0aca4322684",
+    "target": "surface:3d6258919e7f8b0fe654bbd37dd933c4336b215150a29af3ad1c826d1858f593",
     "classification": "support",
     "requirements": [
       {
@@ -411,7 +411,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxの通知の画面のStoryで、「通知の種類」の「フィードバック」「セッション」「すべて」を押すと、その種類が選ばれた状態（aria-pressed）になり、一覧と「すべて既読にする」がその種類に絞られる。",
+        "expectation": "1920pxの通知の画面のStoryで、左の列の「通知の種類」の「フィードバック」「セッション」「すべて」を押すと、その種類だけが選ばれた状態（aria-pressed）になり、一覧がその種類の通知に絞られる。",
         "basis": [
           ".storybook/tests/notifications-page.spec.ts",
           "src/app/(main)/notifications/NotificationsPage.stories.tsx",
@@ -423,13 +423,6 @@
             "project": "",
             "runtime": "storybook",
             "variant": "desktop",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "mobile",
             "actorBindings": []
           }
         ]
@@ -444,7 +437,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxの通知の画面のStoryで、「通知の種類」の「フィードバック」「セッション」「すべて」を押すと、その種類が選ばれた状態（aria-pressed）になり、一覧と「すべて既読にする」がその種類に絞られる。",
+        "expectation": "1920pxの通知の画面のStoryで、左の列の「通知の種類」の「フィードバック」「セッション」「すべて」を押すと、その種類だけが選ばれた状態（aria-pressed）になり、一覧がその種類の通知に絞られる。",
         "basis": [
           ".storybook/tests/notifications-page.spec.ts",
           "src/app/(main)/notifications/NotificationsPage.stories.tsx",
@@ -456,13 +449,6 @@
             "project": "",
             "runtime": "storybook",
             "variant": "desktop",
-            "actorBindings": []
-          },
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "mobile",
             "actorBindings": []
           }
         ]
@@ -477,7 +463,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxの通知の画面のStoryで、「通知の種類」の「フィードバック」「セッション」「すべて」を押すと、その種類が選ばれた状態（aria-pressed）になり、一覧と「すべて既読にする」がその種類に絞られる。",
+        "expectation": "1920pxの通知の画面のStoryで、左の列の「通知の種類」の「フィードバック」「セッション」「すべて」を押すと、その種類だけが選ばれた状態（aria-pressed）になり、一覧がその種類の通知に絞られる。",
         "basis": [
           ".storybook/tests/notifications-page.spec.ts",
           "src/app/(main)/notifications/NotificationsPage.stories.tsx",
@@ -490,7 +476,52 @@
             "runtime": "storybook",
             "variant": "desktop",
             "actorBindings": []
-          },
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d3278afaf0f84b53b3fa50f2980d5eb4f2bff08e6f4621a380297dc6b064ac83",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの通知の画面のStoryで、「セッション」「フィードバック」のチェックボックスは最初どちらも選ばれている。外すとその種類の通知が一覧から消え、両方外すと「通知の種類が選ばれていません」が出る。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/_components/NotificationCategoryChecks/NotificationCategoryChecks.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bd53e6cf723aee5dda0cff95fded8d047751a10f24b49bae6244816b893ca491",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの通知の画面のStoryで、「セッション」「フィードバック」のチェックボックスは最初どちらも選ばれている。外すとその種類の通知が一覧から消え、両方外すと「通知の種類が選ばれていません」が出る。",
+        "basis": [
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          "src/app/(main)/notifications/_components/NotificationCategoryChecks/NotificationCategoryChecks.tsx"
+        ],
+        "executions": [
           {
             "profile": "storybook",
             "project": "",
@@ -557,6 +588,32 @@
             "variant": "desktop",
             "actorBindings": []
           },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8284e0fec32f0d2ddfbda7b6900cb46475b8607b8122320863aee0aca4322684",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの通知のStoryで、種類を1つも選んでいないときの「すべての種類を選択」を押すと、フィードバックとセッションの両方が選ばれて通知が出る。",
+        "basis": [
+          "src/app/(main)/notifications/NotificationsPage.stories.tsx",
+          ".storybook/tests/notifications-page.spec.ts",
+          "src/app/(main)/notifications/_components/NotificationsEmpty/NotificationsEmpty.tsx"
+        ],
+        "executions": [
           {
             "profile": "storybook",
             "project": "",

@@ -51,6 +51,111 @@
         "testBindings": ["main"]
       },
       {
+        "caseId": "guest-settings-login-prompt",
+        "title": "未ログインで /settings を開くとログインを案内する",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "surface:0fcf841f2eb7ce410057d66eb141b43b875cae92614bd63c2313a894eaed357e",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:860e6b59591077d9a1e7048544006fc50de352625a2c22c5ebe66be1a84cca69",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "page:src/app/(main)/settings/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.access.guest-login-required"]
+      },
+      {
+        "caseId": "guest-channel-templates-login-prompt",
+        "title": "未ログインで /settings/channel-templates を開くとログインを案内する",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "checks": [
+          {
+            "target": "surface:204193701ff86543f903eeaf422f4f159d6253eabea32d7f0cc23e697f5fde73",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:11c27e0cc62cf33dd2c2edcfc74121ed5c39922be46d8b471773ac8fa6b0ef07",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "page:src/app/(main)/settings/channel-templates/page.tsx",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest-direct-navigation",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
         "caseId": "guest-scenario-new-login-prompt",
         "title": "未ログインで /scenarios/new を開くとログインを案内する",
         "status": "implemented",

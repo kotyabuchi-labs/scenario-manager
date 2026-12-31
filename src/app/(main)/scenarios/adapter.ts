@@ -361,7 +361,7 @@ export const checkScenarioNameDuplicate = async (params: {
     return err(
       e instanceof Error
         ? e
-        : new Error('シナリオ名の重複チェックに失敗しました'),
+        : new Error('シナリオ名の重複を確認できませんでした'),
     );
   }
 };
@@ -382,7 +382,7 @@ export const checkDistributeUrlDuplicate = async (
     return ok(data?.scenario_id ?? null);
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('配布URLの重複チェックに失敗しました'),
+      e instanceof Error ? e : new Error('配布URLの重複を確認できませんでした'),
     );
   }
 };

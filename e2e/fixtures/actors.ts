@@ -5,6 +5,8 @@ import { ulid } from 'ulid';
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
 import { anonymousStorageState, signInFixtureActor } from './authState';
 import { fixtureActorSchema } from './fixtureSchema';
+import { fixtureUserName } from './fixtureUserName';
+import { createOwnedRows } from './ownedRow';
 
 import { randomBytes, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -13,7 +15,17 @@ import type { FixtureConnection } from '../../scripts/e2e/environmentCredentials
 import type { Database } from '../../src/db/types';
 import type { AuthenticatedActor } from './authState';
 import type { FixtureJournal } from './fixtureManifest';
-import type { FixtureResource } from './fixtureSchema';
+
+type FixtureUser = Awaited<ReturnType<typeof signInFixtureActor>>;
+
+/**
+ * 1つが失敗しても、始めた要求が全部終わってから失敗にする。
+ * 途中で抜けると、後始末が見終わったあとにユーザーができて残るため。
+ */
+const allDone = async <T>(tasks: Promise<T>[]): Promise<T[]> => {
+  await Promise.allSettled(tasks);
+  return Promise.all(tasks);
+};
 
 const prepareActorFactory = async (
   connection: FixtureConnection,
@@ -33,59 +45,78 @@ const prepareActorFactory = async (
       },
     },
   );
-  const create = async (kind: AuthenticatedActor['kind']) => {
-    const authUserId = randomUUID();
-    const appUserId = ulid();
-    const identity = fixtureActorSchema.parse({ kind, authUserId, appUserId });
-    if (identity.kind === 'anonymous')
-      throw new Error('認証actorの種類が不正です。');
-    const credentials = {
-      email: `e2e-${authUserId}@example.test`,
-      password: `${randomBytes(32).toString('base64url')}Aa1!`,
-    };
-    const authResource: FixtureResource = { kind: 'auth-user', id: authUserId };
-    await journal.reserve(authResource);
-    const auth = await admin.auth.admin.createUser({
-      id: authUserId,
-      ...credentials,
-      email_confirm: true,
-      app_metadata: { e2e_fixture_owner: journal.ownerTag },
+  /**
+   * 渡した役割の利用者を、別々のAuthユーザーとして作り、それぞれ本物のJWTでログインする。
+   * 作成とログインはパスワードのハッシュ計算に時間がかかるので、全員ぶんを同時に進める。
+   */
+  const create = async <Kind extends AuthenticatedActor['kind']>(
+    ...kinds: Kind[]
+  ): Promise<Record<Kind, FixtureUser>> => {
+    const drafts = kinds.map((kind) => {
+      const authUserId = randomUUID();
+      const appUserId = ulid();
+      const identity = fixtureActorSchema.parse({
+        kind,
+        authUserId,
+        appUserId,
+      });
+      if (identity.kind === 'anonymous')
+        throw new Error('認証actorの種類が不正です。');
+      return {
+        kind,
+        identity,
+        credentials: {
+          email: `e2e-${authUserId}@example.test`,
+          password: `${randomBytes(32).toString('base64url')}Aa1!`,
+        },
+        auth: { kind: 'auth-user', id: authUserId } as const,
+        user: { kind: 'users', id: appUserId, authUserId } as const,
+        row: {
+          user_id: appUserId,
+          auth_user_id: authUserId,
+          user_name: fixtureUserName(appUserId),
+          nickname: `E2E ${kind}`,
+          role: kind === 'moderator' ? 'MODERATOR' : 'MEMBER',
+        } satisfies Database['public']['Tables']['users']['Insert'],
+      };
     });
-    if (!isNil(auth.error) || auth.data.user?.id !== authUserId)
-      throw new Error('fixtureのAuthユーザー作成に失敗しました。');
-    await journal.record(authResource);
-    const userResource: FixtureResource = {
-      kind: 'users',
-      id: appUserId,
-      authUserId,
-    };
-    await journal.reserve(userResource);
-    const row: Database['public']['Tables']['users']['Insert'] = {
-      user_id: appUserId,
-      auth_user_id: authUserId,
-      user_name: `e2e_${appUserId.toLowerCase()}`,
-      nickname: `E2E ${kind}`,
-      role: kind === 'moderator' ? 'MODERATOR' : 'MEMBER',
-    };
-    const user = await admin
-      .from('users')
-      .insert(row)
-      .select('user_id, auth_user_id, role')
-      .single();
-    if (
-      !isNil(user.error) ||
-      user.data?.user_id !== appUserId ||
-      user.data.auth_user_id !== authUserId ||
-      user.data.role !== row.role
-    )
-      throw new Error('fixtureのアプリユーザー作成に失敗しました。');
-    await journal.record(userResource);
-    return signInFixtureActor(
-      connection,
-      identity,
-      credentials,
-      journal.ownerTag,
+    await journal.reserve(...drafts.map(({ auth }) => auth));
+    await allDone(
+      drafts.map(async ({ identity: { authUserId }, credentials }) => {
+        const { data, error } = await admin.auth.admin.createUser({
+          id: authUserId,
+          ...credentials,
+          email_confirm: true,
+          app_metadata: { e2e_fixture_owner: journal.ownerTag },
+        });
+        if (!isNil(error) || data.user?.id !== authUserId)
+          throw new Error('fixtureのAuthユーザー作成に失敗しました。');
+      }),
     );
+    await journal.record(...drafts.map(({ auth }) => auth));
+    await createOwnedRows(
+      journal,
+      drafts.map(({ user }) => user),
+      () =>
+        admin
+          .from('users')
+          .insert(drafts.map(({ row }) => row))
+          .select('user_id, auth_user_id, role'),
+      drafts.map(({ row: { user_id, auth_user_id, role } }) => ({
+        user_id,
+        auth_user_id,
+        role,
+      })),
+      'fixtureのアプリユーザー作成に失敗しました。',
+    );
+    const actors = await allDone(
+      drafts.map(({ identity, credentials }) =>
+        signInFixtureActor(connection, identity, credentials, journal.ownerTag),
+      ),
+    );
+    return Object.fromEntries(
+      drafts.map(({ kind }, index) => [kind, actors[index]]),
+    ) as Record<Kind, FixtureUser>;
   };
   return {
     create,
@@ -114,10 +145,12 @@ export const createCaseActors = async (
 ) => {
   const { create, anonymous } = await prepareActorFactory(connection, journal);
   return {
-    'creator-only': await create('creator-only'),
-    'keeper-only': await create('keeper-only'),
-    'confirmed-player': await create('confirmed-player'),
-    outsider: await create('outsider'),
+    ...(await create(
+      'creator-only',
+      'keeper-only',
+      'confirmed-player',
+      'outsider',
+    )),
     anonymous: anonymous(),
   };
 };
@@ -129,10 +162,12 @@ export const createApplicationActors = async (
 ) => {
   const { create, anonymous } = await prepareActorFactory(connection, journal);
   return {
-    'creator-only': await create('creator-only'),
-    applicant: await create('applicant'),
-    'confirmed-player': await create('confirmed-player'),
-    outsider: await create('outsider'),
+    ...(await create(
+      'creator-only',
+      'applicant',
+      'confirmed-player',
+      'outsider',
+    )),
     anonymous: anonymous(),
   };
 };
@@ -143,10 +178,7 @@ export const createFeedbackVoteActors = async (
   journal: FixtureJournal,
 ) => {
   const { create } = await prepareActorFactory(connection, journal);
-  return {
-    'creator-only': await create('creator-only'),
-    outsider: await create('outsider'),
-  };
+  return create('creator-only', 'outsider');
 };
 
 /** 要素つきの投稿のisolatedのcaseで、投稿者・ほかの利用者・運営の3人を作る。 */
@@ -155,11 +187,7 @@ export const createFeedbackElementActors = async (
   journal: FixtureJournal,
 ) => {
   const { create } = await prepareActorFactory(connection, journal);
-  return {
-    'creator-only': await create('creator-only'),
-    outsider: await create('outsider'),
-    moderator: await create('moderator'),
-  };
+  return create('creator-only', 'outsider', 'moderator');
 };
 
 /** 通知のcaseで、セッションとフィードバックの両方の出来事に関わる6人を作る。 */
@@ -169,12 +197,14 @@ export const createNotificationActors = async (
 ) => {
   const { create, anonymous } = await prepareActorFactory(connection, journal);
   return {
-    'creator-only': await create('creator-only'),
-    'keeper-only': await create('keeper-only'),
-    applicant: await create('applicant'),
-    'confirmed-player': await create('confirmed-player'),
-    outsider: await create('outsider'),
-    moderator: await create('moderator'),
+    ...(await create(
+      'creator-only',
+      'keeper-only',
+      'applicant',
+      'confirmed-player',
+      'outsider',
+      'moderator',
+    )),
     anonymous: anonymous(),
   };
 };
@@ -185,10 +215,7 @@ export const createNotificationInboxActors = async (
   journal: FixtureJournal,
 ) => {
   const { create } = await prepareActorFactory(connection, journal);
-  return {
-    applicant: await create('applicant'),
-    'keeper-only': await create('keeper-only'),
-  };
+  return create('applicant', 'keeper-only');
 };
 
 /** シナリオの登録のisolatedのcaseで、登録する1人を作る。 */
@@ -197,7 +224,7 @@ export const createScenarioCreateActors = async (
   journal: FixtureJournal,
 ) => {
   const { create } = await prepareActorFactory(connection, journal);
-  return { 'creator-only': await create('creator-only') };
+  return create('creator-only');
 };
 
 /** 募集から完了までを通すisolatedのcaseで、GMになる作成者と、参加するプレイヤーの2人を作る。 */
@@ -206,10 +233,7 @@ export const createSessionJourneyActors = async (
   journal: FixtureJournal,
 ) => {
   const { create } = await prepareActorFactory(connection, journal);
-  return {
-    'creator-only': await create('creator-only'),
-    applicant: await create('applicant'),
-  };
+  return create('creator-only', 'applicant');
 };
 
 type SessionJourneyActors = Awaited<

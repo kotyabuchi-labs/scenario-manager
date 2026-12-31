@@ -1,3 +1,5 @@
+import { fn } from 'storybook/test';
+
 import { pageStoryUser } from '../../../../../../../.storybook/components/PageStoryFrame';
 import { mockSession } from '../../__mocks__/detailMocks';
 import { SessionActionCard } from './SessionActionCard';
@@ -37,6 +39,7 @@ const meta = {
     session: mockSession,
     userRole: 'guest',
     currentUserId: viewerId,
+    onEditCapacity: fn(),
   },
 } satisfies Meta<typeof SessionActionCard>;
 

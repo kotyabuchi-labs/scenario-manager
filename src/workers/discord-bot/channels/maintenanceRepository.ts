@@ -5,6 +5,7 @@ import {
   toResult,
   toVoidResult,
 } from '../dbResult';
+import { MEMBER_COLUMNS, SESSION_COLUMNS } from './repository';
 
 import { parseTimestamp } from '@/lib/dateTime';
 import { ok, type Result } from '@/types/result';
@@ -13,9 +14,8 @@ import type { DiscordBotEnv } from '../env';
 import type {
   ChannelRecordRow,
   ChannelSessionRow,
-  MemberSets,
+  ChannelState,
   SessionParticipantRow,
-  StoredChannel,
 } from './types';
 
 const RECORD_COLUMNS =
@@ -56,9 +56,7 @@ export const fetchChannelSessions = (
   toCompleteResult<ChannelSessionRow>(
     createBotDbClient(env)
       .from('game_sessions')
-      .select(
-        'game_session_id, session_name, session_phase, schedule_phase, manager_ids, recruited_player_count, max_participant_count',
-      )
+      .select(SESSION_COLUMNS)
       .in('game_session_id', sessionIds)
       .limit(MAX_DETAIL_ROWS),
   );
@@ -71,7 +69,7 @@ export const fetchConfirmedMembersOf = (
   toCompleteResult<SessionParticipantRow>(
     createBotDbClient(env)
       .from('session_participants')
-      .select('session_id, user_id, participant_type, approved_at, created_at')
+      .select(`session_id, ${MEMBER_COLUMNS}`)
       .in('session_id', sessionIds)
       .eq('participant_status', 'CONFIRMED')
       .order('approved_at', { ascending: true, nullsFirst: false })
@@ -108,8 +106,7 @@ export const fetchScheduleStartsOf = async (
 
 /** 同期・削除予定の結果を保存する */
 type RecordPatch = {
-  channels?: StoredChannel[];
-  syncedMembers?: MemberSets;
+  state?: ChannelState;
   categoryName?: string;
   deleteAfter?: Date | null;
 };
@@ -125,10 +122,12 @@ export const updateRecord = (
     createBotDbClient(env)
       .from('session_discord_channels')
       .update({
-        ...(patch.channels === undefined ? {} : { channels: patch.channels }),
-        ...(patch.syncedMembers === undefined
+        ...(patch.state === undefined
           ? {}
-          : { synced_members: patch.syncedMembers }),
+          : {
+              channels: patch.state.channels,
+              synced_members: patch.state.synced,
+            }),
         ...(patch.categoryName === undefined
           ? {}
           : { category_name: patch.categoryName }),

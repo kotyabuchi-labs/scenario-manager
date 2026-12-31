@@ -4,7 +4,7 @@ import { ulid } from 'ulid';
 
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
 import { scenarioCreateTagName } from './fixtureSchema';
-import { createOwnedRow } from './ownedRow';
+import { createOwnedRows } from './ownedRow';
 
 import { isDeepStrictEqual } from 'node:util';
 
@@ -36,9 +36,9 @@ export const createScenarioCreateFixture = async (
   const createdBy = actors['creator-only'].identity.appUserId;
   const tagId = ulid();
   const tagName = scenarioCreateTagName(journal.ownerTag);
-  await createOwnedRow(
+  await createOwnedRows(
     journal,
-    { kind: 'tags', id: tagId, name: tagName },
+    [{ kind: 'tags', id: tagId, name: tagName }],
     () =>
       admin
         .from('tags')

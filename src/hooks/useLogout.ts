@@ -8,7 +8,7 @@ import { clearFormDrafts } from '@/lib/formDraft';
 
 const LOGOUT_OPERATION = 'logout';
 const LOGOUT_FAILED_MESSAGE =
-  'ログアウトに失敗しました。時間をおいてもう一度お試しください';
+  'ログアウトできませんでした。時間をおいてもう一度お試しください';
 
 /** ログアウトする。失敗したら今の画面に留まって知らせる。 */
 export const useLogout = () => {

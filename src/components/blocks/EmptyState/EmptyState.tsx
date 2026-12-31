@@ -1,13 +1,16 @@
+import { isNil } from 'ramda';
+
 import * as styles from './styles';
 
 type EmptyStateProps = {
   /** 見出しの上に出すアイコン。大きさと色はこの部品がそろえる。 */
   icon: React.ReactNode;
   title: string;
-  description: string;
+  /** 見出しだけでは分からない補足。無ければ書かない */
+  description?: string;
 } & React.PropsWithChildren;
 
-/** 一覧に出すものが無いときの表示。アイコン・見出し・説明と、次に取れる操作（children）を中央にそろえて出す。 */
+/** 一覧に出すものが無いときの表示。アイコンと見出し、必要なら説明と、次に取れる操作（children）を中央にそろえて出す。 */
 export const EmptyState = ({
   icon,
   title,
@@ -19,7 +22,9 @@ export const EmptyState = ({
       {icon}
     </span>
     <p className={styles.emptyState_title}>{title}</p>
-    <p className={styles.emptyState_subtitle}>{description}</p>
+    {isNil(description) ? null : (
+      <p className={styles.emptyState_subtitle}>{description}</p>
+    )}
     {children}
   </div>
 );

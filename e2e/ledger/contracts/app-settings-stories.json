@@ -1,0 +1,237 @@
+[
+  {
+    "target": "surface:0823ea3ce27f7918a50326e3690dbdb6daa10df7d6d7dfd33bf056ca233d35ea",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのアプリ設定のStoryで「配色」の「クリーム＋紺」を選ぶと、その見本が選ばれた状態になり、画面の主色が変わる。3つの見本の色は互いに違い、選んだあとも変わらない。",
+        "basis": [
+          "src/components/blocks/TonePicker/TonePicker.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "tone-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ecd505c457cba7e67f8d1203d7b790e77069a12e917b9f212f237fc8dabc7fb1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのアプリ設定のStoryで、目次は左、設定の4つの欄は右に並び、目次の各項目がそれぞれの欄へのリンクになっている。",
+        "basis": [
+          "src/components/blocks/SectionToc/SectionToc.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e875ff547458af0c4ddd6b1dc8ff3b5773fd2fa261f12725f434aa7baf4efe33",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのアプリ設定のStoryで目次の「アカウント」を押すと、その欄が画面に入り、目次の「アカウント」が今いる欄として示される。",
+        "basis": [
+          "src/components/blocks/SectionToc/SectionToc.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b155f0ea7e50adeb8a45caa47774ffe12c8b097016e3cf528728f51a19e1d4cb",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのアプリ設定のStoryで「ログアウト」を押すと、ボタンが送信中になる。",
+        "basis": [
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "actions-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:48f3fd446a11c6cdb760d887a863e91beb044304fba5ce9d95e4f88e9b54339c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:abd4d6ee3ea79ad11d803ddf5016ccc7984b5be2c59fbbc5d0a92513ba877f26",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c1a60e13df8fd3c42b27f5561da891a020e94fa77fc63fc598d8441babca82f7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d32cb25d5ffa7830c036c9616488de8ac6f8bd241e0afbf9865a2c203dd6bb35",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

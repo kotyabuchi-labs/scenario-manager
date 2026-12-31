@@ -1,6 +1,6 @@
 import { defineRecipe } from '@pandacss/dev';
 
-import { fieldBorder, fieldFocusStyles, fieldFontSize } from '../control';
+import { fieldFocusStyles, fieldFontSize, fieldSurface } from '../control';
 
 /** 最小高さを選べる複数行の入力欄。 */
 export const textarea = defineRecipe({
@@ -10,9 +10,8 @@ export const textarea = defineRecipe({
     w: 'full',
     px: '3',
     py: '3',
-    ...fieldBorder,
+    ...fieldSurface,
     borderRadius: 'control.md',
-    bg: 'bg.subtle',
     color: 'text.body',
     ...fieldFontSize,
     fontFamily: 'body',
@@ -22,26 +21,22 @@ export const textarea = defineRecipe({
     transitionDuration: 'fast',
     transitionTimingFunction: 'ease-out',
     _hover: {
-      '&:where(:not(:read-only, [data-read-only], [aria-readonly=true], [data-invalid], [aria-invalid=true]))':
+      '&:where(:not(:disabled, :read-only, [data-read-only], [aria-readonly=true], [data-invalid], [aria-invalid=true]))':
         {
-          bg: 'bg.muted',
+          bg: 'bg.fieldHover',
         },
     },
     _focusVisible: {
       outline: 'focusRing',
     },
     _placeholder: {
-      color: 'text.secondary',
+      color: 'text.fieldHint',
     },
-    _readOnly: { bg: 'bg.sunken' },
+    // disabled の欄も :read-only に一致するので、操作できない欄は除く
+    '&:read-only:not(:disabled)': { bg: 'bg.tint' },
     _disabled: {
       opacity: 'disabled',
       cursor: 'not-allowed',
-      bg: 'bg.disabled',
-      _readOnly: { bg: 'bg.disabled' },
-      _hover: {
-        bg: 'bg.disabled',
-      },
     },
   },
   variants: {

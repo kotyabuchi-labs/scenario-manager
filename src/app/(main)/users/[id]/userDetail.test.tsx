@@ -29,10 +29,13 @@ vi.mock('@/lib/currentUser');
 vi.setConfig({ testTimeout: 15_000 });
 
 const USER_ID = '01HUSER0000000000000000001';
+/** Next.js の notFound() が投げるエラーの文言。redirect() とは異なる */
+const NOT_FOUND = 'NEXT_HTTP_ERROR_FALLBACK;404';
 const OTHER_ID = '01HUSER0000000000000000002';
 const AVATAR = `/api/avatars/${USER_ID}/0123456789abcdef0123456789abcdef.webp`;
 
 const userRow = {
+  user_id: USER_ID,
   user_name: 'shiori_gm',
   nickname: 'しおり',
   bio: '月に2〜3卓ほど回しています。',
@@ -186,11 +189,13 @@ const mockDb = ({
   const rowsOf = (url: URL) => {
     switch (sourceOf(url)) {
       case 'user':
-        // 開いた URL の ID と違う利用者は返さない
-        return isNil(user) ||
-          url.searchParams.get('user_id') !== `eq.${USER_ID}`
+        // 開いた URL のユーザーIDと違う利用者は返さない
+        return isNil(user)
           ? []
-          : [{ ...userRow, ...user }];
+          : [{ ...userRow, ...user }].filter(
+              (row) =>
+                url.searchParams.get('user_name') === `eq.${row.user_name}`,
+            );
       case 'reviews':
         return reviews.filter((row) => matches(url, 'user_id', row.user_id));
       case 'recruitments':
@@ -247,19 +252,28 @@ const mockDb = ({
   vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(supabase);
 };
 
-const props = { params: Promise.resolve({ id: USER_ID }) };
+const propsOf = (id: string) => ({ params: Promise.resolve({ id }) });
+const props = propsOf('%40shiori_gm');
 
-type OpenOptions = DbRows & { viewerId?: string | null };
+type OpenOptions = DbRows & {
+  viewerId?: string | null;
+  /** URL の /users/ に続く部分。Next.js は「@」を %40 にして渡す */
+  pageId?: string;
+};
 
 /** DB の応答と見ている人だけを決めて、利用者のページを開く。 */
-const openPage = async ({ viewerId = null, ...rows }: OpenOptions = {}) => {
+const openPage = async ({
+  viewerId = null,
+  pageId = '%40shiori_gm',
+  ...rows
+}: OpenOptions = {}) => {
   mockDb(rows);
   vi.mocked(getCurrentUserId).mockResolvedValue(
     isNil(viewerId)
       ? err({ reason: 'unauthenticated', message: 'ログインが必要です' })
       : ok(viewerId),
   );
-  await renderRoute(() => UserProfilePage(props), ErrorPage);
+  await renderRoute(() => UserProfilePage(propsOf(pageId)), ErrorPage);
   return userEvent.setup();
 };
 
@@ -303,7 +317,6 @@ describe('プロフィールの面', () => {
           'users.access.guest-can-view',
           'users.profile.identity',
           'users.a11y.avatar-alt',
-          'users.url.by-internal-id',
         ],
       },
     },
@@ -325,7 +338,7 @@ describe('プロフィールの面', () => {
   );
 
   it(
-    '「プロフィールを編集」は、本人が開いたときだけ、プロフィール設定へのリンクとして表示する',
+    '「プロフィールを編集」と「アプリ設定」は、本人が開いたときだけ、それぞれの設定へのリンクとして表示する',
     {
       meta: {
         criteria: [
@@ -341,6 +354,10 @@ describe('プロフィールの面', () => {
         'href',
         '/profile',
       );
+      expect(screen.getByRole('link', { name: 'アプリ設定' })).toHaveAttribute(
+        'href',
+        '/settings',
+      );
 
       await forEachCase([OTHER_ID, null], async (viewerId) => {
         await openPage({ viewerId });
@@ -348,6 +365,7 @@ describe('プロフィールの面', () => {
           screen.getByRole('heading', { level: 1, name: 'しおり' }),
         ).toBeVisible();
         expect(screen.queryByRole('link', { name })).toBeNull();
+        expect(screen.queryByRole('link', { name: 'アプリ設定' })).toBeNull();
       });
     },
   );
@@ -702,19 +720,16 @@ describe('遊んだセッション', () => {
   );
 
   it(
-    '100件を超えるときだけ、新しい100件を表示していることを一覧の下に表示する',
-    { meta: { criteria: ['users.history.limit-notice'] } },
+    '100件を超えるときだけ、見出しの横に「直近100件」と表示する',
+    { meta: { criteria: ['users.history.limit-badge'] } },
     async () => {
-      const message = '新しい100件を表示しています';
+      const message = '直近100件';
       const rows = Array.from({ length: 101 }, (_, index) =>
         playRow(`卓${index}`, '2026-11-01T03:00:00+00:00', 'PLAYER'),
       );
       await openPage({ history: rows });
       expect(historyTitles()).toHaveLength(100);
-      const last = history().getAllByRole('link').at(-1);
-      expect(last?.compareDocumentPosition(history().getByText(message))).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      );
+      expect(history().getByText(message)).toBeVisible();
 
       await forEachCase([100, 1, 0], async (count) => {
         await openPage({ history: rows.slice(0, count) });
@@ -1038,6 +1053,52 @@ describe('目次', () => {
   );
 });
 
+describe('ユーザーIDの URL', () => {
+  it(
+    '「@」にユーザーIDを続けた URL を開くと、その利用者のページと題名を表示する',
+    { meta: { criteria: ['users.url.by-user-name'] } },
+    async () => {
+      await openPage({
+        pageId: '%40shiori_gm',
+        viewerId: USER_ID,
+        history: [playRow('GMの卓', '2026-11-08T12:00:00+00:00', 'KEEPER')],
+        reviews: [reviewRow('本人')],
+      });
+
+      expect(
+        profile().getByRole('heading', { level: 1, name: 'しおり' }),
+      ).toBeVisible();
+      expect(profile().getByText('@shiori_gm')).toBeVisible();
+      // 遊んだセッション・レビュー・本人かどうかは、内部の ID で引く
+      expect(historyTitles()).toEqual(['GMの卓']);
+      expect(reviews().getByText('本人の感想')).toBeVisible();
+      expect(
+        profile().getByRole('link', { name: 'プロフィールを編集' }),
+      ).toBeVisible();
+      expect((await generateMetadata(propsOf('%40shiori_gm'))).title).toBe(
+        'しおりのプロフィール',
+      );
+    },
+  );
+
+  it(
+    'ユーザーIDを変えたあとの古い URL は、新しい URL へ移さず、見つからない画面にする',
+    { meta: { criteria: ['users.url.renamed-not-found'] } },
+    async () => {
+      const user = { user_name: 'shiori_new' };
+      await openPage({ pageId: '%40shiori_new', user });
+      expect(profile().getByText('@shiori_new')).toBeVisible();
+
+      await expect(UserProfilePage(propsOf('%40shiori_gm'))).rejects.toThrow(
+        NOT_FOUND,
+      );
+      expect((await generateMetadata(propsOf('%40shiori_gm'))).title).toBe(
+        'ユーザーが見つかりません',
+      );
+    },
+  );
+});
+
 describe('題名と、開けなかったとき', () => {
   it(
     'タブの題名に表示名を入れる',
@@ -1066,14 +1127,14 @@ describe('題名と、開けなかったとき', () => {
 
   it(
     'どのデータの取得に失敗しても、取得できなかったことと再試行のボタンを表示する',
-    { meta: { criteria: ['users.page.load-error'] } },
+    { meta: { criteria: ['users.page.load-failed'] } },
     () =>
       forEachCase(
         ['user', 'history', 'plays', 'recruitments', 'reviews'] as const,
         async (failing) => {
           await openPage({ failing });
           expect(
-            screen.getByText('公開プロフィールの取得に失敗しました'),
+            screen.getByText('公開プロフィールを取得できませんでした'),
           ).toBeVisible();
           expect(screen.getByRole('button', { name: '再試行' })).toBeVisible();
           expect(

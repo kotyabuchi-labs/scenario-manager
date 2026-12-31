@@ -48,9 +48,9 @@ vi.mock('../../hooks/useVoteToggle', () => ({
 
 /** 一覧だけの表示と、詳細の横に出す縮めた一覧（詳細を開いているか） */
 const LIST_LAYOUTS = [false, true];
-/** 取得に成功したときだけ出す、0件の文と最後まで表示した文 */
+/** 取得に成功したときだけ出す、0件の文 */
 const SETTLED_TEXT =
-  /条件に合うフィードバックはありません|まだフィードバックがありません|すべてのフィードバックを表示しました/;
+  /条件に合うフィードバックはありません|まだフィードバックがありません/;
 
 const listResponse = (title: string) =>
   Response.json({
@@ -150,7 +150,7 @@ describe('FeedbackBrowse', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('検索の待機中と再取得中は表示済みのカードを保持する', async () => {
+  it('検索を確定するまで一覧を変えず、再取得中は表示済みのカードを保持する', async () => {
     vi.mocked(usePathname).mockReturnValue('/feedback');
     const request = Promise.withResolvers<Response>();
     const fetcher = vi
@@ -178,10 +178,12 @@ describe('FeedbackBrowse', () => {
     );
 
     const card = await screen.findByRole('article');
-    fireEvent.change(
-      screen.getByRole('searchbox', { name: 'フィードバックを検索' }),
-      { target: { value: 'タグ検索' } },
-    );
+    const searchBox = screen.getByRole('searchbox', {
+      name: 'フィードバックを検索',
+    });
+    fireEvent.change(searchBox, { target: { value: 'タグ検索' } });
+    expect(card.parentElement).toHaveAttribute('aria-busy', 'false');
+    fireEvent.submit(searchBox);
     expect(card.parentElement).toHaveAttribute('aria-busy', 'true');
 
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
@@ -282,7 +284,7 @@ describe('FeedbackBrowse', () => {
     '「もっと見る」に失敗すると、表示済みの投稿を残して失敗を知らせ、再試行で続きを出す',
     {
       meta: {
-        criteria: ['feedback.error.list-fetch-failed-named#more'],
+        criteria: ['feedback.error.list-fetch-failed-short#more'],
         commonEvidence: [
           'feedback-list-load-more-failure',
           'feedback-compact-list-load-more-failure',
@@ -303,7 +305,7 @@ describe('FeedbackBrowse', () => {
 
         const alert = await screen.findByRole('alert');
         expect(alert).toHaveTextContent(
-          'フィードバックの一覧を取得できませんでした。もう一度お試しください。',
+          'フィードバックの一覧を取得できませんでした',
         );
         expect(screen.getByRole('link', { name: '1件目' })).toBeVisible();
         expect(screen.queryByText(SETTLED_TEXT)).not.toBeInTheDocument();
@@ -342,7 +344,7 @@ describe('FeedbackBrowse', () => {
         retried.resolve(unavailable());
 
         const alert = await screen.findByRole('alert');
-        expect(alert).toHaveTextContent('一覧を取得できませんでした。');
+        expect(alert).toHaveTextContent('一覧を取得できませんでした');
         expect(
           await within(alert).findByRole('button', { name: '再試行' }),
         ).toBeVisible();
@@ -380,7 +382,7 @@ describe('FeedbackBrowse', () => {
         await screen.findByRole('button', { name: '再試行' });
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
-          '一覧を取得できませんでした。',
+          '一覧を取得できませんでした',
         );
         expect(screen.getByRole('link', { name: '1件目' })).toBeVisible();
         unmount();
@@ -415,7 +417,7 @@ describe('FeedbackBrowse', () => {
         await screen.findByRole('button', { name: '再試行' });
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
-          '一覧を取得できませんでした。',
+          '一覧を取得できませんでした',
         );
         expect(screen.getByRole('link', { name: '1件目' })).toBeVisible();
         unmount();

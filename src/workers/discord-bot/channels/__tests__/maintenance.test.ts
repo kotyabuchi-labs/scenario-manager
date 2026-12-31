@@ -11,6 +11,8 @@ import {
   sendChannelMessage,
 } from '../../discordApi';
 import { CHANNEL_MAINTENANCE_CRON } from '../../schedules';
+import { memberOverwrite } from '../access';
+import { MAX_SUBREQUESTS } from '../budget';
 import { DELETE_GRACE_MS } from '../deletion';
 import { runChannelMaintenance } from '../maintenance';
 import {
@@ -25,6 +27,8 @@ import {
   updateRecord,
 } from '../maintenanceRepository';
 import { fetchDiscordIds } from '../repository';
+import { parseChannelState } from '../schema';
+import { grantsOf, slotsOf, storedChannel } from './storedChannel';
 
 import { readFileSync } from 'node:fs';
 import { err, ok } from '@/types/result';
@@ -72,22 +76,12 @@ const GM_DISCORD = '300000000000000001';
 const PL_DISCORD = '300000000000000002';
 
 const CHANNELS: StoredChannel[] = [
-  {
-    channel_id: 'general',
-    name: '一般',
-    kind: 'text',
-    audience: 'players',
-    slot: null,
-    assigned_discord_user_id: null,
-  },
-  {
-    channel_id: 'pc1',
-    name: 'PC1',
-    kind: 'text',
+  storedChannel('general', { granted: grantsOf({ [GM_DISCORD]: 'write' }) }),
+  storedChannel('pc1', {
     audience: 'per_player',
     slot: 1,
-    assigned_discord_user_id: null,
-  },
+    granted: grantsOf({ [GM_DISCORD]: 'write' }),
+  }),
 ];
 
 const record = (
@@ -98,7 +92,7 @@ const record = (
   category_id: 'cat',
   category_name: '[日程調整中]卓A',
   channels: CHANNELS,
-  synced_members: { keepers: [GM_DISCORD], players: [], spectators: [] },
+  synced_members: { keepers: [GM_DISCORD], slots: slotsOf({}) },
   delete_after: null,
   created_at: '2026-12-01T00:00:00Z',
   ...overrides,
@@ -112,8 +106,9 @@ const session = (
   session_phase: 'RECRUITING',
   schedule_phase: 'ADJUSTING',
   manager_ids: [GM],
-  recruited_player_count: 1,
+  created_by_id: GM,
   max_participant_count: 1,
+  remaining_seat_count: 1,
   ...overrides,
 });
 
@@ -123,6 +118,7 @@ const confirmedPlayer: SessionParticipantRow = {
   participant_type: 'PLAYER',
   approved_at: '2026-12-02T00:00:00Z',
   created_at: '2026-12-01T00:00:00Z',
+  session_player_slots: null,
 };
 
 const notFound = (code: number) =>
@@ -170,29 +166,25 @@ describe('runChannelMaintenance: 同期', () => {
       env,
       'general',
       PL_DISCORD,
-      expect.any(BigInt),
+      memberOverwrite('text', 'write'),
     );
     expect(grantMemberPermission).toHaveBeenCalledWith(
       env,
       'pc1',
       PL_DISCORD,
-      expect.any(BigInt),
+      memberOverwrite('text', 'write'),
     );
     expect(updateRecord).toHaveBeenCalledWith(
       env,
       SESSION,
       expect.objectContaining({
-        syncedMembers: {
-          keepers: [GM_DISCORD],
-          players: [PL_DISCORD],
-          spectators: [],
+        state: {
+          channels: CHANNELS.map((channel) => ({
+            ...channel,
+            granted: grantsOf({ [GM_DISCORD]: 'write', [PL_DISCORD]: 'write' }),
+          })),
+          synced: { keepers: [GM_DISCORD], slots: slotsOf({ 1: PL }) },
         },
-        channels: expect.arrayContaining([
-          expect.objectContaining({
-            channel_id: 'pc1',
-            assigned_discord_user_id: PL_DISCORD,
-          }),
-        ]),
         deleteAfter: null,
       }),
       now,
@@ -226,7 +218,10 @@ describe('runChannelMaintenance: 同期', () => {
       env,
       SESSION,
       expect.objectContaining({
-        syncedMembers: { keepers: [GM_DISCORD], players: [], spectators: [] },
+        state: {
+          channels: CHANNELS,
+          synced: { keepers: [GM_DISCORD], slots: slotsOf({ 1: PL }) },
+        },
       }),
       now,
     );
@@ -280,11 +275,17 @@ describe('runChannelMaintenance: 同期', () => {
       env,
       SESSION,
       expect.objectContaining({
-        syncedMembers: {
-          keepers: [GM_DISCORD],
-          players: [],
-          spectators: [spectatorDiscord],
-        },
+        state: expect.objectContaining({
+          channels: [
+            expect.objectContaining({
+              granted: grantsOf({
+                [GM_DISCORD]: 'write',
+                [spectatorDiscord]: 'write',
+              }),
+            }),
+            CHANNELS[1],
+          ],
+        }),
       }),
       now,
     );
@@ -301,7 +302,7 @@ describe('runChannelMaintenance: 同期', () => {
       env,
       'pc1',
       PL_DISCORD,
-      expect.any(BigInt),
+      memberOverwrite('text', 'write'),
     );
   });
 
@@ -313,7 +314,17 @@ describe('runChannelMaintenance: 同期', () => {
       env,
       SESSION,
       expect.objectContaining({
-        syncedMembers: expect.objectContaining({ players: [PL_DISCORD] }),
+        state: expect.objectContaining({
+          channels: CHANNELS.map((channel) =>
+            expect.objectContaining({
+              channel_id: channel.channel_id,
+              granted: grantsOf({
+                [GM_DISCORD]: 'write',
+                [PL_DISCORD]: 'write',
+              }),
+            }),
+          ),
+        }),
       }),
       now,
     );
@@ -332,7 +343,9 @@ describe('runChannelMaintenance: 同期', () => {
     );
     const summary = await runChannelMaintenance(env, now);
     const patch = vi.mocked(updateRecord).mock.calls[0]?.[2];
-    expect(patch?.syncedMembers?.players).toEqual([PL_DISCORD]);
+    expect(patch?.state?.channels[0]?.granted).toEqual(
+      grantsOf({ [GM_DISCORD]: 'write', [PL_DISCORD]: 'write' }),
+    );
     expect(patch).not.toHaveProperty('categoryName');
     expect(summary.synced).toBe(1);
   });
@@ -351,13 +364,21 @@ describe('runChannelMaintenance: 同期', () => {
     );
   });
 
-  it('権限不足などで失敗したら記録を更新せず、次回やり直す', async () => {
+  it('途中で失敗したら、済んだところまでを記録して次回に続きを行う', async () => {
     vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(ok([confirmedPlayer]));
-    vi.mocked(grantMemberPermission).mockResolvedValue(
-      err(new DiscordApiError(403, '{"code":50013}')),
+    vi.mocked(grantMemberPermission).mockImplementation(
+      async (_env, channelId) =>
+        channelId === 'pc1'
+          ? err(new DiscordApiError(403, '{"code":50013}'))
+          : ok(undefined),
     );
     const summary = await runChannelMaintenance(env, now);
-    expect(updateRecord).not.toHaveBeenCalled();
+    const saved = vi.mocked(updateRecord).mock.calls[0]?.[2].state?.channels;
+    expect(
+      saved?.map((channel) =>
+        channel.granted.map((grant) => grant.discord_user_id),
+      ),
+    ).toEqual([[GM_DISCORD, PL_DISCORD], [GM_DISCORD]]);
     expect(touchRecords).toHaveBeenCalledWith(env, [SESSION], now);
     expect(summary.failed).toBe(1);
   });
@@ -454,20 +475,32 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     expect(summary.deletionScheduled).toBe(1);
   });
 
+  it('削除の予告は、PL 全員が見られるテキストチャンネルを優先して書く', async () => {
+    const pc = storedChannel('pc1', { audience: 'per_player', slot: 1 });
+    const cases = [
+      { channels: [pc, storedChannel('general')], target: 'general' },
+      { channels: [pc], target: 'pc1' },
+    ];
+    for (const { channels, target } of cases) {
+      vi.mocked(sendChannelMessage).mockClear();
+      vi.mocked(fetchReadyRecords).mockResolvedValue(
+        ok([record({ channels })]),
+      );
+      vi.mocked(fetchChannelSessions).mockResolvedValue(
+        ok([session({ session_phase: 'COMPLETED' })]),
+      );
+      await runChannelMaintenance(env, now);
+      expect(
+        vi.mocked(sendChannelMessage).mock.calls.map((call) => call[1]),
+      ).toEqual([target]);
+    }
+  });
+
   it('予告先のテキストチャンネルが無ければ削除予定を入れない', async () => {
     vi.mocked(fetchReadyRecords).mockResolvedValue(
       ok([
         record({
-          channels: [
-            {
-              channel_id: 'voice',
-              name: 'ボイス',
-              kind: 'voice',
-              audience: 'players',
-              slot: null,
-              assigned_discord_user_id: null,
-            },
-          ],
+          channels: [storedChannel('voice', { kind: 'voice' })],
         }),
       ]),
     );
@@ -522,7 +555,12 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     expect(updateRecord).toHaveBeenCalledWith(
       env,
       SESSION,
-      { channels: [CHANNELS[1]] },
+      {
+        state: {
+          channels: [CHANNELS[1]],
+          synced: { keepers: [GM_DISCORD], slots: slotsOf({}) },
+        },
+      },
       early,
     );
   });
@@ -560,14 +598,11 @@ describe('runChannelMaintenance: 終了後の削除', () => {
   });
 
   it('このカテゴリのボイスチャンネルに人がいれば削除を延ばす', async () => {
-    const voice: StoredChannel = {
-      channel_id: 'vc',
-      name: '全体会議',
+    const voice = storedChannel('vc', {
       kind: 'voice',
       audience: 'members',
-      slot: null,
-      assigned_discord_user_id: null,
-    };
+      granted: grantsOf({ [GM_DISCORD]: 'write' }),
+    });
     vi.mocked(fetchReadyRecords).mockResolvedValue(
       ok([
         record({
@@ -590,14 +625,11 @@ describe('runChannelMaintenance: 終了後の削除', () => {
   });
 
   it('別のボイスチャンネルにいるだけなら削除する', async () => {
-    const voice: StoredChannel = {
-      channel_id: 'vc',
-      name: '全体会議',
+    const voice = storedChannel('vc', {
       kind: 'voice',
       audience: 'members',
-      slot: null,
-      assigned_discord_user_id: null,
-    };
+      granted: grantsOf({ [GM_DISCORD]: 'write' }),
+    });
     vi.mocked(fetchReadyRecords).mockResolvedValue(
       ok([
         record({
@@ -724,6 +756,171 @@ describe('runChannelMaintenance: 作成途中の片付け', () => {
     );
     await runChannelMaintenance(env, now);
     expect(deleteStaleCreation).not.toHaveBeenCalled();
+  });
+});
+
+describe('runChannelMaintenance: 1回に収まらない量', () => {
+  const NEXT_GM = '01J00000000000000000000004';
+  const NEXT_GM_DISCORD = '300000000000000004';
+  const members = Array.from({ length: 15 }, (_, index) => `member${index}`);
+  const channelsFor = (keeper: string) =>
+    Array.from({ length: 25 }, (_, index) =>
+      storedChannel(`ch${index}`, {
+        kind: index === 0 ? 'text' : 'voice',
+        audience: 'members',
+        granted: [keeper, ...members].map((id) => ({
+          discord_user_id: id,
+          access: 'write',
+        })),
+      }),
+    );
+  const memberRows = members.map(
+    (id): SessionParticipantRow => ({
+      ...confirmedPlayer,
+      user_id: id,
+      participant_type: 'SPECTATOR',
+    }),
+  );
+  let saved: ChannelRecordRow;
+
+  beforeEach(() => {
+    saved = record({ channels: channelsFor(GM_DISCORD) });
+    vi.mocked(fetchReadyRecords).mockImplementation(async () => ok([saved]));
+    vi.mocked(updateRecord).mockImplementation(async (_env, _id, { state }) => {
+      if (state) {
+        saved = {
+          ...saved,
+          channels: state.channels,
+          synced_members: state.synced,
+        };
+      }
+      return ok(undefined);
+    });
+    vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(ok(memberRows));
+    vi.mocked(fetchDiscordIds).mockResolvedValue(
+      ok([
+        { user_id: NEXT_GM, discord_account_id: NEXT_GM_DISCORD },
+        ...members.map((id) => ({ user_id: id, discord_account_id: id })),
+      ]),
+    );
+  });
+
+  const viewersByChannel = (channels: ChannelRecordRow['channels']) =>
+    (parseChannelState({ ...saved, channels }, [])?.channels ?? []).map(
+      ({ granted }) => granted.map((grant) => grant.discord_user_id).sort(),
+    );
+
+  /** 1回の定期処理で呼んだ Discord の API の回数 */
+  const runAndCount = async (at: Date) => {
+    const calls = [
+      grantMemberPermission,
+      revokeMemberPermission,
+      deleteChannel,
+      listGuildChannels,
+      fetchUserVoiceChannelId,
+    ].map((api) => vi.mocked(api));
+    for (const api of calls) api.mockClear();
+    const summary = await runChannelMaintenance(env, at);
+    const count = calls.reduce((sum, api) => sum + api.mock.calls.length, 0);
+    return { summary, count };
+  };
+
+  it('進行役の交代は、次の処理が続きから行い、すべての権限がそろう', async () => {
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ manager_ids: [NEXT_GM], created_by_id: NEXT_GM })]),
+    );
+    const first = await runAndCount(now);
+    expect(first.summary.deferred).toBe(1);
+    expect(first.count).toBeLessThan(MAX_SUBREQUESTS);
+    const second = await runAndCount(now);
+    expect(second.summary.synced).toBe(1);
+    expect(viewersByChannel(saved.channels)).toEqual(
+      viewersByChannel(channelsFor(NEXT_GM_DISCORD)),
+    );
+    expect(first.count + second.count).toBe(52);
+  });
+
+  it('削除は、次の処理が続きから行い、すべて消えたら記録も消す', async () => {
+    saved = { ...saved, delete_after: '2026-12-08T00:00:00Z' };
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    const deleted: string[] = [];
+    vi.mocked(deleteChannel).mockImplementation(async (_env, id) => {
+      deleted.push(id);
+      return ok(undefined);
+    });
+    const first = await runAndCount(early);
+    expect(first.summary.deferred).toBe(1);
+    expect(first.count).toBeLessThan(MAX_SUBREQUESTS);
+    const second = await runAndCount(early);
+    expect(second.summary.deleted).toBe(1);
+    expect(deleted).toEqual([
+      ...channelsFor(GM_DISCORD).map((channel) => channel.channel_id),
+      'cat',
+    ]);
+    expect(deleteReadyRecord).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('runChannelMaintenance: テンプレートの編集機能を出す前の記録', () => {
+  const earlier = (assigned: string | null) =>
+    record({
+      channels: [
+        {
+          channel_id: 'general',
+          name: '一般',
+          kind: 'text',
+          audience: 'players',
+          slot: null,
+          assigned_discord_user_id: null,
+        },
+        {
+          channel_id: 'pc1',
+          name: 'PC1',
+          kind: 'text',
+          audience: 'per_player',
+          slot: 1,
+          assigned_discord_user_id: assigned,
+        },
+      ],
+      synced_members: {
+        keepers: [GM_DISCORD],
+        players: assigned === null ? [] : [assigned],
+        spectators: [],
+      },
+    });
+
+  it('参加者が増えたら、これまでと同じ権限を付ける', async () => {
+    vi.mocked(fetchReadyRecords).mockResolvedValue(ok([earlier(null)]));
+    vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(ok([confirmedPlayer]));
+    await runChannelMaintenance(env, now);
+    expect(
+      vi.mocked(grantMemberPermission).mock.calls.map((call) => call.slice(1)),
+    ).toEqual([
+      ['general', PL_DISCORD, memberOverwrite('text', 'write')],
+      ['pc1', PL_DISCORD, memberOverwrite('text', 'write')],
+    ]);
+  });
+
+  it('変化が無ければ、権限も記録も変えない', async () => {
+    vi.mocked(fetchReadyRecords).mockResolvedValue(ok([earlier(PL_DISCORD)]));
+    vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(ok([confirmedPlayer]));
+    await runChannelMaintenance(env, now);
+    expect(grantMemberPermission).not.toHaveBeenCalled();
+    expect(revokeMemberPermission).not.toHaveBeenCalled();
+    expect(updateRecord).not.toHaveBeenCalled();
+  });
+
+  it('削除も続けて行う', async () => {
+    vi.mocked(fetchReadyRecords).mockResolvedValue(
+      ok([{ ...earlier(PL_DISCORD), delete_after: '2026-12-08T00:00:00Z' }]),
+    );
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    const summary = await runChannelMaintenance(env, early);
+    expect(summary.deleted).toBe(1);
   });
 });
 

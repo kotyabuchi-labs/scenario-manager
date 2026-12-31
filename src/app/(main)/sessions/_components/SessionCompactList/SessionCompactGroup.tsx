@@ -84,9 +84,7 @@ export const SessionCompactGroup = ({
       ) : null}
       {hasError ? (
         <div role="alert" className={styles.compactList_notice}>
-          <p>
-            セッションの一覧を取得できませんでした。もう一度お試しください。
-          </p>
+          <p>セッションの一覧を取得できませんでした</p>
           <RetryButton
             onClick={() => void query.refetch({ cancelRefetch: false })}
             loading={isRetrying}

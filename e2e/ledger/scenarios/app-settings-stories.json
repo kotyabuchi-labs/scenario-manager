@@ -1,0 +1,162 @@
+[
+  {
+    "scenarioId": "app-settings-stories",
+    "title": "アプリ設定の並び方と操作",
+    "cases": [
+      {
+        "caseId": "storybook-app-settings-layout-desktop",
+        "title": "PC のアプリ設定は、目次を左、設定の欄を右に並べ、目次から欄へ移れる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:ecd505c457cba7e67f8d1203d7b790e77069a12e917b9f212f237fc8dabc7fb1",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e875ff547458af0c4ddd6b1dc8ff3b5773fd2fa261f12725f434aa7baf4efe33",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.layout.pc"]
+      },
+      {
+        "caseId": "storybook-app-settings-layout-mobile",
+        "title": "スマホのアプリ設定は、目次を出さず、題名の下に設定の欄を1列に並べる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "page:src/app/(main)/settings/page.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.layout.mobile"]
+      },
+      {
+        "caseId": "storybook-app-settings-tone",
+        "title": "配色の見本を選ぶと、画面の主色が変わり、見本の色は配色ごとに違う",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:0823ea3ce27f7918a50326e3690dbdb6daa10df7d6d7dfd33bf056ca233d35ea",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "tone-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-app-settings-actions",
+        "title": "アプリ設定でDM通知を切り替え、ログアウトする",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:b155f0ea7e50adeb8a45caa47774ffe12c8b097016e3cf528728f51a19e1d4cb",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "actions-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-app-settings-dm-kinds",
+        "title": "DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:48f3fd446a11c6cdb760d887a863e91beb044304fba5ce9d95e4f88e9b54339c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:abd4d6ee3ea79ad11d803ddf5016ccc7984b5be2c59fbbc5d0a92513ba877f26",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c1a60e13df8fd3c42b27f5561da891a020e94fa77fc63fc598d8441babca82f7",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:d32cb25d5ffa7830c036c9616488de8ac6f8bd241e0afbf9865a2c203dd6bb35",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

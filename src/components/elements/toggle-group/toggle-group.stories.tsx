@@ -184,12 +184,37 @@ export const Wrapped: Story = {
   },
 };
 
+const optionItems: ToggleItem[] = Array.from({ length: 8 }, (_, index) => ({
+  value: `${index + 1}`,
+  item: `PC${index + 1}`,
+  label: `PC${index + 1}`,
+}));
+
+/** 1つずつ離れたボタン形の選択肢。同じ幅で4列に並べる。 */
+export const Option: Story = {
+  name: 'ボタン形',
+  args: {
+    variant: 'option',
+    size: 'md',
+    multiple: true,
+    items: optionItems,
+    defaultValue: ['1', '2'],
+    className: css({ width: '96' }),
+  },
+};
+
+/** 文字の幅に合わせて並べ、入りきらなければ折り返す。 */
+export const OptionHug: Story = {
+  name: 'ボタン形・文字の幅',
+  args: { ...Option.args, size: 'xs', itemWidth: 'hug' },
+};
+
 export const SizesAndVariants: Story = {
   name: 'サイズとバリエーション',
   args: { items: textItems },
   render: () => (
     <Grid columns={{ base: 1, md: 2 }} gap="3">
-      {(['default', 'wrapped'] as const).map((variant) => (
+      {(['default', 'wrapped', 'option'] as const).map((variant) => (
         <VStack key={variant} alignItems="stretch" gap="3">
           {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
             <div key={size}>

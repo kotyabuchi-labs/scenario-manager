@@ -32,7 +32,6 @@ const inputSchema = z.object({
       viewport: z
         .object({
           options: z.record(z.string(), z.unknown()).optional(),
-          defaultViewport: z.string().optional(),
         })
         .optional(),
     })
@@ -56,8 +55,7 @@ export const resolveViewport = (input: {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return DEFAULT_VIEWPORT;
   const { storyGlobals, parameters } = parsed.data;
-  const name =
-    storyGlobals.viewport?.value ?? parameters.viewport?.defaultViewport;
+  const name = storyGlobals.viewport?.value;
   if (isNil(name)) return DEFAULT_VIEWPORT;
   const option = viewportOptionSchema.safeParse(
     parameters.viewport?.options?.[name],

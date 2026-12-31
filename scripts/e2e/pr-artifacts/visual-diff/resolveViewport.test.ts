@@ -38,24 +38,6 @@ describe('resolveViewport', () => {
     ).toEqual({ width: 844, height: 390, label: 'スマホ 390 × 844（横）' });
   });
 
-  it('旧形式の defaultViewport も読む', () => {
-    expect(
-      resolveViewport({
-        storyGlobals: {},
-        parameters: { viewport: { options, defaultViewport: 'desktop1920' } },
-      }),
-    ).toMatchObject({ width: 1920, height: 1080 });
-  });
-
-  it('globals の指定を defaultViewport より優先する', () => {
-    expect(
-      resolveViewport({
-        storyGlobals: { viewport: { value: 'smartphone390' } },
-        parameters: { viewport: { options, defaultViewport: 'desktop1920' } },
-      }),
-    ).toMatchObject({ width: 390 });
-  });
-
   it.each([
     ['指定が無い', { storyGlobals: {}, parameters: {} }],
     [

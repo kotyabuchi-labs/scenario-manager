@@ -2,7 +2,7 @@ import { defineSlotRecipe } from '@pandacss/dev';
 
 import { controlSizes, segmentSizes } from '../control';
 
-/** 等幅または折り返しのセグメント。 */
+/** 等幅または折り返しのセグメントと、1つずつ離れたボタン形の選択肢。 */
 export const toggleGroup = defineSlotRecipe({
   className: 'toggleGroup',
   slots: ['root', 'item'],
@@ -47,7 +47,8 @@ export const toggleGroup = defineSlotRecipe({
           flexGrow: '1',
           flexShrink: '0',
           flexBasis: '0',
-          minW: '10',
+          // 等幅に割っても、文字の長い項目の左右の余白を px より狭くしない
+          minW: 'max',
           color: 'text.secondary',
           '&[data-state=on]': {
             bg: 'white',
@@ -93,6 +94,22 @@ export const toggleGroup = defineSlotRecipe({
           },
         },
       },
+      option: {
+        root: { gap: '1.5', p: '0' },
+        item: {
+          borderWidth: 'hairline',
+          borderStyle: 'solid',
+          borderColor: 'transparent',
+          bg: 'bg.sunken',
+          color: 'text.title',
+          fontSize: 'sm',
+          '&[data-state=on]': {
+            borderColor: 'primary.text',
+            bg: 'bg.cardHover',
+          },
+          '&:hover:not([data-state=on]):not(:disabled)': { bg: 'bg.muted' },
+        },
+      },
     },
     /** 項目の幅。equal は同じ幅にそろえ、hug は文字の幅に合わせる。 */
     itemWidth: {
@@ -107,5 +124,22 @@ export const toggleGroup = defineSlotRecipe({
       },
     },
   },
+  compoundVariants: [
+    {
+      variant: 'option',
+      itemWidth: 'equal',
+      css: {
+        root: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)' },
+      },
+    },
+    {
+      variant: 'option',
+      itemWidth: 'hug',
+      css: {
+        root: { display: 'flex', flexWrap: 'wrap' },
+        item: { minW: '13', px: '2.5' },
+      },
+    },
+  ],
   defaultVariants: { itemWidth: 'equal' },
 });

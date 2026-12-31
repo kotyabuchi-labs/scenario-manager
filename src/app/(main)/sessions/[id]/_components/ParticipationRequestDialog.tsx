@@ -7,7 +7,7 @@ import { PaperPlaneTilt } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { applyToSessionAction } from '../actions';
-import { APPLICATION_NOT_SENT_SUMMARY } from '../messages';
+import { APPLICATION_FAILED_MESSAGE } from '../messages';
 import {
   type ParticipationRequestValues,
   participationRequestSchema,
@@ -107,7 +107,7 @@ export const ParticipationRequestDialog = ({
         reset();
         onOpenChange({ open: false });
       } else if (isLoginExpired(result.error)) {
-        keepDraftForLogin(APPLICATION_NOT_SENT_SUMMARY, data);
+        keepDraftForLogin(APPLICATION_FAILED_MESSAGE, data);
       } else {
         setServerError(result.error.message);
       }
@@ -125,7 +125,6 @@ export const ParticipationRequestDialog = ({
       showCloseButton={!isPending}
       closeOnEscape={!isPending}
       title="セッションに参加申請"
-      description="希望する参加枠を選択してください"
       alert={serverError}
       footer={
         <>
@@ -196,7 +195,9 @@ export const ParticipationRequestDialog = ({
                   value={option.value}
                   className={styles.participantTypeCard_radio}
                   aria-labelledby={labelId}
-                  aria-describedby={descriptionId}
+                  aria-describedby={
+                    isNil(option.description) ? undefined : descriptionId
+                  }
                   {...register('participantType')}
                 />
                 <span className={styles.participantTypeCard_content}>
@@ -206,12 +207,14 @@ export const ParticipationRequestDialog = ({
                   >
                     {option.label}として参加
                   </strong>
-                  <span
-                    id={descriptionId}
-                    className={styles.participantTypeCard_description}
-                  >
-                    {option.description}
-                  </span>
+                  {isNil(option.description) ? null : (
+                    <span
+                      id={descriptionId}
+                      className={styles.participantTypeCard_description}
+                    >
+                      {option.description}
+                    </span>
+                  )}
                 </span>
               </label>
             );
@@ -222,14 +225,11 @@ export const ParticipationRequestDialog = ({
         <div className={styles.dialog_field}>
           <label htmlFor={messageId} className={styles.dialog_label}>
             一言メッセージ
-            <span className={styles.optionalBadge} aria-hidden>
-              任意
-            </span>
           </label>
           <Textarea
             id={messageId}
             {...register('applicationMessage')}
-            placeholder="よろしくお願いします！"
+            placeholder="例: エモクロアは3回目です。探索が好きなので楽しみにしています！"
             maxLength={MESSAGE_MAX_LENGTH}
             rows={3}
             aria-describedby={

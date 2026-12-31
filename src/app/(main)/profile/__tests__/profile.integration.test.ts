@@ -2,8 +2,7 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
-import { updateDiscordDmPreference, updateProfile } from '../actions';
-import { getProfileViewModel } from '../viewModel';
+import { updateProfile } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
@@ -12,11 +11,13 @@ import {
   withUserRowRemoved,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { updateDiscordDmPreference } from '@/app/(main)/settings/actions';
 import { getUserViewModel } from '@/app/(main)/users/[id]/viewModel';
 import {
   checkUserNameAvailability,
   registerUser,
 } from '@/components/blocks/SignupModal/actions';
+import { getOwnProfile } from '@/lib/ownProfile';
 
 import type { TestContext } from 'vitest';
 import type {
@@ -59,8 +60,8 @@ const asUser = <T>(
   );
 
 /** 利用者のページを本人が開いたときに、画面へ渡る利用者の表示データ。 */
-const openUserPage = async (userId: string) => {
-  const result = await getUserViewModel(userId);
+const openUserPage = async (userName: string) => {
+  const result = await getUserViewModel(`@${userName}`);
   if (!result.success) throw result.error;
   return result.data?.user;
 };
@@ -151,14 +152,10 @@ describe.sequential('プロフィールの更新', () => {
             await asUser(fixture, 'creator-only', () => updateProfile(input)),
           ).toEqual({ success: true, data: undefined });
 
-          const settings = await asUser(
-            fixture,
-            'creator-only',
-            getProfileViewModel,
-          );
+          const settings = await asUser(fixture, 'creator-only', getOwnProfile);
           expect(settings).toMatchObject({ status: 'registered', user: saved });
           expect(
-            await asUser(fixture, 'creator-only', () => openUserPage(userId)),
+            await asUser(fixture, 'creator-only', () => openUserPage(userName)),
           ).toMatchObject(saved);
         }
         expect(await others()).toEqual(before);
@@ -481,7 +478,7 @@ describe.sequential('初回の登録', () => {
           const result = await registerUser(first);
           if (!result.success) throw new Error(result.error);
 
-          expect(await openUserPage(result.userId)).toMatchObject({
+          expect(await openUserPage(first.userName)).toMatchObject({
             userName: first.userName,
             nickname: first.nickname,
             bio: first.bio,

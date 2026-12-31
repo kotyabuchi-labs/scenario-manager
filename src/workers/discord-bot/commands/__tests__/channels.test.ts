@@ -14,6 +14,7 @@ import { routeInteraction } from '../../interactions';
 import {
   fetchAppUserIdByDiscordId,
   fetchManagedSessions,
+  fetchOwnTemplates,
 } from '../channelsRepository';
 
 import { waitUntil } from 'cloudflare:workers';
@@ -26,6 +27,7 @@ vi.mock('cloudflare:workers', () => ({ waitUntil: vi.fn() }));
 vi.mock('../channelsRepository', () => ({
   fetchAppUserIdByDiscordId: vi.fn(),
   fetchManagedSessions: vi.fn(),
+  fetchOwnTemplates: vi.fn(),
 }));
 vi.mock('../../discordApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../discordApi')>()),
@@ -112,7 +114,7 @@ beforeEach(() => {
 });
 
 describe('/channels', () => {
-  it('遅延応答を返し、裏で作成して結果に置き換える', async () => {
+  it('遅延応答を返し、裏で標準の構成で作成して結果に置き換える', async () => {
     const response = await routeInteraction(command(), env);
     expect(response).toEqual({
       type: InteractionResponseType.DeferredChannelMessageWithSource,
@@ -133,13 +135,15 @@ describe('/channels', () => {
     expect(vi.mocked(editOriginalResponse).mock.calls[0]?.[2]).toContain('1人');
   });
 
-  it('テンプレートを指定できる', async () => {
-    await routeInteraction(command(SESSION, 'simple'), env);
-    await Promise.all(pending);
-    expect(createSessionChannels).toHaveBeenCalledWith(
-      env,
-      expect.objectContaining({ templateId: 'simple' }),
-    );
+  it('既定のテンプレートと自分のテンプレートを指定できる', async () => {
+    for (const templateId of ['simple', '01J00000000000000000000003']) {
+      await routeInteraction(command(SESSION, templateId), env);
+      await Promise.all(pending);
+      expect(createSessionChannels).toHaveBeenLastCalledWith(
+        env,
+        expect.objectContaining({ templateId }),
+      );
+    }
   });
 
   it('不明なテンプレートは作成しない', async () => {
@@ -205,5 +209,65 @@ describe('/channels のオートコンプリート', () => {
     expect(response).toMatchObject({
       data: { choices: [{ name: expect.stringContaining('未連携') }] },
     });
+  });
+
+  const TEMPLATE = '01J00000000000000000000003';
+  /** テンプレートの欄に入力しているときの候補の名前と値 */
+  const completeTemplate = async (query: string) => {
+    const response = await routeInteraction(
+      {
+        ...autocomplete(''),
+        data: {
+          name: 'channels',
+          type: ApplicationCommandType.ChatInput,
+          options: [
+            {
+              name: 'session',
+              type: ApplicationCommandOptionType.String,
+              value: SESSION,
+            },
+            {
+              name: 'template',
+              type: ApplicationCommandOptionType.String,
+              value: query,
+              focused: true,
+            },
+          ],
+        },
+      } as unknown as APIInteraction,
+      env,
+    );
+    return response.type ===
+      InteractionResponseType.ApplicationCommandAutocompleteResult
+      ? (response.data.choices ?? []).map(({ name, value }) => [name, value])
+      : [];
+  };
+
+  it(
+    'テンプレートの候補に、既定の3種と自分のテンプレートを出し、入力した文字で絞り込む',
+    { meta: { criteria: ['discord.channels.select.choices'] } },
+    async () => {
+      vi.mocked(fetchOwnTemplates).mockResolvedValue(
+        ok([{ template_id: TEMPLATE, name: '秘匿HO用 Simple' }]),
+      );
+      expect(await completeTemplate('')).toEqual([
+        ['標準（一般・共通情報・PC別・観戦・解説・VC2つ）', 'standard'],
+        ['シンプル（一般・PC別・VC1つ）', 'simple'],
+        ['テキストのみ（一般・共通情報・PC別）', 'text_only'],
+        ['秘匿HO用 Simple', TEMPLATE],
+      ]);
+      expect(fetchOwnTemplates).toHaveBeenCalledWith(env, DISCORD_USER);
+      expect(await completeTemplate('simple')).toEqual([
+        ['秘匿HO用 Simple', TEMPLATE],
+      ]);
+      expect(await completeTemplate('標準')).toEqual([
+        ['標準（一般・共通情報・PC別・観戦・解説・VC2つ）', 'standard'],
+      ]);
+    },
+  );
+
+  it('自分のテンプレートを読み込めなくても、既定の候補は出す', async () => {
+    vi.mocked(fetchOwnTemplates).mockResolvedValue(err(new Error('db')));
+    expect(await completeTemplate('')).toHaveLength(3);
   });
 });

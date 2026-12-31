@@ -119,7 +119,6 @@ export const ScenarioSearchModal = ({
         canKeeper: boolean;
         ownedByMembers: boolean;
       },
-      allowEmpty = false,
       immediate = false,
     ) => {
       if (timerRef.current) {
@@ -134,11 +133,6 @@ export const ScenarioSearchModal = ({
         startTransition(async () => {
           const scenarioId = extractScenarioId(idInput);
           if (idInput.trim().length > 0 && !scenarioId) {
-            setResults([]);
-            setSelectedId(null);
-            return;
-          }
-          if (!scenarioId && name.trim() === '' && !sysId && !allowEmpty) {
             setResults([]);
             setSelectedId(null);
             return;
@@ -179,7 +173,7 @@ export const ScenarioSearchModal = ({
 
   useEffect(() => {
     if (open && !wasOpenRef.current) {
-      doSearch(idOrUrl, query, systemId, smartFilters, true, true);
+      doSearch(idOrUrl, query, systemId, smartFilters, true);
     }
     wasOpenRef.current = open;
   }, [open, idOrUrl, query, systemId, smartFilters, doSearch]);
@@ -212,7 +206,7 @@ export const ScenarioSearchModal = ({
 
   const handleRetry = () => {
     focusTargetRef.current = isIdMode ? 'id' : 'name';
-    doSearch(idOrUrl, query, systemId, smartFilters, true, true);
+    doSearch(idOrUrl, query, systemId, smartFilters, true);
   };
 
   const handleConfirm = () => {
@@ -319,6 +313,12 @@ export const ScenarioSearchModal = ({
         <div className={styles.searchPanel}>
           <div className={styles.searchFields}>
             <div className={styles.searchField}>
+              <label
+                htmlFor="scenario-id-or-url-input"
+                className={styles.searchLabel}
+              >
+                シナリオIDまたは詳細URL
+              </label>
               <Input
                 id="scenario-id-or-url-input"
                 ref={idInputRef}
@@ -328,7 +328,7 @@ export const ScenarioSearchModal = ({
                 value={idOrUrl}
                 onChange={handleIdOrUrlChange}
                 onKeyDown={handleCandidateKeyDown}
-                placeholder="シナリオIDまたは詳細URLで検索"
+                placeholder="例: https://…/scenarios/01J…"
                 aria-label="シナリオIDまたは詳細URLで検索"
                 prefix={<MagnifyingGlassIcon size={16} aria-hidden="true" />}
                 suffix={
@@ -351,6 +351,12 @@ export const ScenarioSearchModal = ({
               />
             </div>
             <div className={styles.searchField}>
+              <label
+                htmlFor="scenario-search-input"
+                className={styles.searchLabel}
+              >
+                シナリオ名
+              </label>
               <Input
                 id="scenario-search-input"
                 ref={nameInputRef}
@@ -360,7 +366,7 @@ export const ScenarioSearchModal = ({
                 value={query}
                 onChange={handleQueryChange}
                 onKeyDown={handleCandidateKeyDown}
-                placeholder="シナリオ名で検索"
+                placeholder="例: 夜明けのない図書館"
                 aria-label="シナリオ名で検索"
                 disabled={isIdMode}
                 prefix={<MagnifyingGlassIcon size={16} aria-hidden="true" />}
@@ -426,6 +432,9 @@ export const ScenarioSearchModal = ({
           </div>
         </div>
 
+        {results.length > 0 && !isIdMode && query.trim() === '' ? (
+          <h3 className={styles.scenarioList_heading}>新着シナリオ</h3>
+        ) : null}
         {results.length > 0 ? (
           <div
             ref={listRef}
@@ -494,9 +503,7 @@ export const ScenarioSearchModal = ({
           <SearchFailure message={failureMessage} onRetry={handleRetry} />
         ) : (
           <p className={styles.scenarioList_empty}>
-            {idOrUrl.length > 0 || query.length > 0
-              ? '該当するシナリオが見つかりません'
-              : 'シナリオ名またはID/URLを入力して検索してください'}
+            該当するシナリオが見つかりません
           </p>
         )}
         {/* 検索欄で ↑↓ を押して選んだときも、選んだシナリオを読み上げる */}

@@ -2,7 +2,11 @@ import * as editorStyles from './AvailabilityTimeBlockEditor/styles';
 import * as calendarStyles from './BaseAvailabilityCalendar/styles';
 import * as dayTimelineStyles from './DayTimeline/styles';
 import * as submitStyles from './SubmitWorkspaceLayout/styles';
-import { loadingCalendarNext, sectionStack } from './styles';
+import {
+  loadingCalendarGrid,
+  loadingCalendarNext,
+  sectionStack,
+} from './styles';
 import * as workspaceStyles from './WorkspaceLayoutFrame/styles';
 import * as stickyStyles from './WorkspaceStickyBar/styles';
 
@@ -11,8 +15,6 @@ import * as calendarGridStyles from '@/components/blocks/ScheduleCalendar/styles
 import { Skeleton } from '@/components/elements/skeleton';
 import { token } from '@/styled-system/tokens';
 
-const DAYS_OF_WEEK = [0, 1, 2, 3, 4, 5, 6];
-const WEEKS = [0, 1, 2, 3, 4];
 const TIME_FIELDS = ['start', 'end'];
 const ROWS = ['first', 'second', 'third'];
 
@@ -54,27 +56,8 @@ export const ScheduleWorkspaceSkeleton = ({
             withA11y={false}
           />
           <div className={calendarGridStyles.calendar_month_grid}>
-            <div className={calendarGridStyles.calendar_weekdays}>
-              {DAYS_OF_WEEK.map((day) => (
-                <div key={day} className={calendarGridStyles.calendar_weekday}>
-                  <Skeleton width={16} height={12} withA11y={false} />
-                </div>
-              ))}
-            </div>
-            <div className={calendarGridStyles.calendar_weeks}>
-              {WEEKS.map((week) => (
-                <div key={week} className={calendarGridStyles.calendar_week}>
-                  {DAYS_OF_WEEK.map((day) => (
-                    <div key={day} className={calendarGridStyles.calendar_day}>
-                      <Skeleton
-                        variant="rectangle"
-                        height="auto"
-                        withA11y={false}
-                      />
-                    </div>
-                  ))}
-                </div>
-              ))}
+            <div className={loadingCalendarGrid}>
+              <Skeleton variant="rectangle" height="100%" withA11y={false} />
             </div>
           </div>
         </div>

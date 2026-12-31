@@ -1,5 +1,6 @@
 import { filterByCategory } from '../../filterByCategory';
 import { NOTIFICATION_CATEGORY_FILTERS } from '../../searchParams';
+import { NOTIFICATION_CATEGORY_NAMES } from '../notificationCategoryNames';
 import * as styles from './styles';
 
 import {
@@ -7,27 +8,23 @@ import {
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
 import { Badge } from '@/components/elements/badge';
-import { Divider } from '@/components/elements/Divider';
 import { SelectionIndicator } from '@/components/elements/selection-indicator';
 import { host } from '@/components/elements/selection-indicator/styles';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { NotificationItem } from '../../interface';
-import type { NotificationCategory } from '../../searchParams';
+import type {
+  NotificationCategory,
+  NotificationCategorySelection,
+} from '../../searchParams';
 
 type NotificationCategoriesProps = {
   notifications: NotificationItem[];
-  selected: NotificationCategory;
+  selected: NotificationCategorySelection;
   onSelect: (category: NotificationCategory) => void;
 };
 
-const CATEGORY_NAMES = {
-  all: 'すべて',
-  session: 'セッション',
-  feedback: 'フィードバック',
-} as const satisfies Record<NotificationCategory, string>;
-
-/** 通知の画面の左の列。種類ごとの件数を出し、押した種類で一覧を絞り込む。 */
+/** 通知の画面の左の列（2列に並ぶ幅だけ）。種類ごとの件数を出し、押した種類で一覧を絞り込む。 */
 export const NotificationCategories = ({
   notifications,
   selected,
@@ -57,7 +54,7 @@ export const NotificationCategories = ({
                 onClick={() => onSelect(category)}
               >
                 <span className={underlineLabel}>
-                  {CATEGORY_NAMES[category]}
+                  {NOTIFICATION_CATEGORY_NAMES[category]}
                 </span>
                 <Badge size="sm" variant="muted">
                   {countOf(category)}
@@ -66,10 +63,6 @@ export const NotificationCategories = ({
             </li>
           ))}
         </ul>
-        <Divider />
-        <p className={styles.categories_note}>
-          通知は届いてから半年たつと消えます。押すと既読になり、その画面へ移ります。最初は未読の通知だけを出します。
-        </p>
       </div>
     </BrowsePanel>
   );

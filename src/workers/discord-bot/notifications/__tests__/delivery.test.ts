@@ -160,11 +160,13 @@ beforeEach(() => {
         user_id: 'u1',
         discord_account_id: 'starts-soon',
         discord_dm_enabled: true,
+        notification_opt_outs: [],
       },
       {
         user_id: 'u2',
         discord_account_id: 'not-submitted',
         discord_dm_enabled: true,
+        notification_opt_outs: [],
       },
     ]),
   );

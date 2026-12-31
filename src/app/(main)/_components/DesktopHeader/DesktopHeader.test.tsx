@@ -38,6 +38,7 @@ const loggedInAuth: AuthContextType = {
   ...loggedOutAuth,
   user: {
     userId: 'u_1',
+    userName: 'haruka',
     discordId: 'd_1',
     nickname: 'はるか',
     avatar: null,
@@ -96,11 +97,13 @@ describe('DesktopHeader', () => {
     ['/recruitments', '募集'],
     ['/feedback', 'フィードバック'],
     ['/feedback/example', 'フィードバック'],
-    ['/users/u_1', 'ユーザー'],
+    ['/users/@taro', 'ユーザー'],
     ['/about', 'サービスについて'],
     ['/privacy', 'プライバシーポリシー'],
     ['/terms', '利用規約'],
-    ['/profile', '設定'],
+    ['/profile', 'プロフィール設定'],
+    ['/settings', 'アプリ設定'],
+    ['/settings/channel-templates', 'アプリ設定'],
     ['/sessions/example/schedule/availability', 'セッション'],
     ['/sessions/example/schedule/confirm', 'セッション'],
   ])('%s の区分名に %s を表示する', (pathname, label) => {
@@ -278,19 +281,26 @@ describe('DesktopHeader', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('アバターを押すとプロフィール設定とログアウトのメニューが開く', async () => {
-      const user = userEvent.setup();
-      renderHeader(<DesktopHeader />);
-      await user.click(
-        screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
-      );
-      expect(
-        await screen.findByRole('menuitem', { name: 'プロフィール設定' }),
-      ).toHaveAttribute('href', '/profile');
-      expect(
-        screen.getByRole('menuitem', { name: 'ログアウト' }),
-      ).toBeInTheDocument();
-    });
+    it(
+      'アバターを押すとプロフィール設定・アプリ設定・ログアウトのメニューが開く',
+      { meta: { criteria: ['settings.entry.menus#avatar-menu'] } },
+      async () => {
+        const user = userEvent.setup();
+        renderHeader(<DesktopHeader />);
+        await user.click(
+          screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),
+        );
+        expect(
+          await screen.findByRole('menuitem', { name: 'プロフィール設定' }),
+        ).toHaveAttribute('href', '/profile');
+        expect(
+          screen.getByRole('menuitem', { name: 'アプリ設定' }),
+        ).toHaveAttribute('href', '/settings');
+        expect(
+          screen.getByRole('menuitem', { name: 'ログアウト' }),
+        ).toBeInTheDocument();
+      },
+    );
 
     it('ログアウトを選ぶとログアウト処理を呼ぶ', async () => {
       vi.mocked(logout).mockResolvedValue(ok(undefined));
@@ -306,7 +316,7 @@ describe('DesktopHeader', () => {
     });
 
     const LOGOUT_FAILED =
-      'ログアウトに失敗しました。時間をおいてもう一度お試しください';
+      'ログアウトできませんでした。時間をおいてもう一度お試しください';
     const selectLogout = async (user: ReturnType<typeof userEvent.setup>) => {
       await user.click(
         screen.getByRole('button', { name: 'ユーザーメニュー: はるか' }),

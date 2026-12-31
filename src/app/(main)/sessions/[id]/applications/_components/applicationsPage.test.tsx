@@ -339,7 +339,9 @@ describe('参加申請の管理画面を開ける人', () => {
         SessionsErrorPage,
       );
 
-      expect(screen.getByRole('alert')).toHaveTextContent('取得に失敗しました');
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'セッションを取得できませんでした',
+      );
       expect(screen.getByRole('button', { name: '再試行' })).toBeEnabled();
     },
   );
@@ -360,14 +362,21 @@ describe('参加申請の一覧', () => {
 
   it(
     'カードに申請者へのリンク・申請日時・枠・一言メッセージを出す',
-    { meta: { criteria: ['sessions.participation.review.card'] } },
+    {
+      meta: {
+        criteria: [
+          'users.url.site-links#applicant',
+          'sessions.participation.review.card',
+        ],
+      },
+    },
     async () => {
       await open();
 
       const withMessage = within(card('かすみ'));
       expect(withMessage.getByRole('link', { name: 'かすみ' })).toHaveAttribute(
         'href',
-        `/users/${kasumi.userId}`,
+        `/users/@${kasumi.user.userName}`,
       );
       expect(withMessage.getByText('3月1日 19:00')).toBeVisible();
       expect(withMessage.getByText('PL')).toBeVisible();

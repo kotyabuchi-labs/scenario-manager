@@ -1,0 +1,18 @@
+language js
+
+// 何も確かめずに通るテスト・流れないテストを残さない。
+// DB に繋がらないと expect(true).toBe(true) で抜けて通るテストと、中身の無い it.skip が、何も確かめないまま残っていた（Issue #27）。
+or {
+  `expect($actual).$matcher($_)` where {
+    $actual <: r"^(?:true|false|null|undefined|-?[0-9.]+|'[^']*'|\"[^\"]*\")$",
+    register_diagnostic(span=$actual, message="決まった値どうしを比べても、実装が壊れたときに落ちません。実装が返した値を expect に渡してください。前提がそろわないときは、通さずに失敗させてください", severity="error")
+  },
+  or {
+    `$test.$modifier($...)`,
+    `$test.$modifier.each($...)`
+  } where {
+    $test <: r"^(?:it|test|describe)$",
+    $modifier <: r"^(?:skip|todo)$",
+    register_diagnostic(span=$modifier, message="skip・todo のテストは何も確かめないまま残ります。確かめる中身を書くか、ほかのテストが同じことを確かめているなら消してください。後で書くものは Issue に残してください", severity="error")
+  }
+}

@@ -855,23 +855,39 @@ export const NOTIFICATION_CASES: Readonly<
     ...USER_ROW_SESSION,
   },
   // Discord DM通知の設定。セッションは使わないが、fixture の既定の参加者のまま作る
-  'profile-dm-save': {
+  'settings-dm-save': {
     operators: { 'creator-only': 'creator-only' },
     ...USER_ROW_SESSION,
   },
-  'profile-dm-guest-deny': {
+  'settings-dm-guest-deny': {
     operators: { anonymous: 'anonymous' },
     ...USER_ROW_SESSION,
   },
-  'profile-dm-own-only': {
+  'settings-dm-own-only': {
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
   },
-  'profile-dm-invalid': {
+  'settings-dm-invalid': {
     operators: { 'creator-only': 'creator-only' },
     ...USER_ROW_SESSION,
   },
-  'profile-dm-atomic': {
+  'settings-dm-atomic': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-dm-kind-save': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-dm-kind-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-dm-kind-own-only': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-dm-kind-invalid': {
     operators: { 'creator-only': 'creator-only' },
     ...USER_ROW_SESSION,
   },
@@ -938,6 +954,10 @@ export const NOTIFICATION_CASES: Readonly<
     ...USER_ROW_SESSION,
   },
   'discord-dm-opt-in': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-dm-kind-opt-out': {
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },

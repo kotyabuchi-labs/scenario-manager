@@ -20,7 +20,7 @@ Bot の通知送信、通知記録、チャンネル作成と失敗時の復旧�
 
 ### 範囲外
 
-通知の種類・送信時刻、チャンネル構成、Discordアカウントとの連携条件。
+通知の種類・送信時刻、チャンネル構成（[requirements-discord-channels.md](requirements-discord-channels.md)）、Discordアカウントとの連携条件。
 
 ## 4. 利用者の流れ
 

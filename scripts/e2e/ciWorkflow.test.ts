@@ -2,9 +2,9 @@ import { expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { ciShardIdSchema } from './ciPartitionSchema';
-import { QUALITY_CHECK_NAMES } from './qualityChecks';
+import { QUALITY_CHECK_NAMES, unitShardChecks } from './qualityChecks';
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const workflow = readFileSync(
@@ -29,7 +29,12 @@ it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キ�
       .flatMap((item) => item.split(' '));
   expect(condition).toBe("github.event_name == 'merge_group'");
   expect(checks(queue)).toEqual(['check:ci', 'typecheck', 'test:e2e-tools']);
-  expect(checks(all)).toEqual([...QUALITY_CHECK_NAMES]);
+  expect(checks(all)).toEqual(
+    QUALITY_CHECK_NAMES.flatMap((check) =>
+      check === 'test:unit' ? Object.keys(unitShardChecks) : [check],
+    ),
+  );
+  expect(Object.values(unitShardChecks)).toEqual(['1/2', '2/2']);
   expect(workflow.match(/qualityCheckCli\.ts/gu)).toHaveLength(1);
 });
 
@@ -82,4 +87,88 @@ it('全shardをplannerの空判定で起動し、同attemptの成果物をgate�
     );
     expect(aggregate).toContain(`path: test-results/ci/${id}`);
   }
+});
+
+it('専用Supabaseを使うjobは、準備の前にイメージの先取りを裏で始める', () => {
+  // 後の手順で始めると、起動のときに取得を待つ。裏で動かせば、先取りの失敗ではjobが落ちず、CLIが取り直す。
+  const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
+  const usesSupabase = jobs.filter((job) => job.includes('setup-supabase\n'));
+  expect(usesSupabase).toHaveLength(7);
+  for (const job of usesSupabase)
+    expect(job).toMatch(
+      /^ {6}- \*checkout\n(?: {6}#.*\n)* {6}- [*&]prefetch-images$/mu,
+    );
+  expect(
+    workflow.match(/^ {8}run: .*prefetch-supabase-images\.sh .*$/gmu),
+  ).toEqual([
+    '        run: nohup bash scripts/ci/prefetch-supabase-images.sh > "$RUNNER_TEMP/supabase-images.log" 2>&1 &',
+  ]);
+});
+
+it('各ownerの成功証跡をgateに転送する', () => {
+  const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
+  const aggregate = jobs.find((job) => job.startsWith('e2e-aggregate:'));
+  for (const id of ciShardIdSchema.options) {
+    const job = jobs.find((block) => block.startsWith(`e2e-${id}:\n`));
+    expect(job).toMatch(
+      new RegExp(
+        `uses: actions/upload-artifact@.+\n        with:\n          name: e2e-${id}-`,
+        'u',
+      ),
+    );
+    expect(aggregate).toMatch(
+      new RegExp(
+        `uses: actions/download-artifact@.+\n        with:\n          name: e2e-${id}-`,
+        'u',
+      ),
+    );
+  }
+});
+
+it('外部のActionは、版をコメントに書いたコミットのSHAで固定する', () => {
+  // タグやブランチの指定は、あとから別の中身に付け替えられる。更新はDependabotのPRで受け取る。
+  const files = ['.github/workflows', '.github/actions'].flatMap((directory) =>
+    readdirSync(join(process.cwd(), directory), {
+      recursive: true,
+      encoding: 'utf8',
+    })
+      .filter((name) => /\.ya?ml$/u.test(name))
+      .map((name) => join(directory, name)),
+  );
+  const uses = files.flatMap((file) =>
+    readFileSync(join(process.cwd(), file), 'utf8')
+      .split('\n')
+      .filter((line) => /^\s*(?:- )?uses:\s/u.test(line))
+      .map((line) => `${file}: ${line.trim()}`),
+  );
+  const external = uses.filter((line) => !/uses: \.\//u.test(line));
+  expect(external).not.toEqual([]);
+  expect(
+    external.filter((line) => !/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/u.test(line)),
+    'タグは別の中身に付け替えられるので、コミットのSHAと「# v1.2.3」の形のコメントで指定してください。',
+  ).toEqual([]);
+});
+
+it('Claude の Action を使うワークフローでは、checkout の認証を残さない', () => {
+  // 残すと、Claude の push が GITHUB_TOKEN で行われる。その push では PR の CI が動かず、トークンも Claude から読める。
+  const directory = join(process.cwd(), '.github/workflows');
+  const sources = readdirSync(directory)
+    .map((name) => ({
+      name,
+      text: readFileSync(join(directory, name), 'utf8'),
+    }))
+    .filter(({ text }) =>
+      text.includes('uses: anthropics/claude-code-action@'),
+    );
+  expect(sources).not.toEqual([]);
+  expect(
+    sources.flatMap(({ name, text }) =>
+      text
+        .split(/^(?= {6}- )/mu)
+        .filter((step) => step.includes('uses: actions/checkout@'))
+        .filter((step) => !step.includes('persist-credentials: false'))
+        .map((step) => `${name}: ${step.trim()}`),
+    ),
+    'checkout に「persist-credentials: false」を付けてください。残すと、Claude の push で CI が動かなくなります。',
+  ).toEqual([]);
 });

@@ -15,11 +15,11 @@ export const workspaceMain = css({
   minW: '0',
   containerType: 'inline-size',
   gap: '5.5',
-  bg: 'bg.panel',
-  borderRadius: '3xl-plus',
   pt: { base: '4', md: '7' },
   px: { base: '4', md: '8' },
   pb: '4',
+  // スマホでは外枠の地が面と同じ色なので、面で囲まない
+  md: { bg: 'bg.panel', borderRadius: '3xl-plus' },
 });
 
 export const workspaceHeading = css({

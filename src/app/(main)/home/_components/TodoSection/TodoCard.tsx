@@ -55,11 +55,6 @@ export const TodoCard = ({ todo }: TodoCardProps) => {
             {todo.sessionName}
           </Link>
         </h3>
-        <p className={styles.description}>
-          {isApplication
-            ? '承認を待っている参加申請があります。'
-            : '日程調整に向けて、空き時間を提出してください。'}
-        </p>
         <LinkButton
           href={
             isApplication

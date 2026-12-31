@@ -104,6 +104,32 @@ describe('検索欄の補完候補', () => {
     expect(complete('SYSTEMS:Co').items).toMatchObject([{ label: 'ＣｏＣ' }]);
   });
 
+  it('ひらがなで書いた名前を、カタカナの名前へ補完し、当たった文字へ下線を引く', () => {
+    expect(complete('tag:ほら').items).toMatchObject([
+      { label: 'ホラー', match: [0, 2] },
+      { label: 'ホラー（軽め）', match: [0, 2] },
+      { label: 'サイコホラー', match: [3, 5] },
+    ]);
+  });
+
+  it('表記の違いだけの名前が複数あるときは、書いた名前が指すものだけを候補から外す', () => {
+    const similar = {
+      systems: [],
+      tags: [
+        { tagId: 'hiragana', name: 'ほらー' },
+        { tagId: 'katakana', name: 'ホラー' },
+      ],
+    };
+    const labels = (text: string) =>
+      getSearchCompletions(text, text.length, similar).items.map(
+        ({ label }) => label,
+      );
+
+    expect(labels('tags:ほ')).toEqual(['ほらー', 'ホラー']);
+    expect(labels('tags:ほらー,ホ')).toEqual(['ホラー']);
+    expect(labels('tags:ホラー,ホ')).toEqual(['ほらー']);
+  });
+
   it('正規化で長さが変わる名前も元の文字の範囲へ下線を引く', () => {
     expect(complete('tags:メー').items).toMatchObject([
       { label: 'Ｘ㍍', match: [1, 2] },

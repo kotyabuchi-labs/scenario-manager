@@ -13,10 +13,10 @@ import {
 import {
   acquireCreationLock,
   completeCreation,
-  fetchChannelSession,
   fetchConfirmedMembers,
+  fetchCreationSession,
   fetchDiscordIds,
-  fetchUserDiscordId,
+  fetchRequester,
   recordCategory,
   recordCategoryName,
   releaseCreationLock,
@@ -66,16 +66,23 @@ describe('/channels の作成結果の返信', () => {
     { meta: { criteria: ['discord.error.channel-create'] } },
     async () => {
       vi.mocked(fetchAppUserIdByDiscordId).mockResolvedValue(ok(GM));
-      vi.mocked(fetchUserDiscordId).mockResolvedValue(ok(GM_DISCORD));
-      vi.mocked(fetchChannelSession).mockResolvedValue(
+      vi.mocked(fetchRequester).mockResolvedValue(
+        ok({
+          discord_account_id: GM_DISCORD,
+          discord_channel_templates: [],
+        }),
+      );
+      vi.mocked(fetchCreationSession).mockResolvedValue(
         ok({
           game_session_id: SESSION,
           session_name: '卓A',
           session_phase: 'RECRUITING',
           schedule_phase: 'ADJUSTING',
           manager_ids: [GM],
-          recruited_player_count: 2,
+          created_by_id: GM,
           max_participant_count: 5,
+          remaining_seat_count: 2,
+          game_schedule_time_blocks: [],
         }),
       );
       vi.mocked(fetchConfirmedMembers).mockResolvedValue(ok([]));
@@ -112,7 +119,7 @@ describe('/channels の作成結果の返信', () => {
       await run();
       expect(replies).toHaveLength(2);
       expect(replies.at(-1)).toBe(
-        'Discord またはサーバーとの通信に失敗しました。時間をおいて再試行してください。',
+        'Discord またはサーバーと通信できませんでした。時間をおいてもう一度お試しください。',
       );
       vi.unstubAllGlobals();
     },

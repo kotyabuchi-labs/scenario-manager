@@ -161,7 +161,7 @@ export const CloseRecruitingFailed: Story = {
   name: '募集の締め切りに失敗',
   beforeEach: () => {
     mocked(updateSessionPhaseAction).mockResolvedValueOnce(
-      err({ message: '募集の締め切りに失敗しました' }),
+      err({ message: 'セッションの状態を変更できませんでした' }),
     );
   },
 };
@@ -179,7 +179,7 @@ export const DeleteLinkFailed: Story = {
   name: 'リンクの削除に失敗',
   beforeEach: () => {
     mocked(deleteLinkAction).mockResolvedValueOnce(
-      err({ message: 'リンクの削除に失敗しました' }),
+      err({ message: 'リンクを削除できませんでした' }),
     );
   },
 };
@@ -189,7 +189,7 @@ export const CancelApplicationFailed: Story = {
   name: '申請の取り消しに失敗',
   beforeEach: () => {
     mocked(cancelApplicationAction).mockResolvedValueOnce(
-      err({ message: '申請の取り消しに失敗しました' }),
+      err({ message: '参加申請を取り消せませんでした' }),
     );
   },
 };
@@ -240,13 +240,24 @@ export const InviteSearchFailed: Story = {
 };
 export const Empty: Story = { ...EmptyContent, name: '空' };
 export const Preparation: Story = { ...PreparationContent, name: '準備中' };
+export const PreparationSeatsFull: Story = {
+  name: '準備中（満席）',
+  args: {
+    ...PreparationContent.args,
+    session: {
+      ...PreparationContent.args.session,
+      maxParticipantCount: 2,
+      remainingSeatCount: 0,
+    },
+  },
+};
 /** 募集の再開が最初の1回だけ失敗する主催者。閉じて開き直すとエラーが消える。 */
 export const ReopenRecruitingFailed: Story = {
   ...PreparationContent,
   name: '募集の再開に失敗',
   beforeEach: () => {
     mocked(updateSessionPhaseAction).mockResolvedValueOnce(
-      err({ message: 'フェーズの変更に失敗しました' }),
+      err({ message: 'セッションの状態を変更できませんでした' }),
     );
   },
 };
@@ -317,7 +328,7 @@ export const Failed: Story = {
   name: '取得失敗',
   render: () => (
     <ErrorPage
-      error={new Error('セッションの取得に失敗しました')}
+      error={new Error('セッションを取得できませんでした')}
       retry={() => {}}
     />
   ),

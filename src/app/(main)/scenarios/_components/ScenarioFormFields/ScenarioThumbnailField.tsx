@@ -44,7 +44,8 @@ export const ScenarioThumbnailField = ({
   const shouldRestoreFocus = useRef(false);
   const errorId = useId();
   const fieldError = wasRejected ? IMAGE_REJECTION : error;
-  const errorDescription = fieldError?.message ? errorId : undefined;
+  const usageId = `${errorId}-usage`;
+  const description = fieldError?.message ? `${usageId} ${errorId}` : usageId;
 
   const handleRemove = () => {
     shouldRestoreFocus.current = true;
@@ -65,7 +66,7 @@ export const ScenarioThumbnailField = ({
             variant="thumbnail"
             triggerLabel="画像を選ぶ"
             triggerIcon={<ImageSquare size={28} aria-hidden />}
-            aria-describedby={errorDescription}
+            aria-describedby={description}
             triggerRef={(trigger) => {
               if (!isNil(trigger) && shouldRestoreFocus.current) {
                 shouldRestoreFocus.current = false;
@@ -97,12 +98,15 @@ export const ScenarioThumbnailField = ({
               className={styles.thumbnailRemove}
               onClick={handleRemove}
               aria-label="サムネイル画像を外す"
-              aria-describedby={errorDescription}
+              aria-describedby={description}
             >
               外す
             </Button>
           </div>
         )}
+        <p id={usageId} className={styles.thumbnailUsage}>
+          ご自身で作成した画像か、掲載を許可された画像を使用してください。
+        </p>
       </FormField>
     </div>
   );

@@ -16,7 +16,10 @@ import { EnvironmentLockError } from './environmentDiagnostic';
 import { createDockerDriver } from './environmentDocker';
 import { prepareEnvironmentInputs } from './environmentInputs';
 import { acquireEnvironmentLock } from './environmentLock';
-import { createEnvironmentPlan } from './environmentOwnership';
+import {
+  createEnvironmentPlan,
+  findDatabaseContainer,
+} from './environmentOwnership';
 import { environmentLeaseSchema } from './environmentSchema';
 import { readStartFailure } from './environmentStartFailure';
 import {
@@ -422,13 +425,7 @@ const probeWithSignal = async (
       verify: async (running) => {
         signal.throwIfAborted();
         progress({ phase: 'inspecting', runId, workdir });
-        const database = running.resources.containers.find(
-          (resource) =>
-            resource.name === `supabase_db_${projectId}` &&
-            resource.projectLabel === projectId,
-        );
-        if (isNil(database))
-          throw new Error('所有DB containerが確認できません。');
+        const database = findDatabaseContainer(running);
         const catalog = await runChecked('docker', [
           'exec',
           database.id,

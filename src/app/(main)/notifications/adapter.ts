@@ -17,7 +17,8 @@ const NOTIFICATION_SELECT = `
   actor:users!notifications_actor_id_fkey(user_id, nickname, image),
   session:game_sessions(
     game_session_id, session_name, schedule_phase,
-    schedule_blocks:game_schedule_time_blocks(start_at, end_at)
+    schedule_blocks:game_schedule_time_blocks(start_at, end_at),
+    scenario:scenarios(name)
   ),
   feedback:feedbacks(feedback_id, title),
   comment:feedback_comments(comment_id, content)

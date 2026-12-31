@@ -42,6 +42,8 @@
       "/scenarios/*",
       "/sessions",
       "/sessions/*",
+      "/settings",
+      "/settings/channel-templates",
       "/terms",
       "/users/*",
       // Next.js が画面とは別に配るもの

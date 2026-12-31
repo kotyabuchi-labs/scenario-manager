@@ -1107,14 +1107,12 @@ describe('関連セッションと次回の開催', () => {
 
   it(
     '関連セッションが無ければ、このシナリオを指定した募集の作成へ案内する',
-    { meta: { criteria: ['scenarios.detail.sessions.empty'] } },
+    { meta: { criteria: ['scenarios.detail.sessions.none'] } },
     async () => {
       await openDetail();
       const sessions = section('関連セッション');
       expect(
-        sessions.getByText(
-          'このシナリオで初めてのセッションを開催してみませんか？',
-        ),
+        sessions.getByText('関連セッションはまだありません'),
       ).toBeVisible();
       expect(sessions.getByRole('link')).toHaveAttribute(
         'href',
@@ -1180,7 +1178,6 @@ describe('関連セッションと次回の開催', () => {
 });
 
 describe('節ごとの読み込みの失敗', () => {
-  const LOAD_FAILED = '読み込めませんでした';
   const failure = err(new Error('db'));
   /** 1つの読み取りだけを失敗させて、詳細を開く。 */
   const openWithFailure = async (
@@ -1198,15 +1195,19 @@ describe('節ごとの読み込みの失敗', () => {
     vi.mocked(adapter[target]).mockResolvedValue(failure);
     render(<Providers>{await view}</Providers>);
   };
-  const failedNotices = () => screen.queryAllByText(LOAD_FAILED);
+  const failedNotices = () => screen.queryAllByText(/を読み込めませんでした$/);
 
   it(
     '関連セッションを読み込めないと、その節だけに読み込めなかったことを出し、作成の案内も次回の開催も出さない',
-    { meta: { criteria: ['scenarios.detail.error.sessions-load-failed'] } },
+    {
+      meta: { criteria: ['scenarios.detail.error.sessions-load-failed-named'] },
+    },
     async () => {
       await openWithFailure('getScenarioSessions');
       const sessions = section('関連セッション');
-      expect(sessions.getByText(LOAD_FAILED)).toBeVisible();
+      expect(
+        sessions.getByText('関連セッションを読み込めませんでした'),
+      ).toBeVisible();
       expect(sessions.queryByRole('link')).toBeNull();
       expect(nextSession()).toBeNull();
       expect(failedNotices()).toHaveLength(1);
@@ -1216,11 +1217,11 @@ describe('節ごとの読み込みの失敗', () => {
 
   it(
     'レビューを読み込めないと、その節だけに読み込めなかったことを出し、件数も0件の案内も出さない',
-    { meta: { criteria: ['scenarios.review.list.load-failed'] } },
+    { meta: { criteria: ['scenarios.review.list.load-failed-named'] } },
     async () => {
       await openWithFailure('getScenarioReviews');
       const reviews = section('レビュー');
-      expect(reviews.getByText(LOAD_FAILED)).toBeVisible();
+      expect(reviews.getByText('レビューを読み込めませんでした')).toBeVisible();
       expect(reviews.queryByText(/件$/)).toBeNull();
       expect(reviews.queryByText(/まだレビューがありません/)).toBeNull();
       expect(reviews.queryByRole('button')).toBeNull();
@@ -1230,11 +1231,13 @@ describe('節ごとの読み込みの失敗', () => {
 
   it(
     'プレイ動画を読み込めないと、その節だけに読み込めなかったことを出し、0件の案内を出さない',
-    { meta: { criteria: ['scenarios.video.list.load-failed'] } },
+    { meta: { criteria: ['scenarios.video.list.load-failed-named'] } },
     async () => {
       await openWithFailure('getScenarioVideoLinks');
       const videos = section('プレイ動画');
-      expect(videos.getByText(LOAD_FAILED)).toBeVisible();
+      expect(
+        videos.getByText('プレイ動画を読み込めませんでした'),
+      ).toBeVisible();
       expect(videos.queryByText('まだプレイ動画がありません')).toBeNull();
       expect(failedNotices()).toHaveLength(1);
     },

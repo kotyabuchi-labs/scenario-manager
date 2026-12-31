@@ -576,10 +576,6 @@ describe('updateFeedbackAction（統合テスト）', () => {
       ).resolves.toEqual(err({ message }));
     }
   });
-
-  it.skip('未認証ユーザーでエラーを返す', () => {});
-  it.skip('他ユーザーのフィードバックは更新できない', () => {});
-  it.skip('ステータスがNEW/TRIAGED以外は更新できない', () => {});
 });
 
 describe('障害で利用者を確認できないとき', () => {

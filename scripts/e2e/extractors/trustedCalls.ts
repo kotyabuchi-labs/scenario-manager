@@ -53,6 +53,7 @@ const packages = {
   '@tanstack/react-query':
     /\/node_modules\/@tanstack\/(?:react-query|query-core)\//u,
   ramda: /\/node_modules\/(?:ramda|@types\/ramda|types-ramda)\//u,
+  '@dnd-kit/react/sortable': /\/node_modules\/@dnd-kit\/(?:react|dom)\//u,
   '@supabase/ssr': /\/node_modules\/@supabase\/ssr\//u,
 };
 
@@ -83,6 +84,17 @@ const RHF_STATE_METHODS = [
   'setError',
   'clearErrors',
   'setValue',
+];
+/** 並びの値を変えるだけの、useFieldArray のメソッド。 */
+const RHF_FIELD_ARRAY_METHODS = [
+  'append',
+  'insert',
+  'move',
+  'prepend',
+  'remove',
+  'replace',
+  'swap',
+  'update',
 ];
 /**
  * 呼んでもその値の中で完結し、操作の到達先を持たない標準ライブラリの型。
@@ -1126,8 +1138,14 @@ export const createTrustedCalls = (
     RHF_FORM_HOOKS.some((hook) =>
       callsPackageExport(node, 'react-hook-form', hook),
     );
-  /** useForm・useFormContext の戻り値から取り出した、names のどれかのメソッドか。 */
-  const isUseFormMethod = (value: ts.Expression, names: readonly string[]) => {
+  const callsFieldArray = (node: ts.Expression) =>
+    callsPackageExport(node, 'react-hook-form', 'useFieldArray');
+  /** フォームの hook の戻り値から取り出した、names のどれかのメソッドか。 */
+  const isFormHookMethod = (
+    value: ts.Expression,
+    names: readonly string[],
+    callsHook: (node: ts.Expression) => boolean,
+  ) => {
     const binding = bindingInfo(value);
     if (!isNil(binding)) {
       const pattern = binding.binding.parent;
@@ -1138,7 +1156,7 @@ export const createTrustedCalls = (
             '',
         ) &&
         !isReassigned(value) &&
-        callsFormHook(binding.initialized)
+        callsHook(binding.initialized)
       );
     }
     if (!ts.isPropertyAccessExpression(value) || value.questionDotToken)
@@ -1149,19 +1167,20 @@ export const createTrustedCalls = (
     return (
       names.includes(value.name.text) &&
       !isNil(receiver) &&
-      callsFormHook(receiver) &&
+      callsHook(receiver) &&
       !hasPropertyWrite(value.expression, value.name.text)
     );
   };
   const isRhfStateMethod = (value: ts.Expression) =>
-    isUseFormMethod(value, RHF_STATE_METHODS);
+    isFormHookMethod(value, RHF_STATE_METHODS, callsFormHook) ||
+    isFormHookMethod(value, RHF_FIELD_ARRAY_METHODS, callsFieldArray);
   /** useForm・useFormContext の register を、そのまま呼んだ式か。 */
   const isRhfRegisterCall = (value: ts.Expression) => {
     const call = unwrapExpression(value);
     return (
       ts.isCallExpression(call) &&
       isNil(call.questionDotToken) &&
-      isUseFormMethod(call.expression, RHF_REGISTER_METHODS)
+      isFormHookMethod(call.expression, RHF_REGISTER_METHODS, callsFormHook)
     );
   };
   /** Controller の render に直接渡された field の供給元を確認する。 */
@@ -1280,6 +1299,9 @@ export const createTrustedCalls = (
    */
   const isPureCall = (call: ts.CallExpression, value: ts.Expression) => {
     if (RAMDA_PREDICATES.some((name) => isPackageExport(value, 'ramda', name)))
+      return true;
+    // つかんだものが並べ替えの項目かを確かめるだけの関数。
+    if (isPackageExport(value, '@dnd-kit/react/sortable', 'isSortable'))
       return true;
     // Next の合図（redirect など）を投げ直すだけで、受け取った値から先へは進まない。
     if (isPackageExport(value, 'next/navigation', 'unstable_rethrow'))

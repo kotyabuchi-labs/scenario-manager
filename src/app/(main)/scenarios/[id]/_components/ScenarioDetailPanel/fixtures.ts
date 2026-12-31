@@ -171,5 +171,5 @@ export const videoFixture: VideoLinkWithSession = {
   videoUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
   spoiler: true,
   session: { gameSessionId: 'gs_01' },
-  user: { userId: 'u1', nickname: 'はるか' },
+  user: { userId: 'u1', userName: 'haruka', nickname: 'はるか' },
 };

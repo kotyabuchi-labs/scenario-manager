@@ -95,7 +95,7 @@ test(
     await expect(cards.first()).toContainText('レン');
     await expect(
       cards.first().getByRole('link', { name: 'レン', exact: true }),
-    ).toHaveAttribute('href', '/users/u3');
+    ).toHaveAttribute('href', '/users/@ren');
     // このシナリオのページなので、レビューからシナリオへのリンクは出さない
     await expect(reviews.locator('a[href^="/scenarios/"]')).toHaveCount(0);
 
@@ -145,7 +145,9 @@ test(
       page,
       'pages-scenarios-詳細-components-reviewsection--load-more-failed',
     );
-    await expect(page.getByRole('alert')).toContainText('読み込めませんでした');
+    await expect(page.getByRole('alert')).toContainText(
+      'レビューを読み込めませんでした',
+    );
     await expect(cards).toHaveCount(10);
 
     await page
@@ -199,7 +201,7 @@ test(
     await expect(title).toHaveAttribute('target', '_blank');
     await expect(
       spoilerVideo.getByRole('link', { name: 'はるか', exact: true }),
-    ).toHaveAttribute('href', '/users/u1');
+    ).toHaveAttribute('href', '/users/@haruka');
   },
 );
 

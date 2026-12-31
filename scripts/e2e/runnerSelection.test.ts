@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { storybookAssignments } from './ciPartition';
 import { discover } from './discover';
 import { discoverIntegration } from './discoverIntegration';
 import { localCommandEnvironment } from './environmentCommands';
@@ -15,6 +16,10 @@ import {
   emitPlaywrightTestList,
   projectRunnerExpectations,
 } from './runnerSelection';
+import {
+  prepareVerificationDirectory,
+  prepareVerificationStage,
+} from './verificationContext';
 
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -258,6 +263,95 @@ test('unsafe › separator', () => { throw Error('unsafe test ran'); });`,
       'setup:warmup:0',
     ]);
   }, 90_000);
+
+  it('部分選択を2台に割り当てても同じファイルの未選定テストは起動しない', async () => {
+    const root = await fixture();
+    const config = 'playwright.config.ts';
+    const profile = 'storybook';
+    await put(
+      root,
+      config,
+      `import { defineConfig } from '@playwright/test';
+export default defineConfig({ testDir: './.storybook/tests', outputDir: './playwright-output', workers: 1 });`,
+    );
+    for (const label of ['alpha', 'beta']) {
+      await put(
+        root,
+        `.storybook/tests/${label}.spec.ts`,
+        `import { test } from '@playwright/test';
+${recordPlaywright}
+for (let id = 0; id < 72; id++) {
+  const title = '${label}-' + id;
+  test(title, ({}, info) => record(title, info));
+}
+test('excluded', () => { throw Error('unselected test ran'); });`,
+      );
+    }
+    const discovery = await discover({ root, config, profile });
+    const chosen = discovery.tests.filter(
+      (test) => !test.titlePath.includes('excluded'),
+    );
+    expect(discovery.tests).toHaveLength(146);
+    const assigned = storybookAssignments(
+      chosen.map((test) => ({
+        test,
+        kind: 'business',
+        dependencies: [],
+      })),
+    );
+    const cli = resolvePackageEntry(root, '@playwright/test/cli');
+    const sourceMaps = await playwrightSourceMapOptions(cli);
+    for (const [index, owner] of (
+      ['storybook', 'storybook-2'] as const
+    ).entries()) {
+      const verification = {
+        signal: new AbortController().signal,
+        context: {
+          verificationId: String(index).repeat(12),
+          stageId: 'storybook',
+          selectionDigest: 'a'.repeat(64),
+          inputDigest: 'b'.repeat(64),
+        },
+        checkpoint: async () => {},
+        onExit: () => {},
+      };
+      prepareVerificationDirectory(root, verification.context.verificationId);
+      prepareVerificationStage(root, verification.context);
+      const tests = chosen.filter((test) => assigned.get(test.file) === owner);
+      expect(tests).toHaveLength(72);
+      expect(new Set(tests.map((test) => test.file)).size).toBe(1);
+      const selection = createRunnerSelection({
+        discovery,
+        tests,
+        shouldAllowFullProfile: true,
+      });
+      if (selection.kind !== 'playwright')
+        throw new Error('Playwright fixtureが必要です。');
+      const filterArgs = await preflightPlaywrightSelection({
+        root,
+        config,
+        profile,
+        selection,
+        verification,
+      });
+      expect(filterArgs).toContain('--test-list');
+      await command(
+        process.execPath,
+        [...sourceMaps.args, cli, 'test', '--config', config, ...filterArgs],
+        {
+          cwd: root,
+          env: { ...localCommandEnvironment(process.env), ...sourceMaps.env },
+        },
+      );
+    }
+    expect(await observed(root)).toEqual(
+      chosen
+        .map((test) =>
+          [test.project, test.titlePath.at(-1), test.repeatEachIndex].join(':'),
+        )
+        .sort(),
+    );
+  }, 60_000);
 
   it('Playwrightの無名projectを限定し、再収集で宣言の変化を拒否する', async () => {
     const root = await fixture();

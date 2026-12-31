@@ -15,6 +15,12 @@ export const labeledSwitch_text = css({
   _disabled: { cursor: 'not-allowed' },
 });
 
+export const labeledSwitch_heading = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1.5',
+});
+
 export const labeledSwitch_label = css({
   fontSize: 'sm',
   fontWeight: 'bold',

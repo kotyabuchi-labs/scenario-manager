@@ -1,7 +1,11 @@
-import { mocked } from 'storybook/test';
+import { fn, mocked } from 'storybook/test';
 
 import { createParticipant, createUser } from '../../../__mocks__/sessionMocks';
-import { requestCharacterSheetsAction } from '../../actions';
+import {
+  requestCharacterSheetsAction,
+  savePlayerSlotsAction,
+} from '../../actions';
+import { PLAYER_SLOTS_FAILED_MESSAGE } from '../../messages';
 import { ParticipantsSection } from './ParticipantsSection';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
@@ -75,7 +79,10 @@ export const Default: Story = {
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
     maxPlayer: 4,
-    isFull: false,
+    fullSeatLabel: null,
+    onEditCapacity: fn(),
+    remainingSeatCount: 3,
+    canAssignPlayerSlots: false,
     creatorUserId: '01HKEEPER00000000000000001',
     keeperUserId: '01HKEEPER00000000000000001',
     sessionId: '01HSESSION0000000000000001',
@@ -93,7 +100,10 @@ export const AsParticipant: Story = {
     userRole: 'participant',
     currentUserId: '01HPLAYER000000000000000001',
     maxPlayer: 4,
-    isFull: false,
+    fullSeatLabel: null,
+    onEditCapacity: fn(),
+    remainingSeatCount: 3,
+    canAssignPlayerSlots: false,
     creatorUserId: '01HKEEPER00000000000000001',
     keeperUserId: '01HKEEPER00000000000000001',
     sessionId: '01HSESSION0000000000000001',
@@ -111,7 +121,10 @@ export const Empty: Story = {
     userRole: 'manager',
     currentUserId: '01HKEEPER00000000000000001',
     maxPlayer: 0,
-    isFull: false,
+    fullSeatLabel: null,
+    onEditCapacity: fn(),
+    remainingSeatCount: 3,
+    canAssignPlayerSlots: false,
     creatorUserId: '01HKEEPER00000000000000001',
     keeperUserId: '01HKEEPER00000000000000001',
     sessionId: '01HSESSION0000000000000001',
@@ -166,5 +179,76 @@ export const RemindFailed: Story = {
     mocked(requestCharacterSheetsAction).mockResolvedValue(
       err({ message: 'キャラシの登録を促せませんでした' }),
     );
+  },
+};
+
+const createPlayer = (
+  userId: string,
+  name: string,
+  playerSlot: number | null,
+) =>
+  createParticipant({
+    userId,
+    participantType: 'PLAYER',
+    playerSlot,
+    user: createUser({ userId, userName: name, nickname: name }),
+  });
+
+const slottedParticipants = [
+  ...mockParticipants.slice(0, 1),
+  createPlayer('01HPLAYER000000000000000001', '雨宮', 2),
+  createPlayer('01HPLAYER000000000000000002', 'kuro', 1),
+  createPlayer('01HPLAYER000000000000000003', '潮見', null),
+];
+
+/**
+ * GM がプレイヤーごとの PC 番号を選ぶ。選ぶとすぐに保存し、同じ番号を2人に選ぶとエラーになる
+ */
+export const PlayerSlots: Story = {
+  name: 'PC番号の割り当て',
+  args: {
+    ...Default.args,
+    participants: slottedParticipants,
+    remainingSeatCount: 1,
+    canAssignPlayerSlots: true,
+  },
+};
+
+export const MobilePlayerSlots: Story = {
+  ...PlayerSlots,
+  name: 'PC番号の割り当て（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+/** 番号の保存に失敗し、最後に保存した番号に戻る */
+export const PlayerSlotsFailed: Story = {
+  ...PlayerSlots,
+  name: 'PC番号の保存の失敗',
+  beforeEach: () => {
+    mocked(savePlayerSlotsAction).mockResolvedValue(
+      err({ message: PLAYER_SLOTS_FAILED_MESSAGE }),
+    );
+  },
+};
+
+/** 終わったセッションでは、番号を文字で出す */
+export const PlayerSlotsEnded: Story = {
+  name: 'PC番号（完了）',
+  args: { ...PlayerSlots.args, sessionPhase: 'COMPLETED' },
+};
+
+/** 番号を割り当てられたプレイヤーには、自分の番号だけが届く */
+export const OwnPlayerSlot: Story = {
+  name: '自分のPC番号',
+  args: {
+    ...PlayerSlots.args,
+    participants: slottedParticipants.map((participant) =>
+      participant.userId === '01HPLAYER000000000000000001'
+        ? participant
+        : { ...participant, playerSlot: null },
+    ),
+    userRole: 'participant',
+    currentUserId: '01HPLAYER000000000000000001',
+    canAssignPlayerSlots: false,
   },
 };

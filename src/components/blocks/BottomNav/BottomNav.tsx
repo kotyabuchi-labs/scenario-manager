@@ -10,7 +10,11 @@ import { useAuthPrompt } from '../AuthPrompt';
 import { FeedbackModal } from '../FeedbackModal';
 import { isNavItemActive, MAIN_NAV_ITEMS } from '../SideMenu/navItems';
 import { SpeedDialPanel } from '../SpeedDialFAB/SpeedDialPanel';
-import { SHARE_OPERATION, shareCurrentPage } from '../SpeedDialFAB/share';
+import {
+  SHARE_FAILED_MESSAGE,
+  SHARE_OPERATION,
+  shareCurrentPage,
+} from '../SpeedDialFAB/share';
 import { useSpeedDial } from '../SpeedDialFAB/useSpeedDial';
 import * as styles from './styles';
 
@@ -22,7 +26,8 @@ import type { NavItem } from '../SideMenu/navItems';
 
 const SCROLL_THRESHOLD = 10;
 
-const INDICATOR_POSITIONS = [0, 1, 2, 3] as const;
+/** タブと丸いボタンのアイコンの大きさ（px） */
+const ICON_SIZE = 22;
 
 export const BottomNav = () => {
   const pathname = usePathname();
@@ -77,7 +82,7 @@ export const BottomNav = () => {
         addMessage('success', 'リンクをコピーしました', SHARE_OPERATION);
       }
     } catch {
-      addMessage('danger', 'シェアに失敗しました', SHARE_OPERATION);
+      addMessage('danger', SHARE_FAILED_MESSAGE, SHARE_OPERATION);
     }
   }, [close, addMessage, clearOperation]);
 
@@ -111,12 +116,13 @@ export const BottomNav = () => {
   };
 
   const activeIndex = MAIN_NAV_ITEMS.findIndex((item) =>
-    isNavItemActive(item.href, pathname),
+    isNavItemActive(item, pathname),
   );
-  const indicatorPosition = INDICATOR_POSITIONS[activeIndex];
+  const activeItem = MAIN_NAV_ITEMS[activeIndex];
 
-  const renderTab = ({ href, label, icon: Icon }: NavItem) => {
-    const active = isNavItemActive(href, pathname);
+  const renderTab = (item: NavItem) => {
+    const { href, label, icon: Icon } = item;
+    const active = isNavItemActive(item, pathname);
     // 縮んだ形では選んでいないタブを消し、選んでいるタブは押すと元の形に戻すボタンとして働く
     const hidden = isCollapsed && !active;
     const expands = isCollapsed && active;
@@ -135,12 +141,6 @@ export const BottomNav = () => {
         key={href}
         href={href}
         className={styles.navTab({ active, collapsed: isCollapsed })}
-        // biome-ignore lint/plugin: 縮んだ形のタブの幅は名前の文字数で決まるため、文字数を CSS 変数で渡す。
-        style={
-          {
-            '--bottom-nav-label-chars': label.length,
-          } as CSSProperties
-        }
         aria-current={active ? 'page' : undefined}
         aria-label={expands ? `${label}（メニューを広げる）` : label}
         aria-hidden={hidden || undefined}
@@ -149,7 +149,7 @@ export const BottomNav = () => {
       >
         <span className={styles.tabIcon({ active, collapsed: isCollapsed })}>
           <Icon
-            size={24}
+            size={ICON_SIZE}
             weight={active ? 'bold' : 'regular'}
             aria-hidden="true"
           />
@@ -182,16 +182,22 @@ export const BottomNav = () => {
         <nav
           className={styles.nav({
             collapsed: isCollapsed,
-            empty: isCollapsed && isNil(indicatorPosition),
+            empty: isCollapsed && isNil(activeItem),
           })}
+          // biome-ignore lint/plugin: 選んでいるタブの幅と白いカプセルの位置は、名前の文字数と何番目かで決まるため CSS 変数で渡す。
+          style={
+            isNil(activeItem)
+              ? undefined
+              : ({
+                  '--bottom-nav-active-index': activeIndex,
+                  '--bottom-nav-label-chars': activeItem.label.length,
+                } as CSSProperties)
+          }
           aria-label="モバイルナビゲーション"
         >
-          {isNil(indicatorPosition) ? null : (
+          {isNil(activeItem) ? null : (
             <span
-              className={styles.indicator({
-                position: indicatorPosition,
-                collapsed: isCollapsed,
-              })}
+              className={styles.indicator({ collapsed: isCollapsed })}
               aria-hidden="true"
             />
           )}
@@ -225,9 +231,9 @@ export const BottomNav = () => {
             aria-controls="mobile-quick-actions"
           >
             {isOpen ? (
-              <X size={24} weight="bold" aria-hidden="true" />
+              <X size={ICON_SIZE} weight="bold" aria-hidden="true" />
             ) : (
-              <DotsThree size={24} weight="bold" aria-hidden="true" />
+              <DotsThree size={ICON_SIZE} weight="bold" aria-hidden="true" />
             )}
           </button>
         </div>

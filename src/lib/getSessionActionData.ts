@@ -9,7 +9,7 @@ import type { createDbClient } from '@/lib/supabase/server';
 
 /**
  * 対象のセッション
- * - todo: ホームの「あなたの番」。提出の確認は日程調整中のセッションに限る
+ * - todo: ホームの「返事・提出待ち」。提出の確認は日程調整中のセッションに限る
  * - page: 一覧の1ページ分。渡した ID だけを見る
  */
 type SessionActionTarget =

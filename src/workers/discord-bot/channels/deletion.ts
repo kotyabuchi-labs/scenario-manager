@@ -1,4 +1,4 @@
-import { isEmpty, isNil } from 'ramda';
+import { isEmpty, isNil, uniq } from 'ramda';
 
 import {
   deleteChannel,
@@ -25,7 +25,7 @@ import type { Budget, RecordOutcome } from './budget';
 import type {
   ChannelRecordRow,
   ChannelSessionRow,
-  MemberSets,
+  ChannelState,
   StoredChannel,
 } from './types';
 
@@ -47,6 +47,20 @@ const isDeletionWindow = (now: Date): boolean => {
   return hour >= DELETION_START_HOUR_JST && hour < DELETION_END_HOUR_JST;
 };
 
+/** お知らせを書くチャンネル。PL 全員が見られる最初のテキストチャンネル、無ければ最初のテキストチャンネル */
+export const findNoticeChannel = <
+  T extends Pick<StoredChannel, 'kind' | 'audience'>,
+>(
+  channels: T[],
+): T | undefined => {
+  const texts = channels.filter(({ kind }) => kind === 'text');
+  return (
+    texts.find(
+      ({ audience }) => audience === 'players' || audience === 'members',
+    ) ?? texts[0]
+  );
+};
+
 /**
  * 終了・中止したセッションに削除予定を知らせ、知らせられたときだけ削除日時を記録する。
  * 予告なしに消さないため、予告先が無い・投稿に失敗したときは削除予定を入れない。
@@ -60,15 +74,15 @@ export const scheduleDeletion = async (
   budget: Budget,
   now: Date,
 ): Promise<RecordOutcome> => {
-  const firstText = channels.find((c) => c.kind === 'text');
-  if (isNil(firstText)) {
+  const noticeChannel = findNoticeChannel(channels);
+  if (isNil(noticeChannel)) {
     logger.info`予告先のテキストチャンネルが無いため削除予定を入れない: ${record.session_id}`;
     return 'unchanged';
   }
   if (!spend(budget, 2)) return 'deferred';
   const deleteAfter = fromEpochMs(now.getTime() + DELETE_GRACE_MS);
   const ended = session.session_phase === 'CANCELLED' ? '中止' : '終了';
-  const sent = await sendChannelMessage(env, firstText.channel_id, {
+  const sent = await sendChannelMessage(env, noticeChannel.channel_id, {
     content: `このセッションは${ended}しました。このカテゴリのチャンネルは ${toJstDisplay(deleteAfter)} 以降の早朝（4〜6時）に自動で削除されます。直前1時間に投稿があるときやボイスチャンネルに人がいるときは延期します。残したいログや画像は早めに保存してください。`,
   });
   if (!sent.success) {
@@ -92,16 +106,12 @@ export const scheduleDeletion = async (
 type ActivityCheck = 'idle' | 'active' | 'unknown';
 
 /** ボイス在室を確かめる人（参加者のみ。非公開カテゴリなので他の人は通常入れない） */
-const voiceCheckTargets = (
-  channels: StoredChannel[],
-  synced: MemberSets,
-): string[] =>
-  channels.some((c) => c.kind === 'voice')
-    ? [...synced.keepers, ...synced.players, ...synced.spectators].slice(
-        0,
-        MAX_VOICE_CHECKS,
-      )
-    : [];
+const voiceCheckTargets = (channels: StoredChannel[]): string[] =>
+  uniq(
+    channels
+      .filter((c) => c.kind === 'voice')
+      .flatMap((c) => c.granted.map((grant) => grant.discord_user_id)),
+  ).slice(0, MAX_VOICE_CHECKS);
 
 /**
  * チャンネルが使われているかを確かめる。
@@ -153,21 +163,22 @@ const checkActivity = async (
 
 /**
  * 子チャンネル → カテゴリの順に削除し、すべて消えたら記録も消す。
- * 早朝の時間帯だけ削除し、使われていれば次回以降に延ばす
+ * 早朝の時間帯だけ削除し、使われていれば次回以降に延ばす。
+ * 予算に収まらない分は、残ったチャンネルだけを記録して次回に続きを消す
  */
 export const deleteSessionChannels = async (
   env: DiscordBotEnv,
   record: ChannelRecordRow,
-  channels: StoredChannel[],
-  synced: MemberSets,
+  { channels, synced }: ChannelState,
   budget: Budget,
   now: Date,
 ): Promise<RecordOutcome> => {
   if (!isDeletionWindow(now)) return 'unchanged';
-  const voiceTargets = voiceCheckTargets(channels, synced);
-  const checkCost = 1 + voiceTargets.length;
-  const categoryCost = isNil(record.category_id) ? 0 : 1;
-  if (!spend(budget, checkCost + channels.length + categoryCost + 1)) {
+  const voiceTargets = voiceCheckTargets(channels);
+  // 使用状況の確認（一覧の取得を含む）と、最後の記録の更新
+  const fixedCost = 1 + voiceTargets.length + 1;
+  // 1つも消せないなら、確認だけに予算を使わない
+  if (fixedCost + 1 > budget.remaining || !spend(budget, fixedCost)) {
     return 'deferred';
   }
   const activity = await checkActivity(
@@ -188,36 +199,27 @@ export const deleteSessionChannels = async (
     return 'unchanged';
   }
 
+  let hasFailed = false;
+  /** 消せたら true。予算が足りなければ何もしない */
+  const tryDelete = async (channelId: string): Promise<boolean> => {
+    if (!spend(budget, 1)) return false;
+    const deleted = await deleteChannel(env, channelId);
+    if (deleted.success) return true;
+    hasFailed = true;
+    noteFailure(budget, deleted.error);
+    logger.warn`チャンネルを削除できません: ${record.session_id} ${channelId} ${deleted.error}`;
+    return false;
+  };
   const remaining: StoredChannel[] = [];
   for (const channel of channels) {
-    if (budget.isRateLimited) {
-      remaining.push(channel);
-      continue;
-    }
-    const deleted = await deleteChannel(env, channel.channel_id);
-    if (!deleted.success) {
-      noteFailure(budget, deleted.error);
-      remaining.push(channel);
-    }
+    if (!(await tryDelete(channel.channel_id))) remaining.push(channel);
   }
-
   // 子チャンネルが残っているうちにカテゴリを消すと、残りがカテゴリ外に散らばるため後回しにする
-  let isCategoryDeleted = isNil(record.category_id);
-  if (
+  const isAllDeleted =
     isEmpty(remaining) &&
-    !isNil(record.category_id) &&
-    !budget.isRateLimited
-  ) {
-    const deleted = await deleteChannel(env, record.category_id);
-    if (deleted.success) {
-      isCategoryDeleted = true;
-    } else {
-      noteFailure(budget, deleted.error);
-      logger.warn`カテゴリを削除できません: ${record.session_id} ${deleted.error}`;
-    }
-  }
+    (isNil(record.category_id) || (await tryDelete(record.category_id)));
 
-  if (isEmpty(remaining) && isCategoryDeleted) {
+  if (isAllDeleted) {
     const removed = await deleteReadyRecord(env, record.session_id);
     if (!removed.success) {
       logger.error`削除済み記録の消去に失敗: ${record.session_id} ${removed.error}`;
@@ -225,18 +227,18 @@ export const deleteSessionChannels = async (
     }
     return 'deleted';
   }
-  logger.warn`チャンネルの一部を削除できません: ${record.session_id} 残り${remaining.length}件`;
   // 消せたチャンネルは記録から外し、次回は残りだけをやり直す
   const saved = await updateRecord(
     env,
     record.session_id,
-    { channels: remaining },
+    { state: { channels: remaining, synced } },
     now,
   );
   if (!saved.success) {
     logger.error`削除の途中経過の記録に失敗: ${record.session_id} ${saved.error}`;
+    return 'failed';
   }
-  return 'failed';
+  return hasFailed ? 'failed' : 'deferred';
 };
 
 /** 作成の記録から、カテゴリが作られるまでにかかりうる時間 */

@@ -118,7 +118,7 @@ describe('updateBasicInfoAction', () => {
       updateBasicInfoAction(sessionId, updatedAt, info),
     ).resolves.toEqual({
       success: false,
-      error: { message: '基本情報の更新に失敗しました' },
+      error: { message: '基本情報を保存できませんでした' },
     });
     expect(revalidateSession).not.toHaveBeenCalled();
   });
@@ -147,7 +147,7 @@ describe('updateBasicInfoAction', () => {
       }),
     ).resolves.toEqual({
       success: false,
-      error: { message: '基本情報の更新に失敗しました' },
+      error: { message: '基本情報を保存できませんでした' },
     });
     expect(update).not.toHaveBeenCalled();
   });

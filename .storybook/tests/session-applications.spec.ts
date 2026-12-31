@@ -37,7 +37,7 @@ test(
     await test.step('申請者の名前は、その人のプロフィールへつながる', async () => {
       await expect(
         akane.getByRole('link', { name: 'あかね', exact: true }),
-      ).toHaveAttribute('href', '/users/01HUSER0000000000000000002');
+      ).toHaveAttribute('href', '/users/@akane');
     });
 
     await test.step('並び替えを選ぶと、申請の順番が変わる', async () => {
@@ -61,6 +61,19 @@ test(
           'あかねさんの申請',
           'こはくさんの申請',
         ]);
+    });
+
+    await test.step('名前に合う申請が無いときの「検索をクリア」で、一覧が戻る', async () => {
+      const search = page.getByRole('searchbox', { name: '申請者名で検索' });
+      await search.locator('xpath=..').click({ position: { x: 8, y: 8 } });
+      await expect(search).toBeFocused();
+      await search.fill('いない人');
+      await expect.poll(() => visibleCardNames(page)).toEqual([]);
+      await page
+        .getByRole('button', { name: '検索をクリア', exact: true })
+        .click();
+      await expect(search).toHaveValue('');
+      await expect.poll(() => visibleCardNames(page)).toHaveLength(4);
     });
 
     await test.step('左の列で状態を選ぶと、その状態に絞り込まれる', async () => {

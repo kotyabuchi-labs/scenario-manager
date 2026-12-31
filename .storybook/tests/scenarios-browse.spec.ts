@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { selectSearchExamples } from './selectSearchExamples';
+
 import type { Locator, Page } from '@playwright/test';
 
 const desktop = { width: 1920, height: 1080 };
@@ -280,6 +282,10 @@ test(
       await page.keyboard.press('Escape');
       await expect(help).toBeHidden();
     });
+
+    await test.step('「検索の書き方」の例を押すと、検索欄に入る', async () => {
+      await selectSearchExamples(page, list);
+    });
   },
 );
 
@@ -323,7 +329,7 @@ test(
     await test.step('取得に失敗した一覧の「再試行」で、一覧が出る', async () => {
       await openStory(page, 'pages-scenarios-一覧--fetch-failed');
       const alert = page.getByRole('alert').filter({
-        hasText: 'シナリオの取得に失敗しました',
+        hasText: 'シナリオの一覧を取得できませんでした',
       });
       await expect(alert).toBeVisible();
       await alert.getByRole('button', { name: '再試行' }).click();
@@ -333,7 +339,7 @@ test(
 
     await test.step('条件を変えた取得に失敗すると、残したカードを下まで送らなくても失敗の知らせが見え、Tabで移った先がその裏に隠れない', async () => {
       const alert = page.getByRole('alert').filter({
-        hasText: 'シナリオの取得に失敗しました',
+        hasText: 'シナリオの一覧を取得できませんでした',
       });
       for (const [story, viewport] of [
         ['refetch-failed', { width: 1360, height: 480 }],
@@ -584,7 +590,7 @@ test(
     await test.step('取得に失敗した縮めた一覧の「再試行」で、一覧が出る', async () => {
       await openStory(page, 'pages-scenarios-詳細--compact-list-fetch-failed');
       const alert = list.getByRole('alert').filter({
-        hasText: 'シナリオの取得に失敗しました',
+        hasText: 'シナリオの一覧を取得できませんでした',
       });
       await expect(alert).toBeVisible();
       await alert.getByRole('button', { name: '再試行' }).click();
@@ -599,7 +605,7 @@ test(
         { width: 1360, height: 720 },
       );
       const alert = list.getByRole('alert').filter({
-        hasText: 'シナリオの取得に失敗しました',
+        hasText: 'シナリオの一覧を取得できませんでした',
       });
       await expect(rows).toHaveCount(6);
       await expect(alert).toBeInViewport({ ratio: 1 });

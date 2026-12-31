@@ -383,7 +383,7 @@
     }
   },
   {
-    "target": "surface:8284e0fec32f0d2ddfbda7b6900cb46475b8607b8122320863aee0aca4322684",
+    "target": "surface:3d6258919e7f8b0fe654bbd37dd933c4336b215150a29af3ad1c826d1858f593",
     "exempt": {
       "reason": "取得済み通知だけをshallow URL状態で絞り込む。通信・保存・認証照会は通知page及び既読Action/操作で検証",
       "reference": "src/app/(main)/notifications/_components/NotificationsEmpty/NotificationsEmpty.tsx"
@@ -659,5 +659,26 @@
         "conditions": []
       }
     ]
+  },
+  {
+    "target": "surface:d3278afaf0f84b53b3fa50f2980d5eb4f2bff08e6f4621a380297dc6b064ac83",
+    "exempt": {
+      "reason": "取得済み通知だけをshallow URL状態で絞り込む。通信・保存・認証照会は通知page及び既読Action/操作で検証",
+      "reference": "src/app/(main)/notifications/_components/NotificationCategoryChecks/NotificationCategoryChecks.tsx"
+    }
+  },
+  {
+    "target": "surface:bd53e6cf723aee5dda0cff95fded8d047751a10f24b49bae6244816b893ca491",
+    "exempt": {
+      "reason": "取得済み通知だけをshallow URL状態で絞り込む。通信・保存・認証照会は通知page及び既読Action/操作で検証",
+      "reference": "src/app/(main)/notifications/_components/NotificationCategoryChecks/NotificationCategoryChecks.tsx"
+    }
+  },
+  {
+    "target": "surface:8284e0fec32f0d2ddfbda7b6900cb46475b8607b8122320863aee0aca4322684",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/notifications/_components/NotificationsEmpty/NotificationsEmpty.tsx"
+    }
   }
 ]

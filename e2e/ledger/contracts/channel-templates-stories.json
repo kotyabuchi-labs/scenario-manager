@@ -1,0 +1,1102 @@
+[
+  {
+    "target": "surface:63d9391626f54e054e13a64a24b6f578465ddb58804083f9a18e2a91a20dde96",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの一覧で、自分のテンプレートのリンクは、そのテンプレートを開くURLを指し、開いているものに現在地の印が付く。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d7e26b86d4caec09f373393170de1747a049cb2aa1a249a592e02538652a5645",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの一覧で、「新しいテンプレートを作る」は、空から作る状態のURLを指す。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:07f7c58ec1880b17f20c0a35c168672645005568903c21b375210d803a980a5f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの一覧で、「標準を複製」は、標準を元に作る状態のURLを指す。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f20b0556f0a4bfa44daa56dec4d23b671703343866fb374410f75fb552f3d40b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの一覧で、「アプリ設定に戻る」はアプリ設定を指す。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "list-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dcebee96d2d854ecc0aed69fc766e21873035fdcd21010bb4cbe5ff3861a2415",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、先頭のつまみを3番目の行までドラッグして離すと、3番目に動き、動かした名前と位置が読み上げの欄に出る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4cc140d9ef1bc8aed23f9f24014e8327fabb796aaf1d261aff50070508f7ca07",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、「上へ」を押すと1つ上の行と入れ替わる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a1b314f9f097da81288a88688c7382f25b6e445fc95c469d0830d9b5023e2323",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、「下へ」を押すと1つ下の行と入れ替わる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:62140853383f0749aa4c553cd3631397caceeeeb8a45c1aa97578cbe0d043b65",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、チャンネルの名前を変えると、並びの名前も変わる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0ee9525fa05772f651cf14dabcab0bdac93d2d0a17752128b4b8dee6c440a96a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、種類の「ボイス」を押すと、ボイスが選ばれる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2f1871ef84c82f4a9aab980028a81ca5e50be6ece0803f53c0325d71ef31b4a3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、権限の「特定のPLが閲覧」を押すと、並びに「閲覧のみ」が出る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d6ca7250d9bc28e6dbdebf29d7e50d811373c8df466f1918e55477f7894d5f04",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、対象のPLの「特定のPC」を押すと、PCの番号を選ぶ欄が出る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5a083023c8b3696923347e97b7f1d95b75c5f56fafc06bfe164ce6464cbde658",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、PC2を選ぶと、並びと見本の対象がPC2になる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1190dde16926bbb7d5865734ea3a418d0a99246a03b7a86046ce7db1076bac28",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、「PLの数だけ作る」を入れると、見本に番号の付いたチャンネルが並ぶ。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7757341d0d2a621b2e2b1cf8540840bea96c2faa8b0b107ca011ce6b40530724",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、PLの人数に3を打ち込むと、3人のときの見本に変わる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:08abe973f9cfcf3646778033f17e5bf8d1f8156a1cab7ac7adff2feed67b9162",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、「テキストチャンネルを足す」を押すと、並びの最後に1行増える。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f81b6337fadf37f14a1a9ddc1461d83432e729cc638bae7852a85cc3da2002b4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、「ボイスチャンネルを足す」を押すと、並びの最後に1行増え、その設定が出る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2e358fe3ffa0deb513793d08cec7e1ab8d39ea112f77581fab660bfb78fdd2c1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、行の削除を押すと、その行だけが並びから消える。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:026fbd79794c63a1fe4ba282fe2c2c4a3191ad56be75f77853d16eacf2ac8e7b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、並びの行を押すと、そのチャンネルの設定が出る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a9a368a174a6dc0f78199dca6ddae495eb05a131020e11c7c31e4f8af822096a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、重ねて開いた設定は、Escで閉じる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:198724f7cee8b718faa6c265c50e8c30f81c64874d694f1d4885064b71df8f2b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、テンプレートの名前を打ち込むと、未保存の変更になる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0a1edb678f872c73f5abbff727d9f1cfa09a9572ad9be0612fd2315afe0eea07",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、「変更を取り消す」を押すと、名前と並びが保存したときの内容に戻る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c9c3e2aee0155d4de0ca9a761adfc2b84fa672c16e3384f38196281022ea57db",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、キーボードだけで直して「保存する」をEnterで押すと、保存したことが状態に出て、直した並びが残る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "keyboard-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:f12154bb88adf218bd9b08133bfabfe3ab7f2d9298c0d192374b50fe7450e4cc",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの編集のStoryで、「チャンネル構成」のリンクは一覧のURLを指す。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c91ef8039f763e098659ce2410b633c20ce8868fe3c29b41c20b187960e4efb4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの編集のStoryで、行を押すと設定のシートが開き、Escで閉じて並びに変更が残る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e48e54a5f3a5e0a30fe011026642e1f649ef50e94a12a07e9d1313b3f5c3c642",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの設定のシートで、名前を変えると、並びの名前も変わる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8cafe396102eb182363b74bd237cab473f104765d6ea7f5f62a94c71f90e9909",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの設定のシートで、種類の「ボイス」を押すと、ボイスが選ばれる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:480a401c13f756a8f19a195ef95fc5145122104c631f7bd6d7627ba2432dfd78",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの設定のシートで、権限の「特定のPLが閲覧」を押すと、対象のPLを選べる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a8a777aaedaec4dfca9049869282dc460ccd2edb1ce5c62eabceebaa38c23f10",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの設定のシートで、対象のPLの「特定のPC」を押すと、PCの番号を選ぶ欄が出る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:5d48a0e8aebbe3e5b722cfbdaea8b0390bc4b0dd86eba1b81bb3d71d07d68596",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの設定のシートで、PC2を押すと、PC2が選ばれる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8854591c7d71df93abe2f0815961719cbecd054484a0990993cd7ba33cb5e7d5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの設定のシートで、「PLの数だけ作る」を押すと入り、もう一度押すと切れる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ce7db6ebeb44a665473561acb602b18dda09e1f64cb923b044bf2a09bb41e83f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの設定のシートで、「上へ」を押すと、1つ上の行と入れ替わる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fbe3a92144c305f7b06ddc527e0facf46c15fc306716248754bdf6d724cb8535",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの設定のシートで、「下へ」を押すと、1つ下の行と入れ替わる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:8da6e02f542ef48cdf78d0609358777a600976a745836c8b48da61d8e254f8a7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、「このテンプレートを削除」を押すと、名前の入った確認が開く。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "delete-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:24998c42b5bd11096e817e51a4e27649eb7477d6691548b4775837b53eef7a44",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの削除の確認は、Escで閉じ、テンプレートは残る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "delete-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3193d229250340646df890e4ff24a42e418bba052399a3d32b37b13feb68530a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの削除の確認を閉じると、確認が画面から消え、開いたボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "delete-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7d2a020a34ea4b15494d50df262d8f1843635a63e3f08c87678288a59c2ba0d5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの削除の確認で「キャンセル」を押すと、確認が閉じ、テンプレートは残る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "delete-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:120c58e490257868f99f13c38df676e67078517e67d6161d5c730d85ada62603",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの削除の確認で「削除する」を押すと、一覧のURLへ移る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "delete-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4af43b8d11c1239845a68c06e870021f6c7a2e7e0f0325eeac52aaa29bac77d3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、名前を変えたまま別のテンプレートのリンクを押すと確認が開き、Escで閉じて変更が残る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "leave-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:30feaca2bc6a420d5f3bcee76b115d0d5a1e2fc7ac3e1eca25ffbd4b09661709",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、離れる前の確認を閉じると、確認が画面から消え、変更は残る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "leave-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3419bd6abc3b0c735cbd4feb77fe7fb4518fe888ab6b85dfc5e3f47b58006ad5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、離れる前の確認の「キャンセル」を押すと、確認が閉じ、画面を移らず、変更は残る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "leave-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3a22c4835c5ec0607c9a52db3122740e3d584b5b2769f705798d9b8bb88ec528",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、離れる前の確認の「変更を捨てて移動」を押すと、押したリンクの先へ移る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "leave-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:96edaa563e33db5eb0e1fafd83a9d08148b41c9d9c28784e49cd1301f4261ec7",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの、別の画面で先に変えられていたStoryで、「最新の内容を読み込む」を押すと、名前が最新のものに変わり、未保存の変更が無くなる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "conflict-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:dadd5e7a67c4c357dab867411615030495da7f86110a61e25f751f10275d95d2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの、テンプレートが見つからないStoryで、「チャンネル構成に戻る」は一覧のURLを指す。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "not-found-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b4ed8ae5d00f66c3d1d12755f2a2c8cdc5ae6fb403d2b396900da8f6516d6b1a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxのアプリ設定のStoryで、「チャンネル構成」の欄の「テンプレートを編集」は、チャンネル構成の画面を指す。",
+        "basis": [
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "entry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

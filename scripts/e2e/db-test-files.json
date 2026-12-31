@@ -2,45 +2,9 @@
   "schemaVersion": 1,
   "files": [
     {
-      "path": "src/app/(main)/feedback/__tests__/adapter.test.ts",
-      "reason": "実アダプターを呼び、Supabaseからフィードバック・投票・レート制限を取得・更新する。",
-      "legacyRisks": [
-        "DBエラー時の早期returnが成功として扱われる",
-        "未実装ケースにit.skipが残る"
-      ]
-    },
-    {
-      "path": "src/app/(main)/scenarios/[id]/__tests__/adapter.test.ts",
-      "reason": "DB fixtureでシナリオ・レビュー・参加予定を作成し、実アダプターを検証する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
-    },
-    {
-      "path": "src/app/(main)/scenarios/__tests__/masterData.test.ts",
-      "reason": "getAllSystemsとgetAllTagsが実DBのマスタデータを取得する。",
-      "legacyRisks": [
-        "DBエラーやデータ不足をexpect(true)で成功として扱う",
-        "既存マスタデータの件数に依存する"
-      ]
-    },
-    {
-      "path": "src/app/(main)/scenarios/__tests__/searchScenarios.test.ts",
-      "reason": "DB fixtureでシステム・タグ・シナリオを登録し、検索クエリーを実行する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
-    },
-    {
       "path": "src/app/(main)/scenarios/new/__tests__/duplicateCheck.test.ts",
       "reason": "createDbClientを直接呼び、重複判定用の行を実DBへ挿入・削除する。",
       "legacyRisks": ["fixture準備とcleanupに直接のDB書込みがある"]
-    },
-    {
-      "path": "src/app/(main)/sessions/[id]/__tests__/adapter.test.ts",
-      "reason": "DB fixtureでセッション・参加者・リンクを作成し、詳細の取得・更新を検証する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
-    },
-    {
-      "path": "src/app/(main)/sessions/__tests__/adapter.test.ts",
-      "reason": "DB fixtureとgetTestClientでセッション一覧の検索・履歴・予定を検証する。",
-      "legacyRisks": ["既存testClientはservice-roleがあればRLSを迂回する"]
     },
     {
       "path": "src/app/(main)/sessions/__tests__/participantAdapter.test.ts",
@@ -98,8 +62,8 @@
       "reason": "所有fixtureと実利用者JWTで、対象・受け手の削除と180日の期限で通知が消えることを、実DBの連鎖と削除の関数で検証する。"
     },
     {
-      "path": "src/app/(main)/profile/__tests__/discordDm.integration.test.ts",
-      "reason": "所有fixtureと実利用者JWTで、Discord DM通知の設定のActionとRPCが本人の受信設定と回答日時だけを保存し、未ログイン・他人の指定・不正な値を拒否することを検証する。"
+      "path": "src/app/(main)/settings/__tests__/discordDm.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、Discord DM通知の全体の設定と種類ごとの設定のAction・RPCが本人の分だけを保存し、未ログイン・他人の指定・不正な値を拒否することを検証する。"
     },
     {
       "path": "src/app/(main)/profile/__tests__/profile.integration.test.ts",
@@ -144,6 +108,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/sessionManagers.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWTで、作成者と複数の GM のうち誰が主催者かと、外された作成者・2人目以降の GM ができる操作を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、PC番号を保存できる人・読める人、同時の保存と失敗したときの元の番号、確定したプレイヤーでなくなったときの空き、終わったセッションと範囲の外の番号の拒否を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/removeParticipant.integration.test.ts",
@@ -300,6 +268,10 @@
     {
       "path": "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts",
       "reason": "所有fixtureと専用DBで、Botが確認できない情報に基づくDMと、記録に失敗したDMの再送をしないことを検証する。Discord APIだけを偽物に置き換える。"
+    },
+    {
+      "path": "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、チャンネル構成のテンプレートを本人だけが読み書きできること、内容の規則と1人20件の上限、2つの画面での保存、利用者の削除と作成済みのチャンネルへの影響の無さを検証する。"
     }
   ],
   "mockedFiles": [
@@ -400,6 +372,10 @@
       "reason": "認証の応答だけを持つクライアントと本人の行に差し替え、画面の表示と操作を検証する。"
     },
     {
+      "path": "src/app/(main)/settings/settingsPage.test.tsx",
+      "reason": "認証の応答だけを持つクライアントと本人の行に差し替え、画面の表示と操作を検証する。"
+    },
+    {
       "path": "src/lib/__tests__/currentUser.test.ts",
       "reason": "Supabaseクライアントをモックし、SDKのエラークラスだけを使って、利用者を確認できない理由の分類を検証する。"
     },
@@ -450,6 +426,26 @@
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/managerActionsFailure.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに参加者を加える・外す操作の失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/__tests__/actions.test.ts",
+      "reason": "DBの要求をテスト内のfetchで受け、DM通知の設定のActionの失敗の返し方だけを検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/channel-templates/__tests__/templateActions.test.ts",
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにチャンネル構成のテンプレートの保存・削除の失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/feedback/__tests__/adapter.test.ts",
+      "reason": "Supabase SDKのfetchをvi.fnに固定し、フィードバックの件数・詳細・画像の参照・状態の変更の問い合わせと、存在しない投稿の扱いを検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/__tests__/adapter.test.ts",
+      "reason": "Supabase SDKの応答を固定するfetchに差し替え、募集の検索のキーワード・並び順・ページの問い合わせを検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/adapter.test.ts",
+      "reason": "Supabase SDKの応答を固定するfetchに差し替え、存在しないシナリオの理由と、ほかのセッションのリンクを書き換えないことを検証する。"
     }
   ]
 }

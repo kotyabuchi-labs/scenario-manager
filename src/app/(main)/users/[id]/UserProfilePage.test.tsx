@@ -13,7 +13,7 @@ vi.mock(
 );
 vi.mock('./adapter', () => ({
   getHostedRecruitments: async () => ok([]),
-  getUserById: async () =>
+  getUserByPageId: async () =>
     ok({
       userId: 'user-1',
       userName: 'tester',
@@ -33,16 +33,16 @@ vi.mock('./_components/UserDetailContent', () => ({
 
 it(
   '見ている人を確認できないと、公開プロフィールの代わりに、取得できなかったことと再試行を出す',
-  { meta: { criteria: ['users.page.viewer-check-error'] } },
+  { meta: { criteria: ['users.page.viewer-check-failed'] } },
   async () => {
     await renderRoute(
-      () => UserProfilePage({ params: Promise.resolve({ id: 'user-1' }) }),
+      () => UserProfilePage({ params: Promise.resolve({ id: '%40shiori' }) }),
       ErrorPage,
     );
 
     expect(screen.queryByText('プロフィールの中身')).toBeNull();
     expect(
-      screen.getByText('公開プロフィールの取得に失敗しました'),
+      screen.getByText('公開プロフィールを取得できませんでした'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '再試行' })).toBeInTheDocument();
   },

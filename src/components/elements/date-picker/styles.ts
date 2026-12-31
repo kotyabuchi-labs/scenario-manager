@@ -25,10 +25,9 @@ export const datePicker_input = css({
   fontFamily: 'body',
   outline: 'none',
   _placeholder: {
-    color: 'text.secondary',
+    color: 'text.fieldHint',
   },
   _disabled: {
-    opacity: 'disabled',
     cursor: 'not-allowed',
   },
 });

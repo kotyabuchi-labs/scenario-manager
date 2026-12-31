@@ -25,7 +25,7 @@ const meta = {
   title: 'Pages/Profile/設定/Components/ProfilePreview',
   component: PreviewStory,
   args: {
-    userId: profileSettingsArgs.userId,
+    savedUserName: profileSettingsArgs.initialValues.userName,
     avatar: profileSettingsArgs.avatar,
     initialValues: profileSettingsArgs.initialValues,
   },

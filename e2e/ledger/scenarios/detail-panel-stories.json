@@ -102,7 +102,7 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:448ea7a211125dfa578124b49f6e3250c9895bfcdc28ff4863869bcaaf55ddf5",
+            "target": "surface:a6b5affe5f6d0992b214d1cd15430c1440e3781b16071432df8e43d568db6fd3",
             "aspect": "render",
             "layer": "storybook"
           }
@@ -127,7 +127,7 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:448ea7a211125dfa578124b49f6e3250c9895bfcdc28ff4863869bcaaf55ddf5",
+            "target": "surface:a6b5affe5f6d0992b214d1cd15430c1440e3781b16071432df8e43d568db6fd3",
             "aspect": "render",
             "layer": "storybook"
           }
@@ -194,6 +194,32 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-user-detail-app-settings-link",
+        "title": "自分のユーザー詳細は、サイドメニューの出ない幅だけアプリ設定へのリンクを出す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:4728177d6c00789206551d1378e7307ae378811a8f84d5776a13d11d78191975",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "widths",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.entry.my-page"]
       }
     ]
   }

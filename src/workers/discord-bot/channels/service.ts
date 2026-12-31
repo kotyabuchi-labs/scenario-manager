@@ -10,16 +10,17 @@ import {
   listGuildChannels,
 } from '../discordApi';
 import { CLOSED_PHASES } from './constants';
+import { findNoticeChannel } from './deletion';
 import { fetchGuildAccess, fetchGuildMemberIds } from './guildAccess';
-import { buildChannelLayout, MAX_PLAYER_CHANNELS } from './layout';
-import { discordIdOf, resolveMemberSets } from './members';
+import { buildChannelLayout } from './layout';
+import { discordIdOf, filterViewers, resolveMembership } from './members';
 import {
   acquireCreationLock,
   completeCreation,
-  fetchChannelSession,
   fetchConfirmedMembers,
+  fetchCreationSession,
   fetchDiscordIds,
-  fetchScheduleStarts,
+  fetchRequester,
   fetchSetupGuildIds,
   fetchUserDiscordId,
   recordCategory,
@@ -27,19 +28,25 @@ import {
   releaseCreationLock,
 } from './repository';
 import { appIdSchema, createSessionChannelsInputSchema } from './schema';
-import { SESSION_CHANNEL_TEMPLATES } from './templates';
 
+import {
+  CHANNEL_TEMPLATE_PRESETS,
+  channelTemplatePresetIdSchema,
+} from '@/lib/channelTemplates/presets';
+import { templateChannelsSchema } from '@/lib/channelTemplates/schema';
+import { parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
+import type { TemplateChannel } from '@/lib/channelTemplates/schema';
 import type { DiscordBotEnv } from '../env';
 import type { ChannelLayout } from './layout';
-import type { LockOutcome } from './repository';
+import type { CreationSessionRow, LockOutcome } from './repository';
 import type {
   ChannelError,
   ChannelErrorCode,
   ChannelParticipantRow,
-  ChannelSessionRow,
+  ChannelState,
   ChannelUserRow,
   CreatedSessionChannels,
   CreateSessionChannelsInput,
@@ -58,7 +65,7 @@ const fail = (code: ChannelErrorCode, message: string): ChannelError => ({
 const INVALID_INPUT = fail('INVALID_INPUT', '指定内容が正しくありません。');
 const UNAVAILABLE = fail(
   'UNAVAILABLE',
-  'Discord またはサーバーとの通信に失敗しました。時間をおいて再試行してください。',
+  'Discord またはサーバーと通信できませんでした。時間をおいてもう一度お試しください。',
 );
 const DISCORD_NOT_LINKED = fail(
   'DISCORD_NOT_LINKED',
@@ -71,7 +78,15 @@ const RATE_LIMITED = fail(
 /** Bot が上書きで付与する権限は、Bot 自身もサーバーで持っている必要がある */
 const BOT_MISSING_PERMISSIONS = fail(
   'BOT_MISSING_PERMISSIONS',
-  'Bot の権限が足りません。サーバー設定で Bot に「チャンネルを見る」「メッセージを送信」「メッセージ履歴を読む」「接続」「発言」「チャンネルの管理」「ロールの管理」を付与してください。',
+  'Bot の権限が足りません。サーバー設定で Bot に「チャンネルを見る」「メッセージを送信」「スレッドでメッセージを送信」「公開スレッドの作成」「非公開スレッドの作成」「メッセージ履歴を読む」「接続」「発言」「動画」「チャンネルの管理」「ロールの管理」を付与してください。',
+);
+const TEMPLATE_NOT_FOUND = fail(
+  'TEMPLATE_NOT_FOUND',
+  'テンプレートが見つかりません。テンプレートを選び直してください。',
+);
+const TEMPLATE_INVALID = fail(
+  'TEMPLATE_INVALID',
+  'テンプレートの内容を読み取れません。アプリでテンプレートを保存し直してから、もう一度お試しください。',
 );
 const LOCK_ERRORS: Record<Exclude<LockOutcome, 'ACQUIRED'>, ChannelError> = {
   NO_GUILD: fail(
@@ -134,9 +149,25 @@ export const listManageableGuilds = async (
   );
 };
 
+/** 作るチャンネルを決める。利用者のテンプレートは、いまの規則に合うものだけを使う */
+const resolveTemplateChannels = (
+  templateId: string,
+  ownTemplates: { channels: unknown }[],
+): Result<TemplateChannel[], ChannelError> => {
+  const preset = channelTemplatePresetIdSchema.safeParse(templateId);
+  if (preset.success) return ok(CHANNEL_TEMPLATE_PRESETS[preset.data].channels);
+  const own = ownTemplates[0];
+  if (isNil(own)) return err(TEMPLATE_NOT_FOUND);
+  const channels = templateChannelsSchema.safeParse(own.channels);
+  if (channels.success) return ok(channels.data);
+  logger.warn`テンプレートの内容が規則に合いません: ${templateId} ${channels.error}`;
+  return err(TEMPLATE_INVALID);
+};
+
 /** 作成の材料（権限確認済み） */
 type CreationContext = {
-  session: ChannelSessionRow;
+  session: CreationSessionRow;
+  templateChannels: TemplateChannel[];
   members: ChannelParticipantRow[];
   users: ChannelUserRow[];
   scheduleStarts: Date[];
@@ -151,12 +182,12 @@ const loadCreationContext = async (
   env: DiscordBotEnv,
   input: CreateSessionChannelsInput,
 ): Promise<Result<CreationContext, ChannelError>> => {
-  const [session, members, discordId] = await Promise.all([
-    fetchChannelSession(env, input.sessionId),
+  const [session, members, requester] = await Promise.all([
+    fetchCreationSession(env, input.sessionId),
     fetchConfirmedMembers(env, input.sessionId),
-    fetchUserDiscordId(env, input.appUserId),
+    fetchRequester(env, input.appUserId, input.templateId),
   ]);
-  if (!session.success || !members.success || !discordId.success) {
+  if (!session.success || !members.success || !requester.success) {
     logger.error`チャンネル作成の準備に失敗: ${input.sessionId}`;
     return err(UNAVAILABLE);
   }
@@ -178,9 +209,17 @@ const loadCreationContext = async (
       ),
     );
   }
-  if (isNil(discordId.data)) return err(DISCORD_NOT_LINKED);
+  const requesterDiscordId = requester.data?.discord_account_id;
+  if (isNil(requester.data) || isNil(requesterDiscordId)) {
+    return err(DISCORD_NOT_LINKED);
+  }
+  const templateChannels = resolveTemplateChannels(
+    input.templateId,
+    requester.data.discord_channel_templates,
+  );
+  if (!templateChannels.success) return templateChannels;
 
-  const access = await fetchGuildAccess(env, input.guildId, discordId.data);
+  const access = await fetchGuildAccess(env, input.guildId, requesterDiscordId);
   if (!access.success) return err(toChannelError(access.error));
   if (isNil(access.data) || !access.data.canManageChannels) {
     return err(
@@ -195,25 +234,26 @@ const loadCreationContext = async (
     ...members.data.map((m) => m.user_id),
     ...row.manager_ids,
   ]);
-  const [users, scheduleStarts] = await Promise.all([
-    fetchDiscordIds(env, memberUserIds),
-    row.schedule_phase === 'CONFIRMED'
-      ? fetchScheduleStarts(env, input.sessionId)
-      : Promise.resolve(ok<Date[]>([])),
-  ]);
-  if (!users.success || !scheduleStarts.success) return err(UNAVAILABLE);
+  const users = await fetchDiscordIds(env, memberUserIds);
+  if (!users.success) return err(UNAVAILABLE);
   return ok({
     session: row,
+    templateChannels: templateChannels.data,
     members: members.data,
     users: users.data,
-    scheduleStarts: scheduleStarts.data,
-    requesterDiscordId: discordId.data,
+    scheduleStarts:
+      row.schedule_phase === 'CONFIRMED'
+        ? row.game_schedule_time_blocks.map((b) => parseTimestamp(b.start_at))
+        : [],
+    requesterDiscordId,
   });
 };
 
 /** 作成の途中経過。失敗したときに片付けるカテゴリを覚えておく */
 type CreationProgress = {
   categoryId: string | null;
+  /** 作れたと分かっている、カテゴリの中のチャンネルの数 */
+  childCount: number;
   isCategoryRecorded: boolean;
   /** 作成の応答が届かず、カテゴリを作れたか分からない */
   isCategoryUnconfirmed: boolean;
@@ -234,7 +274,10 @@ const deleteCreated = async (
   env: DiscordBotEnv,
   guildId: string,
   categoryId: string,
+  knownChildCount: number,
 ): Promise<boolean> => {
+  // その場で消しきれないと分かっていれば、問い合わせの1回も使わない
+  if (knownChildCount + 1 > MAX_IMMEDIATE_DELETIONS) return false;
   const listed = await listGuildChannels(env, guildId);
   if (!listed.success) {
     logger.warn`作成途中のチャンネルを確認できません: ${categoryId} ${listed.error}`;
@@ -265,7 +308,8 @@ const abandonCreation = async (
   progress: CreationProgress,
   now: Date,
 ): Promise<void> => {
-  const { categoryId, isCategoryRecorded, isCategoryUnconfirmed } = progress;
+  const { categoryId, childCount, isCategoryRecorded, isCategoryUnconfirmed } =
+    progress;
   // 作る前に記録した名前で、定期処理が探して片付ける
   if (isCategoryUnconfirmed) return;
   if (!isNil(categoryId)) {
@@ -275,7 +319,7 @@ const abandonCreation = async (
       // 作成完了の記録が済んでいるかもしれないので消さない。作成中のままなら定期処理が片付ける
       if (isCategoryRecorded) return;
     }
-    if (!(await deleteCreated(env, guildId, categoryId))) return;
+    if (!(await deleteCreated(env, guildId, categoryId, childCount))) return;
   }
   const released = await releaseCreationLock(env, sessionId);
   if (!released.success) {
@@ -322,20 +366,14 @@ const createChannels = async (
   const channels: StoredChannel[] = [];
   for (const spec of layout.channels) {
     const created = await createGuildChannel(env, input.guildId, {
-      name: spec.name,
+      name: spec.stored.name,
       type: spec.type,
       parent_id: category.data,
       permission_overwrites: spec.permissionOverwrites,
     });
     if (!created.success) return created;
-    channels.push({
-      channel_id: created.data,
-      name: spec.name,
-      kind: spec.type === ChannelType.GuildVoice ? 'voice' : 'text',
-      audience: spec.audience,
-      slot: spec.slot,
-      assigned_discord_user_id: spec.assignedDiscordUserId,
-    });
+    channels.push({ channel_id: created.data, ...spec.stored });
+    progress.childCount = channels.length;
   }
   return ok({ categoryId: category.data, channels });
 };
@@ -348,18 +386,19 @@ const createAndRecord = async (
   progress: CreationProgress,
   now: Date,
 ): Promise<Result<CreatedSessionChannels, ChannelError>> => {
-  const resolved = resolveMemberSets(
+  const membership = resolveMembership(
     context.session,
     context.members,
     context.users,
+    [],
   );
   // サーバー未参加の人を権限上書きに含めると作成が失敗しうるため先に除く。
   // 依頼者は確認済み。確認の上限に収まるよう GM → PL → 観戦者の順に並べる
-  const candidates = uniq([
-    ...resolved.keepers,
-    ...resolved.players,
-    ...resolved.spectators,
-  ]).filter((id) => id !== context.requesterDiscordId);
+  const candidates = [
+    ...membership.viewers.keepers,
+    ...membership.viewers.players,
+    ...membership.viewers.spectators,
+  ].filter((id) => id !== context.requesterDiscordId);
   const guildMembers = await fetchGuildMemberIds(
     env,
     input.guildId,
@@ -369,25 +408,15 @@ const createAndRecord = async (
   const isInGuild = (id: string) =>
     id === context.requesterDiscordId || guildMembers.data.has(id);
 
-  const granted = {
-    keepers: resolved.keepers.filter(isInGuild),
-    players: resolved.players.filter(isInGuild),
-    spectators: resolved.spectators.filter(isInGuild),
-  };
+  const viewers = filterViewers(membership.viewers, isInGuild);
   const layout = buildChannelLayout({
-    template: SESSION_CHANNEL_TEMPLATES[input.templateId],
+    templateChannels: context.templateChannels,
     sessionName: context.session.session_name,
     scheduleStarts: context.scheduleStarts,
-    playerSlotCount: Math.min(
-      context.session.recruited_player_count ??
-        context.session.max_participant_count,
-      MAX_PLAYER_CHANNELS,
-    ),
+    playerSlotCount: membership.playerSlotCount,
     guildId: input.guildId,
     botUserId: env.DISCORD_APPLICATION_ID,
-    keeperDiscordUserIds: granted.keepers,
-    playerDiscordUserIds: granted.players,
-    spectatorDiscordUserIds: granted.spectators,
+    viewers,
   });
 
   const created = await createChannels(env, input, layout, progress, now);
@@ -395,15 +424,16 @@ const createAndRecord = async (
     logger.warn`チャンネル作成に失敗: ${input.sessionId} ${created.error}`;
     return err(toChannelError(created.error));
   }
-  // 次回以降の同期で差分を取るため、権限を付けた人とカテゴリ名を記録する
+  // 次回以降の同期で差分を取るため、付けた権限・番号の担当・カテゴリ名を記録する
+  const { categoryId, channels } = created.data;
+  const state: ChannelState = {
+    channels,
+    synced: { keepers: viewers.keepers, slots: membership.slots },
+  };
   const saved = await completeCreation(
     env,
     input.sessionId,
-    {
-      ...created.data,
-      categoryName: layout.categoryName,
-      syncedMembers: granted,
-    },
+    { categoryId, categoryName: layout.categoryName, state },
     now,
   );
   if (!saved.success) {
@@ -412,11 +442,7 @@ const createAndRecord = async (
     return err(UNAVAILABLE);
   }
 
-  const firstText = layout.channels.findIndex(
-    (spec) => spec.type === ChannelType.GuildText,
-  );
-  const linkChannelId =
-    created.data.channels[firstText]?.channel_id ?? created.data.categoryId;
+  const linkChannelId = findNoticeChannel(channels)?.channel_id ?? categoryId;
   // Discord 未連携・サーバー未参加・確認上限超えで、権限を付けられなかった参加者
   const skippedMemberCount = context.members.filter((member) => {
     const discordId = discordIdOf(context.users, member.user_id);
@@ -424,9 +450,9 @@ const createAndRecord = async (
   }).length;
   return ok({
     guildId: input.guildId,
-    categoryId: created.data.categoryId,
+    categoryId,
     channelUrl: `${DISCORD_CHANNEL_URL_BASE}/${input.guildId}/${linkChannelId}`,
-    playerChannelCount: layout.channels.filter((c) => !isNil(c.slot)).length,
+    playerChannelCount: channels.filter((c) => !isNil(c.slot)).length,
     skippedMemberCount,
   });
 };
@@ -460,6 +486,7 @@ export const createSessionChannels = async (
 
   const progress: CreationProgress = {
     categoryId: null,
+    childCount: 0,
     isCategoryRecorded: false,
     isCategoryUnconfirmed: false,
   };

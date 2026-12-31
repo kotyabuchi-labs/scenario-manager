@@ -54,7 +54,8 @@ const WithMessagesWrapper = () => {
       {
         id: '2',
         level: 'danger',
-        message: 'エラーが発生しました。再度お試しください。',
+        message:
+          'セッションを作成できませんでした。時間をおいてもう一度お試しください',
         createdAt: Date.now(),
         operation: undefined,
       },
@@ -92,7 +93,7 @@ const InteractiveWrapper = () => {
   const handleAddMessage = (level: MessageLevel) => {
     const messages: Record<MessageLevel, string> = {
       success: '操作が正常に完了しました',
-      danger: 'エラーが発生しました',
+      danger: 'リンクをシェアできませんでした',
       warning: '警告: 入力内容を確認してください',
       info: 'お知らせ: 新機能が追加されました',
     };

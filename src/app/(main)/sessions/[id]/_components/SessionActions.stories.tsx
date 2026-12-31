@@ -1,4 +1,4 @@
-import { expect, within } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 
 import {
   PageStoryFrame,
@@ -25,6 +25,7 @@ const meta = {
     session: mockSession,
     userRole: 'manager',
     currentUserId: mockSession.creator.userId,
+    onEditCapacity: fn(),
   },
 } satisfies Meta<typeof SessionActions>;
 export default meta;
@@ -43,9 +44,7 @@ export const CloseRecruiting: Story = {
       'alertdialog',
       { name: '募集を締め切りますか？' },
     );
-    await expect(dialog).toHaveAccessibleDescription(
-      '締め切ると、新しい参加申請を受け付けなくなります。',
-    );
+    await expect(dialog).toBeVisible();
   },
 };
 

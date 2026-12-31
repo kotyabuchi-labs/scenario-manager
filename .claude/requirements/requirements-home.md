@@ -54,11 +54,11 @@
 - id: home.error.todo-load
   kind: behavior
   status: active
-  statement: ホームのあなたの番の情報の取得に失敗した場合、その区画に取得できなかったことが表示され、対応するものがないときの文言は表示されない
+  statement: ホームの「返事・提出待ち」の情報の取得に失敗した場合、その区画に取得できなかったことが表示され、対応するものがないときの文言は表示されない
 - id: home.error.activity-load
   kind: behavior
   status: active
-  statement: ホームの最近のアクティビティを取得できなかった場合、その区画に取得できなかった旨が表示され、アクティビティがないときの文言は表示されない
+  statement: ホームの「最近の動き」を取得できなかった場合、その区画に取得できなかった旨が表示され、動きがないときの文言は表示されない
 - id: home.error.scenarios-load
   kind: behavior
   status: active

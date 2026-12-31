@@ -11,6 +11,7 @@ const meta = {
   title: 'Blocks/LoginRequired',
   component: LoginRequired,
   args: {
+    title: '参加申請管理',
     message: '参加申請を管理するにはログインが必要です',
   },
   decorators: [
@@ -31,7 +32,6 @@ export const Default: Story = { name: '既定' };
 
 export const Dismissed: Story = {
   name: '案内を閉じた状態',
-  args: { title: '参加申請管理' },
   play: async ({ canvasElement, userEvent }) => {
     const dialog = await within(canvasElement.ownerDocument.body).findByRole(
       'dialog',

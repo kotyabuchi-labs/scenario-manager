@@ -9,7 +9,7 @@ export const navWrapper = css({
   zIndex: 'fixed',
   display: 'flex',
   alignItems: 'center',
-  gap: '2.5',
+  gap: '2',
   // 文字を入力している間（キーボードが開いている間）は、下へ滑らせながら消す。
   // キーボードの上に高さを縮める端末（interactive-widget=resizes-content）では、入力欄とキーボードの間に挟まるため。
   // 戻すときは少し待ってから出す。入力欄から下のボタンを押した瞬間にナビが戻ると、指を離す位置がナビに変わり、ボタンが押されない
@@ -31,15 +31,31 @@ export const navWrapper = css({
   md: { display: 'none' },
 });
 
+// いちばん長い名前（セッション）の左右に 16px の余白を取れない画面の幅。
+// 336px ＝ 選んでいるタブ 92 ＋ ほかのタブ 44×3 ＋ カプセルの内側 8 ＋ 間 8 ＋ 丸いボタン 64 ＋ 画面の左右 32。
+// 選ぶタブによって名前が出たり消えたりしないよう、どのタブでもこの幅で切り替え、名前を出さずに白いカプセルを正円にする
+const NARROW = '@media (max-width: 335.98px)';
+
+// カプセルは、丸いボタンを除いた残りの幅いっぱいに広がる。
+// タブは中身の幅を下限にし、余った幅を4つで等しく分ける
 export const nav = cva({
   base: {
-    // タブの幅。選んでいないタブはアイコンだけ、選んでいるタブは名前も出すので広い
-    '--bottom-nav-tab-width': '54px',
-    '--bottom-nav-tab-width-active': '102px',
+    // タブの幅の下限。選んでいないタブは押しやすい 44px、選んでいるタブは名前（12px の全角文字）の左右に 16px ずつ
+    '--bottom-nav-tab-width': '44px',
+    '--bottom-nav-tab-width-active':
+      'calc(var(--bottom-nav-label-chars) * var(--font-sizes-xs) + 32px)',
+    // 選んでいるタブが、余った幅の分け前を受け取るか（1 か 0）
+    '--bottom-nav-active-grow': '1',
+    [NARROW]: {
+      // 正円にするため、カプセルの内側の高さと同じ幅のままにする
+      '--bottom-nav-tab-width-active':
+        'calc(var(--mobile-bottom-nav-bar-height) - 8px)',
+      '--bottom-nav-active-grow': '0',
+    },
     position: 'relative',
     display: 'flex',
-    flexShrink: 0,
-    gap: '0.5',
+    flexGrow: 1,
+    minWidth: '0',
     height: '[var(--mobile-bottom-nav-bar-height)]',
     p: '1',
     borderRadius: 'full',
@@ -47,13 +63,13 @@ export const nav = cva({
     backdropFilter: 'auto',
     backdropBlur: 'lg',
     boxShadow: 'glass.default',
-    transitionProperty: '[height,gap,opacity,visibility]',
+    transitionProperty: '[height,flex-grow,opacity,visibility]',
     transitionDuration: 'slow',
     transitionTimingFunction: 'glide',
   },
   variants: {
     collapsed: {
-      true: { height: '[var(--mobile-bottom-nav-mini-height)]', gap: '0' },
+      true: { height: '[var(--mobile-bottom-nav-mini-height)]', flexGrow: 0 },
       false: {},
     },
     // 縮んだ形で現在地のタブが無いときは、カプセルごと消して丸いボタンだけを残す
@@ -69,48 +85,44 @@ export const nav = cva({
   defaultVariants: { collapsed: false, empty: false },
 });
 
-// 選んでいるタブの後ろの白いカプセル。タブを切り替えると、前のタブから滑って移る
-// left は「カプセルの内側の余白 4px ＋（タブの幅＋タブの間 2px）× 何番目か」
+// 選んでいるタブの後ろの白いカプセル。タブを切り替えると、前のタブから滑って移る。
+// タブと同じ幅と位置になるよう、カプセルの内側（100% − 左右の余白 8px）からタブの幅の下限を引いた余りを、分け合うタブの数で割って足す
 export const indicator = cva({
   base: {
+    '--bottom-nav-tab-share':
+      'calc((100% - 8px - var(--bottom-nav-tab-width) * 3 - var(--bottom-nav-tab-width-active)) / (3 + var(--bottom-nav-active-grow)))',
     position: 'absolute',
     top: '1',
     bottom: '1',
-    width: '[var(--bottom-nav-tab-width-active)]',
+    left: '[calc(4px + (var(--bottom-nav-tab-width) + var(--bottom-nav-tab-share)) * var(--bottom-nav-active-index))]',
+    width:
+      '[calc(var(--bottom-nav-tab-width-active) + var(--bottom-nav-tab-share) * var(--bottom-nav-active-grow))]',
     borderRadius: 'full',
     bg: 'bg.raised',
     boxShadow: 'card.default',
-    transitionProperty: '[left,opacity]',
+    transitionProperty: '[left,width,opacity]',
     transitionDuration: 'slow',
     transitionTimingFunction: 'glide',
   },
   variants: {
-    position: {
-      0: { left: '[calc(4px + (var(--bottom-nav-tab-width) + 2px) * 0)]' },
-      1: { left: '[calc(4px + (var(--bottom-nav-tab-width) + 2px) * 1)]' },
-      2: { left: '[calc(4px + (var(--bottom-nav-tab-width) + 2px) * 2)]' },
-      3: { left: '[calc(4px + (var(--bottom-nav-tab-width) + 2px) * 3)]' },
-    },
-    collapsed: { true: {}, false: {} },
-  },
-  compoundVariants: [
-    {
+    collapsed: {
       // 縮んだ形では、選んでいるタブと一緒に左端へ寄りながら消える
-      collapsed: true,
-      css: {
+      true: {
         left: '1',
+        width: '[calc(100% - 8px)]',
         // biome-ignore lint/plugin: 縮んだ形では白いカプセルを出さない。
         opacity: '[0]',
       },
+      false: {},
     },
-  ],
+  },
   defaultVariants: { collapsed: false },
 });
 
 export const navTab = cva({
   base: {
     position: 'relative',
-    flexShrink: 0,
+    flexGrow: 1,
     width: '[var(--bottom-nav-tab-width)]',
     height: 'full',
     borderRadius: 'full',
@@ -118,7 +130,7 @@ export const navTab = cva({
     color: 'text.body',
     textDecoration: 'none',
     cursor: 'pointer',
-    transitionProperty: '[width,opacity,color,background-color]',
+    transitionProperty: '[width,flex-grow,opacity,color,background-color]',
     transitionDuration: 'slow',
     transitionTimingFunction: 'glide',
     _focusVisible: { outline: 'focusRing', outlineOffset: '-0.5' },
@@ -126,6 +138,7 @@ export const navTab = cva({
   variants: {
     active: {
       true: {
+        flexGrow: '[var(--bottom-nav-active-grow)]',
         width: '[var(--bottom-nav-tab-width-active)]',
         color: 'text.title',
       },
@@ -140,6 +153,7 @@ export const navTab = cva({
       collapsed: true,
       css: {
         width: '0',
+        flexGrow: 0,
         // biome-ignore lint/plugin: 縮んだ形では選んでいないタブを完全に透明にする。
         opacity: '[0]',
         pointerEvents: 'none',
@@ -151,8 +165,9 @@ export const navTab = cva({
       active: true,
       collapsed: true,
       css: {
-        // 左の余白 12・アイコン 24・間 8・名前・右の余白 16。名前は 13px の全角文字（文字数はタブに CSS 変数で渡す）
-        width: '[calc(60px + var(--bottom-nav-label-chars) * 13px)]',
+        // 左の余白 12・アイコン 22・間 8・名前（13px の全角文字）・右の余白 16
+        width:
+          '[calc(58px + var(--bottom-nav-label-chars) * var(--font-sizes-xs-plus))]',
         _hover: { bg: 'bg.hover' },
       },
     },
@@ -178,7 +193,8 @@ export const tabIcon = cva({
   },
   variants: {
     active: {
-      true: { top: '[calc(50% - 8px)]' },
+      // 名前を出さない幅では、中央に置いたままにする
+      true: { top: '[calc(50% - 8px)]', [NARROW]: { top: '[50%]' } },
       false: {},
     },
     collapsed: { true: {}, false: {} },
@@ -225,6 +241,10 @@ export const tabLabel = cva({
         transitionTimingFunction: 'glide',
         transitionDelay:
           '[var(--durations-faster), var(--durations-faster), 0s, 0s, 0s]',
+        [NARROW]: {
+          // biome-ignore lint/plugin: 左右の余白を取れない幅では、選んだタブの名前も透明にする。
+          opacity: '[0]',
+        },
       },
       false: {
         // biome-ignore lint/plugin: 選んでいないタブはアイコンだけを見せ、名前は透明にして下へ沈める。
@@ -239,14 +259,19 @@ export const tabLabel = cva({
   },
   compoundVariants: [
     {
-      // 左の余白 12・アイコン 24・間 8 の右。縦は縮んだタブ（高さ 44）の中央
+      // 左の余白 12・アイコン 22・間 8 の右。縦は縮んだタブ（高さ 44）の中央
       active: true,
       collapsed: true,
       css: {
-        left: '[calc(12px + 24px + 8px)]',
+        left: '[calc(12px + 22px + 8px)]',
         bottom: '3.5',
         fontSize: 'xs-plus',
         transform: '[translate(0, 0)]',
+        // 縮んだ形は横に余裕があるので、狭い幅でも名前を出す
+        [NARROW]: {
+          // biome-ignore lint/plugin: 縮んだ形の名前は完全に見せる。
+          opacity: '[1]',
+        },
         transitionProperty: '[opacity,transform,left,bottom,font-size]',
         transitionDuration:
           '[var(--durations-slow), var(--durations-normal), var(--durations-normal), var(--durations-slow), var(--durations-slow)]',

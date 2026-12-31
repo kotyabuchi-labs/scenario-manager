@@ -26,7 +26,7 @@ export const saveDiscordDmAnswer = async (
     return ok(isSaved ? 'saved' : 'already-answered');
   } catch (e) {
     return err(
-      e instanceof Error ? e : new Error('DM通知の回答の保存に失敗しました'),
+      e instanceof Error ? e : new Error('DM通知の回答を保存できませんでした'),
     );
   }
 };

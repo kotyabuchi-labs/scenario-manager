@@ -181,7 +181,9 @@ export const CalendarView = ({
           <div className={styles.calendar_switch}>
             <LabeledSwitch
               label="出したスケジュールを重ねる"
-              description="日程を調整中の卓に出した空き時間"
+              leadingVisual={
+                <span className={styles.legend_swatch({ outlined: true })} />
+              }
               checked={availability}
               onCheckedChange={({ checked }) =>
                 void setParams(

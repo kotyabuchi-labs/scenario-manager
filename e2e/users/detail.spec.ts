@@ -12,7 +12,7 @@ test.describe('利用者のページ', () => {
       ],
     },
     async ({ page }) => {
-      await page.goto('/users/01KD0000000000000000000009');
+      await page.goto('/users/@no_such_user');
 
       await expect(page).toHaveTitle('ユーザーが見つかりません');
       await expect(

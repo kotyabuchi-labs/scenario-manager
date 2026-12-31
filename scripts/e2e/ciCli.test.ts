@@ -364,7 +364,7 @@ it.each([
         : ['storybook'],
     });
     expect(readFileSync(output, 'utf8')).toBe(
-      `integration=false\nisolated=false\nstorybook=true\nshared_seed_desktop=${runsSharedSeedShards}\nshared_seed_mobile=${runsSharedSeedShards}\n`,
+      `integration=false\nintegration_2=false\nintegration_3=false\nisolated=false\nisolated_2=false\nstorybook=true\nstorybook_2=false\nshared_seed_desktop=${runsSharedSeedShards}\nshared_seed_mobile=${runsSharedSeedShards}\n`,
     );
   } finally {
     removeOwnedRoot(root, temp);

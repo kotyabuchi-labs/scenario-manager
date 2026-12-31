@@ -192,7 +192,7 @@ border は必ず既存トークン（`border.{default,subtle,focus,error}` / `bo
 - チップ: `chip` レシピ（`src/styles/recipes/chip.ts`）を使う。地は `bg.subtle`、選択中は `bg.selectedStrong`
 - オーバーレイ: `bg: 'overlay.light'` または `'overlay.dark'`
 - 区切り線: `border-top`ではなく`<hr>`要素を使用
-- 入力フィールド: `input` レシピを使う。地は `bg.subtle`、通常の輪郭は透明な線で、`_focusVisible` で `focusRing` を出す
+- 入力フィールド: `input` レシピを使う。線は引かず、半透明の地 `bg.field` で形を示す（どの面の上でも下地との差がそろう）。案内文字は `text.fieldHint`、`_focusVisible` で `focusRing` を出す
 
 **重要**: 新しい色・影・サイズを追加する場合は、必ず`src/styles/semanticTokens.ts`にトークンとして定義し、コンポーネントではトークン名を参照すること。コンポーネント側のスタイルに生の色値（`rgba(...)`, `oklch(...)`等）を直接書かない。
 

@@ -10,9 +10,12 @@ const openStory = async (page: Page, id: string) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(desktop);
   await page.goto(`/iframe.html?id=${encodeURIComponent(id)}&viewMode=story`);
-  const form = page.getByRole('form', { name: 'セッションを作成' });
-  await expect(form).toBeVisible({ timeout: 30_000 });
-  return form;
+  const name = 'セッションを作成';
+  // Story の play がログインの案内を先に開くと、フォームは読み上げの対象から外れるので、外れていても見つける
+  await expect(
+    page.getByRole('form', { name, includeHidden: true }),
+  ).toBeVisible({ timeout: 30_000 });
+  return page.getByRole('form', { name });
 };
 
 /** 見えない input の上に見た目の部品が重なるので、キーボードで切り替える。 */
@@ -112,11 +115,8 @@ test(
       ).toBeVisible();
     });
 
-    await test.step('開催日時を指定して、日時の行を足し引きできる', async () => {
-      await toggle(
-        page,
-        form.getByRole('checkbox', { name: '開催日時を指定' }),
-      );
+    await test.step('「日時を指定」を選んで、日時の行を足し引きできる', async () => {
+      await form.getByText('日時を指定', { exact: true }).click();
       const from = form.getByLabel('開催開始日時 1', { exact: true });
       const to = form.getByLabel('開催終了日時 1', { exact: true });
       await from.fill('2026-12-20T20:00');
@@ -208,8 +208,11 @@ test(
       await clearFor('scenario-search-input').click();
       await expect(nameInput).toHaveValue('');
       await expect(nameInput).toBeFocused();
-      // 名前・ID・システムのどれも無いときは候補を出さない
-      await expect(candidates).toHaveCount(0);
+      // 名前もIDも入れていないときは、新着のシナリオを並べる
+      await expect(
+        search.getByRole('heading', { name: '新着シナリオ' }),
+      ).toBeVisible();
+      await expect(candidates).toHaveCount(3);
     });
 
     await test.step('IDで探すと名前の欄が使えなくなり、入力を消すと戻る', async () => {
@@ -226,7 +229,7 @@ test(
       await expect(idInput).toHaveValue('');
       await expect(idInput).toBeFocused();
       await expect(nameInput).toBeEnabled();
-      await expect(candidates).toHaveCount(0);
+      await expect(candidates).toHaveCount(3);
     });
 
     await test.step('システムを選ぶと絞り込みの欄に表示される', async () => {
@@ -251,17 +254,14 @@ test(
       await search.getByRole('button', { name: '選択', exact: true }).click();
       await expect(search).toBeHidden();
       await expect(form.getByText('雨音の館')).toBeVisible();
-      // シナリオを選ぶと、プレビューに公開範囲の説明が出る
+      // シナリオを選ぶと、プレビューから一覧に出ない札が消える
       await expect(
-        preview.getByText('誰でも募集一覧から見られます。'),
-      ).toBeVisible();
+        preview.getByText('募集一覧に非表示・シナリオ未設定'),
+      ).toHaveCount(0);
       await form.getByText('フォロワーのみ', { exact: true }).click();
       await expect(
         form.getByRole('radio', { name: 'フォロワーのみ', exact: true }),
       ).toBeChecked();
-      await expect(
-        preview.getByText('GMのフォロワーだけが見られます。'),
-      ).toBeVisible();
     });
 
     await test.step('変更で開き直すと検索の条件が初めの状態に戻り、ダブルクリックで選び直せる', async () => {

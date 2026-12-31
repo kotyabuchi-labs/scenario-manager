@@ -1,11 +1,9 @@
 'use client';
 
-import { useId } from 'react';
 import { isNotNil } from 'ramda';
 
 import { formatUnmatchedTarget } from '../../searchQuery';
 import { SearchQueryInput } from '../SearchQueryInput';
-import { SearchSyntaxHelp } from './SearchSyntaxHelp';
 import * as styles from './styles';
 
 import type { SearchQueryOptions } from '../../searchQuery';
@@ -40,7 +38,6 @@ export const ScenarioKeywordSearch = ({
   size = 'lg',
   showSubmitHint = true,
 }: ScenarioKeywordSearchProps) => {
-  const hintId = useId();
   const unmatchedMessages = unmatched
     .map(formatUnmatchedMessage)
     .filter(isNotNil);
@@ -53,11 +50,9 @@ export const ScenarioKeywordSearch = ({
         onSubmit={onSubmit}
         systems={systems}
         tags={tags}
-        describedBy={hintId}
         size={size}
         showSubmitHint={showSubmitHint}
       />
-      <SearchSyntaxHelp id={hintId} />
       {unmatchedMessages.length > 0 && (
         <output className={styles.searchStatus}>
           {unmatchedMessages.map((message) => (

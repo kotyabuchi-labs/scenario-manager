@@ -78,9 +78,9 @@ type NewReviewTarget = ReviewTarget & {
 };
 
 /** シナリオの詳細・書いた人のページ・過去のセッションに出ているレビューを読み直す。 */
-const revalidateReviewPages = (scenarioId: string, userId: string) => {
+const revalidateReviewPages = (scenarioId: string) => {
   revalidatePath(`/scenarios/${scenarioId}`);
-  revalidatePath(`/users/${userId}`);
+  revalidatePath('/(main)/users/[id]', 'page');
   revalidatePath('/(main)/sessions/history/[id]', 'page');
 };
 
@@ -124,7 +124,7 @@ export const createReviewAction = async (
     return err(toActionFailure(result.error, REVIEW_SAVE_ERROR_MESSAGE));
   }
 
-  revalidateReviewPages(scenarioId, viewer.data);
+  revalidateReviewPages(scenarioId);
   return ok(undefined);
 };
 
@@ -144,7 +144,7 @@ export const updateReviewAction = async (
     return err({ message: REVIEW_SAVE_ERROR_MESSAGE });
   }
 
-  revalidateReviewPages(scenarioId, viewer.data);
+  revalidateReviewPages(scenarioId);
   return ok(undefined);
 };
 
@@ -162,6 +162,6 @@ export const deleteReviewAction = async ({
     return err({ message: REVIEW_DELETE_ERROR_MESSAGE });
   }
 
-  revalidateReviewPages(scenarioId, viewer.data);
+  revalidateReviewPages(scenarioId);
   return ok(undefined);
 };

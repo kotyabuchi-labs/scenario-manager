@@ -1,4 +1,3 @@
-import { isNil } from 'ramda';
 import { vi } from 'vitest';
 
 import { fixtureOwnerTag } from '../../../../e2e/fixtures/fixtureManifest';
@@ -57,6 +56,13 @@ export const resources: FixtureResource[] = [
   block,
 ];
 
+/** 自分のIDで読む列。親のIDで子を探す読み取りだけを失敗させるときに見分ける。 */
+const OWN_ID_COLUMNS = new Set([
+  'availability_time_block_id',
+  'comment_id',
+  'notification_id',
+]);
+
 export const createCleanupFixture = (caseId = 'schedule.main') => {
   const { manifest: environment, lease } = fixture();
   const connection = {
@@ -80,28 +86,26 @@ export const createCleanupFixture = (caseId = 'schedule.main') => {
     resources: resources.map((resource) => ({ resource, status: 'created' })),
     cleanup: null,
   };
+  const mark = (
+    targets: readonly FixtureResource[],
+    status: 'created' | 'removed',
+  ) => {
+    const keys = new Set(targets.map(fixtureResourceKey));
+    for (const entry of manifest.resources)
+      if (keys.has(fixtureResourceKey(entry.resource))) entry.status = status;
+  };
   const journal: FixtureJournal = {
     owner,
     ownerTag,
     path: 'unused',
     directory: 'unused',
-    reserve: vi.fn(async (resource) => {
-      manifest.resources.push({ resource, status: 'reserved' });
-    }),
-    record: vi.fn(async (resource) => {
-      const entry = manifest.resources.find(
-        (entry) =>
-          fixtureResourceKey(entry.resource) === fixtureResourceKey(resource),
+    reserve: vi.fn(async (...added) => {
+      manifest.resources.push(
+        ...added.map((resource) => ({ resource, status: 'reserved' as const })),
       );
-      if (!isNil(entry)) entry.status = 'created';
     }),
-    removed: vi.fn(async (resource) => {
-      const entry = manifest.resources.find(
-        (entry) =>
-          fixtureResourceKey(entry.resource) === fixtureResourceKey(resource),
-      );
-      if (!isNil(entry)) entry.status = 'removed';
-    }),
+    record: vi.fn(async (...created) => mark(created, 'created')),
+    removed: vi.fn(async (...gone) => mark(gone, 'removed')),
     snapshot: () => structuredClone(manifest),
     finishCleanup: vi.fn(async (value) => {
       manifest.cleanup = value;
@@ -155,7 +159,12 @@ export const createCleanupFixture = (caseId = 'schedule.main') => {
   const observeErrors = new Set<string>();
   const discoveryErrors = new Set<string>();
   const noOpDeletes = new Set<string>();
-  type QueryResult = { data: unknown; error: { message: string } | null };
+  const maxRows = { value: 1000 };
+  type QueryResult = {
+    data: unknown;
+    error: { message: string } | null;
+    count?: number;
+  };
   const client = {
     auth: {
       admin: {
@@ -183,18 +192,21 @@ export const createCleanupFixture = (caseId = 'schedule.main') => {
     from: (table: string) => {
       let filters: Record<string, unknown> = {};
       let deleting = false;
-      let limit: number | undefined;
-      const finish = (single: boolean): QueryResult => {
+      const finish = (): QueryResult => {
         observed.push({ table, filters: { ...filters }, deleting });
         if (
           observeErrors.has(table) ||
-          (!single && !deleting && discoveryErrors.has(table))
+          (!deleting &&
+            discoveryErrors.has(table) &&
+            !Object.keys(filters).some((key) => OWN_ID_COLUMNS.has(key)))
         )
           return { data: null, error: { message: 'secret-error' } };
         const current = rows.get(table) ?? [];
         const matches = (value: Record<string, unknown>) =>
-          Object.entries(filters).every(
-            ([key, expected]) => value[key] === expected,
+          Object.entries(filters).every(([key, expected]) =>
+            Array.isArray(expected)
+              ? expected.includes(value[key])
+              : value[key] === expected,
           );
         const matching = current.filter(matches);
         if (deleting) {
@@ -208,20 +220,14 @@ export const createCleanupFixture = (caseId = 'schedule.main') => {
             );
         }
         return {
-          data: single
-            ? (matching[0] ?? null)
-            : isNil(limit)
-              ? matching
-              : matching.slice(0, limit),
+          // PostgRESTは上限を超えた行を黙って切り、件数だけは全部数える。
+          data: matching.slice(0, maxRows.value),
+          count: matching.length,
           error: null,
         };
       };
       const query = {
         select: () => query,
-        limit: (value: number) => {
-          limit = value;
-          return query;
-        },
         delete: () => {
           deleting = true;
           return query;
@@ -230,14 +236,13 @@ export const createCleanupFixture = (caseId = 'schedule.main') => {
           filters = { ...filters, ...value };
           return query;
         },
-        eq: (key: string, value: unknown) => {
-          filters[key] = value;
+        in: (key: string, values: unknown[]) => {
+          filters[key] = values;
           return query;
         },
-        maybeSingle: async () => finish(true),
         // biome-ignore lint/suspicious/noThenProperty: PostgRESTの公式thenableをDBなしで再現する。
         then: (resolve: (value: QueryResult) => unknown) =>
-          Promise.resolve(resolve(finish(false))),
+          Promise.resolve(resolve(finish())),
       };
       return query;
     },
@@ -255,5 +260,6 @@ export const createCleanupFixture = (caseId = 'schedule.main') => {
     observeErrors,
     discoveryErrors,
     noOpDeletes,
+    maxRows,
   };
 };

@@ -3,23 +3,18 @@
 import { revalidatePath } from 'next/cache';
 
 import {
-  DISCORD_DM_SAVE_FAILED_MESSAGE,
-  discordDmEnabledSchema,
   PROFILE_SAVE_FAILED_MESSAGE,
   type ProfileFormValues,
   profileFormSchema,
 } from './_components/schema';
-import { saveDiscordDmPreference, updateUserProfile } from './adapter';
+import { updateUserProfile } from './adapter';
 
 import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
-import { getAppLogger } from '@/lib/logger';
 import { USER_NAME_TAKEN_MESSAGE } from '@/lib/profileFields';
 import { err, ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
-
-const logger = getAppLogger(['app', 'profile']);
 
 /**
  * ログイン中の本人のプロフィールを更新する。
@@ -54,28 +49,6 @@ export const updateProfile = async (
   }
 
   revalidatePath('/profile');
-  revalidatePath(`/users/${user.data}`);
-  return ok(undefined);
-};
-
-/** Discord DM通知を受け取るかを、ログイン中の本人の設定として保存する。 */
-export const updateDiscordDmPreference = async (
-  enabled: boolean,
-): Promise<Result<void, SaveFailure>> => {
-  const user = await getCurrentUserId();
-  if (!user.success) return user;
-
-  const parsed = discordDmEnabledSchema.safeParse(enabled);
-  if (!parsed.success) {
-    return err({ message: DISCORD_DM_SAVE_FAILED_MESSAGE });
-  }
-
-  const saved = await saveDiscordDmPreference(parsed.data);
-  if (!saved.success) {
-    logger.error`Discord DM通知の設定を保存できませんでした: ${saved.error}`;
-    return err({ message: DISCORD_DM_SAVE_FAILED_MESSAGE });
-  }
-
-  revalidatePath('/profile');
+  revalidatePath('/(main)/users/[id]', 'page');
   return ok(undefined);
 };

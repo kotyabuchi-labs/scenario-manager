@@ -27,7 +27,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 4種のアクティビティが混在 */
+/** 4種の動きが混在 */
 export const Default: Story = {
   name: 'すべて',
 };
@@ -37,7 +37,7 @@ export const Mobile: Story = {
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 
-/** シナリオのアクティビティに切り替えた状態 */
+/** シナリオの動きに切り替えた状態 */
 export const ScenarioFilter: Story = {
   name: 'シナリオを表示',
   play: async ({ canvasElement }) => {
@@ -46,9 +46,9 @@ export const ScenarioFilter: Story = {
   },
 };
 
-/** アクティビティなし */
+/** 動きなし */
 export const Empty: Story = {
-  name: 'アクティビティなし',
+  name: '動きなし',
   args: {
     activities: [],
   },

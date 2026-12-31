@@ -171,12 +171,20 @@
   statement: 送るダイアログの「みんなのフィードバックを見る」を押すと、一覧に移る
 - id: feedback.post.context-notice
   kind: behavior
-  status: active
+  status: retired
   statement: 送るダイアログに「現在のページURLやブラウザの情報が自動で送信されます」と表示される
-- id: feedback.post.success
+- id: feedback.post.disclosure
   kind: behavior
   status: active
+  statement: 送るダイアログに、「全体に公開」がタイトル・詳細・スクリーンショット、「運営だけに公開」がページのURL・ブラウザ・選んだ要素であることが表示される
+- id: feedback.post.success
+  kind: behavior
+  status: retired
   statement: 種類・題名・詳細を入れて送ると、ダイアログに「ご意見・ご要望をお送りいただきありがとうございます。」と表示される
+- id: feedback.post.sent
+  kind: behavior
+  status: active
+  statement: 種類・題名・詳細を入れて送ると、ダイアログに「フィードバックを送信しました。ありがとうございます。」と「投稿を見る」が表示され、「投稿を見る」を押すと送った投稿の詳細に移る
 - id: feedback.post.appears-in-list
   kind: behavior
   status: active
@@ -243,8 +251,12 @@
   statement: 既定と違う条件を選んでいるときだけ「条件をクリア」が表示され、押すと種類・状態・自分の投稿だけ・検索語が既定に戻る
 - id: feedback.list.search
   kind: behavior
-  status: active
+  status: retired
   statement: 一覧の検索欄に語を入れると、題名か詳細にその語を含む投稿だけが表示される
+- id: feedback.list.search-on-enter
+  kind: behavior
+  status: active
+  statement: 一覧の検索欄に語を入れて Enter を押すと、題名か詳細にその語を含む投稿だけが表示される。Enter を押すまで一覧は変わらない
 - id: feedback.list.sort-newest
   kind: behavior
   status: active
@@ -255,16 +267,24 @@
   statement: 一覧を「コメント数順」にすると、コメントの多い投稿から順に並ぶ。コメント数が同じ投稿は、新しく送られたものが先に並ぶ
 - id: feedback.list.result-count
   kind: behavior
-  status: active
+  status: retired
   statement: 一覧の検索欄の右に、条件に合う投稿の件数が「N件」と表示される
+- id: feedback.list.result-count-in-heading
+  kind: behavior
+  status: active
+  statement: 一覧の見出し「みんなのフィードバック」の右に、条件に合う投稿の件数が表示される
 - id: feedback.list.load-more
   kind: behavior
   status: active
   statement: 条件に合う投稿が20件を超えるとき、一覧は最初に20件を表示し、「もっと見る」を押すと次の20件が続けて表示される
 - id: feedback.list.load-end
   kind: behavior
-  status: active
+  status: retired
   statement: 条件に合う投稿をすべて表示し終えると、一覧の下に「すべてのフィードバックを表示しました」と表示される
+- id: feedback.list.load-all
+  kind: behavior
+  status: active
+  statement: 条件に合う投稿をすべて表示し終えると、「もっと見る」のボタンは消える
 - id: feedback.list.empty-none
   kind: behavior
   status: active
@@ -273,6 +293,10 @@
   kind: behavior
   status: active
   statement: 投稿はあるが条件に合う投稿が無いとき、一覧に「条件に合うフィードバックはありません」と表示される
+- id: feedback.list.empty-post
+  kind: behavior
+  status: active
+  statement: 一覧が空のとき（投稿が1件も無いときと、条件に合う投稿が無いとき）、「フィードバックを送る」のボタンが表示され、押すとフィードバックを送るダイアログが開く
 - id: feedback.list.card
   kind: behavior
   status: active
@@ -347,6 +371,10 @@
   kind: behavior
   status: active
   statement: 運営がコメントを書いて送ると、そのコメントは「運営チーム」のコメントとして表示される
+- id: feedback.comment.moderator-badge-preview
+  kind: behavior
+  status: active
+  statement: 運営には、コメントを送るボタンの横に、送ったコメントに付く「運営チーム」の札が表示される
 - id: feedback.comment.add-immediate
   kind: behavior
   status: active
@@ -629,8 +657,17 @@
   statement: 一覧の取得に失敗すると「一覧を取得できませんでした。もう一度お試しください。」と「再試行」が表示され、「再試行」を押すと取得し直す
 - id: feedback.error.list-fetch-failed-named
   kind: behavior
-  status: active
+  status: retired
   statement: 一覧の取得に失敗すると「フィードバックの一覧を取得できませんでした。もう一度お試しください。」と「再試行」が表示され、「再試行」を押すと取得し直す
+  conditions:
+    - id: first
+      expectation: 最初の取得に失敗したとき、文言と「再試行」が出て、押すと取得し直す
+    - id: more
+      expectation: 「もっと見る」で続きを取得できなかったとき、文言と「再試行」が出て、押すと続きを取得し直す
+- id: feedback.error.list-fetch-failed-short
+  kind: behavior
+  status: active
+  statement: 一覧の取得に失敗すると「フィードバックの一覧を取得できませんでした」と「再試行」が表示され、「再試行」を押すと取得し直す
   conditions:
     - id: first
       expectation: 最初の取得に失敗したとき、文言と「再試行」が出て、押すと取得し直す
@@ -739,6 +776,12 @@
   rejected:
     - 対応予定・対応中・完了だけを既定にし、検討中をトグルで足す（旧要件）: 新しい声と検討中の声が既定で見えず、同じ要望を探す役に立たない
     - 「見送り・統合済みも表示」のトグル1つ: 状態ごとの件数を見せられない
+- id: feedback.decision.search-on-enter
+  status: accepted
+  decision: 一覧の検索は、シナリオ一覧と同じく Enter で確定する。入力欄の右端には「検索欄をクリア」と「Enterで検索」を置き、件数は見出しの右に移す
+  reason: 2026-12-29 に利用者が決めた。画面ごとに検索の始まり方が違うと迷う
+  rejected:
+    - 入力のたびに検索する: シナリオ一覧と操作がそろわない
 - id: feedback.decision.empty-message-unified
   status: accepted
   decision: 空の状態の文言は「1件も無い」と「条件に合わない」の2つにし、検索で0件のときの専用の文言は設けない
@@ -860,6 +903,10 @@
   rejected:
     - 統合元の状態を新規に戻す: 統合先に移った票は戻らず、同じ要望が再び分かれる
     - 統合元に「統合先は削除されました」と出す: 声が失われることは変わらない
+- id: feedback.decision.note-to-ui
+  status: accepted
+  decision: 送るダイアログの注意書きは、公開の範囲の札と項目名の2行にまとめる。送ったあとと一覧が空のときの案内は、文章ではなく次に押すボタンで示す
+  reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。取得に失敗したときの「もう一度お試しください」は、すぐ下の「再試行」と重なるので出さない
 ```
 
 ## 10. 未決定事項

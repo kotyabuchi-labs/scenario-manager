@@ -11,7 +11,7 @@ export default function ErrorPage({
 }) {
   return (
     <RouteError
-      message="公開プロフィールの取得に失敗しました"
+      message="公開プロフィールを取得できませんでした"
       onRetry={retry}
     />
   );

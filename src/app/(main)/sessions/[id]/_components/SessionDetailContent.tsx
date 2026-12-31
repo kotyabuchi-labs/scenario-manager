@@ -1,11 +1,11 @@
 'use client';
 
-import { useId, useOptimistic, useRef } from 'react';
+import { useId, useOptimistic, useRef, useState } from 'react';
 import { isNil } from 'ramda';
 
 import {
   countConfirmedParticipants,
-  isSessionFull,
+  getFullSeatLabel,
 } from '../../participantCount';
 import * as styles from '../styles';
 import { BasicInfoSection } from './BasicInfoSection';
@@ -53,6 +53,8 @@ type SessionDetailContentProps = {
     | Database['public']['Enums']['participant_status']
     | undefined;
   hasAvailabilitySubmission?: boolean;
+  /** プレイヤーの PC 番号を選べる人（進行役）か */
+  canAssignPlayerSlots?: boolean;
   /** システム一覧（シナリオ検索モーダル用） */
   systems?: ScenarioSystem[];
 };
@@ -65,6 +67,7 @@ export const SessionDetailContent = ({
   today,
   participantStatus,
   hasAvailabilitySubmission = false,
+  canAssignPlayerSlots = false,
   systems = [],
 }: SessionDetailContentProps) => {
   const [shownSession, showBasicInfo] = useOptimistic(
@@ -79,6 +82,8 @@ export const SessionDetailContent = ({
     ) => ({ ...current, sessionName, maxParticipantCount, isBeginnerFriendly }),
   );
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const [capacityEditKey, setCapacityEditKey] = useState(0);
+  const editCapacity = () => setCapacityEditKey((key) => key + 1);
   const tocTitleId = useId();
   const isManager = userRole === 'manager';
   const prefix = `session-${session.gameSessionId}`;
@@ -112,7 +117,7 @@ export const SessionDetailContent = ({
       mobileToc={<BrowsePanelToc sections={sections} titleRef={titleRef} />}
       aside={
         <>
-          <SessionActionCard {...actionProps} />
+          <SessionActionCard {...actionProps} onEditCapacity={editCapacity} />
           <div className={styles.detailAsideContents}>
             <div>
               <h2 id={tocTitleId} className={styles.detailTocTitle}>
@@ -158,7 +163,12 @@ export const SessionDetailContent = ({
           {isManager ? (
             <SessionPhaseStepper
               phase={session.sessionPhase}
-              actions={<SessionActions {...actionProps} />}
+              actions={
+                <SessionActions
+                  {...actionProps}
+                  onEditCapacity={editCapacity}
+                />
+              }
             />
           ) : null}
           <SessionStats
@@ -171,6 +181,7 @@ export const SessionDetailContent = ({
       }
     >
       <BasicInfoSection
+        capacityEditKey={capacityEditKey}
         session={session}
         showEditButton={isManager}
         systems={systems}
@@ -188,7 +199,10 @@ export const SessionDetailContent = ({
           keeperUserId={session.keeper?.userId ?? null}
           sessionId={session.gameSessionId}
           sessionPhase={session.sessionPhase}
-          isFull={isSessionFull(session)}
+          fullSeatLabel={getFullSeatLabel(session)}
+          onEditCapacity={editCapacity}
+          remainingSeatCount={session.remainingSeatCount}
+          canAssignPlayerSlots={canAssignPlayerSlots}
         />
       </div>
       <div id={`${prefix}-tools`}>

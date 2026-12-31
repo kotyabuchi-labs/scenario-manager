@@ -30,7 +30,6 @@ describe('Input', () => {
       'inputGroup__root--focusStyle_field',
     );
     expect(inputGroupRecipe.variants?.focusStyle?.field?.root).toMatchObject({
-      bg: 'bg.sunken',
       _focusVisibleWithin: {
         bg: 'bg.cardHover',
         outline: 'focusRing',
