@@ -1,0 +1,56 @@
+# E2E isolated の内訳を測る一時の workflow。このブランチだけで動き、develop には入れない。
+name: Measure isolated (temporary)
+on:
+  push:
+    branches: [claude/faster-e2e-isolated-1osed7]
+permissions:
+  contents: read
+concurrency:
+  group: measure-isolated
+  cancel-in-progress: true
+jobs:
+  measure:
+    name: measure ${{ matrix.half }} ${{ matrix.order }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 同じ台の中で比べ、流す順の影響は逆順の台と打ち消す。台どうしは並行に流す。
+          - { half: 1, order: 'A,B,C', prepull: false }
+          - { half: 1, order: 'C,B,A', prepull: true }
+          - { half: 2, order: 'A,B,C', prepull: true }
+          - { half: 2, order: 'C,B,A', prepull: false }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: docker events and pre-pull
+        run: |
+          mkdir -p "$RUNNER_TEMP/m"
+          nohup docker events --format '{{.TimeNano}} {{.Type}} {{.Action}} {{.Actor.Attributes.name}}' > "$RUNNER_TEMP/m/docker.log" 2>&1 &
+          if [ "${{ matrix.prepull }}" = true ]; then
+            nohup bash -c 'curl -fsSL https://raw.githubusercontent.com/supabase/cli/v2.75.0/pkg/config/templates/Dockerfile | awk "\$1 == \"FROM\" && \$3 == \"AS\" && \$4 ~ /^(pg|kong|postgrest|gotrue|storage)$/ { print \$2 }" | sed "s#.*/##" | xargs -P5 -I{} sh -c "date -u +%FT%TZ; time docker pull -q ghcr.io/supabase/{}; date -u +%FT%TZ"' > "$RUNNER_TEMP/m/prepull.log" 2>&1 &
+          fi
+      - uses: ./.github/actions/setup
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: '2.75.0'
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: measure
+        run: |
+          mkdir -p test-results/measure
+          nproc; free -m | head -2; grep -m1 'model name' /proc/cpuinfo
+          sed -i 's/OPERATION_TIMEOUT_MS = 20/OPERATION_TIMEOUT_MS = 50/' scripts/e2e/isolatedApp.ts
+          python3 -I measure/cpu.py & cpu=$!
+          pnpm exec tsx measure/run.ts ${{ matrix.half }} ${{ matrix.order }} || true
+          kill $cpu || true
+          cp "$RUNNER_TEMP"/m/*.log test-results/measure/ || true
+      - name: print
+        if: always()
+        run: |
+          cat "$RUNNER_TEMP/m/prepull.log" || true
+          grep -aE ' in [0-9.]+ ?(ms|s|min)|Creating|Running|Collecting' test-results/measure/build.log || true
+          cd test-results/measure
+          echo BEGIN_B64; tar cz *.jsonl *.log | base64 -w 4000; echo END_B64
