@@ -1,8 +1,8 @@
 # シナリオのクイック検索 要件定義書
 
-- 状態: 検討中
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92#artboard-ScenarioQuickSearch
-- 関連する計画: なし
+- 関連する計画: [scenario-quick-search](../../docs/plans/scenario-quick-search.md)
 
 ## 1. 目的
 
@@ -105,6 +105,10 @@
   kind: behavior
   status: active
   statement: 入力欄が空か空白だけのときは、検索は行われず、結果も見つからない知らせも表示されない
+- id: scenarios.quick-search.result.searching
+  kind: behavior
+  status: active
+  statement: 前の結果が表示されていないときに検索すると、終わるまで「検索しています」と表示される
 - id: scenarios.quick-search.result.latest-only
   kind: behavior
   status: active

@@ -100,7 +100,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "scenarios.browse.keyword.normalized-name",
-          "scenarios.browse.keyword.normalized-key-values"
+          "scenarios.browse.keyword.normalized-key-values",
+          "scenarios.quick-search.result.same-matching"
         ]
       },
       {

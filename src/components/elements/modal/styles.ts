@@ -43,6 +43,10 @@ export const positioner = cva({
         p: { base: '0', md: '4' },
       },
     },
+    placement: {
+      center: {},
+      top: { alignItems: 'flex-start', pt: { base: '12', md: '16' } },
+    },
   },
 });
 
