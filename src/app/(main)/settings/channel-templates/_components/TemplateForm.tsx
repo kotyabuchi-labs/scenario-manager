@@ -323,6 +323,7 @@ export const TemplateForm = ({
       <ShareTemplateDialog
         templateId={templateId}
         shareId={shareId}
+        hasUnsavedChanges={isDirty}
         open={isShareOpen}
         onOpenChange={({ open }) => setIsShareOpen(open)}
         onShareIdChange={(nextShareId) => setShareId(nextShareId)}

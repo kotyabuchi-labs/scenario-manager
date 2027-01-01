@@ -7127,7 +7127,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"ID を入れて内容を見て追加すると、追加したテンプレートの編集へ移る\"],0]",
       "profile": "storybook",
-      "fingerprint": "d38258b7973ebf60ece2eaf0c810e68873a852a73898cdfd7690b6d53b00c615",
+      "fingerprint": "d64b09ea342373f5d36a60c971aaf0b0ab9ca02e05034a2cf1ea7decb3cfe644",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-import",
       "variant": "import-1920",
@@ -7255,15 +7255,15 @@
     {
       "file": ".storybook/tests/channel-templates.spec.ts",
       "titlePath": [
-        "共有をオンにすると出るリンクと ID をコピーでき、オフにすると消える"
+        "共有をオンにすると出るリンクと ID をコピーでき、オフにして確認で確定すると消える"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"共有をオンにすると出るリンクと ID をコピーでき、オフにすると消える\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/channel-templates.spec.ts\",[\"共有をオンにすると出るリンクと ID をコピーでき、オフにして確認で確定すると消える\"],0]",
       "profile": "storybook",
-      "fingerprint": "9721bae4d7fef14c17ceb3a832a1ad3ee113ed3425fb4dad34f6f76aad776112",
+      "fingerprint": "b340b8fcde11d0ebd52655fcbe46028284ace2c1b25293892631731cd6ced329",
       "serialGroup": null,
       "caseId": "storybook-channel-templates-share",
       "variant": "share-1920",

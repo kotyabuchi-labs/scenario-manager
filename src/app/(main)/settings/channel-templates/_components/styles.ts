@@ -763,11 +763,35 @@ export const position_text = css({
 
 export const dialogBody = css({ display: 'grid', gap: '4' });
 
-/** 欄とボタン。ボタンの文言が変わっても、どの欄でも同じ幅にする */
-export const copyField = css({
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) token(sizes.40)',
-  gap: '2',
+export const copyField_input = css({ textOverflow: 'ellipsis' });
+
+/** 欄の内側の余白に重ね、右端のすき間を上下とそろえる */
+export const copyField_button = css({ me: '-2' });
+
+export const share_notice = css({ justifySelf: 'start' });
+
+export const stopSharing_id = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  px: '3.5',
+  py: '3',
+  borderRadius: '2xl',
+  bg: 'bg.subtle',
+});
+
+export const stopSharing_value = css({
+  flex: '1',
+  minW: '0',
+  color: 'text.secondary',
+  textDecoration: 'line-through',
+});
+
+/** フッターの左端に置く */
+export const import_limit = css({
+  display: 'flex',
+  alignItems: 'center',
+  me: 'auto',
 });
 
 export const shared_header = css({ display: 'grid', gap: '1' });

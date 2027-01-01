@@ -17,10 +17,16 @@ type SharedChannelTemplate = ChannelTemplate & {
   ownerName: string;
 };
 
+/** 共有中のテンプレートを読めなかった理由 */
+type SharedTemplateFailure = SaveFailure & {
+  /** ID が違うか、共有が止まっているとき。入力を直せば読める */
+  isNotFound?: true;
+};
+
 /** 開いた共有リンクの ID と、それを読んだ結果 */
 type OpenedShareLink = {
   input: string;
-  result: Result<SharedChannelTemplate, SaveFailure>;
+  result: Result<SharedChannelTemplate, SharedTemplateFailure>;
 };
 
 /** 新しく作るテンプレートの元 */
@@ -42,6 +48,7 @@ export type {
   OpenedShareLink,
   SavedChannelTemplate,
   SharedChannelTemplate,
+  SharedTemplateFailure,
   TemplateSelection,
   TemplateSource,
 };

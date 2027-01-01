@@ -14,6 +14,7 @@ const meta = {
   args: {
     templateId: '01KDHTEMPLATE0000000000001',
     shareId: null,
+    hasUnsavedChanges: false,
     open: true,
     onOpenChange: fn(),
     onShareIdChange: fn(),
@@ -52,6 +53,27 @@ export const SharedMobile: Story = {
   args: { shareId: 'K7M2QX9R4TBN' },
   globals: mobile,
 };
+export const UnsavedChanges: Story = {
+  name: '未保存の変更がある',
+  args: { shareId: 'K7M2QX9R4TBN', hasUnsavedChanges: true },
+};
+export const Stopping: Story = {
+  name: '共有を止める確認',
+  args: { shareId: 'K7M2QX9R4TBN' },
+  play: async ({ canvasElement, userEvent }) => {
+    const screen = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await screen.findByRole('switch', {
+        name: 'リンクか ID を知っている人に共有',
+      }),
+    );
+    await expect(
+      await screen.findByRole('alertdialog', {
+        name: '渡したリンクと ID を無効にしますか？',
+      }),
+    ).toBeVisible();
+  },
+};
 export const Failed: Story = {
   name: '共有の開始に失敗',
   beforeEach: () => {
@@ -62,7 +84,9 @@ export const Failed: Story = {
   play: async ({ canvasElement, userEvent }) => {
     const screen = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await screen.findByRole('switch', { name: 'リンクと ID で共有' }),
+      await screen.findByRole('switch', {
+        name: 'リンクか ID を知っている人に共有',
+      }),
     );
     await expect(
       await screen.findByText('テンプレートを共有できませんでした'),
