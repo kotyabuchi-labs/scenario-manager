@@ -126,6 +126,7 @@ declare abstract class R2Bucket {
 declare module 'cloudflare:workers' {
   export abstract class WorkerEntrypoint { ctx: object }
   export const exports: object;
+  export const env: object;
 }`,
   'node_modules/@opennextjs/cloudflare/index.d.ts': `
 export function getCloudflareContext(): { env: { BUCKET: R2Bucket } };`,
@@ -186,6 +187,21 @@ const observed = [handler];`,
     { ...externalLibrary, 'src/bot.ts': bot },
   );
 
+/** この Worker に結んだバケットを、実行環境の env から取って呼ぶコードの解析結果 */
+const ownBucketResolution = ({
+  source = `import { env } from 'cloudflare:workers';`,
+  type = 'R2Bucket',
+  argument = `'key'`,
+} = {}) =>
+  resolutionOf(
+    `
+${source}
+declare class OtherBucket { get(key: unknown): object }
+const handler = () => (env as { BUCKET: ${type} }).BUCKET.get(${argument});
+const observed = [handler];`,
+    externalLibrary,
+  );
+
 const mergedFetchLibrary = {
   ...externalLibrary,
   'lib.d.ts': `${externalLibrary['lib.d.ts']}
@@ -231,6 +247,25 @@ declare function getComputedStyle(el: Element): object;`,
 };
 
 describe('実宣言で確認できる外部の呼出', () => {
+  it('cloudflare:workers の env から取ったR2のバケットを通す', () => {
+    expect(ownBucketResolution()).toEqual({ kind: 'local' });
+  });
+
+  it.each([
+    ['同じ名前の別の env', { source: 'declare const env: object;' }],
+    [
+      '入口の exports',
+      { source: `import { exports as env } from 'cloudflare:workers';` },
+    ],
+    ['R2でないクラス', { type: 'OtherBucket' }],
+    ['関数を渡す呼出', { argument: '(() => {}) as never' }],
+  ])('バケットの取り方が違うとき（%s）は未解決に残す', (_case, options) => {
+    expect(ownBucketResolution(options)).toMatchObject({
+      kind: 'unresolved',
+      diagnostics: [{ code: 'SURFACE_CALLBACK_UNKNOWN' }],
+    });
+  });
+
   it('NodeのFetch型が併合されたNextRequestとfetcherの戻り値を通す', () => {
     const resolution = resolutionOf(
       `

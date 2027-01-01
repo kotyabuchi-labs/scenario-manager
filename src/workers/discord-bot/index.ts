@@ -10,12 +10,17 @@ import {
   listManageableGuilds,
 } from './channels/service';
 import { syncCommands } from './commands/registration';
+import { reportUnusedFeedbackImages } from './feedbackImages/run';
 import { routeInteraction } from './interactions';
 import { runNotifications } from './notifications/run';
 import { deliverNextPush } from './push/deliver';
 import { runPushDeliveries } from './push/run';
 import { ephemeral } from './responses';
-import { CHANNEL_MAINTENANCE_CRON, EVERY_MINUTE_CRON } from './schedules';
+import {
+  CHANNEL_MAINTENANCE_CRON,
+  EVERY_MINUTE_CRON,
+  isDailyRun,
+} from './schedules';
 import { verifyDiscordRequest } from './verify';
 
 import { exports, WorkerEntrypoint, waitUntil } from 'cloudflare:workers';
@@ -35,7 +40,10 @@ import type { DiscordBotEnv } from './env';
  * この Worker 自身の名前付きエントリポイントを、別の実行として呼ぶ口。
  * 型は全体に効く宣言（Cloudflare.GlobalProps）でも付けられるが、アプリと tsconfig を共有しているのでここに書く
  */
-type BotExports = { PushSender: PushSender };
+type BotExports = {
+  PushSender: PushSender;
+  FeedbackImageCleaner: FeedbackImageCleaner;
+};
 
 const INTERACTIONS_PATH = '/interactions';
 /** 署名タイムスタンプの許容ずれ（リプレイ対策） */
@@ -136,6 +144,14 @@ export default {
       if (!synced.success) {
         logger.error`コマンドを登録できませんでした（次の回でやり直す）: ${synced.error}`;
       }
+      if (isDailyRun(controller.scheduledTime)) {
+        try {
+          await (exports as BotExports).FeedbackImageCleaner.run();
+        } catch (e) {
+          // 別の実行から届いた例外は、そのまま渡すと文が消える
+          logger.error`フィードバックの画像の確認で例外: ${e instanceof Error ? e.message : e}`;
+        }
+      }
       return;
     }
     try {
@@ -155,6 +171,17 @@ export class PushSender extends WorkerEntrypoint<DiscordBotEnv> {
   async deliverNext(): Promise<void> {
     await setupLogger();
     await deliverNextPush(this.env);
+  }
+}
+
+/**
+ * 使われていないフィードバックの画像を確かめる、この Worker 自身から呼ぶ口。
+ * チャンネルの定期処理と同じ回に動くので、別の実行に分けて、呼び出しの回数と CPU 時間の上限を分け合わないようにする
+ */
+export class FeedbackImageCleaner extends WorkerEntrypoint<DiscordBotEnv> {
+  async run(): Promise<void> {
+    await setupLogger();
+    await reportUnusedFeedbackImages(this.env);
   }
 }
 

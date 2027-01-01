@@ -17,4 +17,10 @@ type DiscordBotEnv = {
   VAPID_PRIVATE_KEY: string;
 };
 
-export type { DiscordBotEnv };
+/** R2 のバインディング。渡される env ではなく、cloudflare:workers の env から取る（台帳の抽出器が追える形） */
+type DiscordBotBuckets = {
+  /** フィードバックの画像。アプリと同じバケット */
+  FEEDBACK_SCREENSHOTS: R2Bucket;
+};
+
+export type { DiscordBotBuckets, DiscordBotEnv };

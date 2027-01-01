@@ -145,6 +145,7 @@ export const installFakeBotWorld = (initial: {
     if (direction === 'desc') sorted.reverse();
     return Response.json(
       sorted.slice(0, Number(url.searchParams.get('limit') ?? sorted.length)),
+      { headers: { 'content-range': `*/${sorted.length}` } },
     );
   };
 

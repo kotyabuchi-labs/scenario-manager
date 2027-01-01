@@ -15,8 +15,6 @@ import { err, ok, type Result } from '@/types/result';
 const logger = getAppLogger(['app', 'feedback']);
 const INVALID_TYPE_MESSAGE =
   'スクリーンショットはPNG、JPEG、WebP形式にしてください';
-const SCREENSHOT_KEY_PATTERN =
-  /^feedback-screenshots\/\d+-[0-9a-f-]{36}\.(png|jpg|webp)$/;
 
 /** スクリーンショットの形式とサイズを検査する。 */
 export const validateScreenshotFile = (file: File): Result<File> => {
@@ -38,10 +36,6 @@ export const buildScreenshotKey = (file: File): string => {
   const extension = FEEDBACK_SCREENSHOT_EXTENSIONS[type];
   return `${FEEDBACK_SCREENSHOT_PREFIX}${Date.now()}-${crypto.randomUUID()}.${extension}`;
 };
-
-/** スクリーンショットの保存先で使うキーの形式かを確かめる。 */
-export const isScreenshotKey = (key: string): boolean =>
-  SCREENSHOT_KEY_PATTERN.test(key);
 
 /** 検証済みのスクリーンショットをR2に保存し、キーを返す。 */
 export const putScreenshot = async (file: File): Promise<Result<string>> => {

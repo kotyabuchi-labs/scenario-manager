@@ -574,6 +574,42 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["settings.push.deliver-reminder"]
+      },
+      {
+        "caseId": "feedback-image-unused",
+        "title": "どの投稿にも付いていない画像だけを数える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#FeedbackImageCleaner/run",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "feedback.rule.unused-image-target#in-use",
+          "feedback.rule.unused-image-target#recent",
+          "feedback.rule.unused-image-target#unreadable",
+          "feedback.rule.unused-image-target#unused"
+        ]
       }
     ]
   }

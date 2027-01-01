@@ -976,8 +976,14 @@ export const createTrustedCalls = (
       )
     );
   };
-  /** `cloudflare:workers` の `exports` から直接取り出した、この Worker 自身の入口か。 */
-  const isOwnEntrypoint = (input: ts.Expression) => {
+  const isR2Method = (name: ts.MemberName) =>
+    R2_METHODS.includes(name.text) &&
+    isPackageClassMember(name, ['R2Bucket'], WORKERS_TYPES);
+  /** `cloudflare:workers` の `exports`（自身の入口）か `env`（結んだもの）から直接取り出したものか。 */
+  const isOwnWorkerMember = (
+    input: ts.Expression,
+    exportName: 'exports' | 'env',
+  ) => {
     const value = unwrapExpression(input);
     if (!ts.isPropertyAccessExpression(value)) return false;
     const source = unwrapExpression(value.expression);
@@ -988,7 +994,7 @@ export const createTrustedCalls = (
         (node) =>
           ts.isVariableDeclaration(node) &&
           ts.isIdentifier(node.name) &&
-          node.name.text === 'exports' &&
+          node.name.text === exportName &&
           WORKERS_TYPES.test(
             node.getSourceFile().fileName.replaceAll('\\', '/'),
           ),
@@ -1004,12 +1010,15 @@ export const createTrustedCalls = (
         isNextClassMember(value, ['RequestCookies', 'ResponseCookies']))
     )
       return call.arguments.every(isNonFunctionArgument);
-    if (isServiceMethod(value.name) && isOwnEntrypoint(value.expression))
+    if (
+      isServiceMethod(value.name) &&
+      isOwnWorkerMember(value.expression, 'exports')
+    )
+      return call.arguments.every(isNonFunctionArgument);
+    if (isR2Method(value.name) && isOwnWorkerMember(value.expression, 'env'))
       return call.arguments.every(isNonFunctionArgument);
     return (
-      ((R2_METHODS.includes(value.name.text) &&
-        isPackageClassMember(value.name, ['R2Bucket'], WORKERS_TYPES)) ||
-        isServiceMethod(value.name)) &&
+      (isR2Method(value.name) || isServiceMethod(value.name)) &&
       call.arguments.every(isNonFunctionArgument) &&
       cloudflareBindings.isBinding(value.expression)
     );
