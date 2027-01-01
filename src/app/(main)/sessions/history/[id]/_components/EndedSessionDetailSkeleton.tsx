@@ -100,7 +100,7 @@ export const EndedSessionDetailSkeleton = () => (
           </div>
         ))}
       </div>
-      <div className={styles.companions_root}>
+      <div className={styles.section_root}>
         <div className={styles.endedSkeleton_companionsTitle}>
           <Skeleton width={160} height={20} withA11y={false} />
         </div>

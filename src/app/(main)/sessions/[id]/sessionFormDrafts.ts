@@ -5,7 +5,6 @@ import {
   addParticipantSchema,
   cancelSessionSchema,
   characterSheetSchema,
-  completeSessionSchema,
   participationRequestSchema,
   removeParticipantSchema,
   rescheduleSchema,
@@ -77,6 +76,3 @@ export const parseCancelSessionDraft = (value: unknown) =>
 
 export const parseRescheduleDraft = (value: unknown) =>
   rescheduleSchema.safeParse(value).data;
-
-export const parseCompleteSessionDraft = (value: unknown) =>
-  completeSessionSchema.safeParse(value).data;

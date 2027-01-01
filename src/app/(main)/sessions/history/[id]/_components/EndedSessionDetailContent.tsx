@@ -7,10 +7,11 @@ import { SessionDetailBackLink } from '../../../[id]/_components/SessionDetailBa
 import { SessionDetailFrame } from '../../../[id]/_components/SessionDetailFrame';
 import { StatTiles } from '../../../[id]/_components/SessionStats/StatTiles';
 import * as detailStyles from '../../../[id]/styles';
-import { ENDED_SESSION_SECTIONS } from '../sections';
+import { getEndedSessionSections } from '../sections';
 import { CompanionsSection } from './CompanionsSection';
 import { EndedSessionHeader } from './EndedSessionHeader';
 import { PlayedScenarioCard } from './PlayedScenarioCard';
+import { SessionRecapSection } from './SessionRecapSection';
 import { SessionReviewSection } from './SessionReviewSection';
 import { SessionReviewUnavailable } from './SessionReviewUnavailable';
 
@@ -37,11 +38,16 @@ export const EndedSessionDetailContent = ({
     scenario,
     participants,
     currentUserId,
+    recap,
     ownReview,
   } = view;
   const titleRef = useRef<HTMLHeadingElement>(null);
   const tocTitleId = useId();
-  const hasReviewSection = !isNil(ownReview);
+  const sections = getEndedSessionSections({
+    hasRecap: !isNil(recap),
+    hasReview: !isNil(ownReview),
+  });
+  const hasToc = sections.length > 0;
   const duration =
     sessionPhase === SessionPhases.COMPLETED.value
       ? schedule?.durationMinutes
@@ -67,11 +73,8 @@ export const EndedSessionDetailContent = ({
       asideBelowContent
       backBar={<SessionDetailBackLink hideInTwoPane />}
       mobileToc={
-        hasReviewSection ? (
-          <BrowsePanelToc
-            sections={ENDED_SESSION_SECTIONS}
-            titleRef={titleRef}
-          />
+        hasToc ? (
+          <BrowsePanelToc sections={sections} titleRef={titleRef} />
         ) : null
       }
       intro={<EndedSessionHeader view={view} titleRef={titleRef} />}
@@ -81,14 +84,14 @@ export const EndedSessionDetailContent = ({
           <LinkButton href={`/sessions/${gameSessionId}`} variant="outline">
             セッション詳細を開く
           </LinkButton>
-          {hasReviewSection ? (
+          {hasToc ? (
             <div className={detailStyles.detailAsideContents}>
               <div>
                 <h2 id={tocTitleId} className={detailStyles.detailTocTitle}>
                   目次
                 </h2>
                 <SectionToc
-                  sections={ENDED_SESSION_SECTIONS}
+                  sections={sections}
                   appearance="rows"
                   ariaLabelledBy={tocTitleId}
                 />
@@ -122,6 +125,9 @@ export const EndedSessionDetailContent = ({
           },
         ]}
       />
+      {isNil(recap) ? null : (
+        <SessionRecapSection sessionId={gameSessionId} recap={recap} />
+      )}
       <CompanionsSection
         participants={participants}
         currentUserId={currentUserId}

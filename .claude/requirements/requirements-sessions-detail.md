@@ -448,13 +448,17 @@
 
 ### 5.9 完了
 
-完了にできるのは進行中のセッションだけ（`sessions.detail.rule.phase-transitions-reopen`）。完了しても通知は送らない（`sessions.decision.detail-no-complete-notification`）。
+完了にできるのは進行中のセッションだけ（`sessions.detail.rule.phase-transitions-reopen`）。完了しても通知は送らない（`sessions.decision.detail-no-complete-notification`）。ダイアログに書く結果と振り返りは [requirements-sessions-recap.md](requirements-sessions-recap.md) が持つ。
 
 ```criteria
 - id: sessions.detail.complete.done
   kind: behavior
-  status: active
+  status: retired
   statement: 主催者が完了のダイアログで任意の完了メモを書いて「完了する」を押すと、「セッションが完了しました」が表示され、セッションのフェーズが完了に変わる
+- id: sessions.detail.complete.confirmed
+  kind: behavior
+  status: active
+  statement: 主催者が完了のダイアログで「完了する」を押すと、「セッションが完了しました」が表示され、セッションのフェーズが完了に変わる
 - id: sessions.detail.complete.review-link
   kind: behavior
   status: active
@@ -565,7 +569,6 @@
 | GMメモ | 任意、2000文字まで | 「メモは2000文字以内で入力してください」 |
 | キャラシの URL | 任意（空で登録の解除）、http:// か https:// で始まる URL | リンクの URL と同じ |
 | 取り消しの理由 | 任意、500文字まで | 「取り消し理由は500文字以内で入力してください」 |
-| 完了メモ | 任意、1000文字まで | 「完了メモは1000文字以内で入力してください」 |
 
 フォームの送信でログインが切れていたときは、入力を残してログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。ほかの失敗は次のとおり。
 
@@ -604,7 +607,7 @@
   statement: 取り消しの理由は500文字まで。500文字を超えた入力の保存はサーバーが受け付けず、セッションは変わらない
 - id: sessions.detail.input.limit-completion-note
   kind: constraint
-  status: active
+  status: retired
   statement: 完了メモは1000文字まで。1000文字を超えた入力の保存はサーバーが受け付けず、セッションは変わらない
 - id: sessions.detail.input.url-scheme
   kind: constraint
@@ -770,6 +773,10 @@
   reason: 2026-12-19 にユーザーが決めた。画面で隠すだけでは、API を直接呼べば読めてしまう
   rejected:
     - 画面で隠すだけにする: 直接の呼び出しで読めてしまう
+- id: sessions.decision.detail-completion-note-removed
+  status: accepted
+  decision: 完了のダイアログの完了メモの約束（`sessions.detail.complete.done`・`sessions.detail.input.limit-completion-note`）をやめ、結果と振り返りに替える
+  reason: "`sessions.decision.recap-replaces-completion-note`（requirements-sessions-recap.md）のとおり"
 - id: sessions.decision.detail-error-messages
   status: accepted
   decision: 競合と許されない遷移のエラーは、利用者が次に何をすればよいか分かる日本語の文で出す。内部の値（フェーズの英字の名前など）は出さない

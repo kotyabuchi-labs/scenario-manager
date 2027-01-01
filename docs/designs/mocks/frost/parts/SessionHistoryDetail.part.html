@@ -153,19 +153,19 @@
             </div>
           </header>
 
-          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
-            <div class="surface" style="padding: 20px 18px; border-radius: 24px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5f6962">開催日</span><strong style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">11月22日（日）</strong><span style="font-size: 14px; color: #3f4942">13:00〜18:10</span></div>
-            <div class="surface" style="padding: 20px 18px; border-radius: 24px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5f6962">プレイ時間</span><strong style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">約5時間</strong><span style="font-size: 14px; color: #3f4942">予定より1時間長め</span></div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+            <div class="surface" style="padding: 20px 18px; border-radius: 24px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5f6962">開催日</span><strong style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">11月22日（日）</strong></div>
+            <div class="surface" style="padding: 20px 18px; border-radius: 24px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5f6962">プレイ時間</span><strong style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">約5時間</strong><span style="font-size: 14px; color: #3f4942">想定 4〜5時間</span></div>
             <div class="surface" style="padding: 20px 18px; border-radius: 24px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5f6962">参加者</span><strong style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">4人</strong><span style="font-size: 14px; color: #3f4942">GM 1・PL 3</span></div>
-            <div class="surface" style="padding: 20px 18px; border-radius: 24px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5f6962">結果</span><strong style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">全員生還</strong><span style="font-size: 14px; color: #3f4942">GMの記録</span></div>
           </div>
 
           <section id="sec-memo" aria-labelledby="h-memo" style="display: flex; flex-direction: column; gap: 12px">
-            <h2 id="h-memo" style="margin: 0; font-size: 20px; font-weight: 600">振り返りメモ</h2>
+            <div style="display: flex; align-items: center; gap: 10px"><h2 id="h-memo" style="margin: 0; font-size: 20px; font-weight: 600">振り返り</h2><span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 7px; background: #e6ebe8; font-size: 12px; font-weight: 600; color: #303d34; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>参加者だけに表示</span></div>
             <div class="surface" style="padding: 22px 24px; border-radius: 22px; display: flex; flex-direction: column; gap: 12px">
-              <p data-copy-ok="見本: GMのメモ" style="margin: 0; font-size: 15px; line-height: 1.85; color: #303d34">遊んでくださってありがとうございました！終点の駅での判断がとても良くて、全員生還ルートに入れました。車掌さんとのロールプレイが特に印象に残っています。</p>
-              <p data-copy-ok="見本: GMのメモ" style="margin: 0; font-size: 15px; line-height: 1.85; color: #303d34">次回の続編を遊ぶ場合は、今回の探索者をそのまま使えます。SAN値の回復は終了時の値から1d10でどうぞ。</p>
-              <span style="font-size: 12px; color: #5f6962">しおり（GM）・11月22日 18:30</span>
+              <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; color: #5f6962">結果</span><strong style="font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: -0.01em">全員生還</strong></div>
+              <hr style="width: 100%; margin: 4px 0; border: 0; border-top: 1px solid #e6ebe8">
+              <p data-copy-ok="見本: GMの振り返り" style="margin: 0; font-size: 15px; line-height: 1.85; color: #303d34">遊んでくださってありがとうございました！終点の駅での判断がとても良くて、全員生還ルートに入れました。車掌さんとのロールプレイが特に印象に残っています。</p>
+              <p data-copy-ok="見本: GMの振り返り" style="margin: 0; font-size: 15px; line-height: 1.85; color: #303d34">次回の続編を遊ぶ場合は、今回の探索者をそのまま使えます。SAN値の回復は終了時の値から1d10でどうぞ。</p>
             </div>
           </section>
 
@@ -242,7 +242,7 @@
             </span>
           </a>
           <nav aria-label="このページの目次" class="toc" style="padding: 6px 4px">
-            <a aria-current="location" href="#sec-memo">振り返りメモ</a>
+            <a aria-current="location" href="#sec-memo">振り返り</a>
             <a href="#sec-members">いっしょに遊んだ人</a>
             <a href="#sec-review">シナリオのレビュー</a>
           </nav>

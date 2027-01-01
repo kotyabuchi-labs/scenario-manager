@@ -171,7 +171,10 @@ describe.sequential('セッションのフェーズの進み方', () => {
             expect(session.session_phase, session_name).toBe('IN_PROGRESS');
             expect(
               await as('creator-only', () =>
-                completeSessionAction(sessionId, session.updated_at, {}),
+                completeSessionAction(sessionId, session.updated_at, {
+                  result: '',
+                  body: '',
+                }),
               ),
             ).toMatchObject({ success: true });
             expect((await read()).session.session_phase).toBe('COMPLETED');

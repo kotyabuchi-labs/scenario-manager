@@ -94,7 +94,11 @@ describe.sequential('セッション詳細の操作の権限', () => {
                   null,
                 ),
               deleteLink: () => deleteLinkAction(link.link_id, sessionId),
-              complete: () => completeSessionAction(sessionId, updatedAt, {}),
+              complete: () =>
+                completeSessionAction(sessionId, updatedAt, {
+                  result: '全員生還',
+                  body: '',
+                }),
             };
             for (const [name, attempt] of Object.entries(attempts)) {
               expect(await as(variant, attempt), name).toEqual({
