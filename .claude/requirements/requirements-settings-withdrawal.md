@@ -16,7 +16,6 @@
 |--------|-----------|-------------|
 | 未ログイン | なし | 退会の操作 |
 | ログイン済み（本人） | 自分のアカウントを消す | 他人のアカウントを消す |
-| 終わっていないセッションを1人で主催し、ほかに参加者か申請中の人がいる | セッションを引き継ぐか終えてから退会する | そのまま退会する |
 
 ```criteria
 - id: settings.withdrawal.access.self-only
@@ -42,8 +41,8 @@
 ## 4. 利用者の流れ
 
 1. アプリ設定の「アカウント」で「退会する」を押す。
-2. ほかに主催者がいないセッションに参加者か申請中の人が残っていれば、そのセッションの一覧が出る。セッションを開き、ほかの人を GM にするか、取り消すか完了にしてから、もう一度「退会する」を押す。
-3. 消えるもの、名前を外して残るもの、外れるセッションを確かめ、「退会する」と入力して退会する。
+2. 中止になるセッション、消えるもの、名前を外して残るもの、外れるセッションを確かめる。中止にしたくないセッションがあれば、開いてほかの人を GM にしてからやり直す。
+3. 「退会する」と入力して退会する。
 4. トップへ移り、「退会しました」と表示される。
 
 ## 5. 機能要件
@@ -59,22 +58,26 @@
   kind: behavior
   status: active
   statement: 退会の確認には、取り消せないこと、消えるもの、名前を外して残るものが表示される
-- id: settings.withdrawal.confirm.sessions
+- id: settings.withdrawal.confirm.cancelled
   kind: behavior
   status: active
-  statement: 終わっていないセッションに参加・申請・主催している利用者の退会の確認には、「退会後のセッション」としてそのセッションが開催日の早い順（未定は最後）に並び、それぞれに、本人が外れるだけなら「外れる」、中止になるなら「中止」と表示される
+  statement: 本人のほかに主催者がいない、終わっていないセッションがある利用者の退会の確認には、そのセッションが中止になることが、件数と、開催日の早い順（未定は最後）の一覧で警告され、それぞれに、ほかの確定した参加者と申請中の人数が表示される。参加者か申請中の人がいれば、中止が通知されることと、ほかの人を GM にすれば続けられることも表示される
+- id: settings.withdrawal.confirm.leaving
+  kind: behavior
+  status: active
+  statement: ほかに主催者がいるか、参加か申請だけをしている、終わっていないセッションがある利用者の退会の確認には、「外れるセッション」としてそのセッションが開催日の早い順（未定は最後）に並ぶ
+- id: settings.withdrawal.confirm.not-blocked
+  kind: behavior
+  status: active
+  statement: 中止になるセッションがあっても、「退会する」と入力すれば、そのまま退会できる
 - id: settings.withdrawal.confirm.typed
   kind: behavior
   status: active
   statement: 退会の確認の「退会する」は、入力欄に「退会する」と入力するまで押せない
-- id: settings.withdrawal.blocked.list
+- id: settings.withdrawal.confirm.open-session
   kind: behavior
   status: active
-  statement: 本人のほかに主催者がおらず、ほかに確定した参加者か申請中の人がいる、終わっていないセッションがある利用者が「退会する」を押すと、確認の代わりに、まだ退会できないことと、そのセッションの一覧が、状態と、ほかの参加者・申請中の人数とともに表示される
-- id: settings.withdrawal.blocked.open-session
-  kind: behavior
-  status: active
-  statement: まだ退会できないときの一覧のセッションを押すと、そのセッションの詳細へ移る
+  statement: 退会の確認で中止になるセッションを押すと、そのセッションの詳細へ移り、退会はしない
 ```
 
 ### 5.2 退会したあと
@@ -112,26 +115,26 @@
 終わっていないセッションは、募集中・準備中・進行中のセッションを指す。
 
 ```criteria
-- id: settings.withdrawal.rule.sole-manager-blocked
+- id: settings.withdrawal.rule.sole-manager-cancelled
   kind: invariant
   status: active
-  statement: 本人のほかに主催者がおらず、ほかに確定した参加者か申請中の人がいる、終わっていないセッションが1件でもある利用者の退会は、画面を通さずに呼び出しても受け付けられず、何も変わらない
-- id: settings.withdrawal.rule.co-managers-race
+  statement: 退会すると、本人のほかに主催者がいない、終わっていないセッションは中止になる
+- id: settings.withdrawal.rule.cancel-notified
   kind: invariant
   status: active
-  statement: 主催者が2人のセッションで、2人が同時に退会しようとしても、参加者が残っていれば退会できるのは1人だけになる
+  statement: 退会でセッションが中止になると、主催者が中止にしたときと同じ「「セッション名」が中止になりました」の通知が、本人を除く確定した参加者と申請中の利用者それぞれに1件ずつ作られる
+- id: settings.withdrawal.rule.unconfirmed-cancel
+  kind: invariant
+  status: active
+  statement: 確認に出ていなかったセッションが中止になる退会は受け付けられず、何も変わらない。主催者が2人のセッションで、2人が同時に退会しようとしたときも、あとの1人は受け付けられない
 - id: settings.withdrawal.rule.leaves-sessions
   kind: invariant
   status: active
-  statement: 退会すると、終わっていないセッションの本人の参加は辞退と同じ扱いになり、プレイヤーの席が1つ戻り、GM だったセッションは辞退したときと同じ規則で次の GM が決まるか空になり、提出したスケジュールは消え、残った主催者に辞退の通知が1件作られる
+  statement: 退会すると、ほかに主催者がいる、終わっていないセッションの本人の参加は辞退と同じ扱いになり、プレイヤーの席が1つ戻り、GM だったセッションは辞退したときと同じ規則で次の GM が決まるか空になり、提出したスケジュールは消え、残った主催者に辞退の通知が1件作られる
 - id: settings.withdrawal.rule.pending-removed
   kind: invariant
   status: active
   statement: 退会すると、本人の申請中の参加申請は消え、誰にも通知は作られない
-- id: settings.withdrawal.rule.empty-session-cancelled
-  kind: invariant
-  status: active
-  statement: 退会すると、本人だけが主催し、ほかに確定した参加者も申請中の人もいない、終わっていないセッションは中止になる
 - id: settings.withdrawal.rule.personal-data-removed
   kind: invariant
   status: active
@@ -167,10 +170,10 @@
   kind: behavior
   status: active
   statement: 退会に失敗すると、確認は入力を保ったまま開いていて、「退会できませんでした」と表示され、もう一度「退会する」を押せる
-- id: settings.withdrawal.error.became-blocked
+- id: settings.withdrawal.error.cancelled-changed
   kind: behavior
   status: active
-  statement: 退会の確認を開いているあいだに、引き継ぎか終了の要るセッションができていたとき、「退会する」を押すと退会せず、まだ退会できないことと、そのセッションの一覧に表示が変わる
+  statement: 退会の確認を開いているあいだに、中止になるセッションが増えていたとき、「退会する」を押すと退会せず、確認は開いたまま、中止になるセッションの一覧が新しくなり、確認の入力は空に戻り、「中止になるセッションが増えました」と表示される
 - id: settings.withdrawal.error.load
   kind: behavior
   status: active
@@ -195,11 +198,11 @@
 - id: settings.withdrawal.a11y.initial-focus
   kind: constraint
   status: active
-  statement: 退会の確認を開くと確認の入力欄に、まだ退会できない表示を開くと閉じるボタンにフォーカスが移り、閉じるとアプリ設定の「退会する」に戻る
+  statement: 退会の確認を開くと確認の入力欄にフォーカスが移り、閉じるとアプリ設定の「退会する」に戻る
 - id: settings.withdrawal.a11y.scroll
   kind: constraint
   status: active
-  statement: 退会の確認は、セッションが多くても見出し・確認の入力欄・下のボタンが見えたまま、消えるものとセッションの一覧だけがスクロールする
+  statement: 退会の確認は、セッションが多くても見出し・中止になる件数・確認の入力欄・下のボタンが見えたまま、中止の警告・消えるもの・セッションの一覧だけがスクロールする
 ```
 
 ## 9. 決定事項
@@ -207,11 +210,11 @@
 ```decisions
 - id: settings.decision.withdrawal-sole-manager
   status: accepted
-  decision: 退会を止めるのは、本人が抜けると主催者がいなくなり、ほかの人が取り残されるセッションがあるときだけにする。ほかに主催者がいるセッションからは、作成者でも GM でも自動で外れる
-  reason: 作成者と GM は同じ権限を持つので、どちらかが残れば続けられる。GM は今も自分で辞退でき、作成者は自分で主催をやめる手段が無い。役割だけで止めると、ほかの GM が進めている卓まで中止しないと退会できなくなる
+  decision: 終わっていないセッションがあっても退会は止めない。本人が抜けると主催者がいなくなるセッションは中止にし、確認の画面で先に警告する。ほかに主催者がいるセッションからは、作成者でも GM でも自動で外れる
+  reason: 2027-01-02 にユーザーが決めた（「主催者がいなくなる場合は中止になる警告を出してそのまま継続できるようにして」）。作成者と GM は同じ権限を持つので、どちらかが残れば続けられる
   rejected:
-    - 作成者か GM の間は必ず止める: 続けられるセッションまで中止させることになり、作成者は GM に外してもらうまで退会できない
-    - 主催するセッションを自動で中止する: 参加者が準備してきたセッションが、予告なしに無くなる
+    - 引き継ぐか中止にするまで退会を止める: 退会したい人に、ほかの画面での手順を強いる
+    - 警告なしに中止する: 引き継ぐ機会が無いまま、参加者が準備してきたセッションが無くなる
 - id: settings.decision.withdrawal-keep-contents
   status: accepted
   decision: レビュー・フィードバック・シナリオ・プレイ動画・終わったセッションの記録は、名前を「退会した利用者」にして残す
@@ -232,4 +235,4 @@
 
 ## 10. 未決定事項
 
-- **終わっていないセッションがある人の退会**: `settings.decision.withdrawal-sole-manager` の案（自分が抜けると主催者がいなくなるときだけ止める）で書いてある。ほかの選択肢は、作成者か GM の間は必ず止める、主催するセッションを自動で中止する。画面モックと一緒にユーザーが決め、決まったらこの項目を消す。
+なし。
