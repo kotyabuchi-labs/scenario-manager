@@ -61,7 +61,7 @@
 - アプリ内通知（[requirements-notifications.md](requirements-notifications.md)）
 - DM通知の種類ごとの受信設定（[requirements-settings.md](requirements-settings.md) の 5.3）
 - Discord Botの通知の配送、再送、届け先のサーバーの設定、チャンネル管理（[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)）
-- Discord以外のログイン方法（requirements-v1.md の将来機能）
+- Googleでのログイン・ログイン方法の連携（[requirements-auth-providers.md](requirements-auth-providers.md)。実装するときに、この文書のDiscordだけを前提にした約束を置き換える）
 
 ## 4. 利用者の流れ
 
@@ -396,7 +396,8 @@
 
 ```decisions
 - id: auth.decision.discord-only
-  status: accepted
+  status: superseded
+  supersededBy: auth.decision.providers-in-place
   decision: ログインはDiscord認証に統一し、独立したログイン・登録画面は設けず、登録は戻り先ページ上のダイアログで行う
   reason: 旧要件では利用者が使い慣れたDiscordで認証し、見ていたページで作業を続けられることを目的としていた
 - id: auth.decision.return-home

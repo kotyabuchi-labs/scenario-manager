@@ -1,0 +1,270 @@
+# 認証（ログイン方法） 要件定義書
+
+- 状態: 検討中
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （`LoginGoogle`・`AppSettingsGoogle`・`LoginGoogleMobile`。ログインの案内と設定の行は `DialogsAccount`・`HomeGuest`・`AppSettings`・`FailureNotices` も同じ形に直した）
+- 関連する計画: なし
+
+## 1. 目的
+
+Discordのアカウントを使わない人も、Googleアカウントで登録・ログインできるようにする。あとからもう一方を連携すれば、どちらでログインしても同じ利用者として使え、Discordの通知も受け取れる。
+
+## 2. 利用者と権限
+
+| 利用者 | できること | できないこと |
+|--------|-----------|-------------|
+| 未ログイン | DiscordかGoogleでログインを始める | ログイン方法の連携 |
+| 認証済み・未登録 | 登録を終える、別の方法でログインし直す | ログイン方法の連携 |
+| 登録済み（本人） | まだつないでいない方法を自分に連携する | 他人のログイン方法を見る・変える |
+
+```criteria
+- id: auth.providers.access-own-only
+  kind: authorization
+  status: planned
+  statement: ログイン中の利用者が他人のログイン方法やDiscordとのつながりを画面を通さずに変更しようとしても拒否され、他人のつながりは変わらない
+- id: auth.providers.access-restart-own-unregistered
+  kind: authorization
+  status: planned
+  statement: 別の方法でログインし直すときに消えるのは、登録を終えていない本人の認証の記録だけで、登録済みの利用者や他人を指定しても拒否され、何も消えない
+```
+
+## 3. 範囲
+
+### 対象
+
+- ログイン方法の選択（Discord・Google）
+- Googleで登録するときのプロフィール設定の違い
+- アプリ設定でのログイン方法の表示と連携
+- Discordを連携していない利用者の、DM通知・Bot・プロフィール画像の扱い
+
+### 範囲外
+
+- メールアドレスとパスワードなど、ほかのログイン方法（`auth.decision.providers-google-only`）
+- 連携の解除（`auth.decision.providers-no-unlink`）
+- 別々に登録した2人の利用者を1人にまとめること
+- 認証後に戻る先、ログイン中の表示、DM通知の確認の内容（[requirements-auth.md](requirements-auth.md)）
+
+## 4. 利用者の流れ
+
+1. ログインの案内で「Discordで続ける」か「Googleで続ける」を選ぶ。
+2. Googleで初めてログインした人は、プロフィール設定を「基本情報 → 追加情報」の2手順で登録する。
+3. Discordの通知を使いたくなったら、アプリ設定で「Discordを連携」を押して認証し、DM通知を受け取るかを選ぶ。
+
+## 5. 機能要件
+
+### 5.1 ログイン方法を選ぶ
+
+```criteria
+- id: auth.providers.login-choices
+  kind: behavior
+  status: planned
+  statement: ログインの案内には「Discordで続ける」と「Googleで続ける」が、この順に同じ大きさで表示される
+- id: auth.providers.login-header-opens-choices
+  kind: behavior
+  status: planned
+  statement: 未ログインの利用者がヘッダーの「ログイン」を押すと、ログインの案内が開く
+- id: auth.providers.login-landing-opens-choices
+  kind: behavior
+  status: planned
+  statement: 未ログインの利用者がランディングの「ログイン」か「はじめる」を押すと、ログインの案内が開く
+- id: auth.providers.login-google
+  kind: behavior
+  status: planned
+  statement: ログインの案内で「Googleで続ける」を押すと、Google認証が始まる
+- id: auth.providers.login-close
+  kind: behavior
+  status: planned
+  statement: ログインの案内は右上の×かEscapeで閉じ、元の画面を利用できる
+- id: auth.providers.login-progress-name
+  kind: behavior
+  status: planned
+  statement: PCで認証の別ウィンドウを開いている間の表示には、選んだログイン方法の名前が表示される
+- id: auth.providers.login-same-user
+  kind: behavior
+  status: planned
+  statement: DiscordとGoogleの両方を連携した利用者がどちらでログインしても、同じ利用者としてログインする
+```
+
+### 5.2 Googleでの登録
+
+```criteria
+- id: auth.providers.signup-two-steps
+  kind: behavior
+  status: planned
+  statement: Googleで初めてログインした人のプロフィール設定は「基本情報」「追加情報」の2手順で、DM通知の手順は表示されない
+- id: auth.providers.signup-google-blank
+  kind: behavior
+  status: planned
+  statement: Googleで初めてログインした人の基本情報では、ユーザーIDと表示名の欄が空で、Googleの名前や画像は表示されない
+- id: auth.providers.signup-current-account
+  kind: behavior
+  status: planned
+  statement: 基本情報の手順に、いま使っているログイン方法のマークとアカウント名（DiscordはDiscordのユーザー名、Googleはメールアドレス）が表示される
+- id: auth.providers.signup-restart
+  kind: behavior
+  status: planned
+  statement: 基本情報の手順で「別の方法でログイン」を押すと、ログインしていない状態に戻り、ログインの案内が開く
+```
+
+### 5.3 連携
+
+アカウントの欄の「ログイン方法」と、連携していないときの「Discord DM通知」の節。
+
+```criteria
+- id: auth.providers.link-list
+  kind: behavior
+  status: planned
+  statement: アプリ設定のアカウントの欄に、DiscordとGoogleの2行が表示され、連携済みの行にはアカウント名（DiscordはDiscordの表示名、Googleはメールアドレス。取得できないときは「連携済み」）、連携していない行には「連携」が表示される
+- id: auth.providers.link-start
+  kind: behavior
+  status: planned
+  statement: 連携していない行の「連携」を押すと、そのログイン方法の認証が始まる
+- id: auth.providers.link-done
+  kind: behavior
+  status: planned
+  statement: 連携に成功するとアプリ設定に戻り、その行に「連携」の代わりにアカウント名が表示される
+- id: auth.providers.link-cancel
+  kind: behavior
+  status: planned
+  statement: 連携の認証を取り消すか別ウィンドウを閉じると、エラーを出さずに元のアプリ設定を操作でき、連携は増えない
+- id: auth.providers.dm-unlinked
+  kind: behavior
+  status: planned
+  statement: Discordを連携していない利用者のアプリ設定の「Discord DM通知」には、スイッチの代わりに「Discordを連携」が表示される
+- id: auth.providers.dm-link-start
+  kind: behavior
+  status: planned
+  statement: 「Discord DM通知」の「Discordを連携」を押すと、Discord認証が始まる
+- id: auth.providers.dm-after-link
+  kind: behavior
+  status: planned
+  statement: DM通知について未回答の利用者がDiscordの連携に成功すると、DM通知の確認ダイアログが開く
+- id: auth.providers.dm-no-prompt-unlinked
+  kind: behavior
+  status: planned
+  statement: Discordを連携していない利用者がログインしても、DM通知の確認ダイアログは開かない
+```
+
+### 5.4 プロフィール画像
+
+```criteria
+- id: auth.providers.avatar-initial
+  kind: behavior
+  status: planned
+  statement: Discordを連携していない利用者のプロフィール画像には表示名の頭文字が表示され、Discordのマークは重ならない
+- id: auth.providers.avatar-after-link
+  kind: behavior
+  status: planned
+  statement: Discordのアイコンを持つ利用者がDiscordを連携すると、プロフィール画像がDiscordのアイコンに変わる
+- id: auth.providers.avatar-google-login
+  kind: behavior
+  status: planned
+  statement: 両方を連携した利用者がGoogleでログインしても、表示名とプロフィール画像は変わらない
+```
+
+### 5.5 Discord Bot
+
+```criteria
+- id: auth.providers.bot-unlinked
+  kind: behavior
+  status: planned
+  statement: Discordを連携していない人がBotのコマンドを使うと、本人だけに見える返事で「シナプレ管理くんのアカウントと連携していません。」と、アプリ設定を開くボタンが表示される
+```
+
+## 6. 業務ルールと不変条件
+
+```criteria
+- id: auth.providers.one-user-per-account
+  kind: invariant
+  status: planned
+  statement: 1つのDiscordアカウントまたはGoogleアカウントは、同時に1人の利用者にだけつながる
+- id: auth.providers.verified-email-same-user
+  kind: invariant
+  status: planned
+  statement: 確認済みのメールアドレスが同じDiscordアカウントとGoogleアカウントでログインすると、2人目の利用者は作られず、先に登録した利用者に連携される
+- id: auth.providers.discord-id-source
+  kind: invariant
+  status: planned
+  statement: Discordに連携していない利用者には、Discordの利用者の番号が保存されない
+- id: auth.providers.discord-id-sync
+  kind: invariant
+  status: planned
+  statement: Discordを連携すると、BotとDM通知がその利用者を見つけるためのDiscordの番号が、連携したDiscordアカウントのものとして保存される
+- id: auth.providers.dm-off-unlinked
+  kind: invariant
+  status: planned
+  statement: Discordを連携していない利用者は、DM通知の送信の対象にならない
+- id: auth.providers.restart-frees-account
+  kind: invariant
+  status: planned
+  statement: 登録を終えずに「別の方法でログイン」を押すと、使っていたアカウントはどの利用者にもつながっていない状態に戻り、あとから登録済みの利用者に連携できる
+```
+
+確認済みのメールアドレスが同じときの連携は、認証基盤（Supabase Auth）の動きで、ログインしたときに自動で行われる。このときDM通知が未回答なら、次に開いた画面で今ある確認が出る（[requirements-auth.md](requirements-auth.md) の `auth.dm.existing-prompt`）。
+
+## 7. 入力の検証とエラー時の振る舞い
+
+```criteria
+- id: auth.providers.link-conflict
+  kind: behavior
+  status: planned
+  statement: 別の利用者につながっているアカウントを連携しようとすると、押したボタンのある節に「Discordを連携できませんでした。このDiscordアカウントは、別の登録で使われています。」と表示され、どちらの利用者のつながりも変わらない（Googleのときは名前が「Google」になる）
+- id: auth.providers.link-failed
+  kind: behavior
+  status: planned
+  statement: ほかの理由で連携に失敗すると、押したボタンのある節に「Discordを連携できませんでした。」と表示される（Googleのときは名前が「Google」になる）
+- id: auth.providers.restart-failed
+  kind: behavior
+  status: planned
+  statement: 「別の方法でログイン」の処理に失敗すると、プロフィール設定のダイアログに失敗したことが表示され、入力した内容は残る
+```
+
+## 8. 非機能要件
+
+```criteria
+- id: auth.providers.link-focus
+  kind: constraint
+  status: planned
+  statement: 連携に成功して「連携」が消えたあと、フォーカスは画面の先頭に戻らず、Discordの連携では「Discord DM通知」のスイッチか開いたダイアログに、Googleの連携ではログイン方法の行に移る
+- id: auth.providers.link-error-announced
+  kind: constraint
+  status: planned
+  statement: 連携に失敗したことが支援技術に読み上げられる
+- id: auth.providers.login-button-names
+  kind: constraint
+  status: planned
+  statement: 「Discordで続ける」と「Googleで続ける」は表示と同じアクセシブル名を持ち、キーボードだけで選べる
+```
+
+## 9. 決定事項
+
+```decisions
+- id: auth.decision.providers-google-only
+  status: accepted
+  decision: 足すログイン方法はGoogleだけにする
+  reason: メールなどは管理の手間が大きい（ユーザーの決定 2027-01-01）
+  rejected:
+    - メールアドレスとパスワード: 再設定や届かないメールへの対応が増える
+- id: auth.decision.providers-in-place
+  status: accepted
+  decision: 独立したログイン・登録画面は設けず、ログイン方法は案内のダイアログで選び、登録は戻り先のページ上のダイアログで行う
+  reason: 見ていたページで作業を続けられるようにするため。ログイン方法が2つになったので、押してすぐDiscord認証が始まる入口は無くす
+- id: auth.decision.providers-link-in-settings
+  status: accepted
+  decision: 2つのアカウントをつなぐ操作は、ログインしたあとのアプリ設定に置く
+  reason: 先にログインしている本人だと分かっているときだけつなげば、他人のアカウントを取り込む事故を防げる
+- id: auth.decision.providers-no-unlink
+  status: accepted
+  decision: 連携の解除は今回は作らない
+  reason: 最後の1つを外すとログインできなくなるなど、別に決めることが多い。求められてから考える
+- id: auth.decision.providers-google-no-import
+  status: accepted
+  decision: Googleの名前と画像は、プロフィールに写さない
+  reason: 本名や顔写真のことが多く、利用者の一覧に公開されるため
+```
+
+## 10. 未決定事項
+
+| 項目 | 選択肢 | 決める時期 |
+|------|-------|-----------|
+| 前回使ったログイン方法の表示 | ログインの案内のボタンに「前回」の札を付ける / 付けない | モックの確認のとき |
+| チャンネルに入れない参加者の表示 | セッションの詳細で、本人に「Discordを連携」、GMに「Discord未連携」を出す / 出さない | モックの確認のとき |
