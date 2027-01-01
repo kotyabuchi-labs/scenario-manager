@@ -20,6 +20,7 @@ import { createSessionAction } from '../actions';
 import { scenarioFixture } from './ScenarioSelectSection/fixtures';
 import { SessionFormContainer } from './SessionFormContainer';
 
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { logout } from '@/app/(auth)/logout/actions';
 import { StaleFormDraftCleaner } from '@/app/(main)/_components/MainLayoutContent/StaleFormDraftCleaner';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
@@ -142,7 +143,7 @@ it('セッション名の欄で Enter を押して送信しても、案内を閉
   openPage(FILLED);
   await user.type(title(), '{Enter}');
 
-  await user.click(await screen.findByRole('button', { name: '閉じる' }));
+  await closeLoginPrompt(user);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await waitFor(() => expect(submit()).toHaveFocus());
 });

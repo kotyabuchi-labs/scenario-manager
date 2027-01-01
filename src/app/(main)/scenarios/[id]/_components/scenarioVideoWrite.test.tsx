@@ -11,6 +11,7 @@ import {
 import { VideoSection } from './VideoSection';
 
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
@@ -609,7 +610,7 @@ describe('プレイ動画の登録', () => {
       const expiredAgain = hold(createVideoAction);
       await press(user, '登録する');
       await expiredAgain.fail(EXPIRED);
-      await press(user, '閉じる');
+      await closeLoginPrompt(user);
       expect(window.localStorage.length).toBeGreaterThan(0);
       await expectFilled();
       const retry = hold(createVideoAction);

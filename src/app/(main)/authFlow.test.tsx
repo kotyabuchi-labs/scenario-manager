@@ -15,6 +15,7 @@ import MainLayout from './layout';
 import ProfilePage from './profile/page';
 import UserProfilePage from './users/[id]/page';
 
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
   createQueryTestWrapper,
@@ -702,7 +703,7 @@ describe('ログインの入口', () => {
         const user = await openAuthPrompt();
 
         if (way === 'Escape') await user.keyboard('{Escape}');
-        else await user.click(screen.getByRole('button', { name: '閉じる' }));
+        else await closeLoginPrompt(user);
 
         await waitFor(() => expect(authPrompt(), way).toBeNull());
         expect(signInWithOAuth, way).not.toHaveBeenCalled();

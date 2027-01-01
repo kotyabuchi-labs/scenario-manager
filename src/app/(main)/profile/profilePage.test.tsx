@@ -12,6 +12,7 @@ import ErrorPage from './error';
 import ProfilePage, { metadata } from './page';
 
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { submitFromField } from '@/__tests__/helpers/submitFromField';
@@ -587,7 +588,7 @@ describe('更新', () => {
         'ログインが切れたため、プロフィールを更新できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
       expect(screen.queryByText(/ログインが必要です/)).toBeNull();
-      await user.click(screen.getByRole('button', { name: '閉じる' }));
+      await closeLoginPrompt(user);
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       await waitFor(() => expect(save()).toHaveFocus());
       expect(nickname()).toHaveValue('ゆず');

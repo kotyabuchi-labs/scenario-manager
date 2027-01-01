@@ -25,6 +25,7 @@ import * as adapter from '../../adapter';
 import ScenarioNewError from '../error';
 import ScenarioNewPage from '../page';
 
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { imageFile } from '@/__tests__/helpers/imageFile';
 import { createTestQueryClient } from '@/__tests__/helpers/queryClient';
@@ -846,7 +847,7 @@ describe('登録のときのログイン切れ', () => {
       // もう一度切れても、同じ画面のままログインし直して登録できれば、残した入力は消える
       expireOnce();
       await user.type(textbox('シナリオ名'), '{Enter}');
-      await user.click(await screen.findByRole('button', { name: '閉じる' }));
+      await closeLoginPrompt(user);
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       // 入力欄から送信しても、戻り先は送信のボタンになる

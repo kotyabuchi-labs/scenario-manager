@@ -13,6 +13,7 @@ import { getApplicationSessionSummary, getApplications } from '../adapter';
 import ApplicationsPage from '../page';
 
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import {
@@ -1102,7 +1103,7 @@ describe('承認待ちの申請の一括拒否', () => {
         ),
       ).toBeVisible();
       expect(screen.queryByText(/ログインが必要です/)).toBeNull();
-      await user.click(screen.getByRole('button', { name: '閉じる' }));
+      await closeLoginPrompt(user);
       await waitFor(() => expect(bulkButton()).toHaveFocus());
       expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
       expect(screen.queryByRole('alert')).toBeNull();
@@ -1127,7 +1128,7 @@ describe('承認待ちの申請の一括拒否', () => {
       );
 
       // もう一度切れても、同じ画面のままログインし直して拒否できれば、残した入力は消える
-      await user.click(await screen.findByRole('button', { name: '閉じる' }));
+      await closeLoginPrompt(user);
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(bulkButton()).toHaveFocus());
       const retry = await openBulk(user);
