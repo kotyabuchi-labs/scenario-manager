@@ -284,5 +284,35 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#FeedbackImageCleaner/run",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のバケットで、投稿に付いたスクリーンショットと要素の画像、置いてから24時間たっていない画像は数えず、24時間たってどの投稿にも付いていない画像だけを件数とキーでログに残す。投稿を読めないときは1つも数えない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/workers/discord-bot/feedbackImages/__tests__/unusedImages.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

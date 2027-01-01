@@ -5,6 +5,7 @@ import {
   type APIInteractionResponse,
   type APIMessageTopLevelComponent,
   ApplicationCommandOptionType,
+  ButtonStyle,
   ComponentType,
   InteractionResponseType,
 } from 'discord-api-types/v10';
@@ -24,12 +25,9 @@ import type { SessionChoiceRow } from './channelsRepository';
 const logger = getAppLogger(['app', 'discord-bot']);
 /** オートコンプリートの候補名の上限（Discord の仕様） */
 export const CHOICE_NAME_MAX_LENGTH = 100;
-const NOT_LINKED_CHOICE_NAME =
-  'Discord アカウントが未連携です（アプリに Discord でログインしてください）';
+const NOT_LINKED_TEXT = 'シナプレ管理くんのアカウントと連携していません';
 const NOT_LINKED_CHOICE_VALUE = 'not-linked';
 
-export const NOT_LINKED_MESSAGE =
-  'シナプレ管理くんに Discord でログインしてから実行してください（アカウントが連携されていません）。';
 export const GUILD_ONLY_MESSAGE =
   'このコマンドはサーバー内で実行してください。';
 export const SESSION_REQUIRED_MESSAGE = 'セッションを指定してください。';
@@ -72,7 +70,12 @@ export const findSessionChoices = async <Session extends SessionChoiceRow>(
   if (!appUserId.success) return [];
   // 未連携だと候補が出ない理由が分からないため、案内を候補として出す（選ぶと未連携の案内を返す）
   if (isNil(appUserId.data)) {
-    return [{ name: NOT_LINKED_CHOICE_NAME, value: NOT_LINKED_CHOICE_VALUE }];
+    return [
+      {
+        name: `${NOT_LINKED_TEXT}（実行すると案内が出ます）`,
+        value: NOT_LINKED_CHOICE_VALUE,
+      },
+    ];
   }
   const sessions = await fetchSessions(appUserId.data);
   if (!sessions.success) {
@@ -101,6 +104,19 @@ export const buttonRow = (
 ): APIMessageTopLevelComponent => ({
   type: ComponentType.ActionRow,
   components,
+});
+
+/** Discord を連携していない人への返信。連携はアプリ設定でする */
+export const notLinkedReply = (env: DiscordBotEnv): Reply => ({
+  content: `${NOT_LINKED_TEXT}。`,
+  components: [
+    buttonRow({
+      type: ComponentType.Button,
+      style: ButtonStyle.Link,
+      label: 'アプリ設定を開く',
+      url: `${env.APP_BASE_URL}/settings#discord`,
+    }),
+  ],
 });
 
 /** 返信を書き換える。できなくても、利用者には前の返信が残る */

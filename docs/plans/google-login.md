@@ -24,7 +24,7 @@
 
 ## 前提条件
 
-- 要件定義書: `.claude/requirements/requirements-auth-providers.md`。意味の変わる既存の約束（`auth.login.landing`・`auth.login.header`・`auth.login.prompt-dismiss`・`auth.dm.change-later` など）は、変える Step で retired と新しい ID に置き換える
+- 要件定義書: `.claude/requirements/requirements-auth-providers.md`。意味の変わる既存の約束（`auth.login.landing`・`auth.login.header`・`auth.login.prompt-dismiss` など）は、変える Step で retired と新しい ID に置き換える
 - 台帳と fixture: RPC 3つと Server Action 1つが新しい入口。RPC・Action の契約は Batch 1 と 3 で書く。統合テストの利用者は通知の fixture を使い、通知の fixture の利用者は Discord の identity を持たないので、未連携の側を確かめる。Discord の identity がある側は pgTAP（`supabase/tests/login_providers.test.sql`）で確かめる
 - リモートの DB への適用: この計画では適用せず、リリースのときに `/release` で適用する。関数の追加と、同じ引数での置き換えだけなので、今の本番のコードは適用後も動く（今の本番の利用者は全員 Discord の identity を持ち、`register_current_user` の結果は変わらない）
 - 本番の設定（ユーザーの作業、リリースの前）: Google Cloud の OAuth クライアント、Supabase の Google の有効化、manual linking の有効化
@@ -107,28 +107,28 @@
 
 ### Step 4-1. 連携を始めて戻る
 
-- [ ] 完了
+- [x] 完了
 
-- 満たす criteria: `auth.providers.link-start`, `auth.providers.link-done`, `auth.providers.link-cancel`, `auth.providers.link-conflict`, `auth.providers.link-failed`, `auth.providers.link-error-announced`, `auth.providers.avatar-after-link`, `auth.providers.dm-after-link`
-- 対象ファイル: `src/hooks/useLinkAccount.ts`、コールバック、`AuthPopupListener`、`scripts/e2e/extractors/trustedCalls.ts` と `callbackExternalAuth.test.ts`（`linkIdentity` を `signInWithOAuth` と同じ外部の認証として扱う。足さないと、追えない操作が増える）
+- 満たす criteria: `auth.providers.link-start`, `auth.providers.link-progress`, `auth.providers.link-done`, `auth.providers.link-cancel`, `auth.providers.link-conflict`, `auth.providers.link-failed`, `auth.providers.link-error-announced`, `auth.providers.avatar-after-link`, `auth.providers.dm-after-link`
+- 対象ファイル: `src/app/(main)/settings/_components/useLinkAccount.ts`、コールバック、`AuthPopupListener`、`scripts/e2e/extractors/trustedCalls.ts` と `callbackExternalAuth.test.ts`（`linkIdentity` を `signInWithOAuth` と同じ外部の認証として扱う。足さないと、追えない操作が増える）
 
 ### Step 4-2. アプリ設定
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.providers.link-list`, `auth.providers.group-contents`, `auth.providers.group-account`, `auth.providers.group-channels-unlinked`, `auth.providers.group-link-start`, `auth.providers.dm-unlinked`, `auth.providers.dm-unlinked-reason`, `auth.providers.link-focus`
 - 対象ファイル: `src/app/(main)/settings/`、`requirements-settings.md`、`requirements-auth.md`
 
 ### Review Checkpoint: Batch 4
 
-- [ ] 手元の検査（区切りでまとめる。区切り: Batch 5）
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] 手元の検査（区切りでまとめる。区切り: Batch 5）
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 5: Bot と規約
 
 ### Step 5-1. Bot の返事と規約・ポリシー
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.providers.bot-unlinked`
 - 参加者の「権限を付けられなかった参加者」の行は触らない（`/channels` で作る前の確認の機能が名前の表示に置き換える）。直すのは、実行した本人が未連携のときの文だけ
@@ -136,8 +136,8 @@
 
 ### Review Checkpoint: Batch 5
 
-- [ ] 手元の検査
-- [ ] `/review-diff`（PR B の全体）→ 指摘修正 → コミット → push して PR の CI が通過（区切り）
+- [x] 手元の検査
+- [x] `/review-diff`（PR B の全体）→ 指摘修正 → コミット → push して PR の CI が通過（区切り）
 
 ## Batch 6: チャンネル構成を選ぶところの注意
 
@@ -165,7 +165,7 @@
 | `src/lib/authFlow.ts` | 認証を始めたときの Cookie の読み書き |
 | `src/lib/loginProvider.ts` | ログイン方法の一覧と名前 |
 | `src/hooks/useLogin.ts` | ログインを始める |
-| `src/hooks/useLinkAccount.ts` | 連携を始める |
+| `src/app/(main)/settings/_components/useLinkAccount.ts` | 連携を始める |
 | `src/components/elements/GoogleIcon/` | Google のマーク |
 
 ### 変更ファイル

@@ -14,7 +14,11 @@ import {
   DiscordDmAnswerButtons,
   DiscordDmExplanation,
 } from '@/components/blocks/DiscordDmConsent';
-import { Modal, ModalDismissButton } from '@/components/elements/modal';
+import {
+  Modal,
+  ModalDismissButton,
+  ScreenCoverMark,
+} from '@/components/elements/modal';
 import { confirmSave } from '@/lib/confirmSave';
 import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
@@ -120,6 +124,7 @@ export const DiscordDmPrompt = ({
         )
       }
     >
+      <ScreenCoverMark />
       {isUnanswerable ? null : <DiscordDmExplanation headingRef={headingRef} />}
     </Modal>
   );

@@ -6,6 +6,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { updateDiscordDmPreference } from './actions';
 import { getNotificationOptOuts } from './adapter';
 import { countOwnChannelTemplates } from './channel-templates/adapter';
 import ErrorPage from './error';
@@ -30,7 +31,7 @@ vi.mock('@/context', () => ({
     isNewUser: false,
   }),
 }));
-vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
+vi.mock('@/lib/supabase/client');
 vi.mock('@/db/currentUser');
 vi.mock('./actions', () => ({
   updateDiscordDmPreference: vi.fn(),
@@ -64,9 +65,19 @@ const userRow: UserRow = {
   updatedAt: '2026-04-11T15:00:00+00:00',
 };
 
+const DISCORD_IDENTITY = {
+  provider: 'discord',
+  identity_data: { custom_claims: { global_name: 'あかね（Discord）' } },
+};
+const GOOGLE_IDENTITY = {
+  provider: 'google',
+  identity_data: { email: 'akane@example.com', full_name: '山田 茜' },
+};
+
 type OpenOptions = {
   isLoggedIn?: boolean;
-  metadata?: Record<string, unknown>;
+  /** 連携しているログイン方法と、認証先から届いたアカウントの情報 */
+  identities?: { provider: string; identity_data: Record<string, unknown> }[];
   user?: Partial<UserRow>;
   /** 失敗させる問い合わせ（認証サーバー・自分の行・受け取らない種類・テンプレートの数） */
   failing?: 'auth' | 'user' | 'optOuts' | 'templates';
@@ -74,7 +85,7 @@ type OpenOptions = {
 
 const openPage = async ({
   isLoggedIn = true,
-  metadata = {},
+  identities = [DISCORD_IDENTITY],
   user = {},
   failing,
 }: OpenOptions = {}) => {
@@ -88,7 +99,7 @@ const openPage = async ({
       getUser: async () =>
         isConfirmed
           ? {
-              data: { user: { id: 'auth-1', user_metadata: metadata } },
+              data: { user: { id: 'auth-1', user_metadata: {}, identities } },
               error: null,
             }
           : { data: { user: null }, error: authFailure },
@@ -119,6 +130,9 @@ const openPage = async ({
 
 const account = () =>
   within(screen.getByRole('region', { name: 'アカウント' }));
+
+const discordGroup = () =>
+  within(screen.getByRole('region', { name: 'Discord連携' }));
 
 const setUp = () => {
   vi.resetAllMocks();
@@ -200,31 +214,156 @@ describe('アプリ設定を開く', () => {
   });
 });
 
+describe('「Discord連携」の節', () => {
+  it(
+    'DM 通知とチャンネル構成をまとめて出す',
+    { meta: { criteria: ['auth.providers.group-contents'] } },
+    () =>
+      forEachCase(
+        [[DISCORD_IDENTITY], [GOOGLE_IDENTITY]],
+        async (identities) => {
+          await openPage({ identities });
+
+          expect(
+            discordGroup()
+              .getAllByRole('heading', { level: 3 })
+              .map((heading) => heading.textContent),
+          ).toEqual(['DM通知', 'チャンネル構成']);
+          expect(
+            discordGroup().getByRole('switch', { name: 'DM通知' }),
+          ).toBeVisible();
+        },
+      ),
+  );
+
+  it(
+    '見出しの横に、連携済みなら Discord の表示名、していなければ「連携」を出す',
+    { meta: { criteria: ['auth.providers.group-account'] } },
+    () =>
+      forEachCase(
+        [
+          [[DISCORD_IDENTITY], 'あかね（Discord）'],
+          [[{ ...DISCORD_IDENTITY, identity_data: {} }], '連携済み'],
+          [[GOOGLE_IDENTITY], null],
+        ] as const,
+        async ([identities, accountName]) => {
+          await openPage({ identities: [...identities] });
+
+          const button = discordGroup().queryByRole('button', {
+            name: 'Discordを連携',
+          });
+          if (accountName === null) {
+            expect(button).toHaveTextContent('連携');
+            expect(discordGroup().queryByText('連携済み')).toBeNull();
+          } else {
+            expect(button).toBeNull();
+            expect(discordGroup().getByText(accountName)).toBeVisible();
+          }
+        },
+      ),
+  );
+
+  it(
+    'Discord を連携していない人も、チャンネル構成の画面へ移れる',
+    { meta: { criteria: ['auth.providers.group-channels-unlinked'] } },
+    async () => {
+      await openPage({ identities: [GOOGLE_IDENTITY] });
+
+      expect(
+        discordGroup().getByRole('link', { name: 'テンプレートを編集' }),
+      ).toHaveAttribute('href', '/settings/channel-templates');
+    },
+  );
+
+  it(
+    'Discord を連携していない人の DM 通知のスイッチは、保存済みの設定によらずオフで、押しても切り替わらない',
+    { meta: { criteria: ['auth.providers.dm-unlinked'] } },
+    async () => {
+      const user = await openPage({
+        identities: [GOOGLE_IDENTITY],
+        user: { discordDmEnabled: true },
+      });
+      const dmSwitch = discordGroup().getByRole('switch', { name: 'DM通知' });
+      expect(dmSwitch).not.toBeChecked();
+      expect(discordGroup().getAllByRole('switch')).toEqual([dmSwitch]);
+
+      await user.click(dmSwitch);
+      await user.keyboard(' ');
+      await user.click(discordGroup().getByText('DM通知'));
+
+      expect(dmSwitch).not.toBeChecked();
+      expect(updateDiscordDmPreference).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    'Discord を連携していない人の DM 通知のスイッチは、押せないことと理由を支援技術に伝える',
+    { meta: { criteria: ['auth.providers.dm-unlinked-reason'] } },
+    async () => {
+      const user = await openPage({ identities: [GOOGLE_IDENTITY] });
+      const dmSwitch = discordGroup().getByRole('switch', { name: 'DM通知' });
+
+      expect(dmSwitch).toHaveAttribute('aria-disabled', 'true');
+      expect(dmSwitch).toHaveAccessibleDescription('Discordの連携が必要です');
+      // 理由まで読めるよう、キーボードで着ける
+      await user.click(
+        discordGroup().getByRole('button', { name: 'Discordを連携' }),
+      );
+      await user.tab();
+      expect(dmSwitch).toHaveFocus();
+    },
+  );
+});
+
 describe('アカウントの欄', () => {
   it(
-    'ログイン方法・権限・登録日を表示し、Discord の表示名は分かるときだけ添える',
+    'ログイン方法・権限・登録日を表示する',
     { meta: { criteria: ['settings.view.account'] } },
+    async () => {
+      await openPage();
+
+      expect(
+        account()
+          .getAllByRole('term')
+          .map((term) => term.textContent),
+      ).toEqual(['ログイン方法', '権限', '登録日']);
+      const [, role, registeredDate] = account().getAllByRole('definition');
+      expect(role).toHaveTextContent('モデレーター');
+      expect(registeredDate).toHaveTextContent('2026年4月12日');
+    },
+  );
+
+  it(
+    'Discord と Google の行に、連携済みならアカウント名、していなければ「連携」を出す',
+    { meta: { criteria: ['auth.providers.link-list'] } },
     () =>
       forEachCase(
         [
           [
-            { custom_claims: { global_name: 'あかね（Discord）' } },
-            'Discord（あかね（Discord））',
+            [DISCORD_IDENTITY, GOOGLE_IDENTITY],
+            ['Discordあかね（Discord）', 'Googleakane@example.com'],
           ],
-          [{}, 'Discord'],
+          [[DISCORD_IDENTITY], ['Discordあかね（Discord）', 'Google連携']],
+          [[GOOGLE_IDENTITY], ['Discord連携', 'Googleakane@example.com']],
+          [
+            [
+              { ...DISCORD_IDENTITY, identity_data: {} },
+              { ...GOOGLE_IDENTITY, identity_data: {} },
+            ],
+            ['Discord連携済み', 'Google連携済み'],
+          ],
         ] as const,
-        async ([metadata, loginMethod]) => {
-          await openPage({ metadata });
+        async ([identities, rows]) => {
+          await openPage({ identities: [...identities] });
 
-          const definitionOf = (term: string) =>
-            account()
-              .getAllByRole('definition')
-              .find(
-                (value) => value.previousElementSibling?.textContent === term,
-              )?.textContent;
-          expect(definitionOf('ログイン方法')).toBe(loginMethod);
-          expect(definitionOf('権限')).toBe('モデレーター');
-          expect(definitionOf('登録日')).toBe('2026年4月12日');
+          const items = account().getAllByRole('listitem');
+          expect(items.map((item) => item.textContent)).toEqual(rows);
+          for (const [index, provider] of ['Discord', 'Google'].entries())
+            expect(
+              account().queryAllByRole('button', {
+                name: `${provider}を連携`,
+              }),
+            ).toHaveLength(rows[index] === `${provider}連携` ? 1 : 0);
         },
       ),
   );

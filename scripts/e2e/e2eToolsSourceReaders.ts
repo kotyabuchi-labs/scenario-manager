@@ -117,6 +117,11 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
       'e2e/fixtures の実装と test-results 内の一時 fixture の journal を読む。',
   },
   {
+    file: 'scripts/e2e/notificationInboxFixture.test.ts',
+    reason:
+      'e2e/fixtures の連携の記録を書く関数をモックし、ファイルは読まない。',
+  },
+  {
     file: 'scripts/e2e/pr-artifacts/visual-diff/publishWorkflow.test.ts',
     reason: '.github/workflows/pr-visual-diff.yml の公開の処理を読む。',
   },

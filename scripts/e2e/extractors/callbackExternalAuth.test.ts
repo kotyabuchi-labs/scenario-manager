@@ -25,6 +25,8 @@ export type OAuthResponse = { data: { url: string }; error: null } | { data: { u
 export interface Subscription { unsubscribe: () => void }
 export default class GoTrueClient {
   signInWithOAuth(credentials: { provider: string }): Promise<OAuthResponse>;
+  linkIdentity(credentials: { provider: string }): Promise<OAuthResponse>;
+  unlinkIdentity(identity: { provider: string }): Promise<OAuthResponse>;
 }`;
 
 const ssr = `
@@ -86,6 +88,23 @@ describe('外部の認証への遷移', () => {
     expect(resolutionOf(redirect())).toEqual({ kind: 'external-navigation' });
   });
 
+  it('ログイン方法を足すlinkIdentityも外部への遷移とする', () => {
+    const started = "supabase.auth.linkIdentity({ provider: 'google' })";
+    expect(resolutionOf(popup({ started }))).toEqual({
+      kind: 'external-navigation',
+    });
+    expect(
+      resolutionOf(redirect().replace(/supabase\.auth\.sign[^;]+/, started)),
+    ).toEqual({ kind: 'external-navigation' });
+  });
+
+  it('認証を始めないauthの呼び出しは未解決に残す', () => {
+    expect(
+      resolutionOf(redirect().replace('signInWithOAuth', 'unlinkIdentity'))
+        ?.kind,
+    ).toBe('unresolved');
+  });
+
   it('auth-jsに無い同名のsignInWithOAuthは未解決に残す', () => {
     const own = `
 export declare class OwnAuth { signInWithOAuth(credentials: { provider: string }): Promise<{ data: { url: string } }> }
@@ -103,6 +122,17 @@ export declare function createBrowserClient(url: string, key: string): { auth: O
         'src/client.ts': client('other-ssr'),
       })?.kind,
     ).toBe('unresolved');
+  });
+
+  it('行き先の無い空のウィンドウを先に開いても外部への遷移とする', () => {
+    expect(
+      resolutionOf(
+        popup().replace(
+          'const supabase',
+          "window.open('', 'discord-auth');\n  const supabase",
+        ),
+      ),
+    ).toEqual({ kind: 'external-navigation' });
   });
 
   it('OAuthのURLでない値をwindow.openで開けば未解決に残す', () => {

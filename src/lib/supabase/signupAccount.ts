@@ -24,6 +24,11 @@ type DiscordAccount = {
   avatarUrl: string | null;
 };
 
+type LoginMethods = Record<
+  LoginProvider,
+  { accountName: string | null } | null
+>;
+
 const text = z.string().min(1).nullable().catch(null);
 
 /** 認証のたびに Discord から取り直される、identity の中身 */
@@ -52,6 +57,23 @@ export const getDiscordAccount = (authUser: User): DiscordAccount | null => {
   };
 };
 
+/**
+ * 連携しているログイン方法と、本人が見分けるためのアカウント名（Discord は表示名、Google はメールアドレス）。
+ * 連携していなければ null、名前が届いていなければ `accountName` を null にする。
+ */
+export const getLoginMethods = (authUser: User): LoginMethods => {
+  const discord = getDiscordAccount(authUser);
+  const google = authUser.identities?.find(
+    ({ provider }) => provider === 'google',
+  );
+  return {
+    discord: isNil(discord) ? null : { accountName: discord.displayName },
+    google: isNil(google)
+      ? null
+      : { accountName: text.parse(google.identity_data?.email) },
+  };
+};
+
 /** 登録していない人が使っているアカウント。 */
 export const getSignupAccount = (authUser: User): SignupAccount => {
   const discord = getDiscordAccount(authUser);
@@ -65,4 +87,4 @@ export const getSignupAccount = (authUser: User): SignupAccount => {
   };
 };
 
-export type { SignupAccount };
+export type { LoginMethods, SignupAccount };

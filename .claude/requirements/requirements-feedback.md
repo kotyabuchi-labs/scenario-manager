@@ -148,6 +148,7 @@
 - 運営が削除した投稿の記録（`/feedback/deletions`）
 - 運営による状態・優先度・運営メモの変更と、運営としてのコメント
 - 投稿とコメントの回数の制限と、ほぼ同じ内容の連続投稿の防止
+- どの投稿にも付いていない添付の画像の確認。削除の criteria は planned
 - 今後の運営の操作（統合・管理の画面・一括操作・通報）。criteria は planned
 
 ### 範囲外
@@ -551,6 +552,23 @@
   kind: invariant
   status: active
   statement: 投稿の削除が完了したとき、その投稿に添付されていた画像は、保存先からも削除されている（見えなくするだけにしない）
+- id: feedback.rule.unused-image-target
+  kind: invariant
+  status: active
+  statement: 1日1回の処理が使われていない画像として扱うのは、保存先に置いてから24時間たち、どの投稿にも付いていない添付の画像だけ
+  conditions:
+    - id: in-use
+      expectation: 投稿に付いているスクリーンショットと要素の画像は、置いてから24時間たっていても扱わない
+    - id: unused
+      expectation: 置いてから24時間たち、どの投稿にも付いていない画像は扱う
+    - id: recent
+      expectation: 置いてから24時間たっていない画像は、どの投稿にも付いていなくても扱わない
+    - id: unreadable
+      expectation: 投稿を読めないときは、どの画像も扱わない
+- id: feedback.rule.unused-image-deleted
+  kind: invariant
+  status: planned
+  statement: 使われていない画像は、1日1回の処理で、1回に100件まで保存先から削除される
 - id: feedback.rule.moderator-delete-recorded
   kind: invariant
   status: active
@@ -1086,6 +1104,13 @@
   reason: 投稿を先に消すと、画像の削除に失敗したときに、どの投稿の画像か分からないファイルが残り続けるため。画像を消したあとで投稿の削除に失敗すると画像の無い投稿が残るが、もう一度削除できる。画像を消している間に運営が状態を変えたときだけは、投稿は画像の無いまま残り、投稿者には削除できなくなる（運営は削除できる）
   rejected:
     - 投稿を先に消し、画像の削除の失敗は記録だけする: 利用者が消したつもりの画像が保存先に残る
+- id: feedback.decision.unused-image-cleanup
+  status: accepted
+  decision: どの投稿にも付いていない画像は、Discord Bot の Worker が1日1回（日本時間の4時5分）、保存先の一覧と投稿を突き合わせて探す。今ある定期実行に相乗りし、専用の定期実行は足さない。最初は件数とキーをログに出すだけにし、本番に残っている数を利用者（運営者）が確かめてから、削除を有効にする
+  reason: 投稿の保存の応答が途切れたときや、処理が途中で止まったときに、画像だけが残るため。消した画像は戻せないので、置いてから24時間は送信の途中とみなし、投稿を一度でも読めないか、DB が数えた件数と返った行の数が合わなければ何も扱わない。無料プランの定期実行はアカウント全体で5本までなので、本数を増やさない（2026-12-25 に方針、2027-01-02 に相乗りを決定）
+  rejected:
+    - 専用の定期実行を1本足す: 5本の枠のうち4本を Bot が使うことになる
+    - アプリの Worker で行う: OpenNext の Worker には定期実行を足しにくい
 - id: feedback.decision.app-version-of-sender
   status: accepted
   decision: すべての投稿に、送った人が開いていた画面のコミット ID を記録する。値はビルドのときに画面に埋め込み、投稿と一緒に送る

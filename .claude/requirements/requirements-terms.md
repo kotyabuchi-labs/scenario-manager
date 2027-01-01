@@ -53,6 +53,10 @@
   kind: behavior
   status: active
   statement: 「本規約への同意」の節に、ログイン、利用登録またはシナリオの登録の画面で手続を続けると、規約に同意することになると表示される
+- id: terms.content.login-accounts
+  kind: behavior
+  status: active
+  statement: 「利用資格およびアカウント」の節に、DiscordかGoogleのアカウントでログインして利用登録を行うと使えることが表示される
 - id: terms.content.age
   kind: behavior
   status: active

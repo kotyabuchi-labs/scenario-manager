@@ -517,6 +517,12 @@ export const NOTIFICATION_CASES: Readonly<
     ...FEEDBACK_SESSION,
     feedback: { vote: false, officialComment: false, element: true },
   },
+  // 使われていない画像の確認。画像つきの投稿を1件残したまま、Bot が管理用の接続で読む
+  'feedback-image-unused': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false, element: true },
+  },
   'feedback-delete-image-failed': {
     operators: { 'creator-only': 'creator-only' },
     ...FEEDBACK_SESSION,
