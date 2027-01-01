@@ -22,8 +22,8 @@ type GuildChannel = {
   id: string;
   name: string;
   parent_id: string | null;
-  /** 作るときに付けられた権限。Bot が作る前からあるチャンネルには無い */
-  permission_overwrites?: z.infer<typeof overwriteSchema>[];
+  /** 作るときに付けられた権限。付けずに作ったチャンネルには無い */
+  permission_overwrites?: z.infer<typeof overwriteSchema>[] | undefined;
 };
 
 const overwriteSchema = z.object({
@@ -35,7 +35,7 @@ const overwriteSchema = z.object({
 const createChannelSchema = z.object({
   name: z.string(),
   parent_id: z.string().nullable().default(null),
-  permission_overwrites: z.array(overwriteSchema).default([]),
+  permission_overwrites: z.array(overwriteSchema).optional(),
 });
 const openDmSchema = z.object({ recipient_id: z.string() });
 const commandReplySchema = z.object({
