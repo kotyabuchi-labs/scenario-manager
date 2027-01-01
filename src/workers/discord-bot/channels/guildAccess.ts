@@ -1,4 +1,5 @@
 import { PermissionFlagsBits } from 'discord-api-types/v10';
+import { splitEvery } from 'ramda';
 import { z } from 'zod';
 
 import { getJson, isNotFound } from '../discordApi';
@@ -86,34 +87,41 @@ export const fetchGuildAccess = async (
   });
 };
 
-/**
- * 権限を付ける前に、サーバーに参加しているかを確かめる人数の上限。
- * 1人あたり Discord API を1回使うため、サブリクエスト上限（50/回）から逆算して抑える
- */
-export const MAX_MEMBER_CHECKS = 8;
+/** 参加を同時に確かめる人数。1人でも回数の制限に当たると全体が失敗するので、少しずつ問い合わせる */
+const MEMBER_CHECK_BATCH_SIZE = 8;
+const MEMBER_CHECK_INTERVAL_MS = 1000;
 
 /**
  * 指定した Discord ID のうち、サーバーに参加している人を返す。
- * 未参加の人を権限上書きに含めると作成自体が失敗しうるため、先に除く。
- * 上限を超えた分は確認せず、参加していない扱いにする（呼び出し側で優先順に並べる）
+ * 1人あたり Discord API を1回使うため、人数は呼び出し側で抑える
  */
 export const fetchGuildMemberIds = async (
   env: DiscordBotEnv,
   guildId: string,
   discordUserIds: string[],
 ): Promise<Result<Set<string>>> => {
-  const results = await Promise.all(
-    discordUserIds.slice(0, MAX_MEMBER_CHECKS).map(async (id) => ({
-      id,
-      result: await getJson(env, `/guilds/${guildId}/members/${id}`),
-    })),
-  );
   const members = new Set<string>();
-  for (const { id, result } of results) {
-    if (result.success) {
-      members.add(id);
-    } else if (!isNotFound(result.error)) {
-      return result;
+  for (const [index, batch] of splitEvery(
+    MEMBER_CHECK_BATCH_SIZE,
+    discordUserIds,
+  ).entries()) {
+    if (index > 0) {
+      await new Promise((resolve) =>
+        setTimeout(resolve, MEMBER_CHECK_INTERVAL_MS),
+      );
+    }
+    const results = await Promise.all(
+      batch.map(async (id) => ({
+        id,
+        result: await getJson(env, `/guilds/${guildId}/members/${id}`),
+      })),
+    );
+    for (const { id, result } of results) {
+      if (result.success) {
+        members.add(id);
+      } else if (!isNotFound(result.error)) {
+        return result;
+      }
     }
   }
   return ok(members);

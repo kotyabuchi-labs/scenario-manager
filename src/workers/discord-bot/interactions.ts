@@ -8,6 +8,7 @@ import {
 
 import {
   handleChannelsAutocomplete,
+  handleChannelsButton,
   handleChannelsCommand,
 } from './commands/channels';
 import {
@@ -46,9 +47,10 @@ export const routeInteraction = async (
     }
   }
   if (interaction.type === InteractionType.MessageComponent) {
-    // ボタンを出すのは /channels-delete の確認だけ
     return (
-      handleChannelsDeleteButton(interaction, env) ?? UNKNOWN_COMMAND_RESPONSE
+      handleChannelsButton(interaction, env) ??
+      handleChannelsDeleteButton(interaction, env) ??
+      UNKNOWN_COMMAND_RESPONSE
     );
   }
   if (

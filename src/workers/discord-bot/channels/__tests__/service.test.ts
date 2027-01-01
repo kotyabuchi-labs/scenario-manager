@@ -85,6 +85,7 @@ const session = (
   created_by_id: GM,
   max_participant_count: 5,
   remaining_seat_count: 1,
+  schedule_date: null,
   game_schedule_time_blocks: [],
   session_channel_templates: null,
   ...overrides,
@@ -124,8 +125,16 @@ const resetMocks = () => {
   );
   vi.mocked(fetchDiscordIds).mockResolvedValue(
     ok([
-      { user_id: GM, discord_account_id: '300000000000000002' },
-      { user_id: PL, discord_account_id: '300000000000000003' },
+      {
+        user_id: GM,
+        discord_account_id: '300000000000000002',
+        nickname: '灯台守',
+      },
+      {
+        user_id: PL,
+        discord_account_id: '300000000000000003',
+        nickname: 'ミナト',
+      },
     ]),
   );
   vi.mocked(fetchGuildAccess).mockResolvedValue(
@@ -227,7 +236,7 @@ describe('createSessionChannels', () => {
         channelUrl: `https://discord.com/channels/${GUILD}/500000000000000002`,
         templateName: 'シンプル',
         playerChannelCount: 2,
-        skippedMemberCount: 0,
+        pendingMembers: { notInGuild: [], notLinked: [], unchecked: [] },
       }),
     );
     expect(recordCategory).toHaveBeenCalledWith(
@@ -238,7 +247,7 @@ describe('createSessionChannels', () => {
     );
   });
 
-  it('サーバーに参加していない参加者には権限を付けず、人数を返す', async () => {
+  it('サーバーに参加していない参加者には権限を付けず、名前を返す', async () => {
     vi.mocked(fetchGuildMemberIds).mockResolvedValue(ok(new Set()));
     const result = await createSessionChannels(env, request(), now);
     const pc1 = vi
@@ -248,7 +257,15 @@ describe('createSessionChannels', () => {
       '300000000000000003',
     );
     expect(result).toEqual(
-      ok(expect.objectContaining({ skippedMemberCount: 1 })),
+      ok(
+        expect.objectContaining({
+          pendingMembers: {
+            notInGuild: ['ミナト'],
+            notLinked: [],
+            unchecked: [],
+          },
+        }),
+      ),
     );
   });
 

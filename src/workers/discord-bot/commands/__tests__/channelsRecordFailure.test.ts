@@ -82,6 +82,7 @@ describe('/channels の作成結果の返信', () => {
           created_by_id: GM,
           max_participant_count: 5,
           remaining_seat_count: 2,
+          schedule_date: null,
           game_schedule_time_blocks: [],
           session_channel_templates: null,
         }),

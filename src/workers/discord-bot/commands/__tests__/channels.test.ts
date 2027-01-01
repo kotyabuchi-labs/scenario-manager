@@ -8,7 +8,7 @@ import {
 } from 'discord-api-types/v10';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createSessionChannels } from '../../channels/service';
+import { createChannelsIfEveryoneCanJoin } from '../../channels/service';
 import { editOriginalResponse } from '../../discordApi';
 import { routeInteraction } from '../../interactions';
 import {
@@ -22,7 +22,9 @@ import { err, ok } from '@/types/result';
 
 import type { DiscordBotEnv } from '../../env';
 
-vi.mock('../../channels/service', () => ({ createSessionChannels: vi.fn() }));
+vi.mock('../../channels/service', () => ({
+  createChannelsIfEveryoneCanJoin: vi.fn(),
+}));
 vi.mock('cloudflare:workers', () => ({ waitUntil: vi.fn() }));
 vi.mock('../channelsRepository', () => ({
   fetchAppUserIdByDiscordId: vi.fn(),
@@ -102,14 +104,17 @@ beforeEach(() => {
   });
   vi.mocked(fetchAppUserIdByDiscordId).mockResolvedValue(ok(APP_USER));
   vi.mocked(editOriginalResponse).mockResolvedValue(ok(undefined));
-  vi.mocked(createSessionChannels).mockResolvedValue(
+  vi.mocked(createChannelsIfEveryoneCanJoin).mockResolvedValue(
     ok({
-      guildId: GUILD,
-      categoryId: 'cat',
-      templateName: '標準',
-      channelUrl: `https://discord.com/channels/${GUILD}/general`,
-      playerChannelCount: 3,
-      skippedMemberCount: 1,
+      status: 'CREATED',
+      created: {
+        guildId: GUILD,
+        categoryId: 'cat',
+        templateName: '標準',
+        channelUrl: `https://discord.com/channels/${GUILD}/general`,
+        playerChannelCount: 3,
+        pendingMembers: { notInGuild: [], notLinked: [], unchecked: [] },
+      },
     }),
   );
 });
@@ -122,7 +127,7 @@ describe('/channels', () => {
       data: { flags: MessageFlags.Ephemeral },
     });
     await Promise.all(pending);
-    expect(createSessionChannels).toHaveBeenCalledWith(env, {
+    expect(createChannelsIfEveryoneCanJoin).toHaveBeenCalledWith(env, {
       sessionId: SESSION,
       guildId: GUILD,
       templateId: null,
@@ -132,15 +137,15 @@ describe('/channels', () => {
       env,
       'token-1',
       expect.stringContaining(`https://discord.com/channels/${GUILD}/general`),
+      [],
     );
-    expect(vi.mocked(editOriginalResponse).mock.calls[0]?.[2]).toContain('1人');
   });
 
   it('既定のテンプレートと自分のテンプレートを指定できる', async () => {
     for (const templateId of ['simple', '01J00000000000000000000003']) {
       await routeInteraction(command(SESSION, templateId), env);
       await Promise.all(pending);
-      expect(createSessionChannels).toHaveBeenLastCalledWith(
+      expect(createChannelsIfEveryoneCanJoin).toHaveBeenLastCalledWith(
         env,
         expect.objectContaining({ templateId }),
       );
@@ -156,7 +161,7 @@ describe('/channels', () => {
   });
 
   it('作成に失敗したら理由を返す', async () => {
-    vi.mocked(createSessionChannels).mockResolvedValue(
+    vi.mocked(createChannelsIfEveryoneCanJoin).mockResolvedValue(
       err({ code: 'FORBIDDEN', message: '主催者だけです。' }),
     );
     await routeInteraction(command(), env);
@@ -165,6 +170,7 @@ describe('/channels', () => {
       env,
       'token-1',
       '主催者だけです。',
+      [],
     );
   });
 
@@ -172,7 +178,7 @@ describe('/channels', () => {
     vi.mocked(fetchAppUserIdByDiscordId).mockResolvedValue(ok(null));
     await routeInteraction(command(), env);
     await Promise.all(pending);
-    expect(createSessionChannels).not.toHaveBeenCalled();
+    expect(createChannelsIfEveryoneCanJoin).not.toHaveBeenCalled();
     expect(vi.mocked(editOriginalResponse).mock.calls[0]?.[2]).toContain(
       '連携',
     );
