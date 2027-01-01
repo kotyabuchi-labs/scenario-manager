@@ -202,13 +202,13 @@
       },
       {
         "caseId": "storybook-feedback-element-selected",
-        "title": "選んだ要素の見た目・文言・種類・運営だけに届く注意書きが出て、大きい要素は縮めて全体が、長い文言は80文字までが出る",
+        "title": "選んだ要素と周りの画面が破線つきの画像で出て、文言と種類が添えられ、長い文言は80文字までが出る",
         "status": "implemented",
         "layer": "storybook",
         "satisfies": [
           "feedback.element.selected.summary",
-          "feedback.element.selected.preview",
-          "feedback.element.selected.preview-fit",
+          "feedback.element.selected.surroundings",
+          "feedback.element.selected.surroundings-min",
           "feedback.element.validation.label-truncated"
         ],
         "fixture": "feedback-page-stories",
@@ -232,11 +232,76 @@
         "testBindings": ["main"]
       },
       {
-        "caseId": "storybook-feedback-element-privacy",
-        "title": "入力欄に書いた文字と選択欄で選んだ値は、要素の文言にも画像にも含まれない",
+        "caseId": "storybook-feedback-element-large",
+        "title": "画面に収まらない要素を選んでも、見えている部分だけが、枠に収まる大きさの画像で出る",
         "status": "implemented",
         "layer": "storybook",
-        "satisfies": ["feedback.element.privacy.no-input-values#fields"],
+        "satisfies": [
+          "feedback.element.selected.surroundings-visible",
+          "feedback.element.selected.image-fit"
+        ],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/FeedbackModal/ElementField.tsx#ElementField",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-element-scrolled",
+        "title": "スクロールした画面でも、張り付いた部品・固定された部品・本文が、見えていた位置のまま画像に写る",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": ["feedback.element.selected.surroundings"],
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "function:src/components/blocks/FeedbackModal/ElementField.tsx#ElementField",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-feedback-element-privacy",
+        "title": "入力欄に書いた文字と選択欄で選んだ値は、入力欄の隣の要素を選んでも、文言にも画像にも含まれない",
+        "status": "implemented",
+        "layer": "storybook",
+        "satisfies": [
+          "feedback.element.privacy.no-input-values#fields",
+          "feedback.element.privacy.no-input-values#surroundings"
+        ],
         "fixture": "feedback-page-stories",
         "roles": [],
         "checks": [

@@ -333,7 +333,10 @@ describe('送るダイアログの入口', () => {
     '自動で送る情報を伝え、「みんなのフィードバックを見る」で一覧に移れる',
     {
       meta: {
-        criteria: ['feedback.post.disclosure', 'feedback.post.see-list-link'],
+        criteria: [
+          'feedback.post.disclosure-surroundings',
+          'feedback.post.see-list-link',
+        ],
       },
     },
     async () => {
@@ -348,7 +351,7 @@ describe('送るダイアログの入口', () => {
       );
       const { dialog } = await getDialog();
       expect(
-        dialog.getByText('ページのURL・ブラウザ・選んだ要素'),
+        dialog.getByText('ページのURL・ブラウザ・選んだ要素と周りの画面'),
       ).toBeVisible();
 
       await follow(

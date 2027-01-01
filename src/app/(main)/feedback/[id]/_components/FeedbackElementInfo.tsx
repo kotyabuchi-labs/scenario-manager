@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { Copy, ImageBroken } from '@phosphor-icons/react/ssr';
+import { ArrowSquareOut, Copy, ImageBroken } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import * as styles from './styles';
@@ -40,6 +40,8 @@ export const FeedbackElementInfo = ({
   const { hasLoadError, imageRef, handleError } = useImageLoadError();
   const { copyResult, copy } = useCopyToClipboard();
 
+  const shownImageUrl = hasLoadError ? null : imageUrl;
+
   const handleCopy = () => copy(selector);
 
   return (
@@ -52,23 +54,47 @@ export const FeedbackElementInfo = ({
           <time dateTime={pickedAt}>{formatMonthDayTimeJst(pickedAt)}</time>{' '}
           時点
         </Badge>
+        {isNil(shownImageUrl) ? null : (
+          <span className={styles.adminElement_open}>
+            <a
+              href={shownImageUrl}
+              target="_blank"
+              rel="noopener"
+              aria-label="拡大（選ばれた要素とその周りの見た目を新しいタブで開く）"
+              className={styles.adminInfo_link}
+            >
+              拡大
+              <ArrowSquareOut size={13} aria-hidden="true" />
+            </a>
+          </span>
+        )}
       </div>
-      <div className={elementStyles.elementFrame}>
-        {isNil(imageUrl) || hasLoadError ? (
+      <div className={elementStyles.elementFrame()}>
+        {isNil(shownImageUrl) ? (
           <span className={elementStyles.elementPlaceholder}>
             <ImageBroken size={18} aria-hidden="true" />
             見た目の画像を表示できません
           </span>
         ) : (
-          // biome-ignore lint/performance/noImgElement: 認証付きの画像を最適化サーバーから取得できないため
-          <img
-            ref={imageRef}
-            className={elementStyles.elementPreview}
-            src={imageUrl}
-            alt="選ばれた要素の見た目"
-            loading="lazy"
-            onError={handleError}
-          />
+          // キーボードでは、同じ画像を開く「拡大」だけに止まる
+          <a
+            href={shownImageUrl}
+            target="_blank"
+            rel="noopener"
+            tabIndex={-1}
+            aria-label="選ばれた要素とその周りの見た目（新しいタブで開く）"
+            className={styles.adminElement_imageLink}
+          >
+            {/* biome-ignore lint/performance/noImgElement: 認証付きの画像を最適化サーバーから取得できないため */}
+            <img
+              ref={imageRef}
+              className={elementStyles.elementPreview}
+              src={shownImageUrl}
+              alt="選ばれた要素とその周りの見た目"
+              loading="lazy"
+              onError={handleError}
+            />
+          </a>
         )}
       </div>
       <p>

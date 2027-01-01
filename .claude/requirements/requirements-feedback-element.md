@@ -44,7 +44,7 @@
 ### 対象
 
 - 送るダイアログから要素を選ぶ操作（マウス・タッチ・キーボード）と、選んだ要素の表示・取り外し
-- 選んだ要素の情報と、選んだ時点の見た目の画像の、保存と公開範囲
+- 選んだ要素の情報と、選んだ時点の要素とその周りの画像の、保存と公開範囲
 - 運営への表示（詳細の「管理者設定」）
 
 ### 範囲外
@@ -63,7 +63,7 @@
    - タッチ: タップした要素に枠が付き、「この要素を選ぶ」で決まる。違う要素をタップすると枠が移る
    - キーボード: Tab で移った要素に枠が付き、Enter で選ばれる
    - やめるときは「キャンセル」か Esc
-3. ダイアログに戻る。書きかけの内容は残り、選んだ要素の見た目がスクリーンショットのように表示され、文言と種類が添えられる。この画像も運営に届くので、違っていたり困るものが写っていたりすれば、外して選び直す
+3. ダイアログに戻る。書きかけの内容は残り、選んだ要素とその周りの画面が、要素を破線で囲んだ画像で表示され、文言と種類が添えられる。この画像も運営に届くので、違っていたり困るものが写っていたりすれば、外して選び直す
 4. 送る
 
 運営:
@@ -143,16 +143,32 @@
   statement: 要素を選んで送るダイアログに戻ると、「画面の要素を選ぶ」の代わりに、選んだ要素の文言と種類、画像の右上の「選んだ要素を外す」（×）が表示される
 - id: feedback.element.selected.preview
   kind: behavior
-  status: active
+  status: retired
   statement: 要素を選んで送るダイアログに戻ると、選んだ時点のその要素の見た目が、スクリーンショットのような画像で、文言と種類とあわせて表示される
+- id: feedback.element.selected.surroundings
+  kind: behavior
+  status: active
+  statement: 要素を選んで送るダイアログに戻ると、選んだ時点の要素と、その左右120px・上下80pxまでの画面が、要素をオレンジの破線で囲んだ1枚の画像で、文言と種類とあわせて表示される
+- id: feedback.element.selected.surroundings-min
+  kind: behavior
+  status: active
+  statement: 小さい要素を選んでも、画像には横720px・縦320px以上（画面がそれより小さいときは画面の大きさまで）の範囲が写る
+- id: feedback.element.selected.surroundings-visible
+  kind: behavior
+  status: active
+  statement: 画像に写るのは画面に見えている範囲だけで、画面の端の要素を選ぶと範囲が画面の内側に寄り、画面に収まらない要素を選ぶと見えている部分だけが写って破線で囲まれる
 - id: feedback.element.selected.preparing
   kind: behavior
   status: active
   statement: 選んだ要素の見た目の画像を作っている間は「見た目を準備しています」と表示されて投稿を送れず、画像ができると送れるようになる
 - id: feedback.element.selected.preview-fit
   kind: behavior
-  status: active
+  status: retired
   statement: 見た目を表示する枠より大きい要素を選ぶと、要素の全体が、縦横の比を保って枠に収まる大きさに縮めて表示される
+- id: feedback.element.selected.image-fit
+  kind: behavior
+  status: active
+  statement: 選んだ要素の大きさによらず、画像の全体が、縦横の比を保って枠に収まる大きさで表示される
 - id: feedback.element.selected.remove
   kind: behavior
   status: active
@@ -175,7 +191,11 @@
 - id: feedback.element.admin.image
   kind: behavior
   status: active
-  statement: 運営が、要素の画像が付いた投稿の詳細を開くと、「管理者設定」に、送った人のダイアログに表示されていたものと同じ、選んだ時点の要素の画像が表示される
+  statement: 運営が、要素の画像が付いた投稿の詳細を開くと、「管理者設定」に、送った人のダイアログに表示されていたものと同じ、選んだ時点の要素とその周りの画像が表示される
+- id: feedback.element.admin.image-open
+  kind: behavior
+  status: active
+  statement: 運営が「管理者設定」の要素の画像か「拡大」を押すと、その画像だけが新しいタブで開く。画像を表示できないときは「拡大」が表示されない
 - id: feedback.element.admin.image-missing
   kind: behavior
   status: active
@@ -259,10 +279,12 @@
 - id: feedback.element.privacy.no-input-values
   kind: constraint
   status: active
-  statement: 入力欄か、入力欄を含む要素を選んで送っても、利用者が入力欄に書いた文字と選択欄で選んだ値は、入力中の内容をその場で映す写しやプレビューの分も、要素の文言にも画像にも含まれない
+  statement: どの要素を選んで送っても、利用者が入力欄に書いた文字と選択欄で選んだ値は、入力中の内容をその場で映す写しやプレビューの分も、要素の文言にも画像にも含まれない
   conditions:
     - id: fields
       expectation: 入力欄・選択欄と、それらと入力中の内容の写しを含む要素を選んでも、書いた文字と選んだ値が文言にも画像にも含まれない
+    - id: surroundings
+      expectation: 選んだ要素の周りに写る入力欄・選択欄に、書いた文字と選んだ値が含まれない
     - id: scenario-search
       expectation: シナリオの検索欄の写しに出た検索語が、要素の文言に含まれない
     - id: scenario-preview
@@ -297,11 +319,20 @@
     - react-grab などの開発用の道具: 部品の名前を開発ビルドの情報から取るので、本番では役に立たない
 - id: feedback.decision.element-snapshot
   status: accepted
-  decision: 送るのは、選んだ時点の要素の文言・種類・位置と大きさ・CSS セレクタと、見た目の画像にする。画像は送る前に本人にも見せる
+  decision: 送るのは、選んだ時点の要素の文言・種類・位置と大きさ・CSS セレクタと、要素とその周りの画像にする。画像は送る前に本人にも見せる
   reason: 送ったあとにデータや画面が変わると、CSS セレクタは見つからなくなるか別の要素を指すため、当時の見た目の記録が要る。本人には、狙った要素を選べたかと、何が運営に届くかを確かめてもらう
   rejected:
     - 画像を送らず文言や位置だけにする: 画面が変わったあとに、何の話だったかを確かめられない
     - 画像を本人の確認だけに使う: 上と同じ
+- id: feedback.decision.element-surroundings
+  status: accepted
+  decision: 画像には要素だけでなく周りの画面も写し、要素を破線で囲む。破線はオレンジにする
+  reason: 要素だけの画像では、ページのどの部分の話かが分かりにくいため。破線の色は、設定で選べるどの配色（緑・青・紺）の主色とも、エラーや削除の赤とも見分けられるものにする
+  rejected:
+    - 緑・青の破線: 配色の主色と同じ系統で、ボタンや選択中の印と見分けにくい
+    - 赤の破線: エラーや削除の表示に見える
+    - 要素だけを写す: 小さいボタンなどは、どこにあったものかを読み取れない
+    - 画面全体を写す: 縮めると要素が読めず、関係の無いほかの利用者の情報も多く写り、画像を作るのに何秒もかかる
 - id: feedback.decision.element-moderator-only
   status: accepted
   decision: 要素の情報と画像は運営だけが見られる。投稿者には送る前にダイアログで中身を見せる

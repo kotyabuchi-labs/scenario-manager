@@ -617,7 +617,7 @@ export const FeedbackModal = ({
                   >
                     運営だけに公開
                   </Badge>
-                  ページのURL・ブラウザ・選んだ要素
+                  ページのURL・ブラウザ・選んだ要素と周りの画面
                 </li>
               </ul>
               <div className={styles.listLink}>{feedbackLink}</div>
