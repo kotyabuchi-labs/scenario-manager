@@ -1,0 +1,146 @@
+[
+  {
+    "scenarioId": "scenario-video-write-stories",
+    "title": "プレイ動画の登録・削除の操作（Storybook）",
+    "cases": [
+      {
+        "caseId": "storybook-scenario-video-register",
+        "title": "シナリオ詳細からプレイ動画のフォームを開き、URL・タイトル・セッション・ネタバレを選んで登録できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:1a969e199f2ba8a79bddb787ff7dc8b00faab9ea3a12188e3017285c78acb77d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:fafab48bd382dbc45fe6ddf3b11c91d9ced43fef91e2d7b9670000265c6bd273",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f84b7856a3839ee85ea1d79bcc264a5ee3b8719afa282c35758a7756a234d11c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e1d9a96af9a72567461f69306f4f8a7f76cddec72548873516127f85ca6c5a0e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2e72679e713893f5e22ff2d7025b4c29b9050700c255e808c25ae888b339fbc3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:bfb1a84fcc1aefb2230746f90ab8892bfdad71ba0686a5cc08d6649f93ebc437",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:94859bc563a4ec04b1b8f692501a9c7bba9b651ca03b0454ddd530ce9a6659ed",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4376f32a59da3f04f8fb822a3b918048ff70247b33bfb17c0453ca03d3d275a3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ef4e7d679600bc44acefb28c8c190e4504a93d0e17f7d53cc1d568ad5c0a0c7f",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": []
+      },
+      {
+        "caseId": "storybook-scenario-video-delete",
+        "title": "自分が登録したプレイ動画を、確かめてから削除できる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:ff4bd670c4237e62babbac285f9ed38dea84be0321bf37d375c6328cdfb5e934",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:9be94c95a66116fad20626861a62a33aa067084b4c9e63c25efd0f65cb393eb9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3f6f73371f3a1ac1b3ce5ef953e9a49cbc1b0bd5e1148f8c919d3937c8e37a7e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f36306362ea87bb995fd2f3a11679f517e2c368c1ce5dfbc3415d13b61b94334",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2d888d2b19055c91ee4c34497b7da97999295831576382be71c0a152d786b769",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": []
+      },
+      {
+        "caseId": "storybook-scenario-video-check-list",
+        "title": "動画を登録できたか分からないとき、「一覧を確かめる」でフォームを閉じ、入力を残したまま開き直せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:0e3aa5299f5e633a3dfa0ce95e457c152051006b7ac6d62c65e4cc86ff7eeed1",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": []
+      }
+    ]
+  }
+]

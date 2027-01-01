@@ -42,6 +42,11 @@ type VideoLinkWithSession = VideoLink & {
   user: Pick<User, 'userId' | 'userName' | 'nickname'>;
 };
 
+/** 動画を紐づけられる、閲覧者が関わって完了したセッション */
+type RegistrableSession = Pick<GameSession, 'gameSessionId' | 'sessionName'> & {
+  schedule: SessionScheduleRow | null;
+};
+
 // シナリオ詳細（全リレーション込み）
 type ScenarioDetail = Scenario & {
   system: ScenarioSystem;
@@ -89,6 +94,7 @@ export type {
   ReviewWithUser,
   SessionWithKeeper,
   VideoLinkWithSession,
+  RegistrableSession,
   ScenarioDetail,
   UserPreference,
   ReviewSortOption,

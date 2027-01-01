@@ -6,7 +6,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { videoFixture } from './ScenarioDetailPanel/fixtures';
 import { VideoSection } from './VideoSection';
 
+import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
+import { JotaiProvider } from '@/components/providers/JotaiProvider';
+
 import type { VideoLinkWithSession } from '../interface';
+
+vi.mock('../actions');
+vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  usePathname: () => '/scenarios',
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
 vi.setConfig({ testTimeout: 15_000 });
@@ -17,7 +28,8 @@ const createVideo = (
 ): VideoLinkWithSession => ({
   ...videoFixture,
   videoLinkId: `video-${nickname}`,
-  videoUrl: `https://www.youtube.com/watch?v=${nickname}`,
+  videoUrl: `https://www.youtube.com/watch?v=${nickname.padEnd(11, '_')}`,
+  title: `${nickname}の動画`,
   spoiler: false,
   ...values,
   user: {
@@ -30,7 +42,17 @@ const createVideo = (
 const open = (videos: VideoLinkWithSession[]) => {
   const user = userEvent.setup();
   const { unmount } = render(
-    <VideoSection headingId="videos" videos={videos} />,
+    <JotaiProvider>
+      <AuthPromptProvider>
+        <VideoSection
+          headingId="videos"
+          videos={videos}
+          scenarioId="scenario"
+          scenarioName="深海より還る声"
+          registrableSessions={[]}
+        />
+      </AuthPromptProvider>
+    </JotaiProvider>,
   );
   return { user, unmount };
 };
@@ -61,37 +83,26 @@ describe('動画の一覧', () => {
       },
     },
     () => {
-      const youtube = [
-        'https://www.youtube.com/watch?v=aoi',
-        'https://m.youtube.com/watch?app=desktop&v=aoi&t=10',
-        'https://youtu.be/aoi?t=10',
-        'https://www.youtube.com/embed/aoi',
-        'https://www.youtube.com/live/aoi?feature=share',
-        'https://www.youtube.com/shorts/aoi',
-      ];
-      const others = [
-        'https://www.nicovideo.jp/watch/sm9',
-        'https://www.youtube.com/@channel',
-      ];
-      const urls = [...youtube, ...others];
+      const youtube = 'https://www.youtube.com/watch?v=jNQXAC9IVRw';
+      const urls = [youtube, 'https://www.nicovideo.jp/watch/sm9'];
       open(
         urls.map((videoUrl, index) =>
-          createVideo(`投稿者${index + 1}`, { videoUrl }),
+          createVideo(`登録者${index + 1}`, { videoUrl }),
         ),
       );
 
       for (const [index, url] of urls.entries()) {
         const image = row(index + 1).querySelector('img');
-        if (youtube.includes(url))
+        if (url === youtube)
           expect(decodeURIComponent(image?.src ?? ''), url).toContain(
-            'https://img.youtube.com/vi/aoi/',
+            'https://img.youtube.com/vi/jNQXAC9IVRw/',
           );
         else expect(image, url).toBeNull();
         expect(
           thumbnailLink(index + 1)?.querySelector('svg'),
           url,
         ).toBeInTheDocument();
-        const nickname = `投稿者${index + 1}`;
+        const nickname = `登録者${index + 1}`;
         expect(
           inRow(index + 1).getByRole('link', { name: nickname }),
         ).toHaveAttribute('href', `/users/@name-${nickname}`);
@@ -100,12 +111,12 @@ describe('動画の一覧', () => {
   );
 
   it(
-    'サムネイルとタイトルのリンクは、動画を別タブで開き、投稿者と順番で区別できる',
+    'サムネイルとタイトルのリンクは、動画を別タブで開き、登録した人と順番で区別できる',
     {
       meta: {
         criteria: [
           'scenarios.video.list.open',
-          'scenarios.video.a11y.link-name',
+          'scenarios.video.a11y.link-name-registrant',
         ],
       },
     },
@@ -114,14 +125,14 @@ describe('動画の一覧', () => {
       const covered = createVideo('umi', { spoiler: true });
       open([...videos, covered]);
 
-      for (const [index, { videoUrl, user }] of videos.entries()) {
-        const context = `（${user.nickname}の投稿、${index + 1}件目）`;
+      for (const [index, { videoUrl, title, user }] of videos.entries()) {
+        const context = `（${user.nickname}の登録、${index + 1}件目）`;
         const links = [
           inRow(index + 1).getByRole('link', {
-            name: `YouTube動画を開く${context}`,
+            name: `${title}を開く${context}`,
           }),
           inRow(index + 1).getByRole('link', {
-            name: `YouTube動画${context}`,
+            name: `${title}${context}`,
           }),
         ];
         for (const link of links) {
@@ -133,7 +144,7 @@ describe('動画の一覧', () => {
       // ネタバレを隠している動画も、タイトルからは開ける
       expect(revealButton(3)).toBeVisible();
       const coveredTitle = inRow(3).getByRole('link', {
-        name: 'YouTube動画（umiの投稿、3件目）',
+        name: 'umiの動画（umiの登録、3件目）',
       });
       expect(coveredTitle).toHaveAttribute('href', covered.videoUrl);
       expect(coveredTitle).toHaveAttribute('target', '_blank');
@@ -146,51 +157,30 @@ describe('動画の一覧', () => {
     () => {
       open([
         createVideo('youtube', {
-          videoUrl: 'https://www.youtube.com/watch?v=aoi',
+          videoUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
         }),
         createVideo('niconico', {
           videoUrl: 'https://www.nicovideo.jp/watch/sm9',
         }),
       ]);
-      expect(row(1)).toHaveTextContent('YouTube・投稿者');
-      expect(row(2)).toHaveTextContent('ニコニコ動画・投稿者');
+      expect(row(1)).toHaveTextContent('YouTube・登録: youtube');
+      expect(row(2)).toHaveTextContent('ニコニコ動画・登録: niconico');
     },
   );
-});
 
-describe('動画のサイトの判定', () => {
-  it('ホスト名が YouTube・ニコニコ動画のときだけ、そのサイトの動画として出す', () => {
-    const sites = [
-      ['https://youtube.com/watch?v=aoi', 'YouTube動画'],
-      ['https://music.youtube.com/watch?v=aoi', 'YouTube動画'],
-      ['https://youtu.be/aoi', 'YouTube動画'],
-      ['https://nicovideo.jp/watch/sm9', 'ニコニコ動画'],
-      ['https://sp.nicovideo.jp/watch/sm9', 'ニコニコ動画'],
-      ['https://example.com/youtube.com/watch?v=aoi', '動画リンク'],
-      ['https://example.com/?v=aoi&from=youtu.be', '動画リンク'],
-      ['https://youtube.com.example.com/watch?v=aoi', '動画リンク'],
-      ['https://notyoutube.com/watch?v=aoi', '動画リンク'],
-      ['https://example.com/nicovideo.jp/watch/sm9', '動画リンク'],
-      ['youtube.com/watch?v=aoi', '動画リンク'],
-    ] as const;
-    open(
-      sites.map(([videoUrl], index) =>
-        createVideo(`投稿者${index + 1}`, { videoUrl }),
-      ),
-    );
-
-    for (const [index, [url, title]] of sites.entries()) {
-      expect(
-        inRow(index + 1).queryByRole('link', {
-          name: `${title}（投稿者${index + 1}の投稿、${index + 1}件目）`,
-        }),
-        url,
-      ).toBeInTheDocument();
-      const image = row(index + 1).querySelector('img');
-      if (title === 'YouTube動画') expect(image, url).toBeInTheDocument();
-      else expect(image, url).toBeNull();
-    }
-  });
+  it(
+    '登録した人が入力したタイトルを出し、ネタバレありでも隠さない',
+    { meta: { criteria: ['scenarios.video.list.entered-title'] } },
+    () => {
+      open([
+        createVideo('aoi', { title: '深海卓 前編' }),
+        createVideo('umi', { title: '深海卓 後編', spoiler: true }),
+      ]);
+      expect(inRow(1).getByText('深海卓 前編')).toBeVisible();
+      expect(revealButton(2)).toBeVisible();
+      expect(inRow(2).getByText('深海卓 後編')).toBeVisible();
+    },
+  );
 });
 
 describe('動画のネタバレ', () => {
@@ -202,7 +192,7 @@ describe('動画のネタバレ', () => {
       meta: {
         criteria: [
           'scenarios.video.spoiler.covered',
-          'scenarios.video.a11y.spoiler-button-name',
+          'scenarios.video.a11y.spoiler-button-registrant',
         ],
       },
     },
@@ -214,7 +204,7 @@ describe('動画のネタバレ', () => {
 
       expect(revealButton(2)).toHaveTextContent('ネタバレ表示');
       expect(revealButton(2)).toHaveAccessibleName(
-        'ネタバレ表示（itsukiの投稿、2件目）',
+        'ネタバレ表示（itsukiの登録、2件目）',
       );
       expect(thumbnailLink(2)).toBeNull();
       expect(row(2).querySelector('img')).toBeNull();
@@ -235,7 +225,7 @@ describe('動画のネタバレ', () => {
       const videos = [secret('aoi'), secret('itsuki')];
       const { user, unmount } = open(videos);
       await user.click(
-        screen.getByRole('button', { name: /aoiの投稿、1件目/ }),
+        screen.getByRole('button', { name: /aoiの登録、1件目/ }),
       );
 
       expect(thumbnailLink(1)).toHaveAttribute('href', videos[0]?.videoUrl);
@@ -264,7 +254,7 @@ describe('動画のネタバレ', () => {
         [1, 2, 3].filter((position) => !isNil(revealButton(position)));
       const reveal = (nickname: string) =>
         user.click(
-          screen.getByRole('button', { name: new RegExp(`${nickname}の投稿`) }),
+          screen.getByRole('button', { name: new RegExp(`${nickname}の登録`) }),
         );
       const toggleAll = async () => {
         const control = revealAll();

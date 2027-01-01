@@ -213,7 +213,9 @@ describe('/channels での作成', () => {
         : null;
     });
     expect(createdNames).toHaveLength(26);
-    expect(replies).toEqual([expect.stringContaining('時間をおいて')]);
+    expect(replies).toEqual([
+      expect.stringContaining('チャンネルを作成できませんでした'),
+    ]);
     expect(calls.length).toBeLessThanOrEqual(SUBREQUEST_LIMIT);
   });
 
@@ -255,8 +257,10 @@ describe('/channels での作成', () => {
   );
 
   it(
-    'セッションに選ばれている構成を読み込めなければ、標準の構成で代わりに作らず、時間をおくように促す',
-    { meta: { criteria: ['sessions.channel-template.error.no-fallback'] } },
+    'セッションに選ばれている構成を読み込めなければ、標準の構成で代わりに作らず、作成できなかったことを知らせる',
+    {
+      meta: { criteria: ['sessions.channel-template.error.no-fallback-reply'] },
+    },
     async () => {
       await run(undefined, null, ({ url }) =>
         url.searchParams.get('select')?.includes('session_channel_templates')
@@ -265,7 +269,7 @@ describe('/channels での作成', () => {
       );
       expect(createdNames).toEqual([]);
       expect(replies).toEqual([
-        'Discord またはサーバーと通信できませんでした。時間をおいてもう一度お試しください。',
+        'Discord またはサーバーと通信できず、チャンネルを作成できませんでした。',
       ]);
     },
   );
@@ -283,8 +287,8 @@ describe('/channels での作成', () => {
   );
 
   it(
-    'テンプレートを読み込めなければ、標準の構成で代わりに作らず、時間をおくように促す',
-    { meta: { criteria: ['discord.channels.error.template-load'] } },
+    'テンプレートを読み込めなければ、標準の構成で代わりに作らず、作成できなかったことを知らせる',
+    { meta: { criteria: ['discord.channels.error.template-load-reply'] } },
     async () => {
       await run(TEMPLATE, LARGEST_TEMPLATE, ({ url }) =>
         url.searchParams.get('select')?.includes('discord_channel_templates')
@@ -293,7 +297,7 @@ describe('/channels での作成', () => {
       );
       expect(createdNames).toEqual([]);
       expect(replies).toEqual([
-        'Discord またはサーバーと通信できませんでした。時間をおいてもう一度お試しください。',
+        'Discord またはサーバーと通信できず、チャンネルを作成できませんでした。',
       ]);
     },
   );

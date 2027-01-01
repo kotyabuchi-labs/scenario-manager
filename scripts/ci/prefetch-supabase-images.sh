@@ -8,4 +8,4 @@ source "$(dirname "$0")/../lib/supabase-images.sh"
 
 list_images |
   sed 's|.*/||' |
-  xargs -P 5 -I {} docker pull -q "${IMAGE_REGISTRY}/supabase/{}"
+  xargs -P 4 -I {} docker pull -q "${IMAGE_REGISTRY}/supabase/{}"

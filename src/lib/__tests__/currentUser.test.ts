@@ -103,8 +103,7 @@ describe('getCurrentUserId', () => {
         expect(await getCurrentUserId(), name).toEqual(
           err({
             reason: 'unavailable',
-            message:
-              '利用者を確認できませんでした。時間をおいて再度お試しください',
+            message: '利用者を確認できませんでした',
           }),
         );
         expect(logError, name).toHaveBeenCalledExactlyOnceWith(

@@ -79,7 +79,7 @@ export const SaveError: Story = {
   play: async ({ canvasElement }) => {
     const body = await accept(canvasElement);
     await expect(await body.findByRole('alert')).toHaveTextContent(
-      '回答を保存できませんでした。もう一度お試しください',
+      '回答を保存できませんでした',
     );
   },
 };

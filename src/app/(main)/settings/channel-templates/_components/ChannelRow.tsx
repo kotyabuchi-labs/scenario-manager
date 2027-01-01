@@ -4,17 +4,16 @@ import { useSortable } from '@dnd-kit/react/sortable';
 import {
   CaretRight,
   DotsSixVertical,
-  Repeat,
   Trash,
   WarningCircle,
 } from '@phosphor-icons/react/ssr';
 
+import { ChannelAccessPills } from './ChannelAccessPills';
 import { ChannelKindIcon } from './ChannelKindIcon';
-import { formatChannelName, listAccessLabels } from './channelLabels';
+import { formatChannelName } from './channelLabels';
 import * as styles from './styles';
 
 import { IconButton } from '@/components/elements/icon-button/icon-button';
-import { Pill } from '@/components/elements/Pill';
 
 import type { Ref } from 'react';
 import type { TemplateChannel } from '@/lib/channelTemplates/schema';
@@ -76,22 +75,7 @@ export const ChannelRow = ({
           </span>
         </span>
         <span className={styles.row_labels}>
-          {channel.audience === 'per_player' ? (
-            <Pill
-              tone="muted"
-              size="xs"
-              icon={<Repeat size={12} aria-hidden="true" />}
-            >
-              PLの数だけ
-            </Pill>
-          ) : null}
-          <span className={styles.row_access}>
-            {listAccessLabels(channel).map((label) => (
-              <Pill key={label} tone="neutralSubtle" size="xs">
-                {label}
-              </Pill>
-            ))}
-          </span>
+          <ChannelAccessPills channel={channel} />
           {hasIssue ? (
             <span className={styles.row_issue}>
               <WarningCircle size={14} aria-hidden="true" />

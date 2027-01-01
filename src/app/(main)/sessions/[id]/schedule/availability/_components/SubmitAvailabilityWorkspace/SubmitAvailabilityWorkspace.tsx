@@ -5,6 +5,10 @@ import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
 import { isNil } from 'ramda';
 
+import {
+  AVAILABILITY_SAVE_FAILED_MESSAGE,
+  withFailureReason,
+} from '../../../failureMessages';
 import { findLastSavedAt } from '../../../scheduleConflict';
 import { parseAvailabilityDraft } from '../../schema';
 import { AvailabilityTimeBlockEditor } from '../AvailabilityTimeBlockEditor';
@@ -42,8 +46,6 @@ import type {
   AvailabilityWorkspaceData,
 } from '../../interface';
 import type { WorkspaceHeading } from '../workspaceLayoutProps';
-
-const SAVE_FAILED_SUMMARY = 'スケジュールを保存できませんでした';
 
 type SubmitAvailabilityWorkspaceProps = {
   heading?: WorkspaceHeading | undefined;
@@ -116,7 +118,7 @@ export const SubmitAvailabilityWorkspace = ({
   const { isKept, isRestored, keepTimeBlocks, removeTimeBlocks } =
     useTimeBlocksDraft({
       name: `session-availability:${workspaceData.sessionId}`,
-      summary: SAVE_FAILED_SUMMARY,
+      summary: AVAILABILITY_SAVE_FAILED_MESSAGE,
       changedNote:
         '保存済みのスケジュールはその間に変わっています。確かめてから保存してください',
       timeBlocks: draftTimeBlocks,
@@ -145,7 +147,7 @@ export const SubmitAvailabilityWorkspace = ({
       : undefined;
   const errorText =
     saveFeedback?.success === false
-      ? `${SAVE_FAILED_SUMMARY}。${saveFeedback.error}`
+      ? withFailureReason(AVAILABILITY_SAVE_FAILED_MESSAGE, saveFeedback.error)
       : undefined;
 
   const editorTitle = `${format(selectedDate, 'M月d日（EEE）', { ...jst, locale: ja })}に追加`;

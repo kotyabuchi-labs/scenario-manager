@@ -26,7 +26,7 @@ const renderMessages = () => {
         operation: undefined,
       }),
     );
-  return { container, add };
+  return { container, store, add };
 };
 
 /** 支援技術に変化を伝える領域。role の alert・status は aria-live を暗に持つ。 */
@@ -77,4 +77,20 @@ describe('SystemMessage', () => {
       expect(screen.getByText('注意の文')).toBeInTheDocument();
     },
   );
+
+  it('次の行動のボタンを、文と一緒に出す', () => {
+    const { store } = renderMessages();
+    act(() =>
+      store.set(systemMessageActionsAtom, {
+        type: 'add',
+        level: 'danger',
+        message: '削除できたか確認できませんでした',
+        operation: undefined,
+        nextStep: <button type="button">一覧を確かめる</button>,
+      }),
+    );
+    expect(
+      screen.getByRole('button', { name: '一覧を確かめる' }),
+    ).toBeVisible();
+  });
 });

@@ -64,8 +64,7 @@ const LINK_ONLY = {
   visibility: 'LINK_ONLY',
 } as const;
 const FAILED = '招待を送れませんでした';
-const UNAVAILABLE =
-  '。利用者を確認できませんでした。時間をおいて再度お試しください';
+const UNAVAILABLE = '。利用者を確認できませんでした';
 const UNREGISTERED =
   '。プロフィールが未登録です。登録してから、もう一度お試しください';
 const toSummary = (userId: string, nickname: string): UserSummary => ({
@@ -529,7 +528,7 @@ describe('招待を送る', () => {
             vi
               .mocked(searchUsersAction)
               .mockRejectedValueOnce(new Error('offline')),
-          detail: '。時間をおいて再度お試しください',
+          detail: '',
         },
         ...[UNAVAILABLE, UNREGISTERED].map((detail) => ({
           failOnce: () =>

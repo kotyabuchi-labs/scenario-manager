@@ -149,8 +149,7 @@ describe('GET /api/scenarios/search', () => {
           expect(await search(query)).toEqual({
             status: 503,
             body: {
-              error:
-                '利用者を確認できませんでした。時間をおいて再度お試しください',
+              error: '利用者を確認できませんでした',
             },
           });
         }

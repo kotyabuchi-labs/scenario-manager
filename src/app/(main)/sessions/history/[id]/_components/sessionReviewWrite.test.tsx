@@ -73,8 +73,7 @@ const unplayed: EndedSessionView = {
   ...completed,
   ownReview: { ...completed.ownReview, isPlayed: false },
 };
-const SAVE_ERROR =
-  'レビューを保存できませんでした。時間をおいてもう一度お試しください。';
+const SAVE_ERROR = 'レビューを保存できませんでした';
 const SAVE_UNKNOWN =
   'レビューを保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。';
 const VIEWER_FAILURES: SaveFailure[] = [

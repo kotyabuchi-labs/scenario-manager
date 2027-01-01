@@ -140,7 +140,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -150,7 +150,7 @@
     ]
   },
   {
-    "target": "surface:0378cd94206a0ac3cf4542c8235dbfd20c7ec5d1557e73a21e95619fa4a7c989",
+    "target": "surface:8acb60710f6cc5048ff8ba99b5224f358cc0997d7a905d9bcff1b927917cd827",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx"
@@ -231,7 +231,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -314,7 +314,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "認証済み状態に応じた画面遷移/ログインモーダルの起動のみ。データ取得は遷移先に委譲",
           "reference": "src/app/(main)/scenarios/[id]/_components/SessionSection.tsx"
@@ -348,7 +348,7 @@
     }
   },
   {
-    "target": "surface:54faa09cd3e211e7bc7bbfbd628b18eebf7388c27289d9d119ff2700e983e8c9",
+    "target": "surface:1471836f9a20921bdb7f0753d7f7966d9aeb065b3e29f321506663719e6da644",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx"
@@ -430,7 +430,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -498,7 +498,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -519,7 +519,7 @@
     }
   },
   {
-    "target": "surface:bb5539753c95d58549b5569227e792f1a1bb4c73a22c74d150cda52e6e763b41",
+    "target": "surface:92a59c751a4bac8b82e3f7f8ed68f5184f380fc2f5035fd374cdb09c8b7fed29",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx"
@@ -603,7 +603,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "認証済み状態に応じた画面遷移/ログインモーダルの起動のみ。データ取得は遷移先に委譲",
           "reference": "src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailActions.tsx"
@@ -670,7 +670,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -691,7 +691,7 @@
     }
   },
   {
-    "target": "surface:e24346a0c5fcf3ab200cb5a46f39d9dd3b420cfd4c7305174b2ef3890f4732aa",
+    "target": "surface:5a3ff8964938d9cd8efa92a34c0c0936ed24ea560e661a082ddf1c4657fe071b",
     "exempt": {
       "reason": "取得済み動画/レビューの表示切替。保存操作は別target",
       "reference": "src/components/elements/switch/switch.tsx"
@@ -705,7 +705,7 @@
     }
   },
   {
-    "target": "surface:f7e6797b91e4463be36c905fdbbdf221b80c775c4a1d75e15532212b2178403f",
+    "target": "surface:0a0a01ad7a599629bc45f96832240c4356e60f4e8ac1d06f49cd345878e2ffd5",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx"
@@ -792,7 +792,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "viewer-unavailable",
@@ -956,7 +956,7 @@
         ]
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-more-failed",
@@ -1590,7 +1590,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
@@ -1742,7 +1742,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
@@ -1880,7 +1880,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
@@ -2039,7 +2039,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
@@ -2057,7 +2057,7 @@
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、削除できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "expectation": "応答を受け取れないとき、削除できたか確認できないことと「一覧を確かめる」が出る",
             "evidence": [
               {
                 "unit": "review-delete-failed"
@@ -2102,5 +2102,1091 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/blocks/ReviewEditor/PlayedConfirmDialog.tsx"
     }
+  },
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createVideoAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "duplicated",
+            "expectation": "登録済みの動画のときは、内部の失敗とは別の「この動画は既に登録されています」という理由を返す",
+            "evidence": [
+              {
+                "case": "scenario-video-register-validation",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "動画1行だけを1文で保存し、ほかの書き込みをしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "video-create-action-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ、動画を登録しない",
+            "evidence": [
+              {
+                "unit": "video-create-action-viewer"
+              },
+              {
+                "case": "scenario-video-write-guest",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "登録に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "video-create-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "already-registered",
+            "expectation": "登録済みかどうかは保存と同じ文の一意制約で確かめ、登録済みなら何も保存しない",
+            "evidence": [
+              {
+                "case": "scenario-video-register-validation",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "second-register",
+            "expectation": "登録済みの動画をもう一度送っても、動画は増えない",
+            "evidence": [
+              {
+                "case": "scenario-video-register-validation",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "video-create-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBでの登録に失敗したら、成功を返さない",
+            "evidence": [
+              {
+                "unit": "video-create-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "新しい行を作る操作で、特定の既存行への変更を求めない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteVideoAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "失敗の理由は、利用者を確認できないときと、内部の失敗だけで、入力や状態を直せば通る理由が無い",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "本人の動画1行だけを1文で削除し、ほかの書き込みをしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "video-delete-action-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ、動画を削除しない",
+            "evidence": [
+              {
+                "unit": "video-delete-action-viewer"
+              },
+              {
+                "case": "scenario-video-write-guest",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗すると、操作と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "video-delete-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "前提を先に読み取らず、本人の動画だけを対象にした1文で削除する",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "行を消すだけで、作成・加算・通知をしない",
+          "reference": "src/app/(main)/scenarios/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "video-delete-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DBでの削除に失敗したら、成功を返さない",
+            "evidence": [
+              {
+                "unit": "video-delete-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-found",
+            "expectation": "もう無い動画と、ほかの利用者の動画の削除は、成功ではなく失敗を返す",
+            "evidence": [
+              {
+                "case": "scenario-video-delete",
+                "variants": ["confirmed-player"]
+              },
+              {
+                "case": "scenario-video-delete-others",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:4376f32a59da3f04f8fb822a3b918048ff70247b33bfb17c0453ca03d3d275a3",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "登録に失敗すると、失敗の文がフォームの中に role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "video-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "登録に失敗すると、URL・タイトル・セッション・ネタバレの有無を残したフォームが開き直す",
+            "evidence": [
+              {
+                "unit": "video-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で登録に失敗すると、ログインの案内ではなく、登録できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "video-submit-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "登録に失敗すると、一覧が送る前に戻る",
+            "evidence": [
+              {
+                "unit": "video-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "video-submit-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "プレイ動画を保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗はページの表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "プレイ動画を保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗はページの表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "プレイ動画を保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗はページの表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、登録できたか確認できないことだけを出す",
+            "evidence": [
+              {
+                "unit": "video-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、登録できたか確認できないことと「一覧を確かめる」が出る",
+            "evidence": [
+              {
+                "unit": "video-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "video-submit-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:f36306362ea87bb995fd2f3a11679f517e2c368c1ce5dfbc3415d13b61b94334",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗すると、失敗の文が画面上部の読み上げの領域（aria-live）に出る",
+            "evidence": [
+              {
+                "unit": "video-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認のダイアログで削除を確定するだけで、入力を送らない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で削除に失敗すると、ログインの案内ではなく、削除できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "video-delete-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗すると、一覧が送る前に戻る",
+            "evidence": [
+              {
+                "unit": "video-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "video-delete-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "プレイ動画を保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗はページの表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "プレイ動画を保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗はページの表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "プレイ動画を保存・削除する操作で、一覧を読み込まない。一覧の読み込みの失敗はページの表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、削除できたか確認できないことだけを出す",
+            "evidence": [
+              {
+                "unit": "video-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、削除できたか確認できないことと「一覧を確かめる」が出る",
+            "evidence": [
+              {
+                "unit": "video-delete-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "video-delete-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:1a969e199f2ba8a79bddb787ff7dc8b00faab9ea3a12188e3017285c78acb77d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/VideoSection.tsx"
+    }
+  },
+  {
+    "target": "surface:fafab48bd382dbc45fe6ddf3b11c91d9ced43fef91e2d7b9670000265c6bd273",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/VideoFormDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:f84b7856a3839ee85ea1d79bcc264a5ee3b8719afa282c35758a7756a234d11c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/VideoFormDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:e1d9a96af9a72567461f69306f4f8a7f76cddec72548873516127f85ca6c5a0e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/VideoForm.tsx"
+    }
+  },
+  {
+    "target": "surface:2e72679e713893f5e22ff2d7025b4c29b9050700c255e808c25ae888b339fbc3",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/VideoForm.tsx"
+    }
+  },
+  {
+    "target": "surface:bfb1a84fcc1aefb2230746f90ab8892bfdad71ba0686a5cc08d6649f93ebc437",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/VideoForm.tsx"
+    }
+  },
+  {
+    "target": "surface:94859bc563a4ec04b1b8f692501a9c7bba9b651ca03b0454ddd530ce9a6659ed",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/VideoForm.tsx"
+    }
+  },
+  {
+    "target": "surface:ef4e7d679600bc44acefb28c8c190e4504a93d0e17f7d53cc1d568ad5c0a0c7f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/VideoFormDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:ff4bd670c4237e62babbac285f9ed38dea84be0321bf37d375c6328cdfb5e934",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+    }
+  },
+  {
+    "target": "surface:9be94c95a66116fad20626861a62a33aa067084b4c9e63c25efd0f65cb393eb9",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/DeleteVideoDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:3f6f73371f3a1ac1b3ce5ef953e9a49cbc1b0bd5e1148f8c919d3937c8e37a7e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/DeleteVideoDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:2d888d2b19055c91ee4c34497b7da97999295831576382be71c0a152d786b769",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉だけを行い、通信しない",
+      "reference": "src/app/(main)/scenarios/[id]/_components/DeleteVideoDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:f5d2a8ad8aa7a442c2bac9198f8ee4f88a025166fc7881d3f5183851c568367f",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "関連セッションの取得に失敗したとき、0件の案内ではなく失敗の文を出す",
+            "evidence": [
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "関連セッションの取得に失敗したことと「再試行」を出し、押すとページを取り直す",
+            "evidence": [
+              {
+                "unit": "scenario-detail-section-retry"
+              },
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗した節には表示済みのデータが無い",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことを、決まった文だけで出す",
+            "evidence": [
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:3dbfef18003b810d5e4c2efddb181415dc627ef7e0774c74b794771152963539",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "レビューの取得に失敗したとき、0件の案内ではなく失敗の文を出す",
+            "evidence": [
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "レビューの取得に失敗したことと「再試行」を出し、押すとページを取り直す",
+            "evidence": [
+              {
+                "unit": "scenario-detail-section-retry"
+              },
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗した節には表示済みのデータが無い",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことを、決まった文だけで出す",
+            "evidence": [
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:7794aae8e7465ee0cbe5ab3538df82bd06694b86e08496d86013bb1e46f2f7af",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed-again",
+            "expectation": "取り直しがもう一度失敗すると、状態の領域（role=status）の文が読み込み中から失敗の文に戻る",
+            "evidence": [
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送信しない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "プレイ動画の取得に失敗したとき、0件の案内ではなく失敗の文を出す",
+            "evidence": [
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "プレイ動画の取得に失敗したことと「再試行」を出し、押すとページを取り直す",
+            "evidence": [
+              {
+                "unit": "scenario-detail-section-retry"
+              },
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "失敗した節には表示済みのデータが無い",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したことを、決まった文だけで出す",
+            "evidence": [
+              {
+                "case": "storybook-scenario-detail-section-retry",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:0e3aa5299f5e633a3dfa0ce95e457c152051006b7ac6d62c65e4cc86ff7eeed1",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "取り直した一覧の失敗と「再試行」は、プレイ動画の節の表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "not-registered",
+            "expectation": "一覧を取り直しても登録した動画が無ければ、開き直したフォームに URL・タイトルなどの入力が残っている",
+            "evidence": [
+              {
+                "unit": "video-check-list"
+              },
+              {
+                "case": "storybook-scenario-video-check-list",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "押した操作は一覧を取り直すだけで、ログインと登録の判定と案内は、取り直したページと、次の送信が担当する",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "一覧を取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "一覧を取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "取り直した一覧の失敗と「再試行」は、プレイ動画の節の表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "取り直した一覧の失敗と「再試行」は、プレイ動画の節の表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "取り直した一覧の失敗と「再試行」は、プレイ動画の節の表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "notApplicable": {
+          "reason": "取り直した一覧の失敗と「再試行」は、プレイ動画の節の表示で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "登録できたか確認できないとき、「一覧を確かめる」を押すと、フォームを閉じて一覧を取り直す",
+            "evidence": [
+              {
+                "unit": "video-check-list"
+              },
+              {
+                "case": "storybook-scenario-video-check-list",
+                "variants": ["desktop-1920"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "押した操作は一覧を取り直すだけで、ログインと登録の判定と案内は、取り直したページと、次の送信が担当する",
+          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
+        }
+      }
+    ]
   }
 ]

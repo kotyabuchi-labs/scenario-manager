@@ -44,8 +44,7 @@ const [member] = mockUserSummaries;
 if (isNil(member)) throw new Error('招待する人がいません');
 
 const down = { data: null, error: { message: 'relation is down' } };
-const UNAVAILABLE =
-  '利用者を確認できませんでした。時間をおいて再度お試しください';
+const UNAVAILABLE = '利用者を確認できませんでした';
 const unavailable = err({
   reason: 'unavailable' as const,
   message: UNAVAILABLE,
@@ -56,7 +55,6 @@ const unregistered = err({
   reason: 'unregistered' as const,
   message: UNREGISTERED,
 });
-const RETRY_LATER = '時間をおいて再度お試しください';
 /** 既定の絞り込み（PLが未プレイ・GMが回せる・メンバーが保有）に、作成者だけで当てはまる */
 const matched = {
   data: [
@@ -116,19 +114,16 @@ it(
   () =>
     forEachCase(
       [
-        [() => searchedUsers.mockResolvedValueOnce(down), RETRY_LATER],
+        [() => searchedUsers.mockResolvedValueOnce(down), ''],
         // 応答が届かなかったとき
-        [
-          () => searchedUsers.mockRejectedValueOnce(new Error('offline')),
-          RETRY_LATER,
-        ],
+        [() => searchedUsers.mockRejectedValueOnce(new Error('offline')), ''],
         [
           () => vi.mocked(getCurrentUserId).mockResolvedValueOnce(unavailable),
-          UNAVAILABLE,
+          `。${UNAVAILABLE}`,
         ],
         [
           () => vi.mocked(getCurrentUserId).mockResolvedValueOnce(unregistered),
-          UNREGISTERED,
+          `。${UNREGISTERED}`,
         ],
       ] as const,
       async ([failOnce, detail]) => {
@@ -140,7 +135,7 @@ it(
         const alert = await screen.findByRole('alert');
         expect(field).toContainElement(alert);
         expect(alert).toHaveTextContent(
-          `利用者を検索できませんでした。${detail}再試行`,
+          `利用者を検索できませんでした${detail}再試行`,
         );
         expect(screen.queryByRole('option')).toBeNull();
         expect(memberInput()).toHaveValue(member.user_name);
@@ -169,7 +164,7 @@ it(
             vi
               .mocked(searchScenarios)
               .mockResolvedValueOnce(err(new Error('relation is down'))),
-          RETRY_LATER,
+          '',
         ],
         // 応答が届かなかったとき
         [
@@ -177,15 +172,15 @@ it(
             vi
               .mocked(searchScenarios)
               .mockRejectedValueOnce(new Error('offline')),
-          RETRY_LATER,
+          '',
         ],
         [
           () => vi.mocked(getCurrentUserId).mockResolvedValueOnce(unavailable),
-          UNAVAILABLE,
+          `。${UNAVAILABLE}`,
         ],
         [
           () => vi.mocked(getCurrentUserId).mockResolvedValueOnce(unregistered),
-          UNREGISTERED,
+          `。${UNREGISTERED}`,
         ],
       ] as const,
       async ([failOnce, detail]) => {
@@ -201,7 +196,7 @@ it(
 
         const alert = await dialog.findByRole('alert');
         expect(alert).toHaveTextContent(
-          `シナリオを検索できませんでした。${detail}再試行`,
+          `シナリオを検索できませんでした${detail}再試行`,
         );
         expect(dialog.queryByRole('radio')).toBeNull();
         expect(dialog.queryByText(/見つかりません/)).toBeNull();
@@ -233,7 +228,7 @@ it(
     const dialog = await openScenarioSearch(user);
     const alert = await dialog.findByRole('alert');
     expect(alert).toHaveTextContent(
-      `スマートフィルタの条件を確認できませんでした。${RETRY_LATER}再試行`,
+      `スマートフィルタの条件を確認できませんでした再試行`,
     );
     expect(dialog.queryByRole('radio')).toBeNull();
 

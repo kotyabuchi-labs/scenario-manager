@@ -206,8 +206,9 @@ export const footer = css({
 
 export const alert = css({
   display: 'flex',
-  alignItems: 'center',
-  gap: '2.5',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '2',
   mx: { base: '5', md: '7' },
   px: '3.5',
   py: '3',
@@ -216,6 +217,12 @@ export const alert = css({
   bg: 'bg.error',
   color: 'error.text',
   fontSize: 'sm',
+});
+
+export const alertMessage = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
 });
 
 export const alertIcon = css({

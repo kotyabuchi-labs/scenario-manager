@@ -6,6 +6,7 @@ import { isNil } from 'ramda';
 import * as pageStyles from '../../styles';
 import { ManagerOnlyBadge } from '../ManagerOnlyBadge';
 import { ChannelDeletionWatcher } from './ChannelDeletionWatcher';
+import { ChannelStateBadge } from './ChannelStateBadge';
 import { ChannelTemplateCard } from './ChannelTemplateCard';
 import { ChannelTemplatePicker } from './ChannelTemplatePicker';
 import { DeleteChannelsDialog } from './DeleteChannelsDialog';
@@ -65,7 +66,13 @@ export const ChannelTemplateSection = ({
       {!isNil(created) && (
         <ChannelTemplateCard
           summary={created.templateName}
-          state={isDeleting ? '削除中' : '作成済み'}
+          state={
+            <ChannelStateBadge
+              isDeleting={isDeleting}
+              isDeletionFailed={created.isDeletionFailed}
+              channelCount={created.channelCount}
+            />
+          }
         >
           {!isDeleting && (
             <Button
@@ -80,7 +87,7 @@ export const ChannelTemplateSection = ({
                 setIsDialogOpen(true);
               }}
             >
-              チャンネルを削除
+              {created.isDeletionFailed ? '残りを削除' : 'チャンネルを削除'}
             </Button>
           )}
         </ChannelTemplateCard>

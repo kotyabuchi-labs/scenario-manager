@@ -15,7 +15,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
 | 未ログイン | — | チャンネル構成の画面を使う |
-| ログイン済み | 自分のテンプレートを作る・直す・消す、既定のテンプレートを見て複製する | 他人のテンプレートを見る・使う・直す・消す（セッションに選ばれたものは、そのセッションの主催者に名前が見え、そのセッションのチャンネルの作成に使える）、既定のテンプレートを直す・消す |
+| ログイン済み | 自分のテンプレートを作る・直す・消す、既定のテンプレートを見て複製する | 他人のテンプレートを見る・使う・直す・消す（共有中のものは、ID かリンクを受け取れば[内容を見て取り込める](requirements-profile-channel-templates-share.md)。セッションに選ばれたものは、そのセッションの主催者に名前が見え、そのセッションのチャンネルの作成に使える）、既定のテンプレートを直す・消す |
 
 ```criteria
 - id: profile.channel-templates.access.guest-login-required
@@ -37,13 +37,17 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   statement: 利用者のテンプレートは、本人のほかの利用者と未ログインの利用者が、どの経路で読み出しても1件も返らない
 - id: profile.channel-templates.access.read-scope
   kind: authorization
-  status: active
+  status: retired
   statement: テンプレートは本人にだけ返り、セッションに選ばれている間は、そのセッションの主催者にも名前と作った人の名前だけが返る
+- id: profile.channel-templates.access.read-audience
+  kind: authorization
+  status: active
+  statement: 共有中のテンプレートを ID で読み出す場合（profile.channel-templates-share.access.shared-only）を除き、テンプレートは本人にだけ返り、セッションに選ばれている間は、そのセッションの主催者にも名前と作った人の名前だけが返る
   conditions:
     - id: private
-      expectation: 選ばれていないテンプレートは、本人のほかの利用者と未ログインの利用者が、どの経路で読み出しても1件も返らない
+      expectation: 選ばれても共有されてもいないテンプレートは、本人のほかの利用者と未ログインの利用者が、どの経路で読み出しても1件も返らない
     - id: selected
-      expectation: セッションに選ばれているテンプレートの名前と作った人の名前は、そのセッションの主催者にだけ返り、チャンネルの中身は本人のほかの誰にも返らない
+      expectation: 共有せずにセッションに選ばれているテンプレートの名前と作った人の名前は、そのセッションの主催者にだけ返り、チャンネルの中身は本人のほかの誰にも返らない
 - id: profile.channel-templates.access.own-only-write
   kind: authorization
   status: active
@@ -389,13 +393,18 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   reason: 画面モックは設定の下の画面として描かれている（Issue 40、2026-12-25 の決定）。設定をプロフィールと分けたときに一緒に移した（`settings.decision.split-from-profile`）
 - id: profile.decision.channel-templates-private
   status: superseded
-  supersededBy: profile.decision.channel-templates-read-scope
+  supersededBy: profile.decision.channel-templates-read-audience
   decision: テンプレートは作った本人だけが見て使える
   reason: 卓の作り方は GM ごとに違い、共有の要望はまだ無い（Issue 40）
 - id: profile.decision.channel-templates-read-scope
-  status: accepted
+  status: superseded
+  supersededBy: profile.decision.channel-templates-read-audience
   decision: 中身を見て直せるのは作った本人だけにし、セッションに選んだテンプレートは、そのセッションの主催者にも名前と作った人を見せて使わせる
   reason: 選んだ構成を主催者の全員が確かめて使えるようにする（requirements-sessions-channel-template.md）。中身まで見せる必要は無い
+- id: profile.decision.channel-templates-read-audience
+  status: accepted
+  decision: 中身を直せるのは作った本人だけ、見られるのは本人と、本人が共有中の ID を渡した人だけにする。セッションに選んだテンプレートは、そのセッションの主催者にも名前と作った人を見せて使わせる
+  reason: 共有は本人が始めて止められるので、渡したい相手にだけ見せられる（requirements-profile-channel-templates-share.md）。主催者には、選んだ構成を確かめて使えれば足りる
 - id: profile.decision.channel-templates-presets-fixed
   status: accepted
   decision: 既定の3種はそのまま残し、直せないものとして複製だけできるようにする。中身も変えない

@@ -777,6 +777,7 @@ describe.sequential('シナリオのレビューとプレイ動画の DB の結�
               scenario_id: place.scenario_id,
               session_id: place.session_id,
               created_by_id: place.created_by_id,
+              title: '同じ動画',
               video_url: registered.video_url,
             });
             expect(error?.code).toBe('23505');

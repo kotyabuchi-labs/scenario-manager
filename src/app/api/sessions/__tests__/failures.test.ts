@@ -163,10 +163,7 @@ describe('セッションの取得の失敗', () => {
         error: new AuthRetryableFetchError(AUTH_ERROR, 503),
       });
 
-      await expectRefused(
-        503,
-        '利用者を確認できませんでした。時間をおいて再度お試しください',
-      );
+      await expectRefused(503, '利用者を確認できませんでした');
     },
   );
 
@@ -189,10 +186,7 @@ describe('セッションの取得の失敗', () => {
         error: { message: DB_ERROR, code: '42P01' },
       });
 
-      await expectRefused(
-        503,
-        '利用者を確認できませんでした。時間をおいて再度お試しください',
-      );
+      await expectRefused(503, '利用者を確認できませんでした');
     },
   );
 

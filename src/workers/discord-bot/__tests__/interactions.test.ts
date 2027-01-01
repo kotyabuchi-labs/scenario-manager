@@ -142,8 +142,7 @@ describe('/setup', () => {
     const response = await routeInteraction(buildSetupInteraction(), env);
     expect(response).toMatchObject({
       data: {
-        content:
-          'サーバーの設定を保存できませんでした。時間をおいてもう一度お試しください。',
+        content: 'サーバーの設定を保存できませんでした。',
       },
     });
   });

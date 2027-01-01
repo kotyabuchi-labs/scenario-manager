@@ -372,7 +372,7 @@ describe('すべて既読にする', () => {
     '利用者を確認できずに失敗すると、既読にできなかったことに続けて理由を出す',
     { meta: { criteria: ['notifications.read.error-unconfirmed'] } },
     async () => {
-      const reason = '時間をおいて再度お試しください';
+      const reason = '利用者を確認できませんでした';
       vi.mocked(markAllNotificationsReadAction).mockResolvedValueOnce(
         err({ reason: 'unavailable', message: reason }),
       );

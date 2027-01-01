@@ -8,7 +8,7 @@ import {
   requestChannelDeletionAction,
 } from '../actions';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
-import { CHANNEL_DELETION_FAILED_MESSAGE } from '../messages';
+import { CHANNELS_NOT_DELETED_MESSAGE } from '../messages';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
@@ -24,7 +24,6 @@ import {
 } from '@/__tests__/helpers/sessionDetail';
 import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
-import { UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
 import { err, ok } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
@@ -103,19 +102,20 @@ const open = (sessionPhase: 'RECRUITING' | 'COMPLETED' = 'RECRUITING') => {
 const section = () => region(SECTION);
 const deleteButton = () =>
   section().queryByRole('button', { name: 'チャンネルを削除' });
-const openDialog = async () => {
-  await userEvent.click(
-    section().getByRole('button', { name: 'チャンネルを削除' }),
-  );
+const openDialog = async (
+  button = 'チャンネルを削除',
+  target = '9個のチャンネル',
+) => {
+  await userEvent.click(section().getByRole('button', { name: button }));
   return screen.findByRole('alertdialog', {
-    name: 'チャンネルを削除しますか？',
+    name: `${target}を削除しますか？`,
   });
 };
 const confirmButton = (dialog: HTMLElement) =>
   within(dialog).getByRole('button', { name: '削除する' });
 /** 確認に入力して実行する */
-const submit = async () => {
-  const dialog = await openDialog();
+const submit = async (button?: string) => {
+  const dialog = await openDialog(button);
   await userEvent.type(within(dialog).getByRole('textbox'), '削除する');
   await userEvent.click(confirmButton(dialog));
   return dialog;
@@ -143,11 +143,11 @@ describe('チャンネルの削除を頼む', () => {
     async () => {
       await open();
       const dialog = await openDialog();
-      expect(dialog).toHaveAccessibleDescription(
-        `「${mockSession.sessionName}」のために作った9個のチャンネルを、Discord から削除します。`,
-      );
-      expect(dialog).toHaveTextContent('この操作は取り消せません。');
+      expect(dialog).toHaveAccessibleDescription(mockSession.sessionName);
       const input = within(dialog).getByRole('textbox');
+      expect(input).toHaveAccessibleDescription(
+        'この操作は取り消せません。 参加者の書き込みや画像もすべて消えます。',
+      );
       await waitFor(() => expect(input).toHaveFocus());
       for (const text of ['', '削除']) {
         if (text !== '') await userEvent.type(input, text);
@@ -206,27 +206,46 @@ describe('チャンネルの削除を頼む', () => {
     },
     async () => {
       await open();
-      vi.mocked(requestChannelDeletionAction)
-        .mockResolvedValueOnce(
-          err({ message: CHANNEL_DELETION_FAILED_MESSAGE }),
-        )
-        .mockRejectedValueOnce(new Error('通信が途切れた'));
+      vi.mocked(requestChannelDeletionAction).mockResolvedValueOnce(
+        err({ message: CHANNELS_NOT_DELETED_MESSAGE }),
+      );
       const dialog = await submit();
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-        '削除できませんでした。時間をおいてもう一度お試しください。',
+        /^チャンネルを削除できませんでした$/,
       );
       expect(screen.getByText('作成済み')).toBeInTheDocument();
       expect(within(dialog).getByRole('textbox')).toHaveValue('削除する');
 
       await userEvent.click(confirmButton(dialog));
-      await waitFor(() =>
-        expect(within(dialog).getByRole('alert')).toHaveTextContent(
-          UNKNOWN_SAVE_OUTCOME,
-        ),
+      await closed();
+      expect(requestChannelDeletionAction).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it(
+    '返事が途切れると裏で1回だけ頼み直して進み、それでも届かなければ、確認できなかったことを示してもう一度実行できる',
+    {
+      meta: {
+        criteria: ['sessions.channel-delete.error.unconfirmed'],
+        commonEvidence: ['session-channel-deletion-unconfirmed'],
+      },
+    },
+    async () => {
+      const lost = new Error('通信が途切れた');
+      await open();
+      vi.mocked(requestChannelDeletionAction)
+        .mockRejectedValueOnce(lost)
+        .mockRejectedValueOnce(lost)
+        .mockRejectedValueOnce(lost);
+      const dialog = await submit();
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+        /^サーバーに接続できず、チャンネルを削除できたか確認できませんでした$/,
       );
+      expect(requestChannelDeletionAction).toHaveBeenCalledTimes(2);
+
       await userEvent.click(confirmButton(dialog));
       await closed();
-      expect(requestChannelDeletionAction).toHaveBeenCalledTimes(3);
+      expect(requestChannelDeletionAction).toHaveBeenCalledTimes(4);
     },
   );
 
@@ -349,30 +368,31 @@ describe('削除の終わり', () => {
     const status = section().getByRole('status');
     expect(status).toHaveTextContent('削除できませんでした');
     const requesting = holdResponse(requestChannelDeletionAction);
-    await submit();
+    await submit('残りを削除');
     expect(status).toHaveTextContent(/^チャンネルを削除しています$/);
-    await requesting.respond(err({ message: CHANNEL_DELETION_FAILED_MESSAGE }));
+    await requesting.respond(err({ message: CHANNELS_NOT_DELETED_MESSAGE }));
     await waitFor(() =>
       expect(status).toHaveTextContent('削除できませんでした'),
     );
   });
 
   it(
-    '途中で止まると、作成済みに戻り、残った数と確かめることを示し、もう一度頼める',
-    { meta: { criteria: ['sessions.channel-delete.error.stopped'] } },
+    '途中で止まると、残ったものと権限を確かめることを示し、残りの削除をもう一度頼める',
+    { meta: { criteria: ['sessions.channel-delete.error.remaining'] } },
     async () => {
-      for (const { channelCount, message, target } of [
+      for (const { channelCount, label, target, warning } of [
         {
           channelCount: 3,
-          message:
-            '3個のチャンネルを削除できませんでした。Bot の権限を確かめてください。',
+          label: '残り 3個',
           target: '3個のチャンネル',
+          warning:
+            'この操作は取り消せません。 参加者の書き込みや画像もすべて消えます。',
         },
         {
           channelCount: 0,
-          message:
-            'カテゴリを削除できませんでした。Bot の権限を確かめてください。',
+          label: 'カテゴリだけ残り',
           target: 'カテゴリ',
+          warning: 'この操作は取り消せません。',
         },
       ]) {
         vi.mocked(isDeletingChannelsAction).mockResolvedValue(ok(true));
@@ -381,11 +401,14 @@ describe('削除の終わり', () => {
           channelCount,
           isDeletionFailed: true,
         });
-        expect(section().getByRole('status')).toHaveTextContent(message);
-        expect(section().getByText('作成済み')).toBeVisible();
-        const dialog = await openDialog();
-        expect(dialog).toHaveAccessibleDescription(
-          new RegExp(`のために作った${target}を、`),
+        expect(section().getByRole('status')).toHaveTextContent(
+          `${target}を削除できませんでした。Bot の「チャンネルの管理」の権限を確かめてください。`,
+        );
+        expect(section().getByText(label)).toBeVisible();
+        expect(section().queryByText('作成済み')).not.toBeInTheDocument();
+        const dialog = await openDialog('残りを削除', target);
+        expect(within(dialog).getByRole('textbox')).toHaveAccessibleDescription(
+          warning,
         );
       }
     },

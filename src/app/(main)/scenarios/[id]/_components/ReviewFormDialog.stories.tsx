@@ -47,8 +47,7 @@ export const SaveFailed: Story = {
   args: {
     ...Editing.args,
     isEditing: false,
-    error:
-      'レビューを保存できませんでした。時間をおいてもう一度お試しください。',
+    error: 'レビューを保存できませんでした',
   },
 };
 

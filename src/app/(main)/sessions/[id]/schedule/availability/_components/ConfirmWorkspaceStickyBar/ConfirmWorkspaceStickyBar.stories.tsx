@@ -47,5 +47,5 @@ export const Empty: Story = {
 
 export const ConfirmError: Story = {
   name: '確定に失敗',
-  args: { errorText: '日程を確定できませんでした。再度お試しください。' },
+  args: { errorText: '日程を確定できませんでした' },
 };

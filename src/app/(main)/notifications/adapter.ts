@@ -18,7 +18,7 @@ const NOTIFICATION_SELECT = `
   session:game_sessions(
     game_session_id, session_name, schedule_phase,
     schedule_blocks:game_schedule_time_blocks(start_at, end_at),
-    scenario:scenarios(name)
+    scenario:scenarios(scenario_id, name)
   ),
   feedback:feedbacks(feedback_id, title),
   comment:feedback_comments(comment_id, content)

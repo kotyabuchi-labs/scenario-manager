@@ -73,6 +73,15 @@ describe('通知の表示の組み立て', () => {
     ).toBeNull();
   });
 
+  it('プレイ動画の通知で、シナリオを読めなければセッションの詳細に移る', () => {
+    expect(
+      buildNotificationView({
+        ...notificationExamples.videoRegistered,
+        session: { ...confirmedSession(), scenario: null },
+      })?.href,
+    ).toBe('/sessions/session-train');
+  });
+
   it('枠が複数あるときは、いちばん早い日程を出す', () => {
     const session = confirmedSession();
     expect(

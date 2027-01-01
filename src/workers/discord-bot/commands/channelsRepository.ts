@@ -15,6 +15,10 @@ type SessionChoiceRow = Pick<
   'game_session_id' | 'session_name'
 >;
 
+/** 削除するセッションの候補。同じ名前のセッションを日程で見分ける */
+type DeletionChoiceRow = SessionChoiceRow &
+  Pick<Tables['game_sessions']['Row'], 'schedule_date'>;
+
 /** オートコンプリートの候補数の上限（Discord の仕様） */
 const MAX_AUTOCOMPLETE_CHOICES = 25;
 
@@ -66,11 +70,11 @@ export const fetchSessionsWithChannels = (
   guildId: string,
   query: string,
 ) =>
-  toResult<SessionChoiceRow>(
+  toResult<DeletionChoiceRow>(
     createBotDbClient(env)
       .from('game_sessions')
       .select(
-        'game_session_id, session_name, session_discord_channels!inner(session_id)',
+        'game_session_id, session_name, schedule_date, session_discord_channels!inner(session_id)',
       )
       .contains('manager_ids', [appUserId])
       .eq('session_discord_channels.guild_id', guildId)
@@ -83,7 +87,7 @@ export const fetchSessionsWithChannels = (
 /** 削除を確認するセッションと、その作成の記録（無ければ null） */
 type DeletionTargetRow = Pick<
   Tables['game_sessions']['Row'],
-  'session_name' | 'session_phase' | 'manager_ids'
+  'session_name' | 'session_phase' | 'manager_ids' | 'schedule_date'
 > & {
   session_discord_channels: Pick<
     Tables['session_discord_channels']['Row'],
@@ -103,7 +107,7 @@ export const fetchDeletionTarget = async (
     createBotDbClient(env)
       .from('game_sessions')
       .select(
-        'session_name, session_phase, manager_ids, session_discord_channels(guild_id, is_ready, category_id, channels, deletion_requested_at)',
+        'session_name, session_phase, manager_ids, schedule_date, session_discord_channels(guild_id, is_ready, category_id, channels, deletion_requested_at)',
       )
       .eq('game_session_id', sessionId)
       .limit(1),

@@ -25,6 +25,7 @@ export const SystemMessage = () => {
           variant="subtle"
           title={msg.message}
           onActionClick={() => removeMessage(msg.id)}
+          nextStep={msg.nextStep}
         />
       ))}
     </div>

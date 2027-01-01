@@ -38,7 +38,7 @@ import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import type { ReactNode } from 'react';
 import type { SessionLink } from './interface';
 
-const REASON = '利用者を確認できませんでした。時間をおいて再度お試しください';
+const REASON = '利用者を確認できませんでした';
 
 // 部品と本物の Action をつなぎ、利用者の確認だけを障害にする
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
@@ -122,7 +122,7 @@ describe('利用者を確認できないときのセッションの操作', () =
 
   it(
     '詳細の保存・変更は、確認できなかった理由をエラーとして出す',
-    { meta: { criteria: ['sessions.detail.error.viewer-reason'] } },
+    { meta: { criteria: ['sessions.detail.error.viewer-unconfirmed'] } },
     async () => {
       const operations: Operation[] = [
         {
@@ -258,7 +258,7 @@ describe('利用者を確認できないときのセッションの操作', () =
 
   it(
     '参加の申請・取り消し・辞退・承認・拒否・一括拒否は、確認できなかった理由をエラーとして出す',
-    { meta: { criteria: ['sessions.participation.error.viewer-reason'] } },
+    { meta: { criteria: ['sessions.participation.error.viewer-unconfirmed'] } },
     async () => {
       const application = {
         sessionId,
@@ -355,7 +355,7 @@ describe('利用者を確認できないときのセッションの操作', () =
 
   it(
     'スケジュールの保存と日程の確定は、確認できなかった理由を出す',
-    { meta: { criteria: ['sessions.schedule.error.viewer-reason'] } },
+    { meta: { criteria: ['sessions.schedule.error.viewer-unconfirmed'] } },
     async () => {
       const { workspaceData } = confirmMeta.args;
       await expectReason({

@@ -81,6 +81,11 @@ export const Critical: Story = {
   args: criticalArgs,
 };
 
+export const CriticalWithoutWarning: Story = {
+  name: '重大な操作（補足なし）',
+  args: { ...criticalArgs, warning: undefined },
+};
+
 export const CriticalConfirmed: Story = {
   name: '重大な操作（入力済み）',
   args: criticalArgs,
@@ -110,7 +115,7 @@ export const WithError: Story = {
   name: '失敗の帯',
   args: {
     ...negativeArgs,
-    error: '申請を拒否できませんでした。もう一度お試しください。',
+    error: '申請を拒否できませんでした',
   },
 };
 

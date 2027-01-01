@@ -78,6 +78,7 @@ const OWN = {
   name: 'いつもの卓',
   channels: CHANNEL_TEMPLATE_PRESETS.simple.channels,
   updatedAt: '2026-03-01T00:00:00Z',
+  shareId: null,
 };
 const FAILED = err(new Error('取得できませんでした'));
 

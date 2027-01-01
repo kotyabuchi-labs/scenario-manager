@@ -729,8 +729,12 @@
   statement: ログイン済みの利用者が参加申請の管理画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションを取得できませんでした」と再試行のボタンが表示される
 - id: sessions.participation.error.viewer-reason
   kind: behavior
-  status: active
+  status: retired
   statement: 参加申請・申請の取り消し・承認・拒否・一括拒否・辞退が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、エラーとして「利用者を確認できませんでした。時間をおいて再度お試しください」が表示される
+- id: sessions.participation.error.viewer-unconfirmed
+  kind: behavior
+  status: active
+  statement: 参加申請・申請の取り消し・承認・拒否・一括拒否・辞退が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、エラーとして「利用者を確認できませんでした」が表示される
 ```
 
 

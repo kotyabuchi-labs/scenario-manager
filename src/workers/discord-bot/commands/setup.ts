@@ -81,9 +81,7 @@ export const handleSetupCommand = async (
   });
   if (!result.success) {
     logger.error`サーバー設定の保存に失敗: ${result.error}`;
-    return ephemeral(
-      'サーバーの設定を保存できませんでした。時間をおいてもう一度お試しください。',
-    );
+    return ephemeral('サーバーの設定を保存できませんでした。');
   }
 
   const reminderLabel = isNil(isReminderEnabled)

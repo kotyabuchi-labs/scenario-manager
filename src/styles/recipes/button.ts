@@ -5,7 +5,7 @@ import { defineRecipe } from '@pandacss/dev';
  *
  * バリアント:
  * - variant: solid, subtle, ghost, outline, text（塗り方）
- * - status: primary（ブランド色）, secondary（ニュートラル）, danger（危険）
+ * - status: primary（ブランド色）, secondary（ニュートラル）, danger（危険）, success（操作が済んだ）
  */
 export const button = defineRecipe({
   className: 'button',
@@ -76,6 +76,8 @@ export const button = defineRecipe({
       primary: {},
       secondary: {},
       danger: {},
+      // 押した操作が済んだことを示す。どのスタイルでも同じ見た目にする
+      success: { bg: 'success.subtle', color: 'text.success' },
     },
     /** サイズ */
     size: {
