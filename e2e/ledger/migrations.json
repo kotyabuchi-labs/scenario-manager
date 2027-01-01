@@ -4955,11 +4955,6 @@
       "base": "cfecb6f7315222b6b360fa2afe66f6f911d2eb2e",
       "policy": [
         {
-          "deltaId": "0c45be97bb714baf0ea23b2753e73f98051a5515e5a101b175cde35774542bf9",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
-        },
-        {
           "deltaId": "153f37ee018a3a8b640c46678778fbd5869dbfa28a5f108239e03d350e237d15",
           "reason": "トップの「ログイン」「はじめる」は、Discord の認証を直接始める代わりに、方法を選ぶ案内を開く。新しい約束に置き換えた",
           "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-landing-opens-choices"
@@ -4968,11 +4963,6 @@
           "deltaId": "17643de0111abfc30c993307ae921b032ba8b3d684e8f5e4499b15770b3c08c3",
           "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
           "reference": "e2e/ledger/scenarios/terms.json#storybook-terms-page"
-        },
-        {
-          "deltaId": "186fa61f3cf3afbb284633f516b3235a252398f2536733dd8416bdbe8b86df8b",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
         },
         {
           "deltaId": "18fa91c4bcb14bffa482c5ce2521c87eb7ab857eef602fa48d289dd8f0a679af",
@@ -5020,19 +5010,9 @@
           "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-close"
         },
         {
-          "deltaId": "420cb1e68b575ce0eeab7c048200241fcf7d3c2622357924b74c860185d5920a",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
-        },
-        {
           "deltaId": "449321995af61d35e6ff2968a61f69d049922224ef98f04ba6d659fcc13baff2",
           "reason": "Google で登録する人は DM 通知を尋ねられないので、Discord を連携していない人の登録（受け取らない・未回答で残る）の期待に書き換えた。Discord を連携した人の登録は pgTAP が確かめる",
           "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.dm-off-unlinked"
-        },
-        {
-          "deltaId": "4cb95daffa4530f7d8089fab2420efc5f36b471baba0b5797ac36781bed8d5d3",
-          "reason": "ログイン方法をまとめるのにメールアドレスを使うようになり、使っていないと書けなくなったので、使い道を書く約束に置き換えた",
-          "reference": ".claude/requirements/requirements-privacy.md の privacy.content.email-use"
         },
         {
           "deltaId": "5096ce44a367a4a82f58b8106d71c55c99e43316e252f40083e00cea4db69c25",
@@ -5065,19 +5045,9 @@
           "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-close"
         },
         {
-          "deltaId": "7a97d0da10c2f68c7cd0592f8f71515b7c770c7ca8069cb67a4b1cd2b5b54a2e",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の1つの欄にまとめ、欄の数が変わったので、期待から数を外した。並び方と目次のリンクの確かめは変えていない",
-          "reference": ".claude/requirements/requirements-auth-providers.md の auth.decision.providers-discord-group"
-        },
-        {
           "deltaId": "7f30b11c13e072c02446487b060f07be72f10ed3b56865886d0247a615f009bf",
           "reason": "引数が無く、検証する入力が無い",
           "reference": "src/components/blocks/SignupModal/actions.ts"
-        },
-        {
-          "deltaId": "8164e6b7229f9c0aa7da31238c634c1572f77b27e50caee341c67db553933c6c",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
         },
         {
           "deltaId": "8884f5bd41d1f6018dd101e05aad43a27fa9518230fbac9dd00cdf3936c11434",
@@ -5103,11 +5073,6 @@
           "deltaId": "913f832103a0a16779a813557ac62c31515738905ddea4505dd8afb6fa4a3ebd",
           "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
           "reference": "e2e/landing-guest.spec.ts"
-        },
-        {
-          "deltaId": "92f6c6ba1073448a4a51f9b1b3c6c2e660d251f101313003d04ca57ab036a2bf",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
         },
         {
           "deltaId": "9e23def81694886353fcfd6ba54f5043797776e23655e22b654eef75e1e43189",
@@ -5140,6 +5105,51 @@
           "reference": "e2e/auth/landing.spec.ts"
         },
         {
+          "deltaId": "e41f703c55d2feda0b1aabed69ac59f3809803952cba61c78e310a3ffbd15cac",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": "e2e/auth/landing.spec.ts"
+        }
+      ]
+    },
+    {
+      "base": "40b92aab6b4d295d178f2bcbf1e84eabb5b5f4e2",
+      "policy": [
+        {
+          "deltaId": "0c45be97bb714baf0ea23b2753e73f98051a5515e5a101b175cde35774542bf9",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
+        },
+        {
+          "deltaId": "186fa61f3cf3afbb284633f516b3235a252398f2536733dd8416bdbe8b86df8b",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "420cb1e68b575ce0eeab7c048200241fcf7d3c2622357924b74c860185d5920a",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "4cb95daffa4530f7d8089fab2420efc5f36b471baba0b5797ac36781bed8d5d3",
+          "reason": "ログイン方法をまとめるのにメールアドレスを使うようになり、使っていないと書けなくなったので、使い道を書く約束に置き換えた",
+          "reference": ".claude/requirements/requirements-privacy.md の privacy.content.email-use"
+        },
+        {
+          "deltaId": "7a97d0da10c2f68c7cd0592f8f71515b7c770c7ca8069cb67a4b1cd2b5b54a2e",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の1つの欄にまとめ、欄の数が変わったので、期待から数を外した。並び方と目次のリンクの確かめは変えていない",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.decision.providers-discord-group"
+        },
+        {
+          "deltaId": "8164e6b7229f9c0aa7da31238c634c1572f77b27e50caee341c67db553933c6c",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+        },
+        {
+          "deltaId": "92f6c6ba1073448a4a51f9b1b3c6c2e660d251f101313003d04ca57ab036a2bf",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
           "deltaId": "d6d655a51b3df6cad0360a0f8bb5ebdbebd6dab68bfda48de47198c7943ec43f",
           "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
           "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
@@ -5148,11 +5158,6 @@
           "deltaId": "e00e9cc48b0cf42be4c16002895952474f3a38d9ab38ed7cdbd7c6ca29893f3f",
           "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
           "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
-        },
-        {
-          "deltaId": "e41f703c55d2feda0b1aabed69ac59f3809803952cba61c78e310a3ffbd15cac",
-          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
-          "reference": "e2e/auth/landing.spec.ts"
         },
         {
           "deltaId": "e7e6f1124dc2cd9c193f282b10af6c6092e9eb874ad95048b73d2957ff7400f0",
