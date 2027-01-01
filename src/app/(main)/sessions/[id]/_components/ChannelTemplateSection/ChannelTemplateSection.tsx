@@ -66,6 +66,7 @@ export const ChannelTemplateSection = ({
       {!isNil(created) && (
         <ChannelTemplateCard
           summary={created.templateName}
+          unlinkedParticipants={isDeleting ? [] : created.unlinkedParticipants}
           state={
             <ChannelStateBadge
               isDeleting={isDeleting}
@@ -98,6 +99,7 @@ export const ChannelTemplateSection = ({
           templateId={template.templateId}
           ownTemplates={template.ownTemplates}
           othersTemplate={template.othersTemplate}
+          unlinkedParticipants={template.unlinkedParticipants}
         />
       )}
       {template?.status !== 'unavailable' && (

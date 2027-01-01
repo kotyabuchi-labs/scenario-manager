@@ -20,7 +20,7 @@
 | 別の方法でログイン | RPC `discard_current_unregistered_account()` が、`public.users` に行の無い本人の `auth.users` を消す。Server Action がサインアウトまで行う | 仮の記録がアカウントを占有し、あとから連携できなくなるのを防ぐ |
 | 消すことと登録の競合 | `public.users.auth_user_id` には `auth.users` への外部キーが無い。消す側は本人の `auth.users` の行を `FOR UPDATE`、登録する側は `FOR KEY SHARE` で押さえ、行が無ければ登録を拒否する | 別のタブで消したあと、期限の残る JWT で登録すると、ログインできない利用者の行が残る |
 | 前回の方法 | `localStorage` に、コールバックの画面がログイン成功のときに書く | サーバーに持つ理由が無い |
-| 参加者の未連携 | RPC `get_unlinked_session_participants(p_session_id)` が、GM・主催者にだけ利用者の ID を返す | `discord_account_id` はほかの人から読めない列のままにする |
+| 参加者の未連携 | 主催者にだけ返る RPC `get_session_channel_template` に、連携していない確定した参加者の ID の列を足す | `discord_account_id` はほかの人から読めない列のままにする |
 
 ## 前提条件
 
@@ -146,7 +146,7 @@
 - [ ] 完了
 
 - 満たす criteria: `auth.providers.access-unlinked-participants`, `auth.providers.session-unlinked-notice`, `auth.providers.session-unlinked-none`
-- 対象ファイル: マイグレーション（`get_unlinked_session_participants`）、`src/app/(main)/sessions/[id]/`（adapter・viewModel・`_components/ChannelTemplateSection/`）
+- 対象ファイル: マイグレーション（`get_session_channel_template` の作り直し）、`src/app/(main)/sessions/[id]/`（adapter・viewModel・`_components/ChannelTemplateSection/`）
 
 ### Review Checkpoint: Batch 6
 

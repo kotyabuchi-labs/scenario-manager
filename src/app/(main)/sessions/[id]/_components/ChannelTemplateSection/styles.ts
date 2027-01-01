@@ -51,6 +51,60 @@ export const templateCard_summary = css({
   overflowWrap: 'anywhere',
 });
 
+export const unlinked_divider = css({
+  flexBasis: 'full',
+  borderTopWidth: 'hairline',
+  borderTopStyle: 'solid',
+  borderTopColor: 'border.divider',
+});
+
+export const unlinked = css({
+  flexBasis: 'full',
+  minW: '0',
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: '3',
+  rowGap: '2',
+});
+
+export const unlinked_label = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '2',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.body',
+});
+
+export const unlinked_icon = css({ flexShrink: '0' });
+
+export const unlinked_list = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '1.5',
+  minW: '0',
+});
+
+export const unlinked_person = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1.5',
+  minW: '0',
+  maxW: 'full',
+  py: '0.5',
+  ps: '0.5',
+  pe: '2.5',
+  borderRadius: 'full',
+  bg: 'bg.subtle',
+  fontSize: 'supporting',
+  fontWeight: 'semibold',
+  color: 'text.body',
+});
+
+/** 長い名前は省略する */
+export const unlinked_name = css({ truncate: true, minW: '0' });
+
 export const stateBadge_spinner = css({ animation: 'spin' });
 
 /** 狭いときは、名前の下に全幅で置く */

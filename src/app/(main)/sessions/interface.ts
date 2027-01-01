@@ -316,20 +316,29 @@ type SessionChannelTemplate = {
   name: string;
   /** 作った人の名前。自分のテンプレートと既定のテンプレートでは null */
   ownerName: string | null;
+  /** Discord を連携していない、確定した参加者 */
+  unlinkedUserIds: string[];
   /** 作成済みのチャンネル。まだ作っていなければ null */
   created: CreatedSessionChannels | null;
 };
 
+/** Discord を連携していないため、チャンネルに入れない参加者 */
+type UnlinkedParticipant = Pick<User, 'userId' | 'nickname' | 'image'>;
+
 /** 詳細の「Discordのチャンネル」に出すもの */
 type SessionChannelTemplateView =
   | { status: 'unavailable' }
-  | ({ status: 'created' } & CreatedSessionChannels)
+  | ({
+      status: 'created';
+      unlinkedParticipants: UnlinkedParticipant[];
+    } & CreatedSessionChannels)
   | {
       status: 'selectable';
       templateId: string;
       ownTemplates: OwnChannelTemplate[];
       /** ほかの主催者のテンプレートが選ばれているときだけ持つ */
       othersTemplate: OthersChannelTemplate | undefined;
+      unlinkedParticipants: UnlinkedParticipant[];
     };
 
 export type {
@@ -347,6 +356,7 @@ export type {
   CreatedSessionChannels,
   SessionChannelTemplate,
   SessionChannelTemplateView,
+  UnlinkedParticipant,
   SessionParticipantView,
   MySessionWithRole,
   HistorySession,

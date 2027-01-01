@@ -47,6 +47,7 @@ export const getSessionChannelTemplate = async (
         ? CHANNEL_TEMPLATE_PRESETS[preset.data].name
         : data.template_name,
       ownerName: data.owner_name,
+      unlinkedUserIds: data.unlinked_user_ids,
       created: data.is_created
         ? {
             templateName: data.created_template_name,

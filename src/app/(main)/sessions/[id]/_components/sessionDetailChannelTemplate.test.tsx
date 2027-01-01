@@ -11,12 +11,18 @@ import {
 } from '../messages';
 
 import {
+  createQueryTestWrapper,
+  createTestQueryClient,
+} from '@/__tests__/helpers/queryClient';
+import {
   CREATOR_ID,
   createDetail,
+  createMember,
   holdResponse,
   MANAGERS,
   NON_MANAGERS,
   openSessionDetail,
+  player,
   region,
 } from '@/__tests__/helpers/sessionDetail';
 import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
@@ -25,7 +31,7 @@ import { TEMPLATE_MISSING_MESSAGE } from '@/lib/channelTemplates/missingTemplate
 import { CHANNEL_TEMPLATE_PRESETS } from '@/lib/channelTemplates/presets';
 import { err, ok } from '@/types/result';
 
-import type { SessionChannelTemplate } from '../../interface';
+import type { SessionChannelTemplate, SessionDetail } from '../../interface';
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
 
@@ -64,6 +70,7 @@ const STANDARD: SessionChannelTemplate = {
   templateId: 'standard',
   name: '標準',
   ownerName: null,
+  unlinkedUserIds: [],
   created: null,
 };
 const CREATED = {
@@ -238,6 +245,75 @@ describe('チャンネル構成の欄', () => {
       await open();
       expect(region(SECTION).getByText('作成済み')).toBeVisible();
       expect(region(SECTION).queryByText('標準')).not.toBeInTheDocument();
+    },
+  );
+});
+
+describe('Discord未連携の参加者への注意', () => {
+  const NOTICE = 'Discord未連携でチャンネルに入れない参加者';
+  const spectator = createMember('観戦の人', { participantType: 'SPECTATOR' });
+  // 削除している間は、終わったかを裏で確かめる
+  const QueryWrapper = createQueryTestWrapper({
+    queryClient: createTestQueryClient(),
+  });
+  const unlinkedUserIds = [spectator.userId, player.userId];
+  const openIn = (sessionPhase: SessionDetail['sessionPhase']) => {
+    const detail = createDetail({ sessionPhase });
+    return openSessionDetail({
+      viewerId: CREATOR_ID,
+      Wrapper: ({ children }) => (
+        <QueryWrapper>
+          <AuthPromptProvider>{children}</AuthPromptProvider>
+        </QueryWrapper>
+      ),
+      session: { ...detail, participants: [...detail.participants, spectator] },
+    });
+  };
+  const notice = () => region(SECTION).queryByRole('list', { name: NOTICE });
+
+  it(
+    '開催前と進行中のセッションでは、構成を選ぶときも、チャンネルを作ったあとも、未連携の参加者の名前を出す',
+    { meta: { criteria: ['auth.providers.session-unlinked-notice'] } },
+    async () => {
+      for (const sessionPhase of [
+        'RECRUITING',
+        'PREPARATION',
+        'IN_PROGRESS',
+      ] as const)
+        for (const created of [null, CREATED]) {
+          selecting({ unlinkedUserIds, created });
+          await openIn(sessionPhase);
+          expect(region(SECTION).getByText(NOTICE)).toBeVisible();
+          const people = within(
+            region(SECTION).getByRole('list', { name: NOTICE }),
+          ).getAllByRole('listitem');
+          expect(people).toHaveLength(2);
+          for (const [index, name] of ['プレイヤーの人', '観戦の人'].entries())
+            expect(people[index]).toHaveTextContent(name);
+        }
+    },
+  );
+
+  it(
+    '全員が連携しているとき、チャンネルを削除している間、完了・中止のセッションでは出さない',
+    { meta: { criteria: ['auth.providers.session-unlinked-none'] } },
+    async () => {
+      for (const created of [null, CREATED]) {
+        selecting({ created });
+        await openIn('PREPARATION');
+        expect(notice()).not.toBeInTheDocument();
+      }
+      selecting({
+        unlinkedUserIds,
+        created: { ...CREATED, isDeleting: true },
+      });
+      await openIn('PREPARATION');
+      expect(notice()).not.toBeInTheDocument();
+      for (const sessionPhase of ['COMPLETED', 'CANCELLED'] as const) {
+        selecting({ unlinkedUserIds, created: CREATED });
+        await openIn(sessionPhase);
+        expect(notice()).not.toBeInTheDocument();
+      }
     },
   );
 });

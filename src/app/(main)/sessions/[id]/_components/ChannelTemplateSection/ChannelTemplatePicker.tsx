@@ -37,6 +37,7 @@ export const ChannelTemplatePicker = ({
   templateId,
   ownTemplates,
   othersTemplate,
+  unlinkedParticipants,
 }: ChannelTemplatePickerProps) => {
   const [optimisticId, showOptimistic] = useOptimistic(templateId);
   const [, startTransition] = useTransition();
@@ -85,6 +86,7 @@ export const ChannelTemplatePicker = ({
   return (
     <ChannelTemplateCard
       summary={describeTemplate(optimisticId, ownTemplates, othersTemplate)}
+      unlinkedParticipants={unlinkedParticipants}
     >
       <div className={styles.templateSelect}>
         <ChannelTemplateSelect

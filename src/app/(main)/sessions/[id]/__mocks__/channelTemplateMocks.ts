@@ -1,6 +1,9 @@
 import { mockOwnTemplates } from '../../__mocks__/ownTemplates';
 
-import type { SessionChannelTemplateView } from '../../interface';
+import type {
+  SessionChannelTemplateView,
+  UnlinkedParticipant,
+} from '../../interface';
 
 /** まだ選んでいないセッション */
 export const mockSelectableTemplate = {
@@ -8,6 +11,7 @@ export const mockSelectableTemplate = {
   templateId: 'standard',
   ownTemplates: mockOwnTemplates,
   othersTemplate: undefined,
+  unlinkedParticipants: [],
 } satisfies SessionChannelTemplateView;
 
 /** チャンネルを作ったあとのセッション */
@@ -17,4 +21,19 @@ export const mockCreatedTemplate = {
   channelCount: 9,
   isDeleting: false,
   isDeletionFailed: false,
+  unlinkedParticipants: [],
 } satisfies SessionChannelTemplateView;
+
+export const mockUnlinkedParticipants: UnlinkedParticipant[] = [
+  { userId: '01HPLAYER000000000000000011', nickname: '潮見', image: null },
+  {
+    userId: '01HPLAYER000000000000000012',
+    nickname: 'ミナ',
+    image: '/storybook/avatar-ren.jpg',
+  },
+  {
+    userId: '01HPLAYER000000000000000013',
+    nickname: '星降る夜の灯台守と七つの海の物語をめぐる旅の記録を書きつづる人',
+    image: null,
+  },
+];

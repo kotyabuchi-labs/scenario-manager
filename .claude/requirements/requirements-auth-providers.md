@@ -27,7 +27,7 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
   statement: 別の方法でログインし直すときに消えるのは、登録を終えていない本人の認証の記録だけで、登録済みの利用者や未ログインの呼び出しでは拒否され、何も消えない
 - id: auth.providers.access-unlinked-participants
   kind: authorization
-  status: planned
+  status: active
   statement: セッションのどの参加者がDiscordを連携していないかは、そのセッションのGMと主催者にだけ返り、ほかの参加者や参加していない人が画面を通さずに問い合わせても返らない
 ```
 
@@ -208,11 +208,11 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 ```criteria
 - id: auth.providers.session-unlinked-notice
   kind: behavior
-  status: planned
+  status: active
   statement: 開催前か進行中のセッションの詳細を主催者が開くと、「チャンネル構成」のカードに、Discordを連携していない参加者の名前が「Discord未連携でチャンネルに入れない参加者」として表示される。チャンネルを作ったあとも、その参加者が連携するまで表示される
 - id: auth.providers.session-unlinked-none
   kind: behavior
-  status: planned
+  status: active
   statement: 参加者の全員がDiscordを連携しているとき、チャンネルを削除している間、完了か中止のセッションでは、「Discord未連携でチャンネルに入れない参加者」は表示されない
 ```
 

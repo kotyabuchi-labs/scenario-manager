@@ -43,6 +43,7 @@ const STANDARD = {
   templateId: 'standard',
   name: '標準',
   ownerName: null,
+  unlinkedUserIds: [],
   created: null,
 };
 const SAVED = { success: true, data: undefined };
@@ -168,6 +169,7 @@ describe.sequential('セッションのチャンネル構成の変更', () => {
             templateId: own,
             name: 'いつもの卓',
             ownerName: null,
+            unlinkedUserIds: [],
             created: null,
           });
           expect(await reopen(variant)).toMatchObject({
@@ -317,7 +319,18 @@ describe.sequential('セッションに選ばれているチャンネル構成',
           .select('nickname')
           .eq('user_id', actors['creator-only'].identity.appUserId)
           .single();
-        const shown = { templateId, name: '作成者の構成', created: null };
+        const unlinkedId = actors['confirmed-player'].identity.appUserId;
+        const unlinking = await admin
+          .from('users')
+          .update({ discord_account_id: null })
+          .eq('user_id', unlinkedId);
+        expect(unlinking.error).toBeNull();
+        const shown = {
+          templateId,
+          name: '作成者の構成',
+          unlinkedUserIds: [unlinkedId],
+          created: null,
+        };
         expect(await shownTo('creator-only')).toEqual({
           ...shown,
           ownerName: null,
@@ -346,6 +359,7 @@ describe.sequential('セッションに選ばれているチャンネル構成',
             expect(read.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
           const direct = await Promise.all([
             client.from('session_channel_templates').select('*'),
+            client.from('users').select('discord_account_id'),
             client
               .from('game_sessions')
               .select('session_channel_templates(template_id)')
@@ -354,7 +368,7 @@ describe.sequential('セッションに選ばれているチャンネル構成',
           expect(
             direct.map(({ error }) => error?.code),
             actor,
-          ).toEqual([INSUFFICIENT_PRIVILEGE, INSUFFICIENT_PRIVILEGE]);
+          ).toEqual(Array(3).fill(INSUFFICIENT_PRIVILEGE));
         }
         // 構成に選ばれても、テンプレートの表からは本人のほかに読めない
         const contents = await actors['keeper-only'].client
@@ -426,6 +440,7 @@ describe.sequential('セッションに選ばれているチャンネル構成',
               templateId: 'simple',
               name: 'シンプル',
               ownerName: null,
+              unlinkedUserIds: [],
               created: {
                 templateName: 'テキストのみ',
                 channelCount: 0,
