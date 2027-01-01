@@ -1,8 +1,8 @@
 # 終わったセッションの振り返り 要件定義書
 
-- 状態: 検討中
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: なし
+- 関連する計画: [session-recap](../../docs/plans/session-recap.md)
 
 ## 1. 目的
 
@@ -163,6 +163,12 @@
   status: accepted
   decision: 完了のダイアログのほかに、履歴の詳細でもあとから書ける・直せるようにする
   reason: 完了した直後は時間が無く、書き忘れや誤字を直せないと残せない
+- id: sessions.decision.recap-replaces-completion-note
+  status: accepted
+  decision: 完了のダイアログの「GMメモ」（完了メモ）の欄をやめ、結果と振り返りだけにする
+  reason: 完了メモは保存されるだけで、どの画面にも表示されていなかった（2027-01-02 にユーザーが決めた）。主催者だけの覚え書きは、セッション詳細の GMメモに書ける
+  rejected:
+    - 完了メモを残す: 3つの欄が並び、何をどこに書けばよいか迷う
 ```
 
 ## 10. 未決定事項

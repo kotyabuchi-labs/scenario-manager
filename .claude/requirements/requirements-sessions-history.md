@@ -65,8 +65,12 @@
   statement: 自分のレビューの削除を確認のダイアログで確定すると、サーバーの応答を待たずに、自分のレビューが空の入力欄に置き換わる
 - id: sessions.history.detail.toc
   kind: behavior
-  status: active
+  status: retired
   statement: 「シナリオのレビュー」の節がある詳細には、「いっしょに遊んだ人」と「シナリオのレビュー」へ移動する目次が表示される
+- id: sessions.history.detail.toc-sections
+  kind: behavior
+  status: active
+  statement: 「振り返り」か「シナリオのレビュー」の節がある詳細には、表示されている節（「振り返り」・「いっしょに遊んだ人」・「シナリオのレビュー」）だけへ移動する目次が表示される
 ```
 
 ## 6. 業務ルールと不変条件
