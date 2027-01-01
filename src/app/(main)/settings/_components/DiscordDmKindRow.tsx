@@ -56,7 +56,7 @@ export const DiscordDmKindRow = ({
       {failureMessage && (
         <p
           role="alert"
-          className={`${styles.discordDmKind_failure} ${styles.discordDm_status({ tone: 'error' })}`}
+          className={`${styles.discordDmKind_failure} ${styles.settings_status({ tone: 'error' })}`}
         >
           {failureMessage}
         </p>

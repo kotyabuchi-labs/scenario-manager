@@ -100,12 +100,12 @@ describe('新規登録と登録済みの人への DM 通知の確認', () => {
   );
 
   it(
-    'アプリ設定の「Discord DM通知」であとから変えられることを表示する',
+    'アプリ設定の「Discord連携」であとから変えられることを表示する',
     { meta: { criteria: ['auth.dm.change-later'] } },
     async () => {
       await forEachScreen((dialog) => {
         expect(dialog).toHaveTextContent(
-          'アプリ設定の「Discord DM通知」でいつでも変更できます。',
+          'アプリ設定の「Discord連携」でいつでも変更できます。',
         );
       });
     },

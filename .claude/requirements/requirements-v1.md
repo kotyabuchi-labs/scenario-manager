@@ -536,7 +536,7 @@ US-712: ユーザーとして、検索条件をURLで共有できる
 | スケジュール | /schedules | 仮ページ（中身は未実装、Issue #19） |
 | ユーザー詳細 | /users/@{ユーザーID} | プロフィール・履歴（[requirements-users.md](requirements-users.md)。一覧の /users は作らない） |
 | プロフィール設定 | /profile | 自分のプロフィールの編集（[requirements-profile.md](requirements-profile.md)） |
-| アプリ設定 | /settings | 配色・Discord DM通知・チャンネル構成の入口・アカウント（[requirements-settings.md](requirements-settings.md)） |
+| アプリ設定 | /settings | 配色・Discord連携（DM通知・チャンネル構成の入口）・アカウント（[requirements-settings.md](requirements-settings.md)） |
 | フィードバック一覧 | /feedback | 要望・不具合の一覧・投稿 |
 | フィードバック詳細 | /feedback/[id] | 詳細・投票・コメント |
 | サービスについて | /about | 概要と権利表記 |

@@ -47,6 +47,30 @@ export const DmOnMobile: Story = {
   globals: mobile,
 };
 
+export const DiscordUnlinked: Story = {
+  name: 'Discord未連携',
+  args: {
+    loginMethods: { ...appSettingsArgs.loginMethods, discord: null },
+  },
+};
+export const DiscordUnlinkedMobile: Story = {
+  ...DiscordUnlinked,
+  name: 'Discord未連携（スマホ）',
+  globals: mobile,
+};
+
+export const GoogleUnlinked: Story = {
+  name: 'Google未連携',
+  args: {
+    loginMethods: { ...appSettingsArgs.loginMethods, google: null },
+  },
+};
+export const GoogleUnlinkedMobile: Story = {
+  ...GoogleUnlinked,
+  name: 'Google未連携（スマホ）',
+  globals: mobile,
+};
+
 export const Loading: Story = {
   name: '読み込み中',
   render: () => <SettingsLoading />,

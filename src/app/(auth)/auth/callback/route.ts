@@ -6,6 +6,7 @@ import { AUTH_FLOW_COOKIE_NAME, parseAuthFlow } from '@/lib/authFlow';
 import {
   AUTH_CHANNEL,
   AUTH_FAILED_KEY,
+  AUTH_LINK_RESULT_KEY,
   type AuthOutcome,
   type AuthResult,
 } from '@/lib/authResult';
@@ -20,6 +21,11 @@ import { getAppLogger } from '@/lib/logger';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { createClient } from '@/lib/supabase/server';
 import { getDiscordAccount } from '@/lib/supabase/signupAccount';
+
+import type { LoginProvider } from '@/lib/loginProvider';
+
+/** 連携しようとしたアカウントが、もう誰かにつながっているときに Supabase が付ける印。本人につながっているときも付く */
+const IDENTITY_ALREADY_EXISTS = 'identity_already_exists';
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -136,12 +142,42 @@ const finishAuth = async (request: Request): Promise<AuthOutcome> => {
   return { ...loggedIn, isNewUser: true };
 };
 
+/** ログイン中の本人が、その方法を連携済みか。 */
+const isLinkedToViewer = async (provider: LoginProvider) => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  return (
+    data.user?.identities?.some((identity) => identity.provider === provider) ??
+    false
+  );
+};
+
+/** 連携の結果を確かめる。番号や画像を写すことは、ログインと同じものを済ませる。 */
+const finishLink = async (
+  request: Request,
+  provider: LoginProvider,
+): Promise<AuthOutcome> => {
+  const errorCode = new URL(request.url).searchParams.get('error_code');
+  if (errorCode === IDENTITY_ALREADY_EXISTS) {
+    // 別のタブで先に連携を終えていても同じ印が付く
+    if (!(await isLinkedToViewer(provider))) return { type: 'conflict' };
+    if (provider === 'discord')
+      await syncDiscordAccountId(await createClient());
+    return { type: 'linked' };
+  }
+  const outcome = await finishAuth(request);
+  return outcome.type === 'success' ? { type: 'linked' } : outcome;
+};
+
 export const GET = async (request: Request) => {
   const cookieStore = await cookies();
   const flow = parseAuthFlow(cookieStore.get(AUTH_FLOW_COOKIE_NAME)?.value);
   cookieStore.delete(AUTH_FLOW_COOKIE_NAME);
 
-  return createPopupResponse({ ...(await finishAuth(request)), flow });
+  const outcome = isNil(flow?.linkFrom)
+    ? await finishAuth(request)
+    : await finishLink(request, flow.provider);
+  return createPopupResponse({ ...outcome, flow });
 };
 
 const createPopupResponse = (message: AuthResult) => {
@@ -165,8 +201,8 @@ const createPopupResponse = (message: AuthResult) => {
       window.document.querySelector('p').textContent = 'このウィンドウを閉じてください。';
     }
   } else {
-    const isSuccess = message.type === 'success';
-    let returnTo = isSuccess ? message.redirectTo : '/home';
+    const isSuccess = message.type === 'success' || message.type === 'linked';
+    let returnTo = message.redirectTo ?? '/home';
     try {
       let saved = window.sessionStorage.getItem(isSuccess ? '${AUTH_RETURN_TO_KEY}' : '${AUTH_STARTED_AT_KEY}');
       // 別のタブで戻ると戻り先が無い。書きかけの入力があれば、その画面へ戻す
@@ -174,7 +210,8 @@ const createPopupResponse = (message: AuthResult) => {
       window.sessionStorage.removeItem('${AUTH_RETURN_TO_KEY}');
       window.sessionStorage.removeItem('${AUTH_STARTED_AT_KEY}');
       window.sessionStorage.removeItem('${AUTH_FLOW_ID_KEY}');
-      if (message.type === 'error') window.sessionStorage.setItem('${AUTH_FAILED_KEY}', '1');
+      if (message.flow?.linkFrom) window.sessionStorage.setItem('${AUTH_LINK_RESULT_KEY}', JSON.stringify(message));
+      else if (message.type === 'error') window.sessionStorage.setItem('${AUTH_FAILED_KEY}', '1');
       if (saved && saved.startsWith('/') && !saved.startsWith('//') && !saved.includes(${serializedBackslash}) && !saved.startsWith('/auth/')) {
         returnTo = saved;
       }

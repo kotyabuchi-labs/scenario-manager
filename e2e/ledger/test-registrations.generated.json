@@ -7010,7 +7010,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される\"],0]",
       "profile": "storybook",
-      "fingerprint": "7424d5bfe304634163431b34af38cc4a69f18966a34d906a7f049de632e9ffe3",
+      "fingerprint": "16e51dca93e9b47c665fc7543950f18b2c08b03ae8f301c5956e10f73c00b490",
       "serialGroup": null,
       "caseId": "storybook-app-settings-dm-kinds",
       "variant": "dm-kinds-1920",
@@ -7027,7 +7027,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"PC のアプリ設定は、目次を左、設定の欄を右に並べ、目次から欄へ移れる\"],0]",
       "profile": "storybook",
-      "fingerprint": "6e05338ce40ef8b304922b2c2d3a9d6d78ff7ae1a2dd37f0d25ba0c0272b239c",
+      "fingerprint": "9fb4ab7dc420cf86c5d92ccf5ab852a91b1e81cab44138f55a378cefb34b18ac",
       "serialGroup": null,
       "caseId": "storybook-app-settings-layout-desktop",
       "variant": "layout-1920",
@@ -7044,7 +7044,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"アプリ設定でDM通知を切り替え、ログアウトする\"],0]",
       "profile": "storybook",
-      "fingerprint": "c7bab54cf0c221d5d701b29a4ee1028a58a29a2c53e3d52d6ca543f9681e4524",
+      "fingerprint": "773c8be6275b1eba629eac8251f891f1d814145f13601575b666ccc067b2115f",
       "serialGroup": null,
       "caseId": "storybook-app-settings-actions",
       "variant": "actions-1920",
@@ -7061,10 +7061,27 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"スマホでも、DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される\"],0]",
       "profile": "storybook",
-      "fingerprint": "44a3353d63b7422f625512f377faeabd567f2eecd08548669426152f8a1d8434",
+      "fingerprint": "86937b5c3d61bd0315fd61f94dd3b3db612c0987b2a01b7f42f4c81a61bf33b1",
       "serialGroup": null,
       "caseId": "storybook-app-settings-dm-kinds",
       "variant": "dm-kinds-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-settings.spec.ts",
+      "titlePath": [
+        "スマホでも、連携していないログイン方法の「連携」と、使えないDM通知のスイッチを示す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"スマホでも、連携していないログイン方法の「連携」と、使えないDM通知のスイッチを示す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "37027a22df5509d0bc376a4d8d540c96366d5560fe80dffce4249ba3d44c71b7",
+      "serialGroup": null,
+      "caseId": "storybook-app-settings-unlinked",
+      "variant": "unlinked-390",
       "binding": "main"
     },
     {
@@ -7078,10 +7095,27 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"スマホのアプリ設定は、目次を出さず、題名の下に設定の欄を1列に並べる\"],0]",
       "profile": "storybook",
-      "fingerprint": "f57e458b585104132af6550d049837cbbf8106cb183ae2019b4c79f73b4c2cf8",
+      "fingerprint": "9d8fb8addb88d9529cc7e8c054418f27418942653c8fb52d5e90828f3ef17687",
       "serialGroup": null,
       "caseId": "storybook-app-settings-layout-mobile",
       "variant": "layout-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-settings.spec.ts",
+      "titlePath": [
+        "連携していないログイン方法の「連携」と、使えないDM通知のスイッチを示す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"連携していないログイン方法の「連携」と、使えないDM通知のスイッチを示す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "799ba63ad102a96a2a632e77d9983a598ea0750b53d806441924a185d84cd020",
+      "serialGroup": null,
+      "caseId": "storybook-app-settings-unlinked",
+      "variant": "unlinked-1920",
       "binding": "main"
     },
     {
@@ -7095,7 +7129,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"配色の見本を選ぶと、画面の主色が変わり、見本の色は配色ごとに違う\"],0]",
       "profile": "storybook",
-      "fingerprint": "65da7d1dd3a34f8a985254e46afc0f2c7d3d4ba421fcaa40b1ad03a25697ed0e",
+      "fingerprint": "c7352a812e62f41688953048a13efb90da01d427a840621e0d0084af4c20e79a",
       "serialGroup": null,
       "caseId": "storybook-app-settings-tone",
       "variant": "tone-1920",

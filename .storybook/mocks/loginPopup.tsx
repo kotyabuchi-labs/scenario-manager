@@ -10,6 +10,7 @@ export const OpenLoginPopup = () => {
     setPopup({
       window: { closed: false, close: () => {} },
       provider: 'discord',
+      isLinking: false,
     });
   }, [setPopup]);
   return null;

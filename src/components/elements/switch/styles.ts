@@ -14,6 +14,12 @@ export const switchRoot = css({
   },
 });
 
+/** 使えないが、フォーカスは受け取るとき */
+export const switchUnavailable = css({
+  cursor: 'not-allowed',
+  opacity: 'disabled',
+});
+
 /**
  * Switchのコントロールスタイル
  */

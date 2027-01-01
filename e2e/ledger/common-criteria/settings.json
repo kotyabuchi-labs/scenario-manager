@@ -1734,7 +1734,7 @@
     }
   },
   {
-    "target": "surface:48f3fd446a11c6cdb760d887a863e91beb044304fba5ce9d95e4f88e9b54339c",
+    "target": "surface:d545e7bcbc4213df2cf1a016374c12709ad723d1cf6870c99ac42a055c5cfc36",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -2108,7 +2108,7 @@
     }
   },
   {
-    "target": "surface:abb8353dcab276c62981a3ce2c34a6b932024a003485477b09dedbe99ef6b43a",
+    "target": "surface:b3f2e2c643821757ebd86115714a584ab90d651d8513341a2e9caab296cd3254",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -2169,7 +2169,7 @@
     ]
   },
   {
-    "target": "surface:abd4d6ee3ea79ad11d803ddf5016ccc7984b5be2c59fbbc5d0a92513ba877f26",
+    "target": "surface:cac6c9562d0567523959d1bebc1161d477d151a3bfa4560d709d56e110f57412",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -2385,14 +2385,14 @@
     ]
   },
   {
-    "target": "surface:b4ed8ae5d00f66c3d1d12755f2a2c8cdc5ae6fb403d2b396900da8f6516d6b1a",
+    "target": "surface:ef6f683ac83d71affafbfd2364fcd73b2ec23996c293ce1506cd26567f4a7559",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/settings/_components/ChannelTemplatesEntry.tsx"
     }
   },
   {
-    "target": "surface:c1a60e13df8fd3c42b27f5561da891a020e94fa77fc63fc598d8441babca82f7",
+    "target": "surface:68273a059ae6741f6d962dca14f9885b97d6fd810934a6bc06c150d2bd20e9bf",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -2692,7 +2692,7 @@
     }
   },
   {
-    "target": "surface:d32cb25d5ffa7830c036c9616488de8ac6f8bd241e0afbf9865a2c203dd6bb35",
+    "target": "surface:971dfbdb5a26d4bb71305054c659bfb2faeeae482039d320fea5d12ac43db2ed",
     "criteria": [
       {
         "id": "common.error.announce",

@@ -3,12 +3,12 @@
 import { useRef } from 'react';
 
 import { AccountSection } from './AccountSection';
-import { ChannelTemplatesEntry } from './ChannelTemplatesEntry';
-import { DiscordDmSection } from './DiscordDmSection';
+import { DiscordSection } from './DiscordSection';
 import { PolicyLinks } from './PolicyLinks';
 import { SETTINGS_SECTIONS } from './sections';
 import * as styles from './styles';
 import { ToneSection } from './ToneSection';
+import { useLinkAccount } from './useLinkAccount';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { SectionToc } from '@/components/blocks/SectionToc';
@@ -26,14 +26,16 @@ type AppSettingsProps = Omit<SettingsViewModel, 'status'>;
 
 const tocSections = Object.values(SETTINGS_SECTIONS);
 
-/** 配色・通知・チャンネル構成・アカウントをまとめた、アプリの使い方の設定。変更はその場で保存する。 */
+/** 配色・Discord連携・アカウントをまとめた、アプリの使い方の設定。変更はその場で保存する。 */
 export const AppSettings = ({
   discordDmEnabled,
   discordDmOptOuts,
   channelTemplateCount,
+  loginMethods,
   account,
 }: AppSettingsProps) => {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const { result: linkResult, starting, link } = useLinkAccount();
 
   return (
     <div className={settings_shell}>
@@ -52,12 +54,24 @@ export const AppSettings = ({
           <BrowsePanel layout="list" viewportRef={viewportRef}>
             <div className={settings_sections}>
               <ToneSection />
-              <DiscordDmSection
+              <DiscordSection
                 discordDmEnabled={discordDmEnabled}
                 discordDmOptOuts={discordDmOptOuts}
+                channelTemplateCount={channelTemplateCount}
+                discord={loginMethods.discord}
+                linkResult={linkResult}
+                isLinkStarting={starting?.section === 'discord'}
+                onLink={() => link('discord', 'discord')}
               />
-              <ChannelTemplatesEntry templateCount={channelTemplateCount} />
-              <AccountSection {...account} />
+              <AccountSection
+                {...account}
+                loginMethods={loginMethods}
+                linkResult={linkResult}
+                startingProvider={
+                  starting?.section === 'account' ? starting.provider : null
+                }
+                onLink={(provider) => link(provider, 'account')}
+              />
               <PolicyLinks />
             </div>
           </BrowsePanel>

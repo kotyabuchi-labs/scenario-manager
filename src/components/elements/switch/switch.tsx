@@ -31,6 +31,9 @@ export type SwitchProps = {
   /** 押せる位置（フォーカス）を保ったまま、切り替えだけを止める */
   readOnly?: boolean;
 
+  /** 使えないことを薄い表示と支援技術で伝える。理由（ariaDescribedBy）まで読めるよう、フォーカスは受け取る */
+  ariaDisabled?: boolean;
+
   /**
    * ラベルテキスト
    */
@@ -89,6 +92,7 @@ export const Switch = ({
   onCheckedChange,
   disabled,
   readOnly,
+  ariaDisabled = false,
   children,
   name,
   className,
@@ -114,10 +118,10 @@ export const Switch = ({
       defaultChecked={defaultChecked}
       onCheckedChange={onCheckedChange}
       disabled={disabled}
-      readOnly={readOnly}
+      readOnly={readOnly || ariaDisabled}
       name={name}
       {...(inputId ? { ids: { hiddenInput: inputId } } : {})}
-      className={`${styles.switchRoot} ${className ?? ''}`}
+      className={`${styles.switchRoot} ${ariaDisabled ? styles.switchUnavailable : ''} ${className ?? ''}`}
     >
       <ArkSwitch.Control className={styles.switchControl}>
         <ArkSwitch.Thumb className={styles.switchThumb} />
@@ -133,6 +137,7 @@ export const Switch = ({
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
+        aria-disabled={ariaDisabled || undefined}
       />
     </ArkSwitch.Root>
   );

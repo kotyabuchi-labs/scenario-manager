@@ -50,6 +50,18 @@ export const Disabled: Story = {
 };
 
 /**
+ * 使えないが、フォーカスは受け取って理由を読み上げる
+ */
+export const AriaDisabled: Story = {
+  name: '無効（フォーカスできる）',
+  args: {
+    ariaDisabled: true,
+    checked: false,
+    children: 'ラベル',
+  },
+};
+
+/**
  * 無効 + オン状態
  */
 export const DisabledOn: Story = {

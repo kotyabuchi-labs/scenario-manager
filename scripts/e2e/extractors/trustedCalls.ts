@@ -57,6 +57,8 @@ const packages = {
   '@supabase/ssr': /\/node_modules\/@supabase\/ssr\//u,
 };
 
+/** 外部の認証の画面へ移る auth-js の関数 */
+const OAUTH_STARTERS = ['signInWithOAuth', 'linkIdentity'];
 const REACT_STATE_HOOKS = ['useState', 'useOptimistic'];
 const NUQS_STATE_HOOKS = ['useQueryState', 'useQueryStates'];
 const EVENT_METHODS = ['preventDefault', 'stopPropagation'];
@@ -1043,7 +1045,7 @@ export const createTrustedCalls = (
     );
   };
   /**
-   * `X.auth.signInWithOAuth(…)` で、X が const で受けた値で、
+   * `X.auth.signInWithOAuth(…)`・`X.auth.linkIdentity(…)` で、X が const で受けた値で、
    * return がすべて createBrowserClient の自作の関数から作った client のときだけ、外部の認証への遷移とみなす。
    */
   const isOAuthSignIn = (call: ts.CallExpression) => {
@@ -1051,7 +1053,7 @@ export const createTrustedCalls = (
     if (
       !ts.isPropertyAccessExpression(value) ||
       value.questionDotToken ||
-      value.name.text !== 'signInWithOAuth' ||
+      !OAUTH_STARTERS.includes(value.name.text) ||
       !isDirectCall(call) ||
       !call.arguments.every(isNonFunctionArgument) ||
       !isPackageClassMember(value.name, ['GoTrueClient'], AUTH_JS)
@@ -1080,7 +1082,7 @@ export const createTrustedCalls = (
     const returns = returnExpressions(factory);
     return returns.length > 0 && returns.every(isBrowserClientCall);
   };
-  /** `window.open(data.url, …)` で、data が const の分割代入で受けた OAuth の開始の結果のときだけ許す。 */
+  /** `window.open(data.url, …)` で、data が const の分割代入で受けた OAuth の開始の結果のときと、空の行き先のときだけ許す。 */
   const isOAuthPopup = (call: ts.CallExpression, value: ts.Expression) => {
     if (
       !ts.isPropertyAccessExpression(value) ||
@@ -1095,6 +1097,8 @@ export const createTrustedCalls = (
       return false;
     const argument = call.arguments[0];
     const url = isNil(argument) ? undefined : unwrapExpression(argument);
+    // 行き先が決まる前に、止められないよう先に開くウィンドウ
+    if (!isNil(url) && ts.isStringLiteral(url) && url.text === '') return true;
     if (
       isNil(url) ||
       !ts.isPropertyAccessExpression(url) ||

@@ -27,6 +27,38 @@ export const section_heading = css({
   gap: '2',
 });
 
+export const discord_header = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '3',
+  minW: '0',
+  minH: '11',
+  '& > h2': { flexShrink: '0' },
+});
+
+/** 長い名前は省略する。アカウントの欄では折り返して全部を出す */
+export const discord_account = css({
+  minW: '0',
+  color: 'text.secondary',
+  fontSize: 'sm',
+  truncate: true,
+});
+
+/** 「Discord連携」の節の中の、設定ごとの見出し */
+export const discord_itemTitle = css({
+  color: 'text.title',
+  fontSize: 'md',
+  fontWeight: 'semibold',
+});
+
+export const discordDm = css({ display: 'grid', gap: '4' });
+
+/** 見出しの横に保存の結果を出す段と、スイッチの位置をそろえる */
+export const discordDm_unlinkedSwitch = css({ md: { gridColumn: '3' } });
+
+export const hiddenText = css({ srOnly: true });
+
 /** 見出しとスイッチの段。保存の結果は、幅があれば見出しの横、狭ければ下に出す */
 export const discordDm_header = css({
   display: 'grid',
@@ -123,24 +155,24 @@ export const account_row = css({
   '& > dt': { color: 'text.secondary' },
 });
 
-export const account_login = css({
+/** 連携が済むと「連携」が消えるので、行でもフォーカスを受け取る */
+export const loginMethod_row = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '2',
+  gap: '3',
+  minH: '11',
+  borderRadius: 'sm',
+  _focusVisible: { outline: 'focusRing' },
 });
 
-export const account_icon = css({
-  display: 'grid',
-  placeItems: 'center',
-  flexShrink: '0',
-  w: '8',
-  h: '8',
-  borderRadius: 'xl',
-  bg: 'brand.discord',
-  color: 'icon.white',
+export const loginMethod_text = css({ flex: '1', display: 'grid', minW: '0' });
+
+export const loginMethod_account = css({
+  color: 'text.secondary',
+  fontSize: 'xs',
 });
 
-export const discordDm_status = cva({
+export const settings_status = cva({
   base: {
     display: 'inline-flex',
     alignItems: 'center',

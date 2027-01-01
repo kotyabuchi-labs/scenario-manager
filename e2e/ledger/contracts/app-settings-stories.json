@@ -32,7 +32,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxのアプリ設定のStoryで、目次は左、設定の4つの欄は右に並び、目次の各項目がそれぞれの欄へのリンクになっている。",
+        "expectation": "1920pxのアプリ設定のStoryで、目次は左、設定の欄は右に並び、目次の各項目がそれぞれの欄へのリンクになっている。",
         "basis": [
           "src/components/blocks/SectionToc/SectionToc.tsx",
           "src/app/(main)/settings/SettingsPage.stories.tsx",
@@ -103,7 +103,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:48f3fd446a11c6cdb760d887a863e91beb044304fba5ce9d95e4f88e9b54339c",
+    "target": "surface:d545e7bcbc4213df2cf1a016374c12709ad723d1cf6870c99ac42a055c5cfc36",
     "classification": "support",
     "requirements": [
       {
@@ -136,7 +136,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:abd4d6ee3ea79ad11d803ddf5016ccc7984b5be2c59fbbc5d0a92513ba877f26",
+    "target": "surface:cac6c9562d0567523959d1bebc1161d477d151a3bfa4560d709d56e110f57412",
     "classification": "support",
     "requirements": [
       {
@@ -169,7 +169,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:c1a60e13df8fd3c42b27f5561da891a020e94fa77fc63fc598d8441babca82f7",
+    "target": "surface:68273a059ae6741f6d962dca14f9885b97d6fd810934a6bc06c150d2bd20e9bf",
     "classification": "support",
     "requirements": [
       {
@@ -202,7 +202,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:d32cb25d5ffa7830c036c9616488de8ac6f8bd241e0afbf9865a2c203dd6bb35",
+    "target": "surface:971dfbdb5a26d4bb71305054c659bfb2faeeae482039d320fea5d12ac43db2ed",
     "classification": "support",
     "requirements": [
       {
@@ -227,6 +227,138 @@
             "project": "",
             "runtime": "storybook",
             "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6b8fbb9e728e83e248841734ec8f239a42c757822a7df0fd20b4d617d586460a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "Discord未連携のアプリ設定のStoryを1920pxと390pxで開くと、「Discord連携」の欄に「Discordを連携」が出る。押して認証を始められないと、その欄にだけ失敗の知らせが出て、ボタンにフォーカスが残る。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordSection.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:18033fb9c8949a23566f55daa12b9c98cb64880c9c3c2821152ba6081b70b95d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "Discord未連携のアプリ設定のStoryを1920pxと390pxで開くと、「DM通知」のスイッチはオフで、押せない状態として示される。押しても切り替わらない。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordDmUnlinked.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ae72ec9c307196d516b872aff79edda7bd6dc9ed64de7633bdecc952350fdec2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "Discord未連携のアプリ設定のStoryを1920pxと390pxで開くと、「アカウント」の欄のDiscordの行に「Discordを連携」が出る。押して認証を始められないと、その欄にだけ失敗の知らせが出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/AccountSection.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:56289ccd48947c1d1a64658ac79cd0c5a997660a0998374c3f23c8a2f7bcea92",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "Google未連携のアプリ設定のStoryを1920pxと390pxで開くと、「アカウント」の欄のGoogleの行に「Googleを連携」が出る。押して認証を始められないと、その欄にだけ失敗の知らせが出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/AccountSection.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-390",
             "actorBindings": []
           }
         ]

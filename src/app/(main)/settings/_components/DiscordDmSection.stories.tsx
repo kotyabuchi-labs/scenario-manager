@@ -12,14 +12,18 @@ import type { DiscordDmKind } from './schema';
 const meta = {
   title: 'Pages/Settings/アプリ設定/Components/DiscordDmSection',
   component: DiscordDmSection,
-  args: { discordDmEnabled: false, discordDmOptOuts: [] as DiscordDmKind[] },
+  args: {
+    discordDmEnabled: false,
+    discordDmOptOuts: [] as DiscordDmKind[],
+    inputId: 'discord-dm',
+  },
 } satisfies Meta<typeof DiscordDmSection>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 const toggle: NonNullable<Story['play']> = async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole('switch', { name: 'Discord DM通知' }));
+  await userEvent.click(canvas.getByRole('switch', { name: 'DM通知' }));
 };
 
 export const Default: Story = { name: '既定' };
@@ -48,7 +52,7 @@ export const Saving: Story = {
   play: async (context) => {
     await toggle(context);
     await expect(
-      context.canvas.getByRole('switch', { name: 'Discord DM通知' }),
+      context.canvas.getByRole('switch', { name: 'DM通知' }),
     ).toBeChecked();
   },
 };
