@@ -773,6 +773,10 @@
   reason: 2026-12-19 にユーザーが決めた。画面で隠すだけでは、API を直接呼べば読めてしまう
   rejected:
     - 画面で隠すだけにする: 直接の呼び出しで読めてしまう
+- id: sessions.decision.detail-completion-note-removed
+  status: accepted
+  decision: 完了のダイアログの完了メモの約束（`sessions.detail.complete.done`・`sessions.detail.input.limit-completion-note`）をやめ、結果と振り返りに替える
+  reason: "`sessions.decision.recap-replaces-completion-note`（requirements-sessions-recap.md）のとおり"
 - id: sessions.decision.detail-error-messages
   status: accepted
   decision: 競合と許されない遷移のエラーは、利用者が次に何をすればよいか分かる日本語の文で出す。内部の値（フェーズの英字の名前など）は出さない

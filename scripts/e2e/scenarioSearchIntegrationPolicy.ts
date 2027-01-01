@@ -227,6 +227,23 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     'confirmed-player': 'confirmed-player',
     outsider: 'outsider',
   },
+  'session-recap-read': {
+    anonymous: 'anonymous',
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+    'confirmed-player': 'confirmed-player',
+    outsider: 'outsider',
+  },
+  'session-recap-save': {
+    'creator-only': 'creator-only',
+    'keeper-only': 'keeper-only',
+  },
+  'session-recap-denied': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+    'confirmed-player': 'confirmed-player',
+  },
+  'session-recap-invalid': { 'creator-only': 'creator-only' },
   'session-keeper-approval': { 'creator-only': 'creator-only' },
   'session-keeper-replaced': {
     'creator-only': 'creator-only',

@@ -6,6 +6,7 @@ import type {
   UserReview,
 } from '../../../scenarios/[id]/interface';
 import type { HistorySession, SessionDetail, User } from '../../interface';
+import type { SessionRecapValues } from './schema';
 
 type EndedPhase = Extract<
   SessionDetail['sessionPhase'],
@@ -35,6 +36,12 @@ type OwnScenarioReview = {
   sessionId: SessionDetail['gameSessionId'] | undefined;
 };
 
+/** 結果と振り返り。書かれていない欄は空の文字 */
+type SessionRecap = SessionRecapValues & {
+  /** 主催者で、書く・直すことができるか */
+  canEdit: boolean;
+};
+
 type EndedSessionView = Pick<
   SessionDetail,
   'gameSessionId' | 'sessionName' | 'completedAt'
@@ -51,8 +58,10 @@ type EndedSessionView = Pick<
   participants: ConfirmedParticipant[];
   viewerRole: ParticipantRole | null;
   currentUserId: User['userId'] | null;
+  /** 見られない人・完了していないセッション・書かれていないものを読むだけの人では null */
+  recap: SessionRecap | null;
   /** 自分のレビュー。書けない人とセッションでは null、読み込めなかったときは unavailable */
   ownReview: OwnScenarioReview | 'unavailable' | null;
 };
 
-export type { EndedSessionView, OwnScenarioReview };
+export type { EndedSessionView, OwnScenarioReview, SessionRecap };

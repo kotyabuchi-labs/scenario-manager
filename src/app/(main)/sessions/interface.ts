@@ -53,10 +53,14 @@ type TimelineEvent = {
   description: string;
 };
 
-// セッション詳細ページ用の統合型。GMメモは主催者以外には null、キャラシの URL は主催者と本人以外には null。
+// セッション詳細ページ用の統合型。GMメモは主催者以外には null、キャラシの URL は主催者と本人以外には null。結果と振り返りは履歴の詳細だけが読む。
 type SessionDetail = Omit<
   GameSession,
-  'completionNote' | 'cancelReason' | 'creatorRemovedAt'
+  | 'completionNote'
+  | 'cancelReason'
+  | 'creatorRemovedAt'
+  | 'recapResult'
+  | 'recapBody'
 > & {
   scenario:
     | (Scenario & {

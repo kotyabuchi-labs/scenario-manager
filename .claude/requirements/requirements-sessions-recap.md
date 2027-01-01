@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
-- 関連する計画: [session-recap](../../docs/plans/session-recap.md)
+- 関連する計画: session-recap（4130a71f）
 
 ## 1. 目的
 
@@ -122,6 +122,14 @@
   kind: constraint
   status: active
   statement: 振り返りは2000文字まで。2000文字を超えた入力の保存はサーバーが受け付けず、どちらも変わらない
+- id: sessions.recap.input.trim
+  kind: constraint
+  status: active
+  statement: 結果と振り返りは前後の空白を除いて保存され、空白だけの入力は書かれていないものとして扱われる
+- id: sessions.recap.input.result-enter
+  kind: behavior
+  status: active
+  statement: 結果の欄で Enter を押すと、送信されずに振り返りの欄へ移る
 - id: sessions.recap.error.save
   kind: behavior
   status: active
@@ -169,6 +177,14 @@
   reason: 完了メモは保存されるだけで、どの画面にも表示されていなかった（2027-01-02 にユーザーが決めた）。主催者だけの覚え書きは、セッション詳細の GMメモに書ける
   rejected:
     - 完了メモを残す: 3つの欄が並び、何をどこに書けばよいか迷う
+- id: sessions.decision.recap-load-failure
+  status: accepted
+  decision: 結果と振り返りを読み出せないときは、履歴の詳細全体を読み込み失敗にする
+  reason: 節だけを隠すと、書かれていないのか読めなかったのかが分からず、主催者が空だと思って上書きしうる
+- id: sessions.decision.recap-last-write-wins
+  status: accepted
+  decision: 主催者が2人で同時に直したときは、あとから保存したほうを残す。編集の競合は検査しない
+  reason: 終わったあとに同じ人数で書き合う場面はまれで、あとから何度でも直せる
 ```
 
 ## 10. 未決定事項

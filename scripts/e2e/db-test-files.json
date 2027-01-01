@@ -174,6 +174,10 @@
       "reason": "シナリオ検索の専用fixtureと利用者JWTで、募集中以外の申請・重ねての申請・他人の参加の書き換えの拒否と、辞退できる状態、締め切り後も残る申請を検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/history/[id]/__tests__/sessionRecap.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、終わったセッションの結果と振り返りを主催者と参加が確定した人にだけ返すことと、保存するActionの保存・拒否・入力とフェーズの検証を確かめる。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/sessionPrivateFields.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと5つの立場のJWT・匿名で、主催者だけの値、主催者と本人だけの値、申請中の参加の行の読み出しの範囲を検証する。"
     },
@@ -458,6 +462,10 @@
     {
       "path": "src/components/blocks/FeedbackModal/__tests__/actions.test.ts",
       "reason": "Supabase SDKは認証エラーの型を作るためだけに使い、認証とDBの応答はすべて差し替える。"
+    },
+    {
+      "path": "src/app/(main)/sessions/history/[id]/__tests__/recapAdapter.test.ts",
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに振り返りの読み書きの失敗を検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/privateFieldsFailure.test.ts",

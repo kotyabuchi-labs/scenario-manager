@@ -125,7 +125,7 @@ export const SessionReviewSection = ({
     <section
       ref={sectionRef}
       id={ENDED_SESSION_SECTION_IDS.review}
-      className={styles.review_root}
+      className={styles.section_root}
       aria-labelledby={titleId}
       tabIndex={-1}
     >

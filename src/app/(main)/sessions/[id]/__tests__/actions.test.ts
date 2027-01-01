@@ -220,7 +220,11 @@ describe('基本情報の保存・フェーズの変更・完了の競合', () =
         {
           sessionPhase: 'IN_PROGRESS',
           message: stale,
-          run: () => completeSessionAction('session-1', 'old-updated-at', {}),
+          run: () =>
+            completeSessionAction('session-1', 'old-updated-at', {
+              result: '',
+              body: '',
+            }),
         },
       ]) {
         vi.resetAllMocks();

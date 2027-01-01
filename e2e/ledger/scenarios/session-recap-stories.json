@@ -1,0 +1,58 @@
+[
+  {
+    "scenarioId": "session-recap-stories",
+    "title": "過去のセッションの詳細での結果と振り返りの編集（Storybook）",
+    "cases": [
+      {
+        "caseId": "storybook-session-recap-edit",
+        "title": "過去のセッションの詳細で、主催者は結果と振り返りを直せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-history-detail-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:ae62aa0976ae5b646d41dbe8298c685f9a6c8fb2c10827e9181cea8b31051998",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3f7c593a088ed22b169bd3dff5296fbe3225de929a23d9b7cc69f83161b71509",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b7528653af6acad0fad4a5f0b5bb2e3f1cdaca308e8037ef9eafdddc32130672",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:abd65ca4fbd5be1f14670cbeec922409f7e4425885f190298b0604e65256e2e0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1d2a08da57abf77b16849aa5370b816cb0ccd5f3957988707ef4a7441110427d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:69a03bcd62dd50b3bfa90d8898ab55b4a3766d0cd8cbb0369e32b89331931e3f",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

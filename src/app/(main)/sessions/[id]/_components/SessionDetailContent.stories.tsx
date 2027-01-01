@@ -251,7 +251,7 @@ export const InProgress: Story = {
 };
 
 /**
- * 完了フェーズ。完了メモあり。
+ * 完了フェーズ。
  */
 export const Completed: Story = {
   name: '完了',

@@ -129,6 +129,10 @@
   reason: 遊び終わった人がそのまま書き始められるようにするため（Issue 17 の決定と、承認済みのモック）
   rejected:
     - シナリオ詳細と同じくボタンからダイアログを開く: 書く前の一手間が増える
+- id: sessions.decision.history-toc-sections
+  status: accepted
+  decision: 目次は、レビューの節があるときだけの固定の2項目（`sessions.history.detail.toc`）をやめ、表示されている節だけを並べる
+  reason: 「振り返り」の節が加わり、節の有無の組み合わせが増えた
 ```
 
 ## 10. 未決定事項
