@@ -2,7 +2,10 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
-import { channelDeletionTarget } from '@/lib/channelDeletionTarget';
+import {
+  CHANNEL_PERMISSION_GUIDE,
+  channelDeletionTarget,
+} from '@/lib/channelDeletionTarget';
 
 import type { SessionChannelTemplateView } from '../../../interface';
 
@@ -38,7 +41,9 @@ const describeDeletion = ({
   }
   return {
     state: 'failed',
-    message: `${channelDeletionTarget(template.channelCount)}を削除できませんでした。Bot の権限を確かめてください。`,
+    // 何が残ったかは札で見えるので、読み上げだけに足す
+    subject: `${channelDeletionTarget(template.channelCount)}を削除できませんでした。`,
+    message: CHANNEL_PERMISSION_GUIDE,
   } as const;
 };
 
@@ -47,6 +52,9 @@ export const DeletionNotice = (props: DeletionNoticeProps) => {
   const notice = describeDeletion(props);
   return (
     <output className={styles.deletionNotice({ state: notice.state })}>
+      {'subject' in notice && (
+        <span className={styles.deletionNotice_subject}>{notice.subject}</span>
+      )}
       {notice.message}
     </output>
   );

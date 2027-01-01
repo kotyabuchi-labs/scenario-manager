@@ -4495,6 +4495,16 @@
       "base": "b900c0946c012ad03d8b25c5c748c6b605cd22f0",
       "policy": [
         {
+          "deltaId": "f6f3c83b1a9f6220e336cbbc250af2cc14aeb1ca1b5d64fe1e3ab4cdb64a6281",
+          "reason": "一部が残ったときに「作成済み」へ戻す約束をやめ、残った数の札と「残りを削除」を出す約束（error.remaining）に置き換えた。同じ失敗を同じコンポーネントのテストで確かめる",
+          "reference": ".claude/requirements/requirements-sessions-channel-delete.md の sessions.decision.channel-delete-remaining"
+        }
+      ]
+    },
+    {
+      "base": "a1a6a443bda45cf61bdc3581107224135dc06fdc",
+      "policy": [
+        {
           "deltaId": "051d7c191eddb016ebe13fce4d6f984238fe1f3096a44a1a2d29ec439a5f2ccb",
           "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
           "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"

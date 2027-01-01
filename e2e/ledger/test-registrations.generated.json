@@ -10750,7 +10750,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-delete.spec.ts\",[\"チャンネルの削除を確認からキーボードだけで行え、失敗も完了も読み上げられる\"],0]",
       "profile": "storybook",
-      "fingerprint": "30771640a6041aa42fb792c70fc06e01bdf6fdb67d91ce5e6205e9a22afbd696",
+      "fingerprint": "ed1f3430b373ced76a734f9c71304798e7981900fc9a143d59105a88782b02a7",
       "serialGroup": null,
       "caseId": "storybook-session-channel-delete",
       "variant": "manager-1920",

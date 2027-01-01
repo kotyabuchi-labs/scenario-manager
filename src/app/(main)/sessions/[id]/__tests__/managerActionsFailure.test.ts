@@ -140,7 +140,7 @@ const channelDeletion = {
   rpc: '/rpc/request_session_channel_deletion',
   done: null,
   failed: err({
-    message: '削除できませんでした。時間をおいてもう一度お試しください。',
+    message: 'チャンネルを削除できませんでした',
   }),
   log: `チャンネルの削除の依頼のエラー（sessionId: ${SESSION_ID}）`,
   unreadable: null,

@@ -94,7 +94,10 @@ describe('作者の操作', () => {
     const { user, dialog, content, input, confirm } = await openDeleteDialog();
 
     expect(dialog).toHaveAccessibleDescription(
-      `「${authorFeedback.title}」を削除します。 この操作は取り消せません。 関連する投票・コメントもすべて削除されます。`,
+      `「${authorFeedback.title}」を削除します。`,
+    );
+    expect(within(dialog).getByRole('textbox')).toHaveAccessibleDescription(
+      'この操作は取り消せません。 関連する投票・コメントもすべて削除されます。',
     );
     expect(
       content.getByText('関連する投票・コメントもすべて削除されます。'),

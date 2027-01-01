@@ -148,8 +148,9 @@ describe('ConfirmDialog', () => {
 
     expect(content.getByText('この操作は取り消せません。')).toBeVisible();
     expect(content.getByText(warning)).toBeVisible();
-    expect(dialog).toHaveAccessibleDescription(
-      `${description} この操作は取り消せません。 ${warning}`,
+    expect(dialog).toHaveAccessibleDescription(description);
+    expect(confirmation).toHaveAccessibleDescription(
+      `この操作は取り消せません。 ${warning}`,
     );
     expect(content.getAllByRole('textbox')).toEqual([reason, confirmation]);
     expect(confirmation).toHaveAttribute('placeholder', confirmText);

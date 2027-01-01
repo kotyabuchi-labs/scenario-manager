@@ -95,6 +95,10 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
   kind: behavior
   status: active
   statement: 「/channels-delete」のセッションの欄には、実行した人が主催し、そのサーバーに作成済みのチャンネルがあるセッションだけが、終了・中止したものも含めて候補に出て、名前で絞り込める
+- id: sessions.channel-delete.command.schedule
+  kind: behavior
+  status: active
+  statement: 「/channels-delete」の候補と確認には、セッションの名前に続けて日本時間の日程（未定なら日程未定、今年以外なら年も）が出て、名前が長くても日程は省かれない
 - id: sessions.channel-delete.command.confirm
   kind: behavior
   status: active
@@ -110,7 +114,15 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
 - id: sessions.channel-delete.command.result
   kind: behavior
   status: active
-  statement: 確認の「削除する」を押すと、返信が削除していることに書き換わってボタンが消え、1回の処理で削除が終わるか権限が足りずに止まると、結果に書き換わる
+  statement: 確認の「削除する」を押すと、返信が削除していることとセッション詳細へのリンクに書き換わって確認のボタンが消え、1回の処理で削除が終わるか権限が足りずに止まると、結果に書き換わる
+- id: sessions.channel-delete.command.remaining
+  kind: behavior
+  status: active
+  statement: 削除が止まったときの返信の「残りを削除」を押すと、残っているチャンネルの数を示す確認が出て、「削除する」を押すと残りが消える
+- id: sessions.channel-delete.command.unconfirmed
+  kind: behavior
+  status: active
+  statement: 確認の「削除する」を押したあと、削除の依頼の返事が届かなければ、Bot が1回だけ頼み直し、受け付けられれば削除が進む
 ```
 
 ## 6. 業務ルールと不変条件
@@ -160,9 +172,17 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
   kind: behavior
   status: active
   statement: ほかの主催者が先に消し終えていたときに削除を実行すると、確認が閉じ、構成を選ぶ欄に変わる
-- id: sessions.channel-delete.error.stopped
+- id: sessions.channel-delete.error.unconfirmed
   kind: behavior
   status: active
+  statement: 削除を頼んだ返事が途切れると、画面が1回だけ頼み直し、それでも返事が無ければ、確認を開いたまま、削除できたか確認できなかったことが表示され、もう一度実行できる
+- id: sessions.channel-delete.error.remaining
+  kind: behavior
+  status: active
+  statement: Bot の権限が足りないか、10分たっても消し終わらなかったとき、札が残ったチャンネルの数（カテゴリだけならそのこと）に変わり、Bot の権限を確かめることが表示され、「残りを削除」からもう一度頼める
+- id: sessions.channel-delete.error.stopped
+  kind: behavior
+  status: retired
   statement: Bot の権限が足りないか、10分たっても消し終わらなかったとき、作成済みの表示に戻り、残ったチャンネルの数と Bot の権限を確かめることが表示され、もう一度削除を頼める
 ```
 
@@ -171,6 +191,10 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
   kind: behavior
   status: active
   statement: そのサーバーにチャンネルが無いセッションか、削除中のセッションで「/channels-delete」を実行すると、確認は開かず、チャンネルが無いことか削除中であることが返信に表示される
+- id: sessions.channel-delete.error.command-unavailable
+  kind: behavior
+  status: active
+  statement: 削除を始める前に DB を読めなければ、何も消えず、通信できなかったことと削除が始まっていないことが返信に表示される
 ```
 
 ## 8. 非機能要件
@@ -179,7 +203,7 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
 - id: sessions.channel-delete.a11y.dialog
   kind: constraint
   status: active
-  statement: 削除の確認はキーボードだけで操作でき、開くと入力欄に、閉じると開いたボタンにフォーカスが移り、削除の完了と失敗は支援技術に読み上げられる
+  statement: 削除の確認はキーボードだけで操作でき、開くと入力欄に、キャンセルすると開いたボタンに、実行すると節の見出しにフォーカスが移り、削除の完了と失敗は支援技術に読み上げられる
 - id: sessions.channel-delete.limit.requests
   kind: constraint
   status: active
@@ -229,6 +253,20 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
   status: accepted
   decision: セッション詳細で削除を頼むとき、画面を開いたあとにチャンネルが作り直されていたかは確かめず、いま作成済みのものを消す。コマンドの確認は、作り直されていたら消さない
   reason: 画面の確認は開いてすぐに語を入力して実行するので、ずれが起きにくい。コマンドの返信はあとからでもボタンを押せるので、確認した対象と違うものを消しうる
+- id: sessions.decision.channel-delete-remaining
+  status: accepted
+  decision: 一部が残ったときは「作成済み」と見せず、残った数の札と「残りを削除」を出す（error.stopped をやめて error.remaining にした）。Discord の「残りを削除」も、押すと確認を出し直してから消す
+  reason: 「作成済み」のままだと、削除が失敗したことが札から分からない。コマンドからの削除はボタンで承認して初めて消す決まり（2026-12-31 のユーザーの判断）に、残りの削除もそろえる
+- id: sessions.decision.channel-delete-unconfirmed
+  status: accepted
+  decision: 削除を頼んだ返事が届かないときは、利用者に確かめさせず、アプリと Bot が同じ依頼をもう一度送って確かめる
+  reason: 依頼は重ねて送っても最初のまま変わらないので、頼み直せば「始まっているか」を確かめるのと、始まっていなければ始めるのが1回で済む
+  rejected:
+    - 状態を読んでから決める: 読んだあとに頼み直すことになり、手順が増えるだけで結果は同じ
+- id: sessions.decision.channel-delete-schedule
+  status: accepted
+  decision: 「/channels-delete」の候補と確認に日程を付ける
+  reason: 同じ名前のセッションが並ぶと、消す対象を取り違えうる
 ```
 
 ## 10. 未決定事項
