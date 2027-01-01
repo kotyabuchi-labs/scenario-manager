@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （`LoginGoogle`・`AppSettingsGoogle`・`LoginGoogleMobile`・`SessionDiscordUnlinked`。ログインの案内と設定の行は `DialogsAccount`・`HomeGuest`・`AppSettings`・`FailureNotices` も同じ形に直した）
-- 関連する計画: [google-login](../../docs/plans/google-login.md)
+- 関連する計画: google-login（c5d38d33）
 
 ## 1. 目的
 
