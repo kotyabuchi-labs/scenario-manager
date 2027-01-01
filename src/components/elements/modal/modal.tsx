@@ -38,7 +38,7 @@ type ModalProps = Pick<
   /** ダイアログの外に出すもの。ダイアログを閉じている間も描く。 */
   outside?: ReactNode;
   description?: ReactNode;
-  alert?: string | null;
+  alert?: ReactNode;
   /** alert の文の下に置く、次の行動のボタン */
   alertAction?: ReactNode;
   /** 開いたあとに状態が変わり、閉じるボタンへフォーカスを移したいときに使う。 */

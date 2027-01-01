@@ -3,24 +3,35 @@
 import { useMemo, useState, useTransition } from 'react';
 import { PencilSimple, Trash } from '@phosphor-icons/react/ssr';
 import { useRouter } from 'next/navigation';
+import { isNil } from 'ramda';
 
-import { deleteFeedbackAction } from '../../actions';
+import {
+  deleteFeedbackAction,
+  deleteFeedbackAsModeratorAction,
+} from '../../actions';
+import {
+  DELETE_FAILED_SUMMARY,
+  DELETE_UNCONFIRMED_MESSAGE,
+} from '../../messages';
+import { DELETE_DIALOG } from './deleteDialog';
+import { ModeratorDeleteDialog } from './ModeratorDeleteDialog';
 import * as styles from './styles';
 
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { FeedbackModal } from '@/components/blocks/FeedbackModal';
 import { Button } from '@/components/elements/button/button';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import {
+  saveFailureMessage,
+  UNKNOWN_SAVE_OUTCOME,
+} from '@/lib/saveFailureMessage';
 
 import type { FeedbackFormValues } from '@/components/blocks/FeedbackModal/schema';
-
-const DELETE_ERROR_MESSAGE =
-  '投稿を削除できませんでした。時間をおいて再度お試しください';
-const DELETE_CONFIRM_TEXT = '削除する';
 
 type ActionSectionProps = {
   feedbackId: string;
   isAuthor: boolean;
+  isModerator: boolean;
   status: string;
   feedback: {
     category: string;
@@ -32,6 +43,7 @@ type ActionSectionProps = {
 export const ActionSection = ({
   feedbackId,
   isAuthor,
+  isModerator,
   status,
   feedback,
 }: ActionSectionProps) => {
@@ -39,6 +51,8 @@ export const ActionSection = ({
   const [isPending, startTransition] = useTransition();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  /** 運営の削除で応答が返らず、消えたかどうかが分からない */
+  const [isDeleteUnconfirmed, setIsDeleteUnconfirmed] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const { addMessage } = useSystemMessageActions();
 
@@ -52,25 +66,34 @@ export const ActionSection = ({
     [feedbackId, feedback.category, feedback.title, feedback.description],
   );
 
-  if (!isAuthor) return null;
-
-  const canEdit = status === 'NEW' || status === 'TRIAGED';
-  const canDelete = status === 'NEW';
+  const canEdit = isAuthor && (status === 'NEW' || status === 'TRIAGED');
+  const canDeleteOwn = isAuthor && status === 'NEW';
+  const canDelete = canDeleteOwn || isModerator;
 
   if (!canEdit && !canDelete) return null;
 
-  const handleDelete = () => {
+  /** 理由は、運営として削除するときだけ渡す。 */
+  const handleDelete = (reason?: string) => {
     if (isPending) return;
     setDeleteError(null);
     startTransition(async () => {
       try {
-        const result = await deleteFeedbackAction(feedbackId);
+        const result = isNil(reason)
+          ? await deleteFeedbackAction(feedbackId)
+          : await deleteFeedbackAsModeratorAction(feedbackId, reason);
         if (!result.success) {
-          setDeleteError(DELETE_ERROR_MESSAGE);
+          setDeleteError(
+            'reason' in result.error
+              ? saveFailureMessage(DELETE_FAILED_SUMMARY, result.error)
+              : result.error.message,
+          );
           return;
         }
       } catch {
-        setDeleteError(DELETE_ERROR_MESSAGE);
+        setDeleteError(
+          isNil(reason) ? UNKNOWN_SAVE_OUTCOME : DELETE_UNCONFIRMED_MESSAGE,
+        );
+        setIsDeleteUnconfirmed(!isNil(reason));
         return;
       }
 
@@ -108,6 +131,7 @@ export const ActionSection = ({
             size="sm"
             onClick={() => {
               setDeleteError(null);
+              setIsDeleteUnconfirmed(false);
               setIsDeleteModalOpen(true);
             }}
             aria-label="このフィードバックを削除"
@@ -116,19 +140,31 @@ export const ActionSection = ({
             削除
           </Button>
 
-          <ConfirmDialog
-            tone="critical"
-            open={isDeleteModalOpen}
-            onOpenChange={(d) => setIsDeleteModalOpen(d.open)}
-            title="フィードバックを削除しますか？"
-            description={`「${feedback.title}」を削除します。`}
-            warning="関連する投票・コメントもすべて削除されます。"
-            confirmText={DELETE_CONFIRM_TEXT}
-            confirmLabel={DELETE_CONFIRM_TEXT}
-            onConfirm={handleDelete}
-            pending={isPending}
-            error={deleteError}
-          />
+          {canDeleteOwn ? (
+            <ConfirmDialog
+              tone="critical"
+              title={DELETE_DIALOG.title}
+              warning={DELETE_DIALOG.warning}
+              confirmText={DELETE_DIALOG.confirmText}
+              confirmLabel={DELETE_DIALOG.confirmText}
+              open={isDeleteModalOpen}
+              onOpenChange={(d) => setIsDeleteModalOpen(d.open)}
+              description={DELETE_DIALOG.description(feedback.title)}
+              onConfirm={() => handleDelete()}
+              pending={isPending}
+              error={deleteError}
+            />
+          ) : (
+            <ModeratorDeleteDialog
+              open={isDeleteModalOpen}
+              onOpenChange={(d) => setIsDeleteModalOpen(d.open)}
+              feedbackTitle={feedback.title}
+              onConfirm={handleDelete}
+              pending={isPending}
+              error={deleteError}
+              unconfirmed={isDeleteUnconfirmed}
+            />
+          )}
         </>
       )}
     </div>

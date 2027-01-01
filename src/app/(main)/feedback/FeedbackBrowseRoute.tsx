@@ -21,6 +21,7 @@ export const FeedbackBrowseRoute = async () => {
   return (
     <FeedbackBrowse
       viewerId={viewer.success ? viewer.data.userId : null}
+      isModerator={viewer.success && viewer.data.isModerator}
       counts={counts.success ? counts.data : null}
     />
   );

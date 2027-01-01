@@ -33,3 +33,10 @@ export const deleteFeedbackAction = fn<typeof Actions.deleteFeedbackAction>(
     return ok(undefined);
   },
 );
+
+export const deleteFeedbackAsModeratorAction = fn<
+  typeof Actions.deleteFeedbackAsModeratorAction
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});

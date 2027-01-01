@@ -81,8 +81,8 @@ describe('親削除による記録外の行変更を防ぐ', () => {
     );
     expect(
       expected.filter((reference) => reference.parent !== 'feedbacks'),
-    ).toHaveLength(36);
-    expect(expected).toHaveLength(41);
+    ).toHaveLength(38);
+    expect(expected).toHaveLength(43);
   });
 
   it('未記録participantを残し、session削除とscenarioのSET NULLを止める', async () => {

@@ -87,6 +87,7 @@ export const FeedbackDetail = ({
           <ActionSection
             feedbackId={feedback.feedbackId}
             isAuthor={isAuthor}
+            isModerator={isModerator}
             status={displayFeedback.status}
             feedback={{
               category: feedback.category,

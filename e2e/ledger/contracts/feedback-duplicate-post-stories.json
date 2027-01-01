@@ -1,0 +1,35 @@
+[
+  {
+    "target": "surface:88d06aa9b7c0b40cb093c90c909a749fa858f7fb7ff550dceb7079d3bb47ebc3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxと390pxの、直前の投稿とほぼ同じで送れなかったStoryで、入力を保ったまま警告の中に直前の投稿の題名のリンクが出て、行き先がその投稿の詳細（/feedback/<ID>）で、新しいタブで開き、元のウィンドウを参照しない指定になっている。",
+        "basis": [
+          "src/components/blocks/FeedbackModal/FeedbackModal.stories.tsx",
+          ".storybook/tests/feedback-duplicate-post.spec.ts",
+          "src/components/blocks/FeedbackModal/DuplicatePostAlert.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

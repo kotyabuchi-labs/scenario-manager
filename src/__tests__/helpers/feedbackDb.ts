@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 
 import { isVotingOpen } from '@/app/(main)/feedback/helpers';
 
+import type { FeedbackDeletion } from '@/app/(main)/(moderation)/feedback/deletions/interface';
 import type {
   FeedbackDetail,
   FeedbackWithUser,
@@ -18,7 +19,11 @@ type Row = Record<string, unknown>;
 type Viewer = { userId: string; role: UserRole; nickname: string };
 type Post = FeedbackWithUser &
   Partial<Pick<FeedbackDetail, 'comments' | 'statusHistory'>>;
-type TableName = 'feedbacks' | 'feedback_votes' | 'feedback_comments';
+type TableName =
+  | 'feedbacks'
+  | 'feedback_votes'
+  | 'feedback_comments'
+  | 'feedback_deletions';
 type FeedbackDbState = {
   /** 閲覧者。null なら未ログイン */
   viewer: Viewer | null;
@@ -34,7 +39,12 @@ type FeedbackDbState = {
 const DB_URL = 'https://supabase.example.test';
 const EMPTY: FeedbackDbState = {
   viewer: null,
-  tables: { feedbacks: [], feedback_votes: [], feedback_comments: [] },
+  tables: {
+    feedbacks: [],
+    feedback_votes: [],
+    feedback_comments: [],
+    feedback_deletions: [],
+  },
 };
 let state = EMPTY;
 
@@ -54,10 +64,11 @@ const toSnakeKeys = (value: unknown): unknown => {
 /** テストごとの投稿と閲覧者を入れる。投稿の hasVoted は、閲覧者の票として入れる。 */
 export const seedFeedbackDb = ({
   posts,
+  deletions = [],
   viewer,
   respond,
   isAuthDown,
-}: { posts: Post[] } & Pick<
+}: { posts: Post[]; deletions?: FeedbackDeletion[] } & Pick<
   FeedbackDbState,
   'viewer' | 'respond' | 'isAuthDown'
 >) => {
@@ -75,6 +86,9 @@ export const seedFeedbackDb = ({
       ),
       feedback_comments: posts.flatMap(({ comments }) =>
         (comments ?? []).map((comment) => toSnakeKeys(comment) as Row),
+      ),
+      feedback_deletions: deletions.map(
+        (deletion) => toSnakeKeys(deletion) as Row,
       ),
     },
     ...(isNil(respond) ? {} : { respond }),
@@ -273,6 +287,33 @@ const deleteRows = (table: TableName, matched: Row[]) => {
   return matched;
 };
 
+const DENIED = { status: 403 };
+
+/** 運営が投稿を削除し、元の内容と理由を記録に移す関数 */
+const deleteAsModerator = async (request: Request) => {
+  if (state.viewer?.role !== 'MODERATOR') {
+    return Response.json({ code: '42501', message: '拒否' }, DENIED);
+  }
+  const { p_feedback_id, p_reason } = (await request.json()) as Row;
+  const { tables, viewer } = state;
+  const matched = tables.feedbacks.filter(
+    ({ feedback_id }) => feedback_id === p_feedback_id,
+  );
+  deleteRows('feedbacks', matched);
+  tables.feedback_deletions = [
+    ...tables.feedback_deletions,
+    ...matched.map(({ created_at, user, ...post }) => ({
+      ...post,
+      posted_at: created_at,
+      reason: p_reason,
+      deleted_at: new Date().toISOString(),
+      author: user,
+      moderator: { nickname: viewer.nickname },
+    })),
+  ];
+  return new Response(null, { status: 204 });
+};
+
 /** 対応が終わった投稿への投票と取り消しは、本物の DB のトリガーが拒否する */
 const isVoteClosed = (table: TableName, targets: Row[]) =>
   table === 'feedback_votes' &&
@@ -352,6 +393,9 @@ const answer = async (request: Request): Promise<Response> => {
     await createPost(request);
     return new Response(null, { status: 204 });
   }
+  if (name === 'rpc/delete_feedback_as_moderator') {
+    return deleteAsModerator(request);
+  }
   if (name === 'rpc/get_feedback_moderation_info') {
     return respondWithRows(
       request,
@@ -361,7 +405,10 @@ const answer = async (request: Request): Promise<Response> => {
   if (!isTableName(name)) {
     throw new Error(`想定していない要求です: ${request.method} ${name}`);
   }
-  const matched = selectRows(tables[name], searchParams);
+  // 削除の記録は、運営以外には1行も返らない
+  const isHidden =
+    name === 'feedback_deletions' && viewer?.role !== 'MODERATOR';
+  const matched = isHidden ? [] : selectRows(tables[name], searchParams);
   if (request.method !== 'GET') {
     const targets =
       request.method === 'POST'

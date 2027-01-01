@@ -22,6 +22,7 @@ const meta = {
   args: {
     viewerId: feedbackViewerId,
     counts: feedbackCounts,
+    isModerator: false,
     fetcher: fetchStoryFeedbacks,
   },
   decorators: [
@@ -45,6 +46,7 @@ const fetchEmpty: typeof fetch = async () =>
   } satisfies FeedbackSearchResponse);
 
 export const Default: Story = { name: '既定' };
+export const Moderator: Story = { name: '運営', args: { isModerator: true } };
 export const Empty: Story = {
   name: '空',
   args: { fetcher: fetchEmpty },
