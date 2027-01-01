@@ -192,7 +192,7 @@ describe.sequential('シナリオの編集', () => {
               distributeUrl: 'https://example.com/deep-sea/',
               tagIds,
             }),
-          ).toEqual({ success: true, data: { scenarioId: id } });
+          ).toEqual({ success: true, data: undefined });
           const saved = await rowOf(id);
           expect(saved).toEqual({
             ...before,
