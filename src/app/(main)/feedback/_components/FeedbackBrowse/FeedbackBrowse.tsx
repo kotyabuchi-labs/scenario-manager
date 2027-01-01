@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { Plus } from '@phosphor-icons/react/ssr';
+import { Plus, Trash } from '@phosphor-icons/react/ssr';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useSetAtom } from 'jotai';
 import { usePathname } from 'next/navigation';
@@ -37,6 +37,7 @@ import { SearchField } from '@/components/blocks/SearchField';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
+import { LinkButton } from '@/components/elements/link-button';
 import { RetryButton } from '@/components/elements/retry-button';
 import { ToggleGroup } from '@/components/elements/toggle-group/toggle-group';
 import { getRetryState } from '@/lib/queryRetry';
@@ -54,6 +55,7 @@ const SORT_OPTIONS = (['votes', 'newest', 'comments'] as const).map(
 
 type FeedbackBrowseProps = {
   viewerId: string | null;
+  isModerator: boolean;
   counts: FeedbackCounts | null;
   fetcher?: typeof fetch;
 };
@@ -61,6 +63,7 @@ type FeedbackBrowseProps = {
 /** フィードバックの一覧と URL に同期した絞り込みを表示する。 */
 export const FeedbackBrowse = ({
   viewerId,
+  isModerator,
   counts,
   fetcher,
 }: FeedbackBrowseProps) => {
@@ -204,6 +207,17 @@ export const FeedbackBrowse = ({
                   <FeedbackFilters {...filters} variant="sheet" />
                 </FilterSheet>
               </div>
+            ) : null}
+            {isModerator ? (
+              <LinkButton
+                href="/feedback/deletions"
+                variant="outline"
+                status="secondary"
+                size="sm"
+              >
+                <Trash size={16} aria-hidden="true" />
+                削除の記録
+              </LinkButton>
             ) : null}
             <ToggleGroup
               aria-label="並び替え"

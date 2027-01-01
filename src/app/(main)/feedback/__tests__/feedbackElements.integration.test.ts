@@ -21,6 +21,7 @@ const CREATOR = [{ role: 'operator', actor: 'creator-only' }] as const;
 const PERMISSION_DENIED = '42501';
 const UNIQUE_VIOLATION = '23505';
 const CHECK_VIOLATION = '23514';
+const DUPLICATE_POST = 'PT409';
 
 const feedbackIdOf = ({ feedback }: NotificationIntegrationFixture) => {
   if (isNil(feedback)) throw new Error('fixtureのフィードバックがありません');
@@ -210,7 +211,7 @@ describe.sequential('要素の読み書きの利用者JWT境界', () => {
           expect(saved.error).toBeNull();
           // 応答が途切れて同じ投稿をもう一度送っても、投稿も要素も増えない
           const resent = await operator.client.rpc('create_feedback', args);
-          expect(resent.error?.code).toBe(UNIQUE_VIOLATION);
+          expect(resent.error?.code).toBe(DUPLICATE_POST);
           expect(await readOwnPosts(operator)).toEqual([
             expect.objectContaining({
               feedback_id: feedbackId,

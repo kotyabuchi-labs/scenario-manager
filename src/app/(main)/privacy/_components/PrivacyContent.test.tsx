@@ -72,6 +72,18 @@ describe('PrivacyContent', () => {
     },
   );
 
+  it('運営者が削除したフィードバックを残す期間と、改定日を表示する', () => {
+    render(<PrivacyContent />);
+
+    expect(
+      getSection('保存期間').getByText(
+        /運営者が削除したフィードバックの内容および削除の理由.*1年間/,
+      ),
+    ).toBeVisible();
+    expect(screen.getByText('制定日：2026年12月25日')).toBeVisible();
+    expect(screen.getByText('改定日：2026年12月31日')).toBeVisible();
+  });
+
   it(
     '問い合わせ先のメールアドレスを、メールを書き始められるリンクで表示する',
     { meta: { criteria: ['privacy.content.contact-mail'] } },

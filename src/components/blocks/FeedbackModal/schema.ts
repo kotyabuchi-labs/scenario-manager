@@ -25,6 +25,7 @@ export const feedbackTextSchema = z.object({
       message: 'カテゴリを選択してください',
     },
   ),
+  // 題名と詳細の上限を変えるときは、DB の CHECK と text_similarity の切る長さも直す
   title: z
     .string()
     .trim()

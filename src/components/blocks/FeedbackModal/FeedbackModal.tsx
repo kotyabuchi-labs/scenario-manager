@@ -34,6 +34,7 @@ import {
   createFeedbackAction,
   updateFeedbackAction,
 } from './actions';
+import { DuplicatePostAlert } from './DuplicatePostAlert';
 import { ElementField } from './ElementField';
 import { ElementPicker } from './elementPicker/ElementPicker';
 import {
@@ -65,6 +66,7 @@ import { useFormDraft } from '@/hooks/useFormDraft';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 import type { ReactNode } from 'react';
+import type { DuplicatePost } from '@/app/(main)/feedback/adapter';
 import type { DescribedElement } from './elementPicker/describeElement';
 
 const CATEGORY_FIELDS = {
@@ -128,7 +130,9 @@ export const FeedbackModal = ({
   const descriptionId = `${formId}-description`;
   const publicationNoticeId = `${formId}-publication`;
   const [isPending, startTransition] = useTransition();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | DuplicatePost | null>(
+    null,
+  );
   const [isSubmitted, setIsSubmitted] = useState(false);
   /** 送ったあとに開ける、投稿の ID */
   const [postedId, setPostedId] = useState<string | null>(null);
@@ -262,7 +266,11 @@ export const FeedbackModal = ({
           return;
         }
         if (!result.success) {
-          setServerError(result.error.message);
+          setServerError(
+            'previousPost' in result.error
+              ? result.error
+              : result.error.message,
+          );
           return;
         }
         if (typeof result.data === 'object')
@@ -397,7 +405,17 @@ export const FeedbackModal = ({
       }
       finalFocus={getFinalFocus}
       closeButtonRef={closeButtonRef}
-      alert={showStatus ? null : serverError}
+      alert={
+        showStatus || isNil(serverError) ? null : typeof serverError ===
+          'string' ? (
+          serverError
+        ) : (
+          <DuplicatePostAlert
+            message={serverError.message}
+            previousPost={serverError.previousPost}
+          />
+        )
+      }
       mobileSheet
     >
       <output className={statusClassName}>

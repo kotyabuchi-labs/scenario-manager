@@ -4505,6 +4505,86 @@
       "base": "a1a6a443bda45cf61bdc3581107224135dc06fdc",
       "policy": [
         {
+          "deltaId": "051d7c191eddb016ebe13fce4d6f984238fe1f3096a44a1a2d29ec439a5f2ccb",
+          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        },
+        {
+          "deltaId": "121ed1b69a1f26bce62a018c394f77c5e65b7642182df01f71828aa88db6870b",
+          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        },
+        {
+          "deltaId": "127f870a772a1ef1b38134013ec5543edd6920ad11dcb199bcabca9e02c8b9a1",
+          "reason": "直前の投稿とほぼ同じ内容を受け付けない約束を足した。これまでの期待結果はそのまま残る",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "28ac76c2b248619f5213345973ffae0154e6083e4a1cc50417147cc455c97678",
+          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        },
+        {
+          "deltaId": "30967ec4cc3cd6f3e5a92e7f66304ef41e2f21e5282bcaf33ae3728dfcb4b001",
+          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        },
+        {
+          "deltaId": "30dec8fdb02ab63fe8269a8c83dc8f8f235cc5c2bc6cabe03c0fde8bd501a2f1",
+          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        },
+        {
+          "deltaId": "3560c4f068a8b27254cdb29918a4479d14ecf5bed4a481f14914c6750087fece",
+          "reason": "運営がどの投稿も削除できるようになり、「投稿者の新規の投稿だけに削除ボタンが出る」という約束が変わった。ボタンが出る条件は新しい ID の条件で確かめる",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "3cc130360b7e5eb94aa1940c361f20ed48d2bd01519ac8f345247db6b8c6123d",
+          "reason": "応答が返らないときは、消せたかどうかが分からないので、「削除できませんでした」ではなく結果を確認し直す案内に変えた（feedback.error.author-delete-unconfirmed・feedback.error.moderator-delete-unconfirmed）。サーバーが失敗を返したときの約束は、条件に分けずに要件全体で確かめ続ける",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "4786f5d42a429f76c8107b3bc7214e61bbac3666745ad29d1318e180b492027a",
+          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        },
+        {
+          "deltaId": "7dab1a4dd5ed6d7edb915a4de609a1366ad303c74156375c07fcc4fb0c75fd19",
+          "reason": "直前の投稿とほぼ同じ内容を受け付けない約束を足した。これまでの期待結果はそのまま残る",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "7f3aad51c28d9bd0962b5bb379f947970574fce4d689e51187176b5adafb24af",
+          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        },
+        {
+          "deltaId": "80ad7ddab879e3acdfe56eac0a2249384380f9eb06056774b517ba6f3c364eae",
+          "reason": "応答が返らないときは、消せたかどうかが分からないので、「削除できませんでした」ではなく結果を確認し直す案内に変えた（feedback.error.author-delete-unconfirmed・feedback.error.moderator-delete-unconfirmed）。サーバーが失敗を返したときの約束は、条件に分けずに要件全体で確かめ続ける",
+          "reference": ".claude/requirements/requirements-feedback.md"
+        },
+        {
+          "deltaId": "9ac1ca8b7697fb473da7c27a3a9a40762f9cd54cc2acd3083da2315e4702e4cf",
+          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        },
+        {
+          "deltaId": "9f76818690c8d26eaaaaf8ed986a82f20adc460a7120d26bf35a088e8205adc7",
+          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        },
+        {
+          "deltaId": "c7ea8f0be74e3f02ce226d91ee5fceb53d4158511491d941ab88c226d5c23c76",
+          "reason": "投稿の削除を、投稿者の確認と運営の確認（理由つき）に分けて書いたため、投稿者の確認のダイアログの操作の ID が変わった。新しい ID の契約で、同じ期待結果を同じテストで確かめ続ける",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        }
+      ]
+    },
+    {
+      "base": "dfc152a2635689e545d44c220335886d5bc77a97",
+      "policy": [
+        {
           "deltaId": "13d3ea5226add90b81c000dca0c357196bf380542c8bf25a104440d09a15f62d",
           "reason": "「一覧を確かめる」のボタンを無くしたので、そのボタンの契約と確認も外した。置き換えの動きは、コンポーネントのテストと統合テストで確かめる",
           "reference": ".claude/requirements/requirements-scenarios-video.md の scenarios.video.error.answer-lost"
@@ -4558,6 +4638,16 @@
           "deltaId": "bafe6ccd086ff89aabe410062c43052583ae8e4eeeb0795b407982e8d52310d7",
           "reason": "通信が途切れて結果が分からないときに「一覧を確かめる」で確かめてもらう約束をやめ、アプリが裏で同じ操作を送り直して成否を決める約束（error.answer-lost と no-answer）に置き換えた",
           "reference": ".claude/requirements/requirements-scenarios-video.md の scenarios.video.error.answer-lost"
+        },
+        {
+          "deltaId": "7a503b23dc88fe1aa743bf3c4bbd4e23e085bb84790b7852af5e74f2921e37d2",
+          "reason": "モーダルの警告から、使い手の無くなったボタンの置き場所を外したので、中に出る「直前の投稿」のリンクの台帳の ID が変わった。契約と確認の中身は変えていない",
+          "reference": "src/components/elements/modal/modal.tsx"
+        },
+        {
+          "deltaId": "c5a04d74572df43a967f985a3d9af258af0e066aef9be65ffb1400030f7aade8",
+          "reason": "モーダルの警告から、使い手の無くなったボタンの置き場所を外したので、中に出る「直前の投稿」のリンクの台帳の ID が変わった。契約と確認の中身は変えていない",
+          "reference": "src/components/elements/modal/modal.tsx"
         }
       ]
     }

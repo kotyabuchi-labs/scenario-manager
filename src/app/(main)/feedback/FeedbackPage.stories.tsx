@@ -26,6 +26,7 @@ const meta = {
   },
   args: {
     viewerId: feedbackViewerId,
+    isModerator: false,
     counts: feedbackCounts,
     fetcher: fetchStoryFeedbacks,
   },
@@ -49,6 +50,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '既定' };
+export const Moderator: Story = { name: '運営', args: { isModerator: true } };
 export const Guest: Story = {
   name: '未ログイン',
   parameters: { isGuest: true },
@@ -69,5 +71,10 @@ export const RecoversOnRetry: Story = {
 };
 export const Mobile: Story = {
   name: 'スマホ',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+export const ModeratorMobile: Story = {
+  ...Moderator,
+  name: '運営（スマホ）',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };

@@ -9,7 +9,7 @@
     "exec-plan": "389ec8e91578de4fb33aa825f25b0a49741c40d816cb6ab55822ecf940886d04",
     "find-duplicates": "be1f8cafbe25133579c7bcf0e8f9139fb8ed2efada30487f23b292267ca1f04b",
     "gen-test": "cffdffa59f85630b78b56da258631da065f50ce6bf15d983efa3425b36940cca",
-    "mock-design": "ea3b63f500acf0f4a46847d5a5bbec1658e3e1c76978b577fed348be00646eca",
+    "mock-design": "821501c909fa50e50c2655e03d4327eda1ef0743e3903380083aeb65b18724c9",
     "release": "09c5736b3d836993e426ee5679a2588ca2f39c7fa33e3cabce9eb7e9d976da16",
     "requirements": "63c6b97b88832045052950fc2d09b165adb3c0d97a0c23c8a2d46d24b83232b1",
     "review-diff": "65661c4e92ed5eff071cf329993ecc15aeb7d00d2a6dcb998d6424c90d8a7014",
@@ -25,11 +25,11 @@
     "apply-review": 6646488550970044029,
     "audit-test-overlap": 4842116838095010809,
     "build-feature": 2177128457218827163,
-    "codex-implement": 3475109952803727591,
-    "exec-plan": 9218657369926598531,
+    "codex-implement": 2723161399667471505,
+    "exec-plan": 6834361959367078543,
     "find-duplicates": 3183316087240423499,
-    "gen-test": 364541063383555707,
-    "mock-design": 3694072997151715861,
+    "gen-test": 7811948388282308269,
+    "mock-design": 2189881738112569307,
     "release": 1644967597148272563,
     "requirements": 5219248202203901285,
     "review-diff": 2965209587192310777,
@@ -79,5 +79,5 @@
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2027-01-01T00:12:46.29094292Z"
+  "updated_at": "2027-01-01T03:38:27.121523023Z"
 }

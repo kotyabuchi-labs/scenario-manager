@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
+import FeedbackDeletionsError from './(moderation)/feedback/deletions/error';
 import FeedbackError from './feedback/[id]/error';
 import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
@@ -25,6 +26,7 @@ const noop = () => {};
 const RouteErrorScreens = () => {
   const [channelTemplatesRetries, setChannelTemplatesRetries] = useState(0);
   const [createPageRetries, setCreatePageRetries] = useState(0);
+  const [feedbackDeletionsRetries, setFeedbackDeletionsRetries] = useState(0);
   const [feedbackRetries, setFeedbackRetries] = useState(0);
   const [profileRetries, setProfileRetries] = useState(0);
   const [recruitmentRetries, setRecruitmentRetries] = useState(0);
@@ -119,6 +121,15 @@ const RouteErrorScreens = () => {
         <FeedbackError
           error={routeError}
           retry={() => setFeedbackRetries((count) => count + 1)}
+        />
+      </section>
+      <section
+        aria-label="削除の記録"
+        data-retry-count={feedbackDeletionsRetries}
+      >
+        <FeedbackDeletionsError
+          error={routeError}
+          retry={() => setFeedbackDeletionsRetries((count) => count + 1)}
         />
       </section>
       <section aria-label="作成ページ" data-retry-count={createPageRetries}>
