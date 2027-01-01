@@ -70,6 +70,7 @@ const env = {
   ...process.env,
   CI_FIXTURES_RESULT: 'success',
   CI_PLANNER_RESULT: 'success',
+  CI_TYPECHECK_BUILD_RESULT: 'success',
   CI_INTEGRATION_RESULT: 'skipped',
   CI_INTEGRATION_2_RESULT: 'skipped',
   CI_INTEGRATION_3_RESULT: 'skipped',
@@ -459,6 +460,7 @@ describe('CI aggregate', () => {
   it.each([
     'CI_FIXTURES_RESULT',
     'CI_PLANNER_RESULT',
+    'CI_TYPECHECK_BUILD_RESULT',
     'CI_STORYBOOK_RESULT',
     'CI_SHARED_SEED_DESKTOP_RESULT',
     'CI_SHARED_SEED_MOBILE_RESULT',
