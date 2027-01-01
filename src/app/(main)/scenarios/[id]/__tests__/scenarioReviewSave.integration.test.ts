@@ -422,7 +422,10 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
             error: { message: 'このシナリオのレビューは投稿済みです' },
           });
           expect(await readSaved(posted.scenarioId)).toEqual(before);
-          expect(revalidatePath).not.toHaveBeenCalled();
+          // 送った人の画面の一覧が古いので、読み直させる
+          expect(revalidatePath).toHaveBeenCalledWith(
+            `/scenarios/${posted.scenarioId}`,
+          );
           completeIntegrationCheck(evidence, CREATE, 'atomicity');
           completeIntegrationCheck(evidence, RPC, 'atomicity');
         },
@@ -780,7 +783,10 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
             DELETE_FAILED,
           );
           expect(await readSaved(posted.scenarioId)).toEqual(before);
-          expect(revalidatePath).not.toHaveBeenCalled();
+          // 送った人の画面の一覧が古いので、読み直させる
+          expect(revalidatePath).toHaveBeenCalledWith(
+            `/scenarios/${posted.scenarioId}`,
+          );
 
           const outsiderId = fixture.actors.outsider.identity.appUserId;
           const resource = {
