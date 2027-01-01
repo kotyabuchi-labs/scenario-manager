@@ -18,6 +18,8 @@ type LabeledSwitchProps = {
   checked: boolean;
   onCheckedChange: NonNullable<SwitchProps['onCheckedChange']>;
   disabled?: boolean;
+  /** 保存の応答を待つ間など、フォーカスを保ったまま切り替えだけを止める */
+  readOnly?: boolean;
 };
 
 /** 名前と補足を表示するオン・オフのスイッチ。 */
@@ -28,6 +30,7 @@ export const LabeledSwitch = ({
   checked,
   onCheckedChange,
   disabled = false,
+  readOnly = false,
 }: LabeledSwitchProps) => {
   const labelId = useId();
   const inputId = `${labelId}-input`;
@@ -61,6 +64,7 @@ export const LabeledSwitch = ({
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
+        readOnly={readOnly}
         ariaLabelledBy={labelId}
         inputId={inputId}
         role="switch"
