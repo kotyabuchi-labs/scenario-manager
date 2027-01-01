@@ -44,6 +44,8 @@ const matches = (value: unknown, condition: string): boolean => {
       return !isNil(value) && String(value) === operand;
     case 'is':
       return operand === 'null' && isNil(value);
+    case 'gt':
+      return !isNil(value) && String(value) > operand;
     case 'lte':
       return !isNil(value) && new Date(String(value)) <= new Date(operand);
     case 'in':

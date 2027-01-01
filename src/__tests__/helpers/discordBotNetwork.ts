@@ -27,6 +27,15 @@ type GuildChannel = {
   permission_overwrites?: z.infer<typeof overwriteSchema>[] | undefined;
 };
 
+/** 偽のサーバー。載せていないユーザーは参加していない */
+type FakeGuild = {
+  name: string;
+  /** ロールの ID と、そのロールのサーバー全体の権限 */
+  roles: Record<string, bigint>;
+  /** 参加している Discord ユーザー（Bot も）と、持っているロール */
+  members: Record<string, string[]>;
+};
+
 const overwriteSchema = z.object({
   id: z.string(),
   allow: z.string().default('0'),
@@ -73,6 +82,8 @@ export const installDiscordBotNetwork = (options: {
   now: Date;
   /** Bot が作る前からサーバーにあるチャンネル */
   existingChannels?: GuildChannel[];
+  /** サーバーの ID ごとの様子。省くと、どのサーバーにも全員が参加し、持ち主だけが権限を持つ */
+  guilds?: Record<string, FakeGuild>;
 }) => {
   const connection = readIntegrationConnection();
   const databaseUrl = `${connection.manifest.apiUrl}/rest/v1`;
@@ -92,13 +103,31 @@ export const installDiscordBotNetwork = (options: {
   let fault: ((request: BotRequest) => BotRequestFault | null) | null = null;
 
   const respondAsDiscord = ({ method, path, body }: BotRequest): Response => {
-    const [resource, id, child] = path.slice(1).split('/');
+    const [resource, id, child, childId] = path.slice(1).split('/');
     if (resource === 'applications' && child === 'commands') {
       if (method === 'PUT') commands = JSON.parse(body);
       return json(commands);
     }
     if (method === 'GET' && resource === 'guilds') {
       if (child === 'channels') return json([...channels.values()]);
+      if (!isNil(options.guilds)) {
+        const guild = options.guilds[id ?? ''];
+        if (isNil(guild)) return json({ message: 'Unknown Guild' }, 404);
+        if (child === 'members') {
+          const roles = guild.members[childId ?? ''];
+          return isNil(roles)
+            ? json({ message: 'Unknown Member' }, 404)
+            : json({ roles });
+        }
+        return json({
+          name: guild.name,
+          owner_id: options.guildOwnerDiscordId,
+          roles: Object.entries(guild.roles).map(([roleId, permissions]) => ({
+            id: roleId,
+            permissions: permissions.toString(),
+          })),
+        });
+      }
       if (child === 'members') return json({ roles: [] });
       return json({
         name: 'E2E サーバー',

@@ -8,7 +8,7 @@ import { MAX_PLAYER_SLOTS } from '@/lib/playerSlots';
 /** ULID（26文字） */
 export const appIdSchema = z.string().length(26);
 /** Discord の Snowflake */
-const snowflakeSchema = z.string().regex(/^\d{17,20}$/);
+export const snowflakeSchema = z.string().regex(/^\d{17,20}$/);
 /** 既定のテンプレートの ID か、利用者が作ったテンプレートの ID（ULID） */
 const templateIdSchema = z.union([channelTemplatePresetIdSchema, appIdSchema]);
 

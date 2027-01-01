@@ -76,8 +76,33 @@ type ChannelErrorCode =
  */
 type ChannelError = { code: ChannelErrorCode; message: string };
 
-/** 作成先候補のサーバー */
-type ManageableGuild = { guildId: string; guildName: string };
+/** 作成先の候補。頼んだ人が参加しているサーバーだけを入れる */
+type GuildChoice = {
+  guildId: string;
+  guildName: string;
+  /** 頼んだ人が「チャンネルの管理」を持っているか */
+  canManage: boolean;
+};
+
+/** 作成先の候補の1ページ分 */
+type GuildChoicesPage = {
+  guilds: GuildChoice[];
+  /**
+   * 続きを取るときに渡す位置。最後のページなら null。
+   * 頼んだ人が参加していないサーバーの ID のこともあるので、画面には返さない
+   */
+  nextCursor: string | null;
+  /** Bot をほかのサーバーに追加する URL */
+  botInviteUrl: string;
+};
+
+/** サーバーで Bot に足りない権限 */
+type BotPermissionCheck = {
+  /** 足りない権限の、Discord の画面での名前。足りていれば空 */
+  missing: string[];
+  /** そのサーバーで、Bot に権限を足す URL */
+  addPermissionsUrl: string;
+};
 
 /** まだチャンネルに入れない人の名前 */
 type PendingMembers = {
@@ -118,11 +143,13 @@ export type {
   SyncState,
 } from './schema';
 export type {
+  BotPermissionCheck,
   ChannelCreation,
   ChannelError,
   ChannelErrorCode,
   CreatedSessionChannels,
-  ManageableGuild,
+  GuildChoice,
+  GuildChoicesPage,
   PendingMembers,
   ChannelParticipantRow,
   ChannelRecordRow,

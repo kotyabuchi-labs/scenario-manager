@@ -104,6 +104,7 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 | case | variant | criteria |
 |---|---|---|
+| `discord-channel-create-checks` | `keeper-only` | なし（Bot の3つの確認の共通要件） |
 | `discord-channel-create-survives` | `keeper-only` | `rule.survives-close` |
 | `session-channel-create-guilds` | `keeper-only` | `access.own-guilds` |
 | `session-channel-create-guild-denied` | `keeper-only` | `access.guild-permission`・`access.guild-not-joined` |
@@ -116,28 +117,29 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### Step 1-1. 必要な権限を1か所に置き、上書きから「ロールの管理」を外す
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: なし（準備）
 - 対象ファイル: `channels/access.ts`・`service.ts`・`__tests__/access.test.ts`・`layout.test.ts`
 - 変更内容: `BOT_ALLOW` に `ManageRoles` が無いこと、READ・WRITE の allow と deny がすべて11個に入ることを単体テストで確かめる
 
 ### Step 1-2. 作成先の一覧
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: なし（準備。5-1 で満たす）
 - 対象ファイル: `channels/guildChoices.ts`（新規）とテスト・`repository.ts`・`types.ts`・`index.ts`・`src/lib/discordUrls.ts`（新規）・`service.test.ts`・`common-criteria/discord.json`
 - 変更内容: 内側のテストは、権限なしは `canManage: false`／未参加と 403 は返さない／429 が1件でもあれば失敗／21件目は次のページ／20件で50回以内
 
 ### Step 1-3. Bot の権限の確認
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: なし（準備。6-2・7-1 で満たす）
-- 対象ファイル: `channels/guildAccess.ts`・`guildChoices.ts`・`index.ts`・各テスト
+- 対象ファイル: `channels/guildAccess.ts`・`guildChoices.ts`・`index.ts`・各テスト。共通要件の証拠のため、統合テスト `guildChoices.integration.test.ts`（case `discord-channel-create-checks`）と偽の Discord の拡張（2-1 の予定）もここで足した
+- タイムアウト中の人は、アプリからも作れないように権限を計算する
 
 ### Review Checkpoint: Batch 1
 
-- [ ] 手元の検査: `pnpm check`・`pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`・変えたところのテスト（`channels`・`commands`）・`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)`。区切りでまとめる（区切り: Batch 4）
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] 手元の検査: `pnpm check`・`pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`・変えたところのテスト（`channels`・`commands`）・`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)`。区切りでまとめる（区切り: Batch 4）
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 2: Bot — 参加者の確認と、最後まで進む作成
 

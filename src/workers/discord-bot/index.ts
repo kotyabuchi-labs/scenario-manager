@@ -1,14 +1,12 @@
 import { isNil } from 'ramda';
 
+import { checkBotPermissions, listGuildChoices } from './channels/guildChoices';
 import { runChannelMaintenance } from './channels/maintenance';
 import {
   runRequestedDeletions,
   startRequestedDeletion,
 } from './channels/requestedDeletion';
-import {
-  createSessionChannels,
-  listManageableGuilds,
-} from './channels/service';
+import { createSessionChannels } from './channels/service';
 import { syncCommands } from './commands/registration';
 import { reportUnusedFeedbackImages } from './feedbackImages/run';
 import { routeInteraction } from './interactions';
@@ -29,10 +27,11 @@ import { getAppLogger, setupLogger } from '@/lib/logger';
 import type { APIInteraction } from 'discord-api-types/v10';
 import type { Result } from '@/types/result';
 import type {
+  BotPermissionCheck,
   ChannelError,
   CreatedSessionChannels,
   CreateSessionChannelsInput,
-  ManageableGuild,
+  GuildChoicesPage,
 } from './channels/types';
 import type { DiscordBotEnv } from './env';
 
@@ -190,12 +189,22 @@ export class FeedbackImageCleaner extends WorkerEntrypoint<DiscordBotEnv> {
  * 名前付きエントリポイントは公開 URL からは呼べないため、共有シークレットなしで内部 API にできる。
  */
 export class SessionChannelsService extends WorkerEntrypoint<DiscordBotEnv> {
-  /** チャンネルを作れるサーバーの一覧 */
-  async listManageableGuilds(
+  /** 頼んだ人が参加しているサーバーを、1ページ分返す */
+  async listGuildChoices(
     appUserId: string,
-  ): Promise<Result<ManageableGuild[], ChannelError>> {
+    cursor: string | null,
+  ): Promise<Result<GuildChoicesPage, ChannelError>> {
     await setupLogger();
-    return listManageableGuilds(this.env, appUserId);
+    return listGuildChoices(this.env, appUserId, cursor);
+  }
+
+  /** 選んだサーバーで、作成に必要な Bot の権限が足りているかを確かめる */
+  async checkBotPermissions(
+    appUserId: string,
+    guildId: string,
+  ): Promise<Result<BotPermissionCheck, ChannelError>> {
+    await setupLogger();
+    return checkBotPermissions(this.env, appUserId, guildId);
   }
 
   /** セッション用のカテゴリとチャンネルを作成する */

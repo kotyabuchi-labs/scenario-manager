@@ -570,12 +570,6 @@
       "common.error.visibility-unknown",
       "common.error.write-result"
     ],
-    "function:src/workers/discord-bot/index.ts#SessionChannelsService/listManageableGuilds": [
-      "common.error.authorization-unknown",
-      "common.error.diagnostic-log",
-      "common.error.visibility-unknown",
-      "common.error.write-result"
-    ],
     "function:src/workers/discord-bot/index.ts#default/fetch": [
       "common.error.atomic-operation",
       "common.error.authorization-unknown",

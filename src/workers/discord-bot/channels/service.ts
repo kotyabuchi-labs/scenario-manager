@@ -9,6 +9,7 @@ import {
   isRateLimited,
   listGuildChannels,
 } from '../discordApi';
+import { REQUIRED_BOT_PERMISSIONS } from './access';
 import {
   MAX_CHECKS_ON_CREATION,
   MAX_CONFIRMATION_CHECKS,
@@ -16,6 +17,12 @@ import {
 } from './budget';
 import { CLOSED_PHASES } from './constants';
 import { findNoticeChannel } from './deletion';
+import {
+  DISCORD_NOT_LINKED,
+  fail,
+  GUILD_FORBIDDEN,
+  INVALID_INPUT,
+} from './errors';
 import { fetchGuildAccess, fetchGuildMemberIds } from './guildAccess';
 import { buildChannelLayout } from './layout';
 import { filterViewers, resolveMembership } from './members';
@@ -27,18 +34,12 @@ import {
   fetchCreationSession,
   fetchDiscordIds,
   fetchRequester,
-  fetchSetupGuildIds,
-  fetchUserDiscordId,
   recordCategory,
   recordCategoryName,
   releaseCreationLock,
   retakeDeletedRecord,
 } from './repository';
-import {
-  appIdSchema,
-  createSessionChannelsInputSchema,
-  parseChannelIds,
-} from './schema';
+import { createSessionChannelsInputSchema, parseChannelIds } from './schema';
 
 import {
   CHANNEL_TEMPLATE_PRESETS,
@@ -47,6 +48,7 @@ import {
 } from '@/lib/channelTemplates/presets';
 import { templateChannelsSchema } from '@/lib/channelTemplates/schema';
 import { parseTimestamp } from '@/lib/dateTime';
+import { discordChannelUrl } from '@/lib/discordUrls';
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
@@ -65,37 +67,20 @@ import type {
 import type {
   ChannelCreation,
   ChannelError,
-  ChannelErrorCode,
   ChannelParticipantRow,
   ChannelState,
   ChannelUserRow,
   CreatedSessionChannels,
   CreateSessionChannelsInput,
-  ManageableGuild,
   PendingMembers,
   StoredChannel,
 } from './types';
 
 const logger = getAppLogger(['app', 'discord-bot']);
-const DISCORD_CHANNEL_URL_BASE = 'https://discord.com/channels';
 
-const fail = (code: ChannelErrorCode, message: string): ChannelError => ({
-  code,
-  message,
-});
-
-const INVALID_INPUT = fail('INVALID_INPUT', '指定内容が正しくありません。');
 const UNAVAILABLE = fail(
   'UNAVAILABLE',
   'Discord またはサーバーと通信できず、チャンネルを作成できませんでした。',
-);
-const GUILDS_UNAVAILABLE = fail(
-  'UNAVAILABLE',
-  'Discord またはサーバーと通信できず、作成先のサーバーを取得できませんでした。',
-);
-const DISCORD_NOT_LINKED = fail(
-  'DISCORD_NOT_LINKED',
-  'Discord アカウントが連携されていません。',
 );
 const RATE_LIMITED = fail(
   'RATE_LIMITED',
@@ -104,7 +89,7 @@ const RATE_LIMITED = fail(
 /** Bot が上書きで付与する権限は、Bot 自身もサーバーで持っている必要がある */
 const BOT_MISSING_PERMISSIONS = fail(
   'BOT_MISSING_PERMISSIONS',
-  'Bot の権限が足りません。サーバー設定で Bot に「チャンネルを見る」「メッセージを送信」「スレッドでメッセージを送信」「公開スレッドの作成」「非公開スレッドの作成」「メッセージ履歴を読む」「接続」「発言」「動画」「チャンネルの管理」「ロールの管理」を付与してください。',
+  `Bot の権限が足りません。サーバー設定で Bot に${REQUIRED_BOT_PERMISSIONS.map(({ name }) => `「${name}」`).join('')}を付与してください。`,
 );
 const TEMPLATE_NOT_FOUND = fail(
   'TEMPLATE_NOT_FOUND',
@@ -154,45 +139,6 @@ const toChannelError = (error: Error): ChannelError => {
   if (isForbidden(error)) return BOT_MISSING_PERMISSIONS;
   if (isRateLimited(error)) return RATE_LIMITED;
   return UNAVAILABLE;
-};
-
-/**
- * ユーザーがチャンネルを作れるサーバー（/setup 済みで「チャンネルの管理」権限があるもの）
- */
-export const listManageableGuilds = async (
-  env: DiscordBotEnv,
-  appUserId: string,
-): Promise<Result<ManageableGuild[], ChannelError>> => {
-  if (!appIdSchema.safeParse(appUserId).success) return err(INVALID_INPUT);
-  const [discordId, guildIds] = await Promise.all([
-    fetchUserDiscordId(env, appUserId),
-    fetchSetupGuildIds(env),
-  ]);
-  if (!discordId.success || !guildIds.success) {
-    logger.error`作成先サーバーの取得に失敗: ${appUserId}`;
-    return err(GUILDS_UNAVAILABLE);
-  }
-  if (isNil(discordId.data)) return err(DISCORD_NOT_LINKED);
-
-  const userDiscordId = discordId.data;
-  const results = await Promise.all(
-    guildIds.data.map(async (guildId) => ({
-      guildId,
-      access: await fetchGuildAccess(env, guildId, userDiscordId),
-    })),
-  );
-  // 一部のサーバーで確認に失敗しても、確認できたサーバーは候補に出す
-  return ok(
-    results.flatMap(({ guildId, access }) => {
-      if (!access.success) {
-        logger.warn`サーバー権限の確認に失敗: ${guildId} ${access.error}`;
-        return [];
-      }
-      return !isNil(access.data) && access.data.canManageChannels
-        ? [{ guildId, guildName: access.data.guildName }]
-        : [];
-    }),
-  );
 };
 
 /** 作成に使う構成 */
@@ -299,12 +245,7 @@ const loadCreationContext = async (
   const access = await fetchGuildAccess(env, input.guildId, requesterDiscordId);
   if (!access.success) return err(toChannelError(access.error));
   if (isNil(access.data) || !access.data.canManageChannels) {
-    return err(
-      fail(
-        'FORBIDDEN',
-        'このサーバーで「チャンネルの管理」権限を持っていないため作成できません。',
-      ),
-    );
+    return err(GUILD_FORBIDDEN);
   }
 
   const memberUserIds = uniq([
@@ -624,7 +565,7 @@ const createAndRecord = async (
     guildId: input.guildId,
     categoryId,
     templateName: context.template.name,
-    channelUrl: `${DISCORD_CHANNEL_URL_BASE}/${input.guildId}/${linkChannelId}`,
+    channelUrl: discordChannelUrl(input.guildId, linkChannelId),
     playerChannelCount: channels.filter((c) => !isNil(c.slot)).length,
     pendingMembers,
   });

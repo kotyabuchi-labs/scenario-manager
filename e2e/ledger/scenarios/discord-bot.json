@@ -610,6 +610,42 @@
           "feedback.rule.unused-image-target#unreadable",
           "feedback.rule.unused-image-target#unused"
         ]
+      },
+      {
+        "caseId": "discord-channel-create-checks",
+        "title": "参加していないサーバーと確かめられないサーバーの情報を返さない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/checkBotPermissions",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/listGuildChoices",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": []
       }
     ]
   }

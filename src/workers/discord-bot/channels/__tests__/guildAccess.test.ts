@@ -40,7 +40,7 @@ describe('computeGuildPermissions', () => {
     const permissions = computeGuildPermissions({
       guildId: GUILD,
       guild: guild(PermissionFlagsBits.ManageChannels),
-      memberRoleIds: [ROLE],
+      member: { roles: [ROLE] },
       discordUserId: USER,
     });
     expect(canManage(permissions)).toBe(true);
@@ -50,10 +50,26 @@ describe('computeGuildPermissions', () => {
     const permissions = computeGuildPermissions({
       guildId: GUILD,
       guild: guild(PermissionFlagsBits.ManageChannels),
-      memberRoleIds: [],
+      member: { roles: [] },
       discordUserId: USER,
     });
     expect(canManage(permissions)).toBe(false);
+  });
+
+  it.each([
+    ['タイムアウト中', '2026-12-09T03:00:01Z', false],
+    ['タイムアウトが終わったあと', '2026-12-09T03:00:00Z', true],
+  ])('%sのメンバーがチャンネルを管理できるか', (_name, until, expected) => {
+    const permissions = computeGuildPermissions(
+      {
+        guildId: GUILD,
+        guild: guild(PermissionFlagsBits.ManageChannels),
+        member: { roles: [ROLE], communication_disabled_until: until },
+        discordUserId: USER,
+      },
+      new Date('2026-12-09T03:00:00Z'),
+    );
+    expect(canManage(permissions)).toBe(expected);
   });
 
   it('管理者とオーナーはすべての権限を持つ', () => {
@@ -62,7 +78,7 @@ describe('computeGuildPermissions', () => {
         computeGuildPermissions({
           guildId: GUILD,
           guild: guild(PermissionFlagsBits.Administrator),
-          memberRoleIds: [ROLE],
+          member: { roles: [ROLE] },
           discordUserId: USER,
         }),
       ),
@@ -72,7 +88,7 @@ describe('computeGuildPermissions', () => {
         computeGuildPermissions({
           guildId: GUILD,
           guild: guild(BigInt(0)),
-          memberRoleIds: [],
+          member: { roles: [] },
           discordUserId: OWNER,
         }),
       ),

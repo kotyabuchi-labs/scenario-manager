@@ -16,13 +16,11 @@ import {
   fetchCreationSession,
   fetchDiscordIds,
   fetchRequester,
-  fetchSetupGuildIds,
-  fetchUserDiscordId,
   recordCategory,
   recordCategoryName,
   releaseCreationLock,
 } from '../repository';
-import { createSessionChannels, listManageableGuilds } from '../service';
+import { createSessionChannels } from '../service';
 import { grantsOf, slotsOf } from './storedChannel';
 
 import { err, ok } from '@/types/result';
@@ -39,8 +37,6 @@ vi.mock('../repository', () => ({
   fetchConfirmedMembers: vi.fn(),
   fetchDiscordIds: vi.fn(),
   fetchRequester: vi.fn(),
-  fetchSetupGuildIds: vi.fn(),
-  fetchUserDiscordId: vi.fn(),
   recordCategory: vi.fn(),
   recordCategoryName: vi.fn(),
   releaseCreationLock: vi.fn(),
@@ -597,31 +593,5 @@ describe('createSessionChannels', () => {
     });
     expect(createGuildChannel).not.toHaveBeenCalled();
     expect(creationRecord).toBeNull();
-  });
-});
-
-describe('listManageableGuilds', () => {
-  it('チャンネル管理権限のあるサーバーだけを返し、確認に失敗したサーバーは除く', async () => {
-    vi.mocked(fetchUserDiscordId).mockResolvedValue(ok('300000000000000002'));
-    vi.mocked(fetchSetupGuildIds).mockResolvedValue(
-      ok(['100000000000000001', '100000000000000002', '100000000000000003']),
-    );
-    vi.mocked(fetchGuildAccess)
-      .mockResolvedValueOnce(ok({ guildName: 'A', canManageChannels: true }))
-      .mockResolvedValueOnce(ok({ guildName: 'B', canManageChannels: false }))
-      .mockResolvedValueOnce(err(new Error('timeout')));
-    const result = await listManageableGuilds(env, GM);
-    expect(result).toEqual(
-      ok([{ guildId: '100000000000000001', guildName: 'A' }]),
-    );
-  });
-
-  it('Discord 未連携なら案内を返す', async () => {
-    vi.mocked(fetchSetupGuildIds).mockResolvedValue(ok([]));
-    vi.mocked(fetchUserDiscordId).mockResolvedValue(ok(null));
-    const result = await listManageableGuilds(env, GM);
-    expect(result).toEqual(
-      err(expect.objectContaining({ code: 'DISCORD_NOT_LINKED' })),
-    );
   });
 });
