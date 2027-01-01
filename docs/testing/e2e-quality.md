@@ -72,11 +72,13 @@ developのキュー（`static-only`）では、`quality` は `check:ci`・`typec
 実行は次のjobに分ける。
 
 1. `planner`: M1、全登録収集、変更選択、閉包、分割manifestの作成。
-2. `quality`: readonly lint・型・`test:unit`・`test:e2e-tools` をplannerと並行して3つのrunnerで実行（短いlintと型は1つのjobにまとめ、lintが落ちても型まで流す）。検査の一覧は `QUALITY_CHECK_NAMES` と一致させ、テストで照合する。
+2. `quality`: readonly lint・型・`test:unit`・`test:e2e-tools` をplannerを待たずに3つのrunnerで実行（短いlintと型は1つのjobにまとめ、lintが落ちても型まで流す）。検査の一覧は `QUALITY_CHECK_NAMES` と一致させ、テストで照合する。
 3. `fixtures`: Windowsでイベント・抽出・変更選択・分割契約の検査を、Linuxで表面台帳の歴史再生を実行。
 4. `e2e-integration`・`e2e-isolated`・`e2e-storybook`: manifestの非app必須登録をprofileごとに独立したrunnerで実行。
 5. `e2e-shared-seed-desktop`・`e2e-shared-seed-mobile`: app必須登録をPC/SPごとに分け、専用local DBで実行。guest/authは各runner内で従来の順に流す。選択は全appまたは空のまま、実行先だけを分ける。PRでは空になるので、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
 6. `e2e-aggregate`: 全job結果と各成果物を独立に再照合する必須check。
+
+このほかに `typecheck-build`（Production typecheck）が、本番用のビルド（`next build`）と同じ TypeScript で、テストも含めて型を検査する（`pnpm typecheck:build`）。`quality` の `typecheck`（tsrs）は、本番用のビルドで落ちる書き方を通すことがあるため。`planner` と並行して始まり、落ちたら `quality`・`fixtures`・E2Eの各jobを始めずに、最終ゲートを失敗にする。キューと全件でも同じ。
 
 lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、E2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` も4検査を流すが、`test:e2e-tools` は差分で絞ることがある（上の「ローカルでの実行」）。CI は常に全件で、手元で絞った分の取りこぼしを拾う。
 

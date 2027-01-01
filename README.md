@@ -115,6 +115,7 @@ pnpm storybook      # http://localhost:6006
 | `pnpm check` | Biome の lint と整形（ファイルを書き換える） |
 | `pnpm check:ci` | Biome の検査（書き換えない） |
 | `pnpm typecheck` | 型検査 |
+| `pnpm typecheck:build` | 本番用のビルドと同じ TypeScript での型検査（CI が流す。CI で落ちたときの再現用） |
 | `pnpm test:unit` | DB を使わない unit・DOM・component テスト（unit と DOM は UTC と日本時間の両方） |
 | `pnpm test:e2e-tools` | 台帳や自動抽出など、検査ツール自身のテスト |
 | `pnpm test:integration:local` | 専用のローカル Supabase で pgTAP と integration テストを流す |

@@ -27,9 +27,11 @@ export const aggregateCiVerification = async (
   onProgress?.({ phase: 'aggregate' });
   // shardのjobは、空の計画でskipした場合を集約側で作り直した計画と照合する。
   if (
-    [env.CI_PLANNER_RESULT, env.CI_QUALITY_RESULT].some(
-      (result) => result !== 'success',
-    )
+    [
+      env.CI_PLANNER_RESULT,
+      env.CI_TYPECHECK_BUILD_RESULT,
+      env.CI_QUALITY_RESULT,
+    ].some((result) => result !== 'success')
   )
     throw new Error('CIの必須jobが成功していません。');
   const jobResults = {
