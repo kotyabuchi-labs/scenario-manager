@@ -28,6 +28,12 @@ declare var Date: DateConstructor;
 interface FormData { set(name: string, value: string): void }
 declare var FormData: { new (): FormData };
 interface Math { round(value: number): number }
+interface Promise<T> {}
+interface PromiseConstructor {
+  new (executor: (resolve: () => void) => void): Promise<void>;
+  race(values: unknown[]): Promise<void>;
+}
+declare var Promise: PromiseConstructor;
 declare var Math: Math;
 interface URL { pathname: string }
 declare var URL: { prototype: URL; new (url: string, base?: string): URL };
@@ -616,6 +622,19 @@ const handler = (items: string[]) => {
 };
 const observed = [handler];`);
     expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('待つだけのPromiseは到達先のない処理として通し、渡したその場の関数の中の操作はたどる', () => {
+    const wait = (body: string) =>
+      resolutionOf(`
+import { save } from './actions';
+const handler = () => { void Promise.race([new Promise((resolve) => { ${body} })]); };
+const observed = [handler];`);
+    expect(wait('setTimeout(() => resolve(), 10)')).toEqual({ kind: 'local' });
+    expect(wait('save(); resolve();')).toEqual({
+      kind: 'resolved',
+      targetIds: [SAVE],
+    });
   });
 
   it('名前で渡した関数は、呼び先で何が走るか分からないので確定しない', () => {
