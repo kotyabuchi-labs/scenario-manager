@@ -43,7 +43,7 @@ Discord に作ったセッション用のチャンネルを、主催者が終了
 
 - チャンネルを1つずつ選んで消すこと
 - 消したチャンネルの書き込みの保存と復元
-- アプリからチャンネルを作るボタン（Issue #37）
+- アプリからチャンネルを作ること（[requirements-sessions-channel-create.md](requirements-sessions-channel-create.md)）
 
 ## 4. 利用者の流れ
 

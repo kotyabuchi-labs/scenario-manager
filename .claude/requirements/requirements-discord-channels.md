@@ -74,7 +74,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 
 - 作成に失敗したときの復旧（[requirements-discord.md](requirements-discord.md) の ## 6）
 - 削除までの日数と時間帯、カテゴリの名前の付け方
-- アプリからチャンネルを作るボタン（Issue #37）
+- アプリからチャンネルを作ること（[requirements-sessions-channel-create.md](requirements-sessions-channel-create.md)）
 
 ## 4. 利用者の流れ
 

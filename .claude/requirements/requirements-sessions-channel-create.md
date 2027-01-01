@@ -1,6 +1,6 @@
 # アプリからのセッションのチャンネルの作成 要件定義書
 
-- 状態: 検討中
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （SessionChannelCreate・SessionChannelCreateStates・SessionChannelCreateMobile・SessionChannelCreateBot）
 - 関連する計画: なし
 
