@@ -22,7 +22,7 @@
   <div style="position: absolute; inset: 0; background: rgba(21, 31, 24, 0.28); display: flex; align-items: center; justify-content: center; gap: 40px">
     <div style="display: flex; flex-direction: column; gap: 12px"><span style="align-self: flex-start; padding: 4px 10px; border-radius: 9px; background: #fafbfa; font-size: 12px; font-weight: 600; color: #303d34">完了 ・ 入力 ・ 幅 600</span><section role="dialog" aria-modal="true" aria-labelledby="cs-title" style="width: 600px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: #fafbfa; box-shadow: 0 30px 80px rgba(21, 31, 24, 0.25); display: flex; flex-direction: column; gap: 18px">
         <div style="display: flex; align-items: center">
-          <h2 id="cs-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">セッションを完了にしますか？</h2>
+          <h2 id="cs-title" style="margin: 0; flex-grow: 1; font-size: 21px; font-weight: 600">セッションを完了にする</h2>
           <button type="button" aria-label="閉じる" class="iconbtn" style="width: 40px; height: 40px; border-radius: 12px; color: #303d34; display: flex; align-items: center; justify-content: center; "><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
         </div>
         <div style="display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 10px; border-radius: 20px; background: #f3f6f4">
@@ -30,17 +30,15 @@
           <span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px">
             <span style="font-size: 12px; color: #5f6962">クトゥルフ神話TRPG</span>
             <strong style="font-size: 15px; font-weight: 700">深海より還る声</strong>
-            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #3f4942"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"></path></svg>12月6日（土）20:00〜24:00</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #3f4942"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"></path></svg>12月5日（土）20:00〜24:00</span>
           </span>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 8px">
-          <span style="font-size: 13px; font-weight: 600; color: #3f4942">完了時の処理</span>
-          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
-            <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
-              <li style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #303d34"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 7px; background: #d9eadf; color: #2c5840; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>{{s}}</li>
-            </sc-for>
-          </ul>
+        <div role="group" aria-label="参加者だけに表示" style="display: flex; flex-direction: column; align-items: stretch; gap: 14px">
+          <span style="display: flex"><span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 7px; background: #e6ebe8; font-size: 12px; font-weight: 600; color: #303d34; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>参加者だけに表示</span></span>
+          <label style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: #3f4942">結果<span style="font-size: 12px; font-weight: 400; color: #5f6962">0 / 30</span></span><input type="text" class="field" placeholder="例: 全員生還" style="height: 48px; padding: 0 14px; font-size: 15px; "></label>
+          <label style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: #3f4942">振り返り<span style="font-size: 12px; font-weight: 400; color: #5f6962">0 / 2000</span></span><textarea rows="4" class="field" placeholder="例: 終点の駅での判断がとても良かったです。次回も今回の探索者をそのまま使えます" style="padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: none; "></textarea></label>
         </div>
+        <hr style="width: 100%; margin: 0; border: 0; border-top: 1px solid #e6ebe8">
         <label style="display: flex; flex-direction: column; gap: 8px"><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #3f4942">GMメモ<span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 7px; background: #e6ebe8; font-size: 12px; font-weight: 600; color: #303d34"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>主催者だけに表示</span></span><textarea rows="3" class="field" placeholder="例: 司書の名前は「ミナ」。次回は地下書庫から始める" style="padding: 12px 14px; font-size: 14px; line-height: 1.6; resize: none; "></textarea></label>
         <div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" class="ghost u-host" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; color: #303d34; "><span class="u">キャンセル</span></button><button type="button" class="u-host on-dark" style="height: 44px; padding: 0 22px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; "><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l3 3 5-6"></path></svg><span class="u">完了する</span></button></div>
       </section></div>
@@ -79,10 +77,8 @@ class Component extends DCLogic {
     const accent = this.props.accent ?? '#26593b';
     // 「取り消す」と同じ言葉が入るまで押せない
     const ready = this.state.typed.trim() === '取り消す';
-    const steps = ['参加者のステータスを更新', '経験点の配布を実行', 'セッションログをアーカイブ'];
     return {
       accent,
-      steps,
       typed: this.state.typed,
       type: (e) => this.setState({ typed: e.target.value }),
       notTyped: ready ? 'false' : 'true',

@@ -1,0 +1,20 @@
+[
+  "sessions.recap.access.edit-hidden",
+  "sessions.recap.access.read-db",
+  "sessions.recap.access.viewers",
+  "sessions.recap.access.write-manager-only",
+  "sessions.recap.access.write-requires-login",
+  "sessions.recap.complete.saved",
+  "sessions.recap.edit.cancel",
+  "sessions.recap.edit.persists",
+  "sessions.recap.edit.save",
+  "sessions.recap.error.no-answer",
+  "sessions.recap.error.save",
+  "sessions.recap.input.limit-body",
+  "sessions.recap.input.limit-result",
+  "sessions.recap.rule.completed-only",
+  "sessions.recap.view.body",
+  "sessions.recap.view.empty-manager",
+  "sessions.recap.view.empty-participant",
+  "sessions.recap.view.result"
+]
