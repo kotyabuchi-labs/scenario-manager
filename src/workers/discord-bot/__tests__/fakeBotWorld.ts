@@ -32,6 +32,7 @@ export const env: DiscordBotEnv = {
   SUPABASE_URL: DB_URL,
   SUPABASE_SERVICE_ROLE_KEY: 'key',
   APP_BASE_URL: 'https://app.example.test',
+  VAPID_PRIVATE_KEY: 'vapid-private-key',
 };
 
 /** PostgREST の条件1つに合うか。Bot が使う書き方だけを知っていて、知らないものは失敗させる */
@@ -113,6 +114,8 @@ export const installFakeBotWorld = (initial: {
         ? new Response(null, { status: 204 })
         : Response.json({ code, message: code }, { status: 400 });
     }
+    // プッシュ通知の予定は、いつも無いことにする（送信は push/ のテストで確かめる）
+    if (path === 'rpc/count_pending_push_deliveries') return Response.json(0);
     const rows = tables[path] ?? [];
     if (method === 'POST') {
       const row: Row = JSON.parse(body);

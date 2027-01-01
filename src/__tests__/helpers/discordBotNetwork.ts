@@ -4,14 +4,15 @@ import { z } from 'zod';
 
 import { readIntegrationConnection } from './integrationFixture';
 import { toSnowflake } from './snowflake';
+import { testVapidKeys } from './vapidKeys';
 
 import type { DiscordBotEnv } from '@/workers/discord-bot/env';
 
-/** Bot が送るリクエスト1件。db は専用 DB の REST、discord は Discord API */
+/** Bot が送るリクエスト1件。db は専用 DB の REST、discord は Discord API、push はプッシュ通知の配信サービス */
 type BotRequest = {
-  service: 'db' | 'discord';
+  service: 'db' | 'discord' | 'push';
   method: string;
-  /** db は「/テーブル名?条件」、discord は「/api/v10」より後ろ */
+  /** db は「/テーブル名?条件」、discord は「/api/v10」より後ろ、push は届け先の URL のホストより後ろ */
   path: string;
   body: string;
 };
@@ -53,6 +54,8 @@ const commandReplySchema = z.object({
 type CommandReply = z.infer<typeof commandReplySchema>;
 
 const DISCORD_API = 'https://discord.com/api/v10';
+/** 偽の配信サービス。テストの届け先は、この下の URL にする */
+export const PUSH_SERVICE = 'https://push.example.test';
 
 const json = (value: unknown, status = 200): Response =>
   Response.json(value, { status });
@@ -60,8 +63,8 @@ const unknownChannel = () =>
   json({ message: 'Unknown Channel', code: 10003 }, 404);
 
 /**
- * Bot の通信を受ける。DB への通信は専用 DB にそのまま通し、Discord だけを、
- * チャンネルと届いた DM を覚えておく偽物に置き換える。どちらも fault で失敗させられる。
+ * Bot の通信を受ける。DB への通信は専用 DB にそのまま通し、Discord と、プッシュ通知の配信サービスを、
+ * 受け取ったものを覚えておく偽物に置き換える。どれも fault で失敗させられる。
  */
 export const installDiscordBotNetwork = (options: {
   /** 偽のサーバーの持ち主（すべての権限を持つ） */
@@ -81,6 +84,9 @@ export const installDiscordBotNetwork = (options: {
   /** 開いた DM。偽の Discord では、相手の ID をそのまま DM の ID にする */
   const openedDms = new Set<string>();
   const replies: CommandReply[] = [];
+  /** 配信サービスが受け取ったプッシュ通知。body は暗号化されたまま */
+  const pushed: { endpoint: string; body: Uint8Array }[] = [];
+  let statusOfPush: (endpoint: string) => number = () => 201;
   let commands: unknown = [];
   let sequence = 0;
   let fault: ((request: BotRequest) => BotRequestFault | null) | null = null;
@@ -132,30 +138,37 @@ export const installDiscordBotNetwork = (options: {
     throw new Error(`偽の Discord が知らない操作です: ${method} ${path}`);
   };
 
+  const respondAsPushService = async (endpoint: string, init?: RequestInit) => {
+    const body = await new Request(endpoint, init).bytes();
+    const status = statusOfPush(endpoint);
+    if (status === 201) pushed.push({ endpoint, body });
+    return new Response(null, { status });
+  };
+
   const spy = vi
     .spyOn(globalThis, 'fetch')
     .mockImplementation(async (input, init) => {
       const url = input instanceof Request ? input.url : String(input);
-      const service = url.startsWith(DISCORD_API)
-        ? 'discord'
-        : url.startsWith(databaseUrl)
-          ? 'db'
-          : null;
-      if (isNil(service)) return originalFetch(input, init);
+      const base = [DISCORD_API, databaseUrl, PUSH_SERVICE].find((prefix) =>
+        url.startsWith(prefix),
+      );
+      if (isNil(base)) return originalFetch(input, init);
+      const service =
+        base === DISCORD_API ? 'discord' : base === databaseUrl ? 'db' : 'push';
       const request: BotRequest = {
         service,
         method: init?.method ?? 'GET',
-        path: url.slice(
-          (service === 'discord' ? DISCORD_API : databaseUrl).length,
-        ),
+        path: url.slice(base.length),
         body: typeof init?.body === 'string' ? init.body : '',
       };
       const failure = fault?.(request) ?? null;
       if (failure === 'fail') return json({ message: 'E2E の失敗' }, 500);
-      const response =
-        service === 'discord'
-          ? respondAsDiscord(request)
-          : await originalFetch(input, init);
+      const respond = {
+        discord: () => respondAsDiscord(request),
+        push: () => respondAsPushService(url, init),
+        db: () => originalFetch(input, init),
+      }[service];
+      const response = await respond();
       if (failure === 'lose-response') {
         throw new TypeError('E2E の通信断');
       }
@@ -169,6 +182,7 @@ export const installDiscordBotNetwork = (options: {
     SUPABASE_URL: connection.manifest.apiUrl,
     SUPABASE_SERVICE_ROLE_KEY: connection.serviceRoleKey,
     APP_BASE_URL: 'https://e2e.example',
+    VAPID_PRIVATE_KEY: testVapidKeys.privateKey,
   };
   return {
     env,
@@ -178,6 +192,12 @@ export const installDiscordBotNetwork = (options: {
     takeDelivered: () => deliveredTo.splice(0).toSorted(),
     /** 前に呼んでから、コマンドの返信を書き換えた内容 */
     takeReplies: () => replies.splice(0),
+    /** 前に呼んでから、配信サービスが受け取ったプッシュ通知 */
+    takePushed: () => pushed.splice(0),
+    /** 以降のプッシュ通知に、配信サービスが届け先ごとに返す応答 */
+    respondToPush: (next: (endpoint: string) => number) => {
+      statusOfPush = next;
+    },
     /** operation の間だけ、当てはまるリクエストを失敗させる */
     withFault: async <T>(
       next: (request: BotRequest) => BotRequestFault | null,

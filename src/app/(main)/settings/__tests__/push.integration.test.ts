@@ -28,6 +28,8 @@ const KIND = 'action:src/app/(main)/settings/pushActions.ts#updatePushKind';
 const SAVE_RPC = 'rpc:save_push_subscription';
 const DELETE_RPC = 'rpc:delete_push_subscription';
 const HAS_RPC = 'rpc:has_push_subscription';
+const CLAIM_RPC = 'rpc:claim_push_delivery';
+const COUNT_RPC = 'rpc:count_pending_push_deliveries';
 
 type Fixture = NotificationIntegrationFixture;
 
@@ -215,13 +217,21 @@ describe.sequential('プッシュ通知の届け先の利用者JWT境界', () =>
               }),
               await client.from('push_subscriptions').select('endpoint'),
               await client.from('push_deliveries').select('payload'),
+              await client.rpc('count_pending_push_deliveries'),
+              await client.rpc('claim_push_delivery'),
             ])
               expect(error?.code).toBe('42501');
 
             expect(await readSubscriptions(fixture)).toEqual(before);
             completeIntegrationCheck(evidence, ENABLE, 'authorization');
             completeIntegrationCheck(evidence, DISABLE, 'authorization');
-            for (const rpc of [SAVE_RPC, DELETE_RPC, HAS_RPC])
+            for (const rpc of [
+              SAVE_RPC,
+              DELETE_RPC,
+              HAS_RPC,
+              CLAIM_RPC,
+              COUNT_RPC,
+            ])
               completeIntegrationCheck(evidence, rpc, 'authorization');
           }),
       );
@@ -268,6 +278,8 @@ describe.sequential('プッシュ通知の届け先の利用者JWT境界', () =>
                 .delete()
                 .eq('subscription_id', id),
               await client.from('push_deliveries').select('payload'),
+              await client.rpc('count_pending_push_deliveries'),
+              await client.rpc('claim_push_delivery'),
             ])
               expect(error?.code).toBe('42501');
             expect(await readSubscriptions(fixture)).toEqual(before);
@@ -286,7 +298,9 @@ describe.sequential('プッシュ通知の届け先の利用者JWT境界', () =>
             completeIntegrationCheck(evidence, DISABLE, 'authorization');
             completeIntegrationCheck(evidence, SAVE_RPC, 'rls');
             completeIntegrationCheck(evidence, DELETE_RPC, 'rls');
+            completeIntegrationCheck(evidence, CLAIM_RPC, 'rls');
             completeIntegrationCheck(evidence, HAS_RPC, 'authorization');
+            completeIntegrationCheck(evidence, COUNT_RPC, 'authorization');
           }),
       );
     },

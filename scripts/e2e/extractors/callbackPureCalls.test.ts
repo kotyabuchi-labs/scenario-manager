@@ -125,6 +125,7 @@ declare abstract class R2Bucket {
 }
 declare module 'cloudflare:workers' {
   export abstract class WorkerEntrypoint { ctx: object }
+  export const exports: object;
 }`,
   'node_modules/@opennextjs/cloudflare/index.d.ts': `
 export function getCloudflareContext(): { env: { BUCKET: R2Bucket } };`,
@@ -162,6 +163,24 @@ const handler = async (supplied: Service) => {
   const bot = (getCloudflareContext().env as Env).BOT;
   if (isNil(bot)) throw 'missing';
   await ${receiver}.start(${argument});
+};
+const observed = [handler];`,
+    { ...externalLibrary, 'src/bot.ts': bot },
+  );
+
+/** この Worker 自身の入口を、別の実行として呼ぶコードの解析結果 */
+const ownEntrypointResolution = ({
+  source = `import { exports } from 'cloudflare:workers';`,
+  bot = `import { WorkerEntrypoint } from 'cloudflare:workers';
+export class Service extends WorkerEntrypoint { start(id: unknown) {} }`,
+  argument = `'id'`,
+} = {}) =>
+  resolutionOf(
+    `
+${source}
+import type { Service } from './bot';
+const handler = async () => {
+  await (exports as { Service: Service }).Service.start(${argument});
 };
 const observed = [handler];`,
     { ...externalLibrary, 'src/bot.ts': bot },
@@ -461,6 +480,23 @@ const observed = [handler];`,
     ['関数を渡す呼出', { argument: '() => {}' }],
   ])('%sは未解決に残す', (_case, options) => {
     expect(serviceResolution(options)).toMatchObject({ kind: 'unresolved' });
+  });
+
+  it('このWorker自身の入口の呼出をlocalとして扱う', () => {
+    expect(ownEntrypointResolution()).toEqual({ kind: 'local' });
+  });
+
+  it.each([
+    ['自作のexports', { source: 'declare const exports: object;' }],
+    [
+      'WorkerEntrypointを継がないクラス',
+      { bot: `export class Service { start(id: string) {} }` },
+    ],
+    ['関数を渡す呼出', { argument: '() => {}' }],
+  ])('自身の入口に見える%sは未解決に残す', (_case, options) => {
+    expect(ownEntrypointResolution(options)).toMatchObject({
+      kind: 'unresolved',
+    });
   });
 
   it.each([

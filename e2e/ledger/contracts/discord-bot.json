@@ -83,12 +83,14 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "専用DBと偽のDiscordで、DMを送ったあとの記録の保存を失敗させる。通知のキーは送る前に記録されていて、次の実行で同じ通知を送らない。頼まれたチャンネルの削除は、Botを呼び出せなくても1回に収まらなくても、1分ごとの処理が終わらせて記録を消す。手で消したあとに中止したセッションの記録も、定期の処理が消す。",
+        "expectation": "専用DBと偽のDiscordで、DMを送ったあとの記録の保存を失敗させる。通知のキーは送る前に記録されていて、次の実行で同じ通知を送らない。頼まれたチャンネルの削除は、Botを呼び出せなくても1回に収まらなくても、1分ごとの処理が終わらせて記録を消す。手で消したあとに中止したセッションの記録も、定期の処理が消す。通知を作ってから動かすと、本人のすべてのブラウザの偽の配信サービスに1回だけ届き、もう一度動かしても増えない。オフにした種類は届かず、ヘッダーの通知だけが残る。410を返した届け先は行が消えて次から送られず、503のときと通知を読めないときは予定が残り、空けた時間がたつと届く。",
         "basis": [
           ".claude/requirements/requirements-discord.md",
           "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts",
           ".claude/requirements/requirements-sessions-channel-delete.md",
-          "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
+          "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts",
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts"
         ],
         "executions": [
           {
@@ -135,6 +137,29 @@
         "basis": [
           ".claude/requirements/requirements-auth.md",
           "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "専用DBで、プッシュ通知の予定を足す処理を一意制約で失敗させる。ヘッダーの通知は作られ、Botを動かしても OS の通知は届かない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts"
         ],
         "executions": [
           {
@@ -211,6 +236,36 @@
         "basis": [
           ".claude/requirements/requirements-sessions-channel-delete.md",
           "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#PushSender/deliverNext",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽の配信サービスで、2つの実行が同時に呼んでも、1件の予定はブラウザに1回だけ届き、予定は取り出し済みになる。配信サービスが410を返したら届け先の行が消え、503のときは予定が残って時間を空けて届く。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts"
         ],
         "executions": [
           {

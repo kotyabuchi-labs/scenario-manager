@@ -587,5 +587,175 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "rpc:claim_push_delivery",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "送る予定を1件ずつ取り出し、取り出した予定は次の呼び出しで返さない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで直接呼ぶと42501で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "ログイン中の利用者が直接呼んでも42501で拒否され、届け先の URL と鍵を読めない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "2つの処理が同時に呼んでも、同じ予定を2回返さない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:count_pending_push_deliveries",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "送る予定が無ければ0、あればその数を返し、Bot はその数だけ送る。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインでも、ログイン中の利用者でも、直接呼ぶと42501で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

@@ -171,6 +171,16 @@
             "target": "rpc:has_push_subscription",
             "aspect": "authorization",
             "layer": "integration"
+          },
+          {
+            "target": "rpc:claim_push_delivery",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:count_pending_push_deliveries",
+            "aspect": "authorization",
+            "layer": "integration"
           }
         ],
         "executions": [
@@ -220,6 +230,16 @@
           },
           {
             "target": "rpc:has_push_subscription",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:claim_push_delivery",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:count_pending_push_deliveries",
             "aspect": "authorization",
             "layer": "integration"
           }

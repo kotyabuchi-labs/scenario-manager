@@ -4930,11 +4930,6 @@
           "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
         },
         {
-          "deltaId": "b96ffc7321893e2f94f522e8a928d35a38e631c168394d1c6c352d456f5e1c78",
-          "reason": "プッシュ通知をオフにする操作は、呼び出し側から値を受け取らないので、入力の検査が当てはまらない。他人の届け先を消せないことは authorization で確かめる",
-          "reference": "action:src/app/(main)/settings/pushActions.ts#disablePush"
-        },
-        {
           "deltaId": "186fa61f3cf3afbb284633f516b3235a252398f2536733dd8416bdbe8b86df8b",
           "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
           "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
@@ -4953,6 +4948,16 @@
           "deltaId": "92f6c6ba1073448a4a51f9b1b3c6c2e660d251f101313003d04ca57ab036a2bf",
           "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
           "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
+        },
+        {
+          "deltaId": "b96ffc7321893e2f94f522e8a928d35a38e631c168394d1c6c352d456f5e1c78",
+          "reason": "プッシュ通知をオフにする操作は、呼び出し側から値を受け取らないので、入力の検査が当てはまらない。他人の届け先を消せないことは authorization で確かめる",
+          "reference": "action:src/app/(main)/settings/pushActions.ts#disablePush"
+        },
+        {
+          "deltaId": "d2f6d38ffa26910021f5fba3311bb83580f30e2eb3c1445fa5e40ff11562edc9",
+          "reason": "Bot の1分ごとの処理がプッシュ通知も送るようになったので、送信・取り消し・種類の約束を persist の期待に足した。元の約束は変えていない",
+          "reference": "src/workers/discord-bot/index.ts"
         },
         {
           "deltaId": "d6d655a51b3df6cad0360a0f8bb5ebdbebd6dab68bfda48de47198c7943ec43f",

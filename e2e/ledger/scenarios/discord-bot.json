@@ -1,7 +1,7 @@
 [
   {
     "scenarioId": "discord-bot",
-    "title": "Discord Botの通知とチャンネル作成の失敗",
+    "title": "Discord Botの通知・チャンネル作成の失敗と、プッシュ通知の送信",
     "cases": [
       {
         "caseId": "discord-channel-recovery",
@@ -323,6 +323,154 @@
           "sessions.channel-delete.rule.no-sync",
           "sessions.channel-delete.rule.starts-without-call"
         ]
+      },
+      {
+        "caseId": "push-delivery-once",
+        "title": "本人のすべてのブラウザに1回だけ届く",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#PushSender/deliverNext",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:claim_push_delivery",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:claim_push_delivery",
+            "aspect": "atomicity",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:count_pending_push_deliveries",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.deliver-event", "settings.push.once"]
+      },
+      {
+        "caseId": "push-delivery-gone",
+        "title": "無効な届け先を消し、一時的に断られた分は送り直す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#PushSender/deliverNext",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.gone-removed"]
+      },
+      {
+        "caseId": "push-delivery-kinds",
+        "title": "オンの種類はすべて届き、オフにした種類は届かない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.kind-delivery"]
+      },
+      {
+        "caseId": "push-delivery-enqueue-failure",
+        "title": "送る予定を足せなくても、ヘッダーの通知は作られる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

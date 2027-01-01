@@ -6076,5 +6076,306 @@
         ]
       }
     ]
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#PushSender/deliverNext",
+    "criteria": [
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "1件の予定を1つの配信サービスに送るだけで、まとめて完了すべき書き込みが無い",
+          "reference": "src/workers/discord-bot/push/deliver.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "notApplicable": {
+          "reason": "Bot 自身の1分ごとの処理からだけ呼ばれ、利用者の権限を確かめる操作が無い",
+          "reference": "src/workers/discord-bot/index.ts"
+        }
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "conditions": [
+          {
+            "id": "temporary",
+            "expectation": "配信サービスか DB が一時的に使えないだけなら、届け先も予定も消さずに残す",
+            "evidence": [
+              {
+                "case": "push-delivery-gone",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "unread",
+            "expectation": "通知の中身を読めなければ、原因をログに残す",
+            "evidence": [
+              {
+                "unit": "bot-push-notice-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "unread",
+            "expectation": "通知の中身を読めなければ、送らず、予定を残す",
+            "evidence": [
+              {
+                "case": "push-delivery-gone",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "lost",
+            "expectation": "届いたか分からない通知は、もう一度動かしても送り直さない",
+            "evidence": [
+              {
+                "case": "push-delivery-once",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "notApplicable": {
+          "reason": "呼び出し元に情報を返さない",
+          "reference": "src/workers/discord-bot/index.ts"
+        }
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "temporary",
+            "expectation": "送れなかった予定を送り終えた扱いにせず、時間を空けて送る",
+            "evidence": [
+              {
+                "case": "push-delivery-gone",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:claim_push_delivery",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "Bot だけが呼び、画面から呼ぶ操作ではない",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "1行に印を付けるだけで、途中の状態が残らない",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、実行の権限だけで動く",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-permission",
+            "expectation": "匿名とログイン中の利用者の呼び出しは、42501 で拒否する",
+            "evidence": [
+              {
+                "case": "settings-push-guest-deny",
+                "variants": ["anonymous"]
+              },
+              {
+                "case": "settings-push-own-only",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "予定に印を付けるだけで、失敗後の後片付けをしない",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "bot-push-claim-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "送れるかの確認と印付けを1つの文で行い、別に確かめる処理が無い",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "concurrent",
+            "expectation": "同時に呼んでも、同じ予定を2回取り出さない",
+            "evidence": [
+              {
+                "case": "push-delivery-once",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "notApplicable": {
+          "reason": "Bot だけが呼び、利用者への応答が無い",
+          "reference": "src/workers/discord-bot/push/deliver.ts"
+        }
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数が失敗したら、取り出せた扱いにせず、何も送らない",
+            "evidence": [
+              {
+                "unit": "bot-push-claim-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "対象を指定しない取り出しで、送る予定が無いのは正常な結果",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      }
+    ]
+  },
+  {
+    "target": "rpc:count_pending_push_deliveries",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、実行の権限だけで動く",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-permission",
+            "expectation": "匿名とログイン中の利用者の呼び出しは、42501 で拒否する",
+            "evidence": [
+              {
+                "case": "settings-push-guest-deny",
+                "variants": ["anonymous"]
+              },
+              {
+                "case": "settings-push-own-only",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "bot-push-count-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "数えられなかったことを、0件のときと分けて扱う",
+            "evidence": [
+              {
+                "unit": "bot-push-count-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "notApplicable": {
+          "reason": "Bot だけが呼び、利用者への応答が無い",
+          "reference": "src/workers/discord-bot/push/run.ts"
+        }
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "no-permission",
+            "expectation": "送る予定の数を、匿名とログイン中の利用者に返さない",
+            "evidence": [
+              {
+                "case": "settings-push-guest-deny",
+                "variants": ["anonymous"]
+              },
+              {
+                "case": "settings-push-own-only",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

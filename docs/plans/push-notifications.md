@@ -28,9 +28,9 @@
 |------|------|------|
 | 送信する場所 | Bot の Worker の1分ごとの定期処理（今の `* * * * *`）に足す | 2分以内に届けるには10分ごとでは足りない。無料プランの Cron はアカウントで5本、今3本で、新しい本数を使わずに済む。アプリは service role の鍵を持たない方針なので、送信は Bot に置く |
 | 送る予定の持ち方 | 表 `push_deliveries` に、届け先ごとに1行を先に作る。出来事は `notifications` の INSERT のトリガー、リマインダーは Bot の10分ごとの処理から RPC で足す | 通知の行を作る処理（トリガー・RPC）が多く、作る側を1つずつ直さずに済む。`(subscription_id, event_key)` の一意制約と、取り出すときの印で、二重に送らないことを DB で守れる |
-| 取り出しと二重送信 | `claim_push_delivery()` が期限内の1件を `FOR UPDATE SKIP LOCKED` で取り出し、`claimed_at` を付けて返す。届いていないと分かる失敗（429・5xx）だけ印を外して次の回に送り直す。返事が来なかったものは送り直さない | Discord の DM（`claimNotifications`）と同じ考え方。2回届くより、まれに届かないほうを選ぶ（`settings.push.once`） |
+| 取り出しと二重送信 | `claim_push_delivery()` が期限内の1件を `FOR UPDATE SKIP LOCKED` で取り出し、`claimed_at` を付けて返す。届いていないと分かる失敗だけ印を外して送り直す（429・5xx は Retry-After に従い、無ければ5分後、長くても60分後。通知の中身を読めなければ1分後。鍵が合わず暗号化できなければ60分後）。返事が来なかったものは送り直さない | Discord の DM（`claimNotifications`）と同じ考え方。2回届くより、まれに届かないほうを選ぶ（`settings.push.once`） |
 | 期限 | 行に `expires_at` を持つ。出来事は24時間、開始のリマインダーは開始時刻、毎日 20:00 の2種類はその日の終わり。過ぎた行は取り出さない。配信サーバーへの TTL も同じ時刻までにする | 長く止まったあとに古い通知がまとめて出るのを防ぐ。電源を切っていた端末には期限まで配信サーバーが預かる |
-| 1回に送る数 | 定期処理は残りの数を1回で読み、最大20件まで、1件ごとに自分の Worker の別の入口 `PushSender` を `ctx.exports` で呼ぶ。取り出しも `PushSender` の中で1件ずつ行う | 無料プランは1回の実行に CPU 10ms で、暗号化は1件 約1.2〜2.5ms（Node での実測）。まとめて送ると超える。Cloudflare の文書では CPU と外部への呼び出しの上限は実行ごとで、入口の呼び出しは1つの要求から32回まで。CPU の数え方が想定と違って途中で打ち切られても、取り出していない行は残り、次の1分に続く。「頼まれた削除」の予算も、定期処理の側で減るのは2回だけで済む |
+| 1回に送る数 | 定期処理は残りの数を1回で読み、最大20件まで、1件ごとに自分の Worker の別の入口 `PushSender` を `ctx.exports` で呼ぶ。取り出しも `PushSender` の中で1件ずつ行う | 無料プランは1回の実行に CPU 10ms で、暗号化は1件 約1.2〜2.5ms（Node での実測）。まとめて送ると超える。Cloudflare の文書では CPU と外部への呼び出しの上限は実行ごとで、入口の呼び出しは1つの要求から32回まで。CPU の数え方が想定と違って途中で打ち切られても、取り出していない行は残り、次の1分に続く。同時に開ける接続（6本）は呼び出し元と共有なので、5件ずつ送る。入口の呼び出しも外部への呼び出しに数えるので、「頼まれた削除」の予算からは、送った数と数を読む1回を引く |
 | 送信のライブラリ | `@block65/webcrypto-web-push` 2.0.0 | Web Crypto だけで動き、Cloudflare Workers に対応と明記。今の標準（RFC 8291・8292）で、Apple にも通る。`web-push` は Node の API（createECDH・https）に頼る。`@pushforge/builder` も同じことができるが、CLI や鍵の道具まで入っていて大きい |
 | 届け先の表 | `push_subscriptions`（endpoint は一意、鍵2つ、user_id）。利用者のロールには表の権限を一切付けず、本人専用の RPC（登録・削除・確認）だけを通す | endpoint を知っていると送信先として使えるので、本人にも読ませない。別の利用者が同じ endpoint で登録したら、古い行を消して新しい行を作る。前の人あての未送信が新しい人に渡らない（`settings.push.one-owner`） |
 | ブラウザと届け先の結び付け | 登録した行の ID を HttpOnly の Cookie（オンにしてから400日。ブラウザの上限）に入れる。オンにするときは、古い Cookie の行があれば消す。アプリ設定を開いて、ブラウザに登録があるのにサーバーではオフなら、ブラウザの登録を取り消す | 設定を開いたとき、サーバーの描画の時点でオンかどうかが分かる。既存の `discordLoginMarker` と同じ形。Cookie だけが消えても、表示と実際の受け取りが食い違ったままにならない |
@@ -180,15 +180,15 @@
 
 ### Step 5-1. 送る予定を作る・取り出す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.push.kind-delivery`
-- 対象ファイル: `src/app/(main)/settings/__tests__/pushDelivery.integration.test.ts`、`scripts/e2e/db-test-files.json`、`scripts/e2e/notificationIntegrationPolicy.ts`、台帳
+- 対象ファイル: `src/workers/discord-bot/push/__tests__/push.integration.test.ts`、`scripts/e2e/db-test-files.json`、`scripts/e2e/notificationIntegrationPolicy.ts`、台帳
 - 変更内容: すべての `notification_type` に種類の対応があること、断った種類に行ができないこと、ヘッダーの通知の行は断っていても作られること、トリガーの中が失敗しても元の操作が通ることを確かめる
 
 ### Step 5-2. 文を共有する
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.push.content`
 - 対象ファイル: `src/lib/notificationText.ts`（新規）、`src/app/(main)/notifications/buildNotificationView.ts`、両方のテスト
@@ -196,7 +196,7 @@
 
 ### Step 5-3. 送る
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.push.deliver-event`, `settings.push.once`, `settings.push.gone-removed`
 - 対象ファイル: `src/workers/discord-bot/push/{run,repository,send,message}.ts` とテスト、`src/workers/discord-bot/{index,env,schedules}.ts`（1分ごとの処理の名前と説明を、2つの仕事に合わせて直す）、`channels/requestedDeletion.ts`、`notifications/__tests__/delivery.integration.test.ts` と同じ形の `push/__tests__/push.integration.test.ts`、`src/__tests__/helpers/discordBotNetwork.ts`（偽の配信サーバー）、`scripts/e2e/` の統合の登録、`wrangler.jsonc`（secret の名前と Cron の説明）、`package.json`、`pnpm-lock.yaml`
@@ -204,10 +204,10 @@
 
 ### Review Checkpoint: Batch 5
 
-- [ ] 受け入れテストが通る
-- [ ] `pnpm check`・`pnpm typecheck`・`check:deps`・`check:unused`・変えたところのテスト・台帳の検査
-- [ ] `/review-diff` 実行・指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 受け入れテストが通る
+- [x] `pnpm check`・`pnpm typecheck`・`check:deps`・`check:unused`・変えたところのテスト・台帳の検査
+- [x] `/review-diff` 実行・指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] push して PR の CI が通過（区切り）
 
 ## Batch 6: 受け取る・押す

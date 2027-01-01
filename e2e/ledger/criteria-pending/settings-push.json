@@ -1,11 +1,6 @@
 [
-  "settings.push.content",
-  "settings.push.deliver-event",
   "settings.push.deliver-reminder",
-  "settings.push.gone-removed",
   "settings.push.icon",
-  "settings.push.kind-delivery",
-  "settings.push.once",
   "settings.push.open",
   "settings.push.reminder-content",
   "settings.push.reminder-open",

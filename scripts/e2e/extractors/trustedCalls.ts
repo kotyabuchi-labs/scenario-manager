@@ -941,7 +941,7 @@ export const createTrustedCalls = (
   ) =>
     ts.isPropertyAccessExpression(value) &&
     isPackageClassMember(value.name, classNames, NEXT_PACKAGE);
-  /** 別の Worker が公開するクラスか。呼び出した先は、その Worker の入口として別に確かめる。 */
+  /** Worker が入口として公開するクラスか。呼び出した先は、その Worker の入口として別に確かめる。 */
   const isServiceClass = (node: ts.Declaration) =>
     ts.isClassDeclaration(node) &&
     (node.heritageClauses ?? []).some(({ token, types }) => {
@@ -974,6 +974,25 @@ export const createTrustedCalls = (
       )
     );
   };
+  /** `cloudflare:workers` の `exports` から直接取り出した、この Worker 自身の入口か。 */
+  const isOwnEntrypoint = (input: ts.Expression) => {
+    const value = unwrapExpression(input);
+    if (!ts.isPropertyAccessExpression(value)) return false;
+    const source = unwrapExpression(value.expression);
+    const origins = ts.isIdentifier(source) ? declarations(source) : [];
+    return (
+      origins.length > 0 &&
+      origins.every(
+        (node) =>
+          ts.isVariableDeclaration(node) &&
+          ts.isIdentifier(node.name) &&
+          node.name.text === 'exports' &&
+          WORKERS_TYPES.test(
+            node.getSourceFile().fileName.replaceAll('\\', '/'),
+          ),
+      )
+    );
+  };
   const isExternalIo = (call: ts.CallExpression, value: ts.Expression) => {
     if (!ts.isPropertyAccessExpression(value) || !isDirectCall(call))
       return false;
@@ -982,6 +1001,8 @@ export const createTrustedCalls = (
       (COOKIE_METHODS.includes(value.name.text) &&
         isNextClassMember(value, ['RequestCookies', 'ResponseCookies']))
     )
+      return call.arguments.every(isNonFunctionArgument);
+    if (isServiceMethod(value.name) && isOwnEntrypoint(value.expression))
       return call.arguments.every(isNonFunctionArgument);
     return (
       ((R2_METHODS.includes(value.name.text) &&

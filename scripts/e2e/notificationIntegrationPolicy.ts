@@ -1063,6 +1063,24 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },
+  // プッシュ通知の送信。受け手は GM で、Bot が管理用の接続で送る
+  'push-delivery-once': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'push-delivery-gone': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'push-delivery-kinds': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+    feedback: { vote: false, officialComment: true },
+  },
+  'push-delivery-enqueue-failure': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
   // 登録済みで未回答の利用者の、DM通知の確認への回答
   'dm-answer-save': {
     operators: {
