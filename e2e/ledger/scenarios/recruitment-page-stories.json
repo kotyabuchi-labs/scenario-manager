@@ -93,6 +93,16 @@
             "target": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "surface:0f9dd022e72d7d9337eeee41b9719118088b17197127362ccbff09beba85a1d8",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2d54afeecace08d6c1e93cc39895520048b541fcd4848d09561830b498f6ab05",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [
@@ -247,6 +257,66 @@
             "project": "",
             "runtime": "storybook",
             "variant": "layout-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-cancel-failure",
+        "title": "取り消しに失敗した確認を閉じて開き直すと、前の失敗の文が残っていない",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:caf5fd392c988d10a1a5004aff700cab015f1656ac3e1a1cc0256199f85a8926",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "cancel-failure",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-recruitment-intro-links",
+        "title": "募集詳細の GM・シナリオの名前とスマホの「一覧に戻る」が、それぞれの画面へのリンクになっている",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "recruitment-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:e6c851a4329893c0e2b96921647847f70d5f4238e771c0dbadc91d27ca09939d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:034d277207c5d1a50eb0b1702d47a63040444da2e72a1a282e2d37b3dd18dc3a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4dff2f3c9581d9a7520a574fdff6293c8f23114f094054597a374e49726e5c1c",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "intro-links",
             "actorBindings": []
           }
         ],

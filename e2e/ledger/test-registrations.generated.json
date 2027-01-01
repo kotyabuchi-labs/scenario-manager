@@ -5990,10 +5990,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"ログインが切れてから参加申請を送ると、ログインの案内が開いて申請は作られず、ログインし直すと入力が戻る\"],0]",
       "profile": "isolated",
-      "fingerprint": "6a582b84fb664e255b9b4851ddd801243b3fc239b83185cff3ecfb2694273e1b",
+      "fingerprint": "d1a0a0ef47fc6bff9185a92e04427b4eab8ac6acdf6b6046eb0f386ae2dc377f",
       "serialGroup": null,
       "caseId": "session-application-signed-out",
       "variant": "signed-out",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-application.spec.ts",
+      "titlePath": [
+        "募集詳細で枠とメッセージを選んで申請し、確認してから取り消す"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"募集詳細で枠とメッセージを選んで申請し、確認してから取り消す\"],0]",
+      "profile": "isolated",
+      "fingerprint": "6a32cc313a14a8fa538ffa1482a22a14c3b460e01ecddb26e912d79ddaef38dc",
+      "serialGroup": null,
+      "caseId": "recruitment-application-round-trip",
+      "variant": "detail",
       "binding": "main"
     },
     {
@@ -6007,7 +6024,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"参加申請と取り消しが申請者と主催者の再読み込みに反映される\"],0]",
       "profile": "isolated",
-      "fingerprint": "cd0a60f55cc8d46e3e43554b8f79eadc2ba0b3c923b1974b2f0a06bb61ac2831",
+      "fingerprint": "e8f71b0b0551b15516ff72ba2fdd4e3f07a28f4d741c7571aaece1e8b39d022a",
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",
@@ -6747,6 +6764,23 @@
     {
       "file": "e2e/isolated/session-application.spec.ts",
       "titlePath": [
+        "募集詳細で枠とメッセージを選んで申請し、確認してから取り消す"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-application.spec.ts\",[\"募集詳細で枠とメッセージを選んで申請し、確認してから取り消す\"],0]",
+      "profile": "isolated",
+      "fingerprint": "6a32cc313a14a8fa538ffa1482a22a14c3b460e01ecddb26e912d79ddaef38dc",
+      "serialGroup": null,
+      "caseId": "recruitment-application-round-trip",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-application.spec.ts",
+      "titlePath": [
         "参加申請と取り消しが申請者と主催者の再読み込みに反映される"
       ],
       "project": "mobile-chrome",
@@ -6755,7 +6789,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-application.spec.ts\",[\"参加申請と取り消しが申請者と主催者の再読み込みに反映される\"],0]",
       "profile": "isolated",
-      "fingerprint": "cd0a60f55cc8d46e3e43554b8f79eadc2ba0b3c923b1974b2f0a06bb61ac2831",
+      "fingerprint": "e8f71b0b0551b15516ff72ba2fdd4e3f07a28f4d741c7571aaece1e8b39d022a",
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",
@@ -9776,6 +9810,23 @@
     {
       "file": ".storybook/tests/recruitment-detail.spec.ts",
       "titlePath": [
+        "募集詳細の GM・シナリオの名前とスマホの「一覧に戻る」が、それぞれの画面へのリンクになっている"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/recruitment-detail.spec.ts\",[\"募集詳細の GM・シナリオの名前とスマホの「一覧に戻る」が、それぞれの画面へのリンクになっている\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6130b6bd039e2aaaeffb618ac5d6580766c310bb2c56a68c3be2e09ce04425bf",
+      "serialGroup": null,
+      "caseId": "storybook-recruitment-intro-links",
+      "variant": "intro-links",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/recruitment-detail.spec.ts",
+      "titlePath": [
         "募集詳細の案内と参加までの流れを画面幅に合わせて表示する 1920px"
       ],
       "project": "",
@@ -9907,6 +9958,23 @@
       "serialGroup": null,
       "caseId": "storybook-recruitment-detail-toc",
       "variant": "toc-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/recruitment-detail.spec.ts",
+      "titlePath": [
+        "取り消しに失敗した確認を閉じて開き直すと、前の失敗の文が残っていない"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/recruitment-detail.spec.ts\",[\"取り消しに失敗した確認を閉じて開き直すと、前の失敗の文が残っていない\"],0]",
+      "profile": "storybook",
+      "fingerprint": "50c8607fe1c79193f2d01db78e291e5de7886dec296059130ef6624365fe463a",
+      "serialGroup": null,
+      "caseId": "storybook-recruitment-cancel-failure",
+      "variant": "cancel-failure",
       "binding": "main"
     },
     {

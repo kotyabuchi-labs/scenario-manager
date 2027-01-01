@@ -405,7 +405,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - 手順1〜7。新しい surface が出たら、結べる case の表を作る。
 
-後回しにしたもの（2026-12-17 ユーザーの決定）: render 関数の props（`RecruitmentApplyCard` の `renderLayout`）を mount の frame でたどると、募集詳細の page の本体が見えて契約の無い binding が 8 件出た（申請のフォーム、確認のダイアログ、戻るリンクなど）。page に結べる case が無いので、この読み取りを外して Issue 候補にした。戻すときの形: JSX の供給元から render 関数（同じプロジェクトの同期の関数）を特定し、呼び出しの実引数（optional・spread なし）を仮引数（rest・既定値なし、本文で書き換えない）に結んだ frame で return を描く。
+後回しにしたもの（2026-12-17 ユーザーの決定）: render 関数の props（`RecruitmentApplyCard` の `renderLayout`）を mount の frame でたどると、募集詳細の page の本体が見えて契約の無い binding が 8 件出た（申請のフォーム、確認のダイアログ、戻るリンクなど）。page に結べる case が無いので、この読み取りを外して Issue 候補にした（2027-01-01 に #106 で `renderLayout` を製品コードからなくし、契約とテストを足したので、この読み取りは要らなくなった）。戻すときの形: JSX の供給元から render 関数（同じプロジェクトの同期の関数）を特定し、呼び出しの実引数（optional・spread なし）を仮引数（rest・既定値なし、本文で書き換えない）に結んだ frame で return を描く。
 
 ### Review Checkpoint: Batch 15
 
