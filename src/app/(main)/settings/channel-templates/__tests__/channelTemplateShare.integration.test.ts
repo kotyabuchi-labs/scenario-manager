@@ -20,9 +20,13 @@ const INSUFFICIENT_PRIVILEGE = '42501';
 const SHARE_ID = /^[0-9A-HJKMNP-TV-Z]{12}$/;
 
 const failed = (message: string) => ({ success: false, error: { message } });
-const NOT_FOUND = failed(
-  'テンプレートが見つかりません。ID を確かめてください。',
-);
+const NOT_FOUND = {
+  success: false,
+  error: {
+    message: 'テンプレートが見つかりません。ID を確かめてください。',
+    isNotFound: true,
+  },
+};
 const LOGIN_REQUIRED = {
   success: false,
   error: { reason: 'unauthenticated', message: 'ログインが必要です' },
@@ -172,9 +176,7 @@ describe.sequential('チャンネル構成のテンプレートの共有', () =>
             expect(started).toEqual(
               isGuest
                 ? LOGIN_REQUIRED
-                : failed(
-                    'テンプレートを共有できませんでした。時間をおいて、もう一度お試しください。',
-                  ),
+                : failed('テンプレートを共有できませんでした'),
             );
             const direct = await client.rpc('share_channel_template', {
               p_template_id: templateId,
@@ -190,11 +192,7 @@ describe.sequential('チャンネル構成のテンプレートの共有', () =>
             expect(inserted.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
 
             expect(await tools.unshare(variant, templateId)).toEqual(
-              isGuest
-                ? LOGIN_REQUIRED
-                : failed(
-                    '共有を止められませんでした。時間をおいて、もう一度お試しください。',
-                  ),
+              isGuest ? LOGIN_REQUIRED : failed('共有を止められませんでした'),
             );
             const deleted = await table()
               .delete()

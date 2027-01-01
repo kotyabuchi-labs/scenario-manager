@@ -1231,13 +1231,12 @@ describe('削除', () => {
       await act(async () =>
         resolve(
           err({
-            message:
-              'テンプレートを削除できませんでした。時間をおいて、もう一度お試しください。',
+            message: 'テンプレートを削除できませんでした',
           }),
         ),
       );
       expect(await screen.findByRole('alert')).toHaveTextContent(
-        'テンプレートを削除できませんでした。時間をおいて、もう一度お試しください。',
+        'テンプレートを削除できませんでした',
       );
       expect(
         screen.getByRole('link', { name: /いつもの CoC 卓/, hidden: true }),
@@ -1289,12 +1288,18 @@ describe('削除', () => {
 describe('共有', () => {
   const SHARE_ID = 'K7M2QX9R4TBN';
   const sharing = () =>
-    screen.findByRole('switch', { name: 'リンクと ID で共有' });
+    screen.findByRole('switch', { name: 'リンクか ID を知っている人に共有' });
+  const stopConfirm = () =>
+    screen.findByRole('alertdialog', {
+      name: '渡したリンクと ID を無効にしますか？',
+    });
 
   it(
     '共有をオンにすると、リンクと ID が出て、それぞれをコピーできる',
     {
-      meta: { criteria: ['profile.channel-templates-share.publish.start'] },
+      meta: {
+        criteria: ['profile.channel-templates-share.publish.link-and-id'],
+      },
     },
     async () => {
       vi.mocked(setTemplateSharedAction).mockImplementation(
@@ -1320,25 +1325,85 @@ describe('共有', () => {
       );
 
       await user.click(button('リンクをコピー'));
-      const copied = await screen.findByRole('button', {
-        name: 'コピーしました',
-      });
-      expect(copied.querySelector('svg')).not.toBeNull();
+      expect(await screen.findByText('リンクをコピーしました')).toHaveRole(
+        'status',
+      );
       expect(await navigator.clipboard.readText()).toBe(url);
       await user.click(button('IDをコピー'));
-      expect(
-        await screen.findAllByRole('button', { name: 'コピーしました' }),
-      ).toHaveLength(2);
+      expect(await screen.findByText('IDをコピーしました')).toBeInTheDocument();
+      // 成功の印は、いまクリップボードに入っている方だけに残す
+      expect(screen.queryByText('リンクをコピーしました')).toBeNull();
       expect(await navigator.clipboard.readText()).toBe('K7M2-QX9R-4TBN');
+    },
+  );
 
-      await user.click(await sharing());
-      await waitFor(() =>
-        expect(screen.queryByRole('textbox', { name: 'リンク' })).toBeNull(),
+  it(
+    '共有をオフにすると確認が出て、取りやめると共有は続き、確定すると止まる',
+    {
+      meta: {
+        criteria: ['profile.channel-templates-share.publish.stop-confirm'],
+      },
+    },
+    async () => {
+      vi.mocked(setTemplateSharedAction).mockReset();
+      vi.mocked(setTemplateSharedAction).mockResolvedValue(
+        ok({ shareId: null }),
       );
-      expect(setTemplateSharedAction).toHaveBeenLastCalledWith(
+      stored = [{ ...cocTemplate, shareId: SHARE_ID }];
+      const { user } = await open(templateUrl(cocTemplate));
+      await user.click(button('共有'));
+      const toggle = await sharing();
+
+      for (const cancel of [
+        () => user.click(button('キャンセル')),
+        () => user.keyboard('{Escape}'),
+      ]) {
+        await user.click(toggle);
+        const confirm = await stopConfirm();
+        expect(confirm).toHaveTextContent('K7M2-QX9R-4TBN');
+        expect(toggle).toBeChecked();
+        await cancel();
+        await waitFor(() => expect(confirm).not.toBeInTheDocument());
+        expect(toggle).toBeChecked();
+        await waitFor(() => expect(toggle).toHaveFocus());
+      }
+      expect(setTemplateSharedAction).not.toHaveBeenCalled();
+
+      await user.click(toggle);
+      await stopConfirm();
+      await user.click(button('無効にする'));
+      await waitFor(() => expect(toggle).not.toBeChecked());
+      expect(setTemplateSharedAction).toHaveBeenCalledExactlyOnceWith(
         cocTemplate.templateId,
         false,
       );
+      expect(screen.queryByRole('textbox', { name: 'リンク' })).toBeNull();
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+      await waitFor(() => expect(toggle).toHaveFocus());
+    },
+  );
+
+  it(
+    '保存していない変更があるときだけ、リンクと ID に含まれないことが出る',
+    {
+      meta: {
+        criteria: ['profile.channel-templates-share.publish.unsaved-notice'],
+      },
+    },
+    async () => {
+      const NOTICE = '未保存の変更は含まれません';
+      stored = [{ ...cocTemplate, shareId: SHARE_ID }];
+      const { user } = await open(templateUrl(cocTemplate));
+      await user.click(button('共有'));
+      await sharing();
+      expect(screen.queryByText(NOTICE)).toBeNull();
+      await user.click(button('閉じる'));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+      await user.type(templateName(), '改');
+      await user.click(button('共有'));
+      await sharing();
+      expect(screen.getByText(NOTICE)).toBeVisible();
     },
   );
 
@@ -1374,7 +1439,7 @@ describe('共有', () => {
   );
 
   it(
-    '共有の開始か停止に失敗すると、スイッチが元に戻り、理由が出る',
+    '共有の開始に失敗すると、スイッチはオフに戻り、理由が出る',
     {
       meta: {
         criteria: ['profile.channel-templates-share.error.publish-failed'],
@@ -1382,74 +1447,134 @@ describe('共有', () => {
       },
     },
     async () => {
-      for (const from of [null, SHARE_ID]) {
-        cleanup();
-        vi.mocked(setTemplateSharedAction).mockReset();
-        const isSharedAtFirst = from !== null;
-        stored = [{ ...cocTemplate, shareId: from }];
-        const { user } = await open(templateUrl(cocTemplate));
-        await user.click(button('共有'));
-        const toggle = await sharing();
-        const expectChecked = (isChecked: boolean) =>
-          waitFor(() =>
-            isChecked
-              ? expect(toggle).toBeChecked()
-              : expect(toggle).not.toBeChecked(),
-          );
+      const SUMMARY = 'テンプレートを共有できませんでした';
+      vi.mocked(setTemplateSharedAction).mockReset();
+      stored = [{ ...cocTemplate, shareId: null }];
+      const { user } = await open(templateUrl(cocTemplate));
+      await user.click(button('共有'));
+      const toggle = await sharing();
+      const submit = () => user.click(toggle);
 
-        const { promise, resolve } =
-          Promise.withResolvers<
-            Awaited<ReturnType<typeof setTemplateSharedAction>>
-          >();
-        vi.mocked(setTemplateSharedAction).mockReturnValueOnce(promise);
-        await user.click(toggle);
-        await expectChecked(!isSharedAtFirst);
-        // 応答を待つ間に押しても、もう一度送らない
-        await user.click(toggle);
-        expect(setTemplateSharedAction).toHaveBeenCalledTimes(1);
-        // 待つ間は閉じられず、失敗を見逃さない
-        await user.keyboard('{Escape}');
-        expect(toggle).toBeVisible();
+      const { promise, resolve } =
+        Promise.withResolvers<
+          Awaited<ReturnType<typeof setTemplateSharedAction>>
+        >();
+      vi.mocked(setTemplateSharedAction).mockReturnValueOnce(promise);
+      await submit();
+      // 応答を待つ間に押しても、もう一度送らない
+      fireEvent.click(toggle);
+      expect(setTemplateSharedAction).toHaveBeenCalledTimes(1);
+      // 待つ間は閉じられず、失敗を見逃さない
+      await user.keyboard('{Escape}');
+      expect(toggle).toBeChecked();
 
-        await act(async () =>
-          resolve(err({ message: '変えられませんでした' })),
-        );
-        expect(await screen.findByRole('alert')).toHaveTextContent(
-          '変えられませんでした',
-        );
-        await expectChecked(isSharedAtFirst);
+      await act(async () => resolve(err({ message: SUMMARY })));
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(SUMMARY);
+      await waitFor(() => expect(toggle).not.toBeChecked());
 
-        for (const reason of ['unregistered', 'unavailable'] as const) {
-          vi.mocked(setTemplateSharedAction).mockResolvedValueOnce(
-            err({ reason, message: `理由 ${reason}` }),
-          );
-          await user.click(toggle);
-          expect(
-            await screen.findByText(
-              `共有の設定を変えられませんでした。理由 ${reason}`,
-            ),
-          ).toBeInTheDocument();
-          await expectChecked(isSharedAtFirst);
-        }
-
-        vi.mocked(setTemplateSharedAction).mockRejectedValueOnce(
-          new Error('Failed to fetch'),
-        );
-        await user.click(toggle);
-        expect(
-          await screen.findByText(
-            '結果を確認できませんでした。ページを再読み込みして確かめてください',
-          ),
-        ).toBeInTheDocument();
-        await expectChecked(isSharedAtFirst);
-
+      for (const reason of ['unregistered', 'unavailable'] as const) {
         vi.mocked(setTemplateSharedAction).mockResolvedValueOnce(
-          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+          err({ reason, message: `理由 ${reason}` }),
         );
-        await user.click(toggle);
-        const guide = await screen.findByRole('dialog', { name: /ログイン/ });
-        expect(guide).toHaveTextContent('共有の設定を変えられませんでした');
+        await submit();
+        expect(
+          await screen.findByText(`${SUMMARY}。理由 ${reason}`),
+        ).toBeInTheDocument();
+        await waitFor(() => expect(toggle).not.toBeChecked());
       }
+
+      vi.mocked(setTemplateSharedAction).mockRejectedValueOnce(
+        new Error('Failed to fetch'),
+      );
+      await submit();
+      expect(
+        await screen.findByText(
+          '結果を確認できませんでした。ページを再読み込みして確かめてください',
+        ),
+      ).toBeInTheDocument();
+      await waitFor(() => expect(toggle).not.toBeChecked());
+
+      vi.mocked(setTemplateSharedAction).mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      await submit();
+      expect(
+        await screen.findByRole('dialog', { name: /ログイン/ }),
+      ).toHaveTextContent(SUMMARY);
+    },
+  );
+
+  it(
+    '共有の停止に失敗すると、確認は開いたままで共有は続き、理由が出る',
+    {
+      meta: {
+        criteria: ['profile.channel-templates-share.error.publish-failed'],
+        commonEvidence: ['channel-templates-share-stop-failure'],
+      },
+    },
+    async () => {
+      const SUMMARY = '共有を止められませんでした';
+      vi.mocked(setTemplateSharedAction).mockReset();
+      stored = [{ ...cocTemplate, shareId: SHARE_ID }];
+      const { user } = await open(templateUrl(cocTemplate));
+      await user.click(button('共有'));
+      const toggle = await sharing();
+      await user.click(toggle);
+      const confirm = await stopConfirm();
+      // 確認の中からそのまま試し直せる
+      const submit = () => user.click(button('無効にする'));
+
+      const { promise, resolve } =
+        Promise.withResolvers<
+          Awaited<ReturnType<typeof setTemplateSharedAction>>
+        >();
+      vi.mocked(setTemplateSharedAction).mockReturnValueOnce(promise);
+      await submit();
+      // 応答を待つ間に押しても、もう一度送らない
+      fireEvent.click(button(/無効にする|読み込み|Loading/));
+      expect(setTemplateSharedAction).toHaveBeenCalledTimes(1);
+      // 待つ間は閉じられず、失敗を見逃さない
+      await user.keyboard('{Escape}');
+      expect(confirm).toBeVisible();
+      expect(toggle).toBeChecked();
+
+      await act(async () => resolve(err({ message: SUMMARY })));
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(SUMMARY);
+      expect(confirm).toContainElement(alert);
+      await waitFor(() => expect(toggle).toBeChecked());
+
+      for (const reason of ['unregistered', 'unavailable'] as const) {
+        vi.mocked(setTemplateSharedAction).mockResolvedValueOnce(
+          err({ reason, message: `理由 ${reason}` }),
+        );
+        await submit();
+        expect(
+          await screen.findByText(`${SUMMARY}。理由 ${reason}`),
+        ).toBeInTheDocument();
+        await waitFor(() => expect(toggle).toBeChecked());
+      }
+
+      vi.mocked(setTemplateSharedAction).mockRejectedValueOnce(
+        new Error('Failed to fetch'),
+      );
+      await submit();
+      expect(
+        await screen.findByText(
+          '結果を確認できませんでした。ページを再読み込みして確かめてください',
+        ),
+      ).toBeInTheDocument();
+      await waitFor(() => expect(toggle).toBeChecked());
+
+      vi.mocked(setTemplateSharedAction).mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      await submit();
+      expect(
+        await screen.findByRole('dialog', { name: /ログイン/ }),
+      ).toHaveTextContent(SUMMARY);
+      await waitFor(() => expect(confirm).not.toBeInTheDocument());
     },
   );
 });
@@ -1546,8 +1671,7 @@ describe('入力の検証と保存の失敗', () => {
         expect(templateName()).toHaveValue('新しい卓');
         expect(save()).toHaveAttribute('aria-disabled', 'false');
       };
-      const FAILED =
-        'テンプレートを保存できませんでした。編集の内容はそのままです。時間をおいて、もう一度お試しください。';
+      const FAILED = 'テンプレートを保存できませんでした';
       vi.mocked(saveChannelTemplateAction).mockResolvedValueOnce(
         err({ message: FAILED }),
       );
@@ -1786,7 +1910,7 @@ describe('共有されたテンプレートの取り込み', () => {
     within(
       await screen.findByRole('dialog', { name: 'テンプレートを取り込む' }),
     );
-  const field = () => screen.getByRole('textbox', { name: 'ID か共有リンク' });
+  const field = () => screen.getByRole('textbox', { name: 'リンクか ID' });
   const expectContent = async () => {
     const shown = await dialog();
     expect(
@@ -1847,7 +1971,7 @@ describe('共有されたテンプレートの取り込み', () => {
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
       for (const input of [ID, `https://example.com${SHARE_URL}`]) {
-        await user.click(button('ID・リンクから取り込む'));
+        await user.click(button('リンク・ID から取り込む'));
         await dialog();
         expect(field()).toHaveValue('');
         await user.type(field(), input);
@@ -1906,10 +2030,10 @@ describe('共有されたテンプレートの取り込み', () => {
     { meta: { criteria: ['profile.channel-templates-share.error.not-found'] } },
     async () => {
       vi.mocked(previewSharedTemplateAction).mockResolvedValue(
-        err({ message: NOT_FOUND }),
+        err({ message: NOT_FOUND, isNotFound: true }),
       );
       const { user } = await open();
-      await user.click(button('ID・リンクから取り込む'));
+      await user.click(button('リンク・ID から取り込む'));
       await dialog();
       // 共有を止めた ID は、サーバーが見つからないと答える。形の違う文字は送らない
       for (const input of ['ID ではない文字', 'K7M2-QX9R-4TBX']) {
@@ -1936,14 +2060,14 @@ describe('共有されたテンプレートの取り込み', () => {
   );
 
   it(
-    '20件あると、追加のボタンの代わりに上限に達していることが出る',
+    '20件あると、追加のボタンの代わりに、上限に達した件数が出る',
     {
       meta: {
         criteria: ['profile.channel-templates-share.error.limit-reached'],
       },
     },
     async () => {
-      const LIMIT = 'テンプレートが上限の20件に達しています。';
+      const LIMIT = '自分のテンプレート 20 / 20件';
       const fill = (count: number) =>
         Array.from({ length: count }, (_, index) => ({
           ...cocTemplate,
@@ -2038,19 +2162,25 @@ describe('共有されたテンプレートの取り込み', () => {
 
   it(
     '内容を読み込めないと、入力を残したまま理由が出て、もう一度送れる',
-    { meta: { commonEvidence: ['channel-templates-preview-screen-failure'] } },
+    {
+      meta: {
+        criteria: ['profile.channel-templates-share.error.read-failed'],
+        commonEvidence: ['channel-templates-preview-screen-failure'],
+      },
+    },
     async () => {
       const { user } = await open();
-      await user.click(button('ID・リンクから取り込む'));
+      await user.click(button('リンク・ID から取り込む'));
       await dialog();
       await user.type(field(), ID);
       const send = () => user.click(button('内容を見る'));
       const expectFailure = async (message: string) => {
-        // 欄のエラーは、支援技術に通知される欄に出す
         await waitFor(() =>
           expect(screen.getByRole('alert')).toHaveTextContent(message),
         );
         expect(field()).toHaveValue(ID);
+        expect(field()).toBeValid();
+        expect(field()).not.toHaveAccessibleDescription();
         await waitFor(() => expect(button('内容を見る')).toBeEnabled());
       };
 
@@ -2080,9 +2210,7 @@ describe('共有されたテンプレートの取り込み', () => {
         new Error('Failed to fetch'),
       );
       await send();
-      await expectFailure(
-        'テンプレートを読み込めませんでした。時間をおいて、もう一度お試しください。',
-      );
+      await expectFailure('テンプレートを読み込めませんでした');
       expect(screen.queryByText(/Failed to fetch/)).toBeNull();
 
       await send();
@@ -2099,9 +2227,7 @@ describe('共有されたテンプレートの取り込み', () => {
       );
       await open(SHARE_URL);
       expect(
-        (await dialog()).getByText(
-          'テンプレートを読み込めませんでした。時間をおいて、もう一度お試しください。',
-        ),
+        (await dialog()).getByText('テンプレートを読み込めませんでした'),
       ).toBeVisible();
       expect(field()).toHaveValue(ID);
       expect(screen.queryByText(/internal/)).toBeNull();
@@ -2114,11 +2240,11 @@ describe('共有されたテンプレートの取り込み', () => {
       err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
     );
     const { user } = await open();
-    await user.click(button('ID・リンクから取り込む'));
+    await user.click(button('リンク・ID から取り込む'));
     await dialog();
     await user.click(button('内容を見る'));
     expect(
-      await screen.findByText('ID か共有リンクを入力してください'),
+      await screen.findByText('リンクか ID を入力してください'),
     ).toBeVisible();
     await user.type(field(), ID);
     await user.click(button('内容を見る'));
@@ -2144,7 +2270,7 @@ describe('共有されたテンプレートの取り込み', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     // ログインすると今の URL に戻るので、共有の指定を残す
     expect(`${location.pathname}${location.search}`).toBe(SHARE_URL);
-    await user.click(button('ID・リンクから取り込む'));
+    await user.click(button('リンク・ID から取り込む'));
     await expectContent();
     await user.click(button('キャンセル'));
     expect(location.search).toBe('');

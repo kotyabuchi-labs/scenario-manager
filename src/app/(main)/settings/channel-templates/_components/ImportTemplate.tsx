@@ -59,7 +59,7 @@ export const ImportTemplate = ({
         prefix={<DownloadSimple aria-hidden="true" />}
         onClick={() => setIsOpen(true)}
       >
-        ID・リンクから取り込む
+        リンク・ID から取り込む
       </Button>
       <ImportTemplateDialog
         open={isOpen}

@@ -1,3 +1,5 @@
+import { expect, spyOn } from 'storybook/test';
+
 import { ShareFields } from './ShareFields';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -15,4 +17,19 @@ export const Default: Story = { name: '既定' };
 export const DefaultMobile: Story = {
   name: 'スマホ',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+export const Copied: Story = {
+  name: '2つ続けてコピーした',
+  beforeEach: () => {
+    spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'リンクをコピー' }),
+    );
+    await canvas.findByText('リンクをコピーしました');
+    await userEvent.click(canvas.getByRole('button', { name: 'IDをコピー' }));
+    await canvas.findByText('IDをコピーしました');
+    await expect(canvas.queryByText('リンクをコピーしました')).toBeNull();
+  },
 };

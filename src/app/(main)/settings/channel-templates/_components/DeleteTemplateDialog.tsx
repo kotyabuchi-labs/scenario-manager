@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { isNil } from 'ramda';
 
 import { deleteChannelTemplateAction } from '../actions';
+import { TEMPLATE_DELETE_FAILED_MESSAGE } from '../messages';
 import { describeFailure } from './describeFailure';
 
 import { useLoginExpiredPrompt } from '@/components/blocks/AuthPrompt';
@@ -13,8 +14,6 @@ import {
   DEFAULT_TEMPLATE_ID,
 } from '@/lib/channelTemplates/presets';
 import { isLoginExpired, UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
-
-const DELETE_FAILED_SUMMARY = 'テンプレートを削除できませんでした';
 
 /** 使っているセッションがあれば、「標準」に変わることを示す。件数が分からなければ、件数だけを省く */
 const describeDeletion = (sessionCount: number | null) => {
@@ -59,9 +58,11 @@ export const DeleteTemplateDialog = ({
           onDeleted();
         } else if (isLoginExpired(result.error)) {
           onOpenChange({ open: false });
-          showLoginExpired(DELETE_FAILED_SUMMARY);
+          showLoginExpired(TEMPLATE_DELETE_FAILED_MESSAGE);
         } else {
-          setError(describeFailure(DELETE_FAILED_SUMMARY, result.error));
+          setError(
+            describeFailure(TEMPLATE_DELETE_FAILED_MESSAGE, result.error),
+          );
         }
       } catch {
         setError(UNKNOWN_SAVE_OUTCOME);

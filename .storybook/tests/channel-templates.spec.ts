@@ -425,7 +425,7 @@ test(
 );
 
 test(
-  '共有をオンにすると出るリンクと ID をコピーでき、オフにすると消える',
+  '共有をオンにすると出るリンクと ID をコピーでき、オフにして確認で確定すると消える',
   {
     tag: [
       '@case:storybook-channel-templates-share',
@@ -443,7 +443,9 @@ test(
     });
     const field = (name: string) =>
       dialog.getByRole('textbox', { name, exact: true });
-    const toggle = dialog.getByText('リンクと ID で共有', { exact: true });
+    const toggle = dialog.getByText('リンクか ID を知っている人に共有', {
+      exact: true,
+    });
 
     await open.click();
     await expect(field('リンク')).toHaveCount(0);
@@ -453,21 +455,45 @@ test(
     );
     await expect(field('ID')).toHaveValue('K7M2-QX9R-4TBN');
 
+    for (const name of ['リンク', 'ID']) {
+      // 欄の端の余白を押しても、欄にフォーカスが移る
+      const { x, y, height } = await boxOf(field(name));
+      await page.mouse.click(x - 6, y + height / 2);
+      await expect(field(name)).toBeFocused();
+    }
     const copyLink = button(dialog, 'リンクをコピー');
-    const { width } = await boxOf(copyLink);
-    expect((await boxOf(button(dialog, 'IDをコピー'))).width).toBe(width);
-    const copied = button(dialog, 'コピーしました');
+    const copyId = button(dialog, 'IDをコピー');
+    const copied = (name: string) =>
+      dialog.getByText(`${name}をコピーしました`, { exact: true });
     const readCopied = () =>
       page.evaluate(() => navigator.clipboard.readText());
     await copyLink.click();
-    await expect(copied).toHaveCount(1);
-    expect((await boxOf(copied)).width).toBe(width);
+    await expect(copied('リンク')).toHaveCount(1);
     expect(await readCopied()).toBe(await field('リンク').inputValue());
-    await button(dialog, 'IDをコピー').click();
-    await expect(copied).toHaveCount(2);
+    await copyId.click();
+    await expect(copied('ID')).toHaveCount(1);
+    await expect(copied('リンク')).toHaveCount(0);
     expect(await readCopied()).toBe('K7M2-QX9R-4TBN');
 
+    const confirm = page.getByRole('alertdialog', {
+      name: '渡したリンクと ID を無効にしますか？',
+      exact: true,
+    });
+    const switchInput = dialog.getByRole('switch');
+    for (const close of [
+      () => page.keyboard.press('Escape'),
+      () => button(confirm, 'キャンセル').click(),
+    ]) {
+      await toggle.click();
+      await expect(confirm).toBeVisible();
+      await close();
+      await expect(confirm).toHaveCount(0);
+      await expect(switchInput).toBeChecked();
+      await expect(switchInput).toBeFocused();
+    }
     await toggle.click();
+    await button(confirm, '無効にする').click();
+    await expect(confirm).toHaveCount(0);
     await expect(field('リンク')).toHaveCount(0);
     // 保存が終わるまでは閉じられない
     await expect(button(dialog, '閉じる')).toBeEnabled();
@@ -488,13 +514,13 @@ test(
   },
   async ({ page }) => {
     await openStory(page, 'moving');
-    const open = button(page, 'ID・リンクから取り込む');
+    const open = button(page, 'リンク・ID から取り込む');
     const dialog = page.getByRole('dialog', {
       name: 'テンプレートを取り込む',
       exact: true,
     });
     const field = dialog.getByRole('textbox', {
-      name: 'ID か共有リンク',
+      name: 'リンクか ID',
       exact: true,
     });
     const error = dialog.getByRole('alert');

@@ -21,3 +21,5 @@ export const useCopyToClipboard = () => {
 
   return { copyResult, copy };
 };
+
+export type { CopyResult };

@@ -50,6 +50,11 @@ export const Disabled: Story = {
   args: { ...Default.args, disabled: true },
 };
 
+export const ReadOnly: Story = {
+  name: '保存を待つ間',
+  args: { ...Default.args, checked: true, readOnly: true },
+};
+
 export const LongLabel = {
   name: '長い名前',
   args: {
