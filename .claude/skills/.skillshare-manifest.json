@@ -25,11 +25,11 @@
     "apply-review": 6646488550970044029,
     "audit-test-overlap": 4842116838095010809,
     "build-feature": 2177128457218827163,
-    "codex-implement": 1272626011404466065,
-    "exec-plan": 8835061335340787155,
+    "codex-implement": 2723161399667471505,
+    "exec-plan": 6834361959367078543,
     "find-duplicates": 3183316087240423499,
-    "gen-test": 759169563199222957,
-    "mock-design": 8172029762478849823,
+    "gen-test": 7811948388282308269,
+    "mock-design": 2189881738112569307,
     "release": 1644967597148272563,
     "requirements": 5219248202203901285,
     "review-diff": 2965209587192310777,
@@ -79,5 +79,5 @@
     "supabase-postgres-best-practices": "supabase-postgres-best-practices",
     "web-design-guidelines": "web-design-guidelines"
   },
-  "updated_at": "2027-01-01T04:00:30.633160162Z"
+  "updated_at": "2027-01-01T03:38:27.121523023Z"
 }
