@@ -328,6 +328,10 @@
 ## 6. 業務ルールと不変条件
 
 ```criteria
+- id: scenarios.review.resend-single
+  kind: invariant
+  status: active
+  statement: 同じ ID の投稿を何度送っても、本人のレビューは1件だけで、内容は最後に送ったものになり、成功が返る。同じ ID の行がほかの利用者のものなら、その行は変わらず、ID の重なりとして拒否される
 - id: scenarios.review.one-per-user
   kind: invariant
   status: active
@@ -391,8 +395,21 @@
   statement: レビューの投稿または編集の保存に失敗すると、一覧と件数が送信の前に戻り、入力を保ったフォームに「レビューを保存できませんでした」と表示され、もう一度送信できる
 - id: scenarios.review.error.save-unknown
   kind: behavior
-  status: active
+  status: retired
   statement: レビューの投稿または編集の保存で、通信が途切れてサーバーの応答を受け取れないと、一覧と件数が送信の前に戻り、入力を保ったフォームに「レビューを保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。」と表示される
+- id: scenarios.review.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 通信が途切れてサーバーの応答を受け取れないと、画面は送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+  conditions:
+    - id: save
+      expectation: 投稿の応答が途切れても、送り直しの応答が成功なら失敗を知らせず、失敗なら「レビューを保存できませんでした」と入力を保ったフォームに表示する
+    - id: delete
+      expectation: 削除の応答が途切れると、送り直しであることを伝えて送る。成功の応答が届けば、レビューは消えたままで失敗を知らせない
+- id: scenarios.review.error.save-no-answer
+  kind: behavior
+  status: active
+  statement: レビューの投稿または編集の保存で、送り直しても応答を受け取れないと、一覧と件数が送信の前に戻り、入力を保ったフォームに「サーバーに接続できず、レビューを保存できたか確認できませんでした」と表示され、もう一度送信できる
 - id: scenarios.review.error.already-posted
   kind: behavior
   status: active
@@ -403,8 +420,12 @@
   statement: レビューの削除に失敗すると、レビューが一覧の元の位置に戻って件数も戻り、画面上部のシステムメッセージで「レビューを削除できませんでした」と表示される
 - id: scenarios.review.error.delete-unknown
   kind: behavior
-  status: active
+  status: retired
   statement: レビューの削除で、通信が途切れてサーバーの応答を受け取れないと、レビューが一覧の元の位置に戻って件数も戻り、画面上部のシステムメッセージで「レビューを削除できたか確認できませんでした。ページを再読み込みして確かめてください」と表示される
+- id: scenarios.review.error.delete-no-answer
+  kind: behavior
+  status: active
+  statement: レビューの削除で、送り直しても応答を受け取れないと、レビューが一覧の元の位置に戻って件数も戻り、画面上部のシステムメッセージで「サーバーに接続できず、レビューを削除できたか確認できませんでした」と表示される
 - id: scenarios.review.error.played-post-failed
   kind: behavior
   status: retired
@@ -560,7 +581,8 @@
   rejected:
     - 選んでいる並び順のまま、評価の位置に差し込む: 10件目より後ろに入ると画面に出ない
 - id: scenarios.decision.review-unknown-result
-  status: accepted
+  status: superseded
+  supersededBy: common.decision.error-answer-lost
   decision: 応答を受け取れなかったときは「保存できませんでした」と言い切らず、確認できなかったことと、再読み込みで確かめられることを伝える
   reason: サーバーでは保存や削除が終わっていることがあり、言い切ると、済んでいる操作を利用者がやり直すため
 - id: scenarios.decision.review-sort-tie-break

@@ -39,8 +39,6 @@ type ModalProps = Pick<
   outside?: ReactNode;
   description?: ReactNode;
   alert?: ReactNode;
-  /** alert の文の下に置く、次の行動のボタン */
-  alertAction?: ReactNode;
   /** 開いたあとに状態が変わり、閉じるボタンへフォーカスを移したいときに使う。 */
   closeButtonRef?: RefObject<HTMLButtonElement | null>;
 };
@@ -70,7 +68,6 @@ export const Modal = ({
   outside,
   description,
   alert,
-  alertAction,
   closeButtonRef,
 }: ModalProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -152,11 +149,8 @@ export const Modal = ({
         </div>
         {alert ? (
           <div className={styles.alert} role="alert">
-            <div className={styles.alertMessage}>
-              <Warning size={16} className={styles.alertIcon} aria-hidden />
-              <span>{alert}</span>
-            </div>
-            {alertAction}
+            <Warning size={16} className={styles.alertIcon} aria-hidden />
+            <span>{alert}</span>
           </div>
         ) : null}
         {footer ? <footer className={styles.footer}>{footer}</footer> : null}

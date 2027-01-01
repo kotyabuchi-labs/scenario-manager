@@ -1,7 +1,5 @@
 import { Alert } from './alert';
 
-import { Button } from '@/components/elements/button/button';
-
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
@@ -101,20 +99,6 @@ export const Outline: Story = {
     status: 'success',
     title: 'Saved',
     description: 'This is an outline alert with left border accent.',
-  },
-  render: (args) => <Alert {...args} />,
-};
-
-export const WithNextStep: Story = {
-  name: '次の行動つき',
-  args: {
-    status: 'danger',
-    title: '動画を削除できたか確認できませんでした',
-    nextStep: (
-      <Button type="button" variant="outline" status="secondary" size="sm">
-        一覧を確かめる
-      </Button>
-    ),
   },
   render: (args) => <Alert {...args} />,
 };

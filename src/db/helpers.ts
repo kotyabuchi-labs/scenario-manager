@@ -85,13 +85,16 @@ const UNIQUE_VIOLATION_CODE = '23505';
 /** users.user_name の一意制約（supabase/migrations/0000） */
 const USER_NAME_UNIQUE_CONSTRAINT = 'users_user_name_unique';
 
-/** 保存の失敗が、ほかの利用者と同じユーザーIDにしたためか。 */
-export const isUserNameTakenError = (error: {
-  code: string;
-  message: string;
-}) =>
+type DbError = { code: string; message: string };
+
+/** 保存の失敗が、指定した名前の一意制約（主キーは「表の名前_pkey」）に反したためか。 */
+export const isUniqueViolation = (error: DbError, constraint: string) =>
   error.code === UNIQUE_VIOLATION_CODE &&
-  error.message.includes(USER_NAME_UNIQUE_CONSTRAINT);
+  error.message.includes(`"${constraint}"`);
+
+/** 保存の失敗が、ほかの利用者と同じユーザーIDにしたためか。 */
+export const isUserNameTakenError = (error: DbError) =>
+  isUniqueViolation(error, USER_NAME_UNIQUE_CONSTRAINT);
 
 type DbClientLike = Pick<SupabaseClient<Database>, 'rpc'>;
 

@@ -171,8 +171,11 @@ describe('作者の操作', () => {
       expect(alert).toHaveTextContent(
         /^投稿を削除できたか確認できませんでした$/,
       );
+      // 知らせが出てから、確定のボタンが替わるまでに間がある
+      const checkList = await content.findByRole('button', {
+        name: '一覧を確かめる',
+      });
       expect(content.queryByRole('button', { name: '削除する' })).toBeNull();
-      const checkList = content.getByRole('button', { name: '一覧を確かめる' });
       expect(reason).toHaveValue('中傷のため');
       expect(deleteFeedbackAsModeratorAction).toHaveBeenCalledExactlyOnceWith(
         authorFeedback.feedbackId,

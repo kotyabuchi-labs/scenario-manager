@@ -33,6 +33,12 @@ vi.mock('@supabase/ssr', async (importOriginal) => ({
   createServerClient: rejectDatabaseAccess,
 }));
 
+// 応答が途切れたあとの送り直しを、実際には待たずに行う
+vi.mock('@/lib/resendTiming', () => ({
+  RESEND_DELAYS_MS: [0, 0],
+  RESEND_LIMIT_MS: 10_000,
+}));
+
 vi.mock('next/headers', () => ({
   cookies: () => ({ getAll: () => [], set: () => undefined }),
 }));

@@ -348,30 +348,5 @@
       }
     ],
     "notApplicable": []
-  },
-  {
-    "target": "surface:0e3aa5299f5e633a3dfa0ce95e457c152051006b7ac6d62c65e4cc86ff7eeed1",
-    "classification": "support",
-    "requirements": [
-      {
-        "aspect": "render",
-        "layers": ["storybook"],
-        "expectation": "1920pxのシナリオ詳細Storyで、動画を登録できたか分からないときに出る「一覧を確かめる」を押すと、フォームが閉じて「動画を登録」にフォーカスが戻り、開き直すと入力が残っている。",
-        "basis": [
-          "src/app/(main)/scenarios/[id]/ScenarioDetailPage.stories.tsx",
-          ".storybook/tests/scenario-video-write.spec.ts"
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "desktop-1920",
-            "actorBindings": []
-          }
-        ]
-      }
-    ],
-    "notApplicable": []
   }
 ]

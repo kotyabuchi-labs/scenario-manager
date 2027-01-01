@@ -7,8 +7,6 @@ import {
   systemMessagesAtom,
 } from '@/store/systemMessage';
 
-import type { ReactNode } from 'react';
-
 /**
  * システムメッセージの一覧を取得するフック（読み取り専用）
  * メッセージの変更を監視するため、表示コンポーネントで使用する
@@ -33,19 +31,6 @@ export const useSystemMessageActions = () => {
     [dispatch],
   );
 
-  /** 文の下に、次の行動のボタンを添える */
-  const addMessageWithNextStep = useCallback(
-    (
-      level: MessageLevel,
-      message: string,
-      operation: string,
-      nextStep: ReactNode,
-    ) => {
-      dispatch({ type: 'add', level, message, operation, nextStep });
-    },
-    [dispatch],
-  );
-
   const removeMessage = useCallback(
     (id: string) => {
       dispatch({ type: 'remove', id });
@@ -60,5 +45,5 @@ export const useSystemMessageActions = () => {
     [dispatch],
   );
 
-  return { addMessage, addMessageWithNextStep, removeMessage, clearOperation };
+  return { addMessage, removeMessage, clearOperation };
 };

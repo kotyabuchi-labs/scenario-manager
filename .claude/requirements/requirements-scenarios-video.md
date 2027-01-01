@@ -196,6 +196,10 @@
 ## 6. 業務ルールと不変条件
 
 ```criteria
+- id: scenarios.video.resend-single
+  kind: invariant
+  status: active
+  statement: 同じ ID の登録を何度送っても、動画は1件だけで、成功が返る。同じ ID の行がほかの利用者のものなら、その行は変わらず、ID の重なりとして拒否される
 - id: scenarios.video.unique-url
   kind: invariant
   status: retired
@@ -261,12 +265,25 @@
   statement: 動画の登録で、通信が途切れてサーバーの応答を受け取れないと、一覧が送信の前に戻り、入力を保ったフォームに「動画を登録できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。」と表示される
 - id: scenarios.video.error.register-unconfirmed
   kind: behavior
-  status: active
+  status: retired
   statement: 動画の登録で、通信が途切れてサーバーの応答を受け取れないと、一覧が送信の前に戻り、入力を保ったフォームに「動画を登録できたか確認できませんでした」と「一覧を確かめる」のボタンが表示され、もう一度送信もできる
 - id: scenarios.video.error.register-check-list
   kind: behavior
-  status: active
+  status: retired
   statement: 登録できたか確認できなかったフォームの「一覧を確かめる」を押すと、フォームが閉じて一覧がサーバーから読み直される。そのあと「動画を登録」を押すと、一覧にその動画が無ければ入力した内容が残ったフォームが開き、あれば空のフォームが開く
+- id: scenarios.video.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 通信が途切れてサーバーの応答を受け取れないと、画面は送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+  conditions:
+    - id: register
+      expectation: 登録の応答が途切れても、送り直しの応答が成功なら失敗を知らせず、失敗なら「動画を登録できませんでした」と入力を保ったフォームに表示する
+    - id: delete
+      expectation: 削除の応答が途切れると、送り直しであることを伝えて送る。成功の応答が届けば、動画は消えたままで失敗を知らせない
+- id: scenarios.video.error.register-no-answer
+  kind: behavior
+  status: active
+  statement: 動画の登録で、送り直しても応答を受け取れないと、一覧が送信の前に戻り、入力を保ったフォームに「サーバーに接続できず、動画を登録できたか確認できませんでした」と表示され、もう一度送信できる
 - id: scenarios.video.error.delete-failed
   kind: behavior
   status: active
@@ -277,12 +294,16 @@
   statement: 動画の削除で、通信が途切れてサーバーの応答を受け取れないと、動画が一覧の元の位置に戻り、画面上部のシステムメッセージで「動画を削除できたか確認できませんでした。ページを再読み込みして確かめてください」と表示される
 - id: scenarios.video.error.delete-unconfirmed
   kind: behavior
-  status: active
+  status: retired
   statement: 動画の削除で、通信が途切れてサーバーの応答を受け取れないと、動画が一覧の元の位置に戻り、画面上部のシステムメッセージで「動画を削除できたか確認できませんでした」と「一覧を確かめる」のボタンが表示される
 - id: scenarios.video.error.delete-check-list
   kind: behavior
-  status: active
+  status: retired
   statement: 削除できたか確認できなかった知らせの「一覧を確かめる」を押すと、知らせが消えて一覧がサーバーから読み直され、フォーカスがプレイ動画の節の見出しに移る
+- id: scenarios.video.error.delete-no-answer
+  kind: behavior
+  status: active
+  statement: 動画の削除で、送り直しても応答を受け取れないと、動画が一覧の元の位置に戻り、画面上部のシステムメッセージで「サーバーに接続できず、動画を削除できたか確認できませんでした」と表示される
 - id: scenarios.video.submit.no-double-submit
   kind: behavior
   status: active
@@ -376,7 +397,8 @@
   decision: 動画を削除できるのは登録した本人だけにする。編集は作らない
   reason: "貼り間違いを直せるようにするため（2026-12-25 のユーザーの判断、Issue #20）。入力が4項目だけなので、編集は削除して登録し直せば足りる"
 - id: scenarios.decision.video-unconfirmed-check-list
-  status: accepted
+  status: superseded
+  supersededBy: common.decision.error-answer-lost
   decision: 登録・削除の失敗の文は起きたことの1文だけにする。応答を受け取れず結果が分からないときは「一覧を確かめる」のボタンを出し、一覧を読み直して確かめてもらう
   reason: 「時間をおいて」は、どれだけ待つのかも、待てば直るのかも分からないため。次にすることはボタンや画面の状態で見せる（2027-01-01 のユーザーの判断）。応答が届かなくても登録や削除が済んでいることがあるので、できなかったとは言い切らない
   rejected:

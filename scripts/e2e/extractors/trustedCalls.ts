@@ -109,6 +109,7 @@ const PURE_LIBRARY_TYPES = [
   'ErrorConstructor',
   'FormData',
   'Math',
+  'PromiseConstructor',
   'ReadonlySet',
   'Set',
   'SetConstructor',
@@ -1167,7 +1168,7 @@ export const createTrustedCalls = (
   };
   const isPureConstruction = (node: ts.NewExpression) =>
     isPureLibrarySignature(node) &&
-    (node.arguments ?? []).every(isPlainArgument);
+    (node.arguments ?? []).every(isPureArgument);
   const callsFormHook = (node: ts.Expression) =>
     RHF_FORM_HOOKS.some((hook) =>
       callsPackageExport(node, 'react-hook-form', hook),

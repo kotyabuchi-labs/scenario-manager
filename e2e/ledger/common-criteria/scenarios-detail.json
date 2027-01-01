@@ -1608,7 +1608,7 @@
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、保存できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、保存できたか確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "review-submit-unknown"
@@ -1760,7 +1760,7 @@
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、保存できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、保存できたか確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "review-post-unplayed-unknown"
@@ -1898,7 +1898,7 @@
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、保存できたか確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、保存できたか確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "review-post-played-unknown"
@@ -2057,7 +2057,7 @@
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、削除できたか確認できないことと「一覧を確かめる」が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、削除できたか確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "review-delete-failed"
@@ -2494,7 +2494,7 @@
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、登録できたか確認できないことと「一覧を確かめる」が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、登録できたか確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "video-submit-failed"
@@ -2625,7 +2625,7 @@
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、削除できたか確認できないことと「一覧を確かめる」が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、削除できたか確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "video-delete-failed"
@@ -3081,110 +3081,6 @@
         "notApplicable": {
           "reason": "押した操作はページを取り直すだけで、ログインと登録の判定と案内は、取り直したページが担当する",
           "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
-        }
-      }
-    ]
-  },
-  {
-    "target": "surface:0e3aa5299f5e633a3dfa0ce95e457c152051006b7ac6d62c65e4cc86ff7eeed1",
-    "criteria": [
-      {
-        "id": "common.error.announce",
-        "notApplicable": {
-          "reason": "取り直した一覧の失敗と「再試行」は、プレイ動画の節の表示で確かめる",
-          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
-        }
-      },
-      {
-        "id": "common.error.input-preserve",
-        "conditions": [
-          {
-            "id": "not-registered",
-            "expectation": "一覧を取り直しても登録した動画が無ければ、開き直したフォームに URL・タイトルなどの入力が残っている",
-            "evidence": [
-              {
-                "unit": "video-check-list"
-              },
-              {
-                "case": "storybook-scenario-video-check-list",
-                "variants": ["desktop-1920"]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "common.error.login-prompt",
-        "notApplicable": {
-          "reason": "押した操作は一覧を取り直すだけで、ログインと登録の判定と案内は、取り直したページと、次の送信が担当する",
-          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
-        }
-      },
-      {
-        "id": "common.error.optimistic-rollback",
-        "notApplicable": {
-          "reason": "一覧を取り直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
-        }
-      },
-      {
-        "id": "common.error.pending-submit",
-        "notApplicable": {
-          "reason": "一覧を取り直すだけの操作で、保存・更新をしない",
-          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
-        }
-      },
-      {
-        "id": "common.error.read-empty-distinction",
-        "notApplicable": {
-          "reason": "取り直した一覧の失敗と「再試行」は、プレイ動画の節の表示で確かめる",
-          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
-        }
-      },
-      {
-        "id": "common.error.read-retry",
-        "notApplicable": {
-          "reason": "取り直した一覧の失敗と「再試行」は、プレイ動画の節の表示で確かめる",
-          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
-        }
-      },
-      {
-        "id": "common.error.refresh-preserve",
-        "notApplicable": {
-          "reason": "取り直した一覧の失敗と「再試行」は、プレイ動画の節の表示で確かめる",
-          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
-        }
-      },
-      {
-        "id": "common.error.failure-message",
-        "notApplicable": {
-          "reason": "取り直した一覧の失敗と「再試行」は、プレイ動画の節の表示で確かめる",
-          "reference": "src/app/(main)/scenarios/[id]/_components/SectionLoadError.tsx"
-        }
-      },
-      {
-        "id": "common.error.unknown-outcome-ui",
-        "conditions": [
-          {
-            "id": "response-lost",
-            "expectation": "登録できたか確認できないとき、「一覧を確かめる」を押すと、フォームを閉じて一覧を取り直す",
-            "evidence": [
-              {
-                "unit": "video-check-list"
-              },
-              {
-                "case": "storybook-scenario-video-check-list",
-                "variants": ["desktop-1920"]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "common.error.unregistered-prompt",
-        "notApplicable": {
-          "reason": "押した操作は一覧を取り直すだけで、ログインと登録の判定と案内は、取り直したページと、次の送信が担当する",
-          "reference": "src/app/(main)/scenarios/[id]/_components/useVideoChanges.ts"
         }
       }
     ]
