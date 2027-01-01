@@ -153,6 +153,13 @@ const registerButton = () =>
 const press = async (user: User, name: string) =>
   user.click(await screen.findByRole('button', { name }));
 const form = () => screen.findByRole('dialog', { name: '動画を登録' });
+/** 開き直したフォームの知らせ。閉じかけの前のフォームをつかまないよう、フォームから探し直す */
+const formAlert = () =>
+  waitFor(() =>
+    within(screen.getByRole('dialog', { name: '動画を登録' })).getByRole(
+      'alert',
+    ),
+  );
 const closed = (role: 'dialog' | 'alertdialog' = 'dialog') =>
   waitFor(() => expect(screen.queryByRole(role)).toBeNull());
 const urlField = () =>
@@ -185,6 +192,8 @@ const expectFilled = async () => {
   expect(titleField()).toHaveValue(WRITTEN.title);
   expect(sessionField()).toHaveTextContent('深海卓 第2回');
   expect(spoilerField()).toBeChecked();
+  // フォームが開き直してから、送信が終わって一覧が元に戻るまでに間がある。その間は続けて送れない
+  await waitFor(() => expect(titles()).not.toContain(WRITTEN.title));
 };
 
 beforeEach(() => {
@@ -406,7 +415,7 @@ describe('プレイ動画の登録', () => {
         );
         await (isNil(answer) ? response.disconnect() : response.fail(answer));
         await expectFilled();
-        const alert = await within(await form()).findByRole('alert');
+        const alert = await formAlert();
         expect(within(alert).getByText(message)).toBeVisible();
         expect(alert).not.toHaveTextContent('network');
         await waitFor(() => expect(titles()).toEqual(['人の動画']));
@@ -430,9 +439,7 @@ describe('プレイ動画の登録', () => {
       await press(user, '登録する');
       await first.answerOnResend(err({ message: SAVE_ERROR }));
       await expectFilled();
-      expect(within(await form()).getByRole('alert')).toHaveTextContent(
-        SAVE_ERROR,
-      );
+      expect(await formAlert()).toHaveTextContent(SAVE_ERROR);
 
       const second = hold(createVideoAction);
       await press(user, '登録する');
@@ -463,7 +470,7 @@ describe('プレイ動画の登録', () => {
     await expectFilled();
     await user.type(titleField(), '2');
     await press(user, '登録する');
-    await within(await form()).findByRole('alert');
+    await formAlert();
     const ids = vi
       .mocked(createVideoAction)
       .mock.calls.map(([{ videoLinkId }]) => videoLinkId);
@@ -513,9 +520,7 @@ describe('プレイ動画の登録', () => {
         await press(user, '登録する');
         await response.fail(failure);
         await expectFilled();
-        expect(
-          await within(await form()).findByRole('alert'),
-        ).toHaveTextContent(failure.message);
+        expect(await formAlert()).toHaveTextContent(failure.message);
         expect(screen.queryByText(/ログインが切れた/)).toBeNull();
       }
     },

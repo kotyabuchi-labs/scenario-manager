@@ -159,6 +159,11 @@ const writeButton = () =>
 const press = async (user: User, name: string) =>
   user.click(await screen.findByRole('button', { name }));
 const form = (name = 'レビューを書く') => screen.findByRole('dialog', { name });
+/** 開き直したフォームの知らせ。閉じかけの前のフォームをつかまないよう、フォームから探し直す */
+const formAlert = (name = 'レビューを書く') =>
+  waitFor(() =>
+    within(screen.getByRole('dialog', { name })).getByRole('alert'),
+  );
 const closed = (role: 'dialog' | 'alertdialog' = 'dialog') =>
   waitFor(() => expect(screen.queryByRole(role)).toBeNull());
 const openComment = () => screen.getByRole('textbox', { name: /公開コメント/ });
@@ -190,6 +195,8 @@ const expectFilled = async (name?: string) => {
   await waitFor(() => expect(star(4)).toBeChecked());
   expect(openComment()).toHaveValue('よかった');
   expect(spoilerComment()).toHaveValue('結末がよい');
+  // フォームが開き直してから、送信が終わって一覧が元に戻るまでに間がある。その間は続けて送れない
+  await waitFor(() => expect(comments()).not.toContain('よかった'));
 };
 
 beforeEach(() => {
@@ -484,9 +491,7 @@ describe('レビューの投稿', () => {
         await response.fail();
 
         await expectFilled();
-        expect(
-          await within(await form()).findByRole('alert'),
-        ).toHaveTextContent(SAVE_ERROR);
+        expect(await formAlert()).toHaveTextContent(SAVE_ERROR);
         await waitFor(() => expect(comments()).toEqual(['人の感想']));
         expect(count()).toBe('1件');
         expect(playedButton()).toHaveAttribute(
@@ -524,7 +529,7 @@ describe('レビューの投稿', () => {
         await send(user, buttons);
         await response.disconnect();
         await expectFilled();
-        const alert = await within(await form()).findByRole('alert');
+        const alert = await formAlert();
         expect(alert).toHaveTextContent(SAVE_UNKNOWN);
         expect(alert).not.toHaveTextContent('network');
 
@@ -558,9 +563,7 @@ describe('レビューの投稿', () => {
           await send(user, buttons);
           await response.fail(failure);
           await expectFilled();
-          expect(
-            await within(await form()).findByRole('alert'),
-          ).toHaveTextContent(failure.message);
+          expect(await formAlert()).toHaveTextContent(failure.message);
           expect(screen.queryByText(/ログインが切れた/)).toBeNull();
         }
         unmount();
@@ -577,7 +580,7 @@ describe('レビューの投稿', () => {
       await fill(user);
       await press(user, '投稿する');
       await response.fail({ message: 'このシナリオのレビューは投稿済みです' });
-      expect(await within(await form()).findByRole('alert')).toHaveTextContent(
+      expect(await formAlert()).toHaveTextContent(
         'このシナリオのレビューは投稿済みです',
       );
     },
@@ -793,9 +796,7 @@ describe('自分のレビューの編集と削除', () => {
         await press(user, '保存する');
         await waitFor(() => expect(comments()).toEqual(['直した感想']));
         await response[outcome]();
-        expect(
-          await within(await form('レビューを編集')).findByRole('alert'),
-        ).toHaveTextContent(message);
+        expect(await formAlert('レビューを編集')).toHaveTextContent(message);
         expect(openComment()).toHaveValue('直した感想');
         await waitFor(() => expect(comments()).toEqual(['前の感想']));
       }
@@ -812,9 +813,7 @@ describe('自分のレビューの編集と削除', () => {
       await press(user, '投稿する');
       await first.answerOnResend(err({ message: SAVE_ERROR }));
       await expectFilled();
-      expect(within(await form()).getByRole('alert')).toHaveTextContent(
-        SAVE_ERROR,
-      );
+      expect(await formAlert()).toHaveTextContent(SAVE_ERROR);
 
       const second = hold(createReviewAction);
       await press(user, '投稿する');
