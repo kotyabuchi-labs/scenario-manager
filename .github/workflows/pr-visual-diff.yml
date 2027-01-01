@@ -1,7 +1,7 @@
 name: Visual Diff
 
 # PR の変更で見た目が変わりうる Storybook の Story を、取り込み先との分岐点と head で撮り比べ、
-# PR の Artifacts タブに「Visual Diff」として公開する。情報を出すだけで、マージの条件にはしない。
+# PR の Artifacts タブに「Visual Diff」として公開する（大きいときは「Visual Diff 2」「Visual Diff 3」…に分ける）。情報を出すだけで、マージの条件にはしない。
 #
 # 同じ PR で繰り返し動くときは、次の順でやらなくてよい作業を省く（計画 pr-artifacts（69db8e70） の「同じ PR で繰り返し動くときのコスト」）。
 #   1. 前回の公開から画面に関わる変更が無ければ、依存も入れずに終える（タブは前回の版を出し続ける）
@@ -146,7 +146,7 @@ jobs:
           echo "action=$(jq -r '.action' "${summary}")" >> "$GITHUB_OUTPUT"
           echo "captured=$(jq -r '.shots.captured' "${summary}")" >> "$GITHUB_OUTPUT"
           {
-            jq -r '"対象 \(.selected) 件（上限で撮らなかった \(.skipped) 件）: 変化 \(.changed)・追加 \(.added)・削除 \(.removed)・撮れなかった \(.failed)・差なし \(.unchanged)。撮影 \(.shots.captured) 枚、前回から使い回し \(.shots.reused) 枚"' "${summary}"
+            jq -r '"対象 \(.selected) 件（上限で撮らなかった \(.skipped) 件）: 変化 \(.changed)・追加 \(.added)・削除 \(.removed)・撮れなかった \(.failed)・差なし \(.unchanged)。撮影 \(.shots.captured) 枚、前回から使い回し \(.shots.reused) 枚。レポート \(.reports) 件"' "${summary}"
             echo '<details><summary>summary.json</summary>'; echo; echo '```json'; jq . "${summary}"; echo '```'; echo '</details>'
           } >> "$GITHUB_STEP_SUMMARY"
       # キャッシュの版はパスで決まるので、使った撮影を戻した先と同じパスに置き換えてから保存する。
@@ -207,19 +207,35 @@ jobs:
             echo "PR が閉じているか head が進んだため何もしない（state=${state} head=${head}）"
             exit 0
           fi
-          endpoint="repos/${REPO}/pulls/${PR_NUMBER}/artifacts/Visual%20Diff"
-          if [ "${ACTION}" = delete ]; then
-            # 前に公開したものが無ければ 404 になる。それは消す物が無いだけなので成功にする
-            status="$(gh api --method DELETE "${endpoint}" --include --silent 2>&1 | head -n 1 || true)"
-            echo "${status}"
-            case "${status}" in *" 204"*|*" 404"*) ;; *) exit 1 ;; esac
-          else
-            gh api --method PUT "${endpoint}" \
-              -f type=embedded_html \
-              -f commit_oid="${HEAD_SHA}" \
-              -F body=@visual-diff/visual-diff.html \
-              --silent
+          endpoint="repos/${REPO}/pulls/${PR_NUMBER}/artifacts"
+          # 1件目は「Visual Diff」、続きは「Visual Diff 2」…の名前で載せる
+          count=0
+          if [ "${ACTION}" = publish ]; then
+            while [ -f "visual-diff/visual-diff-$((count + 1)).html" ]; do
+              count=$((count + 1))
+              name="Visual%20Diff"
+              if [ "${count}" -gt 1 ]; then name="Visual%20Diff%20${count}"; fi
+              gh api --method PUT "${endpoint}/${name}" \
+                -f type=embedded_html \
+                -f commit_oid="${HEAD_SHA}" \
+                -F "body=@visual-diff/visual-diff-${count}.html" \
+                --silent
+            done
+            if [ "${count}" -eq 0 ]; then
+              echo '載せる HTML が無い' >&2
+              exit 1
+            fi
           fi
+          # 前より数が減った分（画面に関わる変更が無くなったときはすべて）を消す。
+          # このワークフローが載せた「Visual Diff」と、その続きだけを対象にする
+          names="$(gh api --paginate "${endpoint}?per_page=100" \
+            --jq '.[] | select(.creator.login == "github-actions[bot]") | .name')"
+          while IFS= read -r name; do
+            [[ "${name}" =~ ^Visual\ Diff(\ ([0-9]+))?$ ]] || continue
+            if [ "${BASH_REMATCH[2]:-1}" -gt "${count}" ]; then
+              gh api --method DELETE "${endpoint}/${name// /%20}" --silent
+            fi
+          done <<< "${names}"
           echo "done=true" >> "$GITHUB_OUTPUT"
       # 公開まで済んだときだけ状態を残す。途中で取り消された実行の状態で、次の push を省かないため
       - name: 状態を置く

@@ -4652,67 +4652,37 @@
       ]
     },
     {
-      "base": "fd185349d70f0558935ea684eb0af36102a73040",
+      "base": "81c57f4ba709fb374058e211beae3cadceb9c2f4",
       "policy": [
         {
-          "deltaId": "16cea1d9c8810f3594db88c2466536446adc756aa1a3c5d66643d42b71942a44",
-          "reason": "PLの数だけ作るときに選べる権限を絞る約束をやめ、担当のPLと観戦者の権限をどの組み合わせでも選べる約束（新しい ID）に変えた",
-          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+          "deltaId": "38c72d9131f262db5ba0c47527b5546b099689b89c1d1cb20cbe3102c80f0dce",
+          "reason": "コピーのボタンを入力欄の中のアイコンボタンに変えたため、操作の ID が変わった。新しい ID の契約で、コピーできることを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
         },
         {
-          "deltaId": "2cea4439a493da5c353fcacb657db72a8d312eda6353796b19bd7e83f56e791c",
-          "reason": "権限を3つの組み合わせから選ぶ約束をやめ、PLと観戦者それぞれに編集・閲覧・非表示を選ぶ約束（新しい ID）に変えた",
-          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+          "deltaId": "568a955394a5d4d2bae31f15521b322abc7da56bca2f3f70ad27d7dc7d9cde70",
+          "reason": "スイッチの名前を「リンクか ID を知っている人に共有」に変え、オフにするときは確認してから止めるようにした。オンで出てオフで消えることは確かめ続ける",
+          "reference": ".claude/requirements/requirements-profile-channel-templates-share.md"
         },
         {
-          "deltaId": "398afa3e8c640668fa1cb2d99be7513e2948e55b7c2f6d5b0f0f6e1eef473f08",
-          "reason": "権限の欄をPLと観戦者の2行に作り直したため、操作の ID が変わった。新しい ID の契約で、権限と対象を選ぶ操作を同じテストで確かめ続ける",
-          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+          "deltaId": "6c71f52af3f49e892eaae6c15f87423d0b6b2cb55a991703763cf2b75f9992af",
+          "reason": "コピーのボタンを入力欄の中のアイコンボタンに変えたため、操作の ID が変わった。新しい ID の契約で、コピーできることを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
         },
         {
-          "deltaId": "6c0939e3a210d81daaa8a101ed0a926ccf59b97f4410db4931beceed9f34c623",
-          "reason": "権限の欄をPLと観戦者の2行に作り直したため、操作の ID が変わった。新しい ID の契約で、権限と対象を選ぶ操作を同じテストで確かめ続ける",
-          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+          "deltaId": "75b1edcd232c1dc8dcc36e931142614eb9658dc9cab9230da7492c2d863789c2",
+          "reason": "コピーした印が最後にコピーした方だけに付くように約束を変えた。リンクと ID が出てコピーできることは publish.link-and-id、止める前の確認は publish.stop-confirm で確かめる",
+          "reference": ".claude/requirements/requirements-profile-channel-templates-share.md"
         },
         {
-          "deltaId": "a3b157aafbc987fb0bd449097dd07ae2b0bfe0b2765c95ab4a932195e6f6c85a",
-          "reason": "権限の欄をPLと観戦者の2行に作り直したため、操作の ID が変わった。新しい ID の契約で、権限と対象を選ぶ操作を同じテストで確かめ続ける",
-          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
+          "deltaId": "db0c58ea135e408bf72813f53265089400a7303726ae8e9c677f26ef0e42d19c",
+          "reason": "コピーのボタンを入力欄の中のアイコンボタンに変えたため、操作の ID が変わった。新しい ID の契約で、コピーできることを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
         },
         {
-          "deltaId": "a64cf264f9f297da61e6a6082bff1865f2e28d6e98b57680f68952232d6e7aa0",
-          "reason": "権限の欄をPLと観戦者の2行に作り直したため、操作の ID が変わった。新しい ID の契約で、権限と対象を選ぶ操作を同じテストで確かめ続ける",
-          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
-        },
-        {
-          "deltaId": "ae46b7cf0083931ee8c83d494c737b8da4db58f7d99e189351ed32c43db3e4dc",
-          "reason": "権限の欄をPLと観戦者の2行に作り直したため、操作の ID が変わった。新しい ID の契約で、権限と対象を選ぶ操作を同じテストで確かめ続ける",
-          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
-        },
-        {
-          "deltaId": "af85ead90872113798d8aee6a9c73038ee0302c2c3fd1ea489adfc83b4fafb2a",
-          "reason": "作られるチャンネルの権限を本物の DB と偽の Discord で確かめる条件を足した。これまでの期待結果はそのまま残る",
-          "reference": "e2e/ledger/contracts/discord-bot.json"
-        },
-        {
-          "deltaId": "b04dcf86623033e258d8d43d842ac999f22f14292e5a4e2bdf1f9b4d30421678",
-          "reason": "権限の欄を作り直し、確かめる操作の ID が変わった。古い ID を外し、新しい ID と、足した観戦者の権限の操作を同じ case で確かめる",
-          "reference": "e2e/ledger/scenarios/channel-templates-stories.json"
-        },
-        {
-          "deltaId": "c27b4763abb12a792c48a454decad53bbf14f17e740f79675d516bdd87010146",
-          "reason": "権限の欄を作り直し、確かめる操作の ID が変わった。古い ID を外し、新しい ID と、足した観戦者の権限の操作を同じ case で確かめる",
-          "reference": "e2e/ledger/scenarios/channel-templates-stories.json"
-        },
-        {
-          "deltaId": "c9331477ba3b347e0d2ae24f0388b51c9cba8079f7ada8025421dc78e2858fa5",
-          "reason": "権限の欄をPLと観戦者の2行に作り直したため、操作の ID が変わった。新しい ID の契約で、権限と対象を選ぶ操作を同じテストで確かめ続ける",
-          "reference": "e2e/ledger/contracts/channel-templates-stories.json"
-        },
-        {
-          "deltaId": "d03b15a169c66fcbded34f4483d7e9d68938abba7f48f493a883cc352ff043f2",
-          "reason": "GM・対象のPL・観戦者の表で示す約束をやめ、PLと観戦者の2行で選ぶ約束（新しい ID）に変えた。GMはいつも全部に書けるので出さない",
-          "reference": ".claude/requirements/requirements-profile-channel-templates.md"
+          "deltaId": "ee266706340e82ed5afc1bc2b2405305fa31df3c0b55821fb0a63fb4397da9b2",
+          "reason": "ボタンの名前を、共有の画面に出る順と同じ「リンク・ID から取り込む」に変えた。押したときの動きは変わらない",
+          "reference": ".claude/requirements/requirements-profile-channel-templates-share.md"
         }
       ]
     }

@@ -7,6 +7,7 @@ import {
 } from '../actions';
 import {
   SHARED_TEMPLATE_NOT_FOUND_MESSAGE,
+  SHARED_TEMPLATE_READ_FAILED_MESSAGE,
   TEMPLATE_IMPORT_FAILED_MESSAGE,
 } from '../messages';
 import { ImportTemplateDialog } from './ImportTemplateDialog';
@@ -33,27 +34,46 @@ type Story = StoryObj<typeof meta>;
 
 const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
 
-export const Default: Story = { name: 'ID を入力する' };
+export const Default: Story = { name: 'リンクか ID を入力する' };
 export const DefaultMobile: Story = {
-  name: 'ID を入力する（スマホ）',
+  name: 'リンクか ID を入力する（スマホ）',
   globals: mobile,
 };
 export const NotFound: Story = {
   name: '見つからない',
   beforeEach: () => {
     mocked(previewSharedTemplateAction).mockResolvedValue(
-      err({ message: SHARED_TEMPLATE_NOT_FOUND_MESSAGE }),
+      err({ message: SHARED_TEMPLATE_NOT_FOUND_MESSAGE, isNotFound: true }),
     );
   },
   play: async ({ canvasElement, userEvent }) => {
     const screen = within(canvasElement.ownerDocument.body);
     await userEvent.type(
-      await screen.findByRole('textbox', { name: 'ID か共有リンク' }),
+      await screen.findByRole('textbox', { name: 'リンクか ID' }),
       'K7M2-QX9R-4TBX',
     );
     await userEvent.click(screen.getByRole('button', { name: '内容を見る' }));
     await expect(
       await screen.findByText(SHARED_TEMPLATE_NOT_FOUND_MESSAGE),
+    ).toBeVisible();
+  },
+};
+export const ReadFailed: Story = {
+  name: '読み込みに失敗した',
+  beforeEach: () => {
+    mocked(previewSharedTemplateAction).mockResolvedValue(
+      err({ message: SHARED_TEMPLATE_READ_FAILED_MESSAGE }),
+    );
+  },
+  play: async ({ canvasElement, userEvent }) => {
+    const screen = within(canvasElement.ownerDocument.body);
+    await userEvent.type(
+      await screen.findByRole('textbox', { name: 'リンクか ID' }),
+      'K7M2-QX9R-4TBN',
+    );
+    await userEvent.click(screen.getByRole('button', { name: '内容を見る' }));
+    await expect(
+      await screen.findByText(SHARED_TEMPLATE_READ_FAILED_MESSAGE),
     ).toBeVisible();
   },
 };

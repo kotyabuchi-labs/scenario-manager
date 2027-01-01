@@ -42,7 +42,7 @@
 ## 4. 利用者の流れ
 
 1. 作った人が、テンプレートの「共有」を開いて共有をオンにし、リンクか ID を渡す
-2. 受け取った人が、リンクを開くか、「ID・リンクから取り込む」に ID を入れる
+2. 受け取った人が、リンクを開くか、「リンク・ID から取り込む」にリンクか ID を入れる
 3. 内容を見て「自分のテンプレートに追加」を押す
 
 ## 5. 機能要件
@@ -50,8 +50,20 @@
 ```criteria
 - id: profile.channel-templates-share.publish.start
   kind: behavior
-  status: active
+  status: retired
   statement: 保存済みのテンプレートで共有をオンにすると、共有リンクと ID が表示され、それぞれをコピーできる。コピーに成功したボタンは、チェックマークの付いた「コピーしました」に変わる
+- id: profile.channel-templates-share.publish.link-and-id
+  kind: behavior
+  status: active
+  statement: 保存済みのテンプレートで共有をオンにすると、共有リンクと ID が表示され、それぞれをコピーできる。コピーに成功した印は、最後にコピーした方だけに付く
+- id: profile.channel-templates-share.publish.stop-confirm
+  kind: behavior
+  status: active
+  statement: 共有をオフにしようとすると、渡したリンクと ID が無効になることの確認が表示され、確定すると共有が止まり、取りやめると共有は続く
+- id: profile.channel-templates-share.publish.unsaved-notice
+  kind: behavior
+  status: active
+  statement: 保存していない変更があるテンプレートの共有リンクと ID を表示すると、未保存の変更は含まれないことが表示され、変更が無ければ表示されない
 - id: profile.channel-templates-share.publish.badge
   kind: behavior
   status: active
@@ -59,7 +71,7 @@
 - id: profile.channel-templates-share.import.preview
   kind: behavior
   status: active
-  statement: 共有中のテンプレートの共有リンクを開くか、ID か共有リンクを入力して「内容を見る」を押すと、テンプレートの名前・作った人の名前・チャンネルの一覧が表示される
+  statement: 共有中のテンプレートの共有リンクを開くか、リンクか ID を入力して「内容を見る」を押すと、テンプレートの名前・作った人の名前・チャンネルの一覧が表示される
 - id: profile.channel-templates-share.import.add
   kind: behavior
   status: active
@@ -103,7 +115,11 @@
 - id: profile.channel-templates-share.error.publish-failed
   kind: behavior
   status: active
-  statement: 共有の開始か停止に失敗すると、スイッチが元の状態に戻り、失敗したことが表示される
+  statement: 共有の開始か停止に失敗すると、共有の状態は元のままで、失敗したことが表示され、もう一度試せる
+- id: profile.channel-templates-share.error.read-failed
+  kind: behavior
+  status: active
+  statement: 内容の読み込みに失敗すると、入力を残したまま失敗したことが表示され、入力の誤りとしては示されず、もう一度送れる
 - id: profile.channel-templates-share.error.import-failed
   kind: behavior
   status: active
@@ -133,6 +149,14 @@
   status: accepted
   decision: 受け取った人のテンプレートは、元とつながらない写しにする
   reason: 元の人が直したり消したりしたときに、受け取った人の卓の構成が知らないうちに変わらない
+- id: profile.decision.channel-templates-share-stop-confirm
+  status: accepted
+  decision: 共有をオフにするときだけ確認を出し、オンにするときは出さない
+  reason: オフにすると渡したリンクと ID は二度と使えず、オンに戻しても元に戻らない（ユーザー確認 2027-01-01）
+- id: profile.decision.channel-templates-share-copy-mark
+  status: accepted
+  decision: コピーは入力欄の右端のアイコンのボタンで行い、成功の印は最後にコピーした方だけに付ける（publish.start を publish.link-and-id に置き換える）
+  reason: 2つとも成功の印が残ると、いまクリップボードに入っているのがどちらか分からない（ユーザー確認 2027-01-01）
 ```
 
 ## 10. 未決定事項

@@ -191,12 +191,13 @@ const WRITTEN = {
   spoilerComment: '結末がよい',
 };
 const expectFilled = async (name?: string) => {
+  // 送信が終わって一覧が元に戻るのを先に待つ。先にフォームを探すと、閉じかけの前のフォームをつかむ。
+  // 戻るまでは、続けて送ることもできない
+  await waitFor(() => expect(comments()).not.toContain('よかった'));
   await form(name);
   await waitFor(() => expect(star(4)).toBeChecked());
   expect(openComment()).toHaveValue('よかった');
   expect(spoilerComment()).toHaveValue('結末がよい');
-  // フォームが開き直してから、送信が終わって一覧が元に戻るまでに間がある。その間は続けて送れない
-  await waitFor(() => expect(comments()).not.toContain('よかった'));
 };
 
 beforeEach(() => {
@@ -818,12 +819,13 @@ describe('自分のレビューの編集と削除', () => {
       const second = hold(createReviewAction);
       await press(user, '投稿する');
       await second.answerOnResend(ok(undefined));
+      // フォームは送った時点で閉じる。裏の送り直しが済むまで待ってから、失敗を知らせないことを確かめる
+      await waitFor(() => expect(createReviewAction).toHaveBeenCalledTimes(4));
       await closed();
       expect(screen.queryByText(/できませんでした/)).toBeNull();
       const ids = vi
         .mocked(createReviewAction)
         .mock.calls.map(([{ userReviewId }]) => userReviewId);
-      expect(ids).toHaveLength(4);
       expect(new Set(ids).size).toBe(1);
     },
   );
