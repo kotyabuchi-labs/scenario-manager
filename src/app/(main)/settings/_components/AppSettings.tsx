@@ -30,6 +30,7 @@ const tocSections = Object.values(SETTINGS_SECTIONS);
 /** 配色・通知・チャンネル構成・アカウントをまとめた、アプリの使い方の設定。変更はその場で保存する。 */
 export const AppSettings = ({
   isPushRegistered,
+  pushOptOuts,
   discordDmEnabled,
   discordDmOptOuts,
   channelTemplateCount,
@@ -54,7 +55,10 @@ export const AppSettings = ({
           <BrowsePanel layout="list" viewportRef={viewportRef}>
             <div className={settings_sections}>
               <ToneSection />
-              <PushSection isPushRegistered={isPushRegistered} />
+              <PushSection
+                isPushRegistered={isPushRegistered}
+                pushOptOuts={pushOptOuts}
+              />
               <DiscordDmSection
                 discordDmEnabled={discordDmEnabled}
                 discordDmOptOuts={discordDmOptOuts}

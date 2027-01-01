@@ -103,7 +103,13 @@ export const removeStaleFormDrafts = (userId: string | undefined) => {
 
 export const clearFormDrafts = () => {
   try {
-    removeKeys(draftKeys());
+    // 台帳の抽出が追える読み方にする。消すと後ろの番号が詰まるので、後ろから見る
+    for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.localStorage.key(index);
+      if (key?.startsWith(DRAFT_KEY_PREFIX))
+        window.localStorage.removeItem(key);
+    }
+    window.localStorage.removeItem(DRAFT_RETURN_TO_KEY);
   } catch {
     // 保存領域を使えないブラウザーには、消すものも無い
   }

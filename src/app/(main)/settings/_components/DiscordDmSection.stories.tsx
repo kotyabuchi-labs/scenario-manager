@@ -2,7 +2,7 @@ import { expect, mocked } from 'storybook/test';
 
 import { updateDiscordDmKind, updateDiscordDmPreference } from '../actions';
 import { DiscordDmSection } from './DiscordDmSection';
-import { DISCORD_DM_SAVE_FAILED_MESSAGE } from './schema';
+import { NOTIFICATION_SAVE_FAILED_MESSAGE } from './schema';
 
 import { err, ok } from '@/types/result';
 
@@ -79,7 +79,7 @@ export const Failed: Story = {
   name: '保存失敗',
   beforeEach: () => {
     mocked(updateDiscordDmPreference).mockResolvedValue(
-      err({ message: DISCORD_DM_SAVE_FAILED_MESSAGE }),
+      err({ message: NOTIFICATION_SAVE_FAILED_MESSAGE }),
     );
   },
   play: async (context) => {
@@ -96,7 +96,7 @@ export const KindFailed: Story = {
   args: { discordDmEnabled: true },
   beforeEach: () => {
     mocked(updateDiscordDmKind).mockResolvedValue(
-      err({ message: DISCORD_DM_SAVE_FAILED_MESSAGE }),
+      err({ message: NOTIFICATION_SAVE_FAILED_MESSAGE }),
     );
   },
   play: async ({ canvas, userEvent }) => {

@@ -13,13 +13,22 @@ export const isBrowserSubscribed = async () => {
 };
 
 /** ブラウザの登録を取り消す。登録が無ければ何もしない。 */
-export const unsubscribeBrowser = async () => {
+const unsubscribeBrowser = async () => {
   const registration =
     await navigator.serviceWorker.getRegistration(SERVICE_WORKER_URL);
   if (isNil(registration)) return;
   const subscription = await registration.pushManager.getSubscription();
   if (isNil(subscription)) return;
   await subscription.unsubscribe();
+};
+
+/** ブラウザの登録を取り消す。残っても、次にアプリ設定を開いたときに取り消すので、失敗は無視する。 */
+export const discardBrowserSubscription = async () => {
+  try {
+    await unsubscribeBrowser();
+  } catch {
+    // 上のとおり、次に開いたときに取り消す
+  }
 };
 
 /** ブラウザをプッシュ通知に登録し、届け先と鍵を返す。ブラウザが届け先か鍵を返さなければ null */

@@ -8,9 +8,10 @@ export const stubPushService = async (
   context: BrowserContext,
   browserName: string,
 ) => {
-  await context.grantPermissions(['notifications']);
   await context.addInitScript((endpoint) => {
     const STORAGE_KEY = 'e2e-push-subscribed';
+    // 画面を出さない Chromium は、許可を与えても「ブロック中」を返す
+    Object.defineProperty(Notification, 'permission', { get: () => 'granted' });
     const subscription = {
       toJSON: () => ({
         endpoint,

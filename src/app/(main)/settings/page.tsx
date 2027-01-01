@@ -28,6 +28,7 @@ export default async function SettingsPage() {
 
   const {
     isPushRegistered,
+    pushOptOuts,
     discordDmEnabled,
     discordDmOptOuts,
     channelTemplateCount,
@@ -36,6 +37,7 @@ export default async function SettingsPage() {
   return (
     <AppSettings
       isPushRegistered={isPushRegistered}
+      pushOptOuts={pushOptOuts}
       discordDmEnabled={discordDmEnabled}
       discordDmOptOuts={discordDmOptOuts}
       channelTemplateCount={channelTemplateCount}

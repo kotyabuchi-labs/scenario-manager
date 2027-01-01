@@ -10,11 +10,12 @@ import { PushSection } from './PushSection';
 import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
+import type { NotificationKind } from './notificationKinds';
 
 const meta = {
   title: 'Pages/Settings/アプリ設定/Components/PushSection',
   component: PushSection,
-  args: { isPushRegistered: false },
+  args: { isPushRegistered: false, pushOptOuts: [] as NotificationKind[] },
   beforeEach: () => mockPushClient().restore,
 } satisfies Meta<typeof PushSection>;
 

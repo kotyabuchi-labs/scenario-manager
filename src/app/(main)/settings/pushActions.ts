@@ -6,9 +6,13 @@ import { isNil } from 'ramda';
 import {
   PUSH_DISABLE_FAILED_MESSAGE,
   PUSH_ENABLE_FAILED_MESSAGE,
+  type PushKindInput,
   type PushSubscriptionInput,
+  pushKindSchema,
   pushSubscriptionSchema,
 } from './_components/pushSchema';
+import { NOTIFICATION_SAVE_FAILED_MESSAGE } from './_components/schema';
+import { saveNotificationKind } from './adapter';
 import { deletePushSubscription, savePushSubscription } from './pushAdapter';
 
 import { getCurrentUserId } from '@/lib/currentUser';
@@ -66,6 +70,27 @@ export const disablePush = async (): Promise<Result<void, SaveFailure>> => {
       return err({ message: PUSH_DISABLE_FAILED_MESSAGE });
     }
     await forgetPushSubscriptionId();
+  }
+
+  revalidatePath('/settings');
+  return ok(undefined);
+};
+
+/** プッシュ通知の1つの種類を受け取るかを、ログイン中の本人の設定として保存する。 */
+export const updatePushKind = async (
+  input: PushKindInput,
+): Promise<Result<void, SaveFailure>> => {
+  const user = await getCurrentUserId();
+  if (!user.success) return user;
+
+  const parsed = pushKindSchema.safeParse(input);
+  if (!parsed.success)
+    return err({ message: NOTIFICATION_SAVE_FAILED_MESSAGE });
+
+  const saved = await saveNotificationKind(user.data, 'WEB_PUSH', parsed.data);
+  if (!saved.success) {
+    logger.error`プッシュ通知の種類の設定を保存できませんでした: ${saved.error}`;
+    return err({ message: NOTIFICATION_SAVE_FAILED_MESSAGE });
   }
 
   revalidatePath('/settings');

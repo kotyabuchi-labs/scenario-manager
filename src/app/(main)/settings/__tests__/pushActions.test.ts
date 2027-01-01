@@ -1,6 +1,7 @@
+import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { disablePush, enablePush } from '../pushActions';
+import { disablePush, enablePush, updatePushKind } from '../pushActions';
 import { hasPushSubscription } from '../pushAdapter';
 
 import { getCurrentUserId } from '@/lib/currentUser';
@@ -58,7 +59,9 @@ const connect = (
       global: {
         fetch: async (input, init) => {
           const rpc = String(input).split('/').at(-1) ?? '';
-          const body: unknown = JSON.parse(String(init?.body));
+          const body: unknown = isNil(init?.body)
+            ? null
+            : JSON.parse(String(init.body));
           calls.push([rpc, body]);
           return respond(rpc, body);
         },
@@ -179,6 +182,50 @@ describe('プッシュ通知のオン・オフの保存', () => {
     ]);
     expect(await readPushSubscriptionId()).toBeNull();
   });
+});
+
+describe('種類の設定の保存の失敗', () => {
+  const saveKind = (enabled: boolean) =>
+    updatePushKind({ kind: 'VIDEO', enabled });
+
+  it(
+    '利用者を確認できなければ、保存せずにその理由を返す',
+    { meta: { commonEvidence: ['settings-push-kind-viewer'] } },
+    async () => {
+      const calls = connect(() => Response.json(null));
+      for (const reason of [
+        'unauthenticated',
+        'unregistered',
+        'unavailable',
+      ] as const) {
+        const failure = err({ reason, message: `理由 ${reason}` });
+        vi.mocked(getCurrentUserId).mockResolvedValue(failure);
+
+        expect(await saveKind(true)).toEqual(failure);
+        expect(await saveKind(false)).toEqual(failure);
+      }
+      expect(calls).toEqual([]);
+    },
+  );
+
+  it(
+    '書き込めなければ、原因をログにだけ残し、決まった文言を返す',
+    { meta: { commonEvidence: ['settings-push-kind-write-failure'] } },
+    async () => {
+      const calls = connect(fail);
+
+      for (const enabled of [false, true]) {
+        logError.mockClear();
+        expect(await saveKind(enabled)).toEqual(
+          err({ message: '通知の設定を保存できませんでした' }),
+        );
+        expect(logError).toHaveBeenCalledExactlyOnceWith(
+          `プッシュ通知の種類の設定を保存できませんでした: Error: ${CAUSE}`,
+        );
+      }
+      expect(calls).toHaveLength(2);
+    },
+  );
 });
 
 describe('このブラウザが本人の届け先かの確認', () => {

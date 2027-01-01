@@ -21,6 +21,7 @@ import { err, ok } from '@/types/result';
 vi.mock('../pushActions', () => ({
   enablePush: vi.fn(),
   disablePush: vi.fn(),
+  updatePushKind: vi.fn(),
 }));
 
 type SaveResult = Awaited<ReturnType<typeof enablePush>>;
@@ -41,7 +42,7 @@ const open = async (
   client = mockPushClient(browser);
   const user = userEvent.setup();
   await act(async () => {
-    render(<PushSection isPushRegistered={isRegistered} />);
+    render(<PushSection isPushRegistered={isRegistered} pushOptOuts={[]} />);
   });
   return {
     user,
@@ -188,19 +189,31 @@ describe('使っているブラウザの状態', () => {
 });
 
 describe('切り替え', () => {
-  it('オンにすると、ブラウザを登録して届け先を保存する', async () => {
-    const { user, pushSwitch, section, client } = await open();
+  it(
+    'オンにすると、許可を求めてブラウザを登録し、届け先を保存して、種類のスイッチを並べる',
+    { meta: { criteria: ['settings.push.ask-permission'] } },
+    async () => {
+      const requestPermission = vi
+        .fn<() => Promise<NotificationPermission>>()
+        .mockResolvedValue('granted');
+      const { user, pushSwitch, section, client } = await open({
+        requestPermission,
+      });
+      expect(section.getAllByRole('switch')).toEqual([pushSwitch]);
 
-    await user.click(pushSwitch);
+      await user.click(pushSwitch);
 
-    expect(await section.findByText('保存しました')).toBeVisible();
-    expect(pushSwitch).toBeChecked();
-    expect(client.isSubscribed()).toBe(true);
-    expect(enablePush).toHaveBeenCalledExactlyOnceWith({
-      endpoint: 'https://push.example.test/subscription',
-      keys: { p256dh: 'BPublicKeyOfThisBrowser', auth: 'authSecret' },
-    });
-  });
+      expect(requestPermission).toHaveBeenCalledTimes(1);
+      expect(await section.findByText('保存しました')).toBeVisible();
+      expect(pushSwitch).toBeChecked();
+      expect(section.getAllByRole('switch')).toHaveLength(12);
+      expect(client.isSubscribed()).toBe(true);
+      expect(enablePush).toHaveBeenCalledExactlyOnceWith({
+        endpoint: 'https://push.example.test/subscription',
+        keys: { p256dh: 'BPublicKeyOfThisBrowser', auth: 'authSecret' },
+      });
+    },
+  );
 
   it(
     '許可を待つ間はオフのまま許可待ちと示し、答えずに閉じると押せるオフに戻る',

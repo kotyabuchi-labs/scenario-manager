@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-import { getDiscordDmOptOuts } from './adapter';
+import { getNotificationOptOuts } from './adapter';
 import { countOwnChannelTemplates } from './channel-templates/adapter';
 import { hasPushSubscription } from './pushAdapter';
 
@@ -26,7 +26,7 @@ export const getSettingsViewModel = async () => {
   const { user, authUser } = profile;
   const [push, optOuts, templateCount] = await Promise.all([
     checkPushRegistration(),
-    getDiscordDmOptOuts(user.userId),
+    getNotificationOptOuts(user.userId),
     countOwnChannelTemplates(user.userId),
   ]);
   // いまの設定が分からないまま、オンとして見せない
@@ -46,7 +46,8 @@ export const getSettingsViewModel = async () => {
     status: 'registered',
     isPushRegistered: push.data,
     discordDmEnabled: user.discordDmEnabled,
-    discordDmOptOuts: optOuts.data,
+    pushOptOuts: optOuts.data.push,
+    discordDmOptOuts: optOuts.data.discordDm,
     // 入口に添える数なので、取得できなくても設定の画面は出す
     channelTemplateCount: templateCount.success ? templateCount.data : null,
     account: {

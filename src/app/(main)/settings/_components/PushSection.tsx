@@ -10,8 +10,10 @@ import {
 import { isNil } from 'ramda';
 
 import { PushGuide } from './PushGuide';
+import { PushKindList } from './PushKindList';
 import { SETTINGS_SECTIONS } from './sections';
 import * as styles from './styles';
+import { usePushKinds } from './usePushKinds';
 import { usePushSwitch } from './usePushSwitch';
 
 import { Pill } from '@/components/elements/Pill';
@@ -21,7 +23,10 @@ import { settings_section, settings_sectionTitle } from '@/styles/settingsPage';
 import type { PushEnvironment } from '@/lib/webPush/pushEnvironment';
 import type { SettingsViewModel } from '../viewModel';
 
-type PushSectionProps = Pick<SettingsViewModel, 'isPushRegistered'>;
+type PushSectionProps = Pick<
+  SettingsViewModel,
+  'isPushRegistered' | 'pushOptOuts'
+>;
 
 const { id, label } = SETTINGS_SECTIONS.push;
 const TITLE_ID = `${id}-title`;
@@ -38,12 +43,32 @@ const AVAILABILITY_LABELS = {
 >;
 
 /** 使っているブラウザで、プッシュ通知を受け取るかを切り替える。切り替えた時点で保存する。 */
-export const PushSection = ({ isPushRegistered }: PushSectionProps) => {
+export const PushSection = ({
+  isPushRegistered,
+  pushOptOuts,
+}: PushSectionProps) => {
   const inputId = useId();
   const noteId = useId();
-  const { environment, isOn, isAsking, isBusy, isSaved, failure, change } =
-    usePushSwitch(isPushRegistered);
+  const {
+    environment,
+    isOn,
+    isAsking,
+    isBusy,
+    isSaved: isSwitchSaved,
+    hideSaved: hideSwitchSaved,
+    failure,
+    change,
+  } = usePushSwitch(isPushRegistered);
+  const {
+    enabled,
+    saving,
+    failures,
+    isSaved: isKindSaved,
+    hideSaved: hideKindSaved,
+    save: saveKind,
+  } = usePushKinds(pushOptOuts);
   const isReady = environment?.availability === 'ready';
+  const isSaved = isReady && (isSwitchSaved || isKindSaved);
 
   return (
     <section id={id} className={settings_section} aria-labelledby={TITLE_ID}>
@@ -58,7 +83,7 @@ export const PushSection = ({ isPushRegistered }: PushSectionProps) => {
           </h2>
           {/* 切り替えた直後に読み上げられるよう、結果が無い間も置いておく */}
           <output id={noteId} className={styles.push_note}>
-            {isSaved && isReady ? (
+            {isSaved ? (
               <span className={styles.status({ tone: 'success' })}>
                 <Check aria-hidden="true" />
                 保存しました
@@ -80,9 +105,7 @@ export const PushSection = ({ isPushRegistered }: PushSectionProps) => {
               </Pill>
             ) : null}
             {!isAsking && !isNil(environment) ? (
-              <span
-                className={styles.push_target({ isSaved: isSaved && isReady })}
-              >
+              <span className={styles.push_target({ isSaved })}>
                 <Pill
                   tone={
                     environment.availability === 'blocked' ? 'red' : 'muted'
@@ -103,7 +126,10 @@ export const PushSection = ({ isPushRegistered }: PushSectionProps) => {
           checked={isOn}
           unavailable={isAsking || (!isNil(environment) && !isReady)}
           readOnly={isNil(environment) || isBusy}
-          onCheckedChange={({ checked }) => change(checked)}
+          onCheckedChange={({ checked }) => {
+            hideKindSaved();
+            change(checked);
+          }}
           ariaLabelledBy={TITLE_ID}
           ariaDescribedBy={noteId}
           inputId={inputId}
@@ -123,6 +149,17 @@ export const PushSection = ({ isPushRegistered }: PushSectionProps) => {
       ) : null}
       {environment?.availability === 'blocked' ? (
         <PushGuide place={environment.unblockPlace} />
+      ) : null}
+      {isOn ? (
+        <PushKindList
+          enabled={enabled}
+          saving={saving}
+          failures={failures}
+          onKindChange={(kind, next) => {
+            hideSwitchSaved();
+            saveKind(kind, next);
+          }}
+        />
       ) : null}
     </section>
   );

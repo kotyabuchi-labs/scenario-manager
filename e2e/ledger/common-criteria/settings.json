@@ -1734,7 +1734,7 @@
     }
   },
   {
-    "target": "surface:48f3fd446a11c6cdb760d887a863e91beb044304fba5ce9d95e4f88e9b54339c",
+    "target": "surface:5ab51b5de178da54f346721c347aa8788475def020d008382c26817072fb11ef",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -2169,7 +2169,7 @@
     ]
   },
   {
-    "target": "surface:abd4d6ee3ea79ad11d803ddf5016ccc7984b5be2c59fbbc5d0a92513ba877f26",
+    "target": "surface:280674e632581faca6cdea8f62a459491ec5d47ebcd3e46d4aadbb359ddd46c2",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -2392,7 +2392,7 @@
     }
   },
   {
-    "target": "surface:c1a60e13df8fd3c42b27f5561da891a020e94fa77fc63fc598d8441babca82f7",
+    "target": "surface:d06e4bbd53c626cb8d01f0996d8c954263704639bc7c8174859caf63a48f1e1b",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -2692,7 +2692,7 @@
     }
   },
   {
-    "target": "surface:d32cb25d5ffa7830c036c9616488de8ac6f8bd241e0afbf9865a2c203dd6bb35",
+    "target": "surface:bed66e30e80c02b2836b602552b0dd25f6adc30df3ebc99f949c7d6f2ca6b42c",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -4317,6 +4317,1759 @@
               {
                 "case": "settings-push-own-only",
                 "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/settings/pushActions.ts#updatePushKind",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "viewer-and-internal",
+            "expectation": "ログイン・確認の失敗は理由を付けて返し、内部の失敗は理由を付けずに決まった文言で返す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-viewer"
+              },
+              {
+                "unit": "settings-push-kind-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "1つの種類の1行を足すか消すかだけで、途中まで済んだ状態にならない",
+          "reference": "src/app/(main)/settings/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reasons",
+            "expectation": "未ログイン・未登録・確認の失敗を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、DBに書き込まない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-viewer"
+              },
+              {
+                "case": "settings-push-kind-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/settings/pushActions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗すると、操作の名前と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "行の有無は書き込みの1文が扱い、先に読み取って判断しない",
+          "reference": "src/app/(main)/settings/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "resend",
+            "expectation": "同じ切り替えを送り直しても行は増えず、成功を返す",
+            "evidence": [
+              {
+                "case": "settings-push-kind-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗しても、応答に原因の文言を含めず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗すると、成功を返さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-on",
+            "expectation": "受け取る設定に戻す行がもう無いときは、求めた状態になっているので成功を返す",
+            "evidence": [
+              {
+                "case": "settings-push-kind-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:1be2f6cd4ab74425beddb606ea8cf9e64dbf898efc469286f55dc7fc67598789",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-participation"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-participation"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-participation"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-participation"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-participation"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-participation"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-participation"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:1035e8a5c39de847f851683c77c6447863db0a525345a12c3a1e0706f3dc1ef9",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-session-request"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-session-request"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-session-request"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-session-request"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-session-request"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-session-request"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-session-request"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:c8edc3594944b5a42ad6a427ea8dbebd9700ac63744b2e1d22c268cc47196586",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-date-decision"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-date-decision"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-date-decision"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-date-decision"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-date-decision"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-date-decision"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-date-decision"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:503f3e59b1a18903db645b9399f1b2c23650c8156915470bfd1a6942164e940a",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-session-change"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-session-change"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-session-change"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-session-change"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-session-change"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-session-change"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-session-change"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:cb0882244571fdf39a3fc43849fa559518cca48ce2044ab786673314d6b8232f",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-video"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-video"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-video"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-video"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-video"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-video"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-video"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:c0e05f54659fb65d3410c81f07e7a8a0ada1266efcf75ec471de9b6c5cffab2c",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-day-before"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:b8862c53db0c0cefe1eae4e27143b75949034ceba7db33cd145e3159ad59bcea",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-hour-before"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:ec8d8f44aaa66aa5faf7e2894bf33b88ba1b8b664e089a5802f93cb232848690",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-not-submitted"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:1ce3f4eaefa3d2993b52b68edcec4aa8bac3decdf82305fe8f261e4efd92d03b",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-application"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-application"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-application"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-application"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-application"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-application"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-application"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:ed83562f4b30c8ac0895a3d5ff36096639241a3d578052752374d911e6676666",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-not-confirmed"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:2628481879dcedb3e1c880687c7c7751928eedc7ecfe9c580234efd3df82e90e",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-feedback"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-feedback"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、最後に保存した設定に戻る",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-feedback"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-feedback"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "切り替えた結果だけを扱い、設定の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/usePushKinds.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "保存に失敗したことだけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-failure"
+              },
+              {
+                "unit": "settings-push-kind-wiring-feedback"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-wiring-feedback"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "settings-push-kind-reason"
+              },
+              {
+                "unit": "settings-push-kind-wiring-feedback"
               }
             ]
           }

@@ -13,7 +13,7 @@ interface Boolean {}
 interface String {}
 interface Array<T> { length: number }
 interface Promise<T> { then<R>(onfulfilled: (value: T) => R): Promise<R> }
-interface Storage { setItem(key: string, value: string): void; getItem(key: string): string | null; removeItem(key: string): void }
+interface Storage { setItem(key: string, value: string): void; getItem(key: string): string | null; removeItem(key: string): void; key(index: number): string | null }
 interface Location { origin: string; assign(url: string): void }
 interface Window { sessionStorage: Storage; localStorage: Storage; location: Location; open(url?: string, target?: string, features?: string): Window | null }
 declare function open(url?: string, target?: string, features?: string): Window | null;
@@ -141,6 +141,18 @@ export const createClient = () => {
 };`,
       })?.kind,
     ).toBe('unresolved');
+  });
+
+  it.each([
+    ['ブラウザー', 'window.localStorage', 'local'],
+    ['自作のオブジェクト', 'store', 'unresolved'],
+  ])('%sのStorageを番号で読むcallback（%s）は%sになる', (_, storage, kind) => {
+    expect(
+      resolutionOf(`
+declare const store: Storage;
+const clear = () => { ${storage}.key(0); };
+const observed = [clear];`)?.kind,
+    ).toBe(kind);
   });
 
   it('Storage型の自作のオブジェクトのsetItemは未解決に残す', () => {

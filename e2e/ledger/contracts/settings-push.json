@@ -496,5 +496,96 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/settings/pushActions.ts#updatePushKind",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "本人が2つの種類をオフにすると、プッシュ通知のその種類だけが本人の行として残り、同じ種類をもう一度オフにしても増えず、Discord DM通知の同じ種類の行は変わらない。ブラウザのオン・オフを切り替えても残り、別のブラウザの画面用の読み出しにも同じ種類が出る。オンに戻すと、その種類の行だけが消える。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "src/app/(main)/settings/pushActions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと「ログインが必要です」のerrを返し、表の直接の読み書きも42501で拒否される。ログイン中の他人は、他人の設定を読んでも空になり、足す操作は42501で拒否され、消しても行が残る。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "src/app/(main)/settings/pushActions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "決まっていない種類・真偽値でない値・値の無い入力で呼ぶとerrを返し、行は増えない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "src/app/(main)/settings/pushActions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

@@ -181,8 +181,8 @@ const DOM_METHOD_OWNERS = [
 const WORKERS_TYPES = /\/node_modules\/@cloudflare\/workers-types\//u;
 /** auth-js の型がある場所。 */
 export const AUTH_JS = /\/node_modules\/@supabase\/auth-js\//u;
-// 標準 lib の Storage の読み書きは、本人のブラウザーの中だけの状態。clear・key は使っていないので含めない。
-const STORAGE_METHODS = ['setItem', 'getItem', 'removeItem'];
+// 標準 lib の Storage の読み書きは、本人のブラウザーの中だけの状態。clear は使っていないので含めない。
+const STORAGE_METHODS = ['setItem', 'getItem', 'removeItem', 'key'];
 const STORAGE_RECEIVERS = ['sessionStorage', 'localStorage'];
 /** ブラウザのプッシュ通知の登録。標準 lib の interface ごとの、受け手をたどってよいメソッド。 */
 const PUSH_METHODS: Readonly<Record<string, string>> = {

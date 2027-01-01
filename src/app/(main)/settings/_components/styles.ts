@@ -182,21 +182,28 @@ export const discordDm_result = css({
   },
 });
 
-/** 種類ごとの行の並び。幅があれば、受け取る立場ごとに左右へ分ける */
-export const discordDm_groups = css({
+/** 種類ごとの行の並び。幅があれば左右へ分ける */
+export const notificationKind_groups = css({
   display: 'grid',
   columnGap: '12',
   rowGap: '3',
   md: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
 });
 
-export const discordDm_groupTitle = css({
+/** 片側に続けて並べる見出しと行の組 */
+export const notificationKind_column = css({
+  display: 'grid',
+  alignContent: 'start',
+  rowGap: '4',
+});
+
+export const notificationKind_groupTitle = css({
   color: 'text.secondary',
   fontSize: 'sm',
   fontWeight: 'semibold',
 });
 
-export const discordDmKind_row = css({
+export const notificationKind_row = css({
   display: 'grid',
   gridTemplateColumns: 'auto minmax(0, 1fr) auto',
   alignItems: 'center',
@@ -205,7 +212,7 @@ export const discordDmKind_row = css({
 });
 
 /** 地の色は、通知の一覧のアイコンにそろえる */
-export const discordDmKind_icon = cva({
+export const notificationKind_icon = cva({
   base: {
     display: 'grid',
     placeItems: 'center',
@@ -218,11 +225,12 @@ export const discordDmKind_icon = cva({
     tone: {
       info: { bg: 'info.subtle' },
       success: { bg: 'success.subtle' },
+      neutral: { bg: 'bg.subtle' },
     },
   },
 });
 
-export const discordDmKind_label = css({
+export const notificationKind_label = css({
   display: 'flex',
   alignItems: 'center',
   flexWrap: 'wrap',
@@ -233,7 +241,7 @@ export const discordDmKind_label = css({
   cursor: 'pointer',
 });
 
-export const discordDmKind_failure = css({ gridColumn: '1 / -1', mb: '2' });
+export const notificationKind_failure = css({ gridColumn: '1 / -1', mb: '2' });
 
 export const account_details = css({
   fontSize: 'sm',

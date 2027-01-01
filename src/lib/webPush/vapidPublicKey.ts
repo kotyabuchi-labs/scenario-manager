@@ -3,4 +3,4 @@
  * 対になる秘密鍵は Bot の secret（VAPID_PRIVATE_KEY）だけに置く。取り替えると、登録済みの届け先には送れなくなる。
  */
 export const VAPID_PUBLIC_KEY =
-  'BJv1vE1lptQdVVmCJGAUPI9zjl_MUNDVBfZTfodBHFkNS-35PHQzQs6q8Sf5MPNVSO7Vy1vs-VKuquZX5yxPs-Y';
+  'BBfUXGhwClzLMceIp1hv9hyXh00jluY7vR9pq_rkU3wRK21DXmmVHfoipmOAcgDPj6LHnSREM5Mw8LeBvCvkwbY';

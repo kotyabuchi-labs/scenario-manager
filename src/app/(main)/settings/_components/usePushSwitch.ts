@@ -16,20 +16,11 @@ import {
   unconfirmedMessage,
 } from '@/lib/saveFailureMessage';
 import {
+  discardBrowserSubscription,
   isBrowserSubscribed,
   subscribeBrowser,
-  unsubscribeBrowser,
 } from '@/lib/webPush/browserPush';
 import { err } from '@/types/result';
-
-/** ブラウザの登録を取り消す。残っても、次にアプリ設定を開いたときに取り消すので、失敗は無視する。 */
-const discardBrowserSubscription = async () => {
-  try {
-    await unsubscribeBrowser();
-  } catch {
-    // 上のとおり、次に開いたときに取り消す
-  }
-};
 
 /** ブラウザを登録し、届け先を返す。できなければ null（ブラウザの事情を含みうる中身は出さない） */
 const registerBrowser = async () => {
@@ -152,6 +143,9 @@ export const usePushSwitch = (isRegistered: boolean) => {
     turnOn();
   };
 
+  /** ほかの操作を始めたときに、前の「保存しました」を消す */
+  const hideSaved = () => setIsSaved(false);
+
   return {
     environment,
     isOn,
@@ -159,6 +153,7 @@ export const usePushSwitch = (isRegistered: boolean) => {
     /** 切り替えを受け付けないあいだ */
     isBusy: isAsking || isSaving || (isReady && isNil(isReceiving)),
     isSaved,
+    hideSaved,
     failure,
     change,
   };

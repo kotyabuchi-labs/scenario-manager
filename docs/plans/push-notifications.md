@@ -147,7 +147,7 @@
 
 ### Step 4-1. ログアウトで止める
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.push.logout-stops`
 - 対象ファイル: `src/app/(auth)/logout/actions.ts`、`__tests__/actions.test.ts`、`src/hooks/useLogout.ts`、`e2e/isolated/logout.spec.ts`、ログアウトの要件定義書（範囲が決まったら decisions に書く）
@@ -155,7 +155,7 @@
 
 ### Step 4-2. 行とアイコンの共有
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `_components/DiscordDmKindRow.tsx` → `NotificationKindRow.tsx`、`DiscordDmKindIcon.tsx` → `NotificationKindIcon.tsx`、Story、使う側
@@ -163,7 +163,7 @@
 
 ### Step 4-3. 種類を保存する
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.push.kind-save`, `settings.push.kind-persists`, `settings.push.kind-save-failure`
 - 対象ファイル: `_components/PushKindList.tsx`（Story・テスト）、`_components/pushKinds.ts`、`_components/usePushKinds.ts`、`pushActions.ts`、`viewModel.ts`、`__tests__/push.integration.test.ts`、`e2e/isolated/settings-push.spec.ts`、台帳
@@ -171,8 +171,8 @@
 
 ### Review Checkpoint: Batch 4
 
-- [ ] 受け入れテストが通る
-- [ ] `pnpm check`・`pnpm typecheck`・`check:deps`・`check:unused`・変えたところのテスト・台帳の検査。区切りでまとめる（区切り: Batch 5）
+- [x] 受け入れテストが通る
+- [x] `pnpm check`・`pnpm typecheck`・`check:deps`・`check:unused`・変えたところのテスト・台帳の検査。区切りでまとめる（区切り: Batch 5）
 - [ ] `/review-diff` 実行・指摘修正
 - [ ] レビュー通過後にコミット作成
 

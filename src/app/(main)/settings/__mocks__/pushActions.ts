@@ -14,3 +14,8 @@ export const disablePush = fn<typeof Actions.disablePush>(async () => {
   await waitForMockAction();
   return ok(undefined);
 });
+
+export const updatePushKind = fn<typeof Actions.updatePushKind>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});
