@@ -68,8 +68,7 @@ export const AuthPromptProvider = ({ children }: PropsWithChildren) => {
   };
 
   return (
-    // 台帳の抽出器は <Context value> の中身を追えないので、Provider で書く
-    <AuthPromptContext.Provider value={openAuthPrompt}>
+    <AuthPromptContext value={openAuthPrompt}>
       {children}
       <AuthPromptDialog
         open={isOpen && isLoginNeeded}
@@ -77,6 +76,6 @@ export const AuthPromptProvider = ({ children }: PropsWithChildren) => {
         onClose={() => setIsOpen(false)}
         onSelect={handleSelect}
       />
-    </AuthPromptContext.Provider>
+    </AuthPromptContext>
   );
 };

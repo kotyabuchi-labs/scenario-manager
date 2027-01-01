@@ -6,8 +6,8 @@ import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { AuthProvider } from '@/context';
 
-import type { PropsWithChildren } from 'react';
-import type { AuthUser } from '@/context';
+import type { ComponentProps, PropsWithChildren } from 'react';
+import type { AuthUser, SignupAccount } from '@/context';
 
 export const pageStoryUser: AuthUser = {
   userId: '01HKEEPER00000000000000001',
@@ -18,19 +18,36 @@ export const pageStoryUser: AuthUser = {
   role: 'MEMBER',
 };
 
+type PageStoryFrameProps = PropsWithChildren<{
+  user?: AuthUser | null;
+  /** 認証を終えて、まだ登録していない人のアカウント */
+  signupAccount?: SignupAccount | null;
+  /** 利用者を確認できなかったか */
+  isUnavailable?: boolean;
+  discordDmPrompt?: ComponentProps<typeof MainLayoutContent>['discordDmPrompt'];
+  searchParams?: string;
+}>;
+
 /** RootLayoutとMainLayoutが提供する枠・状態を、アカウント不要で再現する。 */
 export const PageStoryFrame = ({
   children,
   user = pageStoryUser,
+  signupAccount = null,
+  isUnavailable = false,
+  discordDmPrompt = null,
   searchParams = '',
-}: PropsWithChildren<{ user?: AuthUser | null; searchParams?: string }>) => (
+}: PageStoryFrameProps) => (
   <JotaiProvider>
     <NuqsTestingAdapter hasMemory searchParams={searchParams}>
-      <AuthProvider initialUser={user}>
+      <AuthProvider
+        initialUser={user}
+        initialSignupAccount={signupAccount}
+        initialIsUnavailable={isUnavailable}
+      >
         <SystemMessage />
         <MainLayoutContent
           isAuthenticated={Boolean(user)}
-          discordDmPrompt={null}
+          discordDmPrompt={discordDmPrompt}
         >
           {children}
         </MainLayoutContent>
