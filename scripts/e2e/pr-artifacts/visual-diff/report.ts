@@ -33,7 +33,7 @@ type ReportInput = {
   fullRun: string | null;
   headSha: string;
   baseSha: string;
-  /** 本文の上限（バイト）。超える分は画像を載せない */
+  /** 1件の本文の上限（バイト）。超える分は続きのレポートに分ける */
   maxBytes: number;
 };
 
@@ -280,10 +280,18 @@ const storyList = (title: string, stories: readonly StoryEntry[]) =>
     ? ''
     : `<section class="lists"><h2>${escapeHtml(title)}（${stories.length} 件）</h2><ul>${stories.map((story) => `<li>${escapeHtml(storyLabel(story))}</li>`).join('')}</ul></section>`;
 
+/** 分けたうちの何件目か（1 から数える）。 */
+type Part = { number: number; count: number };
+
+/** Artifacts タブでの名前。公開のジョブ（pr-visual-diff.yml）も同じ名前で載せる。 */
+const partName = (number: number) =>
+  number === 1 ? 'Visual Diff' : `Visual Diff ${number}`;
+
 const renderDocument = (
   input: ReportInput,
   shown: readonly string[],
   omitted: readonly StoryEntry[],
+  part: Part,
 ) => {
   const counts = Object.entries(STATUS_LABELS)
     .map(
@@ -300,36 +308,61 @@ const renderDocument = (
       : `<div class="bar"><span class="seg" role="radiogroup" aria-label="画面の大きさ"><label><input class="sr" type="radio" name="device" id="device-all" checked>すべて</label><label><input class="sr" type="radio" name="device" id="device-desktop">PC</label><label><input class="sr" type="radio" name="device" id="device-mobile">スマホ</label></span><label class="toggle"><input type="checkbox" id="pins" checked>変わった箇所を示す</label></div>${shown.join('')}`;
   const omittedCount =
     omitted.length > 0
-      ? `<li>画像を省いた: <b>${omitted.length}</b> 件（本文の上限。末尾に一覧）</li>`
+      ? `<li>画像を省いた: <b>${omitted.length}</b> 件（1件だけで本文の上限を超える。末尾に一覧）</li>`
       : '';
-  return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Visual Diff</title><style>${STYLE}</style></head><body><div class="top"><h1>Visual Diff</h1><span class="revs"><span class="b">比較元 ${input.baseSha.slice(0, SHORT_SHA_LENGTH)}</span>（main との分岐点） ← <span class="h">head ${input.headSha.slice(0, SHORT_SHA_LENGTH)}</span></span></div><p class="note">各 Story は画面の幅で、ページの上から ${MAX_HEIGHT}px までを撮って比べる。番号の枠は変わった箇所。</p><ul class="metrics">${counts}<li>差なし: <b>${input.unchangedCount}</b> 件</li>${omittedCount}</ul>${fullRun}${body}${storyList('載せなかった Story（本文の上限）', omitted)}${storyList('撮らなかった Story（件数の上限）', input.skipped)}</body></html>`;
+  const partNote =
+    part.count > 1
+      ? `<p><b>${part.count} 件に分けたうちの ${part.number} 件目。</b>ほかは Artifacts タブの${Array.from(
+          { length: part.count },
+          (_, index) => index + 1,
+        )
+          .filter((number) => number !== part.number)
+          .map((number) => `「${partName(number)}」`)
+          .join('')}。下の件数は全体の合計。</p>`
+      : '';
+  return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${partName(part.number)}</title><style>${STYLE}</style></head><body><div class="top"><h1>${partName(part.number)}</h1><span class="revs"><span class="b">比較元 ${input.baseSha.slice(0, SHORT_SHA_LENGTH)}</span>（main との分岐点） ← <span class="h">head ${input.headSha.slice(0, SHORT_SHA_LENGTH)}</span></span></div><p class="note">各 Story は画面の幅で、ページの上から ${MAX_HEIGHT}px までを撮って比べる。番号の枠は変わった箇所。</p>${partNote}<ul class="metrics">${counts}<li>差なし: <b>${input.unchangedCount}</b> 件</li>${omittedCount}</ul>${fullRun}${body}${storyList('載せなかった Story（本文の上限）', omitted)}${storyList('撮らなかった Story（件数の上限）', input.skipped)}</body></html>`;
 };
+
+/** 件数の桁が増えても骨組みの見積もりを超えないよう、大きめの数で見積もる。 */
+const ESTIMATE_PART: Part = { number: 99, count: 99 };
 
 /**
  * 見比べの HTML を組み立てる。画像は data URI で埋め込み、外部の資源を読まない。
- * 本文が上限を超えるときは、入らない Story の画像を載せずに名前だけを一覧に回す。
+ * 1件の本文が上限を超えるときは、Story の順を保って続きの HTML に分ける。
+ * その Story だけで上限を超えるものは画像を載せられないので、名前だけを一覧に回す。
  */
-export const buildReport = (input: ReportInput): string => {
-  const chunks = input.items.map(renderItem);
-  // すべてを一覧に回したときの骨組みの大きさを見積もり、入る分だけ画像を載せる。
-  let used = Buffer.byteLength(
+export const buildReport = (input: ReportInput): string[] => {
+  const skeleton = Buffer.byteLength(
     renderDocument(
       input,
       [],
       input.items.map(({ story }) => story),
+      ESTIMATE_PART,
     ),
   );
-  const shown: string[] = [];
+  const parts: string[][] = [[]];
   const omitted: StoryEntry[] = [];
+  let used = skeleton;
   input.items.forEach((item, index) => {
-    const size = Buffer.byteLength(chunks[index] ?? '');
-    // 大きな項目が入らなくても、後ろの小さな項目（撮れなかった Story など）は入る分だけ載せる。
-    if (used + size <= input.maxBytes) {
-      shown.push(chunks[index] ?? '');
-      used += size;
-    } else omitted.push(item.story);
+    const chunk = renderItem(item, index);
+    const size = Buffer.byteLength(chunk);
+    if (skeleton + size > input.maxBytes) {
+      omitted.push(item.story);
+      return;
+    }
+    if (used + size > input.maxBytes) {
+      parts.push([]);
+      used = skeleton;
+    }
+    parts.at(-1)?.push(chunk);
+    used += size;
   });
-  return renderDocument(input, shown, omitted);
+  return parts.map((shown, index) =>
+    renderDocument(input, shown, omitted, {
+      number: index + 1,
+      count: parts.length,
+    }),
+  );
 };
 
 export type { ReportInput, ReportItem };

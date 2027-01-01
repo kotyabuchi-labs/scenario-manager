@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildReport } from './report';
+import { buildReport as buildReports } from './report';
 
 import type { StoryEntry } from './affectedStories';
 import type { ReportInput, ReportItem } from './report';
@@ -36,6 +36,14 @@ const input = (overrides: Partial<ReportInput> = {}): ReportInput => ({
   maxBytes: 1_000_000,
   ...overrides,
 });
+
+/** 1件に収まるレポートの本文。 */
+const buildReport = (value: ReportInput): string => {
+  const [html, ...rest] = buildReports(value);
+  if (html === undefined || rest.length > 0)
+    throw new Error('レポートが1件ではない');
+  return html;
+};
 
 describe('buildReport', () => {
   it('script タグを使わない（タブのプレビューで止められるため。属性のハンドラーは動く）', () => {
@@ -156,20 +164,62 @@ describe('buildReport', () => {
     expect(html).toMatch(/<input [^>]*type="radio" name="device"[^>]*>スマホ/);
   });
 
-  it('本文の上限を超える分は画像を載せず、名前だけを一覧に回す', () => {
-    const big = `data:image/jpeg;base64,${'A'.repeat(400)}`;
-    const items = ['a', 'b', 'c'].map((id) => ({
-      ...changed(id),
-      baseImage: big,
-      headImage: big,
-    }));
-
+  describe('本文の上限を超えるとき', () => {
+    const withImage = (id: string, length: number): ReportItem => {
+      const image = `data:image/jpeg;base64,${'A'.repeat(length)}`;
+      return { ...changed(id), baseImage: image, headImage: image };
+    };
     const skeleton = Buffer.byteLength(buildReport(input({ items: [] })));
-    const maxBytes = skeleton + 12_000;
-    const html = buildReport(input({ items, maxBytes }));
 
-    expect(Buffer.byteLength(html)).toBeLessThanOrEqual(maxBytes);
-    expect(html).toContain('載せなかった Story（本文の上限）');
+    it('Story の順を保ち、どの Story も1回ずつ、上限に収まる続きのレポートに分ける', () => {
+      const maxBytes = skeleton + 60_000;
+      const ids = ['a', 'b', 'c', 'd', 'e'];
+
+      const reports = buildReports(
+        input({ items: ids.map((id) => withImage(id, 10_000)), maxBytes }),
+      );
+
+      expect(reports.length).toBeGreaterThan(1);
+      for (const html of reports)
+        expect(Buffer.byteLength(html)).toBeLessThanOrEqual(maxBytes);
+      expect(
+        reports.flatMap((html) =>
+          [...html.matchAll(/一覧 \/ (\w)<\/h2>/g)].map(([, id]) => id),
+        ),
+      ).toEqual(ids);
+      expect(reports.join('')).not.toContain('画像を省いた');
+    });
+
+    it('何件目かと、残りがどの名前で載っているかを書く', () => {
+      const [first, second, ...rest] = buildReports(
+        input({
+          items: ['a', 'b'].map((id) => withImage(id, 10_000)),
+          maxBytes: skeleton + 30_000,
+        }),
+      );
+
+      expect(rest).toEqual([]);
+      expect(first).toContain('<h1>Visual Diff</h1>');
+      expect(first).toContain('2 件に分けたうちの 1 件目');
+      expect(first).toContain('「Visual Diff 2」');
+      expect(second).toContain('<h1>Visual Diff 2</h1>');
+      expect(second).toContain('2 件に分けたうちの 2 件目');
+      expect(second).toContain('「Visual Diff」');
+    });
+
+    it('1件だけで上限を超える Story は画像を省き、省いた件数と名前を載せる', () => {
+      const html = buildReport(
+        input({
+          items: [withImage('a', 10), withImage('b', 50_000)],
+          maxBytes: skeleton + 30_000,
+        }),
+      );
+
+      expect(html).toContain('画像を省いた: <b>1</b> 件');
+      expect(html).toMatch(
+        /載せなかった Story（本文の上限）（1 件）<\/h2><ul><li>Pages\/Sessions\/一覧 \/ b<\/li>/,
+      );
+    });
   });
 
   it('差なしの件数・全件扱いの理由・撮らなかった Story・削除・撮れなかった Story を載せる', () => {

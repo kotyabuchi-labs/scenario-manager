@@ -117,6 +117,10 @@ export const REPOSITORY_ROOT_TESTS_WITHOUT_SOURCE: readonly {
       'e2e/fixtures の実装と test-results 内の一時 fixture の journal を読む。',
   },
   {
+    file: 'scripts/e2e/pr-artifacts/visual-diff/publishWorkflow.test.ts',
+    reason: '.github/workflows/pr-visual-diff.yml の公開の処理を読む。',
+  },
+  {
     file: 'scripts/e2e/qualityChanged.test.ts',
     reason: '固定コマンドを照合するためにルート直下の package.json を読む。',
   },
