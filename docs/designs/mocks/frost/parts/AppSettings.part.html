@@ -102,6 +102,7 @@
         <h1 style="margin: 0; padding: 0 6px; font-size: 24px; font-weight: 600">アプリ設定</h1>
         <nav class="toc" aria-label="このページの目次" style="display: flex; flex-direction: column; gap: 4px">
           <a href="#h-tone" aria-current="location">配色</a>
+          <a href="#h-push">プッシュ通知</a>
           <a href="#h-dm">Discord DM通知</a>
           <a href="#h-channels">チャンネル構成</a>
           <a href="#h-account">アカウント</a>
@@ -121,6 +122,37 @@
                 </div>
               </section>
 
+              <!-- オンにすると、ブラウザの通知の許可を求める。許可と全体のスイッチはブラウザごと、種類はアカウントごとに持つ -->
+              <section aria-labelledby="h-push" class="surface" style="padding: 26px 28px; border-radius: 26px; display: flex; flex-direction: column; gap: 18px">
+                <div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="display: flex; color: #151e18"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5v-5a5.5 5.5 0 0 1 11 0v5l1.5 2H5zM10.2 21h3.6M3 8.5A8.5 8.5 0 0 1 6 4M21 8.5A8.5 8.5 0 0 0 18 4"></path></svg></span><h2 id="h-push" style="margin: 0; font-size: 20px; font-weight: 600"><span id="l-push">プッシュ通知</span></h2><span role="status" style="margin-left: auto; margin-right: 6px; min-height: 20px; font-size: 13px; color: #2c5840"><sc-if value="{{savedPush}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>保存しました</span></sc-if></span><span style="flex: 0 0 auto; margin-right: 6px; padding: 3px 10px; border-radius: 8px; background: #e6ebe8; font-size: 13px; font-weight: 600; color: #303d34">このブラウザ</span><button type="button" role="switch" aria-checked="{{push.on}}" aria-labelledby="{{push.labelId}}" onClick="{{push.toggle}}" style="flex: 0 0 52px; height: 30px; padding: 3px; border: 0; border-radius: 15px; background: {{push.track}}; display: flex; justify-content: {{push.align}}"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(21, 30, 24, 0.25)"></span></button></div>
+                <sc-if value="{{pushOn}}" hint-placeholder-val="{{ true }}">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px"><div style="display: flex; flex-direction: column; gap: 16px"><sc-for list="{{pushLeft}}" as="g" hint-placeholder-count="1">
+                    <div>
+                      <h3 id="{{g.id}}" style="margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #5f6962">{{g.name}}</h3>
+                      <ul aria-labelledby="{{g.id}}" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+                        <sc-for list="{{g.rows}}" as="n" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0">
+                          <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: {{n.bg}}; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg></span>
+                          <span style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px" id="{{n.labelId}}"><span style="font-size: 14px; font-weight: 500; line-height: 1.5; color: #151e18">{{n.name}}</span><sc-if value="{{n.when}}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 8px; border-radius: 8px; background: #edf1ee; font-size: 12px; font-weight: 600; color: #303d34">{{n.when}}</span></sc-if></span>
+                          <button type="button" role="switch" aria-checked="{{n.on}}" aria-labelledby="{{n.labelId}}" onClick="{{n.toggle}}" style="flex: 0 0 52px; height: 30px; padding: 3px; border: 0; border-radius: 15px; background: {{n.track}}; display: flex; justify-content: {{n.align}}"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(21, 30, 24, 0.25)"></span></button>
+                        </li></sc-for>
+                      </ul>
+                    </div>
+                  </sc-for></div><div style="display: flex; flex-direction: column; gap: 16px"><sc-for list="{{pushRight}}" as="g" hint-placeholder-count="1">
+                    <div>
+                      <h3 id="{{g.id}}" style="margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #5f6962">{{g.name}}</h3>
+                      <ul aria-labelledby="{{g.id}}" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+                        <sc-for list="{{g.rows}}" as="n" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0">
+                          <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: {{n.bg}}; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg></span>
+                          <span style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px" id="{{n.labelId}}"><span style="font-size: 14px; font-weight: 500; line-height: 1.5; color: #151e18">{{n.name}}</span><sc-if value="{{n.when}}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 8px; border-radius: 8px; background: #edf1ee; font-size: 12px; font-weight: 600; color: #303d34">{{n.when}}</span></sc-if></span>
+                          <button type="button" role="switch" aria-checked="{{n.on}}" aria-labelledby="{{n.labelId}}" onClick="{{n.toggle}}" style="flex: 0 0 52px; height: 30px; padding: 3px; border: 0; border-radius: 15px; background: {{n.track}}; display: flex; justify-content: {{n.align}}"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(21, 30, 24, 0.25)"></span></button>
+                        </li></sc-for>
+                      </ul>
+                    </div>
+                  </sc-for></div></div>
+                </sc-if>
+              </section>
+
+
               <!-- 切り替えたらその場で保存する。アプリ内の通知はいつも届くので、設定を置かない -->
               <section aria-labelledby="h-dm" class="surface" style="padding: 26px 28px; border-radius: 26px; display: flex; flex-direction: column; gap: 18px">
                 <div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="display: flex; color: #151e18"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path></svg></span><h2 id="h-dm" style="margin: 0; font-size: 20px; font-weight: 600"><span id="l-dm">Discord DM通知</span></h2><span role="status" style="margin-left: auto; margin-right: 6px; min-height: 20px; font-size: 13px; color: #2c5840"><sc-if value="{{savedDm}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>保存しました</span></sc-if></span><button type="button" role="switch" aria-checked="{{dm.on}}" aria-labelledby="{{dm.labelId}}" onClick="{{dm.toggle}}" style="flex: 0 0 52px; height: 30px; padding: 3px; border: 0; border-radius: 15px; background: {{dm.track}}; display: flex; justify-content: {{dm.align}}"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(21, 30, 24, 0.25)"></span></button></div>
@@ -131,7 +163,7 @@
                       <ul aria-labelledby="{{g.id}}" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
                         <sc-for list="{{g.rows}}" as="n" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0">
                           <span aria-hidden="true" style="flex: 0 0 32px; height: 32px; border-radius: 50%; background: {{n.bg}}; color: #303d34; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg></span>
-                          <span style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px"><span id="{{n.labelId}}" style="font-size: 14px; font-weight: 500; line-height: 1.5; color: #151e18">{{n.name}}</span><sc-if value="{{n.when}}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 8px; border-radius: 8px; background: #edf1ee; font-size: 12px; font-weight: 600; color: #303d34">{{n.when}}</span></sc-if></span>
+                          <span style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px" id="{{n.labelId}}"><span style="font-size: 14px; font-weight: 500; line-height: 1.5; color: #151e18">{{n.name}}</span><sc-if value="{{n.when}}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 8px; border-radius: 8px; background: #edf1ee; font-size: 12px; font-weight: 600; color: #303d34">{{n.when}}</span></sc-if></span>
                           <button type="button" role="switch" aria-checked="{{n.on}}" aria-labelledby="{{n.labelId}}" onClick="{{n.toggle}}" style="flex: 0 0 52px; height: 30px; padding: 3px; border: 0; border-radius: 15px; background: {{n.track}}; display: flex; justify-content: {{n.align}}"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(21, 30, 24, 0.25)"></span></button>
                         </li></sc-for>
                       </ul>
@@ -188,6 +220,29 @@ const DM_GROUPS = [
   ] },
 ];
 
+// プッシュ通知の種類。リマインダーは DM と同じ4種類、ほかはヘッダーの通知と同じ出来事をまとめたもの
+const PUSH_LEFT = [
+  { id: 'puJoin', name: '参加するセッション', rows: [
+    { id: 'puApproved', name: '参加・招待', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6', bg: BLUE },
+    { id: 'puAsk', name: 'スケジュール・キャラシの依頼', icon: CAL, bg: BLUE },
+    { id: 'puFixed', name: '日程の確定・中止', icon: CAL + 'M9 15l2 2 4-4', bg: GREEN },
+    { id: 'puChange', name: 'シナリオ・GMの変更', icon: 'M5 4.5h10.5a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM9 9h6M9 12.5h6', bg: GREEN },
+    { id: 'puVideo', name: 'プレイ動画の登録', icon: 'M3.5 5.5h17v13h-17zM10.5 9.5l4 2.5-4 2.5z', bg: GREEN },
+    { id: 'puDay', name: 'セッションの開始', when: '前日', icon: CAL, bg: GREEN },
+    { id: 'puHour', name: 'セッションの開始', when: '1時間前', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', bg: GREEN },
+    { id: 'puSubmit', name: 'スケジュールの未提出', when: '毎日 20:00', icon: CAL, bg: BLUE },
+  ] },
+];
+const PUSH_RIGHT = [
+  { id: 'puHost', name: '主催するセッション', rows: [
+    { id: 'puApply', name: '参加申請・辞退', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6', bg: BLUE },
+    { id: 'puConfirm', name: '日程の確定待ち', when: '毎日 20:00', icon: CAL + 'M9 15l2 2 4-4', bg: BLUE },
+  ] },
+  { id: 'puFeedback', name: 'フィードバック', rows: [
+    { id: 'puReply', name: '運営の対応・コメント', icon: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 3.5V16h-.5A1.5 1.5 0 0 1 4 14.5z', bg: '#e6ebe8' },
+  ] },
+];
+
 // 配色の見本。地・カード・題名・本文・主ボタンの順に、実装の配色（tone.ts）の値を使う
 const TONES = [
   { id: 'green', name: '緑', ground: '#dfe4e0', card: '#fafbfa', title: '#141d17', text: '#cad2cc', accent: '#26593b' },
@@ -198,7 +253,7 @@ const TONES = [
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { off: { dmHour: true }, saved: false };
+    this.state = { off: { dmHour: true }, saved: '' };
   }
   renderVals() {
     const accent = this.props.accent ?? '#26593b';
@@ -213,7 +268,7 @@ class Component extends DCLogic {
       when: '', ...n,
       labelId: 'l-' + n.id,
       ...paint(this.state.off[n.id] !== true),
-      toggle: () => this.setState({ off: { ...this.state.off, [n.id]: this.state.off[n.id] !== true }, saved: true }),
+      toggle: () => this.setState({ off: { ...this.state.off, [n.id]: this.state.off[n.id] !== true }, saved: n.id.startsWith('pu') || n.id === 'push' ? 'push' : 'dm' }),
     });
     const build = (groups) => groups.map((g) => ({ ...g, rows: g.rows.map((n) => toRow(n)) }));
     const dm = toRow({ id: 'dm' });
@@ -224,7 +279,12 @@ class Component extends DCLogic {
       dmGroups: build(DM_GROUPS),
       dm,
       dmOn: this.state.off.dm !== true,
-      savedDm: this.state.saved,
+      savedDm: this.state.saved === 'dm',
+      push: toRow({ id: 'push' }),
+      pushOn: this.state.off.push !== true,
+      savedPush: this.state.saved === 'push',
+      pushLeft: build(PUSH_LEFT),
+      pushRight: build(PUSH_RIGHT),
     };
   }
 }
