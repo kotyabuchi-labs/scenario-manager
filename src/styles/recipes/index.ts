@@ -2,7 +2,6 @@ import { alert } from './alert';
 import { button } from './button';
 import { card } from './card';
 import { chip } from './chip';
-import { combobox } from './combobox';
 import { dateBlock } from './date-block';
 import { datePickerControl } from './date-picker';
 import { input, inputGroup } from './input';
@@ -26,7 +25,6 @@ export const recipes = {
 
 export const slotRecipes = {
   chip,
-  combobox,
   dateBlock,
   inputGroup,
   menu,

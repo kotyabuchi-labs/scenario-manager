@@ -9,7 +9,6 @@ import {
   isOverlappingTimeBlock,
   isSameTimeBlock,
   normalizeToThirtyMinutes,
-  toggleExactTimeBlock,
 } from '../timeBlockUtils';
 
 describe('timeBlockUtils', () => {
@@ -51,7 +50,7 @@ describe('timeBlockUtils', () => {
     expect(isOverlappingTimeBlock(a, d)).toBe(false);
   });
 
-  it('完全一致でトグルし、合計時間を計算できる', () => {
+  it('合計時間を計算できる', () => {
     const slot1 = {
       startAt: '2026-03-01T12:00:00.000Z',
       endAt: '2026-03-01T14:00:00.000Z',
@@ -61,13 +60,7 @@ describe('timeBlockUtils', () => {
       endAt: '2026-03-01T21:00:00.000Z',
     };
 
-    const added = toggleExactTimeBlock([slot1], slot2);
-    expect(added).toHaveLength(2);
-    expect(calcTotalTimeBlockMinutes(added)).toBe(300);
-
-    const removed = toggleExactTimeBlock(added, slot1);
-    expect(removed).toEqual([slot2]);
-    expect(calcTotalTimeBlockMinutes(removed)).toBe(180);
+    expect(calcTotalTimeBlockMinutes([slot1, slot2])).toBe(300);
   });
 });
 

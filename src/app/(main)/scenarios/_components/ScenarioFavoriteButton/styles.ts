@@ -25,6 +25,7 @@ export const cardFavoriteIcon = css({
   color: 'icon.white',
 });
 
+/** @internal Story だけで使う */
 export const storyThumbnail = css({
   position: 'relative',
   w: '40',

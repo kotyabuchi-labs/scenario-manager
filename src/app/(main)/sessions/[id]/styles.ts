@@ -90,16 +90,6 @@ export const phaseOverview_stepLabel = css({
   '[data-completed] > &': { color: 'text.body' },
 });
 
-export const phaseOverview_cancelNote = css({
-  mt: '3',
-  fontSize: 'xs',
-  color: 'error.text',
-  bg: 'error.subtle',
-  borderRadius: 'md',
-  px: '3',
-  py: '2',
-});
-
 // ========================================
 // セクション共通
 // ========================================
