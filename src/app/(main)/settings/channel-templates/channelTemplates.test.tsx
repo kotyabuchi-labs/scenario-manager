@@ -551,30 +551,36 @@ describe('作成と複製', () => {
         templateId: created?.templateId,
         updatedAt: SAVED_AT,
       });
-
-      // もう一度同じものを複製すると、別の新しい編集が始まる
-      await follow(page, link('標準を複製'));
-      expect(templateName()).toHaveValue('標準のコピー');
-      expect(status()).toHaveTextContent(DIRTY);
-
-      // 2つ目の保存でも、編集の欄は作り直されない
-      router.replace.mockImplementationOnce(async (href: string) => {
-        // URL が変わるまでに、保存の知らせが先に描かれる
-        await screen.findByText(SAVED);
-        await page.move(href);
-      });
-      await page.user.click(selectRow('観戦'));
-      await page.user.click(save());
-      await waitFor(() => expect(stored).toHaveLength(4));
-      await waitFor(() =>
-        expect(page.visited.at(-1)).toBe(
-          `${PATH}?template=${stored[0]?.templateId}`,
-        ),
-      );
-      expect(selectedRow()).toBe('観戦');
-      expect(status()).toHaveTextContent(SAVED);
     },
   );
+
+  it('保存したあと、もう一度同じものを複製すると、別の新しい編集が始まる', async () => {
+    const page = await open(`${PATH}?from=standard`);
+    await page.user.click(save());
+    await waitFor(() => expect(stored).toHaveLength(3));
+    await waitFor(() => expect(status()).toHaveTextContent(SAVED));
+
+    await follow(page, link('標準を複製'));
+    expect(templateName()).toHaveValue('標準のコピー');
+    expect(status()).toHaveTextContent(DIRTY);
+
+    // 2つ目の保存でも、編集の欄は作り直されない
+    router.replace.mockImplementationOnce(async (href: string) => {
+      // URL が変わるまでに、保存の知らせが先に描かれる
+      await screen.findByText(SAVED);
+      await page.move(href);
+    });
+    await page.user.click(selectRow('観戦'));
+    await page.user.click(save());
+    await waitFor(() => expect(stored).toHaveLength(4));
+    await waitFor(() =>
+      expect(page.visited.at(-1)).toBe(
+        `${PATH}?template=${stored[0]?.templateId}`,
+      ),
+    );
+    expect(selectedRow()).toBe('観戦');
+    expect(status()).toHaveTextContent(SAVED);
+  });
 
   it('保存を待つ間に別の画面へ移っていたら、保存が終わっても引き戻さない', async () => {
     const page = await open(`${PATH}?from=simple`);
@@ -1615,6 +1621,16 @@ describe('共有', () => {
 });
 
 describe('入力の検証と保存の失敗', () => {
+  const expectBlocked = async (
+    user: ReturnType<typeof userEvent.setup>,
+    message: string,
+  ) => {
+    expect(status()).toHaveTextContent(message);
+    expect(save()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(save());
+    expect(saveChannelTemplateAction).not.toHaveBeenCalled();
+  };
+
   it(
     '規則に合わない内容は欄の下と状態に理由が出て、別のチャンネルの誤りは並びにも印が付き、保存できない',
     {
@@ -1624,12 +1640,6 @@ describe('入力の検証と保存の失敗', () => {
     },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
-      const expectBlocked = async (message: string) => {
-        expect(status()).toHaveTextContent(message);
-        expect(save()).toHaveAttribute('aria-disabled', 'true');
-        await user.click(save());
-        expect(saveChannelTemplateAction).not.toHaveBeenCalled();
-      };
       const FIX = '入力内容を直すと保存できます';
 
       await user.clear(templateName());
@@ -1637,7 +1647,7 @@ describe('入力の検証と保存の失敗', () => {
       expect(templateName()).toHaveAccessibleDescription(
         'テンプレートの名前を入力してください',
       );
-      await expectBlocked(FIX);
+      await expectBlocked(user, FIX);
       fireEvent.change(templateName(), { target: { value: 'あ'.repeat(51) } });
       expect(templateName()).toHaveAccessibleDescription(
         'テンプレートの名前は50文字までです',
@@ -1651,11 +1661,11 @@ describe('入力の検証と保存の失敗', () => {
       expect(channelName()).toHaveAccessibleDescription(
         /^チャンネルの名前を入力してください/,
       );
-      await expectBlocked(FIX);
+      await expectBlocked(user, FIX);
       await user.click(selectRow('全体会議'));
       expect(rows()[0]).toHaveTextContent('名前なしPL全員 編集要修正');
       expect(rows()[1]).not.toHaveTextContent('要修正');
-      await expectBlocked(FIX);
+      await expectBlocked(user, FIX);
 
       await user.click(selectRow('名前なし'));
       await user.type(channelName(), '一般');
@@ -1664,12 +1674,25 @@ describe('入力の検証と保存の失敗', () => {
         settings('一般').getByText('対象のPCを1つ以上選んでください'),
       ).toBeInTheDocument();
       expect(rows()[0]).toHaveTextContent('PC未選択 編集要修正');
-      await expectBlocked(FIX);
-      await user.click(selectRow('一般'));
-      await user.click(settings('一般').getByText('PL全員'));
+      await expectBlocked(user, FIX);
+    },
+  );
 
+  it(
+    'テキストチャンネルが無い・作られるチャンネルが多すぎる内容は、理由が出て保存できない',
+    {
+      meta: {
+        criteria: ['profile.channel-templates.input.error-display'],
+      },
+    },
+    async () => {
+      const { user } = await open(templateUrl(mysteryTemplate));
+      await user.click(selectRow('一般'));
       await user.click(settings('一般').getByText('ボイス'));
-      await expectBlocked('テキストチャンネルを1つ以上入れると保存できます');
+      await expectBlocked(
+        user,
+        'テキストチャンネルを1つ以上入れると保存できます',
+      );
       await user.click(selectRow('一般'));
       await user.click(settings('一般').getByText('テキスト'));
 
@@ -1680,6 +1703,7 @@ describe('入力の検証と保存の失敗', () => {
         );
       }
       await expectBlocked(
+        user,
         '作られるチャンネルが多すぎます。減らすと保存できます',
       );
       expect(screen.getByText(/26 \/ 25/)).toBeInTheDocument();
@@ -1858,6 +1882,11 @@ describe('広い幅での編集', () => {
     },
   );
 
+  const expectClosed = async () => {
+    await waitFor(() => expect(panel()).toBeNull());
+    expect(editingRows()).toEqual([]);
+  };
+
   it(
     '閉じるボタンか Escape で閉じると行にフォーカスが戻り、見本を押しても閉じる',
     {
@@ -1871,10 +1900,6 @@ describe('広い幅での編集', () => {
         within(screen.getByRole('dialog')).getByRole('button', {
           name: '閉じる',
         });
-      const expectClosed = async () => {
-        await waitFor(() => expect(panel()).toBeNull());
-        expect(editingRows()).toEqual([]);
-      };
 
       await user.click(selectRow('共通情報'));
       await user.click(selectRow('観戦'));
@@ -1893,8 +1918,18 @@ describe('広い幅での編集', () => {
       await user.click(playerCount());
       await expectClosed();
       expect(playerCount()).toHaveFocus();
+    },
+  );
 
-      // 変えた内容は閉じても残り、未保存と分かる。保存の段を押しても閉じる
+  it(
+    '変えた内容は閉じても残って未保存と分かり、保存の段を押しても閉じる',
+    {
+      meta: {
+        criteria: ['profile.channel-templates.edit.settings-close'],
+      },
+    },
+    async () => {
+      const { user } = await open(templateUrl(cocTemplate));
       await user.click(selectRow('観戦'));
       await user.type(screen.getByRole('textbox', { name: /^名前/ }), '席');
       await user.keyboard('{Escape}');
