@@ -37,7 +37,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["scenarios.new.rule.creator-recorded"]
+        "satisfies": [
+          "scenarios.new.rule.creator-recorded",
+          "scenarios.new.rule.resend-single"
+        ]
       },
       {
         "caseId": "scenario-create-atomic",
@@ -107,7 +110,8 @@
         "satisfies": [
           "scenarios.new.limit.hourly",
           "scenarios.new.limit.count-created-only",
-          "scenarios.new.limit.shared-across-servers"
+          "scenarios.new.limit.shared-across-servers",
+          "scenarios.new.rule.resend-single"
         ]
       },
       {
@@ -322,7 +326,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "scenarios.new.access.creator-is-self",
-          "scenarios.new.access.tags-own-scenario-only"
+          "scenarios.new.access.tags-own-scenario-only",
+          "scenarios.new.rule.resend-single"
         ]
       },
       {

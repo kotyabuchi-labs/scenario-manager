@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { scenarios as listedScenarios } from '../../_components/ScenarioListPanel/fixtures';
 import {
   setFavoriteForCurrentUserAction,
-  togglePlayedForCurrentUserAction,
+  setPlayedForCurrentUserAction,
 } from '../actions';
 import * as adapter from '../adapter';
 import {
@@ -197,7 +197,7 @@ const preferences = [
   {
     name: 'プレイ済み',
     option: 'isPlayed',
-    action: vi.mocked(togglePlayedForCurrentUserAction),
+    action: vi.mocked(setPlayedForCurrentUserAction),
     loginMessage: 'プレイ済みにするにはログインが必要です。',
     errorMessage: 'プレイ済みを保存できませんでした',
   },
@@ -704,7 +704,10 @@ describe('お気に入りとプレイ済み', () => {
         expect(isPressed('プレイ済み')).toBe(String(!next));
         await user.click(toggle('プレイ済み'));
         expect(isPressed('プレイ済み')).toBe(String(next));
-        expect(played.action).toHaveBeenCalledExactlyOnceWith(SCENARIO_ID);
+        expect(played.action).toHaveBeenCalledExactlyOnceWith(
+          SCENARIO_ID,
+          next,
+        );
         await respond(ok(undefined));
       }),
   );

@@ -9,6 +9,7 @@ import type { ScenarioFormValues } from '../new/_components/schema';
 
 vi.mock('../adapter');
 
+const ID = 'own';
 const FAILED = '保存に失敗しました';
 const INPUT: ScenarioFormValues = {
   name: '狂気山脈',
@@ -37,13 +38,13 @@ describe('checkScenarioInput', () => {
 
   it('重なりが無ければ、検証した入力を返す', async () => {
     expect(
-      await checkScenarioInput({ ...INPUT, name: ' 狂気山脈 ' }, FAILED),
+      await checkScenarioInput(ID, { ...INPUT, name: ' 狂気山脈 ' }, FAILED),
     ).toEqual(ok(expect.objectContaining({ name: '狂気山脈' })));
   });
 
   it('入力が正しくなければ、重複を確かめずに検証の文言で失敗する', async () => {
     expect(
-      await checkScenarioInput({ ...INPUT, name: '' }, FAILED),
+      await checkScenarioInput(ID, { ...INPUT, name: '' }, FAILED),
     ).toStrictEqual(err({ message: 'シナリオ名は必須です' }));
     expect(checkScenarioNameDuplicate).not.toHaveBeenCalled();
   });
@@ -54,7 +55,7 @@ describe('checkScenarioInput', () => {
       checkDistributeUrlDuplicate,
     ]) {
       check.mockResolvedValueOnce(err(new Error('db down')));
-      expect(await checkScenarioInput(INPUT, FAILED)).toStrictEqual(
+      expect(await checkScenarioInput(ID, INPUT, FAILED)).toStrictEqual(
         err({ message: FAILED }),
       );
     }
@@ -62,14 +63,14 @@ describe('checkScenarioInput', () => {
 
   it('重なった欄と、既にあるシナリオの ID を返す', async () => {
     checkScenarioNameDuplicate.mockResolvedValueOnce(ok('same-name'));
-    expect(await checkScenarioInput(INPUT, FAILED)).toStrictEqual(
+    expect(await checkScenarioInput(ID, INPUT, FAILED)).toStrictEqual(
       err({
         message: '同じシステムに同名のシナリオが既に登録されています',
         duplicate: { field: 'name', scenarioId: 'same-name' },
       }),
     );
     checkDistributeUrlDuplicate.mockResolvedValueOnce(ok('same-url'));
-    expect(await checkScenarioInput(INPUT, FAILED)).toStrictEqual(
+    expect(await checkScenarioInput(ID, INPUT, FAILED)).toStrictEqual(
       err({
         message: 'この配布URLのシナリオは既に登録されています',
         duplicate: { field: 'distributeUrl', scenarioId: 'same-url' },
@@ -77,8 +78,15 @@ describe('checkScenarioInput', () => {
     );
   });
 
+  it('保存するシナリオ自身との重なりは、重複にしない', async () => {
+    checkScenarioNameDuplicate.mockResolvedValueOnce(ok(ID));
+    checkDistributeUrlDuplicate.mockResolvedValueOnce(ok(ID));
+    expect((await checkScenarioInput(ID, INPUT, FAILED)).success).toBe(true);
+  });
+
   it('編集では、変えていない項目の重複を確かめない', async () => {
     const result = await checkScenarioInput(
+      ID,
       { ...INPUT, author: '潮見', distributeUrl: `${CURRENT.distributeUrl}/` },
       FAILED,
       CURRENT,
@@ -91,7 +99,7 @@ describe('checkScenarioInput', () => {
   it('編集では、名前・システム・配布URLのうち変えたものだけを確かめる', async () => {
     for (const changed of [{ name: '深海' }, { scenarioSystemId: 'sw25' }]) {
       checkScenarioNameDuplicate.mockClear();
-      await checkScenarioInput({ ...INPUT, ...changed }, FAILED, CURRENT);
+      await checkScenarioInput(ID, { ...INPUT, ...changed }, FAILED, CURRENT);
       expect(checkScenarioNameDuplicate).toHaveBeenCalledExactlyOnceWith({
         name: INPUT.name,
         scenarioSystemId: INPUT.scenarioSystemId,
@@ -101,7 +109,7 @@ describe('checkScenarioInput', () => {
     expect(checkDistributeUrlDuplicate).not.toHaveBeenCalled();
 
     const distributeUrl = 'https://booth.pm/items/2';
-    await checkScenarioInput({ ...INPUT, distributeUrl }, FAILED, CURRENT);
+    await checkScenarioInput(ID, { ...INPUT, distributeUrl }, FAILED, CURRENT);
     expect(checkDistributeUrlDuplicate).toHaveBeenCalledExactlyOnceWith(
       distributeUrl,
     );

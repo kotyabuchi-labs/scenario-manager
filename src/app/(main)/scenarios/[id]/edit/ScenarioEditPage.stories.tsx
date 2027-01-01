@@ -6,6 +6,7 @@ import {
 } from '../../../../../../.storybook/components/PageStoryFrame';
 import { systems, tags } from '../../_components/ScenarioListPanel/fixtures';
 import { ScenarioForm } from '../../new/_components/ScenarioForm';
+import { EDIT_FORM_TEXTS } from '../../new/_components/scenarioFormTexts';
 import {
   DUPLICATE_MESSAGES,
   SCENARIO_UPDATE_FAILED_MESSAGE,
@@ -125,6 +126,31 @@ export const Submitting: Story = {
       await context.canvas.findByRole('button', { name: /保存中/ }),
     ).toHaveAttribute('aria-disabled', 'true');
   },
+};
+
+export const Unconfirmed: Story = {
+  name: '保存の結果が分からない',
+  beforeEach: () => {
+    mocked(updateScenarioAction).mockImplementation(() =>
+      Promise.reject(new TypeError('Failed to fetch')),
+    );
+  },
+  play: async (context) => {
+    await save(context);
+    // 裏で送り直してから知らせる
+    const message = await context.canvas.findByText(
+      EDIT_FORM_TEXTS.unknownOutcome,
+      {},
+      { timeout: 10_000 },
+    );
+    await waitFor(() => expect(message).toBeVisible());
+  },
+};
+
+export const MobileUnconfirmed: Story = {
+  ...Unconfirmed,
+  name: '保存の結果が分からない（スマホ）',
+  globals: mobile,
 };
 
 export const DuplicateName: Story = {

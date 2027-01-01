@@ -1,6 +1,12 @@
-import { act, render as renderComponent, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render as renderComponent,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { scenarioListKeys } from '../../../listQuery';
 import { DEFAULT_FILTER } from '../../../searchParams';
@@ -43,7 +49,7 @@ const defaultProps = {
   isFavorite: false,
   isPlayed: false,
   onSetFavorite: async () => ok(undefined),
-  onTogglePlayed: async () => ok(undefined),
+  onSetPlayed: async () => ok(undefined),
 };
 
 const preferences = [
@@ -57,7 +63,7 @@ const preferences = [
   {
     name: 'プレイ済み',
     valueProp: 'isPlayed',
-    toggleProp: 'onTogglePlayed',
+    toggleProp: 'onSetPlayed',
     loginMessage: 'プレイ済みにするにはログインが必要です。',
     errorMessage: 'プレイ済みを保存できませんでした',
   },
@@ -96,4 +102,69 @@ describe('ScenarioDetailActions', () => {
     expect(screen.getByText(errorMessage)).toBeVisible();
     expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(false);
   });
+
+  it(
+    '応答が途切れると、押した状態のまま裏で同じ状態を送り直し、成功なら何も知らせない',
+    { meta: { criteria: ['scenarios.detail.error.preference-answer-lost'] } },
+    async () => {
+      for (const { name, valueProp, toggleProp } of preferences) {
+        const retry = Promise.withResolvers<Result<void, SaveFailure>>();
+        const save = vi
+          .fn<(nextValue: boolean) => Promise<Result<void, SaveFailure>>>()
+          .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+          .mockReturnValueOnce(retry.promise);
+        const user = userEvent.setup();
+        render(
+          <ScenarioDetailActions
+            {...defaultProps}
+            {...{ [valueProp]: false, [toggleProp]: save }}
+          />,
+        );
+
+        await user.click(screen.getByRole('button', { name, pressed: false }));
+
+        await waitFor(() => expect(save.mock.calls).toEqual([[true], [true]]));
+        const button = screen.getByRole('button', { name, pressed: true });
+        expect(button).toHaveAttribute('aria-disabled', 'true');
+        await act(async () => retry.resolve(ok(undefined)));
+        await waitFor(() =>
+          expect(button).toHaveAttribute('aria-disabled', 'false'),
+        );
+        expect(screen.queryByText(/できませんでした/)).toBeNull();
+        cleanup();
+      }
+    },
+  );
+
+  it(
+    '送り直しても応答を受け取れないと、押す前に戻し、保存できたか確認できなかったことを出す',
+    { meta: { criteria: ['scenarios.detail.error.preference-no-answer'] } },
+    async () => {
+      for (const { name, valueProp, toggleProp } of preferences) {
+        const user = userEvent.setup();
+        render(
+          <ScenarioDetailActions
+            {...defaultProps}
+            {...{
+              [valueProp]: false,
+              [toggleProp]: () =>
+                Promise.reject(new TypeError('Failed to fetch')),
+            }}
+          />,
+        );
+
+        await user.click(screen.getByRole('button', { name, pressed: false }));
+
+        expect(
+          await screen.findByText(
+            `サーバーに接続できず、${name}を保存できたか確認できませんでした`,
+          ),
+        ).toBeVisible();
+        expect(
+          await screen.findByRole('button', { name, pressed: false }),
+        ).toBeVisible();
+        cleanup();
+      }
+    },
+  );
 });

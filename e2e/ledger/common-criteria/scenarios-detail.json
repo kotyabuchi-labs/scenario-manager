@@ -55,7 +55,7 @@
     ]
   },
   {
-    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction",
     "criteria": [
       {
         "id": "common.error.action-reason",

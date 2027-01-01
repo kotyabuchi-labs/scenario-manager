@@ -12,8 +12,8 @@ export const setFavoriteForCurrentUserAction = fn<
   return ok(undefined);
 });
 
-export const togglePlayedForCurrentUserAction = fn<
-  typeof Actions.togglePlayedForCurrentUserAction
+export const setPlayedForCurrentUserAction = fn<
+  typeof Actions.setPlayedForCurrentUserAction
 >(async () => {
   await waitForMockAction();
   return ok(undefined);

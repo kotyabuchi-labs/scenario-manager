@@ -224,7 +224,7 @@
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "登録の応答を受け取れないとき、入力を保ったまま、結果を確認できなかったことと、一覧を開いて確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、登録できたか確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "scenario-new-unknown"

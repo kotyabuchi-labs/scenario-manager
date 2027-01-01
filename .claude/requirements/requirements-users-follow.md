@@ -146,6 +146,18 @@
   kind: behavior
   status: active
   statement: フォロワーを外す操作に失敗すると、その人は一覧に残り、失敗したことが表示される
+- id: users.follow.error.answer-lost
+  kind: behavior
+  status: active
+  statement: フォローする・やめる・フォロワーを外す操作で、通信が途切れてサーバーの応答を受け取れないと、画面は送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: users.follow.error.toggle-no-answer
+  kind: behavior
+  status: active
+  statement: フォローする・やめる操作を送り直しても応答を受け取れないと、押す前の表示に戻り、画面上部のメッセージで「サーバーに接続できず、フォローを変更できたか確認できませんでした」と表示される
+- id: users.follow.error.remove-no-answer
+  kind: behavior
+  status: active
+  statement: フォロワーを外す操作を送り直しても応答を受け取れないと、その人は一覧に残り、確認の中に「サーバーに接続できず、フォロワーを外せたか確認できませんでした」と表示される
 ```
 
 ## 8. 非機能要件

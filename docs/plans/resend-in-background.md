@@ -23,7 +23,7 @@
 - 要件定義書: 各機能の要件定義書に、話題ごとの `error.answer-lost` を足し、古い約束を retired にする
 - 台帳と fixture: 新しい入口は無い
 - リモートの DB への適用: なし
-- CI の区切り: すべての Batch を区切りにし、1つずつ PR にする
+- CI の区切り: Batch 1 を1本目の PR、Batch 2〜5 を2本目の PR にまとめる（台帳の承認の依頼を1回で済ませるため）。テンプレートは先方の PR のあとなので、遅れるなら別の PR に分ける
 
 ---
 
@@ -44,14 +44,14 @@
 
 ### Step 2-1. ID を画面で決め、送り直しを入れる
 
-- [ ] 完了
+- [x] 完了
 
-- 満たす criteria: 要件定義書に話題ごとの `error.answer-lost` を足してから決める
+- 満たす criteria: `scenarios.new.rule.resend-single`, `scenarios.new.error.answer-lost`, `scenarios.new.error.no-answer`, `scenarios.edit.error.answer-lost`, `scenarios.edit.error.no-answer`, `scenarios.detail.error.preference-answer-lost`, `scenarios.detail.error.preference-no-answer`, `users.follow.error.answer-lost`, `users.follow.error.toggle-no-answer`, `users.follow.error.remove-no-answer`
 - 対象ファイル: `src/app/(main)/scenarios/new/`, `src/app/(main)/scenarios/adapter.ts`, `src/hooks/usePreferenceToggle.ts`, `FollowPeopleDialog`
 
 ### Review Checkpoint: Batch 2
 
-- [ ] 手元の検査・`/review-diff`・コミット・PR
+- [x] 手元の検査・`/review-diff`・コミット（区切りでまとめる。区切り: Batch 5）
 
 ## Batch 3: セッションの作成・基本情報・募集・日程
 

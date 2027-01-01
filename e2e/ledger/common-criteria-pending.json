@@ -102,7 +102,7 @@
       "common.error.write-result",
       "common.error.zero-affected"
     ],
-    "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction": [
+    "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction": [
       "common.error.action-reason",
       "common.error.auth-distinction",
       "common.error.authorization-unknown",

@@ -44,3 +44,11 @@ export const confirmSave = async <Failure extends SaveFailure>(
   }
   return null;
 };
+
+/**
+ * 何度送っても結果が変わらない操作（目的の状態を送る切り替え、全体の置き換えなど）を送る。
+ * 前に送ったかを区別しなくてよいので、結果の分からない操作の名前を残さない。
+ */
+export const confirmRepeatableSave = <Failure extends SaveFailure>(
+  send: () => Promise<Result<void, Failure>>,
+) => confirmSave({ current: null }, '', send);

@@ -70,6 +70,7 @@ const Preference = () => {
     onToggle,
     onSaved: vi.fn(),
     errorMessage: '失敗しました',
+    unknownMessage: '確認できませんでした',
     isLoggedIn: true,
     loginMessage: '',
   });
@@ -170,7 +171,7 @@ const renderNotices = (ui: ReactNode) => {
 
 const savedActions = {
   onSetFavorite: vi.fn(),
-  onTogglePlayed: vi.fn(),
+  onSetPlayed: vi.fn(),
 };
 const Scenario = ({ scenarioId }: { scenarioId: string }) => (
   <ScenarioDetailActions
@@ -203,7 +204,7 @@ const targetedOperations = [
       <Scenario key="2" scenarioId="scenario-2" />,
     ],
     name: 'プレイ済み',
-    action: savedActions.onTogglePlayed,
+    action: savedActions.onSetPlayed,
   },
   {
     ui: ['user-1', 'user-2'].map((userId) => (

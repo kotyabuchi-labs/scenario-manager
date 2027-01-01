@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 
 import {
   setFavoriteForCurrentUserAction,
-  togglePlayedForCurrentUserAction,
+  setPlayedForCurrentUserAction,
 } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
@@ -23,7 +23,7 @@ import type { ScenarioSeed } from '../../../../../../e2e/fixtures/scenarioSearch
 const FAVORITE =
   'action:src/app/(main)/scenarios/[id]/actions.ts#setFavoriteForCurrentUserAction';
 const PLAYED =
-  'action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction';
+  'action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction';
 
 const LOGIN_REQUIRED = {
   success: false,
@@ -140,7 +140,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
 
           // 既存の行では、お気に入り以外の設定を書き換えない。
           await withIntegrationRequest(operator, journal.ownerTag, () =>
-            togglePlayedForCurrentUserAction(scenarioId),
+            setPlayedForCurrentUserAction(scenarioId, true),
           );
           await withIntegrationRequest(operator, journal.ownerTag, () =>
             setFavoriteForCurrentUserAction(scenarioId, false),
@@ -156,7 +156,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
   );
 
   test(
-    '本人の遊んだ状態だけを切り替え、お気に入りを保つ',
+    '本人の遊んだ状態だけを保存・解除し、お気に入りを保つ',
     {
       meta: {
         ledger: {
@@ -177,7 +177,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
           await journal.reserve(resource);
 
           await withIntegrationRequest(operator, journal.ownerTag, () =>
-            togglePlayedForCurrentUserAction(scenarioId),
+            setPlayedForCurrentUserAction(scenarioId, true),
           );
           expect(await readPreferences(scenarioId)).toEqual([
             row(playerId, { is_played: true }),
@@ -191,7 +191,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
             setFavoriteForCurrentUserAction(scenarioId, true),
           );
           await withIntegrationRequest(operator, journal.ownerTag, () =>
-            togglePlayedForCurrentUserAction(scenarioId),
+            setPlayedForCurrentUserAction(scenarioId, false),
           );
           expect(await readPreferences(scenarioId)).toEqual([
             row(playerId, { is_like: true, is_played: false }),
@@ -227,7 +227,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
           ).resolves.toEqual(LOGIN_REQUIRED);
           await expect(
             withIntegrationRequest(actors.anonymous, journal.ownerTag, () =>
-              togglePlayedForCurrentUserAction(scenarioId),
+              setPlayedForCurrentUserAction(scenarioId, true),
             ),
           ).resolves.toEqual(LOGIN_REQUIRED);
           // Action を通さず DB を直接呼んでも、利用者を名乗って記録を作れない。
@@ -274,7 +274,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
           ).resolves.toMatchObject({ success: false });
           await expect(
             withIntegrationRequest(operator, journal.ownerTag, () =>
-              togglePlayedForCurrentUserAction(unknownScenarioId),
+              setPlayedForCurrentUserAction(unknownScenarioId, true),
             ),
           ).resolves.toMatchObject({ success: false });
           // アプリを通さずに DB へ書いても、作れない。
@@ -398,7 +398,7 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
             setFavoriteForCurrentUserAction(first, false),
           );
           await withIntegrationRequest(operator, fixture.journal.ownerTag, () =>
-            togglePlayedForCurrentUserAction(first),
+            setPlayedForCurrentUserAction(first, false),
           );
           expect(await ownRows()).toEqual([row(playerId, {})]);
           completeIntegrationCheck(evidence, FAVORITE, 'persist');

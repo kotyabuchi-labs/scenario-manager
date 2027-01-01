@@ -1,6 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 
-import { FAVORITE_ERROR_MESSAGE } from '../[id]/messages';
+import {
+  FAVORITE_ERROR_MESSAGE,
+  FAVORITE_UNKNOWN_MESSAGE,
+} from '../[id]/messages';
 import {
   invalidateScenarioLists,
   updateScenarioFavoriteInLists,
@@ -36,6 +39,7 @@ export const useScenarioFavorite = ({
       void invalidateScenarioLists(queryClient);
     },
     errorMessage: FAVORITE_ERROR_MESSAGE,
+    unknownMessage: FAVORITE_UNKNOWN_MESSAGE,
     isLoggedIn,
     loginMessage: 'お気に入りに追加するにはログインが必要です。',
   });

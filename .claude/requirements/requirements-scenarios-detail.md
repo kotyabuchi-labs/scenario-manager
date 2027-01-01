@@ -303,6 +303,14 @@ GM をやりたい利用者:
   kind: behavior
   status: active
   statement: プレイ済みの保存に、ログインが切れていたこと以外の理由で失敗すると、ボタンの選択状態が押す前に戻り、画面上部のメッセージで「プレイ済みを保存できませんでした」と表示され、もう一度押せる
+- id: scenarios.detail.error.preference-answer-lost
+  kind: behavior
+  status: active
+  statement: お気に入りまたはプレイ済みの保存で、通信が途切れてサーバーの応答を受け取れないと、ボタンは押したあとの選択状態のまま同じ保存を裏で送り直し、成功が届けば何も知らせない
+- id: scenarios.detail.error.preference-no-answer
+  kind: behavior
+  status: active
+  statement: お気に入りまたはプレイ済みの保存を送り直しても応答を受け取れないと、ボタンの選択状態が押す前に戻り、画面上部のメッセージで「サーバーに接続できず、（お気に入り・プレイ済み）を保存できたか確認できませんでした」と表示される
 - id: scenarios.detail.error.load-failed
   kind: behavior
   status: active

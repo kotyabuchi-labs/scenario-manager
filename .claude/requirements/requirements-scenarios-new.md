@@ -248,6 +248,10 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   kind: invariant
   status: active
   statement: 登録者の利用者を削除しても、その利用者が登録したシナリオは残り、登録者が無い状態になる
+- id: scenarios.new.rule.resend-single
+  kind: invariant
+  status: active
+  statement: 同じ ID の登録を何度送っても、登録の回数の上限に達したあとでも、シナリオは1件だけで、成功が返る。同じ ID のシナリオがほかの利用者のものなら、そのシナリオは変わらず、ID の重なりとして拒否される
 - id: scenarios.new.rule.unique-name
   kind: invariant
   status: planned
@@ -359,6 +363,14 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   kind: behavior
   status: active
   statement: DB の失敗でシナリオを保存できなかったとき、入力を保ったまま「シナリオを登録できませんでした」と表示され、もう一度「登録する」を押せる
+- id: scenarios.new.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 登録を送ったあとに通信が途切れてサーバーの応答を受け取れないと、画面は「登録中...」のまま同じ登録を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: scenarios.new.error.no-answer
+  kind: behavior
+  status: active
+  statement: 登録を送り直しても応答を受け取れないと、入力を保ったまま「サーバーに接続できず、シナリオを登録できたか確認できませんでした」と表示される。入力を変えずにもう一度「登録する」を押すと同じ登録の送り直しになり、入力を変えると新しい登録になる
 - id: scenarios.new.error.upload-failed
   kind: behavior
   status: retired

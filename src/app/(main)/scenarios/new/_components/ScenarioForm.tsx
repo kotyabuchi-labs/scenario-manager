@@ -5,7 +5,8 @@ import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { isNil } from 'ramda';
+import { equals, isNil } from 'ramda';
+import { ulid } from 'ulid';
 
 import { updateScenarioAction } from '../../[id]/edit/actions';
 import { invalidateScenarioLists } from '../../listQuery';
@@ -33,7 +34,9 @@ import { ScrollArea } from '@/components/elements/scroll-area';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useImageUpload } from '@/hooks/useImageUpload';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { confirmRepeatableSave, confirmSave } from '@/lib/confirmSave';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { sendNewRow } from '@/lib/sendNewRow';
 
 import type { Route } from 'next';
 import type { ScenarioSystem, Tag } from '../../interface';
@@ -41,6 +44,20 @@ import type { ScenarioDuplicate } from '../../scenarioSaveCheck';
 import type { ScenarioFormInput, ScenarioFormValues } from './schema';
 
 const DUPLICATE_ERROR = 'duplicate';
+
+/** 送ったが、登録できたか分からないままのシナリオ */
+type UnconfirmedScenario = {
+  scenarioId: string;
+  data: ScenarioFormValues;
+  /** アップロード済みの画像。失敗の応答が届いたときは、サーバーが消しているので持たない */
+  uploadedUrl: string | undefined;
+};
+
+/** 同じ入力か。ramda の equals は画像ファイルの中身を見分けないので、画像は同じ File かで比べる。 */
+const isSameInput = (
+  { scenarioImage: imageA, ...a }: ScenarioFormValues,
+  { scenarioImage: imageB, ...b }: ScenarioFormValues,
+) => imageA === imageB && equals(a, b);
 
 type ScenarioFormProps = {
   systems: ScenarioSystem[];
@@ -73,6 +90,9 @@ export const ScenarioForm = ({
     getNote: getScenarioDraftNote,
     onRestore: (restored) => setDraft(restored),
   });
+  /** 送ったが、結果の分からないままの操作 */
+  const unconfirmedKey = useRef<string | null>(null);
+  const unconfirmedScenario = useRef<UnconfirmedScenario | null>(null);
   const scrollViewportRef = useRef<HTMLDivElement>(null);
 
   const formMethod = useForm<ScenarioFormInput, unknown, ScenarioFormValues>({
@@ -132,10 +152,16 @@ export const ScenarioForm = ({
   const onSubmit = (data: ScenarioFormValues) => {
     clearOperation(operation);
     startTransition(async () => {
-      let imageUrl = data.scenarioImageUrl;
+      // 登録できたか分からないまま同じ入力で押し直されたら、同じ ID で送る
+      const unconfirmed = unconfirmedScenario.current;
+      const resent =
+        !isNil(unconfirmed) && isSameInput(unconfirmed.data, data)
+          ? unconfirmed
+          : null;
+      let imageUrl = resent?.uploadedUrl ?? data.scenarioImageUrl;
 
       // 選択された画像があればアップロード
-      if (!isNil(data.scenarioImage)) {
+      if (isNil(resent?.uploadedUrl) && !isNil(data.scenarioImage)) {
         const uploadResult = await uploadScenarioImage(data.scenarioImage);
         if (!uploadResult.success) {
           if (isLoginExpired(uploadResult.error)) {
@@ -149,14 +175,30 @@ export const ScenarioForm = ({
       }
 
       const input = { ...data, scenarioImageUrl: imageUrl };
-      const result = await (isNew
-        ? createScenarioAction(input)
-        : updateScenarioAction(scenarioId, {
-            ...input,
-            keepsImage:
-              isNil(data.scenarioImage) && !isNil(data.scenarioImageUrl),
-          })
-      ).catch(() => null);
+      const { id, result } = isNew
+        ? await sendNewRow(resent?.scenarioId ?? ulid(), (newId) =>
+            confirmSave(unconfirmedKey, newId, () =>
+              createScenarioAction(newId, input),
+            ),
+          )
+        : {
+            id: scenarioId,
+            result: await confirmRepeatableSave(() =>
+              updateScenarioAction(scenarioId, {
+                ...input,
+                keepsImage:
+                  isNil(data.scenarioImage) && !isNil(data.scenarioImageUrl),
+              }),
+            ),
+          };
+      unconfirmedScenario.current =
+        unconfirmedKey.current === id
+          ? {
+              scenarioId: id,
+              data,
+              uploadedUrl: isNil(result) ? imageUrl : undefined,
+            }
+          : null;
       if (isNil(result)) {
         addMessage('danger', texts.unknownOutcome, operation);
         return;
@@ -178,7 +220,7 @@ export const ScenarioForm = ({
         cleanupPreview();
         void invalidateScenarioLists(queryClient);
         addMessage('success', texts.success, operation);
-        router.push(`/scenarios/${result.data.scenarioId}`);
+        router.push(`/scenarios/${id}`);
       }
     });
   };

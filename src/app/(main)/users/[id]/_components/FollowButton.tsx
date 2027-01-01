@@ -1,7 +1,10 @@
 'use client';
 
 import { setFollowAction } from '../follow/actions';
-import { FOLLOW_FAILED_SUMMARY } from '../follow/messages';
+import {
+  FOLLOW_FAILED_SUMMARY,
+  FOLLOW_UNKNOWN_MESSAGE,
+} from '../follow/messages';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
@@ -29,6 +32,7 @@ export const FollowButton = ({
     // ボタンの値は、保存と一緒に読み直したページから受け取る
     onSaved: () => markSessionListsDirty(),
     errorMessage: FOLLOW_FAILED_SUMMARY,
+    unknownMessage: FOLLOW_UNKNOWN_MESSAGE,
     isLoggedIn,
     loginMessage: 'フォローするにはログインが必要です。',
   });

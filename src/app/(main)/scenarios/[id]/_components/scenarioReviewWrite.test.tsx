@@ -102,7 +102,7 @@ const open = ({ reviews = [others], ...props }: OpenOptions = {}) => {
           hasOwnReview={reviews.includes(own)}
           now="2026-12-01T00:00:00.000Z"
           onSetFavorite={async () => ok(undefined)}
-          onTogglePlayed={async () => ok(undefined)}
+          onSetPlayed={async () => ok(undefined)}
           sessions={[]}
           videos={[]}
           registrableSessions={[]}

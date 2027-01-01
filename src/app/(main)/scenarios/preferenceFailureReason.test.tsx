@@ -6,7 +6,7 @@ import { ScenarioFavoriteButton } from './_components/ScenarioFavoriteButton';
 import { ScenarioDetailActions } from './[id]/_components/ScenarioDetailPanel/ScenarioDetailActions';
 import {
   setFavoriteForCurrentUserAction,
-  togglePlayedForCurrentUserAction,
+  setPlayedForCurrentUserAction,
 } from './[id]/actions';
 
 import {
@@ -36,7 +36,9 @@ const actions = (
     onSetFavorite={(isFavorite) =>
       setFavoriteForCurrentUserAction(scenarioId, isFavorite)
     }
-    onTogglePlayed={() => togglePlayedForCurrentUserAction(scenarioId)}
+    onSetPlayed={(isPlayed) =>
+      setPlayedForCurrentUserAction(scenarioId, isPlayed)
+    }
   />
 );
 
