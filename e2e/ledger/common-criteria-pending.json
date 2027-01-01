@@ -1022,9 +1022,6 @@
       "common.error.announce",
       "common.error.input-preserve"
     ],
-    "surface:120c58e490257868f99f13c38df676e67078517e67d6161d5c730d85ada62603": [
-      "common.error.answer-lost-ui#disconnected"
-    ],
     "surface:15ef9679f3f38e931f05a6ce4d8d0f8167d07500e9690c18cb535cc4b15a33b5": [
       "common.error.announce",
       "common.error.answer-lost-ui",
@@ -1142,9 +1139,6 @@
       "common.error.login-prompt#user-info-unavailable",
       "common.error.read-empty-distinction#user-info-unavailable",
       "common.error.unregistered-prompt"
-    ],
-    "surface:301fd8ddece6ba22098856ca0237d41994fb17b105b1ffd1e5b23fc7e17e66d3": [
-      "common.error.answer-lost-ui#disconnected"
     ],
     "surface:31f108912bd51b7a54195c21e38f0c4cb89a207a0a892362fbaa0b7e31167ba0": [
       "common.error.announce",
@@ -1508,9 +1502,6 @@
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
       "common.error.unregistered-prompt"
-    ],
-    "surface:7b0a55eab7042132090a314328b7a9e786ee90fd16d0cf48e99aa692ec78c96e": [
-      "common.error.answer-lost-ui#disconnected"
     ],
     "surface:8064a6728128e5713e02307f915d9a920f4352e9f1f704775673575790d81c9a": [
       "common.error.announce",
@@ -2007,9 +1998,6 @@
       "common.error.pending-submit",
       "common.error.unregistered-prompt"
     ],
-    "surface:c9c3e2aee0155d4de0ca9a761adfc2b84fa672c16e3384f38196281022ea57db": [
-      "common.error.answer-lost-ui#disconnected"
-    ],
     "surface:ca125756d16a19f56a7516b39d1792d2c320a94045dd860612aeb696d165d65b": [
       "common.error.announce",
       "common.error.answer-lost-ui",
@@ -2253,9 +2241,6 @@
       "common.error.login-prompt#user-info-unavailable",
       "common.error.read-empty-distinction#user-info-unavailable",
       "common.error.unregistered-prompt"
-    ],
-    "surface:e2d8f234b31a4460ed7e490e620ed17f190a5ce9ec6741bfaffa0e587fe948b3": [
-      "common.error.answer-lost-ui#disconnected"
     ],
     "surface:e4220500f523c61b9a333f5f39971a22eb147fc4ed7bc927a6ad12e82e83eba5": [
       "common.error.failure-message",
