@@ -496,11 +496,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "session-channel-template-save-failed"
@@ -632,7 +632,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取り直すだけの操作で、保存・更新をしない",
           "reference": "src/components/blocks/SectionLoadError/SectionLoadError.tsx"

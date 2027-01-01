@@ -706,7 +706,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
           "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
@@ -788,7 +788,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
           "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
@@ -870,7 +870,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
           "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
@@ -952,7 +952,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
           "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
@@ -1034,7 +1034,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
           "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
@@ -1166,7 +1166,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",

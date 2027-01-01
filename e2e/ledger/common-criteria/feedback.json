@@ -1638,7 +1638,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得をやり直すだけで、保存・更新をしない",
           "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
@@ -1757,7 +1757,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得をやり直すだけで、保存・更新をしない",
           "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
@@ -1876,7 +1876,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得をやり直すだけで、保存・更新をしない",
           "reference": "src/app/(main)/feedback/[id]/_components/DetailLoadError.tsx"
@@ -1995,7 +1995,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得をやり直すだけで、保存・更新をしない",
           "reference": "src/components/blocks/RouteError/RouteError.tsx"
@@ -2393,7 +2393,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/switch/switch.tsx"
@@ -2464,7 +2464,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2561,7 +2561,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "画像の読み込みで、更新を送信しない",
           "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
@@ -2628,7 +2628,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2690,7 +2690,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -2762,7 +2762,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/input/input.tsx"
@@ -2897,7 +2897,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
@@ -2962,7 +2962,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
@@ -3100,7 +3100,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/feedback/_components/FeedbackCompactList/FeedbackCompactList.tsx"
@@ -3164,7 +3164,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -3240,7 +3240,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
@@ -3312,7 +3312,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
@@ -3391,7 +3391,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -3468,7 +3468,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "画像の取得エラーで更新送信は行わない",
           "reference": "src/app/(main)/feedback/[id]/_components/FeedbackScreenshot.tsx"
@@ -3536,7 +3536,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -3756,7 +3756,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
@@ -3814,7 +3814,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/switch/switch.tsx"
@@ -3882,7 +3882,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -3961,7 +3961,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -4022,7 +4022,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -4140,7 +4140,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
@@ -4219,7 +4219,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/switch/switch.tsx"
@@ -4802,7 +4802,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "更新を送らない",
           "reference": "src/app/(main)/(moderation)/feedback/deletions/error.tsx"
@@ -4928,11 +4928,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、結果を確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "feedback-moderator-delete-submit-unconfirmed"

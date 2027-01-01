@@ -129,7 +129,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -194,7 +194,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx"
@@ -311,7 +311,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx"
@@ -390,7 +390,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
@@ -490,7 +490,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/blocks/FilterDialog/FilterDialog.tsx"
@@ -562,7 +562,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx"
@@ -648,7 +648,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
@@ -712,7 +712,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -781,7 +781,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/app/(main)/scenarios/_components/ScenarioList.tsx"
@@ -846,7 +846,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/scenarios/_components/ScenarioFilters/ScenarioFilterSheet.tsx"
@@ -907,7 +907,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx"
@@ -993,7 +993,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/select/select.tsx"
@@ -1051,7 +1051,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -1112,7 +1112,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx"
@@ -1177,7 +1177,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索の確定は更新操作ではない",
           "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
@@ -1249,7 +1249,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
@@ -1307,7 +1307,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
@@ -1368,7 +1368,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx"
@@ -1475,7 +1475,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得をやり直すだけで、保存・更新をしない",
           "reference": "src/components/blocks/RouteError/RouteError.tsx"
@@ -1543,7 +1543,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
@@ -1608,7 +1608,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
@@ -1669,7 +1669,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/ScenarioListPanel.tsx"
@@ -1741,7 +1741,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索の確定は更新操作ではない",
           "reference": "src/app/(main)/scenarios/_components/SearchQueryInput/SearchQueryInput.tsx"
@@ -1834,7 +1834,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/FilterPanel/FilterOptionCheckbox.tsx"
@@ -1892,7 +1892,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/radio-group/radio-group.tsx"
