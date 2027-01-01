@@ -201,6 +201,14 @@
   kind: behavior
   status: active
   statement: DB の失敗で保存できなかったとき、入力を保ったまま「シナリオを更新できませんでした」と表示され、もう一度「保存する」を押せる
+- id: scenarios.edit.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 保存を送ったあとに通信が途切れてサーバーの応答を受け取れないと、画面は「保存中...」のまま同じ保存を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: scenarios.edit.error.no-answer
+  kind: behavior
+  status: active
+  statement: 保存を送り直しても応答を受け取れないと、入力を保ったまま「サーバーに接続できず、シナリオを更新できたか確認できませんでした」と表示され、もう一度「保存する」を押せる
 - id: scenarios.edit.error.upload-failed
   kind: behavior
   status: retired

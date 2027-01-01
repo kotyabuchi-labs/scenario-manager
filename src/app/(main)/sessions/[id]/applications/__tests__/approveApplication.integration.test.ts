@@ -71,6 +71,21 @@ describe.sequential('参加申請承認Actionの利用者JWT境界', () => {
             [`/sessions/${sessionId}/applications`],
             ...sessionRevalidationCalls(sessionId),
           ]);
+          // 応答が届かずに送り直したときは、済んだことを成功として返し、何も変えない
+          expect(
+            await withIntegrationRequest(
+              actors['creator-only'],
+              journal.ownerTag,
+              () =>
+                approveApplicationAction(
+                  sessionId,
+                  applicantId,
+                  'PLAYER',
+                  true,
+                ),
+            ),
+          ).toMatchObject({ success: true });
+          expect(await snapshot()).toEqual(saved);
           completeIntegrationCheck(evidence, TARGET, 'persist');
           completeIntegrationCheck(evidence, TARGET, 'authorization');
         },

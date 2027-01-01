@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LockSimple } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { withdrawFromSessionAction } from '../actions';
 import { KEEPER_LEAVES_WARNING } from '../messages';
@@ -18,7 +19,8 @@ import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 type WithdrawDialogProps = {
   sessionId: string;
@@ -54,6 +56,7 @@ export const WithdrawDialog = ({
   const countId = `${reasonId}-count`;
   const errorId = `${reasonId}-error`;
   const reasonRef = useRef<HTMLTextAreaElement>(null);
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -95,7 +98,16 @@ export const WithdrawDialog = ({
     setServerError(null);
 
     startTransition(async () => {
-      const result = await withdrawFromSessionAction(sessionId, data);
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(data),
+        (isResend) => withdrawFromSessionAction(sessionId, data, isResend),
+      );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setServerError(unconfirmedMessage('辞退できた'));
+        return;
+      }
 
       if (!result.success && isLoginExpired(result.error)) {
         keepDraftForLogin('辞退できませんでした', data);

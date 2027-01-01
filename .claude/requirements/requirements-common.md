@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: なし
-- 関連する計画: common-criteria-shared-test-evidence（fc7555b6）
+- 関連する計画: common-criteria-shared-test-evidence（fc7555b6）、resend-in-background（dafbdf5a）
 
 ## 1. 目的
 
@@ -42,7 +42,7 @@
 
 1. 利用者が画面を開いたり操作したりする。
 2. 取得または更新が成功すれば結果が表示される。
-3. 失敗した場合は、その理由と取れる行動が表示される。結果を確認できない更新では、再実行する前に状態を確かめる。
+3. 失敗した場合は、その理由と取れる行動が表示される。更新の応答が届かなかったときは、アプリが裏で結果を確かめる。
 
 ## 5. 機能要件
 
@@ -86,9 +86,14 @@
   statement: 更新操作の応答を待っている間は、同じ操作を重ねて送信できない
 - id: common.error.unknown-outcome-ui
   kind: behavior
-  status: active
+  status: retired
   scope: [screen-operation]
   statement: 更新を送った後に通信が途切れ、保存結果を確認できない場合は、結果を確認できなかったことと保存状態を確認し直す導線が表示される
+- id: common.error.answer-lost-ui
+  kind: behavior
+  status: active
+  scope: [screen-operation]
+  statement: 更新を送った後に通信が途切れて応答を受け取れない場合は、待っている間の表示のまま裏で結果を確かめ、それでも分からなければ、結果を確認できなかったことが表示され、同じ操作をもう一度実行できる
 ```
 
 ## 6. 業務ルールと不変条件

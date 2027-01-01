@@ -25,7 +25,8 @@ import { LinkButton } from '@/components/elements/link-button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 import { systemColorStyle } from '@/lib/systemColor';
 
 import type { SessionDetailView } from '../../interface';
@@ -58,6 +59,7 @@ export const CompleteSessionDialog = ({
   const noteErrorId = `${noteId}-error`;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isComplete, setIsComplete] = useState(false);
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -101,11 +103,17 @@ export const CompleteSessionDialog = ({
     setServerError(null);
 
     startTransition(async () => {
-      const result = await completeSessionAction(
-        sessionId,
-        expectedUpdatedAt,
-        data,
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(data),
+        (isResend) =>
+          completeSessionAction(sessionId, expectedUpdatedAt, data, isResend),
       );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setServerError(unconfirmedMessage('セッションを完了にできた'));
+        return;
+      }
 
       if (!result.success && isLoginExpired(result.error)) {
         keepDraftForLogin('セッションを完了にできませんでした', data);

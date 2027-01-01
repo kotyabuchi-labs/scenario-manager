@@ -180,13 +180,23 @@ describe('updateSessionPhaseAction', () => {
 
 describe('基本情報の保存・フェーズの変更・完了の競合', () => {
   it(
-    'ほかの画面で先に更新されていたら、読み込み直しを促す',
-    { meta: { criteria: ['sessions.detail.error.stale-message'] } },
+    'ほかの画面で先に更新されていたら、保存せずに知らせる',
+    {
+      meta: {
+        criteria: [
+          'sessions.detail.error.phase-conflict',
+          'sessions.detail.error.info-conflict',
+        ],
+      },
+    },
     async () => {
       const saved = vi.fn();
-      for (const { sessionPhase, run } of [
+      const stale =
+        'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください';
+      for (const { sessionPhase, message, run } of [
         {
           sessionPhase: 'RECRUITING',
+          message: 'ほかの人が先に編集したため、基本情報を保存できませんでした',
           run: () =>
             updateBasicInfoAction('session-1', 'old-updated-at', {
               sessionName: 'テストセッション',
@@ -199,6 +209,7 @@ describe('基本情報の保存・フェーズの変更・完了の競合', () =
         },
         {
           sessionPhase: 'RECRUITING',
+          message: stale,
           run: () =>
             updateSessionPhaseAction(
               'session-1',
@@ -208,6 +219,7 @@ describe('基本情報の保存・フェーズの変更・完了の競合', () =
         },
         {
           sessionPhase: 'IN_PROGRESS',
+          message: stale,
           run: () => completeSessionAction('session-1', 'old-updated-at', {}),
         },
       ]) {
@@ -236,10 +248,7 @@ describe('基本情報の保存・フェーズの変更・完了の競合', () =
 
         await expect(run()).resolves.toEqual({
           success: false,
-          error: {
-            message:
-              'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください',
-          },
+          error: { message },
         });
         expect(updateEq).toHaveBeenCalledWith('updated_at', 'old-updated-at');
         expect(revalidateSession).not.toHaveBeenCalled();

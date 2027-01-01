@@ -209,13 +209,25 @@
   statement: 画面を開いたあとに状態が完了・対応しない・重複に変わった投稿で投票ボタンを押すと、票数が押す前の値に戻り、トーストで「この投稿への投票は終了しました」と表示され、投票ボタンが押せない票数に変わる
 - id: feedback.vote.error.toast-other
   kind: behavior
-  status: active
+  status: retired
   statement: ログインと投票の終了以外の理由（DB や通信の失敗）で投票の操作が失敗すると、トーストで「投票できませんでした。時間をおいてもう一度お試しください。」と表示される
   conditions:
     - id: server-failed
       expectation: サーバーが DB の失敗を返したとき、トーストで知らせる
     - id: no-response
       expectation: 通信の失敗で応答が返らないとき、同じ文言をトーストで知らせる
+- id: feedback.vote.error.toast-failed
+  kind: behavior
+  status: active
+  statement: ログインと投票の終了以外の理由でサーバーが投票の操作の失敗を返すと、トーストで「投票できませんでした」と表示される
+- id: feedback.vote.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 投票の操作で、通信が途切れてサーバーの応答を受け取れないと、押したあとの表示のまま同じ操作を裏で送り直し、済んでいれば押したあとの票数と選択状態を続ける。送り直しても投票と取り消しが裏返らない
+- id: feedback.vote.error.no-answer
+  kind: behavior
+  status: active
+  statement: 投票の操作を送り直しても応答を受け取れないと、票数と選択状態が押す前の値に戻り、トーストで「サーバーに接続できず、投票できたか確認できませんでした」と表示され、もう一度押せる
 ```
 
 ## 8. 非機能要件
@@ -266,6 +278,12 @@
   status: accepted
   decision: 送信中は disabled ではなく aria-disabled にし、押下だけを無視する
   reason: disabled にするとキーボードで操作している利用者のフォーカスが外れるため
+- id: feedback.decision.vote-target-state
+  status: accepted
+  decision: 投票の操作は「反転する」ではなく「投票している・していない」の目的の状態をサーバーに送る
+  reason: 応答が途切れて裏で送り直しても、投票と取り消しが裏返らないようにするため
+  rejected:
+    - 押すたびに反転する: 1回目が済んでいるときの送り直しで、票が元に戻る
 - id: feedback.decision.vote-failure-toast
   status: accepted
   decision: 投票に失敗したら、票数と選択状態を押す前に戻し、トーストで理由を出す。ログインが切れていたときは、トーストの代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。画面全体をエラー表示にしない

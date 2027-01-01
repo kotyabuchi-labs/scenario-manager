@@ -156,7 +156,15 @@ export const importSharedTemplateAction = async (
   }
 
   const shared = await readSharedTemplate(input);
-  if (!shared.success) return shared;
+  if (!shared.success) {
+    if (!shared.error.isNotFound) return shared;
+    // 追加が済んだあとに共有が止まっていても、送り直しは成功にする
+    const sent = await getOwnChannelTemplate(user.data, templateId);
+    if (!sent.success) return err({ message: TEMPLATE_IMPORT_FAILED_MESSAGE });
+    if (isNil(sent.data)) return shared;
+    revalidatePath(TEMPLATES_PATH);
+    return ok(undefined);
+  }
   const { name, channels } = shared.data;
   const inserted = await insertChannelTemplate(user.data, templateId, {
     name,
@@ -164,12 +172,6 @@ export const importSharedTemplateAction = async (
   });
   if (!inserted.success) {
     return err(toActionFailure(inserted.error, TEMPLATE_IMPORT_FAILED_MESSAGE));
-  }
-  if (isNil(inserted.data)) {
-    const sent = await getOwnChannelTemplate(user.data, templateId);
-    if (!sent.success || isNil(sent.data)) {
-      return err({ message: TEMPLATE_IMPORT_FAILED_MESSAGE });
-    }
   }
 
   revalidatePath(TEMPLATES_PATH);

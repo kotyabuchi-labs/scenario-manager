@@ -186,7 +186,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/history/_components/HistoryYearSummary/HistoryYearSummary.tsx"
@@ -258,7 +258,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
@@ -340,7 +340,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
@@ -398,7 +398,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
@@ -463,7 +463,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
@@ -584,7 +584,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/BrowsePanel/BrowseFilterClearButton.tsx"
@@ -645,7 +645,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
@@ -710,7 +710,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/toggle-group/toggle-group.tsx"
@@ -771,7 +771,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/history/_components/HistoryList/HistoryList.tsx"
@@ -832,7 +832,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/history/_components/HistoryCompactList/HistoryCompactList.tsx"
@@ -988,7 +988,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
@@ -1175,7 +1175,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
@@ -1313,7 +1313,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
@@ -1479,7 +1479,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",

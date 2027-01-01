@@ -312,7 +312,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.channel-template.select.create"]
+        "satisfies": [
+          "sessions.channel-template.select.create",
+          "sessions.new.rule.resend-single"
+        ]
       },
       {
         "caseId": "session-channel-template-count",

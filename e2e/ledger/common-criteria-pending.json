@@ -35,7 +35,7 @@
       "common.error.write-result",
       "common.error.zero-affected"
     ],
-    "action:src/app/(main)/feedback/actions.ts#toggleVoteAction": [
+    "action:src/app/(main)/feedback/actions.ts#setVoteAction": [
       "common.error.action-reason",
       "common.error.auth-distinction",
       "common.error.authorization-unknown",
@@ -102,7 +102,7 @@
       "common.error.write-result",
       "common.error.zero-affected"
     ],
-    "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction": [
+    "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction": [
       "common.error.action-reason",
       "common.error.auth-distinction",
       "common.error.authorization-unknown",
@@ -919,12 +919,12 @@
     ],
     "surface:04ba58ff8d25bb847d6a42be36f77191cf105247354e04efc8301a98285d1803": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:0599fcc0d8b2bf78b87b4888977bb90d97672bee2d320e6532ce74907242ca38": [
@@ -938,20 +938,20 @@
     ],
     "surface:05c41ec9e6eb4f58a522ede7c9763681a333e5f2bdc86981bc91c9e333fd4488": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:081b495731149ccd3fe73b75aba763b89d36f11d0c1c0fa957b464cdb888ccd8": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:08b27530f023815e88007ccc2692e67ff1f0b2565a132b43ad4ce52528a4ec87": [
@@ -965,11 +965,11 @@
     ],
     "surface:0c305a1e83c387f58fd001cc4b07a62fcaf5404a72636519701867d838d585a1": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:0cfaaac5fbbbf9e6029e18795aa57ca4463773d757b6ada21f83b2dc6fccb0a4": [
@@ -1024,11 +1024,11 @@
     ],
     "surface:15ef9679f3f38e931f05a6ce4d8d0f8167d07500e9690c18cb535cc4b15a33b5": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:1684624fd8f73d6e9f418653373b9243596bddffb977cfcd4c2b19ffe6829047": [
@@ -1067,27 +1067,27 @@
     ],
     "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:1fe8f18e7d96e4f1ff7b1d8ca51158569906bd65992edd8ebe4135bd78efbfb2": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:22174831df726699db5fa5e775f40870a79db94522c9d43974d2ff354da9ef61": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:230c2f367a30596a53ccea4a9700005fa1c58e565376305c0c0f3003d1a8c4a0": [
@@ -1171,21 +1171,21 @@
     ],
     "surface:3ca4ef9db1dfd616db28459ffd835a53be23833c21f246c2fda92931776ae7b2": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:406f407cfb37a4a101371be8b9ab5274ad307d868a3923f6158d9fe6f0d0a44a": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:4171cbc2908643b4313b8599ba8095f85d5bb80eb97184fdf13003e5b6370f19": [
@@ -1336,20 +1336,20 @@
     ],
     "surface:62fa1deb416d2ae56993ac62b038fdb1a73d69b584b28ac4444aa809e54f5f84": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:63764fa7e613de25c0edaa8f22edef035d224d2906debb086ef4e606617ce6f5": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:690d104b4c59267ecb5e7ea073380de764905b8a5896b68c510992b4629f67be": [
@@ -1372,11 +1372,11 @@
     ],
     "surface:69d7a09e643292b6895465d3318a92b5955c538e898be04b470f15908f81ccfa": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:69f06e6d07f17b7d52f6263066ecea84c007ef0a0baae84df35c6e98ba5fb665": [
@@ -1391,10 +1391,10 @@
     ],
     "surface:6daf1657e38e81d2547e0cb644e1fbf3ba9db78b2a959a1446143562b5bc5afd": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:70678b224862e38163176b94a46ca9d24f9874119f34f4ca6ad21eb603457f18": [
@@ -1448,12 +1448,12 @@
     ],
     "surface:7454fd159cecd1b269b10f8bbcebbc57db858825a6ce3d7650e7e129a081713e": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:751fd4bb3919c2abf286207c345ab19b01d410a658dd492fa435d0c4243eaaf4": [
@@ -1488,11 +1488,11 @@
     ],
     "surface:782c25f8db091fee367b4678285bfbb9535433fce8d7efdb443099d1f5c2792a": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:7947da2ac2c2726b8c22a19a0ae455017ebd7adc6d4f6d2e94213afa11131b98": [
@@ -1637,11 +1637,11 @@
     ],
     "surface:96978c23fb45858873a54b990aef41273d0c97be5d783c5e37a89543849a6c61": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:975e79d2416c32c1bdb759bdbbc8c2f87af4ec376b3632050abb6bb6fe9d2833": [
@@ -1675,21 +1675,21 @@
     ],
     "surface:9ab81bc772571795f32b211848353613c84d4227528d6e76fdc30d99631cf254": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:9b76efecd6b67fc1ae7d34e9db50be7fb9e4173429cd39003e9c35cf351f6d9c": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:9bab13b2356986b8935cfa25be9e5c43d7f6071d64177bb255a5ecc5e9a8ea5d": [
@@ -1704,11 +1704,11 @@
     ],
     "surface:9bd512be86d25b15850643a67249024837ffa0394f83057ffd5a0b83ea8dc6a5": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:9c33f2df0aefce4d8875dcb2b0aecebef53a0701d554604ba030b294b456fa6e": [
@@ -1745,11 +1745,11 @@
     ],
     "surface:9ed65e03588d62853c4fdf8b6cdce90b7f5634b54c5a73c1c9a5e74fa2e7e5ec": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:a0fd810ea12166a735e19f7c2f73ef5afbc523a110c366c0f0170d81b0fe4ea8": [
@@ -1789,20 +1789,20 @@
     ],
     "surface:a908cf5e404a3058a9a1488a4227dae796ffc04bb9c1c8cf5d01fd655f971b48": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:abb8353dcab276c62981a3ce2c34a6b932024a003485477b09dedbe99ef6b43a": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:abbb7b6816a960d0dd02ea0a1452aec1a8106532895f37b27926bd58691e4084": [
@@ -1817,11 +1817,11 @@
     ],
     "surface:adb754bc8bef50a1022517b20ba0a3282bf9b2c5eb0d3ade13d916068ee589a6": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:af3b62689abd1a5b783fa945dc95d5b267256ddf4d59876c4de47313789386a9": [
@@ -1846,28 +1846,28 @@
     ],
     "surface:b0a27df3be9d8ec23ff32fe269d20232361bfb6bab16285ba01a38e411eb05c8": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:b155f0ea7e50adeb8a45caa47774ffe12c8b097016e3cf528728f51a19e1d4cb": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:b163558715b9541cfa3bfcab6123a03e0cd54037950902ae9e3fcba2a5915f5e": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:b2a33c3fbdd70ffcf77781abe65cc78d680296808c50295215019d94c1b2af02": [
@@ -1953,12 +1953,12 @@
     ],
     "surface:c47bc7646ead6d827e83cb85791881af6bcdd1792df00688b8871896545c0d22": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:c512bf3e8c706ca8db3018d3bf8cf9d03c3cf23c57ff1ac7af07660f3f7aea1e": [
@@ -1981,30 +1981,30 @@
     ],
     "surface:c874aebdc9ba82dbf38dac7811c644c4f07afcbb15affb8ad54373065714ef82": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:c90a9558d6cb1e772a46ebc151fbc3d1d9c1f62e8800823fb96833a9fce97c11": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:ca125756d16a19f56a7516b39d1792d2c320a94045dd860612aeb696d165d65b": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:ccaa10169e1aa889836a6e522d6451e576a8a04cc5a1370cf860aee5366b4cbe": [
@@ -2092,11 +2092,11 @@
     ],
     "surface:d2f8c45d9cfc33758dc6b3dc789b6f56dbbc16b2bf994b60db7b25f12b2f10ed": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:d43139f12fd134e332a26fae6a48596229c6f0c1861bc2c78a7080e448fc6698": [
@@ -2159,11 +2159,11 @@
     ],
     "surface:d9effdec4eab5226dade6fa8d3aaf68c94318a14f6c5b32ed8e851cdf83c012e": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:dac69ff84c9e9d4bae89770bfee9e1508ff55f5c8296e88e419b69aa9d079b55": [
@@ -2184,11 +2184,11 @@
     ],
     "surface:db5146a2994732901012ecb8c7dc396d32cfd4c3c574187996a82760f501398a": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:db8d220afbcf19b2bca7368eb1936e916a02b54f0edf5cf519890c4418b6a76b": [
@@ -2218,12 +2218,12 @@
     ],
     "surface:de7c4c73faf85a0ed52409a89a5fa63e0edb4327588f5826cbe431ffb9c4fa5c": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.optimistic-rollback",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:e01374b07a2e4a09d32e78e29c1e3428f823e7d017b5ed5a755696893ab659cd": [
@@ -2267,19 +2267,19 @@
     ],
     "surface:e7bea03900b934e4ade200d5ac3fc446054ba6906737b7e0b2fa692135df6c91": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:edbf002c8e18b7d37df2ab9764523ad9898de7ec3600f3688a50c66372ca1eb9": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.input-preserve",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:eee6f908db9f4f9e25c512102676c88dc651c2e330295177052feada065b938c": [
@@ -2399,10 +2399,10 @@
     ],
     "surface:fe4910ccac44156b1279a39f59988ee24bc166e25bea3f0baffd2d832cebba04": [
       "common.error.announce",
+      "common.error.answer-lost-ui",
       "common.error.failure-message",
       "common.error.login-prompt",
       "common.error.pending-submit",
-      "common.error.unknown-outcome-ui",
       "common.error.unregistered-prompt"
     ],
     "surface:fea80180af4294707181fb35942f639c8a2bfafef9dab0e594853f7e943d53cd": [

@@ -1,5 +1,4 @@
 import { isNil } from 'ramda';
-import { ulid } from 'ulid';
 
 import { normalizeDistributeUrl } from './normalizeDistributeUrl';
 import { MINUTES_PER_HOUR } from './playtimeUnits';
@@ -9,7 +8,8 @@ import {
   SCENARIO_UPDATE_FAILED_MESSAGE,
 } from './saveFailedMessages';
 
-import { userFacingError } from '@/lib/actionFailure';
+import { isUniqueViolation } from '@/db/helpers';
+import { idTakenError, userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { isLimitExceeded } from '@/lib/supabase/limitExceeded';
 import { createDbClient } from '@/lib/supabase/server';
@@ -421,22 +421,37 @@ const toScenarioArgs = (
   p_tag_ids: input.tagIds,
 });
 
-/** シナリオとタグを、操作した利用者のものとして1つのトランザクションで保存する。 */
+/**
+ * シナリオとタグを、操作した利用者のものとして1つのトランザクションで保存する。
+ * 同じ ID のシナリオが既に本人のものとしてあれば、応答が届かずに送り直したものなので、成功にする。
+ */
 export const createScenario = async (
+  scenarioId: string,
+  userId: string,
   input: ScenarioInput,
-): Promise<Result<{ scenarioId: string }>> => {
+): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
-    const scenarioId = ulid();
     const { error } = await supabase.rpc(
       'create_scenario',
       toScenarioArgs(scenarioId, input),
     );
-    if (isNil(error)) return ok({ scenarioId });
+    if (isNil(error)) return ok(undefined);
+    const isIdTaken = isUniqueViolation(error, 'scenarios_pkey');
+    // 上限は ID の重なりより先に確かめられるので、上限で断られたときも、登録済みの送り直しかを見る
+    if (!isIdTaken && !isLimitExceeded(error))
+      return err(new Error(error.message));
+
+    const { data: sent, error: sentError } = await supabase
+      .from('scenarios')
+      .select('scenario_id')
+      .eq('scenario_id', scenarioId)
+      .eq('created_by_id', userId)
+      .maybeSingle();
+    if (!isNil(sentError)) return err(new Error(sentError.message));
+    if (!isNil(sent)) return ok(undefined);
     return err(
-      isLimitExceeded(error)
-        ? userFacingError(SCENARIO_LIMIT_MESSAGE)
-        : new Error(error.message),
+      isIdTaken ? idTakenError() : userFacingError(SCENARIO_LIMIT_MESSAGE),
     );
   } catch (e) {
     return err(

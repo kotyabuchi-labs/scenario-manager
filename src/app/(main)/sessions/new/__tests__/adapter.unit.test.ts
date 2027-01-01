@@ -39,6 +39,7 @@ const createAndGetArgs = async (
   } as never);
 
   const result = await createSession(
+    '01KD0000000000000000000001',
     sessionFormSchema.parse({ ...filledSessionValues, ...schedule }),
     'viewer',
   );

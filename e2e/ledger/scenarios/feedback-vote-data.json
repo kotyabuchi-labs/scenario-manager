@@ -12,12 +12,12 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
             "aspect": "persist",
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
             "aspect": "authorization",
             "layer": "integration"
           }
@@ -51,7 +51,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
             "aspect": "authorization",
             "layer": "integration"
           }
@@ -82,7 +82,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
             "aspect": "validation",
             "layer": "integration"
           }
@@ -112,7 +112,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
             "aspect": "rls",
             "layer": "integration"
           }
@@ -146,12 +146,12 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
             "aspect": "authorization",
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
             "aspect": "rls",
             "layer": "integration"
           }
@@ -194,7 +194,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
             "aspect": "persist",
             "layer": "integration"
           }
@@ -225,7 +225,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
             "aspect": "persist",
             "layer": "integration"
           }
@@ -256,7 +256,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+            "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
             "aspect": "rls",
             "layer": "integration"
           }

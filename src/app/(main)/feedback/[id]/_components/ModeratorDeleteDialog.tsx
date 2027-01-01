@@ -3,7 +3,6 @@
 import { useId } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
 
 import { DELETION_REASON_MAX_LENGTH, deletionReasonSchema } from '../schema';
 import { DELETE_DIALOG } from './deleteDialog';
@@ -22,8 +21,6 @@ type ModeratorDeleteDialogProps = Required<
 > & {
   feedbackTitle: string;
   onConfirm: (reason: string) => void;
-  /** 応答が返らず、消えたかどうかが分からない。もう一度は実行させず、一覧で確かめてもらう */
-  unconfirmed: boolean;
 };
 
 /** 運営が投稿を削除する確認。削除の記録に残す理由を書いてもらう。 */
@@ -34,12 +31,10 @@ export const ModeratorDeleteDialog = ({
   onConfirm,
   pending,
   error,
-  unconfirmed,
 }: ModeratorDeleteDialogProps) => {
   const reasonId = useId();
   const errorId = `${reasonId}-error`;
   const countId = `${reasonId}-count`;
-  const router = useRouter();
   const {
     control,
     register,
@@ -58,15 +53,11 @@ export const ModeratorDeleteDialog = ({
       title={DELETE_DIALOG.title}
       warning={<ModeratorDeletionWarning />}
       confirmText={DELETE_DIALOG.confirmText}
-      confirmLabel={unconfirmed ? '一覧を確かめる' : DELETE_DIALOG.confirmText}
+      confirmLabel={DELETE_DIALOG.confirmText}
       open={open}
       onOpenChange={onOpenChange}
       description={DELETE_DIALOG.description(feedbackTitle)}
-      cancelLabel={unconfirmed ? '閉じる' : 'キャンセル'}
-      unconfirmed={unconfirmed}
-      onConfirm={handleSubmit((values) =>
-        unconfirmed ? router.push('/feedback') : onConfirm(values.reason),
-      )}
+      onConfirm={handleSubmit((values) => onConfirm(values.reason))}
       pending={pending}
       error={error}
       onExitComplete={reset}
@@ -88,7 +79,7 @@ export const ModeratorDeleteDialog = ({
           placeholder="例: 個人の連絡先が書かれていたため"
           rows={3}
           maxLength={DELETION_REASON_MAX_LENGTH}
-          readOnly={pending || unconfirmed}
+          readOnly={pending}
         />
         <span id={countId} className={styles.deletionReasonCount}>
           {reason.length} / {DELETION_REASON_MAX_LENGTH}

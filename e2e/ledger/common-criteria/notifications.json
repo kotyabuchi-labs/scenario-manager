@@ -345,7 +345,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -441,7 +441,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -509,7 +509,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -584,7 +584,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/RouteError/RouteError.tsx"
@@ -648,7 +648,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"

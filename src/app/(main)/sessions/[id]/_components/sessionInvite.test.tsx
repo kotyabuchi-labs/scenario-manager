@@ -233,6 +233,7 @@ describe('招待を送る', () => {
     expect(inviteToSessionAction).toHaveBeenCalledExactlyOnceWith(
       mockSession.gameSessionId,
       { userIds: [CREATOR_ID] },
+      false,
     );
   });
 
@@ -399,6 +400,7 @@ describe('招待を送る', () => {
       expect(inviteToSessionAction).toHaveBeenCalledExactlyOnceWith(
         mockSession.gameSessionId,
         { userIds: [friend.user_id, regular.user_id] },
+        false,
       );
       expect(
         within(dialog).getByRole('button', { name: 'キャンセル' }),
@@ -453,7 +455,7 @@ describe('招待を送る', () => {
       await user.click(await option(dialog, /友だちの人/));
       await press(user, dialog, '1人に送る');
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-        '結果を確認できませんでした。ページを再読み込みして確かめてください',
+        'サーバーに接続できず、招待を送れたか確認できませんでした',
       );
       expect(document.body).not.toHaveTextContent('Failed to fetch');
       expect(await option(dialog, /友だちの人/)).toBeChecked();

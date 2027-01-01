@@ -121,7 +121,7 @@ describe('作者の操作', () => {
       ? vi.mocked(deleteFeedbackAsModeratorAction)
       : vi.mocked(deleteFeedbackAction);
     const response = Promise.withResolvers<never>();
-    action.mockReturnValueOnce(response.promise);
+    action.mockReturnValue(response.promise);
     const opened = await openDeleteDialog({
       isAuthor: !isModerator,
       isModerator,
@@ -140,59 +140,31 @@ describe('作者の操作', () => {
     return { ...opened, reason, alert: await content.findByRole('alert') };
   };
 
-  it(
-    '応答が返るまで重ねて送らず、返らなければ、結果を確認し直すよう知らせて入力を残す',
-    { meta: { criteria: ['feedback.error.author-delete-unconfirmed'] } },
-    async () => {
-      const { alert, input, confirm } = await loseResponse(false);
+  it.each([
+    { isModerator: false, sent: [] },
+    { isModerator: true, sent: ['中傷のため'] },
+  ])('削除の応答が返るまで重ねて送らず、送り直しても返らなければ、入力を残してもう一度実行できる（運営=$isModerator）', async ({
+    isModerator,
+    sent,
+  }) => {
+    const { alert, input, confirm, reason } = await loseResponse(isModerator);
 
-      expect(alert).toHaveTextContent(
-        /^結果を確認できませんでした。ページを再読み込みして確かめてください$/,
-      );
-      expect(alert.nextElementSibling).toContainElement(confirm);
-      expect(input).toHaveValue('削除する');
-      expect(deleteFeedbackAction).toHaveBeenCalledExactlyOnceWith(
+    expect(alert).toHaveTextContent(
+      /^サーバーに接続できず、投稿を削除できたか確認できませんでした$/,
+    );
+    expect(alert.nextElementSibling).toContainElement(confirm);
+    expect(input).toHaveValue('削除する');
+    if (isModerator) expect(reason).toHaveValue('中傷のため');
+    await waitFor(() => expect(confirm).not.toHaveAttribute('aria-disabled'));
+    const action = isModerator
+      ? deleteFeedbackAsModeratorAction
+      : deleteFeedbackAction;
+    expect(vi.mocked(action).mock.calls).toEqual(
+      [false, true, true].map((isResend) => [
         authorFeedback.feedbackId,
-      );
-    },
-  );
-
-  it(
-    '運営の削除で応答が返らなければ、もう一度は実行させず、一覧で確かめてもらう',
-    {
-      meta: {
-        criteria: ['feedback.error.moderator-delete-unconfirmed'],
-        commonEvidence: ['feedback-moderator-delete-submit-unconfirmed'],
-      },
-    },
-    async () => {
-      const { user, alert, content, reason } = await loseResponse(true);
-
-      expect(alert).toHaveTextContent(
-        /^投稿を削除できたか確認できませんでした$/,
-      );
-      // 知らせが出てから、確定のボタンが替わるまでに間がある
-      const checkList = await content.findByRole('button', {
-        name: '一覧を確かめる',
-      });
-      expect(content.queryByRole('button', { name: '削除する' })).toBeNull();
-      expect(reason).toHaveValue('中傷のため');
-      expect(deleteFeedbackAsModeratorAction).toHaveBeenCalledExactlyOnceWith(
-        authorFeedback.feedbackId,
-        '中傷のため',
-      );
-
-      await user.click(checkList);
-      expect(push).toHaveBeenCalledExactlyOnceWith('/feedback');
-
-      // 閉じて開き直すと、もう一度削除できる
-      await user.click(content.getByRole('button', { name: '閉じる' }));
-      await user.click(
-        screen.getByRole('button', { name: 'このフィードバックを削除' }),
-      );
-      expect(
-        await screen.findByRole('button', { name: '削除する' }),
-      ).toBeVisible();
-    },
-  );
+        ...sent,
+        isResend,
+      ]),
+    );
+  });
 });

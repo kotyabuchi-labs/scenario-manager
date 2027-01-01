@@ -12,12 +12,13 @@ import {
 } from '@/__tests__/helpers/queryClient';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { HandoutTypes } from '@/db/enum';
-import { ok } from '@/types/result';
+import { err, ok } from '@/types/result';
 
 import type { ComponentProps } from 'react';
 
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
 }));
 
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
@@ -35,6 +36,7 @@ const renderForm = (props?: Partial<ComponentProps<typeof ScenarioForm>>) =>
 describe('ScenarioForm', () => {
   beforeEach(() => {
     vi.mocked(createScenarioAction).mockReset();
+    push.mockReset();
   });
 
   it('必須項目を表示して送信時にエラーを出し、すべて入力すると目次を完了にする', async () => {
@@ -81,9 +83,7 @@ describe('ScenarioForm', () => {
 
   it('プレイ時間を分に換算してシナリオを登録する', async () => {
     const user = userEvent.setup();
-    vi.mocked(createScenarioAction).mockResolvedValueOnce(
-      ok({ scenarioId: 'scenario-id' }),
-    );
+    vi.mocked(createScenarioAction).mockResolvedValueOnce(ok(undefined));
     renderForm({
       defaultValues: {
         name: '深海より還る声',
@@ -104,19 +104,18 @@ describe('ScenarioForm', () => {
 
     await waitFor(() => {
       expect(createScenarioAction).toHaveBeenCalledWith(
+        expect.any(String),
         expect.objectContaining({ minPlaytime: 120, maxPlaytime: 180 }),
       );
     });
   });
 
-  it(
-    '応答を受け取れないと、入力を保ったまま、結果を確認できなかったことと確かめ方を出す',
-    { meta: { commonEvidence: ['scenario-new-unknown'] } },
-    async () => {
+  describe('応答を受け取れないとき', () => {
+    const UNKNOWN =
+      'サーバーに接続できず、シナリオを登録できたか確認できませんでした';
+    const lost = () => Promise.reject(new TypeError('Failed to fetch'));
+    const openFilled = () => {
       const user = userEvent.setup();
-      vi.mocked(createScenarioAction).mockRejectedValueOnce(
-        new TypeError('Failed to fetch'),
-      );
       render(<SystemMessage />);
       renderForm({
         defaultValues: {
@@ -125,23 +124,102 @@ describe('ScenarioForm', () => {
           handoutType: HandoutTypes.SECRET.value,
         },
       });
-      await user.click(screen.getByRole('button', { name: '登録する' }));
+      const submit = async () =>
+        user.click(await screen.findByRole('button', { name: '登録する' }));
+      return { user, submit };
+    };
+    const sentIds = () =>
+      vi.mocked(createScenarioAction).mock.calls.map(([id]) => id);
 
-      expect(
-        await screen.findByText(
-          '結果を確認できませんでした。シナリオの一覧を開いて、登録されているか確かめてください',
-        ),
-      ).toBeVisible();
-      expect(screen.queryByText(/Failed to fetch/)).toBeNull();
-      expect(screen.getByRole('textbox', { name: 'シナリオ名' })).toHaveValue(
-        '深海より還る声',
+    it(
+      '裏で同じ ID で送り直し、成功が届けば登録したシナリオの詳細へ移る',
+      { meta: { criteria: ['scenarios.new.error.answer-lost'] } },
+      async () => {
+        vi.mocked(createScenarioAction)
+          .mockImplementationOnce(lost)
+          .mockResolvedValueOnce(ok(undefined));
+        const { submit } = openFilled();
+        await submit();
+
+        expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
+        const [first, second] = sentIds();
+        expect(sentIds()).toHaveLength(2);
+        expect(second).toBe(first);
+        expect(push).toHaveBeenCalledExactlyOnceWith(`/scenarios/${first}`);
+      },
+    );
+
+    it(
+      '送り直しても届かないと、入力を保ったまま知らせ、同じ入力なら同じ ID で、変えたら新しい ID で送る',
+      {
+        meta: {
+          criteria: ['scenarios.new.error.no-answer'],
+          commonEvidence: ['scenario-new-unknown'],
+        },
+      },
+      async () => {
+        vi.mocked(createScenarioAction).mockImplementation(lost);
+        const { user, submit } = openFilled();
+        await submit();
+
+        expect(await screen.findByText(UNKNOWN)).toBeVisible();
+        expect(screen.queryByText(/Failed to fetch/)).toBeNull();
+        expect(push).not.toHaveBeenCalled();
+        const name = screen.getByRole('textbox', { name: 'シナリオ名' });
+        expect(name).toHaveValue('深海より還る声');
+        const [first] = sentIds();
+        expect(new Set(sentIds())).toEqual(new Set([first]));
+
+        vi.mocked(createScenarioAction).mockClear();
+        await submit();
+        expect(await screen.findByText(UNKNOWN)).toBeVisible();
+        expect(new Set(sentIds())).toEqual(new Set([first]));
+
+        vi.mocked(createScenarioAction)
+          .mockReset()
+          .mockResolvedValueOnce(ok(undefined));
+        await user.type(name, '2');
+        await submit();
+        expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
+        expect(sentIds()).toHaveLength(1);
+        expect(sentIds()).not.toContain(first);
+      },
+    );
+
+    it('結果が分からないまま押し直して失敗が届いても、次も同じ ID で送る', async () => {
+      vi.mocked(createScenarioAction).mockImplementation(lost);
+      const { submit } = openFilled();
+      await submit();
+      expect(await screen.findByText(UNKNOWN)).toBeVisible();
+      const failed = 'シナリオを登録できませんでした';
+      vi.mocked(createScenarioAction).mockResolvedValue(
+        err({ message: failed }),
       );
-      expect(screen.getByRole('link', { name: '一覧に戻る' })).toHaveAttribute(
-        'href',
-        '/scenarios',
-      );
-    },
-  );
+      await submit();
+      expect(await screen.findByText(failed)).toBeVisible();
+      vi.mocked(createScenarioAction).mockResolvedValue(ok(undefined));
+      await submit();
+
+      expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
+      expect(new Set(sentIds()).size).toBe(1);
+    });
+
+    it('ID がほかのシナリオと重なっていたら、知らせずに新しい ID で1回だけやり直す', async () => {
+      vi.mocked(createScenarioAction)
+        .mockResolvedValueOnce(
+          err({ message: 'シナリオを登録できませんでした', isIdTaken: true }),
+        )
+        .mockResolvedValueOnce(ok(undefined));
+      const { submit } = openFilled();
+      await submit();
+
+      expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
+      const [first, second] = sentIds();
+      expect(sentIds()).toHaveLength(2);
+      expect(second).not.toBe(first);
+      expect(push).toHaveBeenCalledExactlyOnceWith(`/scenarios/${second}`);
+    });
+  });
 
   it('シナリオ一覧へのリンクを表示する', () => {
     renderForm();

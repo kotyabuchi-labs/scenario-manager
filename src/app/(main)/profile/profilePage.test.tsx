@@ -495,28 +495,53 @@ describe('更新', () => {
   );
 
   it(
-    '応答が返らずに失敗しても、決まった文言を表示し、もう一度更新できる',
-    { meta: { criteria: ['profile.update.failed'] } },
+    '応答が途切れても、送り直して更新できれば、更新できたことを表示する',
+    { meta: { criteria: ['profile.update.answer-lost'] } },
+    async () => {
+      vi.mocked(updateProfile)
+        .mockRejectedValueOnce(new Error('TypeError: Failed to fetch'))
+        .mockResolvedValue(ok(undefined));
+      const user = await openPage();
+      await user.type(userName(), '2');
+      await user.click(save());
+
+      await waitFor(() =>
+        expect(status()).toHaveTextContent('プロフィールを更新しました'),
+      );
+      const [first, resent] = vi.mocked(updateProfile).mock.calls;
+      expect(resent).toEqual(first);
+      expect(updateProfile).toHaveBeenCalledTimes(2);
+      expect(userName()).toHaveValue('akane_trpg2');
+    },
+  );
+
+  it(
+    '送り直しても応答が無ければ、確認できなかったことを表示し、もう一度更新できる',
+    { meta: { criteria: ['profile.update.no-answer'] } },
     () =>
       expectRetryAfter(
         () =>
           vi
             .mocked(updateProfile)
             .mockRejectedValue(new Error('TypeError: Failed to fetch')),
-        'プロフィールを更新できませんでした',
+        'サーバーに接続できず、プロフィールを更新できたか確認できませんでした',
       ),
   );
 
-  it('保存に失敗したと返ってきても、その文言を表示し、もう一度更新できる', () =>
-    expectRetryAfter(
-      () =>
-        vi
-          .mocked(updateProfile)
-          .mockResolvedValue(
-            err({ message: 'プロフィールを更新できませんでした' }),
-          ),
-      'プロフィールを更新できませんでした',
-    ));
+  it(
+    '保存に失敗したと返ってきても、その文言を表示し、もう一度更新できる',
+    { meta: { criteria: ['profile.update.failed'] } },
+    () =>
+      expectRetryAfter(
+        () =>
+          vi
+            .mocked(updateProfile)
+            .mockResolvedValue(
+              err({ message: 'プロフィールを更新できませんでした' }),
+            ),
+        'プロフィールを更新できませんでした',
+      ),
+  );
 
   it(
     'ログインが切れていたら案内を開き、ログインし直すと入力が戻って更新できる',

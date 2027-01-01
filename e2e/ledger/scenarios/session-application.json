@@ -48,7 +48,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.rule.resend-settled"]
       },
       {
         "caseId": "session-application-apply-deny",
@@ -157,7 +158,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.rule.resend-settled"]
       },
       {
         "caseId": "session-application-cancel-deny",
@@ -381,7 +383,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.participation.rule.resend-settled"]
       },
       {
         "caseId": "session-application-approve-deny",
@@ -526,7 +529,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.participation.rule.seat-returned"]
+        "satisfies": [
+          "sessions.participation.rule.seat-returned",
+          "sessions.participation.rule.resend-settled"
+        ]
       },
       {
         "caseId": "session-withdraw-deny",

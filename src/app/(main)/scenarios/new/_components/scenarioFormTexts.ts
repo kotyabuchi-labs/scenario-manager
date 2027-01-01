@@ -3,6 +3,8 @@ import {
   SCENARIO_UPDATE_FAILED_MESSAGE,
 } from '../../saveFailedMessages';
 
+import { unconfirmedMessage } from '@/lib/saveFailureMessage';
+
 /** フォームの文言。登録と編集で違うものだけを並べる。 */
 export type ScenarioFormTexts = {
   title: string;
@@ -30,8 +32,7 @@ export const CREATE_FORM_TEXTS: ScenarioFormTexts = {
   termsLead: '登録すると、',
   success: 'シナリオを登録しました',
   loginExpired: SCENARIO_CREATE_FAILED_MESSAGE,
-  unknownOutcome:
-    '結果を確認できませんでした。シナリオの一覧を開いて、登録されているか確かめてください',
+  unknownOutcome: unconfirmedMessage('シナリオを登録できた'),
 };
 
 export const EDIT_FORM_TEXTS: ScenarioFormTexts = {
@@ -44,6 +45,5 @@ export const EDIT_FORM_TEXTS: ScenarioFormTexts = {
   termsLead: '保存すると、',
   success: 'シナリオを更新しました',
   loginExpired: SCENARIO_UPDATE_FAILED_MESSAGE,
-  unknownOutcome:
-    '結果を確認できませんでした。シナリオの詳細を開いて、直した内容になっているか確かめてください',
+  unknownOutcome: unconfirmedMessage('シナリオを更新できた'),
 };

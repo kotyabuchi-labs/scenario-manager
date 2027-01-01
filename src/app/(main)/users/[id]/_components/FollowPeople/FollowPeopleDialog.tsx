@@ -4,7 +4,10 @@ import { useRef, useState, useTransition } from 'react';
 import { isNil } from 'ramda';
 
 import { removeFollowerAction } from '../../follow/actions';
-import { REMOVE_FOLLOWER_FAILED_SUMMARY } from '../../follow/messages';
+import {
+  REMOVE_FOLLOWER_FAILED_SUMMARY,
+  REMOVE_FOLLOWER_UNKNOWN_MESSAGE,
+} from '../../follow/messages';
 import * as styles from '../styles';
 import { FollowPeopleList } from './FollowPeopleList';
 import { FOLLOW_LABELS, type FollowKind } from './kinds';
@@ -15,11 +18,8 @@ import {
 } from '@/components/blocks/AuthPrompt';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { Modal } from '@/components/elements/modal';
-import {
-  isLoginExpired,
-  saveFailureMessage,
-  UNKNOWN_SAVE_OUTCOME,
-} from '@/lib/saveFailureMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
+import { isLoginExpired, saveFailureMessage } from '@/lib/saveFailureMessage';
 
 import type { FollowPerson } from '../../follow/adapter';
 
@@ -53,26 +53,26 @@ export const FollowPeopleDialog = ({
     if (isNil(target) || isRemoving) return;
     setRemoveError(null);
     startRemove(async () => {
-      try {
-        const result = await removeFollowerAction(target.userId);
-        if (result.success) {
-          isRemoved.current = true;
-          setIsConfirming(false);
-          setRemovedNotice(`${target.nickname}さんをフォロワーから外しました`);
-        } else if (isLoginExpired(result.error)) {
-          setIsConfirming(false);
-          openAuthPrompt(
-            createLoginExpiredRequest(REMOVE_FOLLOWER_FAILED_SUMMARY, {
-              isInputKept: false,
-            }),
-          );
-        } else {
-          setRemoveError(
-            saveFailureMessage(REMOVE_FOLLOWER_FAILED_SUMMARY, result.error),
-          );
-        }
-      } catch {
-        setRemoveError(UNKNOWN_SAVE_OUTCOME);
+      const result = await confirmRepeatableSave(() =>
+        removeFollowerAction(target.userId),
+      );
+      if (isNil(result)) {
+        setRemoveError(REMOVE_FOLLOWER_UNKNOWN_MESSAGE);
+      } else if (result.success) {
+        isRemoved.current = true;
+        setIsConfirming(false);
+        setRemovedNotice(`${target.nickname}さんをフォロワーから外しました`);
+      } else if (isLoginExpired(result.error)) {
+        setIsConfirming(false);
+        openAuthPrompt(
+          createLoginExpiredRequest(REMOVE_FOLLOWER_FAILED_SUMMARY, {
+            isInputKept: false,
+          }),
+        );
+      } else {
+        setRemoveError(
+          saveFailureMessage(REMOVE_FOLLOWER_FAILED_SUMMARY, result.error),
+        );
       }
     });
   };

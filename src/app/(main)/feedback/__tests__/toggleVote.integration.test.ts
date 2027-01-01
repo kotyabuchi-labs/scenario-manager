@@ -2,7 +2,7 @@ import { revalidatePath } from 'next/cache';
 import { ulid } from 'ulid';
 import { describe, expect, test, vi } from 'vitest';
 
-import { toggleVoteAction } from '../actions';
+import { setVoteAction } from '../actions';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
@@ -14,24 +14,26 @@ import {
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { ok } from '@/types/result';
 
 import type {
   NotificationIntegrationFixture,
   NotificationUser,
 } from '@/__tests__/helpers/integrationFixture';
 
-const TARGET = 'action:src/app/(main)/feedback/actions.ts#toggleVoteAction';
+const TARGET = 'action:src/app/(main)/feedback/actions.ts#setVoteAction';
 
 /** 投票した人（fixture の outsider）が1人いる投稿。 */
 const VOTED = { feedback: { status: 'NEW', vote: true } } as const;
 
-const toggle = (
+const vote = (
   { actors, journal }: NotificationIntegrationFixture,
   actor: NotificationUser | 'anonymous',
   feedbackId: string,
+  hasVoted = true,
 ) =>
   withIntegrationRequest(actors[actor], journal.ownerTag, () =>
-    toggleVoteAction(feedbackId),
+    setVoteAction(feedbackId, hasVoted),
   );
 
 /** 投稿の票数と、投票した人の ID。 */
@@ -72,10 +74,13 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
           const updatedAt = await readUpdatedAt();
           expect(updatedAt).toEqual(expect.any(String));
 
-          expect(await toggle(fixture, 'applicant', feedbackId)).toEqual({
-            success: true,
-            data: { hasVoted: true },
-          });
+          // 応答が途切れて同じ投票を送り直しても、取り消しにならず、票も増えない
+          expect(await vote(fixture, 'applicant', feedbackId)).toEqual(
+            ok(undefined),
+          );
+          expect(await vote(fixture, 'applicant', feedbackId)).toEqual(
+            ok(undefined),
+          );
           expect(await readVotes(feedbackId)).toEqual({
             count: 2,
             voters: [applicantId, outsiderId].sort(),
@@ -83,12 +88,17 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
           expect(vi.mocked(revalidatePath).mock.calls).toEqual([
             ['/feedback'],
             [`/feedback/${feedbackId}`],
+            ['/feedback'],
+            [`/feedback/${feedbackId}`],
           ]);
 
-          expect(await toggle(fixture, 'applicant', feedbackId)).toEqual({
-            success: true,
-            data: { hasVoted: false },
-          });
+          expect(await vote(fixture, 'applicant', feedbackId, false)).toEqual(
+            ok(undefined),
+          );
+          // 応答が途切れて同じ取り消しを送り直しても、投票に戻らない
+          expect(await vote(fixture, 'applicant', feedbackId, false)).toEqual(
+            ok(undefined),
+          );
           expect(await readVotes(feedbackId)).toEqual({
             count: 1,
             voters: [outsiderId],
@@ -136,7 +146,7 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
           const feedbackId = feedbackIdOf(fixture);
           const before = await readFeedbackRows(feedbackId);
 
-          expect(await toggle(fixture, 'anonymous', feedbackId)).toMatchObject({
+          expect(await vote(fixture, 'anonymous', feedbackId)).toMatchObject({
             success: false,
             error: { message: 'ログインが必要です' },
           });
@@ -170,13 +180,11 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
           const before = await readFeedbackRows(feedbackId);
           const unknownId = ulid();
 
-          expect(
-            await toggle(fixture, 'applicant', 'not-a-ulid'),
-          ).toMatchObject({
+          expect(await vote(fixture, 'applicant', 'not-a-ulid')).toMatchObject({
             success: false,
             error: { message: '無効なフィードバックIDです' },
           });
-          expect(await toggle(fixture, 'applicant', unknownId)).toMatchObject({
+          expect(await vote(fixture, 'applicant', unknownId)).toMatchObject({
             success: false,
           });
 
@@ -251,7 +259,7 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
           async (fixture, evidence) => {
             const feedbackId = feedbackIdOf(fixture);
             const { client, identity } = fixture.actors[variant];
-            const vote = {
+            const row = {
               feedback_id: feedbackId,
               user_id: identity.appUserId,
             };
@@ -267,10 +275,10 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
 
               // outsider の票だけが先に入っている
               const { error } = await (variant === 'outsider'
-                ? votes().delete().match(vote)
-                : votes().insert(vote));
+                ? votes().delete().match(row)
+                : votes().insert(row));
               expect(error?.code).toBe('42501');
-              expect(await toggle(fixture, variant, feedbackId)).toEqual({
+              expect(await vote(fixture, variant, feedbackId)).toEqual({
                 success: false,
                 error: { message: 'この投稿への投票は終了しました' },
               });
@@ -319,10 +327,9 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
           expect(await readFeedbackRows(feedbackId)).toEqual(before);
 
           // 画面からの操作は、2票目を作らずに票を消す
-          expect(await toggle(fixture, 'outsider', feedbackId)).toEqual({
-            success: true,
-            data: { hasVoted: false },
-          });
+          expect(await vote(fixture, 'outsider', feedbackId, false)).toEqual(
+            ok(undefined),
+          );
           expect(await readVotes(feedbackId)).toEqual({ count: 0, voters: [] });
           completeIntegrationCheck(evidence, TARGET, 'persist');
         },
@@ -349,7 +356,7 @@ describe.sequential('投票Actionの利用者JWT境界', () => {
         async (fixture, evidence) => {
           const feedbackId = feedbackIdOf(fixture);
           const applicantId = fixture.actors.applicant.identity.appUserId;
-          expect((await toggle(fixture, 'applicant', feedbackId)).success).toBe(
+          expect((await vote(fixture, 'applicant', feedbackId)).success).toBe(
             true,
           );
           expect((await readVotes(feedbackId)).count).toBe(2);

@@ -4,9 +4,13 @@ import { useId, useOptimistic, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 
 import { createCommentAction } from '../../actions';
-import { COMMENT_FAILED_MESSAGE, COMMENT_FAILED_SUMMARY } from '../../messages';
+import {
+  COMMENT_FAILED_MESSAGE,
+  COMMENT_UNCONFIRMED_MESSAGE,
+} from '../../messages';
 import { type CommentFormValues, commentFormSchema } from '../schema';
 import * as styles from './commentStyles';
 import { DetailLoadError } from './DetailLoadError';
@@ -21,9 +25,11 @@ import { Textarea } from '@/components/elements/textarea';
 import { useAuth } from '@/context';
 import { Roles } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
 import { parseTimestamp } from '@/lib/dateTime';
 import { formatCompactDateJst } from '@/lib/formatters';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { sendNewRow } from '@/lib/sendNewRow';
 
 import type { CommentWithUser } from '../../interface';
 
@@ -48,6 +54,8 @@ export const CommentSection = ({
   const submitButtonRef = useRef<HTMLButtonElement>(null);
   const [isPending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  /** 送れたかどうかが分からないコメント。同じ内容を送り直すときは同じ ID を使い、二重に足さない */
+  const unconfirmed = useRef<{ id: string; content: string } | null>(null);
   const hasLoadError = isNil(comments);
   const sortedComments = (comments ?? []).toSorted(
     (first, second) =>
@@ -104,22 +112,25 @@ export const CommentSection = ({
         },
       });
 
-      try {
-        const result = await createCommentAction(feedbackId, content);
-        if (result.success) {
-          removeDraft();
-        } else if (isLoginExpired(result.error)) {
-          setValue('content', content);
-          keepDraftForLogin(
-            COMMENT_FAILED_SUMMARY,
-            { content },
-            submitButtonRef,
-          );
-        } else {
-          restoreContent(content, result.error.message);
-        }
-      } catch {
-        restoreContent(content, COMMENT_FAILED_MESSAGE);
+      const firstId =
+        unconfirmed.current?.content === content
+          ? unconfirmed.current.id
+          : ulid();
+      const { id, result } = await sendNewRow(firstId, (commentId) =>
+        confirmRepeatableSave(() =>
+          createCommentAction(feedbackId, content, commentId),
+        ),
+      );
+      unconfirmed.current = result?.success ? null : { id, content };
+      if (isNil(result)) {
+        restoreContent(content, COMMENT_UNCONFIRMED_MESSAGE);
+      } else if (result.success) {
+        removeDraft();
+      } else if (isLoginExpired(result.error)) {
+        setValue('content', content);
+        keepDraftForLogin(COMMENT_FAILED_MESSAGE, { content }, submitButtonRef);
+      } else {
+        restoreContent(content, result.error.message);
       }
     });
   };

@@ -3,7 +3,7 @@ import { isNil } from 'ramda';
 
 import {
   setFavoriteForCurrentUserAction,
-  togglePlayedForCurrentUserAction,
+  setPlayedForCurrentUserAction,
 } from '../actions';
 import { getScenarioDetailSections } from '../sections';
 import { getScenarioDetailViewModel } from '../viewModel';
@@ -20,14 +20,14 @@ export const ScenarioDetailView = async ({ id }: ScenarioDetailViewProps) => {
 
   const sections = getScenarioDetailSections(viewModel.scenario);
   const onSetFavorite = setFavoriteForCurrentUserAction.bind(null, id);
-  const onTogglePlayed = togglePlayedForCurrentUserAction.bind(null, id);
+  const onSetPlayed = setPlayedForCurrentUserAction.bind(null, id);
 
   return (
     <ScenarioDetailPanel
       {...viewModel}
       sections={sections}
       onSetFavorite={onSetFavorite}
-      onTogglePlayed={onTogglePlayed}
+      onSetPlayed={onSetPlayed}
     />
   );
 };

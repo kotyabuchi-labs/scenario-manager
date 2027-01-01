@@ -176,7 +176,26 @@ describe('DiscordDmSection', () => {
     await waitFor(() => expect(dmSwitch).not.toBeChecked());
   });
 
-  it('通信が途切れて結果が返らないときも、元の設定に戻して、結果を確認できないことを表示する', async () => {
+  it(
+    '応答が途切れても、送り直して保存できれば、変えた設定のまま保存できたことを示す',
+    { meta: { criteria: ['settings.dm.answer-lost'] } },
+    async () => {
+      vi.mocked(updateDiscordDmPreference)
+        .mockRejectedValueOnce(new Error('Failed to fetch'))
+        .mockResolvedValue(ok(undefined));
+      const { user, dmSwitch, status } = setup(false);
+
+      await user.click(dmSwitch);
+
+      await waitFor(() => expect(status).not.toBeEmptyDOMElement());
+      expect(status).not.toHaveTextContent(/できませんでした/);
+      expect(dmSwitch).toBeChecked();
+      expect(updateDiscordDmPreference).toHaveBeenCalledTimes(2);
+      expect(updateDiscordDmPreference).toHaveBeenLastCalledWith(true);
+    },
+  );
+
+  it('送り直しても応答が無いときは、元の設定に戻して、確認できなかったことを表示する', async () => {
     vi.mocked(updateDiscordDmPreference).mockRejectedValue(
       new Error('Failed to fetch'),
     );
@@ -186,7 +205,7 @@ describe('DiscordDmSection', () => {
 
     await waitFor(() =>
       expect(status).toHaveTextContent(
-        '結果を確認できませんでした。ページを再読み込みして確かめてください',
+        'サーバーに接続できず、通知の設定を保存できたか確認できませんでした',
       ),
     );
     await waitFor(() => expect(dmSwitch).toBeChecked());
@@ -356,8 +375,13 @@ describe('Discord DM通知の種類ごとの設定', () => {
   );
 
   it(
-    '利用者を確認できなければその理由を、応答が返らなければ結果を確認できないことを、行に表示する',
-    { meta: { commonEvidence: ['settings-dm-kind-reason'] } },
+    '利用者を確認できなければその理由を、送り直しても応答が無ければ確認できなかったことを、行に表示する',
+    {
+      meta: {
+        criteria: ['settings.dm.no-answer'],
+        commonEvidence: ['settings-dm-kind-reason'],
+      },
+    },
     async () => {
       const { user } = setup(true);
       for (const name of KIND_NAMES) {
@@ -383,10 +407,10 @@ describe('Discord DM通知の種類ごとの設定', () => {
             async () => {
               throw new Error('Failed to fetch');
             },
-            '結果を確認できませんでした。ページを再読み込みして確かめてください',
+            'サーバーに接続できず、通知の設定を保存できたか確認できませんでした',
           ],
         ] as const) {
-          vi.mocked(updateDiscordDmKind).mockImplementationOnce(respond);
+          vi.mocked(updateDiscordDmKind).mockImplementation(respond);
           await user.click(input);
           await waitFor(() =>
             expect(rowOf(input).getByRole('alert')).toHaveTextContent(shown),
@@ -428,7 +452,9 @@ describe('Discord DM通知の種類ごとの設定', () => {
   /** 1つの種類のスイッチが、その種類の保存と結果の表示につながっていることを確かめる */
   const expectKindWiring = async (name: string, kind: DiscordDmKind) => {
     const response = Promise.withResolvers<SaveResult>();
-    vi.mocked(updateDiscordDmKind).mockReturnValueOnce(response.promise);
+    vi.mocked(updateDiscordDmKind)
+      .mockReturnValueOnce(response.promise)
+      .mockRejectedValue(new Error('Failed to fetch'));
     const { user } = setup(true);
     const input = kindSwitch(name);
 
@@ -443,7 +469,7 @@ describe('Discord DM通知の種類ごとの設定', () => {
     response.reject(new Error('Failed to fetch'));
     await waitFor(() =>
       expect(rowOf(input).getByRole('alert')).toHaveTextContent(
-        '結果を確認できませんでした',
+        'サーバーに接続できず、通知の設定を保存できたか確認できませんでした',
       ),
     );
     await waitFor(() => expect(input).toBeChecked());

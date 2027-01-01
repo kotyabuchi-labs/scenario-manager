@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ChannelTemplateShare）
-- 関連する計画: session-channel-template（41a14a7）
+- 関連する計画: session-channel-template（41a14a7）、resend-in-background（dafbdf5a）
 
 ## 1. 目的
 
@@ -124,6 +124,28 @@
   kind: behavior
   status: active
   statement: 追加に失敗すると、内容の表示を保ったまま失敗したことが表示され、もう一度追加できる
+- id: profile.channel-templates-share.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 操作を送ったあとに通信が途切れて応答を受け取れないと、待っている間の表示のまま同じ操作を裏で送り直し、済んでいればいつもの成功の表示になる
+  conditions:
+    - id: publish
+      expectation: 共有の開始が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: stop
+      expectation: 共有の停止が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: import
+      expectation: テンプレートの追加が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+- id: profile.channel-templates-share.error.no-answer
+  kind: behavior
+  status: active
+  statement: 送り直しても応答を受け取れないと、「サーバーに接続できず、（操作）できたか確認できませんでした」と表示され、もう一度実行できる
+  conditions:
+    - id: publish
+      expectation: スイッチがオフに戻り、「サーバーに接続できず、テンプレートを共有できたか確認できませんでした」と表示され、もう一度試せる
+    - id: stop
+      expectation: 確認のダイアログに「サーバーに接続できず、共有を止められたか確認できませんでした」と表示され、もう一度試せる
+    - id: import
+      expectation: 内容の表示を保ったまま「サーバーに接続できず、テンプレートを追加できたか確認できませんでした」と表示され、もう一度追加できる
 ```
 
 ## 8. 非機能要件

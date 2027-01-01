@@ -78,9 +78,14 @@ export default async function AvailabilityPage({
   async function saveTimeBlocksServerAction(
     timeBlocks: AvailabilityTimeBlockInput[],
     lastSavedAt: LastSavedAt,
+    isResend: boolean,
   ) {
     'use server';
-    return saveAvailabilityTimeBlocksAction(id, { timeBlocks, lastSavedAt });
+    return saveAvailabilityTimeBlocksAction(
+      id,
+      { timeBlocks, lastSavedAt },
+      isResend,
+    );
   }
 
   return (

@@ -22,6 +22,7 @@ import { createSessionAction } from '@/app/(main)/sessions/new/actions';
 import { sessionFormSchema } from '@/app/(main)/sessions/new/schema';
 import { deleteChannelTemplateAction } from '@/app/(main)/settings/channel-templates/actions';
 import { countTemplateSessions } from '@/app/(main)/settings/channel-templates/adapter';
+import { ok } from '@/types/result';
 
 import type { ScenarioSearchIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 import type { Actor } from '@/__tests__/helpers/sessionsIntegration';
@@ -472,9 +473,14 @@ describe.sequential('セッションに選ばれているチャンネル構成',
           const own = await templateOf('creator-only', 'いつもの卓');
           const others = await templateOf('outsider', 'よその卓');
           const sessionName = `作成 ${ulid()}`;
-          const create = (channelTemplateId: string) =>
-            as('creator-only', () =>
+          const create = (
+            channelTemplateId: string,
+            sessionId = ulid(),
+            operator: 'creator-only' | 'outsider' = 'creator-only',
+          ) =>
+            as(operator, () =>
               createSessionAction(
+                sessionId,
                 sessionFormSchema.parse({
                   sessionName,
                   sessionDescription: '遊びましょう',
@@ -495,17 +501,41 @@ describe.sequential('セッションに選ばれているチャンネル構成',
             expect(rejected).toEqual([]);
 
             for (const templateId of [own, 'text_only', 'standard']) {
-              const result = await create(templateId);
+              const sessionId = ulid();
+              const result = await create(templateId, sessionId);
               if (!result.success) throw new Error(result.error.message);
               const view = await as('creator-only', () =>
-                loadSessionDetailView(result.data.gameSessionId),
+                loadSessionDetailView(sessionId),
               );
               if (!view.success) throw view.error;
               expect(view.data.channelTemplate).toMatchObject({
                 status: 'selectable',
                 templateId,
               });
+
+              // 応答が届かずに送り直しても増えず、ほかの利用者の作成には使われない
+              expect(await create(templateId, sessionId)).toEqual(
+                ok(undefined),
+              );
+              expect(
+                await create('standard', sessionId, 'outsider'),
+              ).toMatchObject({ success: false, error: { isIdTaken: true } });
+              const { data: saved } = await admin
+                .from('game_sessions')
+                .select('created_by_id')
+                .eq('game_session_id', sessionId);
+              expect(saved).toEqual([
+                {
+                  created_by_id:
+                    fixture.actors['creator-only'].identity.appUserId,
+                },
+              ]);
             }
+            const { data: all } = await admin
+              .from('game_sessions')
+              .select('game_session_id')
+              .eq('session_name', sessionName);
+            expect(all).toHaveLength(3);
             completeIntegrationCheck(evidence, GET, 'response');
           } finally {
             const { error } = await admin

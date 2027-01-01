@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { isNil } from 'ramda';
 
 import { setTemplateSharedAction } from '../actions';
 import { TEMPLATE_UNSHARE_FAILED_MESSAGE } from '../messages';
@@ -11,7 +12,8 @@ import { useLoginExpiredPrompt } from '@/components/blocks/AuthPrompt';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { Badge } from '@/components/elements/badge';
 import { formatShareId } from '@/lib/channelTemplates/shareId';
-import { isLoginExpired, UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 type StopSharingDialogProps = {
   templateId: string;
@@ -40,20 +42,20 @@ export const StopSharingDialog = ({
     if (isPending) return;
     setError(null);
     startTransition(async () => {
-      try {
-        const result = await setTemplateSharedAction(templateId, false);
-        if (result.success) {
-          onStopped();
-        } else if (isLoginExpired(result.error)) {
-          onLoginExpired();
-          showLoginExpired(TEMPLATE_UNSHARE_FAILED_MESSAGE);
-        } else {
-          setError(
-            describeFailure(TEMPLATE_UNSHARE_FAILED_MESSAGE, result.error),
-          );
-        }
-      } catch {
-        setError(UNKNOWN_SAVE_OUTCOME);
+      const result = await confirmRepeatableSave(() =>
+        setTemplateSharedAction(templateId, false),
+      );
+      if (isNil(result)) {
+        setError(unconfirmedMessage('共有を止められた'));
+      } else if (result.success) {
+        onStopped();
+      } else if (isLoginExpired(result.error)) {
+        onLoginExpired();
+        showLoginExpired(TEMPLATE_UNSHARE_FAILED_MESSAGE);
+      } else {
+        setError(
+          describeFailure(TEMPLATE_UNSHARE_FAILED_MESSAGE, result.error),
+        );
       }
     });
   };

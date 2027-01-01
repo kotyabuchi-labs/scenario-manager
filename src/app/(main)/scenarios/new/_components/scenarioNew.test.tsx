@@ -76,7 +76,8 @@ vi.mock('@/lib/image', () => ({ resizeImage: async (file: File) => file }));
 // 1つの test の中で画面を何度か作り直すものもあるので、余裕を持たせる。
 vi.setConfig({ testTimeout: 60_000 });
 
-const SCENARIO_ID = '01KD0000000000000000000001';
+/** 最後に登録したシナリオの、画面が決めた ID */
+const sentId = () => vi.mocked(adapter.createScenario).mock.lastCall?.[0];
 const PREVIEW_URL = 'blob:http://localhost/cover';
 const IMAGE_REJECTED =
   'JPEG・PNG・WebP・GIF形式の5MB以下の画像を選んでください';
@@ -93,9 +94,7 @@ const setUp = () => {
   vi.mocked(adapter.getAllTags).mockResolvedValue(ok(tags));
   vi.mocked(adapter.checkScenarioNameDuplicate).mockResolvedValue(ok(null));
   vi.mocked(adapter.checkDistributeUrlDuplicate).mockResolvedValue(ok(null));
-  vi.mocked(adapter.createScenario).mockResolvedValue(
-    ok({ scenarioId: SCENARIO_ID }),
-  );
+  vi.mocked(adapter.createScenario).mockResolvedValue(ok(undefined));
   // jsdom には無いので足す。
   URL.createObjectURL = vi.fn(() => PREVIEW_URL);
   URL.revokeObjectURL = vi.fn();
@@ -505,13 +504,15 @@ describe('登録', () => {
       await user.click(submit());
       expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
       expect(adapter.createScenario).toHaveBeenCalledExactlyOnceWith(
+        expect.any(String),
+        'viewer',
         expect.objectContaining({
           name: '深海より還る声',
           scenarioSystemId: 'coc7',
           handoutType: 'SECRET',
         }),
       );
-      expect(push).toHaveBeenCalledExactlyOnceWith(`/scenarios/${SCENARIO_ID}`);
+      expect(push).toHaveBeenCalledExactlyOnceWith(`/scenarios/${sentId()}`);
     },
   );
 
@@ -519,7 +520,7 @@ describe('登録', () => {
     '応答が返るまでボタンを「登録中...」にして、もう一度送らせない',
     { meta: { criteria: ['scenarios.new.submit.no-double-submit'] } },
     async () => {
-      const response = Promise.withResolvers<Result<{ scenarioId: string }>>();
+      const response = Promise.withResolvers<Result<void>>();
       vi.mocked(adapter.createScenario).mockReturnValue(response.promise);
       const user = await openForm();
       await fillRequired(user);
@@ -530,7 +531,7 @@ describe('登録', () => {
       expect(pending).toHaveAttribute('aria-disabled', 'true');
       await user.click(pending);
       await user.type(textbox('シナリオ名'), '{Enter}');
-      await act(async () => response.resolve(ok({ scenarioId: SCENARIO_ID })));
+      await act(async () => response.resolve(ok(undefined)));
       await waitFor(() => expect(push).toHaveBeenCalled());
       expect(adapter.createScenario).toHaveBeenCalledTimes(1);
       expect(submit()).toBeEnabled();
@@ -581,7 +582,7 @@ describe('登録の失敗', () => {
           );
           await waitFor(() =>
             expect(push).toHaveBeenCalledExactlyOnceWith(
-              `/scenarios/${SCENARIO_ID}`,
+              `/scenarios/${sentId()}`,
             ),
           );
         },
@@ -633,6 +634,49 @@ describe('登録の失敗', () => {
     },
   );
 
+  it('応答を受け取れないまま同じ入力で登録し直すと、画像を送り直さず、同じ ID と画像で送る', async () => {
+    serveUploadRoute();
+    vi.mocked(adapter.createScenario).mockRejectedValue(new Error('切断'));
+    const user = await openForm();
+    await fillRequired(user);
+    await chooseImage(user, imageFile('image/png'));
+    await user.click(submit());
+    const unknown =
+      'サーバーに接続できず、シナリオを登録できたか確認できませんでした';
+    expect(await screen.findByText(unknown)).toBeVisible();
+    const [first] = vi.mocked(adapter.createScenario).mock.calls;
+
+    vi.mocked(adapter.createScenario)
+      .mockClear()
+      .mockResolvedValue(ok(undefined));
+    await user.click(await screen.findByRole('button', { name: '登録する' }));
+    expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
+    expect(vi.mocked(adapter.createScenario).mock.calls).toEqual([first]);
+    expect(first?.[2].scenarioImageUrl).toBeTruthy();
+    expect(put).toHaveBeenCalledOnce();
+  });
+
+  it('応答を受け取れないまま画像だけを替えて登録し直すと、新しい画像を送り、新しい登録にする', async () => {
+    serveUploadRoute();
+    vi.mocked(adapter.createScenario).mockRejectedValue(new Error('切断'));
+    const user = await openForm();
+    await fillRequired(user);
+    await chooseImage(user, imageFile('image/png'));
+    await user.click(submit());
+    expect(await screen.findByText(/登録できたか確認できません/)).toBeVisible();
+    const first = sentId();
+
+    vi.mocked(adapter.createScenario).mockResolvedValue(ok(undefined));
+    await user.click(
+      screen.getByRole('button', { name: 'サムネイル画像を外す' }),
+    );
+    await chooseImage(user, imageFile('image/png'));
+    await user.click(await screen.findByRole('button', { name: '登録する' }));
+    expect(await screen.findByText('シナリオを登録しました')).toBeVisible();
+    expect(put).toHaveBeenCalledTimes(2);
+    expect(sentId()).not.toBe(first);
+  });
+
   it(
     '登録し直すと前の失敗が消え、また失敗しても1つだけ出て、登録できたら成功だけを知らせる',
     { meta: { criteria: ['common.notice.retry-replaces#scenario-create'] } },
@@ -646,7 +690,7 @@ describe('登録の失敗', () => {
       const failure = 'シナリオを登録できませんでした';
       expect(await screen.findByText(failure)).toBeVisible();
 
-      const retry = Promise.withResolvers<Result<{ scenarioId: string }>>();
+      const retry = Promise.withResolvers<Result<void>>();
       vi.mocked(adapter.createScenario).mockReturnValueOnce(retry.promise);
       await user.click(await screen.findByRole('button', { name: '登録する' }));
       await waitFor(() =>
@@ -944,6 +988,8 @@ describe('入力の検証', () => {
           await user.click(submit());
           await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
           expect(adapter.createScenario).toHaveBeenCalledExactlyOnceWith(
+            expect.any(String),
+            'viewer',
             expect.objectContaining({ author }),
           );
         },
@@ -970,6 +1016,8 @@ describe('入力の検証', () => {
           await user.click(submit());
           await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
           expect(adapter.createScenario).toHaveBeenCalledExactlyOnceWith(
+            expect.any(String),
+            'viewer',
             expect.objectContaining({ description }),
           );
         },

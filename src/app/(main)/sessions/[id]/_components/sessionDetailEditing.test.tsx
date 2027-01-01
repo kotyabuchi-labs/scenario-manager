@@ -156,6 +156,7 @@ describe('基本情報の編集', () => {
         id,
         mockSession.updatedAt,
         expect.objectContaining(changed),
+        false,
       );
 
       await detail.refresh(changed);
@@ -596,13 +597,14 @@ describe('会場・ツールのリンクの編集', () => {
           expect(upsertLinkAction).toHaveBeenLastCalledWith(
             id,
             expect.objectContaining({ linkType: value, url, label }),
+            expect.any(String),
           ),
         );
         expect(linkNames()).toEqual(['本番の部屋', label || type]);
 
         const added = { ...link, linkId: 'new', linkType: value, url, label };
         await detail.refresh({ links: [link, added] });
-        await save.respond(ok(added));
+        await save.respond(ok(undefined));
         await waitFor(() => expect(dialog).not.toBeInTheDocument());
         expect(linkNames()).toEqual(['本番の部屋', label || type]);
       }
@@ -626,10 +628,14 @@ describe('会場・ツールのリンクの編集', () => {
       await fill(user, dialog, saved);
       await user.click(within(dialog).getByRole('button', { name: '更新' }));
       await waitFor(() =>
-        expect(upsertLinkAction).toHaveBeenCalledExactlyOnceWith(id, {
-          linkId: link.linkId,
-          ...saved,
-        }),
+        expect(upsertLinkAction).toHaveBeenCalledExactlyOnceWith(
+          id,
+          {
+            linkId: link.linkId,
+            ...saved,
+          },
+          null,
+        ),
       );
       expect(linkNames()).toEqual(['予備の部屋']);
       expect(
@@ -638,7 +644,7 @@ describe('会場・ツールのリンクの編集', () => {
       expect(tools().getByText('その他 ・ example.com')).toBeInTheDocument();
 
       await detail.refresh({ links: [{ ...link, ...saved }] });
-      await save.respond(ok({ ...link, ...saved }));
+      await save.respond(ok(undefined));
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
       expect(linkNames()).toEqual(['予備の部屋']);
     },

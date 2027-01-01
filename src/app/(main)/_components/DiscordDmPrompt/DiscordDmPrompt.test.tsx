@@ -106,10 +106,13 @@ describe('DiscordDmPrompt', () => {
         await user.click(answerButton(name));
 
         await expectClosed();
-        expect(answerDiscordDm).toHaveBeenLastCalledWith({
-          viewerId: 'user-1',
-          enabled,
-        });
+        expect(answerDiscordDm).toHaveBeenLastCalledWith(
+          {
+            viewerId: 'user-1',
+            enabled,
+          },
+          false,
+        );
         unmount();
       }
     },
@@ -157,7 +160,11 @@ describe('DiscordDmPrompt', () => {
 
   it(
     'DBの失敗でも通信の失敗でも、確認に留まって失敗を知らせ、もう一度答えられる',
-    { meta: { criteria: ['auth.dm.existing-save-failure'] } },
+    {
+      meta: {
+        criteria: ['auth.dm.existing-save-failure', 'auth.dm.no-answer'],
+      },
+    },
     async () => {
       const { user } = await setup();
 
@@ -170,25 +177,43 @@ describe('DiscordDmPrompt', () => {
       );
       expect(queryDialog()).toBeVisible();
 
-      vi.mocked(answerDiscordDm).mockRejectedValueOnce(new Error('network'));
+      vi.mocked(answerDiscordDm).mockRejectedValue(new Error('network'));
       await user.click(await screen.findByRole('button', { name: '受け取る' }));
       await waitFor(() =>
         expect(screen.getByRole('alert')).toHaveTextContent(
-          '回答を保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みしてください',
+          'サーバーに接続できず、回答を保存できたか確認できませんでした',
         ),
       );
       expect(queryDialog()).toBeVisible();
 
+      vi.mocked(answerDiscordDm).mockReset().mockResolvedValue(ok(undefined));
       await user.click(
         await screen.findByRole('button', { name: '受け取らない' }),
       );
       await expectClosed();
       expect(refresh).not.toHaveBeenCalled();
-      expect(answerDiscordDm).toHaveBeenCalledTimes(3);
-      expect(answerDiscordDm).toHaveBeenLastCalledWith({
-        viewerId: 'user-1',
-        enabled: false,
-      });
+      expect(answerDiscordDm).toHaveBeenCalledExactlyOnceWith(
+        { viewerId: 'user-1', enabled: false },
+        false,
+      );
+    },
+  );
+
+  it(
+    '応答が途切れたら、同じ回答を裏で送り直し、保存できれば確認を閉じる',
+    { meta: { criteria: ['auth.dm.answer-lost'] } },
+    async () => {
+      const { user } = await setup();
+      vi.mocked(answerDiscordDm).mockRejectedValueOnce(new Error('network'));
+
+      await user.click(answerButton('受け取る'));
+
+      await expectClosed();
+      const answer = { viewerId: 'user-1', enabled: true };
+      expect(vi.mocked(answerDiscordDm).mock.calls).toEqual([
+        [answer, false],
+        [answer, true],
+      ]);
     },
   );
 

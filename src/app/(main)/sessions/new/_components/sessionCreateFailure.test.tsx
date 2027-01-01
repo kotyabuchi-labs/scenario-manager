@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isNil } from 'ramda';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -15,6 +22,7 @@ import { SessionFormContainer } from './SessionFormContainer';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { idTakenError } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
 import { err, ok } from '@/types/result';
 
@@ -51,13 +59,15 @@ const INPUT = {
   scheduleCandidates: undefined,
 };
 const FAILED = 'セッションを作成できませんでした';
-const created = ok({ gameSessionId: '01KD0000000000000000000001' });
+const UNKNOWN =
+  'サーバーに接続できず、セッションを作成できたか確認できませんでした';
+const created = ok(undefined);
 
 const setUp = () => {
   vi.resetAllMocks();
   searchedUsers.mockResolvedValue({ data: [member], error: null });
   vi.mocked(getCurrentUserId).mockResolvedValue(ok('viewer'));
-  vi.mocked(createSession).mockResolvedValue(created as never);
+  vi.mocked(createSession).mockResolvedValue(created);
 };
 beforeEach(setUp);
 const forEachCase = createForEachCase({ setUp, tearDown: () => {} });
@@ -68,14 +78,6 @@ const failures = [
       vi
         .mocked(createSession)
         .mockResolvedValueOnce(err(new Error('violates check constraint'))),
-    FAILED,
-  ],
-  // 応答が届かなかったとき
-  [
-    () =>
-      vi
-        .mocked(createSession)
-        .mockRejectedValueOnce(new Error('violates check constraint')),
     FAILED,
   ],
   [
@@ -92,7 +94,7 @@ const failures = [
 
 it('応答が返るまで、ボタンを押しても入力欄で Enter を押しても、もう一度送らせない', async () => {
   const response = Promise.withResolvers<typeof created>();
-  vi.mocked(createSession).mockReturnValue(response.promise as never);
+  vi.mocked(createSession).mockReturnValue(response.promise);
   const user = userEvent.setup();
   render(
     <JotaiProvider>
@@ -198,10 +200,11 @@ it(
       );
       await waitFor(() =>
         expect(push).toHaveBeenCalledExactlyOnceWith(
-          '/sessions/01KD0000000000000000000001',
+          `/sessions/${vi.mocked(createSession).mock.lastCall?.[0]}`,
         ),
       );
       expect(createSession).toHaveBeenLastCalledWith(
+        expect.any(String),
         expect.objectContaining({
           sessionName: filledSessionValues.sessionName,
           scenarioId: scenarioFixture.scenarioId,
@@ -213,3 +216,96 @@ it(
       );
     }),
 );
+
+/** 入力の済んだ作成画面を開き、作成のボタンを返す。 */
+const openFilled = () => {
+  const user = userEvent.setup();
+  render(
+    <JotaiProvider>
+      <SystemMessage />
+      <SessionFormContainer
+        ownTemplates={[]}
+        systems={mockSystems}
+        currentUserId="viewer"
+        creatorName="あかね"
+        defaultValues={INPUT}
+      />
+    </JotaiProvider>,
+  );
+  const submit = async () =>
+    user.click(await screen.findByRole('button', { name: 'セッションを作成' }));
+  return { user, submit };
+};
+const sentIds = () => vi.mocked(createSession).mock.calls.map(([id]) => id);
+const lost = () => Promise.reject(new TypeError('Failed to fetch'));
+
+it(
+  '応答を受け取れないと、作成中のまま同じ ID で送り直し、届いた応答のとおりに表示する',
+  { meta: { criteria: ['sessions.new.error.answer-lost'] } },
+  async () => {
+    const answers = [
+      [created, 'セッションを作成しました'],
+      [err(new Error('violates check constraint')), FAILED],
+    ] as const;
+    for (const [answer, message] of answers) {
+      setUp();
+      const retry =
+        Promise.withResolvers<Awaited<ReturnType<typeof createSession>>>();
+      vi.mocked(createSession)
+        .mockImplementationOnce(lost)
+        .mockReturnValueOnce(retry.promise);
+      const { submit } = openFilled();
+      await submit();
+      await waitFor(() => expect(createSession).toHaveBeenCalledTimes(2));
+
+      expect(screen.getByRole('button', { name: /作成中/ })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(screen.queryByText(UNKNOWN)).toBeNull();
+      await act(async () => retry.resolve(answer));
+      expect(await screen.findByText(message)).toBeVisible();
+      expect(new Set(sentIds()).size).toBe(1);
+      cleanup();
+    }
+  },
+);
+
+it(
+  '送り直しても応答が無いと、入力を残して確認できなかったことを出す。同じ入力なら同じ ID で、変えたら新しい ID で送る',
+  { meta: { criteria: ['sessions.new.error.no-answer'] } },
+  async () => {
+    vi.mocked(createSession).mockImplementation(lost);
+    const { user, submit } = openFilled();
+    await submit();
+    expect(await screen.findByText(UNKNOWN)).toBeVisible();
+    const title = screen.getByRole('textbox', { name: 'セッション名' });
+    expect(title).toHaveValue(filledSessionValues.sessionName);
+    expect(push).not.toHaveBeenCalled();
+
+    // 失敗の応答が届いても、途切れた1回目が済んでいないとは限らない
+    vi.mocked(createSession).mockResolvedValue(err(new Error('失敗')));
+    await submit();
+    expect(await screen.findByText(FAILED)).toBeVisible();
+    await submit();
+    await waitFor(() => expect(createSession).toHaveBeenCalledTimes(5));
+    expect(new Set(sentIds()).size).toBe(1);
+
+    vi.mocked(createSession).mockResolvedValue(created);
+    await user.type(title, '（改）');
+    await submit();
+    await waitFor(() => expect(push).toHaveBeenCalledOnce());
+    expect(new Set(sentIds()).size).toBe(2);
+  },
+);
+
+it('ID がほかのセッションと重なっていたら、知らせずに新しい ID で作成する', async () => {
+  vi.mocked(createSession).mockResolvedValueOnce(err(idTakenError()));
+  const { submit } = openFilled();
+  await submit();
+
+  expect(await screen.findByText('セッションを作成しました')).toBeVisible();
+  const ids = sentIds();
+  expect(new Set(ids).size).toBe(2);
+  expect(push).toHaveBeenCalledExactlyOnceWith(`/sessions/${ids[1]}`);
+});

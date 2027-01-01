@@ -1,3 +1,4 @@
+import { ulid } from 'ulid';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cancelSession } from '../../participantAdapter';
@@ -77,17 +78,7 @@ beforeEach(() => {
   vi.mocked(updateCharacterSheetUrl).mockResolvedValue(ok(undefined));
   vi.mocked(updateSessionBasicInfo).mockResolvedValue(ok(undefined));
   vi.mocked(updateSessionMemo).mockResolvedValue(ok(undefined));
-  vi.mocked(upsertSessionLink).mockResolvedValue(
-    ok({
-      linkId: 'link-1',
-      sessionId: id,
-      linkType: 'OTHER',
-      url: 'https://example.com/',
-      label: null,
-      createdAt: updatedAt,
-      updatedAt,
-    }),
-  );
+  vi.mocked(upsertSessionLink).mockResolvedValue(ok(undefined));
 });
 
 const savedCount = () =>
@@ -119,12 +110,16 @@ const saveInfo = (changed: Partial<SessionBasicInfoValues>) =>
     ...changed,
   });
 const saveLink = (changed: Partial<SessionLinkValues>) =>
-  upsertLinkAction(id, {
-    linkType: 'OTHER',
-    url: 'https://example.com/',
-    label: '資料',
-    ...changed,
-  });
+  upsertLinkAction(
+    id,
+    {
+      linkType: 'OTHER',
+      url: 'https://example.com/',
+      label: '資料',
+      ...changed,
+    },
+    ulid(),
+  );
 
 describe('セッション詳細の保存で、サーバーが受け付ける入力の範囲', () => {
   it(

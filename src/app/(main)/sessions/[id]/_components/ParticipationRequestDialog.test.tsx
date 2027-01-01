@@ -101,9 +101,13 @@ describe('ParticipationRequestDialog', () => {
     expect(await dialog.findByRole('alert')).toHaveTextContent(
       '参加を申請できませんでした',
     );
-    expect(applyToSessionAction).toHaveBeenCalledExactlyOnceWith(sessionId, {
-      participantType: 'SPECTATOR',
-      applicationMessage: '',
-    });
+    expect(applyToSessionAction).toHaveBeenCalledExactlyOnceWith(
+      sessionId,
+      {
+        participantType: 'SPECTATOR',
+        applicationMessage: '',
+      },
+      false,
+    );
   });
 });

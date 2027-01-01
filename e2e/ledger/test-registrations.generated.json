@@ -10723,6 +10723,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-basic-info-conflict.spec.ts",
+      "titlePath": [
+        "ほかの人が先に編集していたとき、確認してから入力を捨てて最新の内容を読み込める"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-basic-info-conflict.spec.ts\",[\"ほかの人が先に編集していたとき、確認してから入力を捨てて最新の内容を読み込める\"],0]",
+      "profile": "storybook",
+      "fingerprint": "452c2d0cecb4652322ecacba09f8ec296159775d14ec7225d8e46f7236af9912",
+      "serialGroup": null,
+      "caseId": "storybook-session-basic-info-conflict",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/session-channel-delete.spec.ts",
       "titlePath": [
         "チャンネルの削除を確認からキーボードだけで行え、失敗も完了も読み上げられる"

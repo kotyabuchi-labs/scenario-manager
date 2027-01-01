@@ -723,11 +723,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "保存の応答を受け取れないとき、入力を保ったまま、結果を確認できなかったことと、詳細を開いて確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、更新できたか確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "scenario-edit-unknown"
@@ -847,7 +847,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/RouteError/RouteError.tsx"
@@ -957,7 +957,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/blocks/RouteError/RouteError.tsx"

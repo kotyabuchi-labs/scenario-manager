@@ -391,11 +391,6 @@ export const rejectPendingApplications = async (
     if (!isNil(error) || isNil(rejectedCount)) {
       return err(new Error(error?.message ?? '拒否した件数を読めませんでした'));
     }
-    if (rejectedCount === 0) {
-      return err(
-        userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PENDING_APPLICATIONS),
-      );
-    }
     return ok(rejectedCount);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));

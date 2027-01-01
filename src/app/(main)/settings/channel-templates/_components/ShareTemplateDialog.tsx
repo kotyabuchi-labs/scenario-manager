@@ -14,7 +14,8 @@ import { useLoginExpiredPrompt } from '@/components/blocks/AuthPrompt';
 import { LabeledSwitch } from '@/components/blocks/LabeledSwitch';
 import { Badge } from '@/components/elements/badge';
 import { Modal } from '@/components/elements/modal';
-import { isLoginExpired, UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 type ShareTemplateDialogProps = {
   templateId: string;
@@ -51,20 +52,18 @@ export const ShareTemplateDialog = ({
     }
     startTransition(async () => {
       setIsShared(true);
-      try {
-        const result = await setTemplateSharedAction(templateId, true);
-        if (result.success) {
-          onShareIdChange(result.data.shareId);
-        } else if (isLoginExpired(result.error)) {
-          onOpenChange({ open: false });
-          showLoginExpired(TEMPLATE_SHARE_FAILED_MESSAGE);
-        } else {
-          setError(
-            describeFailure(TEMPLATE_SHARE_FAILED_MESSAGE, result.error),
-          );
-        }
-      } catch {
-        setError(UNKNOWN_SAVE_OUTCOME);
+      const result = await confirmRepeatableSave(() =>
+        setTemplateSharedAction(templateId, true),
+      );
+      if (isNil(result)) {
+        setError(unconfirmedMessage('テンプレートを共有できた'));
+      } else if (result.success) {
+        onShareIdChange(result.data.shareId);
+      } else if (isLoginExpired(result.error)) {
+        onOpenChange({ open: false });
+        showLoginExpired(TEMPLATE_SHARE_FAILED_MESSAGE);
+      } else {
+        setError(describeFailure(TEMPLATE_SHARE_FAILED_MESSAGE, result.error));
       }
     });
   };

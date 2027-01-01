@@ -50,9 +50,7 @@ describe('updateScenarioAction', () => {
   });
 
   it('保存し、使わなくなった前の画像だけを後片付けする', async () => {
-    expect(await updateScenarioAction(ID, VALUES)).toEqual(
-      ok({ scenarioId: ID }),
-    );
+    expect(await updateScenarioAction(ID, VALUES)).toEqual(ok(undefined));
     expect(adapter.updateScenario).toHaveBeenCalledExactlyOnceWith(ID, VALUES);
     expect(deleteUnusedScenarioImage).toHaveBeenCalledExactlyOnceWith(
       'https://example.com/old.png',

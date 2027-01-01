@@ -20,7 +20,6 @@ import { ParticipantsSection } from './ParticipantsSection';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
-import { UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
 import { err, ok } from '@/types/result';
 
 import type { ComponentProps } from 'react';
@@ -238,6 +237,7 @@ describe('PC 番号の欄', () => {
           base: saved({ 雨宮: 2, kuro: 1 }),
           slots: saved({ 雨宮: 2, kuro: 1, 潮見: 3 }),
         },
+        false,
       );
       await finishSave();
     },
@@ -258,6 +258,7 @@ describe('PC 番号の欄', () => {
       expect(savePlayerSlotsAction).toHaveBeenCalledExactlyOnceWith(
         'session-1',
         { base: saved({ 雨宮: 2, kuro: 1 }), slots: saved({ kuro: 1 }) },
+        false,
       );
       await finishSave();
     },
@@ -281,10 +282,14 @@ describe('PC 番号の欄', () => {
       await waitFor(() =>
         expect(savePlayerSlotsAction).toHaveBeenCalledTimes(2),
       );
-      expect(savePlayerSlotsAction).toHaveBeenLastCalledWith('session-1', {
-        base: saved({ 雨宮: 2, kuro: 1, 潮見: 3 }),
-        slots: saved({ 雨宮: 4, kuro: 1, 潮見: 3 }),
-      });
+      expect(savePlayerSlotsAction).toHaveBeenLastCalledWith(
+        'session-1',
+        {
+          base: saved({ 雨宮: 2, kuro: 1, 潮見: 3 }),
+          slots: saved({ 雨宮: 4, kuro: 1, 潮見: 3 }),
+        },
+        false,
+      );
     },
   );
 });
@@ -338,6 +343,7 @@ describe('PC 番号の重なり', () => {
           base: saved({ 雨宮: 2, kuro: 1 }),
           slots: saved({ 雨宮: 1, kuro: 2 }),
         },
+        false,
       );
     },
   );
@@ -416,17 +422,52 @@ describe('PC 番号を保存できないとき', () => {
   );
 
   it(
-    '応答を受け取れないと、最後に保存した番号に戻し、読み込み直して確かめる案内を出す',
-    { meta: { commonEvidence: ['session-player-slots-unknown'] } },
+    '応答を受け取れないと、最後に保存した番号に戻し、結果が分からないことを伝える',
+    {
+      meta: {
+        criteria: ['sessions.pc-numbers.error.no-answer'],
+        commonEvidence: ['session-player-slots-unknown'],
+      },
+    },
     async () => {
-      vi.mocked(savePlayerSlotsAction).mockRejectedValueOnce(
+      vi.mocked(savePlayerSlotsAction).mockRejectedValue(
         new Error('fetch failed'),
       );
       render(<Section />);
       await choose('潮見', /^PC3/);
-      expect(await screen.findByText(UNKNOWN_SAVE_OUTCOME)).toBeVisible();
+      expect(
+        await screen.findByText(
+          'サーバーに接続できず、PC番号を保存できたか確認できませんでした',
+        ),
+      ).toBeVisible();
       expect(document.body).not.toHaveTextContent('fetch failed');
       await waitFor(() => expect(slotSelect('潮見')).toHaveTextContent('自動'));
+    },
+  );
+
+  it(
+    '応答が途切れても、送り直しで成功の応答が届けば、選んだ番号のまま失敗を知らせない',
+    { meta: { criteria: ['sessions.pc-numbers.error.answer-lost'] } },
+    async () => {
+      const resent = Promise.withResolvers<void>();
+      vi.mocked(savePlayerSlotsAction)
+        .mockRejectedValueOnce(new Error('fetch failed'))
+        .mockImplementationOnce(async () => {
+          await resent.promise;
+          return ok(undefined);
+        });
+      render(<Section />);
+      await choose('潮見', /^PC3/);
+      await waitFor(() =>
+        expect(savePlayerSlotsAction).toHaveBeenCalledTimes(2),
+      );
+      expect(slotSelect('潮見')).toHaveTextContent('PC3');
+      const [first = [], second = []]: unknown[][] = vi.mocked(
+        savePlayerSlotsAction,
+      ).mock.calls;
+      expect(second).toEqual([...first.slice(0, -1), true]);
+      await act(async () => resent.resolve());
+      expect(screen.queryByText(/ませんでした/)).toBeNull();
     },
   );
 

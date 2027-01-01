@@ -96,6 +96,14 @@ describe.sequential('参加申請の承認・拒否の規則', () => {
                   ({ user_id }) => user_id !== rejectedId,
                 ),
               });
+              // 応答が届かずに送り直したときは、済んだことを成功として返し、何も変えない
+              const rejected = await read();
+              expect(
+                await as(variant, () =>
+                  rejectApplicationAction(sessionId, rejectedId, true),
+                ),
+              ).toMatchObject({ success: true });
+              expect(await read()).toEqual(rejected);
               const listed = await as(variant, () =>
                 getApplications(sessionId),
               );

@@ -1,7 +1,11 @@
 import { isNil } from 'ramda';
 
+import { selectCurrentUser } from '@/db/helpers';
+import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
+
+const logger = getAppLogger(['app', 'auth']);
 
 type DiscordDmAnswerOutcome = 'saved' | 'already-answered' | 'viewer-changed';
 
@@ -28,5 +32,22 @@ export const saveDiscordDmAnswer = async (
     return err(
       e instanceof Error ? e : new Error('DM通知の回答を保存できませんでした'),
     );
+  }
+};
+
+/** ログイン中の本人のDM通知の設定が、指定した値になっているか。読めなければ false。 */
+export const isDiscordDmEnabledAs = async (
+  enabled: boolean,
+): Promise<boolean> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await selectCurrentUser(supabase)
+      .select('discord_dm_enabled')
+      .maybeSingle();
+    if (!isNil(error)) throw error;
+    return data?.discord_dm_enabled === enabled;
+  } catch (error) {
+    logger.error`DM通知の回答が済んでいるかを確かめられませんでした: ${error}`;
+    return false;
   }
 };

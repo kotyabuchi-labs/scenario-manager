@@ -36,7 +36,10 @@ vi.mock('../actions');
 vi.mock('../../memberSearch/actions');
 vi.mock('@/app/(auth)/logout/actions');
 vi.mock('@/context', () => ({ useAuth }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push }),
+  unstable_rethrow: vi.fn(),
+}));
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -168,15 +171,11 @@ it(
       }),
     ).toBeVisible();
 
-    vi.mocked(createSessionAction).mockResolvedValueOnce(
-      ok({ gameSessionId: '01KD0000000000000000000001' }),
-    );
+    vi.mocked(createSessionAction).mockResolvedValueOnce(ok(undefined));
     await user.click(submit());
     await waitFor(() => expect(push).toHaveBeenCalled());
-    const [[first], [second]] = vi.mocked(createSessionAction).mock.calls as [
-      [unknown],
-      [unknown],
-    ];
+    const [[, first], [, second]] = vi.mocked(createSessionAction).mock
+      .calls as [[string, unknown], [string, unknown]];
     expect(second).toEqual(first);
   },
 );
@@ -219,9 +218,7 @@ it(
     const { user, page, dialog } = await failByLoginExpired();
     await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    vi.mocked(createSessionAction).mockResolvedValueOnce(
-      ok({ gameSessionId: '01KD0000000000000000000001' }),
-    );
+    vi.mocked(createSessionAction).mockResolvedValueOnce(ok(undefined));
     await user.click(submit());
     await waitFor(() => expect(push).toHaveBeenCalled());
     page.unmount();

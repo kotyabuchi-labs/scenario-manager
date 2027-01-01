@@ -6,7 +6,9 @@ import {
   upsertSessionLink,
 } from '../adapter';
 
+import { idTakenError } from '@/lib/actionFailure';
 import { createDbClient } from '@/lib/supabase/server';
+import { err, ok } from '@/types/result';
 
 import type { Database } from '@/db/types';
 
@@ -91,17 +93,18 @@ describe('ほかのセッションのリンク', () => {
   it('リンクの ID を渡されても書き換えず、自分のセッションのリンクだけを直せる', async () => {
     seedLinks(LINKS);
     const save = (linkId: string) =>
-      upsertSessionLink('session', {
-        linkId,
-        linkType: 'OTHER',
-        url: 'https://example.com/changed',
-      });
+      upsertSessionLink(
+        'session',
+        {
+          linkId,
+          linkType: 'OTHER',
+          url: 'https://example.com/changed',
+        },
+        null,
+      );
 
     expect(await save('other')).toMatchObject({ success: false });
-    expect(await save('own')).toMatchObject({
-      success: true,
-      data: { linkId: 'own' },
-    });
+    expect(await save('own')).toEqual(ok(undefined));
   });
 
   it('リンクの ID を渡されても消さず、自分のセッションのリンクだけを消せる', async () => {
@@ -112,5 +115,61 @@ describe('ほかのセッションのリンク', () => {
 
     await deleteSessionLink('session', 'own');
     expect(table.links).toEqual([LINKS[1]]);
+  });
+});
+
+describe('リンクの追加で ID が重なったとき', () => {
+  const violation = (constraint: string) =>
+    Response.json(
+      {
+        code: '23505',
+        message: `duplicate key value violates unique constraint "${constraint}"`,
+      },
+      { status: 409 },
+    );
+  const add = () =>
+    upsertSessionLink(
+      'session',
+      { linkType: 'OTHER', url: 'https://example.com/new' },
+      'new-link',
+    );
+
+  it('このセッションに同じ ID のリンクがあれば、送り直しとして成功にする', async () => {
+    const searched: string[] = [];
+    mockDb((request) => {
+      if (request.method === 'POST') return violation('session_links_pkey');
+      searched.push(new URL(request.url).search);
+      return Response.json([{ link_id: 'new-link' }]);
+    });
+
+    expect(await add()).toEqual(ok(undefined));
+    expect(searched).toHaveLength(1);
+    expect(searched[0]).toContain('link_id=eq.new-link');
+    expect(searched[0]).toContain('session_id=eq.session');
+  });
+
+  it('ほかのセッションのリンクなら、ID の重なりとして断る', async () => {
+    mockDb((request) =>
+      request.method === 'POST'
+        ? violation('session_links_pkey')
+        : Response.json([]),
+    );
+
+    expect(await add()).toEqual(err(idTakenError()));
+  });
+
+  it('主キーでない重なりは、行を探さずに断る', async () => {
+    const methods: string[] = [];
+    mockDb((request) => {
+      methods.push(request.method);
+      return violation('session_links_other_key');
+    });
+
+    const result = await add();
+    expect(result).toMatchObject({
+      success: false,
+      error: { message: expect.stringContaining('session_links_other_key') },
+    });
+    expect(methods).toEqual(['POST']);
   });
 });

@@ -41,7 +41,8 @@ const forEachCase = createForEachCase({
   setUp: () => vi.clearAllMocks(),
   tearDown: () => undefined,
 });
-const remove = () => deleteFeedbackAsModeratorAction(FEEDBACK_ID, '中傷のため');
+const remove = () =>
+  deleteFeedbackAsModeratorAction(FEEDBACK_ID, '中傷のため', false);
 
 beforeEach(() => {
   vi.clearAllMocks();

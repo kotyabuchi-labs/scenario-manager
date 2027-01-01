@@ -9,7 +9,7 @@ import {
   deleteReview,
   deleteVideo,
   setFavorite,
-  togglePlayed,
+  setPlayed,
   updateReview,
 } from './adapter';
 import {
@@ -56,14 +56,15 @@ export const setFavoriteForCurrentUserAction = async (
 };
 
 /**
- * 操作時点の認証情報でプレイ済み状態を切り替える。
+ * 操作時点の認証情報で、指定されたプレイ済み状態を保存する。
  */
-export const togglePlayedForCurrentUserAction = async (
+export const setPlayedForCurrentUserAction = async (
   scenarioId: string,
+  isPlayed: boolean,
 ): Promise<Result<void, SaveFailure>> => {
   const viewer = await getCurrentUserId();
   if (!viewer.success) return err(viewer.error);
-  const result = await togglePlayed(scenarioId, viewer.data);
+  const result = await setPlayed(scenarioId, viewer.data, isPlayed);
   if (!result.success) {
     logger.error`プレイ済みを保存できませんでした: ${result.error}`;
     return err({ message: PLAYED_ERROR_MESSAGE });

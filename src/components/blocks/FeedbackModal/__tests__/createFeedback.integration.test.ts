@@ -75,9 +75,10 @@ const send = (
   formData: FormData,
   element: FeedbackElement | null = null,
   author: 'creator-only' | 'moderator' = 'creator-only',
+  feedbackId = ulid(),
 ) =>
   withIntegrationRequest(actors[author], journal.ownerTag, () =>
-    createFeedbackAction(formData, element),
+    createFeedbackAction(formData, element, feedbackId),
   );
 
 /** 投稿・要素・画像のどれも保存されていないことを確かめる。 */
@@ -175,16 +176,27 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
           ).toMatchObject({ success: false });
           await expectNothingSaved(fixture);
 
-          const result = await send(
-            fixture,
-            formDataOf({ screenshot }),
-            element,
-          );
-          expect(result.success).toBe(true);
-          const post = await savedPost(fixture);
-          expect(result).toMatchObject({
-            data: { feedbackId: post.feedback_id },
+          const feedbackId = ulid();
+          const sendAs = (author: 'creator-only' | 'moderator') =>
+            send(
+              fixture,
+              formDataOf({ screenshot }),
+              element,
+              author,
+              feedbackId,
+            );
+          expect((await sendAs('creator-only')).success).toBe(true);
+          const images = storedObjects();
+          // 応答が途切れて同じ ID で送り直しても、似た投稿として断られず、投稿も画像も増えない
+          expect((await sendAs('creator-only')).success).toBe(true);
+          // ほかの利用者の投稿と ID が重なったら、その投稿の画像を上書きせず、振り直せるように知らせる
+          expect(await sendAs('moderator')).toMatchObject({
+            success: false,
+            error: { isIdTaken: true },
           });
+          expect(storedObjects()).toEqual(images);
+          const post = await savedPost(fixture);
+          expect(post.feedback_id).toBe(feedbackId);
           expect(post).toMatchObject({
             category: 'BUG',
             title: '申請のボタンが押せない',
@@ -219,6 +231,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             },
           ]);
           expect(vi.mocked(revalidatePath).mock.calls).toEqual([
+            ['/feedback', 'layout'],
             ['/feedback', 'layout'],
           ]);
           completeIntegrationCheck(evidence, TARGET, 'persist');
@@ -435,6 +448,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
               createFeedbackAction(
                 formDataOf(),
                 elementOf({ image: imageFile('image/png') }),
+                ulid(),
               ),
           );
           expect(result).toMatchObject({

@@ -600,16 +600,22 @@ describe('保存できないとき', () => {
   );
 
   it(
-    '応答を受け取れないと、入力を保ったまま、結果を確認できなかったことと確かめ方を出す',
-    { meta: { commonEvidence: ['scenario-edit-unknown'] } },
+    '送り直しても応答を受け取れないと、入力を保ったまま、更新できたか確認できなかったことを出す',
+    {
+      meta: {
+        criteria: ['scenarios.edit.error.no-answer'],
+        commonEvidence: ['scenario-edit-unknown'],
+      },
+    },
     async () => {
-      vi.mocked(updateScenarioAction).mockRejectedValueOnce(
-        new TypeError('Failed to fetch'),
-      );
+      vi.mocked(updateScenarioAction)
+        .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        .mockRejectedValueOnce(new TypeError('Failed to fetch'));
       const { user } = await openPage();
       await user.click(save());
       await expectAnnounced(
-        '結果を確認できませんでした。シナリオの詳細を開いて、直した内容になっているか確かめてください',
+        'サーバーに接続できず、シナリオを更新できたか確認できませんでした',
       );
       expect(screen.queryByText(/Failed to fetch/)).toBeNull();
       expect(push).not.toHaveBeenCalled();
@@ -617,6 +623,21 @@ describe('保存できないとき', () => {
       expect(
         screen.getByRole('link', { name: 'シナリオ詳細に戻る' }),
       ).toHaveAttribute('href', DETAIL);
+    },
+  );
+
+  it(
+    '応答が途切れても、裏で送り直して成功が届けば、更新できたことを知らせて詳細へ移る',
+    { meta: { criteria: ['scenarios.edit.error.answer-lost'] } },
+    async () => {
+      vi.mocked(updateScenarioAction).mockRejectedValueOnce(
+        new TypeError('Failed to fetch'),
+      );
+      const { user } = await openPage();
+      await user.click(save());
+      await expectAnnounced('シナリオを更新しました');
+      expect(adapter.updateScenario).toHaveBeenCalledOnce();
+      expect(push).toHaveBeenCalledExactlyOnceWith(DETAIL);
     },
   );
 

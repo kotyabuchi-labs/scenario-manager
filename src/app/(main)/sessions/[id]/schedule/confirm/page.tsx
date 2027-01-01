@@ -80,9 +80,14 @@ export default async function ScheduleConfirmPage({
   async function confirmTimeBlocksServerAction(
     timeBlocks: AvailabilityTimeBlockInput[],
     lastSavedAt: LastSavedAt,
+    isResend: boolean,
   ) {
     'use server';
-    return confirmScheduleTimeBlocksAction(id, { timeBlocks, lastSavedAt });
+    return confirmScheduleTimeBlocksAction(
+      id,
+      { timeBlocks, lastSavedAt },
+      isResend,
+    );
   }
 
   return (

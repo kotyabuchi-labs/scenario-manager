@@ -191,7 +191,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.schedule.rule.resend-settled"]
       },
       {
         "caseId": "schedule-action-deny",

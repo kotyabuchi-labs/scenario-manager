@@ -182,7 +182,7 @@ describe.sequential('添付の画像の取得APIの利用者JWT境界', () => {
           const deleted = await withIntegrationRequest(
             fixture.actors['creator-only'],
             fixture.journal.ownerTag,
-            () => deleteFeedbackAction(feedbackId),
+            () => deleteFeedbackAction(feedbackId, false),
           );
           expect(deleted.success).toBe(true);
 

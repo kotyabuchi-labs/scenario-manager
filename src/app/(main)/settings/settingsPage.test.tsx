@@ -229,9 +229,18 @@ describe('アカウントの欄', () => {
 
   it(
     'ログアウトに失敗すると、アプリ設定に留まって知らせ、もう一度押せる',
-    { meta: { criteria: ['settings.account.logout-failed-message'] } },
+    {
+      meta: {
+        criteria: [
+          'settings.account.logout-failed-message',
+          'settings.account.logout-no-answer',
+        ],
+      },
+    },
     async () => {
-      vi.mocked(logout).mockResolvedValue(err(null));
+      vi.mocked(logout).mockResolvedValue(
+        err({ message: 'ログアウトできませんでした' }),
+      );
       const user = await openPage();
       const button = account().getByRole('button', { name: 'ログアウト' });
 
@@ -244,16 +253,20 @@ describe('アカウントの欄', () => {
         screen.getByRole('heading', { level: 1, name: 'アプリ設定' }),
       ).toBeVisible();
       const retry = Promise.withResolvers<never>();
-      vi.mocked(logout).mockReturnValue(retry.promise);
+      vi.mocked(logout).mockClear().mockReturnValue(retry.promise);
       await user.click(button);
       await waitFor(() =>
         expect(screen.queryByText('ログアウトできませんでした')).toBeNull(),
       );
       await act(async () => retry.reject(new Error('Failed to fetch')));
       expect(
-        await screen.findByText('ログアウトできませんでした'),
+        await screen.findByText(
+          'サーバーに接続できず、ログアウトできたか確認できませんでした',
+        ),
       ).toBeVisible();
-      expect(logout).toHaveBeenCalledTimes(2);
+      await waitFor(() =>
+        expect(button).not.toHaveAttribute('aria-disabled', 'true'),
+      );
     },
   );
 });

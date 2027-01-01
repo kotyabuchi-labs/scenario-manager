@@ -359,7 +359,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/components/elements/Chip/Chip.tsx"
@@ -435,7 +435,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
@@ -518,7 +518,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/components/elements/Chip/Chip.tsx"
@@ -606,7 +606,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -718,7 +718,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
@@ -808,7 +808,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
@@ -872,7 +872,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -963,7 +963,7 @@
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
@@ -1115,7 +1115,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
           "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"
@@ -1225,7 +1225,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "権限の確認をやり直すだけの操作で、保存・更新をしない",
           "reference": "src/app/(main)/sessions/_components/PermissionCheckError/PermissionCheckError.tsx"

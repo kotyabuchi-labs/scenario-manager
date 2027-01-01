@@ -29,7 +29,7 @@ const meta = {
         isFavorite
         isPlayed={false}
         onSetFavorite={fn(async () => ok(undefined))}
-        onTogglePlayed={fn(async () => ok(undefined))}
+        onSetPlayed={fn(async () => ok(undefined))}
       />
     ),
   },

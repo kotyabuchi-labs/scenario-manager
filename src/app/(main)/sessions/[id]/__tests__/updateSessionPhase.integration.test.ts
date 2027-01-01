@@ -48,7 +48,8 @@ describe.sequential('状態の変更Actionの利用者JWT境界', () => {
           expect(result.success).toBe(true);
 
           // 参加者の行は変えず、セッションの状態だけが変わる
-          expect(await snapshot()).toEqual({
+          const saved = await snapshot();
+          expect(saved).toEqual({
             session: {
               ...initial.session,
               session_phase: 'PREPARATION',
@@ -59,6 +60,21 @@ describe.sequential('状態の変更Actionの利用者JWT境界', () => {
           expect(vi.mocked(revalidatePath).mock.calls).toEqual(
             sessionRevalidationCalls(sessionId),
           );
+          // 応答が届かずに送り直したときは、済んだことを成功として返し、何も変えない
+          expect(
+            await withIntegrationRequest(
+              actors['creator-only'],
+              journal.ownerTag,
+              () =>
+                updateSessionPhaseAction(
+                  sessionId,
+                  'PREPARATION',
+                  initial.session.updated_at,
+                  true,
+                ),
+            ),
+          ).toMatchObject({ success: true });
+          expect(await snapshot()).toEqual(saved);
           completeIntegrationCheck(evidence, TARGET, 'persist');
           completeIntegrationCheck(evidence, TARGET, 'authorization');
         },

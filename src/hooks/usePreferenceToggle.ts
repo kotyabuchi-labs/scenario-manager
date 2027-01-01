@@ -1,15 +1,16 @@
 import { useOptimistic, useTransition } from 'react';
+import { isNil } from 'ramda';
 
 import {
   createLoginExpiredRequest,
   useAuthPrompt,
 } from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
 import {
   isLoginExpired,
   type SaveFailure,
   saveFailureMessage,
-  UNKNOWN_SAVE_OUTCOME,
 } from '@/lib/saveFailureMessage';
 
 import type { Result } from '@/types/result';
@@ -22,6 +23,8 @@ type PreferenceToggleOptions = {
   onSaved: (savedValue: boolean) => void;
   /** 保存できなかったことを知らせる文 */
   errorMessage: string;
+  /** 保存できたか確認できなかったことを知らせる文 */
+  unknownMessage: string;
   isLoggedIn: boolean;
   loginMessage: string;
 };
@@ -33,6 +36,7 @@ export const usePreferenceToggle = ({
   onToggle,
   onSaved,
   errorMessage,
+  unknownMessage,
   isLoggedIn,
   loginMessage,
 }: PreferenceToggleOptions) => {
@@ -52,22 +56,19 @@ export const usePreferenceToggle = ({
     clearOperation(operation);
     startTransition(async () => {
       setPressed(nextValue);
-      try {
-        const result = await onToggle(nextValue);
-        if (result.success) onSaved(nextValue);
-        else if (isLoginExpired(result.error))
-          openAuthPrompt(
-            createLoginExpiredRequest(errorMessage, { isInputKept: false }),
-          );
-        else
-          addMessage(
-            'danger',
-            saveFailureMessage(errorMessage, result.error),
-            operation,
-          );
-      } catch {
-        addMessage('danger', UNKNOWN_SAVE_OUTCOME, operation);
-      }
+      const result = await confirmRepeatableSave(() => onToggle(nextValue));
+      if (isNil(result)) addMessage('danger', unknownMessage, operation);
+      else if (result.success) onSaved(nextValue);
+      else if (isLoginExpired(result.error))
+        openAuthPrompt(
+          createLoginExpiredRequest(errorMessage, { isInputKept: false }),
+        );
+      else
+        addMessage(
+          'danger',
+          saveFailureMessage(errorMessage, result.error),
+          operation,
+        );
     });
   };
 

@@ -81,7 +81,7 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["auth.dm.concurrent-answer"]
+        "satisfies": ["auth.dm.concurrent-answer", "auth.dm.resend-settled"]
       },
       {
         "caseId": "dm-answer-account-switch",

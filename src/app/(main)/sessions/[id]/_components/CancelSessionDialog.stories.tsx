@@ -90,3 +90,33 @@ export const Failed: Story = {
     );
   },
 };
+
+export const Unconfirmed: Story = {
+  name: '結果が分からない',
+  beforeEach: () => {
+    mocked(cancelSessionAction).mockImplementation(() =>
+      Promise.reject(new TypeError('Failed to fetch')),
+    );
+  },
+  play: async (context) => {
+    await ConfirmTextEntered.play(context);
+
+    const dialog = within(
+      await within(context.canvasElement.ownerDocument.body).findByRole(
+        'alertdialog',
+        { name: 'セッションを取り消しますか？' },
+      ),
+    );
+    await context.userEvent.click(
+      dialog.getByRole('button', { name: 'セッションを取り消す' }),
+    );
+    // 裏で送り直してから知らせる
+    await expect(
+      await dialog.findByText(
+        'サーバーに接続できず、セッションを取り消せたか確認できませんでした',
+        {},
+        { timeout: 10_000 },
+      ),
+    ).toBeVisible();
+  },
+};

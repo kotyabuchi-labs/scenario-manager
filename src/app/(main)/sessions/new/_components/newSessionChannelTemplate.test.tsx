@@ -88,7 +88,7 @@ const submit = async () =>
 const sentTemplates = () =>
   vi
     .mocked(createSession)
-    .mock.calls.map(([{ channelTemplateId }]) => channelTemplateId);
+    .mock.calls.map(([, { channelTemplateId }]) => channelTemplateId);
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -98,9 +98,7 @@ beforeEach(() => {
   );
   vi.mocked(getAllSystems).mockResolvedValue(ok([]));
   vi.mocked(getOwnChannelTemplates).mockResolvedValue(ok(templates));
-  vi.mocked(createSession).mockResolvedValue(
-    ok({ gameSessionId: '01KD0000000000000000000001' }) as never,
-  );
+  vi.mocked(createSession).mockResolvedValue(ok(undefined));
 });
 
 it(

@@ -1,11 +1,12 @@
 import { cache } from 'react';
-import { isNil } from 'ramda';
-import { ulid } from 'ulid';
+import { equals, isNil, symmetricDifference } from 'ramda';
 
 import { PARTICIPANT_ERROR_MESSAGES } from '../participantAdapter';
+import { isSessionInState } from '../resentState';
 import { PERMISSION_DENIED_CODE, PHASE_DENIED_CODE } from '../rpcErrorCodes';
 import { PHASE_DENIED_MESSAGE } from '../sessionPhase';
 import {
+  BASIC_INFO_CONFLICT_MESSAGE,
   PLAYER_SLOTS_CONFLICT_MESSAGE,
   PLAYER_SLOTS_DENIED_MESSAGE,
 } from './messages';
@@ -20,7 +21,8 @@ import {
   SchedulePhases,
   SessionPhases,
 } from '@/db/enum';
-import { userFacingError } from '@/lib/actionFailure';
+import { isUniqueViolation } from '@/db/helpers';
+import { idTakenError, userFacingError } from '@/lib/actionFailure';
 import { parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import {
@@ -49,9 +51,8 @@ import type {
   PlayerSlotsValues,
   RescheduleValues,
   SessionBasicInfoValues,
+  SessionLinkValues,
 } from './schema';
-
-type SessionLinkType = Database['public']['Enums']['session_link_type'];
 
 const logger = getAppLogger(['app', 'sessions']);
 
@@ -460,6 +461,61 @@ export const completeSession = async (
   }
 };
 
+/**
+ * 応答が届かずに送り直された完了が断られたときに、前に送ったものが済んでいて、
+ * 同じメモで完了になっているかを調べる。調べられなければ false
+ */
+export const isCompletedWithNote = async (
+  sessionId: string,
+  note?: string,
+): Promise<boolean> => {
+  const isCompleted = await isSessionInState(sessionId, {
+    session_phase: SessionPhases.COMPLETED.value,
+  });
+  if (!isCompleted) return false;
+  const supabase = await createDbClient();
+  const { data, error } = await supabase
+    .rpc(
+      'get_session_manager_notes',
+      { p_session_id: sessionId },
+      { get: true },
+    )
+    .select('completion_note')
+    .maybeSingle();
+  if (!isNil(error)) {
+    logger.error`送り直しのあとの完了メモの取得エラー: ${error.message}`;
+    return false;
+  }
+  return (data?.completion_note ?? '') === (note ?? '');
+};
+
+/**
+ * 応答が届かずに送り直された再調整が断られたときに、前に送ったものが済んでいて、
+ * 残すと選んだ日程だけで調整中に戻っているかを調べる。調べられなければ false
+ */
+export const isRescheduledWith = async (
+  sessionId: string,
+  keptTimeBlockIds: string[],
+): Promise<boolean> => {
+  const isAdjusting = await isSessionInState(sessionId, {
+    schedule_phase: SchedulePhases.ADJUSTING.value,
+  });
+  if (!isAdjusting) return false;
+  const supabase = await createDbClient();
+  const { data, error } = await supabase
+    .from('game_schedule_time_blocks')
+    .select('game_schedule_time_block_id')
+    .eq('session_id', sessionId);
+  if (!isNil(error)) {
+    logger.error`送り直しのあとの日程の取得エラー: ${error.message}`;
+    return false;
+  }
+  const remainingIds = (data ?? []).map(
+    (row) => row.game_schedule_time_block_id,
+  );
+  return symmetricDifference(remainingIds, keptTimeBlockIds).length === 0;
+};
+
 // 残す日程に、そのセッションの過ぎた日程でないものが混ざっているときに、RPC が返す SQLSTATE
 const INVALID_KEPT_TIME_BLOCK_CODE = '22023';
 
@@ -502,6 +558,24 @@ export const rescheduleSession = async (
 const SLOTS_CONFLICT_CODE = 'PT409';
 const SLOTS_DENIED_CODE = '22023';
 
+/** 応答が届かずに送り直されたときに、いまの番号がもう送った番号と同じか（前に送ったものが済んでいるか） */
+const hasPlayerSlots = async (
+  sessionId: string,
+  slots: PlayerSlotAssignment[],
+): Promise<boolean> => {
+  const supabase = await createDbClient();
+  const { data, error } = await supabase
+    .from('session_player_slots')
+    .select('user_id, slot')
+    .eq('session_id', sessionId);
+  if (!isNil(error)) throw new Error(error.message);
+  const saved = (data ?? []).map(({ user_id, slot }) => ({
+    userId: user_id,
+    slot,
+  }));
+  return equals(toSlotsArgument(saved), toSlotsArgument(slots));
+};
+
 const toSlotsArgument = (assignments: PlayerSlotAssignment[]) =>
   Object.fromEntries(assignments.map(({ userId, slot }) => [userId, slot]));
 
@@ -512,6 +586,7 @@ const toSlotsArgument = (assignments: PlayerSlotAssignment[]) =>
 export const savePlayerSlots = async (
   sessionId: string,
   { base, slots }: PlayerSlotsValues,
+  isResend = false,
 ): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
@@ -525,7 +600,9 @@ export const savePlayerSlots = async (
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
     }
     if (error?.code === SLOTS_CONFLICT_CODE) {
-      return err(userFacingError(PLAYER_SLOTS_CONFLICT_MESSAGE));
+      return isResend && (await hasPlayerSlots(sessionId, slots))
+        ? ok(undefined)
+        : err(userFacingError(PLAYER_SLOTS_CONFLICT_MESSAGE));
     }
     if (error?.code === SLOTS_DENIED_CODE) {
       return err(userFacingError(PLAYER_SLOTS_DENIED_MESSAGE));
@@ -564,6 +641,16 @@ export const updateSessionMemo = async (
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };
+
+/** 基本情報の入力を、セッションの列の値にする */
+export const toBasicInfoColumns = (data: SessionBasicInfoValues) => ({
+  session_name: data.sessionName,
+  session_description: data.sessionDescription,
+  max_participant_count: data.maxParticipantCount,
+  is_beginner_friendly: data.isBeginnerFriendly,
+  visibility: data.visibility,
+  scenario_id: data.scenarioId,
+});
 
 /**
  * セッション基本情報を更新する（楽観的ロック + remaining_seat_count 同期）
@@ -605,13 +692,8 @@ export const updateSessionBasicInfo = async (
     const { data: updatedSessions, error } = await supabase
       .from('game_sessions')
       .update({
-        session_name: data.sessionName,
-        session_description: data.sessionDescription,
-        max_participant_count: data.maxParticipantCount,
+        ...toBasicInfoColumns(data),
         remaining_seat_count: remainingSeatCount,
-        is_beginner_friendly: data.isBeginnerFriendly,
-        visibility: data.visibility,
-        scenario_id: data.scenarioId,
       })
       .eq('game_session_id', sessionId)
       .eq('updated_at', expectedUpdatedAt)
@@ -627,7 +709,7 @@ export const updateSessionBasicInfo = async (
     }
 
     if (!updatedSessions || updatedSessions.length === 0) {
-      return err(userFacingError(STALE_SESSION_MESSAGE));
+      return err(userFacingError(BASIC_INFO_CONFLICT_MESSAGE));
     }
 
     return ok(undefined);
@@ -638,63 +720,48 @@ export const updateSessionBasicInfo = async (
 };
 
 /**
- * セッションリンクをUpsertする（linkId があれば更新、なければ挿入）
+ * セッションリンクを追加または更新する（newLinkId があれば、その ID で追加する）
  */
 export const upsertSessionLink = async (
   sessionId: string,
-  linkData: {
-    linkType: string;
-    url: string;
-    label?: string | undefined;
-    linkId?: string | undefined;
-  },
-): Promise<Result<SessionLink>> => {
+  { linkId, linkType, url, label }: SessionLinkValues,
+  newLinkId: string | null,
+): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
+    const values = { link_type: linkType, url, label: label ?? null };
 
-    if (!isNil(linkData.linkId)) {
+    if (isNil(newLinkId)) {
+      if (isNil(linkId)) return err(new Error('更新するリンクがありません'));
       // 更新（session_id も一致確認して IDOR を防止）
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('session_links')
-        .update({
-          link_type: linkData.linkType as SessionLinkType,
-          url: linkData.url,
-          label: linkData.label ?? null,
-        })
-        .eq('link_id', linkData.linkId)
+        .update(values)
+        .eq('link_id', linkId)
         .eq('session_id', sessionId)
-        .select()
+        .select('link_id')
         .single();
-
-      if (error) {
-        logger.error`セッションリンク更新エラー: ${error.message}`;
-        return err(new Error(error.message));
-      }
-
-      return ok(camelCaseKeys(toRecord(data)) as SessionLink);
+      return isNil(error) ? ok(undefined) : err(new Error(error.message));
     }
 
-    // 挿入
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from('session_links')
-      .insert({
-        link_id: ulid(),
-        session_id: sessionId,
-        link_type: linkData.linkType as SessionLinkType,
-        url: linkData.url,
-        label: linkData.label ?? null,
-      })
-      .select()
-      .single();
-
-    if (error) {
-      logger.error`セッションリンク挿入エラー: ${error.message}`;
+      .insert({ link_id: newLinkId, session_id: sessionId, ...values });
+    if (isNil(error)) return ok(undefined);
+    if (!isUniqueViolation(error, 'session_links_pkey')) {
       return err(new Error(error.message));
     }
 
-    return ok(camelCaseKeys(toRecord(data)) as SessionLink);
+    // このセッションに同じ ID のリンクがあれば、前に送ったものが済んでいる
+    const { data: sent, error: sentError } = await supabase
+      .from('session_links')
+      .select('link_id')
+      .eq('link_id', newLinkId)
+      .eq('session_id', sessionId)
+      .maybeSingle();
+    if (!isNil(sentError)) return err(new Error(sentError.message));
+    return isNil(sent) ? err(idTakenError()) : ok(undefined);
   } catch (e) {
-    logger.error`upsertSessionLink 予期しないエラー: ${e}`;
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };

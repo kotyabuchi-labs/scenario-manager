@@ -1,6 +1,9 @@
 export const INVALID_SESSION_ID_MESSAGE = '無効なセッションIDです';
-/** 保存できなかったときの文。応答が返らないときは画面側でも使う。 */
+/** 保存できなかったときの文 */
 export const BASIC_INFO_FAILED_MESSAGE = '基本情報を保存できませんでした';
+/** 編集しているあいだに、ほかの人が先に保存していたとき */
+export const BASIC_INFO_CONFLICT_MESSAGE =
+  'ほかの人が先に編集したため、基本情報を保存できませんでした';
 export const MEMO_FAILED_MESSAGE = 'GMメモを保存できませんでした';
 export const CHARACTER_SHEET_FAILED_MESSAGE = 'キャラシを保存できませんでした';
 export const ADD_PARTICIPANT_FAILED_MESSAGE = '参加者を追加できませんでした';

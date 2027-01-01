@@ -485,54 +485,12 @@ export const setFavorite = (
   isFavorite: boolean,
 ) => savePreference(scenarioId, userId, { is_like: isFavorite });
 
-/**
- * プレイ済み状態をトグルする
- */
-export const togglePlayed = async (
+/** プレイ済み状態を保存する。 */
+export const setPlayed = (
   scenarioId: string,
   userId: string,
-): Promise<Result<boolean>> => {
-  try {
-    const supabase = await createDbClient();
-
-    const { data: existing, error: readError } = await supabase
-      .from('user_scenario_preferences')
-      .select('is_played')
-      .eq('scenario_id', scenarioId)
-      .eq('user_id', userId)
-      .maybeSingle();
-
-    if (readError) {
-      return err(new Error(readError.message));
-    }
-
-    if (isNil(existing)) {
-      const { error } = await supabase
-        .from('user_scenario_preferences')
-        .insert({
-          scenario_id: scenarioId,
-          user_id: userId,
-          is_like: false,
-          is_played: true,
-          is_watched: false,
-          can_keeper: false,
-          had_scenario: false,
-        });
-      return error ? err(new Error(error.message)) : ok(true);
-    }
-
-    const newValue = !existing.is_played;
-    const { error } = await supabase
-      .from('user_scenario_preferences')
-      .update({ is_played: newValue })
-      .eq('scenario_id', scenarioId)
-      .eq('user_id', userId);
-
-    return error ? err(new Error(error.message)) : ok(newValue);
-  } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
-  }
-};
+  isPlayed: boolean,
+) => savePreference(scenarioId, userId, { is_played: isPlayed });
 
 /**
  * 操作した利用者のレビューを投稿する。isPlayedMarked なら、プレイ済みも1つの処理で保存する。

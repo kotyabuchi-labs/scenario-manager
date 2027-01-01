@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
+import { useId, useRef, useState, useTransition } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UserPlus } from '@phosphor-icons/react/ssr';
@@ -19,7 +19,6 @@ import { getMemberStatusLabel, MemberSearchField } from '../MemberPicker';
 import { getParticipantTypeOptions } from '../participantTypeOptions';
 import * as styles from '../styles';
 import { MemberCandidates } from './MemberCandidates';
-import { MEMBERS_UNKNOWN_OUTCOME } from './unknownOutcome';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
@@ -28,7 +27,8 @@ import { RadioGroup } from '@/components/elements/radio-group';
 import { ParticipantTypes } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { SessionParticipantView } from '../../../interface';
@@ -61,6 +61,7 @@ export const AddParticipantDialog = ({
   const [isOpen, setIsOpen] = useState(false);
   // 閉じ終わってから編集を開く（閉じるときのフォーカスの戻りに負けないように）
   const [opensCapacity, setOpensCapacity] = useState(false);
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   // ログインし直して戻した利用者。検索し直さなくても候補に出す
@@ -158,32 +159,37 @@ export const AddParticipantDialog = ({
     setServerError(null);
 
     startTransition(async () => {
-      try {
-        const result = await addParticipantAction(sessionId, data);
-
-        if (!result.success && isLoginExpired(result.error)) {
-          keepDraftForLogin(ADD_PARTICIPANT_FAILED_MESSAGE, {
-            ...data,
-            user: selectedUser,
-          });
-          return;
-        }
-        if (!result.success) {
-          setServerError(result.error.message);
-          return;
-        }
-
-        removeDraft();
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(data),
+        (isResend) => addParticipantAction(sessionId, data, isResend),
+      );
+      if (isNil(result)) {
         markSessionListsDirty();
-        setIsOpen(false);
-        addMessage(
-          'success',
-          `${selectedUser.nickname}さんを参加者に追加しました`,
-        );
-        router.refresh();
-      } catch {
-        setServerError(MEMBERS_UNKNOWN_OUTCOME);
+        setServerError(unconfirmedMessage('参加者を追加できた'));
+        return;
       }
+
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin(ADD_PARTICIPANT_FAILED_MESSAGE, {
+          ...data,
+          user: selectedUser,
+        });
+        return;
+      }
+      if (!result.success) {
+        setServerError(result.error.message);
+        return;
+      }
+
+      removeDraft();
+      markSessionListsDirty();
+      setIsOpen(false);
+      addMessage(
+        'success',
+        `${selectedUser.nickname}さんを参加者に追加しました`,
+      );
+      router.refresh();
     });
   };
 

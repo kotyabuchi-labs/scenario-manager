@@ -139,6 +139,14 @@
   kind: behavior
   status: active
   statement: セッション詳細で構成の変更に失敗すると、欄の表示が元の構成に戻り、変更できなかったことが表示される
+- id: sessions.channel-template.error.answer-lost
+  kind: behavior
+  status: active
+  statement: セッション詳細で構成の変更を送ったあとに通信が途切れてサーバーの応答を受け取れないと、選んだ構成の表示のまま同じ変更を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: sessions.channel-template.error.no-answer
+  kind: behavior
+  status: active
+  statement: 構成の変更を送り直しても応答を受け取れないと、欄の表示が元の構成に戻り、「サーバーに接続できず、チャンネル構成を変更できたか確認できませんでした」と表示される
 - id: sessions.channel-template.error.load-failed
   kind: behavior
   status: active

@@ -1,6 +1,6 @@
 [
   {
-    "target": "action:src/app/(main)/feedback/actions.ts#toggleVoteAction",
+    "target": "action:src/app/(main)/feedback/actions.ts#setVoteAction",
     "classification": "write",
     "requirements": [
       {

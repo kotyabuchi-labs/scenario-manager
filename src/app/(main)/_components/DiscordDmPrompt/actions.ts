@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { saveDiscordDmAnswer } from './adapter';
+import { isDiscordDmEnabledAs, saveDiscordDmAnswer } from './adapter';
 import {
   DISCORD_DM_ANSWER_FAILURE_MESSAGES,
   type DiscordDmAnswer,
@@ -24,9 +24,11 @@ const fail = (
 /**
  * 登録済みで未回答の本人の、DM通知の最初の回答を保存する。
  * 確認を開いたまま別の人がログインし直していたら、その人の回答として保存しない。
+ * 応答が届かずに送り直したもの（isResend）は、同じ回答が済んでいれば成功にする。
  */
 export const answerDiscordDm = async (
   answer: DiscordDmAnswer,
+  isResend: boolean,
 ): Promise<Result<void, DiscordDmAnswerFailure>> => {
   const viewer = await getCurrentUserId();
   if (!viewer.success) {
@@ -49,7 +51,13 @@ export const answerDiscordDm = async (
   if (saved.data === 'viewer-changed') {
     logger.warn`DM通知の確認への回答を保存する直前に、ログインか登録が無くなりました`;
   }
-  if (saved.data !== 'saved') return fail(saved.data);
+  if (saved.data !== 'saved') {
+    const isSettled =
+      isResend &&
+      saved.data === 'already-answered' &&
+      (await isDiscordDmEnabledAs(parsed.data.enabled));
+    if (!isSettled) return fail(saved.data);
+  }
 
   revalidatePath('/', 'layout');
   return ok(undefined);

@@ -3,7 +3,7 @@ import { expect, fn, mocked, userEvent, within } from 'storybook/test';
 import { checkUserNameAvailability, registerUser } from './actions';
 import { SignupModal } from './SignupModal';
 
-import { ok } from '@/types/result';
+import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -184,8 +184,7 @@ export const Submitting: Story = {
     const submission =
       Promise.withResolvers<Awaited<ReturnType<typeof registerUser>>>();
     mocked(registerUser).mockImplementationOnce(() => submission.promise);
-    return () =>
-      submission.resolve({ success: true, userId: 'storybook-user' });
+    return () => submission.resolve(ok('storybook-user'));
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
@@ -200,10 +199,9 @@ export const SubmitError: Story = {
   name: '登録失敗',
   args: STEP3_ARGS,
   beforeEach: () => {
-    mocked(registerUser).mockResolvedValueOnce({
-      success: false,
-      error: 'ユーザー登録を完了できませんでした',
-    });
+    mocked(registerUser).mockResolvedValueOnce(
+      err({ message: 'ユーザー登録を完了できませんでした' }),
+    );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
@@ -235,5 +233,23 @@ export const Closed: Story = {
   name: '閉じた状態',
   args: {
     isOpen: false,
+  },
+};
+
+export const SubmitUnconfirmed: Story = {
+  name: '登録の結果が分からない',
+  args: STEP3_ARGS,
+  beforeEach: () => {
+    mocked(registerUser).mockRejectedValue(new TypeError('Failed to fetch'));
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('button', { name: '受け取る' }));
+    // 裏で送り直してから知らせる
+    await expect(
+      await canvas.findByRole('alert', {}, { timeout: 10_000 }),
+    ).toHaveTextContent(
+      'サーバーに接続できず、ユーザー登録を完了できたか確認できませんでした',
+    );
   },
 };

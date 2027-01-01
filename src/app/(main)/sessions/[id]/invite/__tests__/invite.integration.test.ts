@@ -42,12 +42,15 @@ const invite = (
   name: string,
   actor: Actor,
   targets: readonly Person[],
+  isResend = false,
 ) => {
   const { sessionId, as } = sessionReader(fixture, name);
   return as(actor, () =>
-    inviteToSessionAction(sessionId, {
-      userIds: targets.map((target) => idOf(fixture, target)),
-    }),
+    inviteToSessionAction(
+      sessionId,
+      { userIds: targets.map((target) => idOf(fixture, target)) },
+      isResend,
+    ),
   );
 };
 
@@ -132,6 +135,10 @@ describe.sequential('アプリの中での招待の規則', () => {
               success: false,
               error: { message: NO_ONE_INVITED },
             });
+            // 応答が届かずに送り直したときは、届いている招待を成功として返す
+            expect(
+              await invite(fixture, NAME, variant, ['outsider'], true),
+            ).toEqual({ success: true, data: 1 });
             expect(
               await Promise.all(
                 (['creator-only', 'keeper-only'] as const).map((actor) =>

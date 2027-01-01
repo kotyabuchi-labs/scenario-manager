@@ -1,5 +1,7 @@
 'use server';
 
+import { intersection } from 'ramda';
+
 import {
   isSessionManager,
   PARTICIPANT_ERROR_MESSAGES,
@@ -37,6 +39,7 @@ type InviteCandidateLists = {
 export const inviteToSessionAction = async (
   sessionId: string,
   input: InviteValues,
+  isResend = false,
 ): Promise<Result<number, SaveFailure>> => {
   if (!isValidUlid(sessionId)) {
     return err({ message: INVALID_SESSION_ID_MESSAGE });
@@ -62,8 +65,16 @@ export const inviteToSessionAction = async (
       logger.error`招待を送る処理のエラー: ${invited.error}`;
       return err(toActionFailure(invited.error, INVITE_FAILED_MESSAGE));
     }
-    if (invited.data === 0) return err({ message: NO_ONE_INVITED_MESSAGE });
-    return ok(invited.data);
+    if (invited.data > 0) return ok(invited.data);
+
+    // 送り直しで選んだ人に招待が届いているのは、前に送ったものが済んでいるとき
+    const invitedUserIds = isResend ? await getInvitedUserIds(sessionId) : null;
+    const resentCount = invitedUserIds?.success
+      ? intersection(parsed.data.userIds, invitedUserIds.data).length
+      : 0;
+    return resentCount > 0
+      ? ok(resentCount)
+      : err({ message: NO_ONE_INVITED_MESSAGE });
   } catch (e) {
     logger.error`${INVITE_FAILED_MESSAGE}: ${e}`;
     return err({ message: INVITE_FAILED_MESSAGE });

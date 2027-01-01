@@ -497,6 +497,10 @@
   kind: invariant
   status: active
   statement: 再調整の開始では、日程の取り消し・フェーズの変更・参加者への通知の作成が、すべて成功するか、すべて起きないかのどちらかになる
+- id: sessions.schedule.rule.resend-settled
+  kind: invariant
+  status: active
+  statement: スケジュールの提出・日程の確定・日程の再調整の送り直しは、前に送ったものが済んでいれば成功が返り、時間帯と日程は変わらない
 - id: sessions.schedule.replace.atomic
   kind: invariant
   status: active
@@ -614,6 +618,14 @@
   kind: behavior
   status: active
   statement: 再調整の開始に失敗すると、確認は開いたまま、メッセージと選んだ日程を保ってエラーを表示し、日程は確定のまま表示される
+- id: sessions.schedule.error.answer-lost
+  kind: behavior
+  status: active
+  statement: スケジュールの保存・日程の確定・日程の再調整を送ったあとに通信が途切れてサーバーの応答を受け取れないと、画面は送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: sessions.schedule.error.no-answer
+  kind: behavior
+  status: active
+  statement: 上の操作を送り直しても応答を受け取れないと、入力を保ったまま「サーバーに接続できず、スケジュールを保存できたか確認できませんでした」のように、どの操作の結果が分からないかが表示され、もう一度送れる
 - id: sessions.schedule.error.conflict
   kind: behavior
   status: active

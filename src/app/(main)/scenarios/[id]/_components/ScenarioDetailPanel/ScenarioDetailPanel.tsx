@@ -28,7 +28,7 @@ import type { getScenarioDetailSections } from '../../sections';
 import type { ScenarioDetailViewModel } from '../../viewModel';
 
 type ScenarioDetailPanelProps = ScenarioDetailViewModel &
-  Pick<ScenarioDetailActionsProps, 'onSetFavorite' | 'onTogglePlayed'> & {
+  Pick<ScenarioDetailActionsProps, 'onSetFavorite' | 'onSetPlayed'> & {
     sections: ReturnType<typeof getScenarioDetailSections>;
   };
 
@@ -49,7 +49,7 @@ export const ScenarioDetailPanel = ({
   isLoggedIn,
   canEdit,
   onSetFavorite,
-  onTogglePlayed,
+  onSetPlayed,
   now,
 }: ScenarioDetailPanelProps) => {
   const { scenarioId, description, tags } = scenario;
@@ -103,7 +103,7 @@ export const ScenarioDetailPanel = ({
                 getDistributionSource(scenario.distributeUrl)?.url ?? null
               }
               onSetFavorite={onSetFavorite}
-              onTogglePlayed={onTogglePlayed}
+              onSetPlayed={onSetPlayed}
             />
           }
         />

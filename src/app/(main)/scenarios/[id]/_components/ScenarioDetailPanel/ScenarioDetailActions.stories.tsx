@@ -40,13 +40,13 @@ const meta = {
     onSetFavorite: fn<ScenarioDetailActionsProps['onSetFavorite']>(async () =>
       ok(undefined),
     ),
-    onTogglePlayed: fn<ScenarioDetailActionsProps['onTogglePlayed']>(async () =>
+    onSetPlayed: fn<ScenarioDetailActionsProps['onSetPlayed']>(async () =>
       ok(undefined),
     ),
   },
   render: function InteractiveActions(args) {
     const [favoriteOverride, setFavoriteOverride] = useState<boolean>();
-    const [playedToggled, setPlayedToggled] = useState(false);
+    const [playedOverride, setPlayedOverride] = useState<boolean>();
     const [request, setRequest] = useState<AuthPromptRequest | null>(null);
     const closePrompt = () => setRequest(null);
 
@@ -56,16 +56,16 @@ const meta = {
           {...args}
           isFavorite={favoriteOverride ?? args.isFavorite}
           isPlayed={
-            isNil(args.isPlayed) ? null : args.isPlayed !== playedToggled
+            isNil(args.isPlayed) ? null : (playedOverride ?? args.isPlayed)
           }
           onSetFavorite={async (nextValue) => {
             const result = await args.onSetFavorite(nextValue);
             if (result.success) setFavoriteOverride(nextValue);
             return result;
           }}
-          onTogglePlayed={async () => {
-            const result = await args.onTogglePlayed();
-            if (result.success) setPlayedToggled((toggled) => !toggled);
+          onSetPlayed={async (nextValue) => {
+            const result = await args.onSetPlayed(nextValue);
+            if (result.success) setPlayedOverride(nextValue);
             return result;
           }}
         />
@@ -125,7 +125,7 @@ export const Failure: Story = {
     onSetFavorite: fn<ScenarioDetailActionsProps['onSetFavorite']>(async () =>
       err({ message: 'お気に入りを保存できませんでした' }),
     ),
-    onTogglePlayed: fn<ScenarioDetailActionsProps['onTogglePlayed']>(async () =>
+    onSetPlayed: fn<ScenarioDetailActionsProps['onSetPlayed']>(async () =>
       err({ message: 'プレイ済みを保存できませんでした' }),
     ),
   },

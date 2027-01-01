@@ -40,16 +40,18 @@ type CurrentScenario = Pick<
 
 /**
  * 同じシステムの同じ名前か、同じ配布URLのシナリオを探す。無ければ null。
+ * 保存するシナリオ自身は数えない（登録の応答が届かずに送り直したときは、既に登録されていることがある）。
  * 編集では今のシナリオを渡し、変えた項目だけを確かめる。
  */
 const findScenarioDuplicate = async (
+  scenarioId: string,
   { name, scenarioSystemId, distributeUrl }: ScenarioFormValues,
   current?: CurrentScenario,
 ): Promise<Result<ScenarioDuplicate | null>> => {
   if (name !== current?.name || scenarioSystemId !== current.scenarioSystemId) {
     const result = await checkScenarioNameDuplicate({ name, scenarioSystemId });
     if (!result.success) return result;
-    if (!isNil(result.data))
+    if (!isNil(result.data) && result.data !== scenarioId)
       return ok({ field: 'name', scenarioId: result.data });
   }
 
@@ -62,7 +64,7 @@ const findScenarioDuplicate = async (
   ) {
     const result = await checkDistributeUrlDuplicate(distributeUrl);
     if (!result.success) return result;
-    if (!isNil(result.data))
+    if (!isNil(result.data) && result.data !== scenarioId)
       return ok({ field: 'distributeUrl', scenarioId: result.data });
   }
 
@@ -71,6 +73,7 @@ const findScenarioDuplicate = async (
 
 /** 保存する前に、入力の形と、ほかのシナリオとの重複を、この順に確かめる。 */
 export const checkScenarioInput = async (
+  scenarioId: string,
   input: unknown,
   failedMessage: string,
   current?: CurrentScenario,
@@ -79,7 +82,11 @@ export const checkScenarioInput = async (
   if (!parsed.success)
     return err({ message: parsed.error.issues[0]?.message ?? failedMessage });
 
-  const duplicate = await findScenarioDuplicate(parsed.data, current);
+  const duplicate = await findScenarioDuplicate(
+    scenarioId,
+    parsed.data,
+    current,
+  );
   if (!duplicate.success)
     return failScenarioSave(duplicate.error, failedMessage);
   if (!isNil(duplicate.data))

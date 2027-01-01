@@ -182,16 +182,20 @@ describe.sequential('チャンネル構成のテンプレートの保存', () =>
           .eq('template_id', target.templateId);
         expect(read).toMatchObject({ error: null, data: [] });
 
-        const conflict = {
+        expect(await tools.save('outsider', target, template('別'))).toEqual({
           success: false,
           error: { message: CONFLICT, latest: null },
-        };
-        expect(await tools.save('outsider', target, template('別'))).toEqual(
-          conflict,
-        );
+        });
+        // 他人の ID と重なった新規の保存は、ID を振り直せば保存できると分かる
         expect(
           await tools.create('outsider', template('別'), target.templateId),
-        ).toEqual(conflict);
+        ).toEqual({
+          success: false,
+          error: {
+            message: 'テンプレートを保存できませんでした',
+            isIdTaken: true,
+          },
+        });
         await tools.remove('outsider', target.templateId);
 
         const inserted = await tools.direct('outsider').insert({

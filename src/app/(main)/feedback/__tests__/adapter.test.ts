@@ -360,11 +360,16 @@ describe('Feedback Adapter', () => {
       error: notFound,
     });
     expect(
-      await updateFeedback('missing', 'viewer', {
-        category: 'BUG',
-        title: '題名',
-        description: '本文',
-      }),
+      await updateFeedback(
+        'missing',
+        'viewer',
+        {
+          category: 'BUG',
+          title: '題名',
+          description: '本文',
+        },
+        false,
+      ),
     ).toMatchObject({ success: false, error: notFound });
     expect(fetch.mock.calls.map(([, request]) => request?.method)).toEqual([
       'GET',

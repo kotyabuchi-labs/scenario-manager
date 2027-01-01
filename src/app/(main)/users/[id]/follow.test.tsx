@@ -12,7 +12,6 @@ import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { getCurrentUserId } from '@/lib/currentUser';
-import { UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
 import { err, ok } from '@/types/result';
 
 import type { FollowPeople } from './follow/adapter';
@@ -287,19 +286,68 @@ describe('フォローのボタン', () => {
   );
 
   it(
-    '応答を受け取れないと、押す前の表示に戻し、読み込み直して確かめる案内を出す',
-    { meta: { commonEvidence: ['follow-toggle-unknown'] } },
+    '送り直しても応答を受け取れないと、押す前の表示に戻し、変更できたか確認できなかったことを出す',
+    {
+      meta: {
+        criteria: ['users.follow.error.toggle-no-answer'],
+        commonEvidence: ['follow-toggle-unknown'],
+      },
+    },
     async () => {
       vi.mocked(setFollowAction).mockRejectedValue(new Error('fetch failed'));
       const user = await openPage({ viewerId: 'viewer' });
 
       await user.click(followButton());
 
-      expect(await screen.findByText(UNKNOWN_SAVE_OUTCOME)).toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          'サーバーに接続できず、フォローを変更できたか確認できませんでした',
+        ),
+      ).toBeInTheDocument();
       expect(document.body).not.toHaveTextContent('fetch failed');
       await waitFor(() =>
         expect(followButton()).toHaveTextContent('フォローする'),
       );
+    },
+  );
+
+  it(
+    '応答が途切れると裏で同じ操作を送り直し、成功が届けば失敗を知らせない',
+    { meta: { criteria: ['users.follow.error.answer-lost'] } },
+    async () => {
+      const retry =
+        Promise.withResolvers<Awaited<ReturnType<typeof setFollowAction>>>();
+      vi.mocked(setFollowAction)
+        .mockRejectedValueOnce(new Error('fetch failed'))
+        .mockReturnValueOnce(retry.promise);
+      let user = await openPage({ viewerId: 'viewer' });
+      await user.click(followButton());
+      await waitFor(() => expect(setFollowAction).toHaveBeenCalledTimes(2));
+      const [first, second] = vi.mocked(setFollowAction).mock.calls;
+      expect(second).toEqual(first);
+      expect(followButton()).toHaveAttribute('aria-disabled', 'true');
+      await act(async () => retry.resolve(ok(undefined)));
+      expect(screen.queryByText(/できませんでした/)).toBeNull();
+      cleanup();
+
+      vi.mocked(removeFollowerAction)
+        .mockRejectedValueOnce(new Error('fetch failed'))
+        .mockResolvedValueOnce(ok(undefined));
+      user = await openPage({
+        viewerId: SHIORI,
+        people: { followers: [YUZU] },
+      });
+      const confirm = await askToRemoveYuzu(user);
+      await user.click(within(confirm).getByRole('button', { name: '外す' }));
+      await waitFor(() =>
+        expect(removeFollowerAction).toHaveBeenCalledTimes(2),
+      );
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('button', { name: /^外す$/ }),
+        ).not.toBeInTheDocument(),
+      );
+      expect(screen.queryByText(/できませんでした/)).toBeNull();
     },
   );
 
@@ -503,8 +551,13 @@ describe('フォロー中とフォロワーの一覧', () => {
   );
 
   it(
-    '外す操作の応答を受け取れないと、読み込み直して確かめる案内を確認に出す',
-    { meta: { commonEvidence: ['follow-remove-unknown'] } },
+    '外す操作を送り直しても応答を受け取れないと、外せたか確認できなかったことを確認に出す',
+    {
+      meta: {
+        criteria: ['users.follow.error.remove-no-answer'],
+        commonEvidence: ['follow-remove-unknown'],
+      },
+    },
     async () => {
       vi.mocked(removeFollowerAction).mockRejectedValue(
         new Error('fetch failed'),
@@ -518,7 +571,7 @@ describe('フォロー中とフォロワーの一覧', () => {
       await user.click(within(confirm).getByRole('button', { name: '外す' }));
 
       expect(await within(confirm).findByRole('alert')).toHaveTextContent(
-        UNKNOWN_SAVE_OUTCOME,
+        'サーバーに接続できず、フォロワーを外せたか確認できませんでした',
       );
       expect(document.body).not.toHaveTextContent('fetch failed');
     },

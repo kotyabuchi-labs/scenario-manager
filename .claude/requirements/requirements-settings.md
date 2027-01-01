@@ -145,6 +145,14 @@
   kind: behavior
   status: active
   statement: ログアウトに失敗すると、アプリ設定に留まり、「ログアウトできませんでした」と表示され、もう一度「ログアウト」を押せる
+- id: settings.account.logout-answer-lost
+  kind: behavior
+  status: active
+  statement: ログアウトで、通信が途切れてサーバーの応答を受け取れないと、送信中の表示のまま同じ操作を裏で送り直し、済んでいればトップへ移る
+- id: settings.account.logout-no-answer
+  kind: behavior
+  status: active
+  statement: ログアウトを送り直しても応答を受け取れないと、アプリ設定に留まり、「サーバーに接続できず、ログアウトできたか確認できませんでした」と表示され、もう一度「ログアウト」を押せる
 ```
 
 ## 6. 業務ルールと不変条件
@@ -171,6 +179,14 @@ Discord DM通知の全体の設定の不変条件は [requirements-auth.md](requ
   kind: behavior
   status: active
   statement: 種類の受信設定の保存に失敗すると、そのスイッチだけが最後に保存した設定に戻り、その行に保存の失敗が表示され、再試行できる
+- id: settings.dm.answer-lost
+  kind: behavior
+  status: active
+  statement: Discord DM通知の全体と種類ごとの受信設定の保存で、通信が途切れてサーバーの応答を受け取れないと、送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: settings.dm.no-answer
+  kind: behavior
+  status: active
+  statement: Discord DM通知の設定の保存を送り直しても応答を受け取れないと、押したスイッチが最後に保存した設定に戻り、「サーバーに接続できず、通知の設定を保存できたか確認できませんでした」と表示され、もう一度変えられる
 ```
 
 ## 8. 非機能要件

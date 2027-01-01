@@ -2,6 +2,7 @@ import { isNil, partition } from 'ramda';
 import { ulid } from 'ulid';
 
 import { isSessionManager } from '../../../participantAdapter';
+import { findResentTimeBlocks } from '../resentTimeBlocks';
 import {
   findLastSavedAt,
   SCHEDULE_CONFLICT_CODE,
@@ -265,6 +266,7 @@ export const replaceAvailabilityTimeBlocks = async (
   sessionId: string,
   userId: string,
   { timeBlocks, lastSavedAt }: SaveAvailabilityTimeBlocksValues,
+  isResend = false,
 ): Promise<Result<AvailabilityTimeBlockRow[]>> => {
   try {
     const supabase = await createDbClient();
@@ -306,6 +308,19 @@ export const replaceAvailabilityTimeBlocks = async (
       },
     );
 
+    if (error?.code === SCHEDULE_CONFLICT_CODE && isResend) {
+      // 送り直しで、保存済みの時間帯が送った内容と同じなら、前に送ったものが済んでいる
+      const resent = await findResentTimeBlocks(
+        supabase
+          .from('session_availability_time_blocks')
+          .select('*')
+          .eq('session_id', sessionId)
+          .eq('user_id', userId)
+          .order('start_at', { ascending: true }),
+        timeBlocks,
+      );
+      if (!isNil(resent)) return ok(camelCaseRows(resent));
+    }
     if (error?.code === SCHEDULE_CONFLICT_CODE) {
       return err(userFacingError(SCHEDULE_CONFLICT_MESSAGE));
     }

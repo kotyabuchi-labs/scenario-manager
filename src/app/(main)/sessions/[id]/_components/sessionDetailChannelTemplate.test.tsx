@@ -23,7 +23,6 @@ import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { TEMPLATE_MISSING_MESSAGE } from '@/lib/channelTemplates/missingTemplate';
 import { CHANNEL_TEMPLATE_PRESETS } from '@/lib/channelTemplates/presets';
-import { UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
 import { err, ok } from '@/types/result';
 
 import type { SessionChannelTemplate } from '../../interface';
@@ -248,7 +247,10 @@ describe('チャンネル構成の失敗', () => {
     '変更に失敗すると元の構成に戻して知らせ、選び直して保存できれば知らせを消す',
     {
       meta: {
-        criteria: ['sessions.channel-template.error.save-failed'],
+        criteria: [
+          'sessions.channel-template.error.save-failed',
+          'sessions.channel-template.error.no-answer',
+        ],
         commonEvidence: ['session-channel-template-save-failed'],
       },
     },
@@ -277,8 +279,9 @@ describe('チャンネル構成の失敗', () => {
           fail: () =>
             vi
               .mocked(updateSessionChannelTemplateAction)
-              .mockRejectedValueOnce(new Error('通信が途切れた')),
-          message: UNKNOWN_SAVE_OUTCOME,
+              .mockRejectedValue(new Error('通信が途切れた')),
+          message:
+            'サーバーに接続できず、チャンネル構成を変更できたか確認できませんでした',
         },
       ]) {
         fail();
@@ -287,14 +290,52 @@ describe('チャンネル構成の失敗', () => {
         await waitFor(() => expect(select()).toHaveTextContent('標準'));
       }
 
+      vi.mocked(updateSessionChannelTemplateAction).mockResolvedValue(
+        ok(undefined),
+      );
       await choose(/シンプル/);
       await waitFor(() =>
         expect(
-          screen.queryByText(UNKNOWN_SAVE_OUTCOME),
+          screen.queryByText(
+            'サーバーに接続できず、チャンネル構成を変更できたか確認できませんでした',
+          ),
         ).not.toBeInTheDocument(),
       );
     },
   );
+
+  it(
+    '応答が途切れても、送り直しで成功の応答が届けば、選んだ構成のまま失敗を知らせない',
+    { meta: { criteria: ['sessions.channel-template.error.answer-lost'] } },
+    async () => {
+      await open();
+      const save = vi.mocked(updateSessionChannelTemplateAction);
+      save.mockRejectedValueOnce(new Error('通信が途切れた'));
+      const resent = holdResponse(updateSessionChannelTemplateAction);
+      await choose(/いつもの卓/);
+      await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+      expect(select()).toHaveTextContent('いつもの卓');
+      expect(save.mock.calls[1]).toEqual(save.mock.calls[0]);
+      await resent.respond(ok(undefined));
+      expect(screen.queryByText(/ませんでした/)).toBeNull();
+    },
+  );
+
+  it('裏で送り直している間に選び直すと、先の変更が終わってから、あとに選んだ構成を送る', async () => {
+    await open();
+    const save = vi.mocked(updateSessionChannelTemplateAction);
+    save.mockRejectedValueOnce(new Error('通信が途切れた'));
+    const resent = holdResponse(updateSessionChannelTemplateAction);
+    await choose(/いつもの卓/);
+    await choose(/シンプル/);
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(save.mock.calls[1]).toEqual(save.mock.calls[0]);
+
+    save.mockResolvedValue(ok(undefined));
+    await resent.respond(ok(undefined));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(3));
+    expect(save.mock.calls[2]).not.toEqual(save.mock.calls[0]);
+  });
 
   it('開いている間にチャンネルが作られていたら、「作成済み」に変わっても、変更できなかった理由が残る', async () => {
     const { refresh: receive } = await open();

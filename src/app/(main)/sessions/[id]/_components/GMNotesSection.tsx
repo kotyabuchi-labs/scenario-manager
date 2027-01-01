@@ -7,7 +7,6 @@ import { PencilSimple } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateMemoAction } from '../actions';
-import { MEMO_FAILED_MESSAGE } from '../messages';
 import { type SessionMemoValues, sessionMemoSchema } from '../schema';
 import { parseMemoDraft } from '../sessionFormDrafts';
 import * as styles from '../styles';
@@ -19,7 +18,8 @@ import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 import { underlineLabel } from '@/styles/interaction';
 
 type GMNotesSectionProps = {
@@ -69,24 +69,23 @@ export const GMNotesSection = ({
 
     startTransition(async () => {
       setOptimisticMemo(data.memo || null);
-      try {
-        const result = await updateMemoAction(sessionId, data.memo);
-        if (result.success) markSessionListsDirty();
-        if (!result.success && isLoginExpired(result.error)) {
-          keepDraftForLogin(
-            'GMメモを保存できませんでした',
-            data,
-            saveButtonRef,
-          );
-        } else if (!result.success) {
-          setServerError(result.error.message);
-        } else {
-          removeDraft();
-          setIsEditing(false);
-          reset({ memo: data.memo });
-        }
-      } catch {
-        setServerError(MEMO_FAILED_MESSAGE);
+      const result = await confirmRepeatableSave(() =>
+        updateMemoAction(sessionId, data.memo),
+      );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setServerError(unconfirmedMessage('GMメモを保存できた'));
+        return;
+      }
+      if (result.success) markSessionListsDirty();
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin('GMメモを保存できませんでした', data, saveButtonRef);
+      } else if (!result.success) {
+        setServerError(result.error.message);
+      } else {
+        removeDraft();
+        setIsEditing(false);
+        reset({ memo: data.memo });
       }
     });
   };

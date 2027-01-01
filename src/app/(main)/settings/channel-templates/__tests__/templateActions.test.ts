@@ -65,6 +65,16 @@ const existing = { templateId: TEMPLATE_ID, updatedAt: UPDATED_AT };
 const failure = () => Response.json({ message: CAUSE }, { status: 500 });
 const dbError = (code: string, status: number) => () =>
   Response.json({ code, message: CAUSE }, { status });
+/** 画面が決めた ID の行が、もうあると DB が断る */
+const idExists = () =>
+  Response.json(
+    {
+      code: '23505',
+      message:
+        'duplicate key value violates unique constraint "discord_channel_templates_pkey"',
+    },
+    { status: 409 },
+  );
 const row = (overrides: Record<string, unknown> = {}) => ({
   template_id: TEMPLATE_ID,
   name,
@@ -251,7 +261,7 @@ describe('テンプレートの保存', () => {
     { meta: { commonEvidence: ['channel-templates-save-retry'] } },
     async () => {
       // 上限ちょうどの1件を送り直すと、DB は重複ではなく上限として断る
-      for (const refused of [dbError('23505', 409), dbError('PT429', 429)]) {
+      for (const refused of [idExists, dbError('PT429', 429)]) {
         connect({ POST: refused, GET: () => Response.json([row()]) });
         expect(await operations.create.run()).toEqual(
           ok({ updatedAt: UPDATED_AT }),
@@ -411,11 +421,14 @@ describe('テンプレートの取り込み', () => {
     '共有が止まっていたことと、上限に達したことを、内部の失敗と別の理由で返す',
     { meta: { commonEvidence: ['channel-templates-import-reason'] } },
     async () => {
-      const requests = connect({ RPC: () => Response.json([]) });
+      const requests = connect({
+        RPC: () => Response.json([]),
+        GET: () => Response.json([]),
+      });
       expect(await operations.import.run()).toEqual(
         err({ message: NOT_FOUND, isNotFound: true }),
       );
-      expect(requests.map(({ method }) => method)).toEqual(['RPC']);
+      expect(requests.map(({ method }) => method)).toEqual(['RPC', 'GET']);
 
       connect({
         RPC: shared,
@@ -435,16 +448,19 @@ describe('テンプレートの取り込み', () => {
     '応答が届かずに送り直したときは、追加済みなら成功を返し、確かめられなければ失敗を返す',
     { meta: { commonEvidence: ['channel-templates-import-retry'] } },
     async () => {
-      const refused = dbError('23505', 409);
-      connect({
-        RPC: shared,
-        POST: refused,
-        GET: () => Response.json([row()]),
-      });
+      const added = () => Response.json([row()]);
+      connect({ RPC: shared, POST: idExists, GET: added });
+      expect(await operations.import.run()).toEqual(ok(undefined));
+      // 追加が済んだあとに、共有が止まっていた
+      connect({ RPC: () => Response.json([]), GET: added });
       expect(await operations.import.run()).toEqual(ok(undefined));
 
-      for (const read of [failure, () => Response.json([])]) {
-        connect({ RPC: shared, POST: refused, GET: read });
+      // 追加が済んでいるか確かめられないときは、見つからないと言い切らない
+      for (const requests of [
+        { RPC: shared, POST: idExists, GET: failure },
+        { RPC: () => Response.json([]), GET: failure },
+      ]) {
+        connect(requests);
         expect(await operations.import.run()).toEqual(
           err({ message: IMPORT_FAILED }),
         );
@@ -459,6 +475,23 @@ describe('テンプレートの取り込み', () => {
     );
     expect(requests).toEqual([]);
   });
+});
+
+it('ID がほかの人の行と重なったときは、ID を振り直せる失敗として返し、ほかの制約の重複とは分ける', async () => {
+  const nobody = () => Response.json([]);
+  connect({ RPC: shared, POST: idExists, GET: nobody });
+  expect(await operations.create.run()).toEqual(
+    err({ message: SAVE_FAILED, isIdTaken: true }),
+  );
+  expect(await operations.import.run()).toEqual(
+    err({ message: IMPORT_FAILED, isIdTaken: true }),
+  );
+
+  connect({ RPC: shared, POST: dbError('23505', 409), GET: nobody });
+  expect(await operations.create.run()).toEqual(err({ message: SAVE_FAILED }));
+  expect(await operations.import.run()).toEqual(
+    err({ message: IMPORT_FAILED }),
+  );
 });
 
 it(

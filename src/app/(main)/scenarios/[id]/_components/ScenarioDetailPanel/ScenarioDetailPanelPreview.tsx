@@ -73,9 +73,8 @@ export const detailStoryArgs = {
   onSetFavorite: async (): ReturnType<
     ScenarioDetailPanelProps['onSetFavorite']
   > => ok(undefined),
-  onTogglePlayed: async (): ReturnType<
-    ScenarioDetailPanelProps['onTogglePlayed']
-  > => ok(undefined),
+  onSetPlayed: async (): ReturnType<ScenarioDetailPanelProps['onSetPlayed']> =>
+    ok(undefined),
 } satisfies ScenarioDetailPanelProps;
 
 export const detailStoryVariants = {
@@ -138,10 +137,10 @@ export const ScenarioDetailPanelPreview = (args: ScenarioDetailPanelProps) => {
         if (result.success) setFavoriteOverride(nextValue);
         return result;
       }}
-      onTogglePlayed={async () => {
-        const result = await args.onTogglePlayed();
-        if (result.success) setPlayedOverride(!isPlayed);
-        return result;
+      onSetPlayed={async (nextValue) => {
+        // プレイ済みの失敗は ScenarioDetailActions の Story で見せるので、ここでは常に成功させる
+        setPlayedOverride(nextValue);
+        return ok(undefined);
       }}
     />
   );

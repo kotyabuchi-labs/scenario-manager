@@ -40,8 +40,10 @@ export const normalizeToThirtyMinutes = (
   return fromEpochMs(rounded * THIRTY_MINUTES_MS).toISOString();
 };
 
+/** 同じ時間帯か。画面と DB では同じ時刻の書き方が違う（`Z` と `+00:00`）ので、時刻として比べる */
 export const isSameTimeBlock = (a: TimeBlockLike, b: TimeBlockLike): boolean =>
-  a.startAt === b.startAt && a.endAt === b.endAt;
+  parseTime(a.startAt) === parseTime(b.startAt) &&
+  parseTime(a.endAt) === parseTime(b.endAt);
 
 /** 開始の順に並んだ2つの一覧が、同じ時間帯だけを持つか。 */
 export const isSameTimeBlocks = (
@@ -68,11 +70,7 @@ export const hasNewPastTimeBlock = (
   return timeBlocks.some(
     (block) =>
       parseTime(block.startAt) < now &&
-      !savedTimeBlocks.some(
-        (saved) =>
-          parseTime(saved.startAt) === parseTime(block.startAt) &&
-          parseTime(saved.endAt) === parseTime(block.endAt),
-      ),
+      !savedTimeBlocks.some((saved) => isSameTimeBlock(saved, block)),
   );
 };
 

@@ -10,6 +10,7 @@ import {
   canConfirmScheduleInCurrentPhase,
   getSchedulingPhases,
 } from '../../scheduleFlowGuards';
+import { findResentTimeBlocks } from '../resentTimeBlocks';
 import {
   findLastSavedAt,
   SCHEDULE_CONFLICT_CODE,
@@ -72,6 +73,7 @@ export const replaceConfirmedScheduleTimeBlocks = async (
   sessionId: string,
   actorUserId: string,
   { timeBlocks, lastSavedAt }: ConfirmScheduleTimeBlocksValues,
+  isResend = false,
 ): Promise<Result<ConfirmedScheduleTimeBlockRow[]>> => {
   try {
     const earliestTimeBlock = sortTimeBlocksByStart(timeBlocks)[0];
@@ -125,6 +127,18 @@ export const replaceConfirmedScheduleTimeBlocks = async (
       },
     );
 
+    if (error?.code === SCHEDULE_CONFLICT_CODE && isResend) {
+      // 送り直しで、保存済みの時間帯が送った内容と同じなら、前に送ったものが済んでいる
+      const resent = await findResentTimeBlocks(
+        supabase
+          .from('game_schedule_time_blocks')
+          .select('*')
+          .eq('session_id', sessionId)
+          .order('start_at', { ascending: true }),
+        timeBlocks,
+      );
+      if (!isNil(resent)) return ok(camelCaseRows(resent));
+    }
     if (error?.code === SCHEDULE_CONFLICT_CODE) {
       return err(userFacingError(SCHEDULE_CONFLICT_MESSAGE));
     }

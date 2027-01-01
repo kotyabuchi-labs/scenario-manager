@@ -1514,14 +1514,17 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "disconnected",
-            "expectation": "通信が途切れたら、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "channel-templates-delete-failure"
+              },
+              {
+                "unit": "channel-templates-resend-own"
               }
             ]
           }
@@ -1659,7 +1662,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取り直すだけの操作で、保存・更新をしない",
           "reference": "src/components/blocks/RouteError/RouteError.tsx"
@@ -1847,11 +1850,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "disconnected",
-            "expectation": "応答が返らなければ、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "settings-dm-kind-reason"
@@ -2019,7 +2022,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取り直すだけの操作で、保存・更新をしない",
           "reference": "src/components/blocks/RouteError/RouteError.tsx"
@@ -2156,7 +2159,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2282,11 +2285,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "disconnected",
-            "expectation": "応答が返らなければ、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "settings-dm-kind-reason"
@@ -2372,7 +2375,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2505,11 +2508,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "disconnected",
-            "expectation": "応答が返らなければ、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "settings-dm-kind-reason"
@@ -2649,14 +2652,17 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "disconnected",
-            "expectation": "通信が途切れたら、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "channel-templates-save-failure"
+              },
+              {
+                "unit": "channel-templates-resend-own"
               }
             ]
           }
@@ -2802,11 +2808,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "disconnected",
-            "expectation": "応答が返らなければ、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "settings-dm-kind-reason"
@@ -3051,14 +3057,17 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "disconnected",
-            "expectation": "通信が途切れたら、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "channel-templates-share-screen-failure"
+              },
+              {
+                "unit": "channel-templates-resend-share"
               }
             ]
           }
@@ -3182,14 +3191,17 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "disconnected",
-            "expectation": "通信が途切れたら、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "channel-templates-share-stop-failure"
+              },
+              {
+                "unit": "channel-templates-resend-share"
               }
             ]
           }
@@ -3383,14 +3395,17 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "disconnected",
-            "expectation": "通信が途切れたら、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "channel-templates-import-screen-failure"
+              },
+              {
+                "unit": "channel-templates-resend-share"
               }
             ]
           }
@@ -3528,7 +3543,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "読み込みだけで、何も書き換えない",
           "reference": "src/app/(main)/settings/channel-templates/_components/useImportTemplate.ts"

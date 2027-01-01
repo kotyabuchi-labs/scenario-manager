@@ -21,6 +21,7 @@ const logger = getAppLogger(['app', 'sessions']);
 export const confirmScheduleTimeBlocksAction = async (
   sessionId: string,
   data: ConfirmScheduleTimeBlocksValues,
+  isResend = false,
 ): Promise<Result<ConfirmedScheduleTimeBlockRow[], SaveFailure>> => {
   try {
     const viewer = await getCurrentUserId();
@@ -38,6 +39,7 @@ export const confirmScheduleTimeBlocksAction = async (
       sessionId,
       userId,
       parsed.data,
+      isResend,
     );
     if (!result.success) {
       return err(

@@ -14,7 +14,7 @@ import { isNil } from 'ramda';
 
 import { useScenarioFavorite } from '../../../_components/useScenarioFavorite';
 import { invalidateScenarioLists } from '../../../listQuery';
-import { PLAYED_ERROR_MESSAGE } from '../../messages';
+import { PLAYED_ERROR_MESSAGE, PLAYED_UNKNOWN_MESSAGE } from '../../messages';
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
@@ -36,7 +36,7 @@ type ScenarioDetailActionsProps = {
   isPlayed: boolean | null;
   distributeUrl?: string | null;
   onSetFavorite: (isFavorite: boolean) => Promise<Result<void, SaveFailure>>;
-  onTogglePlayed: () => Promise<Result<void, SaveFailure>>;
+  onSetPlayed: (isPlayed: boolean) => Promise<Result<void, SaveFailure>>;
 };
 
 const ACTION_ICON_SIZE = 18;
@@ -50,7 +50,7 @@ export const ScenarioDetailActions = ({
   isPlayed,
   distributeUrl,
   onSetFavorite,
-  onTogglePlayed,
+  onSetPlayed,
 }: ScenarioDetailActionsProps) => {
   // 未選択に見せると、押したときに逆の状態を保存してしまうので、ボタンを隠す
   const isPreferenceUnknown = isNil(isFavorite) || isNil(isPlayed);
@@ -65,9 +65,10 @@ export const ScenarioDetailActions = ({
   const played = usePreferenceToggle({
     operation: `played:${scenarioId}`,
     value: isPlayed ?? false,
-    onToggle: () => onTogglePlayed(),
+    onToggle: (nextValue) => onSetPlayed(nextValue),
     onSaved: () => void invalidateScenarioLists(queryClient),
     errorMessage: PLAYED_ERROR_MESSAGE,
+    unknownMessage: PLAYED_UNKNOWN_MESSAGE,
     isLoggedIn,
     loginMessage: 'プレイ済みにするにはログインが必要です。',
   });

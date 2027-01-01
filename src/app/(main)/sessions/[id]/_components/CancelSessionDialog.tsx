@@ -1,8 +1,9 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
+import { useId, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { isNil } from 'ramda';
 
 import { cancelSessionAction } from '../actions';
 import { type CancelSessionValues, cancelSessionSchema } from '../schema';
@@ -14,7 +15,8 @@ import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 type CancelSessionDialogProps = {
   sessionId: string;
@@ -31,6 +33,7 @@ export const CancelSessionDialog = ({
 }: CancelSessionDialogProps) => {
   const reasonId = useId();
   const reasonErrorId = `${reasonId}-error`;
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -64,7 +67,16 @@ export const CancelSessionDialog = ({
     setServerError(null);
 
     startTransition(async () => {
-      const result = await cancelSessionAction(sessionId, data);
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(data),
+        (isResend) => cancelSessionAction(sessionId, data, isResend),
+      );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setServerError(unconfirmedMessage('セッションを取り消せた'));
+        return;
+      }
 
       if (!result.success && isLoginExpired(result.error)) {
         keepDraftForLogin('セッションを取り消せませんでした', data);

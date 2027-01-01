@@ -46,6 +46,13 @@ describe('timeBlockUtils', () => {
     };
 
     expect(isSameTimeBlock(a, b)).toBe(true);
+    // DB が返す書き方（+00:00）でも、同じ時刻なら同じ枠とみなす
+    const fromDb = {
+      startAt: a.startAt.replace('.000Z', '+00:00'),
+      endAt: a.endAt.replace('.000Z', '+00:00'),
+    };
+    expect(isSameTimeBlock(a, fromDb)).toBe(true);
+    expect(isSameTimeBlock(d, fromDb)).toBe(false);
     expect(isOverlappingTimeBlock(a, c)).toBe(true);
     expect(isOverlappingTimeBlock(a, d)).toBe(false);
   });

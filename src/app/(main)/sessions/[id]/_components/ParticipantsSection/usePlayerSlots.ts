@@ -1,6 +1,7 @@
 'use client';
 
 import { useOptimistic, useRef, useState, useTransition } from 'react';
+import { isNil } from 'ramda';
 
 import { savePlayerSlotsAction } from '../../actions';
 import { PLAYER_SLOTS_FAILED_MESSAGE } from '../../messages';
@@ -13,10 +14,11 @@ import {
 
 import { useLoginExpiredPrompt } from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { confirmSave } from '@/lib/confirmSave';
 import {
   isLoginExpired,
   saveFailureMessage,
-  UNKNOWN_SAVE_OUTCOME,
+  unconfirmedMessage,
 } from '@/lib/saveFailureMessage';
 
 import type { SessionParticipantView } from '../../../interface';
@@ -34,6 +36,7 @@ export const usePlayerSlots = (
   const [optimistic, showOptimistic] =
     useOptimistic<PlayerSlotAssignment[]>(saved);
   const [draft, setDraft] = useState<PlayerSlotAssignment[]>([]);
+  const unconfirmedKey = useRef<string | null>(null);
   const [, startTransition] = useTransition();
   const { addMessage, clearOperation } = useSystemMessageActions();
   const { showLoginExpired } = useLoginExpiredPrompt();
@@ -54,26 +57,28 @@ export const usePlayerSlots = (
       lastSaved.current.participants === participants
         ? lastSaved.current.assignments
         : saved;
-    try {
-      const result = await savePlayerSlotsAction(sessionId, {
-        base,
-        slots: next,
-      });
-      if (result.success) {
-        lastSaved.current = { participants, assignments: next };
-      } else if (isLoginExpired(result.error)) {
-        showLoginExpired(PLAYER_SLOTS_FAILED_MESSAGE);
-      } else {
-        addMessage(
-          'danger',
-          'reason' in result.error
-            ? saveFailureMessage(PLAYER_SLOTS_FAILED_MESSAGE, result.error)
-            : result.error.message,
-          operation,
-        );
-      }
-    } catch {
-      addMessage('danger', UNKNOWN_SAVE_OUTCOME, operation);
+    const values = { base, slots: next };
+    const result = await confirmSave(
+      unconfirmedKey,
+      JSON.stringify(values),
+      (isResend) => savePlayerSlotsAction(sessionId, values, isResend),
+    );
+    if (isNil(result)) {
+      addMessage('danger', unconfirmedMessage('PC番号を保存できた'), operation);
+      return;
+    }
+    if (result.success) {
+      lastSaved.current = { participants, assignments: next };
+    } else if (isLoginExpired(result.error)) {
+      showLoginExpired(PLAYER_SLOTS_FAILED_MESSAGE);
+    } else {
+      addMessage(
+        'danger',
+        'reason' in result.error
+          ? saveFailureMessage(PLAYER_SLOTS_FAILED_MESSAGE, result.error)
+          : result.error.message,
+        operation,
+      );
     }
   };
 

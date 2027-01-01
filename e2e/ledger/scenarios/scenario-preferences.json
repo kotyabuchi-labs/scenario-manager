@@ -48,12 +48,12 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction",
             "aspect": "persist",
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction",
             "aspect": "authorization",
             "layer": "integration"
           }
@@ -90,7 +90,7 @@
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction",
             "aspect": "authorization",
             "layer": "integration"
           }
@@ -125,7 +125,7 @@
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction",
             "aspect": "validation",
             "layer": "integration"
           }
@@ -161,7 +161,7 @@
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction",
             "aspect": "rls",
             "layer": "integration"
           }
@@ -197,7 +197,7 @@
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction",
             "aspect": "persist",
             "layer": "integration"
           }
@@ -233,7 +233,7 @@
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction",
             "aspect": "persist",
             "layer": "integration"
           }
@@ -269,7 +269,7 @@
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#togglePlayedForCurrentUserAction",
+            "target": "action:src/app/(main)/scenarios/[id]/actions.ts#setPlayedForCurrentUserAction",
             "aspect": "persist",
             "layer": "integration"
           }
