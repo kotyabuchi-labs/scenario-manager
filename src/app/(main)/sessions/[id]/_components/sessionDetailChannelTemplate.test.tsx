@@ -252,6 +252,7 @@ describe('チャンネル構成の欄', () => {
 describe('Discord未連携の参加者への注意', () => {
   const NOTICE = 'Discord未連携でチャンネルに入れない参加者';
   const spectator = createMember('観戦の人', { participantType: 'SPECTATOR' });
+  const unnamed = createMember('', { participantType: 'SPECTATOR' });
   // 削除している間は、終わったかを裏で確かめる
   const QueryWrapper = createQueryTestWrapper({
     queryClient: createTestQueryClient(),
@@ -266,7 +267,10 @@ describe('Discord未連携の参加者への注意', () => {
           <AuthPromptProvider>{children}</AuthPromptProvider>
         </QueryWrapper>
       ),
-      session: { ...detail, participants: [...detail.participants, spectator] },
+      session: {
+        ...detail,
+        participants: [...detail.participants, spectator, unnamed],
+      },
     });
   };
   const notice = () => region(SECTION).queryByRole('list', { name: NOTICE });
@@ -293,6 +297,14 @@ describe('Discord未連携の参加者への注意', () => {
         }
     },
   );
+
+  it('ニックネームが空の人は、参加者の一覧と同じく利用者名で出す', async () => {
+    selecting({ unlinkedUserIds: [unnamed.userId] });
+    await openIn('PREPARATION');
+    expect(
+      region(SECTION).getByRole('list', { name: NOTICE }),
+    ).toHaveTextContent(unnamed.user.userName);
+  });
 
   it(
     '全員が連携しているとき、チャンネルを削除している間、完了・中止のセッションでは出さない',

@@ -25,15 +25,15 @@ export const mockCreatedTemplate = {
 } satisfies SessionChannelTemplateView;
 
 export const mockUnlinkedParticipants: UnlinkedParticipant[] = [
-  { userId: '01HPLAYER000000000000000011', nickname: '潮見', image: null },
+  { userId: '01HPLAYER000000000000000011', name: '潮見', image: null },
   {
     userId: '01HPLAYER000000000000000012',
-    nickname: 'ミナ',
+    name: 'ミナ',
     image: '/storybook/avatar-ren.jpg',
   },
   {
     userId: '01HPLAYER000000000000000013',
-    nickname: '星降る夜の灯台守と七つの海の物語をめぐる旅の記録を書きつづる人',
+    name: '星降る夜の灯台守と七つの海の物語をめぐる旅の記録を書きつづる人',
     image: null,
   },
 ];

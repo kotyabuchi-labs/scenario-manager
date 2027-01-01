@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { isEndedPhase } from '../sessionPhase';
+import { participantName } from './_components/ParticipantsSection/playerSlotAssignments';
 import { getSessionChannelTemplate } from './channelTemplateAdapter';
 
 import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
@@ -31,10 +32,10 @@ export const loadChannelTemplateView = async (
     ? []
     : participants
         .filter(({ userId }) => unlinkedUserIds.includes(userId))
-        .map(({ user: { userId, nickname, image } }) => ({
-          userId,
-          nickname,
-          image,
+        .map((participant) => ({
+          userId: participant.userId,
+          name: participantName(participant),
+          image: participant.user.image,
         }));
   if (!isNil(created))
     return { status: 'created', ...created, unlinkedParticipants };

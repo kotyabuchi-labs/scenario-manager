@@ -323,7 +323,7 @@ type SessionChannelTemplate = {
 };
 
 /** Discord を連携していないため、チャンネルに入れない参加者 */
-type UnlinkedParticipant = Pick<User, 'userId' | 'nickname' | 'image'>;
+type UnlinkedParticipant = Pick<User, 'userId' | 'image'> & { name: string };
 
 /** 詳細の「Discordのチャンネル」に出すもの */
 type SessionChannelTemplateView =

@@ -143,7 +143,7 @@
 
 ### Step 6-1. 未連携の表示
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.providers.access-unlinked-participants`, `auth.providers.session-unlinked-notice`, `auth.providers.session-unlinked-none`
 - 対象ファイル: マイグレーション（`get_session_channel_template` の作り直し）、`src/app/(main)/sessions/[id]/`（adapter・viewModel・`_components/ChannelTemplateSection/`）

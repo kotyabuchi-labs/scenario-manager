@@ -52,11 +52,5 @@ export const loginChoices_button = css({
 export const lastUsedMark = css({
   position: 'absolute',
   right: '3.5',
-  px: '2',
-  py: '0.5',
-  borderRadius: 'badge.role',
-  bg: 'bg.card',
-  fontSize: 'xs',
-  fontWeight: 'semibold',
-  color: 'text.body',
+  display: 'inline-flex',
 });
