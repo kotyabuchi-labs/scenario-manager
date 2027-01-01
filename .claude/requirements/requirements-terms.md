@@ -101,7 +101,7 @@
 - id: terms.entry.login-prompt
   kind: behavior
   status: active
-  statement: 「ログイン / 新規登録」の案内を開くと、「Discordで続ける」を押す前に、続けると利用規約に同意したものとみなされる旨と「利用規約」のリンクが見え、押すと新しいタブで利用規約のページが開く
+  statement: 「ログイン / 新規登録」の案内を開くと、ログイン方法を選ぶ前に、続けると利用規約に同意したものとみなされる旨と「利用規約」のリンクが見え、押すと新しいタブで利用規約のページが開く
 - id: terms.entry.signup
   kind: behavior
   status: active

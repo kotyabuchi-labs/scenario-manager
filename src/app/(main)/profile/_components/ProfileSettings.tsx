@@ -14,12 +14,14 @@ import type { ProfileFormValues } from './schema';
 
 type ProfileSettingsProps = {
   avatar: UserRow['image'];
+  isDiscordLinked: boolean;
   initialValues: ProfileFormValues;
 };
 
 /** 同じフォームの入力値を編集欄と公開プロフィールのプレビューに使う。 */
 export const ProfileSettings = ({
   avatar,
+  isDiscordLinked,
   initialValues,
 }: ProfileSettingsProps) => {
   const form = useForm<ProfileFormValues>({
@@ -34,6 +36,7 @@ export const ProfileSettings = ({
         <ProfilePreview
           savedUserName={initialValues.userName}
           avatar={avatar}
+          isDiscordLinked={isDiscordLinked}
           control={form.control}
         />
         <FormProvider {...form}>

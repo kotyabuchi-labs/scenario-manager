@@ -73,7 +73,7 @@ const meta = {
           open={request !== null}
           request={request}
           onClose={closePrompt}
-          onContinue={closePrompt}
+          onSelect={closePrompt}
         />
       </AuthPromptContext>
     );

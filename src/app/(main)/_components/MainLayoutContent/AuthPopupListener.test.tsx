@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { Suspense, use, useState } from 'react';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { getDefaultStore } from 'jotai';
 import { isNil } from 'ramda';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,10 +9,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthPopupListener } from './AuthPopupListener';
 import { LoginProgressDialog } from './LoginProgressDialog';
 
-import { useDiscordAuth } from '@/hooks/useDiscordAuth';
-import { LOGIN_OPERATION } from '@/lib/authResult';
-import { AUTH_RETURN_TO_KEY, AUTH_STARTED_AT_KEY } from '@/lib/authReturnTo';
+import { useLogin } from '@/hooks/useLogin';
+import {
+  type AuthOutcome,
+  type AuthResult,
+  LOGIN_OPERATION,
+} from '@/lib/authResult';
+import { AUTH_FLOW_ID_KEY, AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
 import { setLoginPopupAtom } from '@/store/loginPopup';
+
+import type { AuthFlow } from '@/lib/authFlow';
 
 const routerCalls: string[] = [];
 let onPush: () => void = () => {};
@@ -35,22 +42,31 @@ vi.mock('@/lib/supabase/client', () => ({
   createClient: vi.fn(),
 }));
 
+const FLOW = { id: 'flow-here', provider: 'discord', isPopup: true } as const;
+const OTHER_FLOW = { ...FLOW, id: 'flow-other-tab' };
+
 /** ヘッダーやボタンなど、ログインを始める入口の部品を模す。 */
 const LoginEntry = () => {
-  useDiscordAuth();
+  useLogin();
   return null;
 };
 
 /** 認証の別ウィンドウを開いた状態にする。 */
 const openLoginPopup = () => {
   const popup = { closed: false, close: vi.fn() };
-  act(() => getDefaultStore().set(setLoginPopupAtom, { window: popup }));
+  act(() =>
+    getDefaultStore().set(setLoginPopupAtom, {
+      window: popup,
+      provider: 'discord',
+    }),
+  );
   return popup;
 };
 
-const postAuthMessage = (message: unknown) => {
+/** 認証の別ウィンドウから結果を届ける。flow を渡さなければ、このタブで始めた認証の結果にする */
+const postAuthMessage = (outcome: AuthOutcome, flow: AuthFlow = FLOW) => {
   const channel = new BroadcastChannel('auth');
-  channel.postMessage(message);
+  channel.postMessage({ ...outcome, flow } satisfies AuthResult);
   channel.close();
 };
 
@@ -59,7 +75,7 @@ beforeEach(() => {
   onPush = () => {};
   addMessage.mockClear();
   window.sessionStorage.clear();
-  window.sessionStorage.setItem(AUTH_STARTED_AT_KEY, '/scenarios');
+  window.sessionStorage.setItem(AUTH_FLOW_ID_KEY, FLOW.id);
 });
 
 afterEach(() => {
@@ -113,16 +129,21 @@ describe('AuthPopupListener', () => {
   );
 
   it('ログイン中の表示が閉じる動きの間、文言を前の段階に戻さない', () => {
-    const props = { onCancel: () => {} };
+    const onCancel = () => {};
     const { rerender } = render(
-      <LoginProgressDialog isWaiting={false} isMoving {...props} />,
+      <LoginProgressDialog provider="google" isMoving onCancel={onCancel} />,
     );
 
     rerender(
-      <LoginProgressDialog isWaiting={false} isMoving={false} {...props} />,
+      <LoginProgressDialog
+        provider={null}
+        isMoving={false}
+        onCancel={onCancel}
+      />,
     );
 
     expect(screen.queryByText(/^開いたウィンドウ/)).toBeNull();
+    expect(screen.queryByText('Discordでログイン中')).toBeNull();
   });
 
   it('別ウィンドウが閉じてから結果が届いても、戻り先へ移る', async () => {
@@ -132,7 +153,7 @@ describe('AuthPopupListener', () => {
     openLoginPopup().closed = true;
 
     act(() => vi.advanceTimersByTime(400));
-    expect(window.sessionStorage.getItem(AUTH_STARTED_AT_KEY)).not.toBeNull();
+    expect(window.sessionStorage.getItem(AUTH_FLOW_ID_KEY)).toBe(FLOW.id);
     postAuthMessage({ type: 'success', redirectTo: '/home', isNewUser: true });
 
     await vi.waitFor(() =>
@@ -140,11 +161,41 @@ describe('AuthPopupListener', () => {
     );
   });
 
-  it('ほかのタブで認証を取り消しても、このタブの認証は続ける', async () => {
+  it('認証の取り消しが届いても、別ウィンドウが開いている間は待ち、閉じたら元の画面に戻る', async () => {
     render(<AuthPopupListener />);
     const popup = openLoginPopup();
 
     postAuthMessage({ type: 'canceled' });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(popup.close).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeVisible();
+
+    popup.closed = true;
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), {
+      timeout: 3000,
+    });
+    expect(addMessage).not.toHaveBeenCalled();
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('自分でキャンセルしたあとに認証が終わっても、画面は移さずログインの状態だけを合わせる', async () => {
+    window.sessionStorage.setItem(AUTH_RETURN_TO_KEY, '/sessions');
+    render(<AuthPopupListener />);
+    openLoginPopup();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'キャンセル' }),
+    );
+
+    postAuthMessage({ type: 'success', redirectTo: '/home', isNewUser: false });
+
+    await waitFor(() => expect(routerCalls).toEqual(['refresh']));
+  });
+
+  it('ほかのタブで認証を取り消しても、このタブの認証は続ける', async () => {
+    render(<AuthPopupListener />);
+    const popup = openLoginPopup();
+
+    postAuthMessage({ type: 'canceled' }, OTHER_FLOW);
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
 
     expect(popup.close).not.toHaveBeenCalled();
@@ -153,7 +204,7 @@ describe('AuthPopupListener', () => {
     ).toHaveAccessibleDescription(
       '開いたウィンドウでログインを続けてください。',
     );
-    expect(window.sessionStorage.getItem(AUTH_STARTED_AT_KEY)).not.toBeNull();
+    expect(window.sessionStorage.getItem(AUTH_FLOW_ID_KEY)).toBe(FLOW.id);
   });
 
   it('ログインの入口が複数あっても、成功の通知は1回だけ出す', async () => {
@@ -219,11 +270,13 @@ describe('AuthPopupListener', () => {
   });
 
   it('ほかのタブで始めたログインでは、移動も通知もせずに表示だけを取り直す', async () => {
-    window.sessionStorage.clear();
     render(<AuthPopupListener />);
 
-    postAuthMessage({ type: 'error' });
-    postAuthMessage({ type: 'success', redirectTo: '/home', isNewUser: false });
+    postAuthMessage({ type: 'error' }, OTHER_FLOW);
+    postAuthMessage(
+      { type: 'success', redirectTo: '/home', isNewUser: false },
+      OTHER_FLOW,
+    );
 
     await waitFor(() => expect(routerCalls).toEqual(['refresh']));
     expect(addMessage).not.toHaveBeenCalled();
@@ -234,7 +287,10 @@ describe('AuthPopupListener', () => {
     render(<AuthPopupListener />);
 
     postAuthMessage({ type: 'canceled' });
-    postAuthMessage({ type: 'success', redirectTo: '/home', isNewUser: false });
+    postAuthMessage(
+      { type: 'success', redirectTo: '/home', isNewUser: false },
+      OTHER_FLOW,
+    );
 
     await waitFor(() => expect(routerCalls).toEqual(['refresh']));
   });

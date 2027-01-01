@@ -3,6 +3,6 @@ export { AuthProvider, useAuth } from './auth-context';
 export type {
   AuthContextType,
   AuthUser,
-  DiscordMeta,
+  SignupAccount,
   UserRole,
 } from './auth-context';

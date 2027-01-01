@@ -23,7 +23,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <AuthProvider initialUser={null} initialDiscordMeta={null}>
+      <AuthProvider initialUser={null} initialSignupAccount={null}>
         <Story />
       </AuthProvider>
     ),

@@ -38,8 +38,6 @@ const textLink = {
   _focusVisible: focusRing,
 } as const;
 
-export const auth_icon = css({ display: 'inline-flex' });
-
 export const header_frame = css({
   ...frame,
   position: 'sticky',

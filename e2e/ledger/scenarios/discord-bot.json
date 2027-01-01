@@ -241,6 +241,37 @@
         "satisfies": ["settings.dm.kind-delivery"]
       },
       {
+        "caseId": "discord-dm-unlinked",
+        "title": "Discord を連携していない人には、受け取る設定が残っていても DM を送らない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["auth.providers.dm-off-unlinked"]
+      },
+      {
         "caseId": "discord-channel-requested-deletion",
         "title": "頼まれたチャンネルだけを消し、途中で失敗しても続きから消す",
         "status": "implemented",

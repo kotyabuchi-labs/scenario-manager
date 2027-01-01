@@ -1,0 +1,128 @@
+[
+  {
+    "target": "surface:d3e3ecc30e5571b5a448a981682c96654173d1e926c2531f8a57f1f5d566c406",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインのトップで開いたログインの案内の「Googleで続ける」を押すと、provider=google・戻り先 /auth/callback の認可要求が出る。PCはポップアップで開いて元の画面が残り、スマホは同じタブで認可へ進む。",
+        "basis": [
+          "e2e/guest-prompt.spec.ts",
+          "src/components/blocks/AuthPrompt/AuthPromptDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:97f5ff729255700237d3ae99d90aa6ed69e8ac8fbf56359c935728d7ab72e940",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインの個人セッションで開いたログインの案内の「Discordで続ける」を押すと、provider=discord・戻り先 /auth/callback の認可要求が出る。PCはポップアップで開いて元の画面が残り、スマホは同じタブで認可へ進む。",
+        "basis": [
+          "e2e/guest-prompt.spec.ts",
+          "src/components/blocks/AuthPrompt/AuthPromptDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6b0163e9b5ff743ce6878b631183ecba4b21b0f702c0f6522e022f8e7bcde9c6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "未ログインの個人セッションで開いたログインの案内の「Googleで続ける」を押すと、provider=google・戻り先 /auth/callback の認可要求が出る。PCはポップアップで開いて元の画面が残り、スマホは同じタブで認可へ進む。",
+        "basis": [
+          "e2e/guest-prompt.spec.ts",
+          "src/components/blocks/AuthPrompt/AuthPromptDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

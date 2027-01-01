@@ -27,7 +27,11 @@ export const LandingHero = ({ isAuthenticated }: LandingHeroProps) => (
         ひとつのアプリで。募集から日程調整まで、卓の準備をまとめて進められます。
       </p>
       <div className={styles.hero_actions}>
-        <AuthAction isAuthenticated={isAuthenticated} size="lg" />
+        <AuthAction
+          isAuthenticated={isAuthenticated}
+          label="はじめる"
+          size="lg"
+        />
         <LinkButton
           href="/scenarios"
           size="lg"

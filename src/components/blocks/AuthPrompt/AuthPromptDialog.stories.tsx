@@ -17,7 +17,7 @@ const meta = {
     open: true,
     request: { message: 'お気に入りに追加するにはログインが必要です。' },
     onClose: fn(),
-    onContinue: fn(),
+    onSelect: fn(),
   },
 } satisfies Meta<typeof AuthPromptDialog>;
 

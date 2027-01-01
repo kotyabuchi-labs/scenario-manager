@@ -24,7 +24,7 @@ type DiscordDmPromptProps = {
    * 閉じたことや失敗を次の人に引き継がないよう、使う側で key にも渡す。
    */
   userId: string;
-  /** Discord でログインしたあと、まだ答えていないか。 */
+  /** Discord を連携した人がログインしたあと、まだ答えていないか。 */
   needsAnswer: boolean;
 };
 

@@ -3,14 +3,17 @@ import { Check } from '@phosphor-icons/react/ssr';
 import * as styles from './styles';
 
 const STEP_LABELS = ['基本情報', '追加情報', '通知'] as const;
+/** Discord を連携していない人には DM を送れないので、受け取るかは尋ねない */
+const STEP_LABELS_WITHOUT_DM = STEP_LABELS.slice(0, 2);
 
 type SignupStepsProps = {
   step: 1 | 2 | 3;
+  hasDmStep: boolean;
 };
 
-export const SignupSteps = ({ step }: SignupStepsProps) => (
+export const SignupSteps = ({ step, hasDmStep }: SignupStepsProps) => (
   <ol aria-label="手順" className={styles.steps}>
-    {STEP_LABELS.map((label, index) => {
+    {(hasDmStep ? STEP_LABELS : STEP_LABELS_WITHOUT_DM).map((label, index) => {
       const number = index + 1;
       const isDone = number < step;
 

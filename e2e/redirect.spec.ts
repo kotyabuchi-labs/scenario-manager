@@ -55,7 +55,7 @@ test.describe('ログインが必要な画面の認証案内', () => {
           exact: true,
         });
         const later = dialog.getByRole('button', {
-          name: 'あとで',
+          name: '閉じる',
           exact: true,
         });
 

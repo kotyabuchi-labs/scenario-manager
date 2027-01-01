@@ -33,7 +33,7 @@ const promptLogin = async (page: Page, story: string) => {
     .first()
     .click();
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'あとで', exact: true }).click();
+  await dialog.getByRole('button', { name: '閉じる', exact: true }).click();
   await expect(dialog).toBeHidden();
 };
 

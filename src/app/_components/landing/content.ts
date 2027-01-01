@@ -147,9 +147,9 @@ export const STEPS = [
   },
   {
     number: 2,
-    title: 'Discordでログイン',
+    title: 'ログイン',
     description:
-      'セッションを立てたり、ブックマークしたいときは、Discordでログインします。',
+      'セッションを立てたり、ブックマークしたいときは、DiscordかGoogleのアカウントでログインします。',
   },
   {
     number: 3,

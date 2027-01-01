@@ -37,7 +37,7 @@ test(
   async ({ page }) => {
     const loginName = 'ログイン / 新規登録';
     const prompt = page.getByRole('dialog', { name: loginName, exact: true });
-    const dismiss = prompt.getByRole('button', { name: 'あとで', exact: true });
+    const dismiss = prompt.getByRole('button', { name: '閉じる', exact: true });
 
     for (const { path, heading, message } of routes) {
       await test.step(`「${heading}」の案内を開き直し、トップへ戻る`, async () => {

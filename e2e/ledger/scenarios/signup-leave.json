@@ -1,0 +1,125 @@
+[
+  {
+    "scenarioId": "signup-leave",
+    "title": "登録をやめて別の方法でログインし直す",
+    "cases": [
+      {
+        "caseId": "signup-leave-frees-account",
+        "title": "登録をやめると本人の認証の記録だけが消え、使っていたアカウントを登録済みの利用者が使える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#leaveSignup",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:discard_current_unregistered_account",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["auth.providers.restart-frees-account"]
+      },
+      {
+        "caseId": "signup-leave-registered-deny",
+        "title": "登録済みの利用者が登録をやめる処理を呼んでも拒否され、認証の記録も利用者も消えない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#leaveSignup",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:discard_current_unregistered_account",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:discard_current_unregistered_account",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["auth.providers.access-restart-own-unregistered"]
+      },
+      {
+        "caseId": "signup-leave-guest-deny",
+        "title": "未ログインでは、登録をやめる処理も Discord の番号を写す処理も拒否される",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/SignupModal/actions.ts#leaveSignup",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:discard_current_unregistered_account",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:sync_current_user_discord_account",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

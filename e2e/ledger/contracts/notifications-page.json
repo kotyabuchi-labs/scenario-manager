@@ -105,7 +105,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxと390pxの未ログインの通知の画面のStoryで「ログイン / 新規登録」を押すと、ログインのダイアログが開き「あとで」で閉じる。",
+        "expectation": "1920pxと390pxの未ログインの通知の画面のStoryで「ログイン / 新規登録」を押すと、ログインのダイアログが開き右上の×で閉じる。",
         "basis": [
           ".storybook/tests/notifications-page.spec.ts",
           "src/app/(main)/notifications/NotificationsPage.stories.tsx",

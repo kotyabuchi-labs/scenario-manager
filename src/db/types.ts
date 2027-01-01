@@ -1538,6 +1538,7 @@ export type Database = {
         Args: { p_feedback_id: string; p_reason: string };
         Returns: undefined;
       };
+      discard_current_unregistered_account: { Args: never; Returns: undefined };
       escape_like_pattern: { Args: { p_value: string }; Returns: string };
       get_current_user: {
         Args: never;
@@ -1784,6 +1785,7 @@ export type Database = {
         Args: { p_template_id: string };
         Returns: string;
       };
+      sync_current_user_discord_account: { Args: never; Returns: undefined };
       update_scenario: {
         Args: {
           p_author?: string;

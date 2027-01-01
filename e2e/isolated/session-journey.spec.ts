@@ -138,7 +138,7 @@ test(
         .getByRole('button', { name: '完了する', exact: true })
         .click();
       await expect(dialog.getByText('セッションが完了しました')).toBeVisible();
-      await dialog.getByRole('button', { name: 'あとで', exact: true }).click();
+      await dialog.getByRole('button', { name: '閉じる', exact: true }).click();
       await expect(dialog).toBeHidden();
     });
 
@@ -349,8 +349,6 @@ test(
         nickname,
       });
       await signup.fillDetails(bio);
-      await expect(signup.notificationHeading).toBeVisible();
-      await signup.button('受け取らない').click();
       await expect(signup.completedMessage).toBeVisible();
       await signup.startButton.click();
       await expect(signup.dialog).toBeHidden();

@@ -1,16 +1,23 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { REGISTRATION_FAILED_MESSAGE, registerUserSchema } from './schema';
+import {
+  LEAVE_SIGNUP_FAILED_MESSAGE,
+  REGISTRATION_FAILED_MESSAGE,
+  registerUserSchema,
+} from './schema';
 
 import { isUserNameTakenError, selectCurrentUser } from '@/db/helpers';
 import { isAuthUnavailable } from '@/lib/authError';
+import { DISCORD_LOGIN_MARKER_NAME } from '@/lib/discordLoginMarker';
 import { getAppLogger } from '@/lib/logger';
 import { USER_NAME_TAKEN_MESSAGE, userNameSchema } from '@/lib/profileFields';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { createClient, createDbClient } from '@/lib/supabase/server';
+import { getDiscordAccount } from '@/lib/supabase/signupAccount';
 import { err, ok, type Result } from '@/types/result';
 
 import type { z } from 'zod';
@@ -94,12 +101,10 @@ export const registerUser = async (
     }
 
     const userId = ulid();
-    const avatarUrl: unknown = authUser.user_metadata?.avatar_url;
-    const discordAvatarUrl = typeof avatarUrl === 'string' ? avatarUrl : null;
     // アイコンを写せなくても登録は止めず、画像なしで登録する（次のログインで写し直す）
     const avatar = await syncDiscordAvatar({
       userId,
-      discordAvatarUrl,
+      discordAvatarUrl: getDiscordAccount(authUser)?.avatarUrl ?? null,
       currentImage: null,
     });
     const image = avatar.success ? avatar.data : null;
@@ -132,5 +137,27 @@ export const registerUser = async (
   } catch (error) {
     logger.error`ユーザー登録時に例外が発生しました: ${error}`;
     return err({ message: REGISTRATION_FAILED_MESSAGE });
+  }
+};
+
+/**
+ * 登録をやめて、ログインしていない状態に戻す。
+ * 認証の記録も消し、使っていたアカウントをあとから別の利用者に連携できるようにする。途中で失敗しても、もう一度呼べば続きから片付く。
+ */
+export const leaveSignup = async (): Promise<Result<void, ActionFailure>> => {
+  try {
+    const supabase = await createClient();
+    const { error: discardError } = await supabase.rpc(
+      'discard_current_unregistered_account',
+    );
+    if (!isNil(discardError)) throw discardError;
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (!isNil(signOutError)) throw signOutError;
+    const cookieStore = await cookies();
+    cookieStore.delete(DISCORD_LOGIN_MARKER_NAME);
+    return ok(undefined);
+  } catch (error) {
+    logger.error`登録をやめる処理に失敗しました: ${error}`;
+    return err({ message: LEAVE_SIGNUP_FAILED_MESSAGE });
   }
 };

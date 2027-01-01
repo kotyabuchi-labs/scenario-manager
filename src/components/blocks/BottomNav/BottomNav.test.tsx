@@ -32,10 +32,6 @@ vi.mock('../AuthPrompt', () => ({
   useAuthPrompt: () => vi.fn(),
 }));
 
-vi.mock('@/hooks/useDiscordAuth', () => ({
-  useDiscordAuth: () => ({ login: vi.fn() }),
-}));
-
 vi.mock('../FeedbackModal', () => ({ FeedbackModal: () => null }));
 
 import { quickSearchRows } from '../../../../.storybook/mocks/scenarioQuickSearch';

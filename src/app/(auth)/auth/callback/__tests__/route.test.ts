@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../route';
 
 import { Script } from 'node:vm';
+import { AUTH_FLOW_COOKIE_NAME } from '@/lib/authFlow';
 
 const {
   createClientMock,
@@ -10,16 +11,24 @@ const {
   deleteAvatar,
   logError,
   setCookie,
+  getCookie,
+  deleteCookie,
 } = vi.hoisted(() => ({
   createClientMock: vi.fn(),
   logError: vi.fn(),
   syncDiscordAvatar: vi.fn(),
   deleteAvatar: vi.fn(),
   setCookie: vi.fn(),
+  getCookie: vi.fn(),
+  deleteCookie: vi.fn(),
 }));
 
 vi.mock('next/headers', () => ({
-  cookies: async () => ({ set: setCookie }),
+  cookies: async () => ({
+    set: setCookie,
+    get: getCookie,
+    delete: deleteCookie,
+  }),
 }));
 
 vi.mock('@/lib/storage/discordAvatar', () => ({
@@ -33,6 +42,31 @@ vi.mock('@/lib/logger', () => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: createClientMock,
 }));
+
+const DISCORD_AVATAR_URL =
+  'https://cdn.discordapp.com/avatars/1/8c85bf4ea0a17e2ece14a747121ea01d.png';
+/** 最後に使ったのが Google でも、Discord のアイコンは Discord のつながりから読む */
+const buildAuthUser = (providers: readonly ('discord' | 'google')[]) => ({
+  id: 'auth-user',
+  user_metadata: { avatar_url: 'https://lh3.googleusercontent.com/a/photo' },
+  identities: providers.map((provider) => ({
+    provider,
+    id: `${provider}-1`,
+    identity_data:
+      provider === 'discord' ? { avatar_url: DISCORD_AVATAR_URL } : {},
+  })),
+});
+
+/** 認証を始めた画面が残した Cookie を、別ウィンドウかどうかを添えて読めるようにする。 */
+const startedFlow = (isPopup: boolean) => {
+  const flow = { id: 'flow-1', provider: 'discord', isPopup };
+  getCookie.mockImplementation((name: string) =>
+    name === AUTH_FLOW_COOKIE_NAME
+      ? { name, value: `discord.${isPopup ? 'popup' : 'tab'}.${flow.id}` }
+      : undefined,
+  );
+  return flow;
+};
 
 /** 最終ログインの記録は成功させ、利用者の取得には渡した結果を返す。 */
 const mockRpc = (
@@ -56,7 +90,6 @@ const getCallbackScript = async (code?: string) => {
 };
 
 const createBrowserContext = (
-  name: string,
   savedReturnTo: string | null,
   draftReturnTo: string | null = null,
 ) => {
@@ -71,8 +104,11 @@ const createBrowserContext = (
       channelNames.push(channelName);
     }
   }
+  const paragraph = { textContent: '認証処理中です。' };
   const browserWindow = {
-    name,
+    // 認証先のページを通ると、ウィンドウの名前は残らないことがある
+    name: '',
+    document: { querySelector: () => paragraph },
     close: vi.fn(),
     location: { replace: vi.fn() },
     sessionStorage: {
@@ -85,6 +121,7 @@ const createBrowserContext = (
   return {
     context: { window: browserWindow, BroadcastChannel: TestBroadcastChannel },
     browserWindow,
+    paragraph,
     postMessage,
     closeChannel,
     channelNames,
@@ -94,6 +131,7 @@ const createBrowserContext = (
 describe('認証コールバックHTML', () => {
   beforeEach(() => {
     createClientMock.mockReset();
+    getCookie.mockReset();
     syncDiscordAvatar.mockReset();
     // アイコンは変わっていない扱いにする（HTML の確かめに関係しないため）
     syncDiscordAvatar.mockImplementation(
@@ -106,7 +144,7 @@ describe('認証コールバックHTML', () => {
       auth: {
         exchangeCodeForSession: vi.fn().mockResolvedValue({ error: null }),
         getUser: vi.fn().mockResolvedValue({
-          data: { user: { id: 'auth-user', user_metadata: {} } },
+          data: { user: buildAuthUser(['discord']) },
         }),
       },
       rpc: mockRpc({
@@ -124,7 +162,8 @@ describe('認証コールバックHTML', () => {
   });
 
   it('ポップアップは認証成功を親画面へ通知して閉じる', async () => {
-    const browser = createBrowserContext('discord-auth', null);
+    const browser = createBrowserContext(null);
+    const flow = startedFlow(true);
     const script = await getCallbackScript('test-code');
 
     script.runInNewContext(browser.context);
@@ -135,7 +174,14 @@ describe('認証コールバックHTML', () => {
       redirectTo: '/home',
       isNewUser: false,
       nickname: 'テスト"</script>\\ユーザー',
+      flow,
     });
+    // 次の認証の結果と取り違えないよう、読んだら消す
+    expect(deleteCookie).toHaveBeenCalledWith(AUTH_FLOW_COOKIE_NAME);
+    // 認証先のページがつながりを切り、自分で閉じられなかったとき
+    expect(browser.paragraph.textContent).toBe(
+      'このウィンドウを閉じてください。',
+    );
     expect(browser.closeChannel).toHaveBeenCalledOnce();
     expect(browser.browserWindow.close).toHaveBeenCalledOnce();
     expect(browser.browserWindow.location.replace).not.toHaveBeenCalled();
@@ -143,7 +189,8 @@ describe('認証コールバックHTML', () => {
 
   it('通常ウィンドウは保存されたアプリ内URLへ戻る', async () => {
     const returnTo = '/recruitments?systems=coc';
-    const browser = createBrowserContext('', returnTo);
+    startedFlow(false);
+    const browser = createBrowserContext(returnTo);
     const script = await getCallbackScript('test-code');
 
     script.runInNewContext(browser.context);
@@ -161,7 +208,7 @@ describe('認証コールバックHTML', () => {
     '別のタブで戻って戻り先が無いときは、書きかけの入力がある画面へ戻る',
     { meta: { criteria: ['common.login-expired.return-to-form'] } },
     async () => {
-      const browser = createBrowserContext('', null, '/sessions/new');
+      const browser = createBrowserContext(null, '/sessions/new');
       const script = await getCallbackScript('test-code');
       script.runInNewContext(browser.context);
       expect(browser.browserWindow.localStorage.getItem).toHaveBeenCalledWith(
@@ -179,7 +226,7 @@ describe('認証コールバックHTML', () => {
     '/auth/callback',
     'https://outside.example',
   ])('不正な戻り先 %s は使用しない', async (returnTo) => {
-    const browser = createBrowserContext('', returnTo);
+    const browser = createBrowserContext(returnTo);
     const script = await getCallbackScript();
 
     script.runInNewContext(browser.context);
@@ -192,29 +239,24 @@ describe('認証コールバックHTML', () => {
 
 describe('ログインのたびのアイコンの写し直し', () => {
   const USER_ID = '01JABCDEFGHJKMNPQRSTVWXYZ0';
-  const DISCORD_AVATAR_URL =
-    'https://cdn.discordapp.com/avatars/1/8c85bf4ea0a17e2ece14a747121ea01d.png';
   const OLD_IMAGE = `/api/avatars/${USER_ID}/old.png`;
   const NEW_IMAGE = `/api/avatars/${USER_ID}/new.png`;
   const updateEq = vi.fn();
   const update = vi.fn();
+  const getUser = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
     update.mockReturnValue({ eq: updateEq });
     updateEq.mockResolvedValue({ error: null });
     deleteAvatar.mockResolvedValue({ success: true, data: undefined });
+    getUser.mockResolvedValue({
+      data: { user: buildAuthUser(['discord', 'google']) },
+    });
     createClientMock.mockResolvedValue({
       auth: {
         exchangeCodeForSession: vi.fn().mockResolvedValue({ error: null }),
-        getUser: vi.fn().mockResolvedValue({
-          data: {
-            user: {
-              id: 'auth-user',
-              user_metadata: { avatar_url: DISCORD_AVATAR_URL },
-            },
-          },
-        }),
+        getUser,
       },
       rpc: mockRpc({
         select: vi.fn().mockReturnValue({
@@ -258,6 +300,40 @@ describe('ログインのたびのアイコンの写し直し', () => {
     expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(OLD_IMAGE, USER_ID);
   });
 
+  it(
+    '両方を連携した人が Google でログインしても、Discord の画像と登録した表示名のままにする',
+    { meta: { criteria: ['auth.providers.avatar-google-login'] } },
+    async () => {
+      syncDiscordAvatar.mockResolvedValue({ success: true, data: OLD_IMAGE });
+      const user = buildAuthUser(['discord', 'google']);
+      // 最後に使った Google の値が user_metadata に入っている
+      expect(user.user_metadata.avatar_url).not.toBe(DISCORD_AVATAR_URL);
+      getUser.mockResolvedValue({ data: { user } });
+
+      const response = await login();
+
+      expect(await response.text()).toContain('"nickname":"テスト"');
+      expect(syncDiscordAvatar).toHaveBeenCalledExactlyOnceWith({
+        userId: USER_ID,
+        discordAvatarUrl: DISCORD_AVATAR_URL,
+        currentImage: OLD_IMAGE,
+      });
+      expect(update).not.toHaveBeenCalled();
+      expect(deleteAvatar).not.toHaveBeenCalled();
+    },
+  );
+
+  it('Google だけでログインする人の画像には触れない', async () => {
+    getUser.mockResolvedValue({ data: { user: buildAuthUser(['google']) } });
+
+    const response = await login();
+
+    expect(await response.text()).toContain('"type":"success"');
+    expect(syncDiscordAvatar).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+    expect(deleteAvatar).not.toHaveBeenCalled();
+  });
+
   it('アイコンが同じなら何も書き換えない', async () => {
     syncDiscordAvatar.mockResolvedValue({ success: true, data: OLD_IMAGE });
 
@@ -298,7 +374,7 @@ describe('Discord でログインした目印', () => {
     vi.resetAllMocks();
     exchangeCodeForSession.mockResolvedValue({ error: null });
     getUser.mockResolvedValue({
-      data: { user: { id: 'auth-user', user_metadata: {} } },
+      data: { user: buildAuthUser(['discord']) },
     });
     maybeSingle.mockResolvedValue({
       data: { user_id: 'user', nickname: 'テスト', image: null },
@@ -335,6 +411,14 @@ describe('Discord でログインした目印', () => {
     );
   });
 
+  it('Google だけでログインする人には残さない', async () => {
+    getUser.mockResolvedValue({ data: { user: buildAuthUser(['google']) } });
+
+    await callback();
+
+    expect(setCookie).not.toHaveBeenCalled();
+  });
+
   it('まだ登録していない人にも残す', async () => {
     maybeSingle.mockResolvedValue({ data: null });
 
@@ -364,6 +448,74 @@ describe('Discord でログインした目印', () => {
   });
 });
 
+describe('ログインのたびの Discord の番号の写し', () => {
+  const SYNC = 'sync_current_user_discord_account';
+  const rpc = vi.fn();
+
+  const login = (
+    providers: readonly ('discord' | 'google')[],
+    currentUser: { nickname: string } | null = { nickname: 'テスト' },
+  ) => {
+    rpc.mockImplementation((name: string) =>
+      name === 'get_current_user'
+        ? {
+            select: () => ({
+              maybeSingle: async () => ({ data: currentUser }),
+            }),
+          }
+        : Promise.resolve({
+            error: name === SYNC ? syncError : null,
+          }),
+    );
+    createClientMock.mockResolvedValue({
+      auth: {
+        exchangeCodeForSession: async () => ({ error: null }),
+        getUser: async () => ({ data: { user: buildAuthUser(providers) } }),
+      },
+      rpc,
+    });
+    return GET(new Request('http://localhost:3000/auth/callback?code=code'));
+  };
+  let syncError: Error | null = null;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    syncError = null;
+    syncDiscordAvatar.mockResolvedValue({ success: true, data: undefined });
+  });
+
+  it('Discord とつながっている登録済みの人だけ、番号を写す', async () => {
+    await login(['google', 'discord']);
+    expect(rpc).toHaveBeenCalledWith(SYNC);
+
+    for (const [providers, user] of [
+      [['google'], { nickname: 'テスト' }],
+      [['discord'], null],
+    ] as const) {
+      rpc.mockClear();
+      await login(providers, user);
+      expect(rpc).not.toHaveBeenCalledWith(SYNC);
+    }
+  });
+
+  it(
+    '写せなくてもログインは成功させ、理由はログだけに残す',
+    { meta: { commonEvidence: ['auth-callback-discord-sync-failure'] } },
+    async () => {
+      syncError = new Error('internal database error');
+
+      const html = await (await login(['discord'])).text();
+
+      expect(html).toContain('"type":"success"');
+      expect(html).not.toContain('internal database error');
+      expect(logError).toHaveBeenCalledExactlyOnceWith(
+        expect.any(Array),
+        syncError,
+      );
+    },
+  );
+});
+
 describe('ログインのたびの最終ログインの記録', () => {
   const recordLogin = vi.fn();
 
@@ -372,7 +524,7 @@ describe('ログインのたびの最終ログインの記録', () => {
       auth: {
         exchangeCodeForSession: async () => ({ error: null }),
         getUser: async () => ({
-          data: { user: { id: 'auth-user', user_metadata: {} } },
+          data: { user: buildAuthUser(['discord']) },
         }),
       },
       rpc: mockRpc(

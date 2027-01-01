@@ -5,12 +5,11 @@ import * as styles from './styles';
 import { UserNameStatusMessage } from './UserNameStatusMessage';
 import { useUserNameCheck } from './useUserNameCheck';
 
-import { Avatar } from '@/components/elements/avatar';
 import { FormField } from '@/components/elements/form-field/form-field';
 import { Input } from '@/components/elements/input';
 import { USER_NAME_RULE } from '@/lib/profileFields';
 
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import type { SignupFormValues } from './schema';
 
@@ -18,14 +17,14 @@ type SignupBasicFormProps = {
   form: UseFormReturn<SignupFormValues>;
   formId: string;
   onSubmit: ComponentProps<'form'>['onSubmit'];
-  avatarUrl: string | undefined;
+  avatar: ReactNode;
 };
 
 export const SignupBasicForm = ({
   form,
   formId,
   onSubmit,
-  avatarUrl,
+  avatar,
 }: SignupBasicFormProps) => {
   const {
     control,
@@ -54,11 +53,7 @@ export const SignupBasicForm = ({
       className={styles.stepForm}
       noValidate
     >
-      <Avatar
-        {...(avatarUrl ? { src: avatarUrl } : {})}
-        alt="アバター"
-        size="xl-plus"
-      />
+      {avatar}
 
       <FormField
         id={userNameId}

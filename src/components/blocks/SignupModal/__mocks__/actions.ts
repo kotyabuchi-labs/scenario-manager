@@ -17,3 +17,8 @@ export const registerUser = fn<typeof Actions.registerUser>(async () => {
   await waitForMockAction();
   return ok(ulid());
 });
+
+export const leaveSignup = fn<typeof Actions.leaveSignup>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});

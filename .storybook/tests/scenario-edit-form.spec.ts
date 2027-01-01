@@ -233,7 +233,7 @@ test(
       await expect(dialog).toContainText(
         'シナリオを編集するにはログインが必要です',
       );
-      await dialog.getByRole('button', { name: 'あとで', exact: true }).click();
+      await dialog.getByRole('button', { name: '閉じる', exact: true }).click();
       await expect(dialog).toBeHidden();
       await expect(
         main.getByRole('link', { name: 'トップへ戻る', exact: true }),

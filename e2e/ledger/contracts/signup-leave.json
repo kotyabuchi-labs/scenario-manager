@@ -1,0 +1,219 @@
+[
+  {
+    "target": "action:src/components/blocks/SignupModal/actions.ts#leaveSignup",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "登録を終えていない本人が呼ぶと、本人の認証の記録が消えてログアウトし、利用者の行は変わらない。使っていたメールアドレスは、登録済みの利用者のアカウントに付けられるようになる。",
+        "basis": [
+          ".claude/requirements/requirements-auth-providers.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/components/blocks/SignupModal/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインと登録済みの利用者が呼ぶと失敗を返し、認証の記録も利用者の行も消えない。登録済みの利用者はログインしたまま。",
+        "basis": [
+          ".claude/requirements/requirements-auth-providers.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "src/components/blocks/SignupModal/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "validation",
+        "reason": "引数が無く、検証する入力が無い",
+        "reference": "src/components/blocks/SignupModal/actions.ts"
+      }
+    ]
+  },
+  {
+    "target": "rpc:discard_current_unregistered_account",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "登録を終えていない本人のJWTで呼ぶと、本人の認証の記録だけが消える。残ったトークンで呼び直しても失敗せず、そのトークンでの登録は42501で拒否され、利用者の行は作られない。",
+        "basis": [
+          ".claude/requirements/requirements-auth-providers.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "supabase/migrations/20270101123000_link_login_providers.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインと登録済みの利用者が直接呼ぶと42501で拒否し、認証の記録も利用者の行も消えない。",
+        "basis": [
+          ".claude/requirements/requirements-auth-providers.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "supabase/migrations/20270101123000_link_login_providers.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "他人のIDを渡す呼び出しは関数が見つからずPGRST202になり、その人の認証の記録は残る。",
+        "basis": [
+          ".claude/requirements/requirements-auth-providers.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "supabase/migrations/20270101123000_link_login_providers.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "atomicity",
+        "reason": "書き込みは auth.users の1行を消す1文だけで、途中まで保存された状態にならない",
+        "reference": "supabase/migrations/20270101123000_link_login_providers.sql"
+      }
+    ]
+  },
+  {
+    "target": "rpc:sync_current_user_discord_account",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで直接呼ぶと42501で拒否し、どの利用者の行も変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-auth-providers.md",
+          "src/app/(main)/profile/__tests__/profile.integration.test.ts",
+          "supabase/migrations/20270101123000_link_login_providers.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "persist",
+        "reason": "Discord の identity は認証基盤だけが作れて、統合テストの利用者は持てない。番号が保存されることは pgTAP が確かめる",
+        "reference": "supabase/tests/login_providers.test.sql"
+      },
+      {
+        "aspect": "rls",
+        "reason": "対象の利用者を引数で受け取らない。変わるのが本人の行だけであることは、identity を持つ利用者で pgTAP が確かめる",
+        "reference": "supabase/tests/login_providers.test.sql"
+      },
+      {
+        "aspect": "atomicity",
+        "reason": "書き込みは本人の1行を変える1文だけで、途中まで保存された状態にならない",
+        "reference": "supabase/migrations/20270101123000_link_login_providers.sql"
+      }
+    ]
+  }
+]

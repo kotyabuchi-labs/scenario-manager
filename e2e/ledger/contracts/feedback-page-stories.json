@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの未ログイン一覧Storyでログイン案内を表示し、「あとで」を押すと案内が閉じる。",
+        "expectation": "1920pxの未ログイン一覧Storyでログイン案内を表示し、右上の×を押すと案内が閉じる。",
         "basis": [
           "src/app/(main)/feedback/FeedbackPage.stories.tsx",
           ".storybook/tests/pages.spec.ts"

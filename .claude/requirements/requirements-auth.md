@@ -2,18 +2,18 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ローカルの [画面モック ZIP](../../docs/designs/mocks/シナプレ管理くん%20画面モック（フロストトーン）-project.zip) の `DialogsAccount.dc.html`・`DialogsDiscordDM.dc.html`・`Profile.dc.html`）
-- 関連する計画: [auth-onboarding-discord-dm](../../docs/plans/auth-onboarding-discord-dm.md)、existing-user-dm-prompt（a138b5c5）、discord-bot（5c39d6c2、docs/plans/discord-bot.md）、[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)
+- 関連する計画: [auth-onboarding-discord-dm](../../docs/plans/auth-onboarding-discord-dm.md)、[google-login](../../docs/plans/google-login.md)、existing-user-dm-prompt（a138b5c5）、discord-bot（5c39d6c2、docs/plans/discord-bot.md）、[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)
 
 ## 1. 目的
 
-週末に遊ぶGMや初めて参加するPLが、普段使っているDiscordアカウントでログインし、見ていたシナリオやセッションに戻れるようにする。初めて使う人はプロフィールを登録し、セッションに関するDiscord DM通知を受け取るかを自分で決められる。登録済みの人にも同じ選択の機会を設ける。
+週末に遊ぶGMや初めて参加するPLが、普段使っているDiscordかGoogleのアカウントでログインし、見ていたシナリオやセッションに戻れるようにする。初めて使う人はプロフィールを登録し、セッションに関するDiscord DM通知を受け取るかを自分で決められる。登録済みの人にも同じ選択の機会を設ける。
 
 ## 2. 利用者と権限
 
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
-| 未ログイン | ランディングの閲覧、Discordでログイン | DM通知設定の保存 |
-| Discord認証済み・未登録 | 自分のプロフィールの登録、DM通知の選択 | 他人の設定の変更 |
+| 未ログイン | ランディングの閲覧、DiscordかGoogleでログイン | DM通知設定の保存 |
+| 認証済み・未登録 | 自分のプロフィールの登録、DM通知の選択（Discordでログインした人） | 他人の設定の変更 |
 | 登録済み・DM未回答 | DM通知の選択 | 他人の設定の変更 |
 | 登録済み・DM回答済み | 自分の設定を見直す | 他人の設定の変更 |
 
@@ -48,7 +48,7 @@
 
 ### 対象
 
-- Discord認証の入口と成功・キャンセル・失敗時の遷移
+- 認証（Discord・Google）の入口と成功・キャンセル・失敗時の遷移
 - 初回登録を始める条件と完了後に戻る先
 - 新規・既存利用者のDM通知の同意、その記録と再表示の条件
 - Discordのアイコンの取得とログイン時の更新
@@ -61,13 +61,13 @@
 - アプリ内通知（[requirements-notifications.md](requirements-notifications.md)）
 - DM通知の種類ごとの受信設定（[requirements-settings.md](requirements-settings.md) の 5.3）
 - Discord Botの通知の配送、再送、届け先のサーバーの設定、チャンネル管理（[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)）
-- Discord以外のログイン方法（requirements-v1.md の将来機能）
+- ログイン方法の選択・Googleでの登録・ログイン方法の連携（[requirements-auth-providers.md](requirements-auth-providers.md)）
 
 ## 4. 利用者の流れ
 
-1. 未ログインの利用者はランディングやヘッダーからDiscord認証を始める。ログインが必要な操作ではログインの案内から認証を始められる。
-2. Discordで認証すると、見ていたアプリ内のページに戻る。
-   - 新規利用者はプロフィール設定を「基本情報 → 追加情報 → 通知」の3手順で進め、DMを受け取るか選ぶ。登録完了の表示で「はじめる」を押す。
+1. 未ログインの利用者はランディングやヘッダー、ログインが必要な操作からログインの案内を開き、DiscordかGoogleを選んで認証を始める。
+2. 認証すると、見ていたアプリ内のページに戻る。
+   - Discordでログインした新規利用者はプロフィール設定を「基本情報 → 追加情報 → 通知」の3手順で進め、DMを受け取るか選ぶ。登録完了の表示で「はじめる」を押す。
    - 登録済みでDMの受け取りについて未回答の利用者は、DM通知の確認に答える。
    - 登録済みで回答済みの利用者は、そのままページを利用できる。
 3. DMを受け取るかどうかは後からアプリ設定の「Discord DM通知」で切り替えられる。
@@ -79,7 +79,7 @@
 ```criteria
 - id: auth.login.landing
   kind: behavior
-  status: active
+  status: retired
   statement: 未ログインの利用者がランディングの「Discordでログイン」を押すと、Discord認証が始まる
 - id: auth.login.landing-signed-in
   kind: behavior
@@ -87,7 +87,7 @@
   statement: ログイン済みの利用者がランディングの「ホームへ」を押すと、ホーム（/home）が開く
 - id: auth.login.header
   kind: behavior
-  status: active
+  status: retired
   statement: 未ログインの利用者がヘッダーの「ログイン」を押すと、Discord認証が始まる
 - id: auth.login.header-signed-in
   kind: behavior
@@ -103,7 +103,7 @@
   statement: ログインの案内で「Discordで続ける」を押すと、Discord認証が始まる
 - id: auth.login.prompt-dismiss
   kind: behavior
-  status: active
+  status: retired
   statement: ログインの案内で「あとで」を押すと、ダイアログが閉じて元の画面を利用できる
 - id: auth.login.progress-block
   kind: behavior
@@ -129,7 +129,7 @@
 - id: auth.return.original-page
   kind: behavior
   status: active
-  statement: ログイン前に開いていたアプリ内のページからDiscord認証を始めて成功すると、検索条件とフラグメントを含めて元のURLに戻る
+  statement: ログイン前に開いていたアプリ内のページから認証を始めて成功すると、検索条件とフラグメントを含めて元のURLに戻る
   conditions:
     - id: header
       expectation: ヘッダーかクイック操作のログインから始めると、検索条件とフラグメントを含めて元のURLに戻る
@@ -140,7 +140,7 @@
 - id: auth.return.default-home
   kind: behavior
   status: active
-  statement: ランディングからのログインなど、戻り先が指定されていない状態でDiscord認証に成功すると、ホーム（/home）が開く
+  statement: ランディングからのログインなど、戻り先が指定されていない状態で認証に成功すると、ホーム（/home）が開く
 - id: auth.return.reject-external
   kind: behavior
   status: active
@@ -148,7 +148,7 @@
 - id: auth.return.registered
   kind: behavior
   status: active
-  statement: 登録済みの利用者がDiscord認証に成功して戻ると、プロフィール登録のダイアログが表示されない
+  statement: 登録済みの利用者が認証に成功して戻ると、プロフィール登録のダイアログが表示されない
 - id: auth.return.removed-routes
   kind: behavior
   status: retired
@@ -157,13 +157,13 @@
 
 ### 5.3 初回の登録
 
-プロフィール設定の3手順そのものは [requirements-profile.md](requirements-profile.md) の 5.4 と 7 が正本。
+プロフィール設定の手順そのものは [requirements-profile.md](requirements-profile.md) の 5.4 と 7 が正本。
 
 ```criteria
 - id: auth.signup.open
   kind: behavior
   status: active
-  statement: Discord認証に成功したがまだ利用者として登録されていない人がアプリ内の戻り先を開くと、プロフィール設定のダイアログが自動的に開く（プライバシーポリシーと利用規約のページを除く。[requirements-privacy.md](requirements-privacy.md) と [requirements-terms.md](requirements-terms.md) の 5.2）
+  statement: 認証に成功したがまだ利用者として登録されていない人がアプリ内の戻り先を開くと、プロフィール設定のダイアログが自動的に開く（プライバシーポリシーと利用規約のページを除く。[requirements-privacy.md](requirements-privacy.md) と [requirements-terms.md](requirements-terms.md) の 5.2）
   conditions:
     - id: return
       expectation: 認証から元の画面に戻ると、プロフィール設定のダイアログが開く
@@ -183,7 +183,7 @@
 - id: auth.dm.new-prompt
   kind: behavior
   status: active
-  statement: 新規利用者がプロフィール設定の3手順目を開くと、「DiscordのDMで通知を受け取りますか？」と「受け取る」「受け取らない」の選択肢が表示される
+  statement: Discordで初めてログインした人がプロフィール設定の3手順目を開くと、「DiscordのDMで通知を受け取りますか？」と「受け取る」「受け取らない」の選択肢が表示される
 - id: auth.dm.existing-prompt
   kind: behavior
   status: active
@@ -240,7 +240,7 @@
 - id: auth.avatar.refresh
   kind: behavior
   status: active
-  statement: 登録済みの利用者がDiscord側でアイコンを変更してからログインすると、アプリで表示されるプロフィール画像も新しい画像に変わる
+  statement: 登録済みの利用者がDiscord側でアイコンを変更してからDiscordでログインすると、アプリで表示されるプロフィール画像も新しい画像に変わる
 ```
 
 ## 6. 業務ルールと不変条件
@@ -283,7 +283,7 @@
 - id: auth.signup.atomic-registration
   kind: invariant
   status: active
-  statement: 新規利用者の最終手順で登録が成功した場合、利用者のプロフィールとDM通知の回答は両方保存され、登録処理が失敗した場合はどちらも作成されない
+  statement: 新規利用者の最終手順で登録が成功した場合、利用者のプロフィールとDM通知の回答（Discordを連携していない人は未回答）は一緒に保存され、登録処理が失敗した場合はどちらも作成されない
 - id: auth.dm.resend-settled
   kind: invariant
   status: active
@@ -300,7 +300,7 @@
 - id: auth.login.cancel
   kind: behavior
   status: active
-  statement: 未ログインの人がDiscord認証をキャンセルすると、未ログインのまま認証を始めた画面に戻り、エラーは表示されない
+  statement: 未ログインの人が認証をキャンセルすると、未ログインのまま認証を始めた画面に戻り、エラーは表示されない
 - id: auth.login.failure
   kind: behavior
   status: retired
@@ -312,11 +312,11 @@
 - id: auth.login.failed-message
   kind: behavior
   status: active
-  statement: Discord認証の開始や認証処理に失敗すると、元の画面に「ログインできませんでした」と表示され、もう一度ログインを始められる
+  statement: 認証の開始や認証処理に失敗すると、元の画面に「ログインできませんでした」と表示され、もう一度ログインを始められる
 - id: auth.signup.lookup-failure
   kind: behavior
   status: active
-  statement: Discord認証後に登録済みかどうかを調べる処理が失敗すると、プロフィール登録もDM確認も開かず、取得の失敗と再試行の案内が表示される
+  statement: 認証後に登録済みかどうかを調べる処理が失敗すると、プロフィール登録もDM確認も開かず、取得の失敗と再試行の案内が表示される
 - id: auth.dm.existing-save-failure
   kind: behavior
   status: active
@@ -369,11 +369,11 @@
 - id: auth.layout.desktop-login
   kind: constraint
   status: active
-  statement: PCでDiscord認証を始めると別ウィンドウで認証でき、認証後には元のウィンドウで操作を続けられる
+  statement: PCで認証を始めると別ウィンドウで認証でき、認証後には元のウィンドウで操作を続けられる
 - id: auth.layout.mobile-login
   kind: constraint
   status: active
-  statement: スマホでDiscord認証を始めると同じタブで認証へ移り、認証後にアプリへ戻れる
+  statement: スマホで認証を始めると同じタブで認証へ移り、認証後にアプリへ戻れる
 - id: auth.a11y.dm-dialog
   kind: constraint
   status: active
@@ -396,7 +396,8 @@
 
 ```decisions
 - id: auth.decision.discord-only
-  status: accepted
+  status: superseded
+  supersededBy: auth.decision.providers-in-place
   decision: ログインはDiscord認証に統一し、独立したログイン・登録画面は設けず、登録は戻り先ページ上のダイアログで行う
   reason: 旧要件では利用者が使い慣れたDiscordで認証し、見ていたページで作業を続けられることを目的としていた
 - id: auth.decision.return-home
@@ -444,7 +445,7 @@
   reason: 公開直後に利用中の画面を中断せず、次のログインで確認すると決めた（ユーザー確認 2026-12-20）
 - id: auth.decision.dm-login-marker
   status: accepted
-  decision: Discordのログインが成功したときに、本人の認証のIDを入れたCookieを目印として端末に残し、目印がいまの本人のものでDM通知に未回答のときだけ確認を出す。期限は認証のCookieと同じ長さにし、アプリのログアウトのボタンで消す（/logout を直接開いたときは消せず、残る）。目印には署名しない
+  decision: Discordを連携した利用者のログインが成功したときに（Googleでログインしたときも）、本人の認証のIDを入れたCookieを目印として端末に残し、目印がいまの本人のものでDM通知に未回答のときだけ確認を出す。期限は認証のCookieと同じ長さにし、アプリのログアウトのボタンで消す（/logout を直接開いたときは消せず、残る）。目印には署名しない
   reason: 答えずにブラウザーを閉じても、次に開いたときに確認を出せる。目印で変わるのは本人の画面に確認を出すかどうかだけで、書き換えても回答や他人の情報は変わらない（ユーザー確認 2026-12-23）
   rejected:
     - 目印に署名する: 守るものが無いのに、鍵の管理と、鍵が無いときの失敗が増える

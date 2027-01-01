@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { ProfileSettings } from './_components/ProfileSettings';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
@@ -30,6 +32,7 @@ export default async function ProfilePage() {
   return (
     <ProfileSettings
       avatar={user.image}
+      isDiscordLinked={!isNil(user.discordAccountId)}
       initialValues={{
         nickname: user.nickname,
         userName: user.userName,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { useAtomValue, useSetAtom, useStore } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { isNil } from 'ramda';
 
 import { clearAuthReturnTo } from '@/lib/authReturnTo';
@@ -7,34 +7,25 @@ import { loginPopupAtom, setLoginPopupAtom } from '@/store/loginPopup';
 
 const CLOSED_CHECK_INTERVAL_MS = 400;
 
-/** 認証の別ウィンドウが開いている間を見張り、閉じられたら認証をやめたものとして扱う。 */
+/** 認証の別ウィンドウが開いている間を見張り、閉じられたら待つのをやめる。 */
 export const useLoginPopup = () => {
   const popup = useAtomValue(loginPopupAtom);
   const setPopup = useSetAtom(setLoginPopupAtom);
-  const store = useStore();
 
-  /** 認証を待つのをやめる。別ウィンドウは下の後始末で閉じる */
-  const stopWaiting = useCallback(() => {
+  const stopWaiting = useCallback(() => setPopup(null), [setPopup]);
+
+  /** 自分でやめる。あとから結果が届いても、ログインの状態だけを合わせて画面は移さない */
+  const cancel = useCallback(() => {
     clearAuthReturnTo();
-    setPopup(null);
-  }, [setPopup]);
-
-  /**
-   * 認証の結果を受けて待つのをやめる。取り消しと失敗はほかのタブの認証からも届くので、
-   * 待っている間はここでやめず、自分の別ウィンドウが閉じるのを見張りに任せる。
-   */
-  const settle = useCallback(
-    (isLoggedIn: boolean) => {
-      if (isLoggedIn || isNil(store.get(loginPopupAtom))) stopWaiting();
-    },
-    [store, stopWaiting],
-  );
+    stopWaiting();
+  }, [stopWaiting]);
 
   useEffect(() => {
     if (isNil(popup)) return;
     let wasClosed = false;
     const timer = window.setInterval(() => {
-      // 認証を終えたときもウィンドウは閉じる。結果が届くのを1回分待つ
+      // 認証を終えたときもウィンドウは閉じる。結果が届くのを1回分待つ。
+      // 認証先のページがつながりを切ると、開いていても閉じたように見える。遅れて届く結果を受け取れるよう、戻り先は忘れない
       if (popup.window.closed && wasClosed) stopWaiting();
       wasClosed = popup.window.closed;
     }, CLOSED_CHECK_INTERVAL_MS);
@@ -45,5 +36,5 @@ export const useLoginPopup = () => {
     };
   }, [popup, stopWaiting]);
 
-  return { isWaiting: !isNil(popup), stopWaiting, settle };
+  return { waitingProvider: popup?.provider ?? null, stopWaiting, cancel };
 };

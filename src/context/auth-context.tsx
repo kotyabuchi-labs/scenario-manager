@@ -13,10 +13,10 @@ import { isNil } from 'ramda';
 import { selectCurrentUser } from '@/db/helpers';
 import { isAuthUnavailable } from '@/lib/authError';
 import { createClient } from '@/lib/supabase/client';
-import { getDiscordMeta } from '@/lib/supabase/discordAuth';
+import { getSignupAccount } from '@/lib/supabase/signupAccount';
 
 import type { Database } from '@/db/types';
-import type { DiscordMeta } from '@/lib/supabase/discordAuth';
+import type { SignupAccount } from '@/lib/supabase/signupAccount';
 
 type UserRole = Database['public']['Enums']['role'];
 
@@ -31,7 +31,8 @@ interface AuthUser {
 
 type AuthContextType = {
   user: AuthUser | null;
-  discordMeta: DiscordMeta | null;
+  /** 認証を終え、まだ登録していない人のアカウント */
+  signupAccount: SignupAccount | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   isNewUser: boolean;
@@ -46,22 +47,22 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 type AuthProviderProps = {
   children: ReactNode;
   initialUser?: AuthUser | null;
-  initialDiscordMeta?: DiscordMeta | null;
+  initialSignupAccount?: SignupAccount | null;
   initialIsUnavailable?: boolean;
 };
 
 export const AuthProvider = ({
   children,
   initialUser = null,
-  initialDiscordMeta = null,
+  initialSignupAccount = null,
   initialIsUnavailable = false,
 }: AuthProviderProps) => {
   const [user, setUserState] = useState<AuthUser | null>(initialUser);
-  const [discordMeta, setDiscordMeta] = useState<DiscordMeta | null>(
-    initialDiscordMeta,
+  const [signupAccount, setSignupAccount] = useState<SignupAccount | null>(
+    initialSignupAccount,
   );
   const [isLoading, setIsLoading] = useState(
-    isNil(initialUser) && isNil(initialDiscordMeta),
+    isNil(initialUser) && isNil(initialSignupAccount),
   );
 
   const [isLookupFailed, setIsLookupFailed] = useState(initialIsUnavailable);
@@ -91,7 +92,7 @@ export const AuthProvider = ({
 
     if (!authUser) {
       setUserState(null);
-      setDiscordMeta(null);
+      setSignupAccount(null);
       setIsLookupFailed(false);
       setIsLoading(false);
       return;
@@ -118,11 +119,11 @@ export const AuthProvider = ({
         avatar: dbUser.image,
         role: dbUser.role,
       });
-      setDiscordMeta(null);
+      setSignupAccount(null);
     } else {
-      // 新規ユーザー（Discord認証済みだがusersテーブルに未登録）
+      // 新規ユーザー（認証済みだがusersテーブルに未登録）
       setUserState(null);
-      setDiscordMeta(getDiscordMeta(authUser));
+      setSignupAccount(getSignupAccount(authUser));
     }
     setIsLookupFailed(false);
     setIsLoading(false);
@@ -131,9 +132,9 @@ export const AuthProvider = ({
   // 初期値がある場合は設定、ない場合は認証状態を監視
   useEffect(() => {
     setIsLookupFailed(initialIsUnavailable);
-    if (!isNil(initialUser) || !isNil(initialDiscordMeta)) {
+    if (!isNil(initialUser) || !isNil(initialSignupAccount)) {
       setUserState(initialUser);
-      setDiscordMeta(initialDiscordMeta);
+      setSignupAccount(initialSignupAccount);
       setIsLoading(false);
       return;
     }
@@ -147,7 +148,7 @@ export const AuthProvider = ({
         fetchUserFromAuth();
       } else if (event === 'SIGNED_OUT') {
         setUserState(null);
-        setDiscordMeta(null);
+        setSignupAccount(null);
         setIsLookupFailed(false);
         setIsLoading(false);
       }
@@ -158,28 +159,28 @@ export const AuthProvider = ({
     };
   }, [
     initialUser,
-    initialDiscordMeta,
+    initialSignupAccount,
     initialIsUnavailable,
     fetchUserFromAuth,
   ]);
 
   const setUser = (newUser: AuthUser) => {
     setUserState(newUser);
-    setDiscordMeta(null);
+    setSignupAccount(null);
   };
 
   const clearUser = () => {
     setUserState(null);
-    setDiscordMeta(null);
+    setSignupAccount(null);
   };
 
   const value: AuthContextType = {
     user,
-    discordMeta,
+    signupAccount,
     isLoading,
     isAuthenticated: !isNil(user),
-    isNewUser: isNil(user) && !isNil(discordMeta),
-    isUnavailable: isLookupFailed && isNil(user) && isNil(discordMeta),
+    isNewUser: isNil(user) && !isNil(signupAccount),
+    isUnavailable: isLookupFailed && isNil(user) && isNil(signupAccount),
     setUser,
     clearUser,
   };
@@ -195,4 +196,4 @@ export const useAuth = (): AuthContextType => {
   return context;
 };
 
-export type { AuthUser, AuthContextType, DiscordMeta, UserRole };
+export type { AuthUser, AuthContextType, SignupAccount, UserRole };
