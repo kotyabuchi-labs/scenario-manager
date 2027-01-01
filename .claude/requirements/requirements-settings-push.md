@@ -1,8 +1,8 @@
 # プッシュ通知 要件定義書
 
-- 状態: 検討中
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92（ボード「アプリ設定」「プロフィール設定とアプリ設定（スマホ）」「プッシュ通知の状態と届く通知」の PC・スマホ）
-- 関連する計画: なし
+- 関連する計画: [push-notifications](../../docs/plans/push-notifications.md)
 
 ## 1. 目的
 
@@ -132,10 +132,6 @@
   kind: behavior
   status: active
   statement: プッシュ通知をオンにした利用者には、Discord DM通知がオフでも、リマインダーの時刻に OS の通知が出る
-- id: settings.push.kind-delivery
-  kind: behavior
-  status: active
-  statement: オフにした種類の出来事では、本人に OS の通知が出ず、オンの種類では出る。ヘッダーの通知と Discord DM通知は変わらない
 - id: settings.push.content
   kind: behavior
   status: active
@@ -169,6 +165,10 @@
 ## 6. 業務ルールと不変条件
 
 ```criteria
+- id: settings.push.kind-delivery
+  kind: invariant
+  status: active
+  statement: オフにした種類の出来事では、本人に OS の通知が出ず、オンの種類では出る。ヘッダーの通知と Discord DM通知は変わらない
 - id: settings.push.once
   kind: invariant
   status: active
