@@ -7,6 +7,7 @@ import {
   channelTemplateIdSchema,
   DEFAULT_TEMPLATE_ID,
 } from '@/lib/channelTemplates/presets';
+import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 /**
  * セッション募集フォームのバリデーションスキーマ
@@ -30,6 +31,11 @@ export const SESSION_DESCRIPTION_MAX_LENGTH = 500;
 
 /** 文言の正本は requirements-sessions-new.md の sessions.new.error.save */
 export const SESSION_CREATE_FAILED_MESSAGE = 'セッションを作成できませんでした';
+
+/** 文言の正本は requirements-sessions-new.md の sessions.new.error.no-answer */
+export const SESSION_CREATE_UNKNOWN_MESSAGE = unconfirmedMessage(
+  'セッションを作成できた',
+);
 
 export const sessionFormSchema = z.object({
   // セッション名（必須）

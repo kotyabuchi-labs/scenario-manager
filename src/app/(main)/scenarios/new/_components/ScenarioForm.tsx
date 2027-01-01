@@ -34,7 +34,7 @@ import { ScrollArea } from '@/components/elements/scroll-area';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useImageUpload } from '@/hooks/useImageUpload';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
-import { confirmRepeatableSave, confirmSave } from '@/lib/confirmSave';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { sendNewRow } from '@/lib/sendNewRow';
 
@@ -45,11 +45,11 @@ import type { ScenarioFormInput, ScenarioFormValues } from './schema';
 
 const DUPLICATE_ERROR = 'duplicate';
 
-/** 送ったが、登録できたか分からないままのシナリオ */
-type UnconfirmedScenario = {
+/** 前に送ったシナリオ */
+type SentScenario = {
   scenarioId: string;
   data: ScenarioFormValues;
-  /** アップロード済みの画像。失敗の応答が届いたときは、サーバーが消しているので持たない */
+  /** 使い回せるアップロード済みの画像。失敗の応答が届いたときは、サーバーが消しているので持たない */
   uploadedUrl: string | undefined;
 };
 
@@ -90,9 +90,7 @@ export const ScenarioForm = ({
     getNote: getScenarioDraftNote,
     onRestore: (restored) => setDraft(restored),
   });
-  /** 送ったが、結果の分からないままの操作 */
-  const unconfirmedKey = useRef<string | null>(null);
-  const unconfirmedScenario = useRef<UnconfirmedScenario | null>(null);
+  const lastSent = useRef<SentScenario | null>(null);
   const scrollViewportRef = useRef<HTMLDivElement>(null);
 
   const formMethod = useForm<ScenarioFormInput, unknown, ScenarioFormValues>({
@@ -152,11 +150,10 @@ export const ScenarioForm = ({
   const onSubmit = (data: ScenarioFormValues) => {
     clearOperation(operation);
     startTransition(async () => {
-      // 登録できたか分からないまま同じ入力で押し直されたら、同じ ID で送る
-      const unconfirmed = unconfirmedScenario.current;
+      // 前に送ったものが登録できていることもあるので、同じ入力なら同じ ID で送る
       const resent =
-        !isNil(unconfirmed) && isSameInput(unconfirmed.data, data)
-          ? unconfirmed
+        !isNil(lastSent.current) && isSameInput(lastSent.current.data, data)
+          ? lastSent.current
           : null;
       let imageUrl = resent?.uploadedUrl ?? data.scenarioImageUrl;
 
@@ -177,9 +174,7 @@ export const ScenarioForm = ({
       const input = { ...data, scenarioImageUrl: imageUrl };
       const { id, result } = isNew
         ? await sendNewRow(resent?.scenarioId ?? ulid(), (newId) =>
-            confirmSave(unconfirmedKey, newId, () =>
-              createScenarioAction(newId, input),
-            ),
+            confirmRepeatableSave(() => createScenarioAction(newId, input)),
           )
         : {
             id: scenarioId,
@@ -191,14 +186,11 @@ export const ScenarioForm = ({
               }),
             ),
           };
-      unconfirmedScenario.current =
-        unconfirmedKey.current === id
-          ? {
-              scenarioId: id,
-              data,
-              uploadedUrl: isNil(result) ? imageUrl : undefined,
-            }
-          : null;
+      lastSent.current = {
+        scenarioId: id,
+        data,
+        uploadedUrl: isNil(result) ? imageUrl : undefined,
+      };
       if (isNil(result)) {
         addMessage('danger', texts.unknownOutcome, operation);
         return;

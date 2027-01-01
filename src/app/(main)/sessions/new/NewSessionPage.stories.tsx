@@ -16,7 +16,10 @@ import {
   createSessionAction,
   searchScenariosForSessionAction,
 } from './actions';
-import { SESSION_CREATE_FAILED_MESSAGE } from './schema';
+import {
+  SESSION_CREATE_FAILED_MESSAGE,
+  SESSION_CREATE_UNKNOWN_MESSAGE,
+} from './schema';
 import { SCENARIO_SEARCH_FAILED_MESSAGE } from './searchFailedMessages';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
@@ -122,6 +125,34 @@ export const Failed: Story = {
 export const MobileFailed: Story = {
   ...Failed,
   name: '送信エラー（スマホ）',
+  globals: mobile,
+};
+
+export const Unconfirmed: Story = {
+  ...Filled,
+  name: '作成の結果が分からない',
+  beforeEach: () => {
+    mocked(createSessionAction).mockImplementation(() =>
+      Promise.reject(new TypeError('Failed to fetch')),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'セッションを作成' }),
+    );
+    // 裏で送り直してから知らせる
+    const message = await canvas.findByText(
+      SESSION_CREATE_UNKNOWN_MESSAGE,
+      {},
+      { timeout: 10_000 },
+    );
+    await waitFor(() => expect(message).toBeVisible());
+  },
+};
+
+export const MobileUnconfirmed: Story = {
+  ...Unconfirmed,
+  name: '作成の結果が分からない（スマホ）',
   globals: mobile,
 };
 

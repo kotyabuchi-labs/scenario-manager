@@ -68,6 +68,10 @@
   kind: invariant
   status: active
   statement: メンバーの未プレイ・所持・GM可能などの絞り込みを指定したシナリオ検索では、絞り込みに必要な情報の取得を失敗した場合に、絞り込めた結果として返すシナリオはない
+- id: sessions.new.rule.resend-single
+  kind: invariant
+  status: active
+  statement: 同じ ID の作成を何度送っても、セッションは1件だけで、成功が返る。同じ ID のセッションがほかの利用者の作ったものなら、そのセッションは変わらず、ID の重なりとして拒否される
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -95,6 +99,14 @@
   kind: behavior
   status: active
   statement: セッションの作成に失敗した場合、作成画面に留まり、入力した内容と選んだ参加者・シナリオを保って、作成できなかった旨が表示される
+- id: sessions.new.error.answer-lost
+  kind: behavior
+  status: active
+  statement: セッションの作成を送ったあとに通信が途切れてサーバーの応答を受け取れないと、画面は「作成中...」のまま同じ作成を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: sessions.new.error.no-answer
+  kind: behavior
+  status: active
+  statement: 作成を送り直しても応答を受け取れないと、入力を保ったまま「サーバーに接続できず、セッションを作成できたか確認できませんでした」と表示される。入力を変えずにもう一度「セッションを作成」を押すと同じ作成の送り直しになり、入力を変えると新しい作成になる
 ```
 
 ## 8. 非機能要件

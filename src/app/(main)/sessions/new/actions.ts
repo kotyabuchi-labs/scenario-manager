@@ -16,6 +16,7 @@ import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { saveFailureMessage } from '@/lib/saveFailureMessage';
 import { createClient } from '@/lib/supabase/server';
+import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { ScenarioWithRelations } from '@/app/(main)/scenarios/interface';
@@ -26,12 +27,8 @@ import type { SessionFormValues } from './schema';
 
 const logger = getAppLogger(['app', 'sessions']);
 
-type CreateSessionActionResult = {
-  gameSessionId: string;
-};
-
 /**
- * セッションを作成するServer Action
+ * 画面で決めた ID で、セッションを作成するServer Action。同じ ID で送り直しても1件だけ作る。
  *
  * 要件: requirements-session-flow.md Section 3
  * - US-S101: シナリオ未定でも募集可能
@@ -39,11 +36,14 @@ type CreateSessionActionResult = {
  * - US-S103: 人数未定でも募集可能
  */
 export const createSessionAction = async (
+  gameSessionId: string,
   input: SessionFormValues,
-): Promise<Result<CreateSessionActionResult, SaveFailure>> => {
+): Promise<Result<void, SaveFailure>> => {
   const user = await getCurrentUserId();
   if (!user.success) return user;
 
+  if (!isValidUlid(gameSessionId))
+    return err({ message: SESSION_CREATE_FAILED_MESSAGE });
   const parsed = sessionFormSchema.safeParse(input);
   if (!parsed.success) {
     return err({
@@ -51,7 +51,11 @@ export const createSessionAction = async (
     });
   }
 
-  const createResult = await createSession(parsed.data, user.data);
+  const createResult = await createSession(
+    gameSessionId,
+    parsed.data,
+    user.data,
+  );
   if (!createResult.success) {
     logger.error`セッションを作成できませんでした: ${createResult.error}`;
     // 選んだテンプレートが消えていたので、いまの選択肢を画面に届ける
@@ -62,9 +66,9 @@ export const createSessionAction = async (
   }
 
   // キャッシュの再検証
-  revalidateSession(createResult.data.gameSessionId);
+  revalidateSession(gameSessionId);
 
-  return ok({ gameSessionId: createResult.data.gameSessionId });
+  return ok(undefined);
 };
 
 const toScenarioSummary = (
