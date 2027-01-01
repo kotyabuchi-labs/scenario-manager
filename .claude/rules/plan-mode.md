@@ -141,11 +141,11 @@ Batch 2 実装
 
 ### 全体の品質ゲートは CI に任せる
 
-全体の品質ゲート（`pnpm quality:changed`。`--no-shadow` を付けた部分実行も）は手元で流さない。lint・型・unit・道具のテスト・台帳と、変更に直接関係するテストは PR の CI が流し、判断できない残りは develop の6時間ごとの全件が流す。同じ検査を手元で先に流すと、その分だけ PR が遅れるため（2026-12-31 ユーザーの決定）。
+全体の品質ゲート（`pnpm quality:changed`。`--no-shadow` を付けた部分実行も）は手元で流さない。lint・依存の向き・未使用コード・型・unit・道具のテスト・台帳と、変更に直接関係するテストは PR の CI が流し、判断できない残りは develop の6時間ごとの全件が流す。同じ検査を手元で先に流すと、その分だけ PR が遅れるため（2026-12-31 ユーザーの決定）。
 
 | Batch | 締めの確かめ方 |
 |-------|---------------|
-| すべて | 手元の検査: `pnpm check`・`pnpm typecheck`・変えたところのテスト（この Batch の受け入れテストと、変えたファイルに関係するテスト）・（入口・契約・criteria・台帳に結んだテストを変えたら）`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)`・下の「手元に残す検査」に当たるもの。そのうえで `/review-diff` を通してコミットする |
+| すべて | 手元の検査: `pnpm check`・`pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`（合わせて20秒ほど。文書だけの変更では省く）・変えたところのテスト（この Batch の受け入れテストと、変えたファイルに関係するテスト）・（入口・契約・criteria・台帳に結んだテストを変えたら）`pnpm e2e:ledger:update` と `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)`・下の「手元に残す検査」に当たるもの。そのうえで `/review-diff` を通してコミットする |
 | 区切り | 上に加えて、コミットのあとに push し、PR の CI に確かめさせる（最初の区切りで PR を作る。途中の区切りならドラフトで作り、最終 Batch でレビューできる状態にする） |
 
 - 変えたファイルに関係するテストは、`pnpm exec vitest related --run --config <設定> <変えたファイル>` で選べる（設定は `src/` なら `vitest.config.ts`、`scripts/e2e/` なら `scripts/e2e/vitest.config.ts`）。多くのファイルが使うもの（共通部品・`src/lib/` など）を渡すとほぼ全件に広がるので、そのときは、そのファイル自身のテストと、変えた使い方のテストを名指しで流す。

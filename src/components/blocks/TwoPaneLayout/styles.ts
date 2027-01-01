@@ -51,10 +51,6 @@ export const detailPane = css({
   minWidth: '0',
 });
 
-export const detailPaneHidden = css({
-  display: 'none',
-});
-
 export const detailPaneVisible = css({
   display: 'block',
 });

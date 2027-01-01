@@ -115,6 +115,7 @@ pnpm storybook      # http://localhost:6006
 | `pnpm check` | Biome の lint と整形（ファイルを書き換える） |
 | `pnpm check:ci` | Biome の検査（書き換えない） |
 | `pnpm typecheck` | 型検査 |
+| `pnpm typecheck:build` | 本番用のビルドと同じ TypeScript での型検査（CI が流す。CI で落ちたときの再現用） |
 | `pnpm test:unit` | DB を使わない unit・DOM・component テスト（unit と DOM は UTC と日本時間の両方） |
 | `pnpm test:e2e-tools` | 台帳や自動抽出など、検査ツール自身のテスト |
 | `pnpm test:integration:local` | 専用のローカル Supabase で pgTAP と integration テストを流す |
@@ -126,7 +127,7 @@ pnpm storybook      # http://localhost:6006
 
 ## テストと品質検査
 
-手元では、`pnpm check` で整形し、`pnpm typecheck` と、変えたところのテストを流します。全体の検査（lint・型・unit・道具のテスト・台帳・変更に関係する E2E）は PR の CI が流すので、同じものをまとめて流す `pnpm quality:changed --base <ref>` は手元では流しません。PR の CI が流さない検査は [plan-mode.md](.claude/rules/plan-mode.md) の「手元に残す検査」にあります。
+手元では、`pnpm check` で整形し、`pnpm typecheck` と、変えたところのテストを流します。全体の検査（lint・依存の向き・未使用コード・型・unit・道具のテスト・台帳・変更に関係する E2E）は PR の CI が流すので、同じものをまとめて流す `pnpm quality:changed --base <ref>` は手元では流しません。PR の CI が流さない検査は [plan-mode.md](.claude/rules/plan-mode.md) の「手元に残す検査」にあります。
 
 - **unit テスト**（`pnpm test:unit`）: DB を使わない。`pnpm vitest` も同じ設定を使う。DB に依存するテストは [`scripts/e2e/db-test-files.json`](scripts/e2e/db-test-files.json) に登録して integration に分ける。通常の検査から実際の DB クライアントを使うと、テストは明示的に失敗する。
 - **integration テスト**: 専用のローカル Supabase（Docker と Supabase CLI）で流す。既存のクラウドや開発用の DB は使わない。手順は [専用E2E環境](docs/testing/e2e-environment.md) にある。

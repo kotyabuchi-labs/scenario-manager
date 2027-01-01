@@ -118,7 +118,7 @@ Codex に渡すプロンプトのテンプレート（Codex は `AGENTS.md` を�
 - **Codex はコミットしない**。差分は未コミットで残す（後段の `/review-diff` が HEAD からの未コミット差分を見るため）。
 
 ### Step 5. 自動ゲート（ドライバー、決定論）
-- `pnpm check:ci` → `pnpm typecheck` → 変えたところのテスト → （台帳の入力を変えたら）`pnpm e2e:ledger:check` を実行する。範囲とコマンドは `plan-mode.md` の「全体の品質ゲートは CI に任せる」の手元の検査と同じにし、ハーネス独自の合否を追加しない。
+- `pnpm check:ci` → `pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod` → `pnpm typecheck` → 変えたところのテスト → （台帳の入力を変えたら）`pnpm e2e:ledger:check` を実行する。範囲とコマンドは `plan-mode.md` の「全体の品質ゲートは CI に任せる」の手元の検査と同じにし、ハーネス独自の合否を追加しない。
 - 全体の品質ゲート（`pnpm quality:changed`）は流さない。PR の CI が落ちたら、オーケストレータが失敗を読んで直すか、Codex に差し戻す。
 - **ゲートはドライバーが実行する**。整形は検査前に `pnpm check` で行い、検査中は入力を書き換えない。品質範囲・required/例外・assertionレビューの正本は `testing-patterns.md`。サンドボックスによる実行失敗は実装不具合と区別して扱う。
 - **1つでも失敗 → LLM レビューを回さず、失敗ログを Codex に差し戻す**（lint/型/テストが拾う問題に高価なレビュー往復を使わない）。

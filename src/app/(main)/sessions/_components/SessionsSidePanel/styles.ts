@@ -99,6 +99,7 @@ export const notice = css({
   fontSize: 'sm',
 });
 
+/** @internal Story だけで使う */
 export const storyFrame = css({ maxW: 'sidePanelWidth', mx: 'auto' });
 
 export const sessionGroupNav_list = css({

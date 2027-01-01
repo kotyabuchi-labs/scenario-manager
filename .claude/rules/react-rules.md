@@ -25,7 +25,7 @@ src/components/elements/Button/
 ├── styles.ts            # スタイル定義
 ├── Button.stories.tsx   # Storybook
 ├── Button.test.tsx      # テスト（必要な場合）
-└── index.ts             # エクスポート
+└── index.ts             # エクスポート（フォルダー名で import するところがあるときだけ）
 ```
 
 **index.ts**:
@@ -89,6 +89,33 @@ src/app/(auth)/login/
 | `src/app/**/_components/` | その画面だけで使う部品 |
 
 - まず `_components/` に置き、**2つ目の画面で必要になった時点で** `blocks/`（または `elements/`）へ移す。先回りして共通化しない。
+
+### import の向き（自動で検査する）
+
+`pnpm check:deps`（dependency-cruiser、設定は `.dependency-cruiser.mjs`）が CI で止める。型だけの import・Story・テストは対象外。
+
+| 決まり | 直し方 |
+|------|------|
+| `elements/` は `blocks/` を import しない | その部品を `blocks/` に置く |
+| `src/components/` は `src/app/` を import しない | 両方が使うものは `src/lib/` か共通部品の側に置き、画面だけのものは props で渡す |
+| 部品とフックは `adapter.ts`（`〇〇Adapter.ts` を含む）・`src/lib/supabase/server.ts` を import しない | 取得は `viewModel.ts`、更新は `actions.ts` から行う |
+| `page.tsx` は同じ2つを import しない | `viewModel.ts` を通す |
+| 循環 import をしない | 両方が使うものを別のファイルに分ける |
+
+- 決める前からあった違反は `.dependency-cruiser-known-violations.json` に記録してある。直したら `pnpm exec depcruise src --baseline --baseline-mode shrink-only` で記録から消す。新しい違反を記録に足して通さない。
+- 記録にあるファイルの移動や名前の変更で止まったときだけ、`pnpm exec depcruise src --baseline` で書き直し、件数が増えていないことを差分で確かめる。
+
+### 使われていないコード（自動で検査する）
+
+Knip（設定は `knip.jsonc`）が、使われていないファイル・export・依存を CI で止める。見つかったものは消す（`engineering-principles.md` の1）。
+
+| コマンド | 見つけるもの |
+|------|------|
+| `pnpm check:unused` | どこからも使われていないもの |
+| `pnpm check:unused-prod` | Story とテストだけが使っているもの |
+
+- `styles.ts` に置く Story の枠など、Story やテストのためだけの export には `/** @internal Story だけで使う */` を付ける。
+- 部品は、使う画面と同じ PR で足す。部品だけを先に入れると止まる。
 
 ### 見た目のバリエーション
 

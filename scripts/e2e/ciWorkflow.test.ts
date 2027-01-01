@@ -12,7 +12,7 @@ const workflow = readFileSync(
   'utf8',
 );
 
-it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キューだけlintと型に絞る', () => {
+it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キューだけunit testを除く', () => {
   // 検査を足したのにCIで流さないまま最終ゲートを通すことを防ぐ。
   // 短い検査は1つのjobに空白区切りでまとめる。
   const matrices = [
@@ -28,7 +28,9 @@ it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キ�
       .parse(JSON.parse(list))
       .flatMap((item) => item.split(' '));
   expect(condition).toBe("github.event_name == 'merge_group'");
-  expect(checks(queue)).toEqual(['check:ci', 'typecheck', 'test:e2e-tools']);
+  expect(checks(queue)).toEqual(
+    QUALITY_CHECK_NAMES.filter((check) => check !== 'test:unit'),
+  );
   expect(checks(all)).toEqual(
     QUALITY_CHECK_NAMES.flatMap((check) =>
       check === 'test:unit' ? Object.keys(unitShardChecks) : [check],
@@ -36,6 +38,30 @@ it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キ�
   );
   expect(Object.values(unitShardChecks)).toEqual(['1/2', '2/2']);
   expect(workflow.match(/qualityCheckCli\.ts/gu)).toHaveLength(1);
+});
+
+it('本番と同じ型検査をplannerと並行して流し、通るまで後ろのテストを始めない', () => {
+  const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/mu);
+  const jobOf = (id: string) =>
+    jobs.find((job) => job.startsWith(`${id}:\n`)) ?? '';
+  expect(jobOf('typecheck-build')).toMatch(
+    /^ {6}- run: pnpm typecheck:build$/mu,
+  );
+  // 条件で飛ばしたり、先行のjobを待ったりしない。
+  for (const id of ['planner', 'typecheck-build'])
+    expect(jobOf(id)).not.toMatch(/^ {4}(?:needs|if):/mu);
+  for (const id of ['quality', 'fixtures'])
+    expect(jobOf(id)).toMatch(/^ {4}needs: typecheck-build$/mu);
+  for (const id of ciShardIdSchema.options)
+    expect(jobOf(`e2e-${id}`)).toMatch(
+      /^ {4}needs: \[planner, typecheck-build\]$/mu,
+    );
+  expect(jobOf('e2e-aggregate')).toMatch(
+    /^ {4}needs: \[planner, typecheck-build, quality, fixtures, /mu,
+  );
+  expect(workflow).toContain(
+    `CI_TYPECHECK_BUILD_RESULT: ${'${{'} needs.typecheck-build.result }}`,
+  );
 });
 
 it('fixturesを飛ばすのは、キューだけにする', () => {

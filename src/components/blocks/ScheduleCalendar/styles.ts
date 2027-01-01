@@ -228,6 +228,7 @@ export const calendar_chevron = css({
   display: 'none',
 });
 
+/** @internal Story だけで使う */
 export const calendar_storyContainer = css({
   maxW: 'breakpoint-sm',
   mx: 'auto',

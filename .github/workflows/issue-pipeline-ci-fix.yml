@@ -143,6 +143,7 @@ jobs:
             3. 次を通す:
                - `pnpm check`
                - `pnpm typecheck`
+               - Production typecheck が落ちたなら `pnpm typecheck:build`
                - 失敗に関係する Vitest（`pnpm vitest <ファイル>`）
                - `src`・`e2e`・`supabase` を変えたら `pnpm e2e:ledger:update` を流して生成物の変化もコミットに含め、`pnpm e2e:ledger:check --base origin/develop` を通す
                E2E・Supabase はこの環境では動きません。push すると CI がもう一度確かめます。
@@ -165,7 +166,7 @@ jobs:
             --model ${{ env.MODEL }}
             --max-turns 150
             --permission-mode auto
-            --allowedTools "Bash(pnpm check)" "Bash(pnpm typecheck)" "Bash(pnpm e2e:ledger:update)" "Bash(pnpm e2e:ledger:check --base origin/develop)" "Bash(git add:*)" "Bash(git commit:*)" "Bash(git push origin ${{ env.BRANCH }})" "Bash(gh pr view:*)"
+            --allowedTools "Bash(pnpm check)" "Bash(pnpm typecheck)" "Bash(pnpm typecheck:build)" "Bash(pnpm e2e:ledger:update)" "Bash(pnpm e2e:ledger:check --base origin/develop)" "Bash(git add:*)" "Bash(git commit:*)" "Bash(git push origin ${{ env.BRANCH }})" "Bash(gh pr view:*)"
             --disallowedTools "Bash(git push --force:*)" "Bash(git push -f:*)" "Bash(gh pr merge:*)" "Bash(gh pr close:*)" "Bash(gh pr edit:*)" "Bash(gh pr comment:*)" "Bash(gh issue:*)" "Bash(gh label:*)" "Bash(gh api:*)" "Bash(gh run rerun:*)"
             --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["fixed","flaky","needs_info","failed"]},"summary":{"type":"string"}},"required":["status","summary"]}'
 

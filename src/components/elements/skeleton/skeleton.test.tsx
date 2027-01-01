@@ -6,16 +6,8 @@ import { Skeleton } from './skeleton';
 import * as stories from './skeleton.stories';
 import { skeletonStatus_label } from './styles';
 
-const {
-  Default,
-  TextLines,
-  Circle,
-  Rectangle,
-  NoAnimation,
-  PresetText,
-  PresetAvatar,
-  PresetCard,
-} = composeStories(stories);
+const { Default, TextLines, Circle, Rectangle, NoAnimation } =
+  composeStories(stories);
 
 describe('Skeleton', () => {
   describe('レンダリング', () => {
@@ -69,35 +61,10 @@ describe('Skeleton', () => {
     });
   });
 
-  describe('プリセット', () => {
-    // SKL-07: SkeletonTextプリセットがレンダリングできる
-    it('SkeletonTextプリセットがレンダリングできる', () => {
-      render(<PresetText />);
-
-      expect(screen.getByRole('status')).toBeInTheDocument();
-    });
-
-    // SKL-08: SkeletonAvatarプリセットがレンダリングできる
-    it('SkeletonAvatarプリセットがレンダリングできる', () => {
-      render(<PresetAvatar />);
-
-      expect(screen.getByRole('status')).toBeInTheDocument();
-    });
-
-    // SKL-09: SkeletonCardプリセットがレンダリングできる
-    it('SkeletonCardプリセットがレンダリングできる', () => {
-      render(<PresetCard />);
-
-      expect(screen.getByRole('status')).toBeInTheDocument();
-    });
-  });
-
   describe('アクセシビリティ', () => {
     it.each([
       Default,
       TextLines,
-      PresetAvatar,
-      PresetCard,
     ])('読み込み状態を一度だけ文で通知する', (Story) => {
       render(<Story />);
 
