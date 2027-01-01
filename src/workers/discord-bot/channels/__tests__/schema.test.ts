@@ -57,6 +57,14 @@ describe('parseChannelState', () => {
       ['pc1', grantsOf({ gm: 'write', d1: 'write' })],
       ['pc2', grantsOf({ gm: 'write' })],
     ]);
+    expect(
+      state?.channels.map((c) => [c.spectator_access, c.target, c.slots]),
+    ).toEqual([
+      ['hidden', 'all', []],
+      ['write', 'all', []],
+      ['hidden', 'slots', [1]],
+      ['hidden', 'slots', [2]],
+    ]);
     expect(state?.synced).toEqual({
       keepers: ['gm'],
       slots: slotsOf({ 1: 'user1' }),
@@ -70,8 +78,9 @@ describe('parseChannelState', () => {
           channel_id: 'secret',
           name: '秘匿',
           kind: 'text',
-          audience: 'slots',
-          read_only: true,
+          player_access: 'read',
+          spectator_access: 'hidden',
+          target: 'slots',
           slot: null,
           slots: [1],
           granted: grantsOf({ gm: 'write', d1: 'read' }),

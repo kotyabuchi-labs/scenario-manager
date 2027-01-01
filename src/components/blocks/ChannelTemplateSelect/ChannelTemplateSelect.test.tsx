@@ -4,26 +4,26 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ChannelTemplateSelect } from './ChannelTemplateSelect';
 
+import { NEW_CHANNEL } from '@/lib/channelTemplates/presets';
+
 import type { OwnChannelTemplate } from '@/lib/channelTemplates/templateChoices';
 
 const LABEL = 'チャンネル構成';
-const channel = (audience: 'players' | 'per_player') => ({
+const channel = (isPerPlayer: boolean) => ({
+  ...NEW_CHANNEL,
   name: '一般',
-  kind: 'text' as const,
-  audience,
-  readOnly: false,
-  slots: [],
+  isPerPlayer,
 });
 const OWN: OwnChannelTemplate[] = [
   {
     templateId: '01J00000000000000000000002',
     name: 'いつもの卓',
-    channels: [channel('players'), channel('per_player')],
+    channels: [channel(false), channel(true)],
   },
   {
     templateId: '01J00000000000000000000001',
     name: '密談なし',
-    channels: [channel('players')],
+    channels: [channel(false)],
   },
 ];
 

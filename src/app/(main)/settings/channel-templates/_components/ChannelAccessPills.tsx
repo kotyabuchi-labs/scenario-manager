@@ -1,7 +1,7 @@
 import { Repeat } from '@phosphor-icons/react/ssr';
 
+import { AccessLabelPills } from './AccessLabelPills';
 import { listAccessLabels } from './channelLabels';
-import * as styles from './styles';
 
 import { Pill } from '@/components/elements/Pill';
 
@@ -11,10 +11,10 @@ type ChannelAccessPillsProps = {
   channel: TemplateChannel;
 };
 
-/** PL の数だけ作るか、だれが見られて投稿できるかの札。 */
+/** PL の数だけ作るかと、チャンネルを見られる人の札。 */
 export const ChannelAccessPills = ({ channel }: ChannelAccessPillsProps) => (
   <>
-    {channel.audience === 'per_player' ? (
+    {channel.isPerPlayer ? (
       <Pill
         tone="muted"
         size="xs"
@@ -23,13 +23,7 @@ export const ChannelAccessPills = ({ channel }: ChannelAccessPillsProps) => (
         PLの数だけ
       </Pill>
     ) : null}
-    <span className={styles.row_access}>
-      {listAccessLabels(channel).map((label) => (
-        <Pill key={label} tone="neutralSubtle" size="xs">
-          {label}
-        </Pill>
-      ))}
-    </span>
+    <AccessLabelPills labels={listAccessLabels(channel)} />
   </>
 );
 

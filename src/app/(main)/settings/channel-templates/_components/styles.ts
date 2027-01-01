@@ -499,12 +499,19 @@ export const row_open = css({
   '@container two-pane-shell (max-width: 767.98px)': { display: 'none' },
 });
 
-/** 対象の人と投稿できるかの札。広い幅では行の右端に寄せる */
+/** 見られる人とできることの札。広い幅では行の右端に寄せる */
 export const row_access = css({
   display: 'flex',
   flexWrap: 'wrap',
   gap: '1',
   '@container two-pane-shell (min-width: 768px)': { order: '1', ms: 'auto' },
+});
+
+/** 札の中の、人の名前・絵・できること */
+export const accessLabel = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
 });
 
 /** 設定を重ねている間はその下に隠れるので、フォーカスも止まらないようにする */
@@ -634,13 +641,7 @@ export const preview_name = css({
   overflowWrap: 'anywhere',
 });
 
-export const preview_access = css({
-  ms: 'auto',
-  ps: '2',
-  color: 'text.body',
-  fontSize: 'xs',
-  textAlign: 'end',
-});
+export const preview_access = css({ ms: 'auto', ps: '2' });
 
 export const settings = cva({
   base: { display: 'grid' },
@@ -680,73 +681,30 @@ export const name_count = css({
   '&[data-invalid="true"]': { color: 'error.text' },
 });
 
-export const access = css({ display: 'grid', gap: '1' });
-
-/** 見出しと選択肢の行で、列の位置をそろえる */
-const accessColumns = {
-  display: 'grid',
-  gridTemplateColumns: '[minmax(0, 1fr) repeat(3, 3.25rem)]',
-  alignItems: 'center',
-  columnGap: '1',
-} as const;
-
 export const access_header = css({
-  ...accessColumns,
-  color: 'text.secondary',
-  fontSize: 'xs',
-  textAlign: 'center',
-});
-
-export const access_row = css({
-  ...accessColumns,
-  minH: '12',
-  borderRadius: 'lg',
-  cursor: 'pointer',
-  '&:has(input:focus-visible)': { outline: 'focusRing' },
-});
-
-export const access_name = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2',
-  color: 'text.title',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
+  // 札の有無で下の行が動かないようにする
+  minH: '6',
 });
 
-export const access_mark = css({
+/** 人の名前と、できることの帯。対象の欄は帯の下にそろえる */
+export const access_row = css({
   display: 'grid',
-  placeItems: 'center',
-  flexShrink: '0',
-  w: '5',
-  h: '5',
-  borderRadius: 'full',
-  borderWidth: 'thin',
-  borderStyle: 'solid',
-  borderColor: 'text.placeholder',
-  color: 'transparent',
-  _checked: {
-    bg: 'primary.default',
-    borderColor: 'primary.default',
-    color: 'text.white',
-  },
+  gridTemplateColumns: '[token(sizes.16) minmax(0, 1fr)]',
+  alignItems: 'center',
+  columnGap: '2',
+  rowGap: '2',
+  color: 'text.body',
+  fontSize: 'sm',
 });
 
-export const access_ability = cva({
-  base: {
-    display: 'grid',
-    justifyItems: 'center',
-    gap: '0.5',
-    fontSize: 'xs',
-    whiteSpace: 'nowrap',
-  },
-  variants: {
-    ability: {
-      write: { color: 'text.body' },
-      read: { color: 'text.body' },
-      hidden: { color: 'text.secondary' },
-    },
-  },
+export const target = css({
+  display: 'grid',
+  gridColumn: '2',
+  gap: '1.5',
+  pb: '1.5',
 });
 
 export const position = css({

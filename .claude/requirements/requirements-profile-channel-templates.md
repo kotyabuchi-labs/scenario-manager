@@ -133,7 +133,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.create.new
   kind: behavior
   status: active
-  statement: 「新しいテンプレートを作る」を押すと、名前が空で、PL全員が閲覧・投稿できるテキストチャンネル「一般」だけが入った、まだ保存していないテンプレートの編集が始まる
+  statement: 「新しいテンプレートを作る」を押すと、名前が空で、PL全員が「編集」で観戦者が「非表示」のテキストチャンネル「一般」だけが入った、まだ保存していないテンプレートの編集が始まる
 - id: profile.channel-templates.create.duplicate
   kind: behavior
   status: active
@@ -155,7 +155,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 - id: profile.channel-templates.edit.add
   kind: behavior
   status: active
-  statement: 「テキストチャンネルを足す」「ボイスチャンネルを足す」を押すと、PL全員が閲覧・投稿できるその種類のチャンネルが並びの最後に加わり、その設定が開く
+  statement: 「テキストチャンネルを足す」「ボイスチャンネルを足す」を押すと、PL全員が「編集」で観戦者が「非表示」のその種類のチャンネルが並びの最後に加わり、その設定が開く
 - id: profile.channel-templates.edit.remove
   kind: behavior
   status: active
@@ -194,12 +194,28 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   statement: PLの数だけ作らないチャンネルでは、権限として「全員が閲覧・投稿できる」「特定のPLだけ閲覧できる（投稿はできない）」「特定のPLだけ閲覧・投稿できる」を選べ、後ろの2つでは対象として「PL全員」「特定のPC」を選べる
 - id: profile.channel-templates.edit.access-choices
   kind: behavior
-  status: active
+  status: retired
   statement: PLの数だけ作らないチャンネルでは、権限として「全員が投稿」「特定のPLが閲覧」「特定のPLが投稿」を選べ、後ろの2つでは対象として「PL全員」「特定のPC」を選べる
 - id: profile.channel-templates.edit.access-table
   kind: behavior
-  status: active
+  status: retired
   statement: 権限の選択肢の横に、GM・対象のPL・観戦者がそれぞれ「投稿可」「閲覧のみ」「非表示」のどれになるかが表示され、選んでいる権限はチェックマークで示される
+- id: profile.channel-templates.edit.access-by-role
+  kind: behavior
+  status: active
+  statement: 権限の欄に「PL」と「観戦者」の行が縦に並び、それぞれ「編集」「閲覧」「非表示」から1つを、もう一方の行によらず選べる
+- id: profile.channel-templates.edit.access-pills
+  kind: behavior
+  status: active
+  statement: 並びの行には、チャンネルを見られる PL（PL全員・選んだ PC・担当のPL）と観戦者だけが、「編集」か「閲覧」とともに札で表示される
+- id: profile.channel-templates.edit.keeper-only
+  kind: behavior
+  status: active
+  statement: PL と観戦者の両方を「非表示」にすると、権限の欄と並びの行に「GMのみ」と表示される
+- id: profile.channel-templates.edit.target
+  kind: behavior
+  status: active
+  statement: PL が「編集」か「閲覧」の間は、PL の行の下で対象として「PL全員」「特定のPC」を選べる。「非表示」にすると対象の欄が消え、「編集」か「閲覧」に戻すと、先に選んでいた対象で表示される
 - id: profile.channel-templates.edit.pick-pcs
   kind: behavior
   status: active
@@ -210,12 +226,16 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   statement: 「PLの数だけ作る」をオンにすると、対象は番号ごとの担当の PL に決まり、権限は「特定のPLだけ閲覧できる（投稿はできない）」と「特定のPLだけ閲覧・投稿できる」だけから選べる
 - id: profile.channel-templates.edit.per-player-access
   kind: behavior
-  status: active
+  status: retired
   statement: 「PLの数だけ作る」をオンにすると、対象は番号ごとの担当の PL に決まり、権限は「特定のPLが閲覧」と「特定のPLが投稿」だけから選べる
+- id: profile.channel-templates.edit.per-player-roles
+  kind: behavior
+  status: active
+  statement: 「PLの数だけ作る」をオンにすると、PL の行の名前が「担当のPL」に変わって対象の欄が消え、「担当のPL」と「観戦者」のそれぞれに「編集」「閲覧」「非表示」を選べる。オフに戻すと、先に選んでいた対象で表示される
 - id: profile.channel-templates.edit.preview
   kind: behavior
   status: active
-  statement: 「作られるチャンネルの見本」の PL の人数の欄（最初は2。1〜8の数）に入力すると、その人数で作られるチャンネルの名前（テキストは英字を小文字、空白を「-」にした形）と、見られる人・投稿できるかが、作られる順に並ぶ。欄が空か範囲の外の間は、直前の人数の見本のまま変わらない
+  statement: 「作られるチャンネルの見本」の PL の人数の欄（最初は2。1〜8の数）に入力すると、その人数で作られるチャンネルの名前（テキストは英字を小文字、空白を「-」にした形）と、見られる人とできること（編集・閲覧）が、作られる順に並ぶ。欄が空か範囲の外の間は、直前の人数の見本のまま変わらない
 - id: profile.channel-templates.edit.count
   kind: behavior
   status: active
@@ -309,7 +329,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 |---------|------|-------------------|
 | テンプレートの名前 | 必須、1〜50文字 | 欄の下にエラー、保存できない |
 | チャンネルの名前 | 必須。番号を付けるものは番号を含めて100文字まで | 欄の下にエラー、保存できない |
-| 対象の「特定のPC」 | 1つ以上 | 欄の下にエラー、保存できない |
+| 対象の「特定のPC」 | PL に見せるときは1つ以上 | 欄の下にエラー、保存できない |
 | チャンネルの数 | 1〜20種類、PL が8人のときに25まで | 数の表示をエラーにし、保存できない |
 | テキストチャンネル | 1つ以上 | 状態にエラー、保存できない |
 
@@ -324,7 +344,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
     - id: channel-name
       expectation: 名前が空か、番号を含めて101文字以上になるチャンネルを含むテンプレートは保存されない
     - id: pcs-required
-      expectation: 対象が「特定のPC」で PC を1つも選んでいないチャンネルを含むテンプレートは保存されない
+      expectation: PL が「編集」か「閲覧」で、対象が「特定のPC」なのに PC を1つも選んでいないチャンネルを含むテンプレートは保存されない
     - id: channel-count
       expectation: チャンネルが0種類か21種類以上、または PL が8人のときに26以上になるテンプレートは保存されない
     - id: text-required
@@ -410,7 +430,8 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   decision: 既定の3種はそのまま残し、直せないものとして複製だけできるようにする。中身も変えない
   reason: いま使っている人の構成を変えない。閲覧だけのチャンネルは自分のテンプレートで使える（Issue 40、2026-12-25 の決定）
 - id: profile.decision.channel-templates-per-player-target
-  status: accepted
+  status: superseded
+  supersededBy: profile.decision.channel-templates-access-by-role
   decision: PLの数だけ作るチャンネルの対象は担当の PL だけにし、「全員」と「PL全員」は選べない
   reason: 番号の付いたチャンネルを全員に見せる使い方が見当たらず、選択肢が少ないほど間違えない（Issue 40、2026-12-25 の決定）
   rejected:
@@ -445,9 +466,16 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   rejected:
     - 後の保存で上書きする: PC とスマホの両方で開いていたときに、気づかないまま変更が消える
 - id: profile.decision.channel-templates-note-to-ui
-  status: accepted
+  status: superseded
+  supersededBy: profile.decision.channel-templates-access-by-role
   decision: 権限は、GM・対象のPL・観戦者ができることの表から選ぶ。選択中はチェックマークだけで示し、地の色は変えない。名前・PLの数だけ作る・保存の状態の説明文は、実際にできる名前と短い状態の表示に替える
   reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）
+- id: profile.decision.channel-templates-access-by-role
+  status: accepted
+  decision: 権限は PL と観戦者の2行に分け、それぞれ「編集」「閲覧」「非表示」から選ぶ。GM の行は出さない。PLの数だけ作るチャンネルでは PL の対象を担当の PL に決め、対象の欄を出さない。名前・PLの数だけ作る・保存の状態は、説明文ではなく、実際にできる名前と短い状態の表示で伝える
+  reason: GM は全部のチャンネルに書き込めるので、選ぶものが無い。2行に分けると全部の組み合わせを作れて、表より分かりやすい。番号ごとに作るのに特定の PL だけを対象にする使い方は無い（ユーザー指示 2027-01-01）
+  rejected:
+    - GM・対象のPL・観戦者の表から3つの組み合わせを選ぶ: 観戦者だけに見せる、PL と観戦者で権限を変える、などが作れない
 - id: profile.decision.channel-templates-settings-overlay
   status: accepted
   decision: PC の設定は、並びの横に狭い列で並べず、押したときに、保存の段も含む編集の面の手前へ広く重ねて開く。背景は覆わず、並びは開いたまま操作できる

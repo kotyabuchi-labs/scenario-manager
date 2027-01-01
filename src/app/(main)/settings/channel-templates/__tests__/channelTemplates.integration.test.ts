@@ -244,7 +244,7 @@ describe.sequential('チャンネル構成のテンプレートの保存', () =>
           const tools = templateTools(fixture);
           const target = await tools.mustCreate('creator-only', FULL);
           const before = await tools.rowsOf('creator-only');
-          const perPlayer = channel({ name: 'PC', audience: 'per_player' });
+          const perPlayer = channel({ name: 'PC', isPerPlayer: true });
           const invalid: ChannelTemplate[] = [
             // テンプレートの名前
             template(''),
@@ -255,8 +255,8 @@ describe.sequential('チャンネル構成のテンプレートの保存', () =>
             template('卓', [channel({ name: 'あ'.repeat(101) })]),
             template('卓', [{ ...perPlayer, name: 'あ'.repeat(100) }]),
             // 対象の番号
-            template('卓', [channel({ audience: 'slots', slots: [] })]),
-            template('卓', [channel({ audience: 'slots', slots: [9] })]),
+            template('卓', [channel({ target: 'slots', slots: [] })]),
+            template('卓', [channel({ target: 'slots', slots: [9] })]),
             // チャンネルの数
             template('卓', []),
             template(

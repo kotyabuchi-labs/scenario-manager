@@ -1,123 +1,111 @@
-import { RadioGroup } from '@ark-ui/react/radio-group';
-import { Check, Eye, EyeSlash, PencilSimple } from '@phosphor-icons/react/ssr';
+import { useId } from 'react';
 
+import { AccessIcon } from './AccessIcon';
+import { ChannelTargetField } from './ChannelTargetField';
+import { ACCESS_NAMES, isKeeperOnly, KEEPER_ONLY } from './channelLabels';
 import * as styles from './styles';
 
-/** そのチャンネルでできること */
-type Ability = 'write' | 'read' | 'hidden';
+import { Pill } from '@/components/elements/Pill';
+import { RadioGroup } from '@/components/elements/radio-group';
+import { channelAccessSchema } from '@/lib/channelTemplates/schema';
 
-const ABILITY_LABELS = {
-  write: '投稿可',
-  read: '閲覧のみ',
-  hidden: '非表示',
-} as const satisfies Record<Ability, string>;
+import type {
+  ChannelAccess,
+  TemplateChannel,
+} from '@/lib/channelTemplates/schema';
 
-const ROLES = ['GM', '対象のPL', '観戦者'] as const;
+const ACCESS_ITEMS = channelAccessSchema.options.map((access) => ({
+  value: access,
+  label: ACCESS_NAMES[access],
+  leadingVisual: <AccessIcon access={access} />,
+}));
 
-/** 選べる権限。abilities は ROLES と同じ順に並べる */
-const ACCESS_OPTIONS = [
-  {
-    value: 'everyone',
-    label: '全員が投稿',
-    abilities: ['write', 'write', 'write'],
-  },
-  {
-    value: 'read',
-    label: '特定のPLが閲覧',
-    abilities: ['write', 'read', 'hidden'],
-  },
-  {
-    value: 'write',
-    label: '特定のPLが投稿',
-    abilities: ['write', 'write', 'hidden'],
-  },
-] as const satisfies {
-  value: string;
-  label: string;
-  abilities: [Ability, Ability, Ability];
-}[];
+type AccessSettings = Pick<
+  TemplateChannel,
+  'isPerPlayer' | 'playerAccess' | 'spectatorAccess' | 'target' | 'slots'
+>;
 
-type ChannelAccess = (typeof ACCESS_OPTIONS)[number]['value'];
+const toAccess = (value: string | null): ChannelAccess =>
+  value === 'write' || value === 'read' ? value : 'hidden';
 
 type ChannelAccessFieldProps = {
-  /** 欄の名前が入った要素の ID */
-  labelId: string;
-  value: ChannelAccess;
-  /** 全員が投稿できる権限を選べるか。PL ごとのチャンネルでは選べない */
-  canAllowEveryone: boolean;
-  onChange: (value: ChannelAccess) => void;
+  channel: AccessSettings;
+  slotsError: string | undefined;
+  /** 指で押しやすい高さにするか */
+  isSheet: boolean;
+  onChange: (patch: Partial<Omit<AccessSettings, 'isPerPlayer'>>) => void;
 };
 
-/** 権限を、GM・対象の PL・観戦者ができることの表から選ぶ。 */
+/** PL と観戦者ができることを、それぞれの行で選ぶ。 */
 export const ChannelAccessField = ({
-  labelId,
-  value,
-  canAllowEveryone,
+  channel: { isPerPlayer, playerAccess, spectatorAccess, target, slots },
+  slotsError,
+  isSheet,
   onChange,
 }: ChannelAccessFieldProps) => {
-  const options = ACCESS_OPTIONS.filter(
-    (option) => canAllowEveryone || option.value !== 'everyone',
-  );
+  const labelId = useId();
+  const size = isSheet ? 'md' : 'sm';
+  const playerLabel = isPerPlayer ? '担当のPL' : 'PL';
 
   return (
-    <RadioGroup.Root
-      value={value}
-      onValueChange={(details) => {
-        const next = options.find((option) => option.value === details.value);
-        if (next) onChange(next.value);
-      }}
+    // biome-ignore lint/a11y/useSemanticElements: 見出しの横に札を並べるので、legend にできない
+    <div
+      role="group"
       aria-labelledby={labelId}
-      className={styles.access}
+      className={styles.settings_group}
     >
-      <div className={styles.access_header} aria-hidden="true">
-        <span />
-        {ROLES.map((role) => (
-          <span key={role}>{role}</span>
-        ))}
+      <div className={styles.access_header}>
+        <span id={labelId} className={styles.settings_label}>
+          権限
+        </span>
+        {isKeeperOnly({ playerAccess, spectatorAccess }) ? (
+          <Pill tone="neutralSubtle" size="xs">
+            {KEEPER_ONLY}
+          </Pill>
+        ) : null}
       </div>
-      {options.map((option) => {
-        const summaryId = `${labelId}-${option.value}`;
-        return (
-          <RadioGroup.Item
-            key={option.value}
-            value={option.value}
-            className={styles.access_row}
-          >
-            <span className={styles.access_name}>
-              <RadioGroup.ItemControl className={styles.access_mark}>
-                <Check size={12} weight="bold" aria-hidden="true" />
-              </RadioGroup.ItemControl>
-              <RadioGroup.ItemText>{option.label}</RadioGroup.ItemText>
-            </span>
-            {option.abilities.map((ability, index) => (
-              <span
-                key={ROLES[index]}
-                className={styles.access_ability({ ability })}
-                aria-hidden="true"
-              >
-                {ability === 'write' ? <PencilSimple size={16} /> : null}
-                {ability === 'read' ? <Eye size={16} /> : null}
-                {ability === 'hidden' ? <EyeSlash size={16} /> : null}
-                {ABILITY_LABELS[ability]}
-              </span>
-            ))}
-            <span id={summaryId} className={styles.srOnly}>
-              {option.abilities
-                .map(
-                  (ability, index) =>
-                    `${ROLES[index]}: ${ABILITY_LABELS[ability]}`,
-                )
-                .join('、')}
-            </span>
-            <RadioGroup.ItemHiddenInput
-              aria-label={option.label}
-              aria-describedby={summaryId}
-            />
-          </RadioGroup.Item>
-        );
-      })}
-    </RadioGroup.Root>
+      <div className={styles.access_row}>
+        <span aria-hidden="true">{playerLabel}</span>
+        <RadioGroup
+          variant="segment"
+          itemWidth="equal"
+          size={size}
+          aria-label={`${playerLabel}の権限`}
+          items={ACCESS_ITEMS}
+          value={playerAccess}
+          onValueChange={({ value }) =>
+            onChange({ playerAccess: toAccess(value) })
+          }
+        />
+        {isPerPlayer || playerAccess === 'hidden' ? null : (
+          <ChannelTargetField
+            target={target}
+            slots={slots}
+            error={slotsError}
+            isSheet={isSheet}
+            onChange={(patch) => onChange(patch)}
+          />
+        )}
+      </div>
+      <div className={styles.access_row}>
+        <span aria-hidden="true">観戦者</span>
+        <RadioGroup
+          variant="segment"
+          itemWidth="equal"
+          size={size}
+          aria-label="観戦者の権限"
+          items={ACCESS_ITEMS}
+          value={spectatorAccess}
+          onValueChange={({ value }) =>
+            onChange({ spectatorAccess: toAccess(value) })
+          }
+        />
+      </div>
+      <p className={styles.hint}>
+        サーバーの管理者には、すべてのチャンネルが表示されます。
+      </p>
+    </div>
   );
 };
 
-export type { ChannelAccess, ChannelAccessFieldProps };
+export type { ChannelAccessFieldProps };

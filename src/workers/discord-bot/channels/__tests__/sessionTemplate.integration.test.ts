@@ -13,6 +13,7 @@ import {
   createIntegrationAdminClient,
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
+import { NEW_CHANNEL } from '@/lib/channelTemplates/presets';
 
 vi.mock('cloudflare:workers', () => ({
   waitUntil: vi.fn(),
@@ -30,9 +31,7 @@ const GUILD = '900000000000000001';
 const KEEPER_DISCORD_ID = '900000000000000002';
 
 /** テキストチャンネル1つだけの構成 */
-const only = (name: string) => [
-  { name, kind: 'text', audience: 'players', readOnly: false, slots: [] },
-];
+const only = (name: string) => [{ ...NEW_CHANNEL, name }];
 
 describe.sequential('Discord のチャンネル作成で使う構成', () => {
   test(

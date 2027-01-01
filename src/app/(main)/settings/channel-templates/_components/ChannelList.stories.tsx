@@ -5,6 +5,8 @@ import { cocTemplate } from '../__mocks__/templates';
 import { ChannelList } from './ChannelList';
 import { findTemplateIssues } from './templateIssues';
 
+import { NEW_CHANNEL } from '@/lib/channelTemplates/presets';
+
 import type { Meta, StoryObj } from '@storybook/react';
 
 const { channels } = cocTemplate;
@@ -47,11 +49,9 @@ export const Single: Story = {
 };
 
 const tooMany = Array.from({ length: 4 }, (_, index) => ({
+  ...NEW_CHANNEL,
   name: `個別${index + 1}`,
-  kind: 'text' as const,
-  audience: 'per_player' as const,
-  readOnly: false,
-  slots: [],
+  isPerPlayer: true,
 }));
 export const TooMany: Story = {
   name: '作られる数が多すぎる',

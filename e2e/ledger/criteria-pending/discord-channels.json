@@ -1,10 +1,5 @@
 [
-  "discord.channels.access.everyone",
-  "discord.channels.access.outsiders",
   "discord.channels.access.playing-creator",
-  "discord.channels.access.read#text",
-  "discord.channels.access.read#voice",
-  "discord.channels.access.write",
   "discord.channels.delete.converges",
   "discord.channels.delete.notice-channel",
   "discord.channels.rule.existing-records",
