@@ -1,7 +1,7 @@
 # アプリからのセッションのチャンネルの作成 要件定義書
 
 - 状態: 検討中
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （SessionChannelCreate・SessionChannelCreateStates・SessionChannelCreateMobile）
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （SessionChannelCreate・SessionChannelCreateStates・SessionChannelCreateMobile・SessionChannelCreateBot）
 - 関連する計画: なし
 
 ## 1. 目的
@@ -24,7 +24,11 @@
 - id: sessions.channel-create.access.own-guilds
   kind: authorization
   status: active
-  statement: 作成先の一覧を問い合わせても、自分が参加していないサーバーの名前は返らない
+  statement: 作成先の一覧を問い合わせても、自分が参加していないサーバーと、参加しているかを確かめられなかったサーバーは、名前も ID も返らない
+- id: sessions.channel-create.access.guild-not-joined
+  kind: authorization
+  status: active
+  statement: 自分が参加していないサーバーを画面を通さずに指定して、Bot の権限の確認か、チャンネルの作成を頼むと拒否され、サーバーの名前も足りない権限も返らない
 ```
 
 ## 3. 範囲
@@ -42,9 +46,10 @@
 ## 4. 利用者の流れ
 
 1. 主催者が、セッション詳細の「Discordのチャンネル」で構成を選び、「チャンネルを作成」を押す
-2. 作成先のサーバーを選んで「作成」を押す
-3. 入れない人がいれば、名前を見て、そのまま作るか戻るかを選ぶ
-4. チャンネルができ、「Discordで開く」から移れる
+2. 作成先のサーバーを選ぶ。Bot の権限が足りなければ、ここで足りない権限を見て追加する
+3. 「作成」を押す
+4. 入れない人がいれば、名前を見て、そのまま作るか戻るかを選ぶ
+5. チャンネルができ、「Discordで開く」から移れる
 
 ## 5. 機能要件
 
@@ -56,7 +61,7 @@
 - id: sessions.channel-create.guild.choices
   kind: behavior
   status: active
-  statement: 「チャンネルを作成」を押すと、Bot の初期設定が済んでいて自分が参加しているサーバーが並び、「チャンネルの管理」の権限が無いサーバーは、権限が無いことが示されて選べない
+  statement: 「チャンネルを作成」を押すと、Bot の初期設定が済んでいて自分が参加しているサーバーだけが並び（参加していないサーバーは表示されない）、「チャンネルの管理」の権限が無いサーバーは、権限が無いことが示されて選べない
 - id: sessions.channel-create.guild.preselected
   kind: behavior
   status: active
@@ -73,6 +78,22 @@
   kind: behavior
   status: active
   statement: Discord を連携していない主催者が「チャンネルを作成」を押すと、サーバーの代わりに、連携していないことと、アプリ設定の「Discord連携」へ移る操作が表示される
+- id: sessions.channel-create.bot-permissions.missing
+  kind: behavior
+  status: active
+  statement: サーバーを選ぶと（最初から選ばれているときも）、「作成」を押す前に、そのサーバーの Bot の権限が確かめられ、足りなければ、足りない権限の名前と、そのサーバーの Bot に権限を追加する Discord の画面へのリンク「Botの権限を追加」が表示され、「作成」は押せない
+- id: sessions.channel-create.bot-permissions.checking
+  kind: behavior
+  status: active
+  statement: Bot の権限を確かめている間は「Botの権限を確認中」と表示されて作成を頼めず、その間もほかのサーバーに選び直せて、選び直したサーバーの結果だけが表示される
+- id: sessions.channel-create.bot-permissions.recheck
+  kind: behavior
+  status: active
+  statement: Bot の権限が足りないと表示されているときにほかの画面から戻ると、選んだサーバーのまま権限が確かめ直され、そろっていれば足りない権限の表示が消えて「作成」を押せ、まだ足りなければ「Botの権限がまだ足りません」と、残っている足りない権限だけが表示される
+- id: sessions.channel-create.bot-permissions.unknown
+  kind: behavior
+  status: active
+  statement: Bot の権限を確かめられなかったときは「作成」を押せる
 - id: sessions.channel-create.submit.created
   kind: behavior
   status: active
@@ -136,11 +157,11 @@
 - id: sessions.channel-create.error.failed-after-close
   kind: behavior
   status: active
-  statement: ダイアログを閉じたあとに作成に失敗すると、構成を選ぶ欄に戻り、その下に、ダイアログに出すのと同じ失敗の内容が表示される
+  statement: ダイアログを閉じたあとに作成に失敗すると、構成を選ぶ欄に戻り、その下に、ダイアログに出すのと同じ失敗の内容が、次に「チャンネルを作成」を押すまで表示される
 - id: sessions.channel-create.error.bot-permissions
   kind: behavior
   status: active
-  statement: Bot の権限が足りずに作成に失敗すると、そのことと、足りない権限の名前と、そのサーバーの Bot に権限を追加する Discord の画面へのリンクが表示される
+  statement: 事前の確認のあとに Bot の権限が外されるなどして、権限が足りずに作成に失敗すると、そのことと、足りない権限の名前と、そのサーバーの Bot に権限を追加する Discord の画面へのリンクが表示され、もう一度「作成」を押せる
 - id: sessions.channel-create.error.already-created
   kind: behavior
   status: active
@@ -171,13 +192,21 @@
   status: accepted
   decision: 入れない人の確認は「/channels」と同じく「作成」を押したあとに出す。確認と作成は別々の処理で頼む
   reason: 同じ操作が Discord とアプリで違う動きにならず、サーバーを選び直すたびに全員の参加を問い合わせずに済む。処理を分ければ、人数とチャンネルが多くても1回の呼び出しの上限に収まり、利用者に余分な確認を出さなくてよい
+- id: sessions.decision.channel-create-bot-permission-check
+  status: accepted
+  decision: Bot の権限は、サーバーを選んだときに、そのサーバーの分だけを確かめる。確かめられなかったときは作成を止めず、失敗したときに足りない権限を示す
+  reason: 作成に失敗してから知らせると、権限を足してやり直すことになる（ユーザーの指摘 2027-01-02）。一覧を出すときに全サーバーの分を確かめると、サーバーの数だけ Discord への呼び出しが増え、1回の処理で50回までの上限に早く達する。選んだサーバーだけなら数回で済む
 - id: sessions.decision.channel-create-guild-permission
   status: accepted
   decision: 作成には、主催者であることに加えて、作成先のサーバーの「チャンネルの管理」の権限を求める
   reason: 権限の無いサーバーに、アプリを通してチャンネルを増やせてしまう。「/channels」と同じ条件にそろえる
+- id: sessions.decision.channel-create-joined-guilds-only
+  status: accepted
+  decision: 作成先には、自分が参加しているサーバーだけを出す。参加していないサーバーは、画面にもアプリへの応答にも名前を出さない
+  reason: Bot が入っているほかの人のサーバーの名前が、関係の無い利用者に知られてしまう（ユーザーの指示 2027-01-02）
 - id: sessions.decision.channel-create-disabled-guild
   status: accepted
-  decision: 権限の無いサーバーも隠さず、選べない形で見せる
+  decision: 参加しているサーバーのうち、権限の無いサーバーは隠さず、選べない形で見せる
   reason: 隠すと、Bot が入っていないのか、自分に権限が無いのかが分からない
 ```
 
