@@ -1685,7 +1685,14 @@
     }
   },
   {
-    "target": "surface:2f1871ef84c82f4a9aab980028a81ca5e50be6ece0803f53c0325d71ef31b4a3",
+    "target": "surface:43d262089fb8a566179ae3327e728684b0c69e6e4557e35a660e065b87f3102e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:92850b1ea8f66551fb776874387b547dd5afa0347ec532b7b132d84982ed26b4",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -1713,7 +1720,14 @@
     }
   },
   {
-    "target": "surface:480a401c13f756a8f19a195ef95fc5145122104c631f7bd6d7627ba2432dfd78",
+    "target": "surface:1e36aca763e2bb29a572dd3a0233c7c905466f01371c31c4ea32eff87425e159",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:fcca2b9a0ecdff9fb1d9b5e90abe91c7c20453380b2c0b2d2999ab8e2ba61f48",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -1886,14 +1900,14 @@
     }
   },
   {
-    "target": "surface:5a083023c8b3696923347e97b7f1d95b75c5f56fafc06bfe164ce6464cbde658",
+    "target": "surface:fd9cece7f48d8b260c0f9bead27eb48b27a1a13ec556cba2d46ad0943efe7e26",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/toggle-group/toggle-group.tsx"
     }
   },
   {
-    "target": "surface:5d48a0e8aebbe3e5b722cfbdaea8b0390bc4b0dd86eba1b81bb3d71d07d68596",
+    "target": "surface:78b728d79ff7b01f760e3d467ccbcb7b4e6f98e6c3bd20919b3bfc8f39c5d91b",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/toggle-group/toggle-group.tsx"
@@ -2080,7 +2094,7 @@
     }
   },
   {
-    "target": "surface:a8a777aaedaec4dfca9049869282dc460ccd2edb1ce5c62eabceebaa38c23f10",
+    "target": "surface:e9034cdc7a09e677009616b21526c02a249b8953a46239ed358822f7bbcf19b5",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -2830,7 +2844,7 @@
     ]
   },
   {
-    "target": "surface:d6ca7250d9bc28e6dbdebf29d7e50d811373c8df466f1918e55477f7894d5f04",
+    "target": "surface:981fe7d3d48cf965b0914ac66a4b8738dc43b0dc029da876e4fc7d40329ab4d1",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/radio-group/radio-group.tsx"

@@ -994,6 +994,10 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },
+  'discord-channel-access': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
   'discord-channel-session-template': {
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,

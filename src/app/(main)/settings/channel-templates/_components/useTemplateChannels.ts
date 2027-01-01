@@ -6,6 +6,8 @@ import { isNil } from 'ramda';
 
 import { formatChannelName } from './channelLabels';
 
+import { NEW_CHANNEL } from '@/lib/channelTemplates/presets';
+
 import type {
   ChannelTemplate,
   TemplateChannel,
@@ -29,11 +31,9 @@ export const useTemplateChannels = () => {
   const addChannel = (kind: TemplateChannel['kind']) => {
     append(
       {
+        ...NEW_CHANNEL,
         name: kind === 'voice' ? '新しいボイス' : '新しいチャンネル',
         kind,
-        audience: 'players',
-        readOnly: false,
-        slots: [],
       },
       { shouldFocus: false },
     );

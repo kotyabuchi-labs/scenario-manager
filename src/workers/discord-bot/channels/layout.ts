@@ -13,7 +13,10 @@ import {
   toWriteGrants,
 } from './access';
 
-import { CHANNEL_NAME_MAX_LENGTH } from '@/lib/channelTemplates/schema';
+import {
+  CHANNEL_NAME_MAX_LENGTH,
+  usesSlots,
+} from '@/lib/channelTemplates/schema';
 
 import type { RESTAPIGuildCreateOverwrite } from 'discord-api-types/v10';
 import type { TemplateChannel } from '@/lib/channelTemplates/schema';
@@ -82,19 +85,23 @@ const expandChannel = (
   channel: TemplateChannel,
   playerSlotCount: number,
 ): Omit<StoredChannel, 'channel_id' | 'granted'>[] => {
+  const isTargeted = usesSlots(channel);
   const base = {
     name: channel.name,
     kind: channel.kind,
-    audience: channel.audience,
-    read_only: channel.readOnly,
+    player_access: channel.playerAccess,
+    spectator_access: channel.spectatorAccess,
+    target: isTargeted ? ('slots' as const) : ('all' as const),
     slot: null,
-    slots: channel.slots,
+    slots: isTargeted ? channel.slots : [],
   };
-  return channel.audience === 'per_player'
+  return channel.isPerPlayer
     ? Array.from({ length: playerSlotCount }, (_, index) => ({
         ...base,
         name: `${channel.name}${index + 1}`,
+        target: 'slots' as const,
         slot: index + 1,
+        slots: [index + 1],
       }))
     : [base];
 };

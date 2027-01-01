@@ -30,8 +30,10 @@ export const channel = (
 ): TemplateChannel => ({
   name: '一般',
   kind: 'text',
-  audience: 'players',
-  readOnly: false,
+  isPerPlayer: false,
+  playerAccess: 'write',
+  spectatorAccess: 'hidden',
+  target: 'all',
   slots: [],
   ...overrides,
 });
@@ -44,10 +46,10 @@ export const template = (
 /** すべての種類のチャンネルを含むテンプレート */
 export const FULL = template('いつもの卓', [
   channel(),
-  channel({ name: '共通情報', readOnly: true }),
-  channel({ name: 'PC', audience: 'per_player' }),
-  channel({ name: '密談', kind: 'voice', audience: 'slots', slots: [1, 3] }),
-  channel({ name: '会議', kind: 'voice', audience: 'members' }),
+  channel({ name: '共通情報', playerAccess: 'read' }),
+  channel({ name: 'PC', isPerPlayer: true }),
+  channel({ name: '密談', kind: 'voice', target: 'slots', slots: [1, 3] }),
+  channel({ name: '会議', kind: 'voice', spectatorAccess: 'write' }),
 ]);
 
 /** 利用者の種類で、画面と同じ Action と、画面を通さない DB の呼び出しを使えるようにする。 */

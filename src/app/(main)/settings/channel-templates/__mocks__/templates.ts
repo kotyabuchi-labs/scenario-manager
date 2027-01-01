@@ -14,8 +14,10 @@ const channel = (
 ): TemplateChannel => ({
   name,
   kind: 'text',
-  audience: 'players',
-  readOnly: false,
+  isPerPlayer: false,
+  playerAccess: 'write',
+  spectatorAccess: 'hidden',
+  target: 'all',
   slots: [],
   ...overrides,
 });
@@ -27,14 +29,14 @@ export const cocTemplate: SavedChannelTemplate = {
   shareId: null,
   channels: [
     channel('一般'),
-    channel('共通情報', { readOnly: true }),
-    channel('PC', { audience: 'per_player' }),
-    channel('HO', { audience: 'per_player', readOnly: true }),
-    channel('観戦', { audience: 'members' }),
-    channel('全体会議', { kind: 'voice', audience: 'members' }),
+    channel('共通情報', { playerAccess: 'read' }),
+    channel('PC', { isPerPlayer: true }),
+    channel('HO', { isPerPlayer: true, playerAccess: 'read' }),
+    channel('観戦', { spectatorAccess: 'write' }),
+    channel('全体会議', { kind: 'voice', spectatorAccess: 'write' }),
     channel('密談 PC1・PC2', {
       kind: 'voice',
-      audience: 'slots',
+      target: 'slots',
       slots: [1, 2],
     }),
     channel('密談場所1', { kind: 'voice' }),
@@ -48,7 +50,7 @@ export const mysteryTemplate: SavedChannelTemplate = {
   shareId: null,
   channels: [
     channel('一般'),
-    channel('全体会議', { kind: 'voice', audience: 'members' }),
+    channel('全体会議', { kind: 'voice', spectatorAccess: 'write' }),
   ],
 };
 

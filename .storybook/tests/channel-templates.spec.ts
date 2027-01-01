@@ -62,14 +62,23 @@ const changeSettings = async (page: Page, settings: () => Locator) => {
     ).toBeChecked();
   });
 
-  await test.step('権限を閲覧だけにし、対象を特定のPCに絞る', async () => {
-    await settings().getByText('特定のPLが閲覧', { exact: true }).click();
+  await test.step('PLの権限を閲覧にし、対象を特定のPCに絞る', async () => {
+    await settings()
+      .getByRole('radiogroup', { name: 'PLの権限' })
+      .getByText('閲覧', { exact: true })
+      .click();
     await settings().getByText('特定のPC', { exact: true }).click();
     await button(settings(), 'PC2').click();
     await expect(button(settings(), 'PC2')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+  });
+
+  await test.step('観戦者の権限を閲覧にする', async () => {
+    const access = settings().getByRole('radiogroup', { name: '観戦者の権限' });
+    await access.getByText('閲覧', { exact: true }).click();
+    await expect(access.getByRole('radio', { name: '閲覧' })).toBeChecked();
   });
 
   return row;
@@ -152,8 +161,11 @@ test(
     });
 
     await test.step('権限の名前が1行に収まる', async () => {
-      for (const label of ['全員が投稿', '特定のPLが閲覧', '特定のPLが投稿']) {
-        const text = settings.getByText(label, { exact: true });
+      const access = settings.getByRole('radiogroup', {
+        name: '観戦者の権限',
+      });
+      for (const label of ['編集', '閲覧', '非表示']) {
+        const text = access.getByText(label, { exact: true });
         await expect(text).toBeVisible();
         expect(
           await text.evaluate((element) => {
@@ -199,10 +211,10 @@ test(
       const side = page.getByRole('dialog', { name: /」の設定$/ });
       const row = await changeSettings(page, () => side);
       await expect(row).toContainText('作戦会議');
-      await expect(row).toContainText('PC2');
-      await expect(row).toContainText('閲覧のみ');
+      await expect(row).toContainText('PC2 閲覧');
+      await expect(row).toContainText('観戦者 閲覧');
       await expect(preview(page).getByRole('listitem').first()).toContainText(
-        'GM・PC2のPL（閲覧のみ）',
+        'PC2 閲覧',
       );
       await side.getByText('PLの数だけ作る', { exact: true }).click();
       await expect(row).toContainText('作戦会議1, 作戦会議2 …');

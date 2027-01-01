@@ -27,8 +27,10 @@ const meta = {
         channel={{
           name: '共通情報',
           kind: 'text',
-          audience: 'players',
-          readOnly: true,
+          isPerPlayer: false,
+          playerAccess: 'read',
+          spectatorAccess: 'hidden',
+          target: 'all',
           slots: [],
         }}
         issues={{}}

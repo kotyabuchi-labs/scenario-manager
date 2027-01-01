@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CaretDown } from '@phosphor-icons/react/ssr';
 
+import { AccessLabelPills } from './AccessLabelPills';
 import { ChannelKindIcon } from './ChannelKindIcon';
 import { listCreatedChannels } from './channelLabels';
 import * as styles from './styles';
@@ -19,7 +20,7 @@ type ChannelPreviewProps = {
   channels: TemplateChannel[];
 };
 
-/** 選んだ人数の PL で、実際に作られるチャンネルの名前と見られる人の見本。 */
+/** 選んだ人数の PL で、実際に作られるチャンネルの名前と、見られる人・できることの見本。 */
 export const ChannelPreview = ({ channels }: ChannelPreviewProps) => {
   const [input, setInput] = useState(`${DEFAULT_PLAYER_COUNT}`);
   const [playerCount, setPlayerCount] = useState(DEFAULT_PLAYER_COUNT);
@@ -72,7 +73,7 @@ export const ChannelPreview = ({ channels }: ChannelPreviewProps) => {
           aria-label={`PLが${playerCount}人のときに作られるチャンネル`}
         >
           {listCreatedChannels(channels, playerCount).map(
-            ({ name, kind, access }, index) => (
+            ({ name, kind, accessLabels }, index) => (
               <li
                 // 同じ名前のチャンネルも作れるので、作る順で見分ける
                 // biome-ignore lint/suspicious/noArrayIndexKey: 状態を持たない行で、名前は重なりうる
@@ -83,7 +84,9 @@ export const ChannelPreview = ({ channels }: ChannelPreviewProps) => {
                 <span className={styles.preview_name} data-user-value>
                   {name}
                 </span>
-                <span className={styles.preview_access}>{access}</span>
+                <span className={styles.preview_access}>
+                  <AccessLabelPills labels={accessLabels} />
+                </span>
               </li>
             ),
           )}

@@ -1,4 +1,4 @@
-import type { ChannelAccess, Grant, StoredChannel } from '../types';
+import type { Grant, GrantAccess, StoredChannel } from '../types';
 
 /** 作成の記録のチャンネル。指定しなければ、PL 全員が投稿できるテキストチャンネルにする */
 export const storedChannel = (
@@ -8,8 +8,9 @@ export const storedChannel = (
   channel_id: id,
   name: id,
   kind: 'text',
-  audience: 'players',
-  read_only: false,
+  player_access: 'write',
+  spectator_access: 'hidden',
+  target: 'all',
   slot: null,
   slots: [],
   granted: [],
@@ -17,7 +18,7 @@ export const storedChannel = (
 });
 
 /** 権限を付けた人と、できることの一覧 */
-export const grantsOf = (access: Record<string, ChannelAccess>): Grant[] =>
+export const grantsOf = (access: Record<string, GrantAccess>): Grant[] =>
   Object.entries(access).map(([id, value]) => ({
     discord_user_id: id,
     access: value,

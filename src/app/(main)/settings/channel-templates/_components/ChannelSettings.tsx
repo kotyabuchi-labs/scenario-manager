@@ -6,7 +6,7 @@ import { isNil } from 'ramda';
 
 import { ChannelAccessField } from './ChannelAccessField';
 import { ChannelKindIcon } from './ChannelKindIcon';
-import { PLAYER_SLOTS, toDiscordName } from './channelLabels';
+import { toDiscordName } from './channelLabels';
 import * as styles from './styles';
 
 import { LabeledSwitch } from '@/components/blocks/LabeledSwitch';
@@ -14,11 +14,9 @@ import { Button } from '@/components/elements/button/button';
 import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
 import { RadioGroup } from '@/components/elements/radio-group';
-import { ToggleGroup } from '@/components/elements/toggle-group';
 import { CHANNEL_NAME_MAX_LENGTH } from '@/lib/channelTemplates/schema';
 
 import type { TemplateChannel } from '@/lib/channelTemplates/schema';
-import type { ChannelAccess } from './ChannelAccessField';
 import type { ChannelIssues } from './templateIssues';
 
 /** 並びに重ねて開く面か、狭い幅で開くシートか */
@@ -28,18 +26,6 @@ const KIND_ITEMS = [
   { value: 'text', label: 'テキスト' },
   { value: 'voice', label: 'ボイス' },
 ] as const satisfies { value: TemplateChannel['kind']; label: string }[];
-
-const TARGET_ITEMS = [
-  { value: 'players', label: 'PL全員' },
-  { value: 'slots', label: '特定のPC' },
-];
-
-const SLOT_ITEMS = PLAYER_SLOTS.map((slot) => ({
-  slot,
-  value: `${slot}`,
-  item: `PC${slot}`,
-  label: `PC${slot}`,
-}));
 
 type ChannelSettingsProps = {
   channel: TemplateChannel;
@@ -53,7 +39,7 @@ type ChannelSettingsProps = {
   layout?: SettingsLayout;
 };
 
-/** 並びで選んだチャンネルの、名前・種類・権限・対象の PL・位置を変える。 */
+/** 並びで選んだチャンネルの、名前・種類・権限・位置を変える。 */
 export const ChannelSettings = ({
   channel,
   issues,
@@ -66,49 +52,16 @@ export const ChannelSettings = ({
   const id = useId();
   const nameHintId = `${id}-name-hint`;
   const nameErrorId = `${id}-name-error`;
-  const slotsErrorId = `${id}-slots-error`;
   const isSheet = layout === 'sheet';
-  const isPerPlayer = channel.audience === 'per_player';
+  const { isPerPlayer } = channel;
   const isFirst = index === 0;
   const isLast = index === count - 1;
-  const access: ChannelAccess =
-    channel.audience === 'members'
-      ? 'everyone'
-      : channel.readOnly
-        ? 'read'
-        : 'write';
 
   const discordName = toDiscordName(
     channel.kind,
     isPerPlayer ? `${channel.name}1` : channel.name,
   );
   const hasName = channel.name.trim() !== '';
-
-  const changeAccess = (value: ChannelAccess) => {
-    if (value === 'everyone') {
-      onChange({ audience: 'members', readOnly: false, slots: [] });
-      return;
-    }
-    const readOnly = value === 'read';
-    onChange(
-      channel.audience === 'members'
-        ? { audience: 'players', readOnly }
-        : { readOnly },
-    );
-  };
-
-  const changeTarget = (value: string | null) =>
-    onChange({ audience: value === 'slots' ? 'slots' : 'players', slots: [] });
-
-  const changePerPlayer = (checked: boolean) =>
-    onChange({ audience: checked ? 'per_player' : 'players', slots: [] });
-
-  const changeSlots = (values: string[]) =>
-    onChange({
-      slots: SLOT_ITEMS.filter(({ value }) => values.includes(value)).map(
-        ({ slot }) => slot,
-      ),
-    });
 
   return (
     <div className={styles.settings({ layout })}>
@@ -173,60 +126,17 @@ export const ChannelSettings = ({
           ) : undefined
         }
         checked={isPerPlayer}
-        onCheckedChange={({ checked }) => changePerPlayer(checked)}
+        onCheckedChange={({ checked }) => onChange({ isPerPlayer: checked })}
       />
 
       {isSheet ? null : <hr className={styles.divider} />}
 
-      <div className={styles.settings_group}>
-        <span id={`${id}-access`} className={styles.settings_label}>
-          権限
-        </span>
-        <ChannelAccessField
-          labelId={`${id}-access`}
-          value={access}
-          canAllowEveryone={!isPerPlayer}
-          onChange={changeAccess}
-        />
-        <p className={styles.hint}>
-          サーバーの管理者には、すべてのチャンネルが表示されます。
-        </p>
-      </div>
-
-      {channel.audience === 'players' || channel.audience === 'slots' ? (
-        <div className={styles.settings_group}>
-          <span id={`${id}-target`} className={styles.settings_label}>
-            対象のPL
-          </span>
-          <RadioGroup
-            variant="option"
-            itemWidth={isSheet ? 'equal' : 'hug'}
-            aria-labelledby={`${id}-target`}
-            items={TARGET_ITEMS}
-            value={channel.audience}
-            onValueChange={({ value }) => changeTarget(value)}
-          />
-          {channel.audience === 'slots' ? (
-            <FormField
-              label="対象のPC"
-              hideLegend
-              error={issues.slots ? { message: issues.slots } : undefined}
-              errorId={slotsErrorId}
-              aria-describedby={issues.slots ? slotsErrorId : undefined}
-            >
-              <ToggleGroup
-                multiple
-                variant="option"
-                size={isSheet ? 'md' : 'xs'}
-                itemWidth={isSheet ? 'equal' : 'hug'}
-                items={SLOT_ITEMS}
-                value={channel.slots.map((slot) => `${slot}`)}
-                onValueChange={({ value }) => changeSlots(value)}
-              />
-            </FormField>
-          ) : null}
-        </div>
-      ) : null}
+      <ChannelAccessField
+        channel={channel}
+        slotsError={issues.slots}
+        isSheet={isSheet}
+        onChange={(patch) => onChange(patch)}
+      />
 
       {isSheet ? null : <hr className={styles.divider} />}
 

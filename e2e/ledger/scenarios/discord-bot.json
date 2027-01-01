@@ -35,6 +35,46 @@
         "satisfies": ["discord.error.channel-recovery"]
       },
       {
+        "caseId": "discord-channel-access",
+        "title": "PLと観戦者に、それぞれ選んだ権限を付けて作る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/createSessionChannels",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "discord.channels.access.by-role#keepers-only",
+          "discord.channels.access.by-role#spectators-only",
+          "discord.channels.access.by-role#spectators-read",
+          "discord.channels.access.everyone",
+          "discord.channels.access.outsiders",
+          "discord.channels.access.read#text",
+          "discord.channels.access.read#voice",
+          "discord.channels.access.write"
+        ]
+      },
+      {
         "caseId": "discord-channel-session-template",
         "title": "選ばずに作るとセッションの構成、選ぶとその構成で作る",
         "status": "implemented",

@@ -51,14 +51,15 @@ const isDeletionWindow = (now: Date): boolean => {
 
 /** お知らせを書くチャンネル。PL 全員が見られる最初のテキストチャンネル、無ければ最初のテキストチャンネル */
 export const findNoticeChannel = <
-  T extends Pick<StoredChannel, 'kind' | 'audience'>,
+  T extends Pick<StoredChannel, 'kind' | 'player_access' | 'target'>,
 >(
   channels: T[],
 ): T | undefined => {
   const texts = channels.filter(({ kind }) => kind === 'text');
   return (
     texts.find(
-      ({ audience }) => audience === 'players' || audience === 'members',
+      ({ player_access, target }) =>
+        target === 'all' && player_access !== 'hidden',
     ) ?? texts[0]
   );
 };

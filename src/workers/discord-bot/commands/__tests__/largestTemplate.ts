@@ -3,15 +3,19 @@ export const LARGEST_TEMPLATE = [
   ...['PC', 'HO', '個別'].map((name) => ({
     name,
     kind: 'text',
-    audience: 'per_player',
-    readOnly: false,
+    isPerPlayer: true,
+    playerAccess: 'write',
+    spectatorAccess: 'hidden',
+    target: 'all',
     slots: [],
   })),
   {
     name: '一般',
     kind: 'text',
-    audience: 'players',
-    readOnly: false,
+    isPerPlayer: false,
+    playerAccess: 'write',
+    spectatorAccess: 'hidden',
+    target: 'all',
     slots: [],
   },
 ];
