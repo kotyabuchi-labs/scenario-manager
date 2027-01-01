@@ -31,3 +31,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '既定' };
+export const Revised: Story = {
+  name: '改定後',
+  args: { revisedOn: '2026年12月31日' },
+};

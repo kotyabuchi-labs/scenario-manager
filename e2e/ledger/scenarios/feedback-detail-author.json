@@ -12,12 +12,12 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "surface:b0bc6767868b46a1cce0f31acf4a4e2a67e9cda2e835566d18e6cd9759e78a61",
+            "target": "surface:ccc6291bc41e48986aa93c95f8f42efe97aa73680726c4ba4e2fb6d4d3e8d273",
             "aspect": "render",
             "layer": "browser"
           },
           {
-            "target": "surface:dd510a28562769e49a9b1cc7606ee46fd904c69676213b89c2d01dad61bc09fe",
+            "target": "surface:e5d189f3ddcd3e9035188ebf2225071892462a129689e7944f30967d7d24ccf9",
             "aspect": "render",
             "layer": "browser"
           }

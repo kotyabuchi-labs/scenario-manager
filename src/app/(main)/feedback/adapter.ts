@@ -1,9 +1,11 @@
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
+import { z } from 'zod';
 
 import {
   COMMENT_LIMIT_MESSAGE,
   COMMENTS_PER_HOUR,
+  DUPLICATE_POST_MESSAGE,
   POST_LIMIT_MESSAGE,
   POSTS_PER_DAY,
 } from './limits';
@@ -592,18 +594,19 @@ export const deleteFeedback = async (
     const supabase = await createDbClient();
 
     // 投稿者本人 & ステータス NEW のみ削除可能
-    const { data: feedback } = await supabase
+    const { data: feedback, error: readError } = await supabase
       .from('feedbacks')
       .select('user_id, status, screenshot_url')
       .eq('feedback_id', feedbackId)
       .maybeSingle();
 
+    if (!isNil(readError)) return err(new Error(readError.message));
     if (isNil(feedback))
-      return err(new Error('フィードバックが見つかりません'));
+      return err(userFacingError('フィードバックが見つかりません'));
     if (feedback.user_id !== userId)
-      return err(new Error('削除権限がありません'));
+      return err(userFacingError('削除権限がありません'));
     if (feedback.status !== 'NEW')
-      return err(new Error('受付中のフィードバックのみ削除できます'));
+      return err(userFacingError('受付中のフィードバックのみ削除できます'));
 
     // 画像を先に消す。投稿を先に消すと、画像を消せなかったときに、残った画像をたどれなくなる
     const images = await deleteFeedbackImages(
@@ -625,6 +628,45 @@ export const deleteFeedback = async (
       return err(new Error('フィードバックを削除できませんでした'));
     }
     return ok(undefined);
+  } catch (e) {
+    return err(
+      e instanceof Error
+        ? e
+        : new Error('フィードバックを削除できませんでした'),
+    );
+  }
+};
+
+/**
+ * 運営がフィードバックを削除し、理由と元の内容を記録に残す（状態と投稿者を問わない）。
+ */
+export const deleteFeedbackAsModerator = async (
+  feedbackId: string,
+  reason: string,
+): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data: feedback, error: readError } = await supabase
+      .from('feedbacks')
+      .select('screenshot_url')
+      .eq('feedback_id', feedbackId)
+      .maybeSingle();
+
+    if (!isNil(readError)) return err(new Error(readError.message));
+    if (isNil(feedback))
+      return err(userFacingError('フィードバックが見つかりません'));
+
+    // 画像を先に消す理由は deleteFeedback と同じ
+    const images = await deleteFeedbackImages(
+      collectImageKeys(feedbackId, feedback.screenshot_url),
+    );
+    if (!images.success) return images;
+
+    const { error } = await supabase.rpc('delete_feedback_as_moderator', {
+      p_feedback_id: feedbackId,
+      p_reason: reason,
+    });
+    return isNil(error) ? ok(undefined) : err(new Error(error.message));
   } catch (e) {
     return err(
       e instanceof Error
@@ -695,19 +737,37 @@ export const updateFeedback = async (
   }
 };
 
+/** 直前の投稿とほぼ同じ内容の投稿を断るときの、DB のエラーコード */
+const DUPLICATE_POST = 'PT409';
+
+/** エラーの詳細に添えられた、直前の投稿 */
+const previousPostSchema = z
+  .string()
+  .transform((details) => JSON.parse(details))
+  .pipe(z.object({ feedbackId: z.string(), title: z.string() }));
+
+/** 直前の投稿とほぼ同じ内容で受け付けられなかったこと */
+export type DuplicatePost = {
+  message: string;
+  previousPost: z.infer<typeof previousPostSchema>;
+};
+
 /** 投稿と、付いていれば要素を、1つのトランザクションで保存する。 */
 export const createFeedback = async (
   args: Database['public']['Functions']['create_feedback']['Args'],
-): Promise<Result<void>> => {
+): Promise<Result<void, Error | DuplicatePost>> => {
   try {
     const supabase = await createDbClient();
     const { error } = await supabase.rpc('create_feedback', args);
     if (isNil(error)) return ok(undefined);
-    return err(
-      isLimitExceeded(error)
-        ? userFacingError(POST_LIMIT_MESSAGE)
-        : new Error(error.message),
-    );
+    if (isLimitExceeded(error)) return err(userFacingError(POST_LIMIT_MESSAGE));
+    if (error.code === DUPLICATE_POST) {
+      return err({
+        message: DUPLICATE_POST_MESSAGE,
+        previousPost: previousPostSchema.parse(error.details),
+      });
+    }
+    return err(new Error(error.message));
   } catch (e) {
     return err(
       e instanceof Error
