@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import {
-  RecruitmentApplyCard,
-  type RecruitmentApplyCardProps,
-} from './RecruitmentApplyCard';
+  RecruitmentApplyCardFrame,
+  type RecruitmentApplyCardFrameProps,
+} from '../../../__mocks__/RecruitmentApplyCardFrame';
 
 import { AuthPromptDialog } from '@/components/blocks/AuthPrompt/AuthPromptDialog';
 import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptContext';
@@ -15,7 +15,7 @@ import type { AuthPromptRequest } from '@/components/blocks/AuthPrompt/authPromp
 
 const meta = {
   title: 'Pages/Recruitments/詳細/Components/RecruitmentApplyCard',
-  component: RecruitmentApplyCard,
+  component: RecruitmentApplyCardFrame,
   tags: ['autodocs'],
   parameters: { layout: 'centered' },
   args: {
@@ -24,14 +24,14 @@ const meta = {
     hasKeeper: true,
     isLoggedIn: true,
     participantStatus: null,
-    onApply: fn<RecruitmentApplyCardProps['onApply']>(async () =>
+    onApply: fn<RecruitmentApplyCardFrameProps['onApply']>(async () =>
       ok(undefined),
     ),
-    onCancel: fn<RecruitmentApplyCardProps['onCancel']>(async () =>
+    onCancel: fn<RecruitmentApplyCardFrameProps['onCancel']>(async () =>
       ok(undefined),
     ),
   },
-} satisfies Meta<typeof RecruitmentApplyCard>;
+} satisfies Meta<typeof RecruitmentApplyCardFrame>;
 
 export default meta;
 
@@ -64,7 +64,7 @@ export const Guest: Story = {
 export const SubmitFailure: Story = {
   name: '送信失敗',
   args: {
-    onApply: fn<RecruitmentApplyCardProps['onApply']>(async () =>
+    onApply: fn<RecruitmentApplyCardFrameProps['onApply']>(async () =>
       err({ message: '参加を申請できませんでした' }),
     ),
   },

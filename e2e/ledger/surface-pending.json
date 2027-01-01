@@ -4262,12 +4262,14 @@
       "mountSiteIds": [
         "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
         "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
-        "surface-site:e3cee200eff66e07f7d5cd11478b757f5a02cf7315bdb56648afa283aaa6a28e"
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:3f34f44d496e90853832ee815a4d4381fad55d2963034eae309e5c74b733daef"
       ],
       "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
       "anchor": {
-        "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard",
-        "syntaxHash": "397a8f800489e39ef3a786d25e2196eb194769ac702ab6937afeb1587dcc1b56",
+        "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentJoinSteps.tsx#RecruitmentJoinSteps",
+        "syntaxHash": "93859c091af345864c74479aca337ca005212110da337a1c6cba7a121efbfa7c",
         "occurrence": 0
       }
     },
@@ -4280,12 +4282,18 @@
       "mountSiteIds": [
         "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
         "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
-        "surface-site:e3cee200eff66e07f7d5cd11478b757f5a02cf7315bdb56648afa283aaa6a28e"
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:82e629ccf201c472a653923dbfe16102847157a2a147e88bd87196bf780957ee",
+        "surface-site:4a2be929b0e6b4f521bf75cb8e279303f1ddad13630353f92bfbe52add626701",
+        "surface-site:9669f69947bba728f1f6ec824f14d7db474585b52dcffbd4e670d73cbaf14ac8",
+        "surface-site:30865d508263667b391d7ca28869a4c08767960a6e47b68b0126f3cce2ab8d9e",
+        "surface-site:c01d45a0570cc41ae539d4451208668fb71eab79104473cd3e1bca3efab69af3"
       ],
-      "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
+      "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
-        "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard",
-        "syntaxHash": "bd715d1db4a3f43d7214c642093399df97b470f3ad0f33c05ce5030afd80d190",
+        "ownerId": "function:src/components/elements/avatar/AvatarImage.tsx#AvatarImage",
+        "syntaxHash": "dc7da2cd33ac0507ee2a249873fca2cc946c7153b2b8dfb3a60cd4f767de26e3",
         "occurrence": 0
       }
     },
@@ -4298,12 +4306,15 @@
       "mountSiteIds": [
         "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
         "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
-        "surface-site:e3cee200eff66e07f7d5cd11478b757f5a02cf7315bdb56648afa283aaa6a28e"
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:87336aa73733fdf65130fcadff1f01903e4b473a4146d7ac042e4bbb4b7a65f6",
+        "surface-site:c01d45a0570cc41ae539d4451208668fb71eab79104473cd3e1bca3efab69af3"
       ],
-      "code": "SURFACE_UNRESOLVED_RENDER_VALUE",
+      "code": "SURFACE_UNSUPPORTED_EVENT",
       "anchor": {
-        "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard",
-        "syntaxHash": "dc07ca5cc095fd8ad46f29ea4722b46029351f136a93ed2feb78513804356e7f",
+        "ownerId": "function:src/components/elements/avatar/AvatarImage.tsx#AvatarImage",
+        "syntaxHash": "dc7da2cd33ac0507ee2a249873fca2cc946c7153b2b8dfb3a60cd4f767de26e3",
         "occurrence": 0
       }
     },
@@ -21625,6 +21636,229 @@
         "occurrence": 0
       },
       "bindingDigest": "849614a67e901e9345d7c251ab809d69301087ca718bbc7e6b56d697600eeb61"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:18ba5f961340dc1192b47aea8716f09220b7ffe8829453737a80ecd3b63f04b4",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/recruitments/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
+        "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:62195153ab1ca8ad128bab9884b732814dd8f6cbeae63d7a035b68b550a0bc59"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard/handleApply",
+        "syntaxHash": "49e0573ff44547f2173a4a17003e431ea94998a32b41dfe390852ecf6f43a462",
+        "occurrence": 0
+      },
+      "bindingDigest": "1accc75ccef2aa4667215cd7405b9da593e5080a13f6b7e243a8549f4bcf751a"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:18ba5f961340dc1192b47aea8716f09220b7ffe8829453737a80ecd3b63f04b4",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/recruitments/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
+        "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:62195153ab1ca8ad128bab9884b732814dd8f6cbeae63d7a035b68b550a0bc59"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx#RecruitmentApplyCard/handleApply",
+        "syntaxHash": "609b7c5cb4c2de518e80d10cea91ef06505b898c1583dd34f383e11431c27e94",
+        "occurrence": 0
+      },
+      "bindingDigest": "1accc75ccef2aa4667215cd7405b9da593e5080a13f6b7e243a8549f4bcf751a"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:18ba5f961340dc1192b47aea8716f09220b7ffe8829453737a80ecd3b63f04b4",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/recruitments/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
+        "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:62195153ab1ca8ad128bab9884b732814dd8f6cbeae63d7a035b68b550a0bc59"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/hooks/useFormDraft.ts#useFormDraft",
+        "syntaxHash": "f97c39ec538502f2f2138ccadd7fd01b995da0edb5a76015a60cb87a7e8da8bf",
+        "occurrence": 0
+      },
+      "bindingDigest": "1accc75ccef2aa4667215cd7405b9da593e5080a13f6b7e243a8549f4bcf751a"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:18ba5f961340dc1192b47aea8716f09220b7ffe8829453737a80ecd3b63f04b4",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/recruitments/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
+        "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:62195153ab1ca8ad128bab9884b732814dd8f6cbeae63d7a035b68b550a0bc59"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/lib/formDraft.ts#draftKeys",
+        "syntaxHash": "4fb55812736e6c1993848025bb4649dd5e1fb715c034a48aa2c3873b5f867793",
+        "occurrence": 0
+      },
+      "bindingDigest": "1accc75ccef2aa4667215cd7405b9da593e5080a13f6b7e243a8549f4bcf751a"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:18ba5f961340dc1192b47aea8716f09220b7ffe8829453737a80ecd3b63f04b4",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/recruitments/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
+        "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:62195153ab1ca8ad128bab9884b732814dd8f6cbeae63d7a035b68b550a0bc59"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/lib/formDraft.ts#removeKeys",
+        "syntaxHash": "50fdb537bfe8b7e8057e8c5115d7966d66951f7786c40664e02aafd215727a53",
+        "occurrence": 0
+      },
+      "bindingDigest": "1accc75ccef2aa4667215cd7405b9da593e5080a13f6b7e243a8549f4bcf751a"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:18ba5f961340dc1192b47aea8716f09220b7ffe8829453737a80ecd3b63f04b4",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/recruitments/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
+        "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:62195153ab1ca8ad128bab9884b732814dd8f6cbeae63d7a035b68b550a0bc59"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/lib/formDraft.ts#removeKeys",
+        "syntaxHash": "c46668adc6a988f4355a35bcebfb602894b2a816e80e37245aa545b840cbe946",
+        "occurrence": 0
+      },
+      "bindingDigest": "1accc75ccef2aa4667215cd7405b9da593e5080a13f6b7e243a8549f4bcf751a"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:18ba5f961340dc1192b47aea8716f09220b7ffe8829453737a80ecd3b63f04b4",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/recruitments/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
+        "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:62195153ab1ca8ad128bab9884b732814dd8f6cbeae63d7a035b68b550a0bc59"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/lib/formDraft.ts#saveFormDraft",
+        "syntaxHash": "8f2c00eac2d01dfbc7ba4be942558c782f70594d6c57fc9a2fa4842906c8059f",
+        "occurrence": 0
+      },
+      "bindingDigest": "1accc75ccef2aa4667215cd7405b9da593e5080a13f6b7e243a8549f4bcf751a"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:0f9dd022e72d7d9337eeee41b9719118088b17197127362ccbff09beba85a1d8",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/recruitments/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
+        "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:75f0a3d6a8ec0f4d80808781ab832e3c753b0ce062b0a848909764fad44b472b",
+        "surface-site:2b9c47e9c80d539173ae682a7a89e6b235bec228c00b8e40bc60c10b0049c927"
+      ],
+      "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc",
+        "syntaxHash": "eebf688e7ea9ef9796e19fc6a5947b709caef503c3dabb1cb638fe145c992ccc",
+        "occurrence": 0
+      },
+      "bindingDigest": "ae2282b92f1ecb707ac15aa31db0b5e29268c41359a346cd9a50d225eb873b73"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:2d54afeecace08d6c1e93cc39895520048b541fcd4848d09561830b498f6ab05",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/recruitments/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
+        "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:75f0a3d6a8ec0f4d80808781ab832e3c753b0ce062b0a848909764fad44b472b",
+        "surface-site:2b9c47e9c80d539173ae682a7a89e6b235bec228c00b8e40bc60c10b0049c927"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc/handleClick",
+        "syntaxHash": "02350dcb81213fbc3287f9c0f5df94f7335129dcaff405f9a75a8056c4d07ad5",
+        "occurrence": 0
+      },
+      "bindingDigest": "ed3c3ef64491ecb4e035155607447beada042f79c9fddd454c9f831a574c6296"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:2d54afeecace08d6c1e93cc39895520048b541fcd4848d09561830b498f6ab05",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/recruitments/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:1e41965d479a3823fb409312e455b3ec17a2f0d45bf613ffc7ec67a6df7f806b",
+        "surface-site:d55075ad87dc10a3128fee420cb4b8d1f74e2f191e4dded6f4daeb0f8a785946",
+        "surface-site:f41215e0eb84c7b953ef520c83c4b3602e987915141a37e6727e9acd150fe332",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:75f0a3d6a8ec0f4d80808781ab832e3c753b0ce062b0a848909764fad44b472b",
+        "surface-site:2b9c47e9c80d539173ae682a7a89e6b235bec228c00b8e40bc60c10b0049c927"
+      ],
+      "code": "SURFACE_CALLBACK_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/components/blocks/SectionToc/SectionToc.tsx#SectionToc/handleClick",
+        "syntaxHash": "e341048f8d47828c1a99ba46f2f8211c6b070cd7f207bcc532eb8c3e155e87b5",
+        "occurrence": 0
+      },
+      "bindingDigest": "ed3c3ef64491ecb4e035155607447beada042f79c9fddd454c9f831a574c6296"
     },
     {
       "category": "unresolved-binding",

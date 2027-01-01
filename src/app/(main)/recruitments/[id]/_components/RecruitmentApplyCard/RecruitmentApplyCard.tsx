@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useOptimistic, useRef, useState, useTransition } from 'react';
+import { useId, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isNil } from 'ramda';
@@ -34,30 +34,31 @@ import { useFormDraft } from '@/hooks/useFormDraft';
 import { confirmSave } from '@/lib/confirmSave';
 import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
-import type { ReactNode } from 'react';
 import type { CancelApplicationDialogProps } from '@/app/(main)/sessions/[id]/_components/CancelApplicationDialog';
 import type { Enums } from '@/db/types';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { Result } from '@/types/result';
+import type { ApplicationStatus } from './useApplicationStatus';
 
 export type RecruitmentApplyCardProps = {
   sessionId: CancelApplicationDialogProps['sessionId'];
   sessionPhase: Enums<'session_phase'>;
   hasKeeper: boolean;
   isLoggedIn: boolean;
-  participantStatus: Enums<'participant_status'> | null | undefined;
+  isPending: boolean;
+  /** 申請を送り始めた。結果が届くまで承認待ちとして表示してもらう。 */
+  onApplying: () => void;
+  /** 申請または取り消しが保存された。 */
+  onStatusChange: (status: ApplicationStatus) => void;
   onApply: (
     values: ParticipationRequestValues,
     isResend: boolean,
   ) => Promise<Result<void, SaveFailure>>;
   onCancel: CancelApplicationDialogProps['onCancel'];
-  /** カードと同じ承認待ちの状態を使って、周囲の本文も描画する。 */
-  renderLayout?: (card: ReactNode, isPending: boolean) => ReactNode;
 };
 
 type FocusTarget = 'pendingHeading' | 'formHeading' | 'message';
 
-const PENDING_STATUS = ParticipantStatuses.PENDING.value;
 const MESSAGE_MAX_LENGTH =
   participationRequestSchema.shape.applicationMessage.unwrap().maxLength ??
   undefined;
@@ -68,10 +69,11 @@ export const RecruitmentApplyCard = ({
   sessionPhase,
   hasKeeper,
   isLoggedIn,
-  participantStatus,
+  isPending,
+  onApplying,
+  onStatusChange,
   onApply,
   onCancel,
-  renderLayout = (card) => card,
 }: RecruitmentApplyCardProps) => {
   const headingId = useId();
   const messageId = useId();
@@ -81,28 +83,6 @@ export const RecruitmentApplyCard = ({
   const unconfirmedKey = useRef<string | null>(null);
   const [isApplying, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
-  const [application, setApplication] = useState({
-    sessionId,
-    initialStatus: participantStatus,
-    status: participantStatus,
-  });
-
-  // 更新したサーバーの状態が届くまでは、成功した操作を表示に反映する。
-  if (
-    application.sessionId !== sessionId ||
-    application.initialStatus !== participantStatus
-  ) {
-    setApplication({
-      sessionId,
-      initialStatus: participantStatus,
-      status: participantStatus,
-    });
-  }
-
-  const [optimisticStatus, setOptimisticStatus] = useOptimistic(
-    application.status,
-  );
-  const isPending = optimisticStatus === PENDING_STATUS;
   const {
     register,
     handleSubmit,
@@ -155,7 +135,7 @@ export const RecruitmentApplyCard = ({
     setServerError(null);
     nextFocus.current = 'pendingHeading';
     startTransition(async () => {
-      setOptimisticStatus(PENDING_STATUS);
+      onApplying();
       const application = { ...values, participantType: selectedType.value };
       const result = await confirmSave(
         unconfirmedKey,
@@ -185,7 +165,7 @@ export const RecruitmentApplyCard = ({
 
       removeDraft();
       startTransition(() => {
-        setApplication((current) => ({ ...current, status: PENDING_STATUS }));
+        onStatusChange(ParticipantStatuses.PENDING.value);
         reset();
       });
       markSessionListsDirty();
@@ -202,13 +182,13 @@ export const RecruitmentApplyCard = ({
       if (sessionPhase === SessionPhases.RECRUITING.value) {
         nextFocus.current = 'formHeading';
       }
-      setApplication((current) => ({ ...current, status: null }));
+      onStatusChange(null);
     }
     return result;
   };
 
   if (isPending) {
-    return renderLayout(
+    return (
       <RecruitmentApplyPending
         sessionId={sessionId}
         isApplying={isApplying}
@@ -216,28 +196,26 @@ export const RecruitmentApplyCard = ({
           focusRequestedElement('pendingHeading', element)
         }
         onCancel={handleCancel}
-      />,
-      isPending,
+      />
     );
   }
 
   if (sessionPhase !== SessionPhases.RECRUITING.value) {
-    return renderLayout(
+    return (
       <Card asChild padding="none">
         <section className={styles.card} aria-labelledby={headingId}>
           <h2 id={headingId} className={styles.card_title}>
             募集を締め切りました
           </h2>
         </section>
-      </Card>,
-      isPending,
+      </Card>
     );
   }
 
   const { ref: registerMessageRef, ...messageField } =
     register('applicationMessage');
 
-  return renderLayout(
+  return (
     <Card asChild padding="none">
       <section className={styles.card} aria-labelledby={headingId}>
         <div className={styles.card_heading}>
@@ -299,7 +277,6 @@ export const RecruitmentApplyCard = ({
           </Button>
         </form>
       </section>
-    </Card>,
-    isPending,
+    </Card>
   );
 };

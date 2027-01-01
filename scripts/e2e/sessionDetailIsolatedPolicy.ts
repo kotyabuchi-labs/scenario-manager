@@ -56,6 +56,12 @@ export const SESSION_DETAIL_CASES: Readonly<
     observer: 'applicant',
     hasApplicant: true,
   },
+  // 募集詳細で申請し、確認してから取り消す。取り消すまでの申請を主催者が見る
+  'recruitment-application-round-trip': {
+    operator: 'applicant',
+    observer: 'creator-only',
+    hasApplicant: true,
+  },
   // 主催者をフォローし、フォロワーのみの募集を見つけ、主催者に外される（users.follow の toggle.persists・list・recruitments.filter）
   'session-detail-follow-persist': {
     operator: 'outsider',
