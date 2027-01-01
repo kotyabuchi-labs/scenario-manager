@@ -2433,6 +2433,18 @@
       "common.error.read-retry",
       "common.error.refresh-preserve",
       "common.error.unregistered-prompt"
+    ],
+    "surface:120c58e490257868f99f13c38df676e67078517e67d6161d5c730d85ada62603": [
+      "common.error.answer-lost-ui#disconnected"
+    ],
+    "surface:7b0a55eab7042132090a314328b7a9e786ee90fd16d0cf48e99aa692ec78c96e": [
+      "common.error.answer-lost-ui#disconnected"
+    ],
+    "surface:c9c3e2aee0155d4de0ca9a761adfc2b84fa672c16e3384f38196281022ea57db": [
+      "common.error.answer-lost-ui#disconnected"
+    ],
+    "surface:e2d8f234b31a4460ed7e490e620ed17f190a5ce9ec6741bfaffa0e587fe948b3": [
+      "common.error.answer-lost-ui#disconnected"
     ]
   }
 }
