@@ -744,7 +744,11 @@ describe.sequential('初回の登録', () => {
 
         await withoutUserRow(fixture, 'outsider', async () => {
           const before = await readUsers();
-          expect((await takeAccount()).error?.code).toBe('email_exists');
+          // 管理 API は、重複を DB の一意制約の失敗（500）として返す
+          expect((await takeAccount()).error?.status).toBe(500);
+          expect(
+            (await admin.getUserById(registeredId)).data.user?.email,
+          ).not.toBe(email);
 
           expect(await leaveSignup()).toEqual({
             success: true,
