@@ -107,7 +107,7 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 
 ### 5.3 連携
 
-アカウントの欄の「ログイン方法」と、連携していないときの「Discord DM通知」の節。
+アカウントの欄の「ログイン方法」と、Discordの連携が要る設定をまとめた「Discord連携」の節。プッシュ通知はDiscordに関係しないので、この節の外に置く。
 
 ```criteria
 - id: auth.providers.link-list
@@ -126,14 +126,26 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
   kind: behavior
   status: planned
   statement: 連携の認証を取り消すか別ウィンドウを閉じると、エラーを出さずに元のアプリ設定を操作でき、連携は増えない
+- id: auth.providers.group-contents
+  kind: behavior
+  status: planned
+  statement: アプリ設定の「Discord連携」の節に、DM通知とチャンネル構成がまとめて表示される
+- id: auth.providers.group-account
+  kind: behavior
+  status: planned
+  statement: 「Discord連携」の節の見出しの横に、連携済みならDiscordの表示名（取得できないときは「連携済み」）、連携していなければ「連携」が表示される
+- id: auth.providers.group-channels-unlinked
+  kind: behavior
+  status: planned
+  statement: Discordを連携していない利用者も、「Discord連携」の節からチャンネル構成の画面へ移れる
 - id: auth.providers.dm-unlinked
   kind: behavior
   status: planned
-  statement: Discordを連携していない利用者のアプリ設定の「Discord DM通知」には、スイッチの代わりに「Discordを連携」が表示される
-- id: auth.providers.dm-link-start
+  statement: Discordを連携していない利用者の「Discord連携」の節では、DM通知のスイッチがオフの薄い表示になり、押しても切り替わらない
+- id: auth.providers.group-link-start
   kind: behavior
   status: planned
-  statement: 「Discord DM通知」の「Discordを連携」を押すと、Discord認証が始まる
+  statement: 「Discord連携」の節の「連携」を押すと、Discord認証が始まる
 - id: auth.providers.dm-after-link
   kind: behavior
   status: planned
@@ -224,7 +236,11 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 - id: auth.providers.link-focus
   kind: constraint
   status: planned
-  statement: 連携に成功して「連携」が消えたあと、フォーカスは画面の先頭に戻らず、Discordの連携では「Discord DM通知」のスイッチか開いたダイアログに、Googleの連携ではログイン方法の行に移る
+  statement: 連携に成功して「連携」が消えたあと、フォーカスは画面の先頭に戻らず、Discordの連携では「DM通知」のスイッチか開いたダイアログに、Googleの連携ではログイン方法の行に移る
+- id: auth.providers.dm-unlinked-reason
+  kind: constraint
+  status: planned
+  statement: Discordを連携していないときのDM通知のスイッチは、押せないことと「Discordの連携が必要です」という理由が支援技術に伝わる
 - id: auth.providers.link-error-announced
   kind: constraint
   status: planned
@@ -238,6 +254,10 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 ## 9. 決定事項
 
 ```decisions
+- id: auth.decision.providers-discord-group
+  status: accepted
+  decision: アプリ設定のDM通知とチャンネル構成は、「Discord連携」の節にまとめる
+  reason: Googleでもログインできるようになり、Discordの連携が前提ではなくなる（ユーザーの指示 2027-01-01）
 - id: auth.decision.providers-google-only
   status: accepted
   decision: 足すログイン方法はGoogleだけにする
