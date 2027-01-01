@@ -73,7 +73,8 @@
           "sessions.invite.not-participation",
           "sessions.invite.once",
           "notifications.create.session-invited",
-          "sessions.invite.candidates-following"
+          "sessions.invite.candidates-following",
+          "sessions.invite.resend-settled"
         ]
       },
       {

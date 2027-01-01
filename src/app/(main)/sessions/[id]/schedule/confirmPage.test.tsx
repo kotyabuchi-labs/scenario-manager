@@ -457,12 +457,16 @@ describe('日程の確定画面の操作', () => {
       expect(
         await actionBar().findByText('確定日程を保存しました。'),
       ).toBeVisible();
-      expect(confirmAction).toHaveBeenCalledExactlyOnceWith(sessionId, {
-        timeBlocks: [
-          { startAt: toUtc('12-12T19:00'), endAt: toUtc('12-12T20:00') },
-        ],
-        lastSavedAt: null,
-      });
+      expect(confirmAction).toHaveBeenCalledExactlyOnceWith(
+        sessionId,
+        {
+          timeBlocks: [
+            { startAt: toUtc('12-12T19:00'), endAt: toUtc('12-12T20:00') },
+          ],
+          lastSavedAt: null,
+        },
+        false,
+      );
 
       // 続けて確定するときは、いまの確定を最後の保存として送る
       await waitFor(() => expect(confirmButton()).toBeEnabled());
@@ -471,8 +475,49 @@ describe('日程の確定画面の操作', () => {
         expect(confirmAction).toHaveBeenLastCalledWith(
           sessionId,
           expect.objectContaining({ lastSavedAt: CONFIRMED_ROW.updatedAt }),
+          false,
         ),
       );
+    },
+  );
+
+  it(
+    '応答が途切れると裏で送り直して確定したことを伝え、それでも届かなければ、確認できなかったことを伝えて日程を残す',
+    {
+      meta: {
+        criteria: [
+          'sessions.schedule.error.answer-lost',
+          'sessions.schedule.error.no-answer',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const lost = new TypeError('Failed to fetch');
+      confirmAction
+        .mockRejectedValueOnce(lost)
+        .mockResolvedValue(ok([CONFIRMED_ROW]));
+      await open();
+      await addTimeBlock('12-12T19:00', '12-12T22:00');
+      await user.click(confirmButton());
+      expect(
+        await actionBar().findByText('確定日程を保存しました。'),
+      ).toBeVisible();
+      const [first = [], second = []]: unknown[][] = confirmAction.mock.calls;
+      expect(second).toEqual([...first.slice(0, -1), true]);
+      expect(screen.queryByText(/ませんでした/)).toBeNull();
+
+      await waitFor(() => expect(confirmButton()).toBeEnabled());
+      const before = selected();
+      confirmAction.mockRejectedValue(lost);
+      await user.click(confirmButton());
+      expect(
+        await actionBar().findByText(
+          'サーバーに接続できず、日程を確定できたか確認できませんでした',
+        ),
+      ).toBeVisible();
+      expect(selected()).toEqual(before);
+      await waitFor(() => expect(confirmButton()).toBeEnabled());
     },
   );
 

@@ -1,8 +1,9 @@
 'use client';
 
-import { useId, useOptimistic, useState } from 'react';
+import { useId, useOptimistic, useState, useTransition } from 'react';
 import { PencilSimple } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { updateBasicInfoAction } from '../../actions';
@@ -13,6 +14,7 @@ import {
 import * as styles from '../../styles';
 import { InviteCard } from '../InviteCard';
 import { BasicInfoEditForm } from './BasicInfoEditForm';
+import { useFocusOnClose } from './useFocusOnClose';
 
 import { Button } from '@/components/elements/button/button';
 import {
@@ -51,7 +53,10 @@ export const BasicInfoSection = ({
   sectionPrefix,
   onOptimisticUpdate,
 }: BasicInfoSectionProps) => {
+  const router = useRouter();
+  const [isReloading, startReload] = useTransition();
   const [isEditing, setIsEditing] = useState(false);
+  const editButtonRef = useFocusOnClose(isEditing);
   const [capacityFocusKey, setCapacityFocusKey] = useState(0);
   const [openedCapacityEditKey, setOpenedCapacityEditKey] =
     useState(capacityEditKey);
@@ -155,6 +160,7 @@ export const BasicInfoSection = ({
           </h2>
           {showEditButton && !isEditing && (
             <Button
+              ref={editButtonRef}
               type="button"
               size="xs"
               variant="subtle"
@@ -187,6 +193,14 @@ export const BasicInfoSection = ({
               closeEditing();
             }}
             onCancel={closeEditing}
+            onReload={() =>
+              // 最新の内容が届いてから閉じる。先に閉じると、古い内容のまま編集を開き直せる
+              startReload(() => {
+                router.refresh();
+                closeEditing();
+              })
+            }
+            isReloading={isReloading}
             onOptimisticUpdate={(values, name) => {
               setIsSaving(true);
               setOptimisticInfo(values);

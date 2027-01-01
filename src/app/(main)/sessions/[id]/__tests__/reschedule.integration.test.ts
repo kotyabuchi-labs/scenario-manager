@@ -203,6 +203,24 @@ describe.sequential('日程の再調整の規則', () => {
                 })),
               });
 
+              // 応答が届かずに送り直したときは、済んだことを成功として返し、何も変えない
+              expect(
+                await as(variant, () =>
+                  rescheduleSessionAction(
+                    sessionId,
+                    {
+                      keptTimeBlockIds: kept.map(
+                        (block) => block.game_schedule_time_block_id,
+                      ),
+                      message,
+                    },
+                    true,
+                  ),
+                ),
+                name,
+              ).toEqual({ success: true, data: undefined });
+              expect(await read(), name).toEqual(reopened);
+
               for (const actor of others)
                 expect(await noticesOf(fixture, name, actor), actor).toEqual([
                   expect.objectContaining({

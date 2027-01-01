@@ -184,6 +184,7 @@ describe('SessionDetailContent', () => {
       expect(cancelSessionAction).toHaveBeenCalledExactlyOnceWith(
         preparationSession.gameSessionId,
         { reason: '急用' },
+        false,
       ),
     );
   });

@@ -8,7 +8,6 @@ import { isNil } from 'ramda';
 import { approveApplicationAction, rejectApplicationAction } from '../actions';
 import { formatAppliedAt } from '../formatAppliedAt';
 import * as styles from '../styles';
-import { UNKNOWN_OUTCOME } from '../unknownOutcome';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
@@ -17,6 +16,8 @@ import { Avatar } from '@/components/elements/avatar';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
+import { confirmSave } from '@/lib/confirmSave';
+import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 import { underlineLabel, underlineLabelOnDark } from '@/styles/interaction';
 
 import type {
@@ -55,6 +56,7 @@ export const ApplicationCard = ({
   const [error, setError] = useState<string | null>(null);
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
   const [isReplaceDialogOpen, setIsReplaceDialogOpen] = useState(false);
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const cardRef = useRef<HTMLElement>(null);
 
@@ -74,23 +76,24 @@ export const ApplicationCard = ({
 
   const run = (
     status: 'CONFIRMED' | 'REJECTED',
-    action: () => ReturnType<typeof approveApplicationAction>,
-    successMessage: string,
+    action: (isResend: boolean) => ReturnType<typeof approveApplicationAction>,
+    messages: { success: string; done: string },
   ) => {
     setError(null);
     startTransition(async () => {
       onStatusChange?.(userId, status);
-      try {
-        const result = await action();
-        if (!result.success) {
-          setError(result.error.message);
-          return;
-        }
+      const result = await confirmSave(unconfirmedKey, status, action);
+      if (isNil(result)) {
         markSessionListsDirty();
-        onSucceeded?.(successMessage);
-      } catch {
-        setError(UNKNOWN_OUTCOME);
+        setError(unconfirmedMessage(messages.done));
+        return;
       }
+      if (!result.success) {
+        setError(result.error.message);
+        return;
+      }
+      markSessionListsDirty();
+      onSucceeded?.(messages.success);
     });
   };
 
@@ -99,8 +102,12 @@ export const ApplicationCard = ({
     setIsReplaceDialogOpen(false);
     run(
       'CONFIRMED',
-      () => approveApplicationAction(sessionId, userId, participantType),
-      `${displayName}さんの申請を承認しました`,
+      (isResend) =>
+        approveApplicationAction(sessionId, userId, participantType, isResend),
+      {
+        success: `${displayName}さんの申請を承認しました`,
+        done: '参加申請を承認できた',
+      },
     );
   };
 
@@ -115,8 +122,11 @@ export const ApplicationCard = ({
     setIsRejectDialogOpen(false);
     run(
       'REJECTED',
-      () => rejectApplicationAction(sessionId, userId),
-      `${displayName}さんの申請を拒否しました`,
+      (isResend) => rejectApplicationAction(sessionId, userId, isResend),
+      {
+        success: `${displayName}さんの申請を拒否しました`,
+        done: '参加申請を拒否できた',
+      },
     );
   };
 

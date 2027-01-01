@@ -33,9 +33,14 @@ import {
   PAST_TIME_BLOCK_MESSAGE,
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
+import { confirmSave } from '@/lib/confirmSave';
 import { parseTimestamp } from '@/lib/dateTime';
 import { jst } from '@/lib/jst';
-import { isLoginExpired, type SaveFailure } from '@/lib/saveFailureMessage';
+import {
+  isLoginExpired,
+  type SaveFailure,
+  unconfirmedMessage,
+} from '@/lib/saveFailureMessage';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
@@ -55,6 +60,7 @@ type SubmitAvailabilityWorkspaceProps = {
     | ((
         timeBlocks: AvailabilityTimeBlockInput[],
         lastSavedAt: LastSavedAt,
+        isResend: boolean,
       ) =>
         | Promise<Result<AvailabilityTimeBlockRow[], SaveFailure>>
         | Result<AvailabilityTimeBlockRow[], SaveFailure>)
@@ -112,6 +118,7 @@ export const SubmitAvailabilityWorkspace = ({
   });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<Result<string, string>>();
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const saveButtonRef = useRef<HTMLButtonElement>(null);
@@ -146,9 +153,7 @@ export const SubmitAvailabilityWorkspace = ({
         : submittedStatus
       : undefined;
   const errorText =
-    saveFeedback?.success === false
-      ? withFailureReason(AVAILABILITY_SAVE_FAILED_MESSAGE, saveFeedback.error)
-      : undefined;
+    saveFeedback?.success === false ? saveFeedback.error : undefined;
 
   const editorTitle = `${format(selectedDate, 'M月d日（EEE）', { ...jst, locale: ja })}に追加`;
   const days = buildSubmitCalendarDays(
@@ -193,28 +198,41 @@ export const SubmitAvailabilityWorkspace = ({
     setSaveFeedback(undefined);
     startTransition(async () => {
       setOptimisticTimeBlocks(draftTimeBlocks);
-      try {
-        const result = await onSaveTimeBlocks(
-          draftTimeBlocks,
-          savedSchedule.submittedAt,
-        );
-        if (!result.success && isLoginExpired(result.error)) {
-          keepTimeBlocks(saveButtonRef);
-          return;
-        }
-        if (!result.success) {
-          setSaveFeedback(err(result.error.message));
-          return;
-        }
-        removeTimeBlocks();
-        setSavedSchedule({
-          timeBlocks: draftTimeBlocks,
-          submittedAt: findLastSavedAt(result.data),
-        });
-      } catch {
-        setSaveFeedback(err('再度お試しください。'));
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(draftTimeBlocks),
+        async (isResend) =>
+          onSaveTimeBlocks(
+            draftTimeBlocks,
+            savedSchedule.submittedAt,
+            isResend,
+          ),
+      );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setSaveFeedback(err(unconfirmedMessage('スケジュールを保存できた')));
         return;
       }
+      if (!result.success && isLoginExpired(result.error)) {
+        keepTimeBlocks(saveButtonRef);
+        return;
+      }
+      if (!result.success) {
+        setSaveFeedback(
+          err(
+            withFailureReason(
+              AVAILABILITY_SAVE_FAILED_MESSAGE,
+              result.error.message,
+            ),
+          ),
+        );
+        return;
+      }
+      removeTimeBlocks();
+      setSavedSchedule({
+        timeBlocks: draftTimeBlocks,
+        submittedAt: findLastSavedAt(result.data),
+      });
 
       markSessionListsDirty();
       setSaveFeedback(ok('スケジュールを保存しました。'));

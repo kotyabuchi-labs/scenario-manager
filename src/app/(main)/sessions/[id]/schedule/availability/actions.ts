@@ -28,6 +28,7 @@ const logger = getAppLogger(['app', 'sessions', 'availability']);
 export const saveAvailabilityTimeBlocksAction = async (
   sessionId: string,
   data: SaveAvailabilityTimeBlocksValues,
+  isResend = false,
 ): Promise<Result<AvailabilityTimeBlockRow[], SaveFailure>> => {
   try {
     const viewer = await getCurrentUserId();
@@ -65,6 +66,7 @@ export const saveAvailabilityTimeBlocksAction = async (
       sessionId,
       userId,
       parsed.data,
+      isResend,
     );
     if (!result.success) {
       logger.error`スケジュール保存エラー: ${result.error}`;

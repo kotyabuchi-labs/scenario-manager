@@ -11,6 +11,7 @@
         "fixture": "scenario-search",
         "roles": ["operator"],
         "testBindings": ["main"],
+        "satisfies": ["sessions.schedule.rule.resend-settled"],
         "executions": [
           {
             "profile": "integration",

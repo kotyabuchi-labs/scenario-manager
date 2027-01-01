@@ -57,27 +57,27 @@
 
 ### Step 3-1. 作成、基本情報の編集、募集の再開・再調整、日程の提出と確定
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: 同上
 - 対象ファイル: `src/app/(main)/sessions/new/`, `src/app/(main)/sessions/[id]/_components/`, `src/app/(main)/sessions/[id]/schedule/`
 
 ### Review Checkpoint: Batch 3
 
-- [ ] 手元の検査・`/review-diff`・コミット・PR
+- [x] 手元の検査・`/review-diff`・コミット（区切りでまとめる。区切り: Batch 5）
 
 ## Batch 4: 参加者・参加申請・招待
 
 ### Step 4-1. 参加の申請・承認・拒否・追加・外す・招待・PC 番号・キャラクターシート
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: 同上
 - 対象ファイル: `src/app/(main)/sessions/[id]/_components/ParticipantsSection/`, `src/app/(main)/sessions/[id]/applications/`, `InviteDialog`, `RecruitmentApplyCard`
 
 ### Review Checkpoint: Batch 4
 
-- [ ] 手元の検査・`/review-diff`・コミット・PR
+- [x] 手元の検査・`/review-diff`・コミット（区切りでまとめる。区切り: Batch 5）
 
 ## Batch 5: 設定・テンプレート・プロフィール・フィードバック
 

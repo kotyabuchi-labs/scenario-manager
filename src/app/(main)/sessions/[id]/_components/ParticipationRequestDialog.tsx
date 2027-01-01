@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
+import { useId, useRef, useState, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PaperPlaneTilt } from '@phosphor-icons/react/ssr';
@@ -25,7 +25,8 @@ import { FieldError } from '@/components/elements/field-error/field-error';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 import { systemColorStyle } from '@/lib/systemColor';
 
 import type { SessionDetailView } from '../../interface';
@@ -59,6 +60,7 @@ export const ParticipationRequestDialog = ({
   const messageId = `${formId}-message`;
   const messageCountId = `${messageId}-count`;
   const messageErrorId = `${messageId}-error`;
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   const {
@@ -100,7 +102,16 @@ export const ParticipationRequestDialog = ({
     setServerError(null);
 
     startTransition(async () => {
-      const result = await applyToSessionAction(sessionId, data);
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(data),
+        (isResend) => applyToSessionAction(sessionId, data, isResend),
+      );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setServerError(unconfirmedMessage('参加を申請できた'));
+        return;
+      }
       if (result.success) {
         removeDraft();
         markSessionListsDirty();

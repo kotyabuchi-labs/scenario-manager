@@ -1,8 +1,9 @@
 'use client';
 
-import { useId, useOptimistic, useState, useTransition } from 'react';
+import { useId, useOptimistic, useRef, useState, useTransition } from 'react';
 import { LockSimple, Plus } from '@phosphor-icons/react/ssr';
-import { isNil } from 'ramda';
+import { equals, isNil } from 'ramda';
+import { ulid } from 'ulid';
 
 import { deleteLinkAction, upsertLinkAction } from '../../actions';
 import { parseLinkDraft } from '../../sessionFormDrafts';
@@ -16,7 +17,9 @@ import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
+import { sendNewRow } from '@/lib/sendNewRow';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { SessionLink, UserRole } from '../../../interface';
@@ -63,6 +66,11 @@ export const ToolsSection = ({
   const [optimisticLinks, dispatchOptimistic] = useOptimistic(
     links,
     optimisticReducer,
+  );
+
+  /** 最後に送った追加。結果が分からないまま同じ内容を送り直すとき、同じ ID を使う */
+  const lastAdded = useRef<{ id: string; data: SessionLinkValues } | null>(
+    null,
   );
 
   // ダイアログ状態
@@ -114,6 +122,18 @@ export const ToolsSection = ({
     }
   };
 
+  /** 新しいリンクを、画面で決めた ID で送る */
+  const addLink = async (data: SessionLinkValues) => {
+    const firstId = equals(lastAdded.current?.data, data)
+      ? lastAdded.current?.id
+      : undefined;
+    const { id, result } = await sendNewRow(firstId ?? ulid(), (newLinkId) =>
+      confirmRepeatableSave(() => upsertLinkAction(sessionId, data, newLinkId)),
+    );
+    lastAdded.current = result?.success ? null : { id, data };
+    return result;
+  };
+
   /** 追加・更新の実行 */
   const handleAddOrUpdate = (data: SessionLinkValues) => {
     setServerError(null);
@@ -138,7 +158,16 @@ export const ToolsSection = ({
         dispatchOptimistic({ type: 'add', link: optimisticLink });
       }
 
-      const result = await upsertLinkAction(sessionId, data);
+      const result = isUpdate
+        ? await confirmRepeatableSave(() =>
+            upsertLinkAction(sessionId, data, null),
+          )
+        : await addLink(data);
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setServerError(unconfirmedMessage('リンクを保存できた'));
+        return;
+      }
 
       if (result.success) markSessionListsDirty();
       if (!result.success && isLoginExpired(result.error)) {
@@ -174,7 +203,14 @@ export const ToolsSection = ({
     startTransition(async () => {
       dispatchOptimistic({ type: 'delete', linkId });
 
-      const result = await deleteLinkAction(linkId, sessionId);
+      const result = await confirmRepeatableSave(() =>
+        deleteLinkAction(linkId, sessionId),
+      );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setDeleteError(unconfirmedMessage('リンクを削除できた'));
+        return;
+      }
 
       if (!result.success) {
         setDeleteError(result.error.message);

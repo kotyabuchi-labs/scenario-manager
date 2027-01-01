@@ -7,7 +7,6 @@ import { PencilSimple, X } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateCharacterSheetAction } from '../../actions';
-import { CHARACTER_SHEET_FAILED_MESSAGE } from '../../messages';
 import { type CharacterSheetValues, characterSheetSchema } from '../../schema';
 import { parseCharacterSheetDraft } from '../../sessionFormDrafts';
 import * as styles from '../../styles';
@@ -20,7 +19,8 @@ import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input/input';
 import { ParticipantTypes } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 type CharacterSheetEditProps = {
   sessionId: string;
@@ -66,24 +66,27 @@ export const CharacterSheetEdit = ({
 
     startTransition(async () => {
       setOptimisticUrl(normalizedUrl);
-      try {
-        const result = await updateCharacterSheetAction(sessionId, data.url);
-        if (result.success) markSessionListsDirty();
-        if (!result.success && isLoginExpired(result.error)) {
-          keepDraftForLogin(
-            'キャラシを保存できませんでした',
-            data,
-            saveButtonRef,
-          );
-        } else if (!result.success) {
-          setServerError(result.error.message);
-        } else {
-          removeDraft();
-          setIsEditing(false);
-          reset({ url: normalizedUrl ?? '' });
-        }
-      } catch {
-        setServerError(CHARACTER_SHEET_FAILED_MESSAGE);
+      const result = await confirmRepeatableSave(() =>
+        updateCharacterSheetAction(sessionId, data.url),
+      );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setServerError(unconfirmedMessage('キャラシを保存できた'));
+        return;
+      }
+      if (result.success) markSessionListsDirty();
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin(
+          'キャラシを保存できませんでした',
+          data,
+          saveButtonRef,
+        );
+      } else if (!result.success) {
+        setServerError(result.error.message);
+      } else {
+        removeDraft();
+        setIsEditing(false);
+        reset({ url: normalizedUrl ?? '' });
       }
     });
   };

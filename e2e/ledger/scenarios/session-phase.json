@@ -36,7 +36,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.detail.rule.resend-settled"]
       },
       {
         "caseId": "session-phase-update-deny",

@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Bell } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import * as fieldStyles from '../../_components/styles';
 import { ORGANIZER_MESSAGE_MAX_LENGTH } from '../../schema';
@@ -14,7 +15,6 @@ import {
   parseBulkRejectDraft,
 } from '../schema';
 import * as styles from '../styles';
-import { UNKNOWN_OUTCOME } from '../unknownOutcome';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
@@ -23,7 +23,8 @@ import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 import { underlineLabel } from '@/styles/interaction';
 
 type BulkRejectControlProps = {
@@ -60,6 +61,7 @@ export const BulkRejectControl = ({
   const [isOpen, setIsOpen] = useState(false);
   // 閉じる動きの途中で「0 件」に変わらないよう、開いたときの件数を出す
   const [targetCount, setTargetCount] = useState(pendingCount);
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const {
     control,
@@ -95,27 +97,36 @@ export const BulkRejectControl = ({
     onSubmitStart();
     startTransition(async () => {
       onStart();
-      try {
-        const result = await rejectAllApplicationsAction(sessionId, values);
-        if (!result.success && isLoginExpired(result.error)) {
-          keepDraftForLogin(
-            '承認待ちの申請を拒否できませんでした',
-            values,
-            openButtonRef,
-          );
-          return;
-        }
-        if (!result.success) {
-          onFailed(result.error.message);
-          return;
-        }
-        removeDraft();
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(values),
+        (isResend) => rejectAllApplicationsAction(sessionId, values, isResend),
+      );
+      if (isNil(result)) {
         markSessionListsDirty();
-        reset();
-        onSucceeded(`${result.data} 件の申請を拒否しました`);
-      } catch {
-        onFailed(UNKNOWN_OUTCOME);
+        onFailed(unconfirmedMessage('承認待ちの申請を拒否できた'));
+        return;
       }
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin(
+          '承認待ちの申請を拒否できませんでした',
+          values,
+          openButtonRef,
+        );
+        return;
+      }
+      if (!result.success) {
+        onFailed(result.error.message);
+        return;
+      }
+      removeDraft();
+      markSessionListsDirty();
+      reset();
+      onSucceeded(
+        result.data > 0
+          ? `${result.data} 件の申請を拒否しました`
+          : '承認待ちの申請を拒否しました',
+      );
     });
   };
 

@@ -6,7 +6,6 @@ import { mockSession } from '../__mocks__/detailMocks';
 import {
   cancelSessionAction,
   completeSessionAction,
-  updateBasicInfoAction,
   updateSessionPhaseAction,
 } from '../actions';
 
@@ -124,6 +123,7 @@ describe('セッションの進行の操作', () => {
         id,
         'PREPARATION',
         updatedAt,
+        false,
       );
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
       expect(phaseBadge('準備中')).toBeVisible();
@@ -177,9 +177,13 @@ describe('セッションの進行の操作', () => {
         await user.click(confirm);
 
         await waitFor(() => expect(dialog).not.toBeInTheDocument());
-        expect(cancelSessionAction).toHaveBeenCalledExactlyOnceWith(id, {
-          reason,
-        });
+        expect(cancelSessionAction).toHaveBeenCalledExactlyOnceWith(
+          id,
+          {
+            reason,
+          },
+          false,
+        );
         expect(phaseBadge('中止')).toBeVisible();
       }
     },
@@ -240,6 +244,7 @@ describe('セッションの進行の操作', () => {
           id,
           updatedAt,
           { note },
+          false,
         );
         expect(phaseBadge('完了')).toBeInTheDocument();
       }
@@ -311,6 +316,7 @@ describe('募集の再開', () => {
         id,
         'RECRUITING',
         updatedAt,
+        false,
       );
 
       await detail.refresh({ sessionPhase: 'RECRUITING' });
@@ -398,9 +404,29 @@ describe('募集の再開', () => {
       const dialog = await openReopen(user);
       await press(user, dialog, '再開する');
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-        '結果を確認できませんでした。ページを再読み込みして、募集中になったか確かめてください',
+        'サーバーに接続できず、募集を再開できたか確認できませんでした',
       );
       expect(document.body).not.toHaveTextContent('Failed to fetch');
+    },
+  );
+
+  it(
+    '応答が途切れても、送り直しで成功の応答が届けば、再開したことを伝える',
+    { meta: { criteria: ['sessions.detail.error.answer-lost'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(updateSessionPhaseAction)
+        .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        .mockResolvedValueOnce(ok(undefined));
+      await openAsManager({ sessionPhase: 'PREPARATION' });
+      const dialog = await openReopen(user);
+      await press(user, dialog, '再開する');
+      expect(await screen.findByText('募集を再開しました')).toBeVisible();
+      expect(
+        vi
+          .mocked(updateSessionPhaseAction)
+          .mock.calls.map(([, , , isResend]) => isResend),
+      ).toEqual([false, true]);
     },
   );
 });
@@ -465,21 +491,14 @@ describe('セッションの進行の操作の失敗', () => {
 
   it(
     'ほかで更新されていて受け付けられなかったときは、読み込み直しを促す文を表示する',
-    { meta: { criteria: ['sessions.detail.error.stale-message'] } },
+    { meta: { criteria: ['sessions.detail.error.phase-conflict'] } },
     async () => {
       const user = userEvent.setup();
       const message =
         'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください';
       const stale = err({ message });
-      vi.mocked(updateBasicInfoAction).mockResolvedValue(stale);
       vi.mocked(updateSessionPhaseAction).mockResolvedValue(stale);
       vi.mocked(completeSessionAction).mockResolvedValue(stale);
-
-      await openAsManager({ sessionPhase: 'RECRUITING' });
-      await user.click(screen.getByRole('button', { name: '基本情報を編集' }));
-      const info = region('基本情報');
-      await user.click(info.getByRole('button', { name: '保存' }));
-      expect(await info.findByRole('alert')).toHaveTextContent(message);
 
       await openAsManager({ sessionPhase: 'RECRUITING' });
       const closing = await openCloseRecruiting(user);

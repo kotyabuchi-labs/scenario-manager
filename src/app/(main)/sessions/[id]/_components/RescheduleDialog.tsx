@@ -5,7 +5,7 @@ import { useController, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CalendarBlank } from '@phosphor-icons/react/ssr';
 import { useRouter } from 'next/navigation';
-import { partition } from 'ramda';
+import { isNil, partition } from 'ramda';
 
 import { rescheduleSessionAction } from '../actions';
 import { RESCHEDULE_FAILED_MESSAGE } from '../messages';
@@ -26,17 +26,15 @@ import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { confirmSave } from '@/lib/confirmSave';
 import { parseTimestamp } from '@/lib/dateTime';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 import {
   formatSessionSchedule,
   toSessionSchedule,
 } from '@/lib/sessionSchedule';
 
 import type { SessionDetailView } from '../../interface';
-
-const SCHEDULE_UNKNOWN_OUTCOME =
-  '結果を確認できませんでした。ページを再読み込みして、日程を確かめてください';
 
 type RescheduleDialogProps = {
   sessionId: string;
@@ -69,6 +67,7 @@ export const RescheduleDialog = ({
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
   const { addMessage } = useSystemMessageActions();
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -124,34 +123,40 @@ export const RescheduleDialog = ({
     setServerError(null);
 
     startTransition(async () => {
-      try {
-        const result = await rescheduleSessionAction(sessionId, {
-          ...data,
-          // 入力を戻すまでの間に無くなった日程は、画面で外せないので送らない
-          keptTimeBlockIds: data.keptTimeBlockIds.filter((id) =>
-            startedBlocks.some(
-              ({ gameScheduleTimeBlockId }) => gameScheduleTimeBlockId === id,
-            ),
+      const values = {
+        ...data,
+        // 入力を戻すまでの間に無くなった日程は、画面で外せないので送らない
+        keptTimeBlockIds: data.keptTimeBlockIds.filter((id) =>
+          startedBlocks.some(
+            ({ gameScheduleTimeBlockId }) => gameScheduleTimeBlockId === id,
           ),
-        });
-
-        if (!result.success && isLoginExpired(result.error)) {
-          keepDraftForLogin(RESCHEDULE_FAILED_MESSAGE, data);
-          return;
-        }
-        if (!result.success) {
-          setServerError(result.error.message);
-          return;
-        }
-
-        removeDraft();
+        ),
+      };
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(values),
+        (isResend) => rescheduleSessionAction(sessionId, values, isResend),
+      );
+      if (isNil(result)) {
         markSessionListsDirty();
-        onOpenChange({ open: false });
-        addMessage('success', '日程の再調整を始めました');
-        router.refresh();
-      } catch {
-        setServerError(SCHEDULE_UNKNOWN_OUTCOME);
+        setServerError(unconfirmedMessage('日程の再調整を始められた'));
+        return;
       }
+
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin(RESCHEDULE_FAILED_MESSAGE, data);
+        return;
+      }
+      if (!result.success) {
+        setServerError(result.error.message);
+        return;
+      }
+
+      removeDraft();
+      markSessionListsDirty();
+      onOpenChange({ open: false });
+      addMessage('success', '日程の再調整を始めました');
+      router.refresh();
     });
   };
 

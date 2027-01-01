@@ -17,11 +17,11 @@ const wait = (ms: number) =>
  * unconfirmedKey には、結果の分からない操作の名前（key）を残す。次に同じ操作を送るときは、
  * 1回目から送り直しとして扱う。画面ごとに useRef で1つ持つ。
  */
-export const confirmSave = async <Failure extends SaveFailure>(
+export const confirmSave = async <Failure extends SaveFailure, Saved = void>(
   unconfirmedKey: { current: string | null },
   key: string,
-  send: (isResend: boolean) => Promise<Result<void, Failure>>,
-): Promise<Result<void, Failure> | null> => {
+  send: (isResend: boolean) => Promise<Result<Saved, Failure>>,
+): Promise<Result<Saved, Failure> | null> => {
   const isUnconfirmed = unconfirmedKey.current === key;
   unconfirmedKey.current = key;
   let deadline: number | null = null;

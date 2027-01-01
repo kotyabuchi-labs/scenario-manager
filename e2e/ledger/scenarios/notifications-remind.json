@@ -53,7 +53,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.detail.rule.resend-settled"]
       },
       {
         "caseId": "notifications-remind-deny",

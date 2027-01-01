@@ -61,7 +61,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "sessions.pc-numbers.assign.save#persists",
-          "sessions.pc-numbers.assign.clear#persists"
+          "sessions.pc-numbers.assign.clear#persists",
+          "sessions.pc-numbers.rule.resend-settled"
         ]
       },
       {

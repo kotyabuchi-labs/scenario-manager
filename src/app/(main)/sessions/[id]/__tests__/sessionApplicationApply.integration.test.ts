@@ -85,6 +85,13 @@ describe.sequential('参加申請Actionの利用者JWT境界', () => {
             expect(vi.mocked(revalidatePath).mock.calls).toEqual(
               sessionRevalidationCalls(sessionId),
             );
+            // 応答が届かずに送り直したときは、済んだことを成功として返し、何も変えない
+            expect(
+              await withIntegrationRequest(actors[kind], journal.ownerTag, () =>
+                applyToSessionAction(sessionId, input, true),
+              ),
+            ).toMatchObject({ success: true });
+            expect(await snapshot()).toEqual(saved);
             completeIntegrationCheck(evidence, TARGET, 'persist');
             completeIntegrationCheck(evidence, TARGET, 'authorization');
           },

@@ -25,9 +25,9 @@ export const isLoginExpired = (failure: SaveFailure) =>
   'reason' in failure && failure.reason === 'unauthenticated';
 
 /** 保存の結果。応答が届かず、保存されたか分からないときは null */
-export const settleSave = async <Failure extends SaveFailure>(
-  save: Promise<Result<void, Failure>>,
-): Promise<Result<void, Failure> | null> => {
+export const settleSave = async <Failure extends SaveFailure, Saved = void>(
+  save: Promise<Result<Saved, Failure>>,
+): Promise<Result<Saved, Failure> | null> => {
   try {
     return await save;
   } catch {

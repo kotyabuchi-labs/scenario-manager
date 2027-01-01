@@ -5,6 +5,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Bell } from '@phosphor-icons/react/ssr';
 import { useRouter } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import { removeParticipantAction } from '../../actions';
 import {
@@ -22,7 +23,6 @@ import {
   type RemoveParticipantDraft,
 } from '../../sessionFormDrafts';
 import * as styles from '../styles';
-import { MEMBERS_UNKNOWN_OUTCOME } from './unknownOutcome';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
@@ -31,7 +31,8 @@ import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 import type { RefObject } from 'react';
 
@@ -67,6 +68,7 @@ export const RemoveParticipantDialog = ({
   const isRemoved = useRef(false);
   const router = useRouter();
   const { addMessage } = useSystemMessageActions();
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -109,34 +111,36 @@ export const RemoveParticipantDialog = ({
     setServerError(null);
 
     startTransition(async () => {
-      try {
-        const result = await removeParticipantAction(
-          sessionId,
-          target.userId,
-          data,
-        );
-
-        if (!result.success && isLoginExpired(result.error)) {
-          keepDraftForLogin(REMOVE_PARTICIPANT_FAILED_MESSAGE, {
-            ...data,
-            target,
-          });
-          return;
-        }
-        if (!result.success) {
-          setServerError(result.error.message);
-          return;
-        }
-
-        removeDraft();
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify([target.userId, data]),
+        (isResend) =>
+          removeParticipantAction(sessionId, target.userId, data, isResend),
+      );
+      if (isNil(result)) {
         markSessionListsDirty();
-        isRemoved.current = true;
-        onOpenChange({ open: false });
-        addMessage('success', `${target.name}さんを参加者から外しました`);
-        router.refresh();
-      } catch {
-        setServerError(MEMBERS_UNKNOWN_OUTCOME);
+        setServerError(unconfirmedMessage('参加者を外せた'));
+        return;
       }
+
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin(REMOVE_PARTICIPANT_FAILED_MESSAGE, {
+          ...data,
+          target,
+        });
+        return;
+      }
+      if (!result.success) {
+        setServerError(result.error.message);
+        return;
+      }
+
+      removeDraft();
+      markSessionListsDirty();
+      isRemoved.current = true;
+      onOpenChange({ open: false });
+      addMessage('success', `${target.name}さんを参加者から外しました`);
+      router.refresh();
     });
   };
 

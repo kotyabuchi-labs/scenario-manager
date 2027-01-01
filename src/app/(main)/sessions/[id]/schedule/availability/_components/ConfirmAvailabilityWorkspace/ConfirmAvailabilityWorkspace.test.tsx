@@ -11,7 +11,7 @@ import meta, {
   Selected,
 } from '../../../confirm/ScheduleConfirmPage.stories';
 
-import { ok } from '@/types/result';
+import { err, ok } from '@/types/result';
 
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -309,6 +309,7 @@ describe('日程の確定の作業面', () => {
     expect(onConfirmTimeBlocks).toHaveBeenCalledExactlyOnceWith(
       [{ startAt: expect.any(String), endAt: expect.any(String) }],
       expect.any(String),
+      false,
     );
     expect(await bar.findByText('確定日程を保存しました。')).toBe(
       bar.getByRole('status'),
@@ -320,7 +321,7 @@ describe('日程の確定の作業面', () => {
     const user = userEvent.setup();
     const onConfirmTimeBlocks = vi
       .fn()
-      .mockRejectedValueOnce(new Error('通信に失敗'));
+      .mockResolvedValue(err({ message: '日程を確定できませんでした' }));
     render(
       <ScheduleConfirmContent
         {...meta.args}

@@ -410,6 +410,7 @@ describe('SubmitAvailabilityWorkspace', () => {
     expect(onSaveTimeBlocks).toHaveBeenCalledExactlyOnceWith(
       [myBlock, addedBlock],
       workspaceData.myLastSubmittedAt,
+      false,
     );
     expect(
       await within(getBar()).findByText('スケジュールを保存しました。'),
@@ -617,7 +618,11 @@ describe('SubmitAvailabilityWorkspace', () => {
     expect(await bar.findByText('スケジュールを保存しました。')).toBeVisible();
     expect(bar.queryByRole('alert')).not.toBeInTheDocument();
     expect(onSaveTimeBlocks).toHaveBeenCalledTimes(2);
-    const saved = [[myBlock, addedBlock], workspaceData.myLastSubmittedAt];
+    const saved = [
+      [myBlock, addedBlock],
+      workspaceData.myLastSubmittedAt,
+      false,
+    ];
     expect(onSaveTimeBlocks.mock.calls).toEqual([saved, saved]);
   });
 });

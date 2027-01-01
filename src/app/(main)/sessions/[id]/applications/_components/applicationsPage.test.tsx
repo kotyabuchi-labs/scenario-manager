@@ -128,8 +128,6 @@ const watcher = createApplication('なぎさ', 'nagisa', '2026-02-28T10:00:00Z',
 });
 const allApplications = [watcher, kasumi, aoi, sakura, confirmed];
 
-const UNKNOWN_OUTCOME =
-  '結果を確認できませんでした。ページを再読み込みして、申請の状態を確かめてください';
 const newKeeper = createApplication(
   'つばさ',
   'tsubasa',
@@ -540,6 +538,7 @@ describe('申請の承認と拒否', () => {
         id,
         kasumi.userId,
         kasumi.participantType,
+        false,
       );
       expect(within(card('かすみ')).getByText('承認済み')).toBeVisible();
       expect(count('承認待ち')).toBe(2);
@@ -602,6 +601,7 @@ describe('申請の承認と拒否', () => {
       expect(rejectApplicationAction).toHaveBeenCalledExactlyOnceWith(
         id,
         kasumi.userId,
+        false,
       );
       await waitFor(() => expect(names()).toEqual(['さくら', 'あおい']));
       expect(count('承認待ち')).toBe(2);
@@ -680,8 +680,49 @@ describe('申請の承認と拒否', () => {
   );
 
   it(
+    '応答が途切れても、送り直しで成功の応答が届けば、承認・拒否ができたことを伝える',
+    { meta: { criteria: ['sessions.participation.error.answer-lost'] } },
+    async () => {
+      const lost = new TypeError('Failed to fetch');
+      const sent = (action: { mock: { calls: unknown[][] } }) =>
+        action.mock.calls.map((args) => args.at(-1));
+      const user = userEvent.setup();
+
+      await open();
+      const approve = vi.mocked(approveApplicationAction);
+      approve.mockRejectedValueOnce(lost).mockResolvedValueOnce(ok(undefined));
+      await user.click(approveButton('かすみ'));
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          'かすみさんの申請を承認しました',
+        ),
+      );
+      expect(sent(approve)).toEqual([false, true]);
+      cleanup();
+
+      await open();
+      const reject = vi.mocked(rejectApplicationAction);
+      reject.mockRejectedValueOnce(lost).mockResolvedValueOnce(ok(undefined));
+      const single = await openReject(user, 'かすみ');
+      await single.press('拒否する');
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          'かすみさんの申請を拒否しました',
+        ),
+      );
+      expect(sent(reject)).toEqual([false, true]);
+      expect(screen.queryByRole('alert')).toBeNull();
+    },
+  );
+
+  it(
     '承認の応答を受け取れないと、承認待ちに戻し、結果が分からないことを伝える',
-    { meta: { commonEvidence: ['applications-approve-unknown'] } },
+    {
+      meta: {
+        criteria: ['sessions.participation.error.no-answer'],
+        commonEvidence: ['applications-approve-unknown'],
+      },
+    },
     async () => {
       const user = userEvent.setup();
       await open();
@@ -692,7 +733,7 @@ describe('申請の承認と拒否', () => {
 
       await waitFor(() =>
         expect(within(card('かすみ')).getByRole('alert')).toHaveTextContent(
-          UNKNOWN_OUTCOME,
+          'サーバーに接続できず、参加申請を承認できたか確認できませんでした',
         ),
       );
       expect(approveButton('かすみ')).toBeEnabled();
@@ -701,7 +742,12 @@ describe('申請の承認と拒否', () => {
 
   it(
     '拒否の応答を受け取れないと、一覧に戻し、結果が分からないことを伝える',
-    { meta: { commonEvidence: ['applications-reject-unknown'] } },
+    {
+      meta: {
+        criteria: ['sessions.participation.error.no-answer'],
+        commonEvidence: ['applications-reject-unknown'],
+      },
+    },
     async () => {
       const user = userEvent.setup();
       await open();
@@ -713,7 +759,7 @@ describe('申請の承認と拒否', () => {
 
       await waitFor(() =>
         expect(within(card('かすみ')).getByRole('alert')).toHaveTextContent(
-          UNKNOWN_OUTCOME,
+          'サーバーに接続できず、参加申請を拒否できたか確認できませんでした',
         ),
       );
       expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
@@ -760,6 +806,7 @@ describe('申請の承認と拒否', () => {
         id,
         aoi.userId,
         aoi.participantType,
+        false,
       );
     },
   );
@@ -880,6 +927,7 @@ describe('GM の交代の確認', () => {
         id,
         application.userId,
         application.participantType,
+        false,
       );
       expect(screen.queryByRole('alertdialog')).toBeNull();
     }
@@ -905,6 +953,7 @@ describe('GM の交代の確認', () => {
         id,
         newKeeper.userId,
         'KEEPER',
+        false,
       );
       await respond(err({ message: FAILED }));
 
@@ -918,7 +967,7 @@ describe('GM の交代の確認', () => {
   );
 
   it(
-    '確認で承認した応答を受け取れないと、生のエラーを出さず、読み込み直して確かめるよう伝える',
+    '確認で承認した応答を受け取れないと、生のエラーを出さず、結果が分からないことを伝える',
     { meta: { commonEvidence: ['applications-keeper-replace-unknown'] } },
     async () => {
       const user = userEvent.setup();
@@ -930,7 +979,7 @@ describe('GM の交代の確認', () => {
 
       await waitFor(() =>
         expect(within(card('つばさ')).getByRole('alert')).toHaveTextContent(
-          UNKNOWN_OUTCOME,
+          'サーバーに接続できず、参加申請を承認できたか確認できませんでした',
         ),
       );
       expect(document.body).not.toHaveTextContent('Failed to fetch');
@@ -983,9 +1032,13 @@ describe('承認待ちの申請の一括拒否', () => {
       await user.type(reason, '日程が合わないため');
       await press('すべて拒否する');
 
-      expect(rejectAllApplicationsAction).toHaveBeenCalledExactlyOnceWith(id, {
-        reason: '日程が合わないため',
-      });
+      expect(rejectAllApplicationsAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        {
+          reason: '日程が合わないため',
+        },
+        false,
+      );
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
       expect(names()).toEqual([]);
       expect(count('承認待ち')).toBe(0);
@@ -1065,9 +1118,13 @@ describe('承認待ちの申請の一括拒否', () => {
       await waitFor(() =>
         expect(rejectAllApplicationsAction).toHaveBeenCalledTimes(2),
       );
-      expect(rejectAllApplicationsAction).toHaveBeenLastCalledWith(id, {
-        reason: '満席のため',
-      });
+      expect(rejectAllApplicationsAction).toHaveBeenLastCalledWith(
+        id,
+        {
+          reason: '満席のため',
+        },
+        false,
+      );
 
       // もう一度切れても、同じ画面のままログインし直して拒否できれば、残した入力は消える
       await user.click(await screen.findByRole('button', { name: 'あとで' }));
@@ -1155,8 +1212,36 @@ describe('承認待ちの申請の一括拒否', () => {
   );
 
   it(
+    '応答が途切れても、送り直しで成功の応答が届けば、拒否した件数を伝える',
+    { meta: { criteria: ['sessions.participation.error.answer-lost'] } },
+    async () => {
+      const user = userEvent.setup();
+      await open({ overrides: PREPARATION });
+      const rejectAll = vi.mocked(rejectAllApplicationsAction);
+      rejectAll
+        .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        .mockResolvedValueOnce(ok(3));
+      const { press } = await openBulk(user);
+      await press('すべて拒否する');
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          '3 件の申請を拒否しました',
+        ),
+      );
+      const calls: unknown[][] = rejectAll.mock.calls;
+      expect(calls.map((args) => args.at(-1))).toEqual([false, true]);
+      expect(screen.queryByRole('alert')).toBeNull();
+    },
+  );
+
+  it(
     '応答を受け取れないと、一覧に戻し、結果が分からないことを伝える',
-    { meta: { commonEvidence: ['applications-bulk-reject-unknown'] } },
+    {
+      meta: {
+        criteria: ['sessions.participation.error.no-answer'],
+        commonEvidence: ['applications-bulk-reject-unknown'],
+      },
+    },
     async () => {
       const user = userEvent.setup();
       await open({ overrides: PREPARATION });
@@ -1167,7 +1252,7 @@ describe('承認待ちの申請の一括拒否', () => {
       await press('すべて拒否する');
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
-        UNKNOWN_OUTCOME,
+        'サーバーに接続できず、承認待ちの申請を拒否できたか確認できませんでした',
       );
       expect(document.body).not.toHaveTextContent('Failed to fetch');
       await waitFor(() =>

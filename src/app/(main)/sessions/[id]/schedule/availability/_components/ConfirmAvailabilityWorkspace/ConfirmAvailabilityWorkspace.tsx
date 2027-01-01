@@ -39,9 +39,10 @@ import {
   PAST_TIME_BLOCK_MESSAGE,
   sortTimeBlocksByStart,
 } from '@/lib/availability/timeBlockUtils';
+import { confirmSave } from '@/lib/confirmSave';
 import { parseTimestamp } from '@/lib/dateTime';
 import { jst } from '@/lib/jst';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Route } from 'next';
@@ -68,6 +69,7 @@ type ConfirmAvailabilityWorkspaceProps = {
   onConfirmTimeBlocks: (
     timeBlocks: AvailabilityTimeBlockInput[],
     lastSavedAt: LastSavedAt,
+    isResend: boolean,
   ) =>
     | Promise<ConfirmScheduleTimeBlocksResult>
     | ConfirmScheduleTimeBlocksResult;
@@ -156,6 +158,7 @@ export const ConfirmAvailabilityWorkspace = ({
   const [feedback, setOptimisticFeedback] = useOptimistic(confirmFeedback);
   const [recommendationError, setRecommendationError] =
     useState<RecommendationError>();
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
@@ -240,25 +243,34 @@ export const ConfirmAvailabilityWorkspace = ({
     setConfirmFeedback(undefined);
     startTransition(async () => {
       setOptimisticFeedback(ok('日程を確定しています。'));
-      try {
-        const result = await onConfirmTimeBlocks(
-          selectedTimeBlocks,
-          lastSavedAt,
-        );
-        if (!result.success && isLoginExpired(result.error)) {
-          keepTimeBlocks(confirmButtonRef);
-          return;
-        }
-        if (!result.success) {
-          setConfirmFeedback(err(result.error.message));
-          return;
-        }
-        removeTimeBlocks();
-        setLastSavedAt(findLastSavedAt(result.data));
-      } catch {
-        setConfirmFeedback(err('再度お試しください。'));
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(selectedTimeBlocks),
+        async (isResend) =>
+          onConfirmTimeBlocks(selectedTimeBlocks, lastSavedAt, isResend),
+      );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setConfirmFeedback(err(unconfirmedMessage('日程を確定できた')));
         return;
       }
+      if (!result.success && isLoginExpired(result.error)) {
+        keepTimeBlocks(confirmButtonRef);
+        return;
+      }
+      if (!result.success) {
+        setConfirmFeedback(
+          err(
+            withFailureReason(
+              SCHEDULE_CONFIRM_FAILED_MESSAGE,
+              result.error.message,
+            ),
+          ),
+        );
+        return;
+      }
+      removeTimeBlocks();
+      setLastSavedAt(findLastSavedAt(result.data));
       setSavedTimeBlocks(selectedTimeBlocks);
       markSessionListsDirty();
       setConfirmFeedback(ok('確定日程を保存しました。'));
@@ -349,14 +361,7 @@ export const ConfirmAvailabilityWorkspace = ({
             primaryDisabled={isPending || selectedTimeBlocks.length === 0}
             cancelHref={cancelHref}
             statusText={feedback?.success ? feedback.data : undefined}
-            errorText={
-              feedback?.success === false
-                ? withFailureReason(
-                    SCHEDULE_CONFIRM_FAILED_MESSAGE,
-                    feedback.error,
-                  )
-                : undefined
-            }
+            errorText={feedback?.success === false ? feedback.error : undefined}
             sidebarToggleLabel={`おすすめ (${selectedDateRecommendationCount})`}
             onToggleSidebar={() => setMobileSidebarOpen((open) => !open)}
             sidebarOpen={mobileSidebarOpen}
