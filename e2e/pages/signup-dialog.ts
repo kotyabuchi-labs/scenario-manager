@@ -6,7 +6,6 @@ import type { Locator, Page } from '@playwright/test';
 export class SignupDialog {
   readonly dialog: Locator;
   readonly completedMessage: Locator;
-  readonly notificationHeading: Locator;
   readonly startButton: Locator;
 
   constructor(page: Page) {
@@ -18,9 +17,6 @@ export class SignupDialog {
     this.completedMessage = this.dialog
       .getByText('登録が完了しました！', { exact: true })
       .and(this.dialog.locator('strong'));
-    this.notificationHeading = this.dialog.getByRole('heading', {
-      name: 'DiscordのDMで通知を受け取りますか？',
-    });
     this.startButton = this.button('はじめる');
   }
 
@@ -40,9 +36,9 @@ export class SignupDialog {
     await this.button('次へ').click();
   }
 
-  /** 2手順目。任意の自己紹介を入れて進む */
+  /** 2手順目。任意の自己紹介を入れて登録する。Discord を連携していない人は、ここが最後になる */
   async fillDetails(bio: string) {
     await this.dialog.getByRole('textbox', { name: /^自己紹介/ }).fill(bio);
-    await this.button('次へ').click();
+    await this.button('登録する').click();
   }
 }

@@ -1,10 +1,15 @@
 import { atom } from 'jotai';
 
+import type { LoginProvider } from '@/lib/loginProvider';
+
 /**
  * 認証の途中の別ウィンドウ。
  * 別オリジンの Window は中身を読むと例外になるので、そのまま atom に入れず包んで持つ。
  */
-type LoginPopup = { window: Pick<Window, 'closed' | 'close'> };
+type LoginPopup = {
+  window: Pick<Window, 'closed' | 'close'>;
+  provider: LoginProvider;
+};
 
 /** ログインを始める部品と、結果を受け取る部品が分かれているので共有する。認証の途中でなければ null */
 export const loginPopupAtom = atom<LoginPopup | null>(null);

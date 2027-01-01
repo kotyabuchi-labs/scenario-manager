@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { saveAvailabilityTimeBlocksAction } from './availability/actions';
 
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import {
   actionBar,
   closeTab,
@@ -141,7 +142,7 @@ describe('スケジュールの提出画面', () => {
       expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       // ログインの画面へ移るのを、保存していない変更の確認で止めない
       expect(closeTab()).toBe(true);
-      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await closeLoginPrompt(user);
       await waitFor(() => expect(mine()).toEqual(added));
       await waitFor(() => expect(saveButton()).toHaveFocus());
 
@@ -157,7 +158,7 @@ describe('スケジュールの提出画面', () => {
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
       );
       await user.click(saveButton());
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await closeLoginPrompt(user);
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(saveButton()).toHaveFocus());
       saveAction.mockResolvedValueOnce(ok([SAVED_ROW]));
@@ -215,7 +216,7 @@ describe('スケジュールの提出画面', () => {
     fill('12-12T13:00', '12-12T16:00');
     await add();
     await user.click(saveButton());
-    await user.click(await screen.findByRole('button', { name: 'あとで' }));
+    await closeLoginPrompt(user);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     fill('12-12T19:00', '12-12T20:00');
     await add();

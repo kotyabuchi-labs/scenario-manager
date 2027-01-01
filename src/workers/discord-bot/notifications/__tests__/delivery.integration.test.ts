@@ -326,6 +326,45 @@ describe.sequential('Discord の通知の送信', () => {
   );
 
   test(
+    'Discord を連携していない人には、受け取る設定が残っていても DM を送らない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'discord-dm-unlinked',
+          variant: 'keeper-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'keeper-only' }],
+        async (fixture, evidence) => {
+          const startAt = fixture.session.timeBlock?.startAt;
+          if (isNil(startAt)) throw new Error('確定した日程がありません');
+          const now = new Date(Date.parse(startAt) - HALF_HOUR_MS);
+          await withBot(fixture, now, true, async (network, admin) => {
+            const unlinked = await admin
+              .from('users')
+              .update({ discord_account_id: null })
+              .eq(
+                'user_id',
+                fixture.actors['confirmed-player'].identity.appUserId,
+              );
+            expect(unlinked.error).toBeNull();
+
+            await runScheduled(network.env, now);
+            expect(network.takeDelivered()).toEqual([KEEPER_DISCORD_ID]);
+          });
+          completeIntegrationCheck(evidence, RUN, 'authorization');
+        },
+        { session: { scheduleConfirmed: true } },
+      );
+    },
+  );
+
+  test(
     '通知の対象と内容を決める情報を1つでも取得できないと、DM を送らない',
     {
       meta: {

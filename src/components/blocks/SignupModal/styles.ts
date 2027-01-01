@@ -138,3 +138,19 @@ export const completionTitle = css({
   fontWeight: 'semibold',
   color: 'text.title',
 });
+
+export const accountRow = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+});
+
+export const accountRow_mark = css({ display: 'flex', flexShrink: '0' });
+
+export const accountRow_name = css({
+  flex: '1',
+  minW: '0',
+  overflowWrap: 'anywhere',
+  fontSize: 'sm',
+  color: 'text.body',
+});

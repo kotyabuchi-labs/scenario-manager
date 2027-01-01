@@ -8,7 +8,7 @@ import { fixtureActorSchema } from './fixtureSchema';
 import { fixtureUserName } from './fixtureUserName';
 import { createOwnedRows } from './ownedRow';
 
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 
 import type { FixtureConnection } from '../../scripts/e2e/environmentCredentials';
@@ -26,6 +26,13 @@ const allDone = async <T>(tasks: Promise<T>[]): Promise<T[]> => {
   await Promise.allSettled(tasks);
   return Promise.all(tasks);
 };
+
+/** Discord の利用者の番号（数字だけ）。利用者ごとに重ならないようにする */
+const DISCORD_ID_DIGITS = 18;
+const fixtureDiscordId = () =>
+  Array.from({ length: DISCORD_ID_DIGITS }, (_, index) =>
+    randomInt(index === 0 ? 1 : 0, 10),
+  ).join('');
 
 const prepareActorFactory = async (
   connection: FixtureConnection,
@@ -74,6 +81,7 @@ const prepareActorFactory = async (
         row: {
           user_id: appUserId,
           auth_user_id: authUserId,
+          discord_account_id: fixtureDiscordId(),
           user_name: fixtureUserName(appUserId),
           nickname: `E2E ${kind}`,
           role: kind === 'moderator' ? 'MODERATOR' : 'MEMBER',

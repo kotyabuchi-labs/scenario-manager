@@ -1,0 +1,1 @@
+export { LoginProviderIcon } from './LoginProviderIcon';

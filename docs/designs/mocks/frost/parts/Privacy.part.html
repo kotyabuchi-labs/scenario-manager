@@ -4,7 +4,7 @@
     <header style="display: flex; align-items: center; gap: 16px; padding: 0 8px">
       <p style="margin: 0; font-size: 18px; font-weight: 700; color: #151e18">プライバシーポリシー</p>
       <div style="flex-grow: 1"></div>
-      <a href="Home.dc.html" class="u-host on-dark" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-weight: 600; font-size: 14px"><span class="u">Discordでログイン</span></a>
+      <a href="DialogsAccount.dc.html" class="u-host on-dark" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 14px; background: {{accent}}; color: #ffffff; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4"></path></svg><span class="u">ログイン</span></a>
     </header>
 
     <main class="panel" style="flex-grow: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 48px 32px; border-radius: 28px; display: flex; justify-content: center">
@@ -21,7 +21,8 @@
             <h2 id="h-collected" style="margin: 0; font-size: 20px; font-weight: 600">取得する情報</h2>
             <p style="margin: 0; font-size: 15px; line-height: 1.8; color: #303d34">運営者は、本サービスの提供にあたり、次の情報を取得します。</p>
             <ul style="margin: 0; padding: 0 0 0 24px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.8; color: #303d34">
-              <li>Discordアカウントによるログインの際に、Discordから提供を受ける情報：アカウントID、ユーザー名、表示名、アイコン画像、メールアドレス。なお、メールアドレスはログインの仕組み上取得するものであり、本サービスの機能では利用していません。</li>
+              <li>Discordアカウントによるログインの際に、Discordから提供を受ける情報：アカウントID、ユーザー名、表示名、アイコン画像、メールアドレス。なお、メールアドレスは、複数のログイン方法を同じ利用者のものとして扱うためにのみ利用します。</li>
+              <li>Googleアカウントによるログインの際に、Googleから提供を受ける情報：アカウントID、氏名、プロフィール画像、メールアドレス。なお、氏名およびプロフィール画像はログインの仕組み上取得するものであり、本サービスの機能では利用していません。メールアドレスは、複数のログイン方法を同じ利用者のものとして扱うため、およびご本人に連携中のアカウントを表示するためにのみ利用します。</li>
               <li>プロフィールおよび設定の情報：表示名、ユーザーID、自己紹介、好きなシナリオ、DiscordのDMによる通知の受信設定、最終ログイン日時</li>
               <li>シナリオに関して登録された情報：シナリオの内容、画像、動画のURL、レビュー、お気に入りやプレイ済みなどの記録</li>
               <li>セッションに関して入力された情報：募集の内容、参加申請のメッセージ、辞退の理由、スケジュール、キャラクターシートなどのURL、メモ</li>
@@ -76,6 +77,7 @@
               <li>Supabase（Supabase Pte. Ltd.、シンガポール）：ログインの処理およびデータの保存。データベースは日本国内（東京）に設置しています。</li>
               <li>Cloudflare（Cloudflare, Inc.、アメリカ合衆国）：本サービスの配信、画像の保存およびアクセス記録の保存。画像はアジア太平洋地域に保存していますが、Cloudflareから国名が示されないため、保存先の国は特定できません。</li>
               <li>Discord（Discord Inc.、アメリカ合衆国）：ログイン、お知らせの送信およびセッション用のチャンネルの作成。Discordに送信した情報は、Discordのプライバシーポリシーに従って取り扱われます。</li>
+              <li>Google（Google LLC、アメリカ合衆国）：ログイン。Googleに送信した情報は、Googleのプライバシーポリシーに従って取り扱われます。</li>
             </ul>
           </section>
 
@@ -85,7 +87,7 @@
             <ul style="margin: 0; padding: 0 0 0 24px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.8; color: #303d34">
               <li>Cookie：ログインの処理、ログイン状態の維持およびログイン後の通知のご案内のために利用します。ログインの操作を行うまでは保存しません。</li>
               <li>ブラウザーの保存領域：配色や非表示にしたレビューなどの表示の設定と、ログインの処理中に必要な情報を保存するために利用します。また、入力の途中でログインが切れた場合に、再度ログインした本人へ入力内容を戻すため、その入力内容を一時的に保存します。この入力内容は、送信の完了またはログアウトの際に削除します。保存から24時間を過ぎたものは利用せず、次に本サービスを開いた際に削除します。</li>
-              <li>外部への送信：利用者のブラウザーから、ログインの処理と確認のためにSupabaseおよびDiscordへ、本サービスの配信、画像の表示および通信障害の検知のためにCloudflareへ、ログインに関する情報（SupabaseおよびDiscordに限ります）、IPアドレス、閲覧したページのURLおよびブラウザーの種類などが送信されます。</li>
+              <li>外部への送信：利用者のブラウザーから、ログインの処理と確認のためにSupabase、DiscordおよびGoogleへ、本サービスの配信、画像の表示および通信障害の検知のためにCloudflareへ、ログインに関する情報（Supabase、DiscordおよびGoogleに限ります）、IPアドレス、閲覧したページのURLおよびブラウザーの種類などが送信されます。</li>
             </ul>
           </section>
 
@@ -106,7 +108,7 @@
             <ul style="margin: 0; padding: 0 0 0 24px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.8; color: #303d34">
               <li>通信を暗号化しています。</li>
               <li>データベースおよび管理画面を操作できる者を、運営に必要な者に限定しています。</li>
-              <li>ログインにはDiscordの認証を利用し、本サービスではパスワードを取得しません。</li>
+              <li>ログインにはDiscordまたはGoogleの認証を利用し、本サービスではパスワードを取得しません。</li>
               <li>外国において情報を取り扱う外部サービスとその所在国は、「外部サービスの利用と外国における取扱い」に記載しています。</li>
             </ul>
           </section>
@@ -116,7 +118,7 @@
             <p style="margin: 0; font-size: 15px; line-height: 1.8; color: #303d34">利用者は、運営者が保有するご自身の個人情報について、利用目的の通知、開示、訂正、追加、削除、利用の停止、消去、第三者への提供の停止および第三者へ提供した記録の開示を請求できます。</p>
             <ul style="margin: 0; padding: 0 0 0 24px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.8; color: #303d34">
               <li>プロフィールは設定の画面で、レビューはシナリオの画面で、利用者ご自身が変更できます。</li>
-              <li>その他のご請求およびアカウントの削除（退会）は、下記のお問い合わせ窓口で受け付けます。運営者は、ご本人または法令で認められた代理人からのご請求であることを確認したうえで、法令に従い、遅滞なく対応します。ご本人の確認のため、Discordのユーザー名などを伺うことがあります。</li>
+              <li>その他のご請求およびアカウントの削除（退会）は、下記のお問い合わせ窓口で受け付けます。運営者は、ご本人または法令で認められた代理人からのご請求であることを確認したうえで、法令に従い、遅滞なく対応します。ご本人の確認のため、ログインに利用しているDiscordまたはGoogleのアカウントの情報などを伺うことがあります。</li>
               <li>アカウントを削除した場合、プロフィールおよびログインの情報を削除します。レビューおよびフィードバックは、投稿者の名前を「退会した利用者」に変更したうえで引き続き掲載します。</li>
               <li>登録されたシナリオおよび他の参加者がいるセッションの記録は、登録者または参加者の名前を外したうえで引き続き保存することがあります。</li>
             </ul>

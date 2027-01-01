@@ -14,6 +14,7 @@ import { feedbackViewerId } from './__mocks__/feedbackMocks';
 
 import { arrayBufferOf } from '@/__tests__/helpers/arrayBufferOf';
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { expireSession } from '@/__tests__/helpers/feedbackDb';
 import {
   card,
@@ -186,7 +187,7 @@ it(
     );
     expect(prompt).toBeVisible();
     expect(screen.queryByText(/ログインが必要です/)).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'あとで' }));
+    await closeLoginPrompt(user);
     await waitFor(() => expect(prompt).not.toBeInTheDocument());
     expect(title()).toBeVisible();
     expect(title()).toHaveValue('切れる前の声');
@@ -209,7 +210,7 @@ it(
     // もう一度切れても、同じ画面のままログインし直して送れれば、残した入力は消える
     const logInOnSamePage = expireSession();
     submitFromField(restored.title());
-    await user.click(await screen.findByRole('button', { name: 'あとで' }));
+    await closeLoginPrompt(user);
     expect(window.localStorage.length).toBeGreaterThan(0);
     logInOnSamePage();
     await waitFor(() => expect(restored.submit()).toHaveFocus());

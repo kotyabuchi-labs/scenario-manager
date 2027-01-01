@@ -3,6 +3,7 @@ import type { ProfileSettings } from '../_components/ProfileSettings';
 
 export const profileSettingsArgs = {
   avatar: '/storybook/avatar-haruka.jpg',
+  isDiscordLinked: true,
   initialValues: {
     nickname: 'あかね',
     userName: 'akane_trpg',

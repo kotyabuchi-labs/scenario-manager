@@ -6,7 +6,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの未ログインのセッション一覧Storyで「ログイン / 新規登録」を押すと、ログインのダイアログが開き「あとで」で閉じる。",
+        "expectation": "1920pxの未ログインのセッション一覧Storyで「ログイン / 新規登録」を押すと、ログインのダイアログが開き右上の×で閉じる。",
         "basis": [
           "src/app/(main)/sessions/SessionsPage.stories.tsx",
           ".storybook/tests/page-primary-actions.spec.ts"
@@ -31,7 +31,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの未ログインのセッション履歴Storyで「ログイン / 新規登録」を押すと、ログインのダイアログが開き「あとで」で閉じる。",
+        "expectation": "1920pxの未ログインのセッション履歴Storyで「ログイン / 新規登録」を押すと、ログインのダイアログが開き右上の×で閉じる。",
         "basis": [
           "src/app/(main)/sessions/history/SessionHistoryPage.stories.tsx",
           ".storybook/tests/page-primary-actions.spec.ts"
@@ -56,7 +56,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの未ログインのホームStoryで「ログイン / 新規登録」を押すと、ログインのダイアログが開き「あとで」で閉じる。",
+        "expectation": "1920pxの未ログインのホームStoryで「ログイン / 新規登録」を押すと、ログインのダイアログが開き右上の×で閉じる。",
         "basis": [
           "src/app/(main)/home/_components/Dashboard.stories.tsx",
           ".storybook/tests/page-primary-actions.spec.ts"

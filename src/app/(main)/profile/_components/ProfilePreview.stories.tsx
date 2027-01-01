@@ -27,6 +27,7 @@ const meta = {
   args: {
     savedUserName: profileSettingsArgs.initialValues.userName,
     avatar: profileSettingsArgs.avatar,
+    isDiscordLinked: profileSettingsArgs.isDiscordLinked,
     initialValues: profileSettingsArgs.initialValues,
   },
 } satisfies Meta<typeof PreviewStory>;
@@ -35,6 +36,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: '既定' };
+
+export const DiscordUnlinked: Story = {
+  name: 'Discord未連携',
+  args: { avatar: null, isDiscordLinked: false },
+};
 
 export const Empty: Story = {
   name: '空',

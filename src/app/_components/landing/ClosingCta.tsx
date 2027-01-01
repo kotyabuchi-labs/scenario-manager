@@ -13,11 +13,12 @@ export const ClosingCta = ({ isAuthenticated }: ClosingCtaProps) => (
           さあ、はじめよう
         </h2>
         <p className={styles.cta_description}>
-          無料で今すぐ始められます。Discordのアカウントでログインするだけです。
+          無料で今すぐ始められます。DiscordかGoogleのアカウントでログインするだけです。
         </p>
       </div>
       <AuthAction
         isAuthenticated={isAuthenticated}
+        label="はじめる"
         size="lg"
         status="secondary"
       />

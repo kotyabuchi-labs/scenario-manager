@@ -29,7 +29,7 @@ test(
       await test.step(`${label}の「ホームへ」でホームへ移動する`, async () => {
         await page.goto('/');
         await expect(
-          scope().getByRole('button', { name: 'Discordでログイン' }),
+          scope().getByRole('button', { name: /^(ログイン|はじめる)$/ }),
         ).toHaveCount(0);
         await scope().getByRole('link', home).click();
         await expect(page).toHaveURL('/home');

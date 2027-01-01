@@ -15,7 +15,7 @@
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
 | 未ログイン | なし（ログインを案内する） | プロフィールを登録する・見る・直す |
-| ログイン済み・未登録 | 初回の登録で、ユーザーID・表示名・自己紹介・好きなシナリオを入れ、DM通知の受信を選んで登録する | 2人目の利用者を登録する |
+| ログイン済み・未登録 | 初回の登録で、ユーザーID・表示名・自己紹介・好きなシナリオを入れ、Discordでログインした人はDM通知の受信を選んで登録する | 2人目の利用者を登録する |
 | ログイン済み（本人） | 自分の表示名・ユーザーID・自己紹介を直す | 他人のプロフィールを直す、自分の権限・認証の情報を書き換える |
 
 ```criteria
@@ -67,10 +67,10 @@
 ### 初回の登録
 
 1. 初めてログインした利用者に、登録のダイアログが開く。閉じるボタンは無く、Escape や外側を押しても閉じない。
-2. 1段目でユーザーIDと表示名を入れる（最初は Discord のユーザー名と表示名が入っている）。「次へ」で2段目へ進む。
+2. 1段目でユーザーIDと表示名を入れる（Discord でログインした人は、最初に Discord のユーザー名と表示名が入っている）。「次へ」で2段目へ進む。
    - 入力が規則に合わないと、欄にエラーが出て進めない。
 3. 2段目で自己紹介と好きなシナリオを入れて「次へ」を押す。入れずに「スキップ」でもよい。「戻る」で1段目に戻れる。
-4. 3段目でDiscord DM通知について確認し、「受け取る」か「受け取らない」を選んで登録する。「戻る」で2段目に戻れる。
+4. 3段目でDiscord DM通知について確認し、「受け取る」か「受け取らない」を選んで登録する。「戻る」で2段目に戻れる。Google で登録する人にはこの段が無く、2段目で登録する（[requirements-auth-providers.md](requirements-auth-providers.md) の 5.2）。
    - ユーザーIDが既に使われていると、1段目に戻り、ユーザーIDの欄にエラーが出る。
 5. 完了の表示が出る。「はじめる」でダイアログを閉じる。
 
@@ -132,7 +132,7 @@
 - id: profile.view.avatar-discord-mark
   kind: behavior
   status: active
-  statement: プロフィール画像には Discord のアイコンが表示され、画像を変える入力欄は無く、画像の右下に Discord のマークが重なる
+  statement: Discord を連携した利用者のプロフィール画像には Discord のアイコンが表示され、画像を変える入力欄は無く、画像の右下に Discord のマークが重なる
 - id: profile.view.account
   kind: behavior
   status: retired
@@ -215,6 +215,8 @@
 
 ### 5.4 初回の登録
 
+手順の数が書かれていない約束の「3段目」は、Discord で初めてログインした人の登録のもの。Google で登録する人は2段目で登録する（[requirements-auth-providers.md](requirements-auth-providers.md) の 5.2）。
+
 ```criteria
 - id: profile.signup.cannot-dismiss
   kind: behavior
@@ -223,7 +225,7 @@
 - id: profile.signup.defaults
   kind: behavior
   status: active
-  statement: 初回の登録の1段目を開くと、ユーザーIDの欄に Discord のユーザー名（ハンドル）がそのまま、表示名の欄に Discord の表示名が入っている
+  statement: Discord で初めてログインした人が初回の登録の1段目を開くと、ユーザーIDの欄に Discord のユーザー名（ハンドル）がそのまま、表示名の欄に Discord の表示名が入っている
 - id: profile.signup.step1-blocked
   kind: behavior
   status: active
@@ -251,7 +253,7 @@
 - id: profile.signup.steps
   kind: behavior
   status: active
-  statement: 初回の登録では「基本情報」「追加情報」「通知」の3手順と現在の手順が表示される
+  statement: Discord で初めてログインした人の初回の登録では「基本情報」「追加情報」「通知」の3手順と現在の手順が表示される
 - id: profile.signup.dm-choice-completes
   kind: behavior
   status: active
@@ -353,7 +355,7 @@
 - id: profile.account.one-per-login
   kind: invariant
   status: active
-  statement: 1つのログインのアカウント（Discord の認証）に結び付く利用者は1人まで。登録済みのアカウントで登録の操作をもう一度実行しても、2人目の利用者は作られない
+  statement: 1つのログインのアカウント（Discord か Google の認証）に結び付く利用者は1人まで。登録済みのアカウントで登録の操作をもう一度実行しても、2人目の利用者は作られない
 - id: profile.user-name.case-sensitive
   kind: invariant
   status: active

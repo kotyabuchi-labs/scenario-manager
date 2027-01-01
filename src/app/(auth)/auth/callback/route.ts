@@ -2,17 +2,24 @@ import { cookies } from 'next/headers';
 import { isNil } from 'ramda';
 
 import { selectCurrentUser } from '@/db/helpers';
+import { AUTH_FLOW_COOKIE_NAME, parseAuthFlow } from '@/lib/authFlow';
 import {
   AUTH_CHANNEL,
   AUTH_FAILED_KEY,
+  type AuthOutcome,
   type AuthResult,
 } from '@/lib/authResult';
-import { AUTH_RETURN_TO_KEY, AUTH_STARTED_AT_KEY } from '@/lib/authReturnTo';
+import {
+  AUTH_FLOW_ID_KEY,
+  AUTH_RETURN_TO_KEY,
+  AUTH_STARTED_AT_KEY,
+} from '@/lib/authReturnTo';
 import { createDiscordLoginMarker } from '@/lib/discordLoginMarker';
 import { DRAFT_RETURN_TO_KEY } from '@/lib/formDraft';
 import { getAppLogger } from '@/lib/logger';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { createClient } from '@/lib/supabase/server';
+import { getDiscordAccount } from '@/lib/supabase/signupAccount';
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -54,83 +61,87 @@ const recordLogin = async (supabase: SupabaseClient) => {
 };
 
 /**
- * Discord の同意画面で本人が取りやめたか。
+ * 連携している Discord の番号を、Bot と DM 通知が利用者を見つけるために写す。
+ * 同じメールアドレスの Discord は認証基盤が自動で連携するので、ログインのたびにそろえる。失敗してもログインは止めない。
+ */
+const syncDiscordAccountId = async (supabase: SupabaseClient) => {
+  const { error } = await supabase.rpc('sync_current_user_discord_account');
+  if (!isNil(error))
+    logger.error`Discord の番号を保存できませんでした: ${error}`;
+};
+
+/**
+ * Discord・Google の同意画面で本人が取りやめたか。
  * Supabase は自分が拒否したとき（停止中の利用者など）も access_denied を使うが、error_code が付く。
  */
 const isCanceled = (searchParams: URLSearchParams) =>
   searchParams.get('error') === 'access_denied' &&
   !searchParams.has('error_code');
 
-export const GET = async (request: Request) => {
+/** 認証の結果を確かめ、ログインのたびに行う記録を済ませる。 */
+const finishAuth = async (request: Request): Promise<AuthOutcome> => {
   const { searchParams } = new URL(request.url);
-  if (isCanceled(searchParams))
-    return createPopupResponse({ type: 'canceled' });
+  if (isCanceled(searchParams)) return { type: 'canceled' };
 
   const code = searchParams.get('code');
+  if (!code) return { type: 'error' };
 
-  if (code) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const supabase = await createClient();
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (!isNil(error)) return { type: 'error' };
 
-    if (!error) {
-      const {
-        data: { user: authUser },
-      } = await supabase.auth.getUser();
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
+  const loggedIn = { type: 'success', redirectTo: '/home' } as const;
+  // ログインはできたのに、誰かを確かめられない。登録を調べられないときと同じく画面に戻す
+  if (isNil(authUser)) return { ...loggedIn, isNewUser: false };
 
-      if (authUser) {
-        // 画像の写し直しの失敗に左右されないよう、先に残す
-        const cookieStore = await cookies();
-        cookieStore.set(createDiscordLoginMarker(authUser.id, request.url));
-
-        const { data: existingUser, error: lookupError } =
-          await selectCurrentUser(supabase)
-            .select('user_id, nickname, image')
-            .maybeSingle();
-
-        if (existingUser) {
-          await Promise.all([
-            recordLogin(supabase),
-            refreshAvatar(
-              supabase,
-              existingUser,
-              authUser.user_metadata?.avatar_url ?? null,
-            ),
-          ]);
-          return createPopupResponse({
-            type: 'success',
-            redirectTo: '/home',
-            isNewUser: false,
-            nickname: existingUser.nickname,
-          });
-        }
-
-        // 登録済みか分からない。ログインはできているので画面に戻し、共通のヘッダーで知らせる
-        if (!isNil(lookupError)) {
-          logger.error`利用者情報の取得に失敗しました: ${lookupError}`;
-          return createPopupResponse({
-            type: 'success',
-            redirectTo: '/home',
-            isNewUser: false,
-          });
-        }
-
-        return createPopupResponse({
-          type: 'success',
-          redirectTo: '/home',
-          isNewUser: true,
-        });
-      }
-
-      // ログインはできたのに、誰かを確かめられない。登録を調べられないときと同じく画面に戻す
-      return createPopupResponse({
-        type: 'success',
-        redirectTo: '/home',
-        isNewUser: false,
-      });
-    }
+  const discord = getDiscordAccount(authUser);
+  if (!isNil(discord)) {
+    // 画像の写し直しの失敗に左右されないよう、先に残す
+    const cookieStore = await cookies();
+    cookieStore.set(createDiscordLoginMarker(authUser.id, request.url));
   }
 
-  return createPopupResponse({ type: 'error' });
+  const { data: existingUser, error: lookupError } = await selectCurrentUser(
+    supabase,
+  )
+    .select('user_id, nickname, image')
+    .maybeSingle();
+
+  if (!isNil(existingUser)) {
+    await Promise.all([
+      recordLogin(supabase),
+      ...(isNil(discord)
+        ? []
+        : [
+            syncDiscordAccountId(supabase),
+            refreshAvatar(supabase, existingUser, discord.avatarUrl),
+          ]),
+    ]);
+    return {
+      ...loggedIn,
+      isNewUser: false,
+      nickname: existingUser.nickname,
+    };
+  }
+
+  // 登録済みか分からない。ログインはできているので画面に戻し、共通のヘッダーで知らせる
+  if (!isNil(lookupError)) {
+    logger.error`利用者情報の取得に失敗しました: ${lookupError}`;
+    return { ...loggedIn, isNewUser: false };
+  }
+
+  return { ...loggedIn, isNewUser: true };
+};
+
+export const GET = async (request: Request) => {
+  const cookieStore = await cookies();
+  const flow = parseAuthFlow(cookieStore.get(AUTH_FLOW_COOKIE_NAME)?.value);
+  cookieStore.delete(AUTH_FLOW_COOKIE_NAME);
+
+  return createPopupResponse({ ...(await finishAuth(request)), flow });
 };
 
 const createPopupResponse = (message: AuthResult) => {
@@ -143,13 +154,15 @@ const createPopupResponse = (message: AuthResult) => {
 <p>認証処理中です。</p>
 <script>
   const message = ${serializedMessage};
-  if (window.name === 'discord-auth') {
+  if (message.flow?.isPopup) {
     try {
       const channel = new BroadcastChannel('${AUTH_CHANNEL}');
       channel.postMessage(message);
       channel.close();
     } finally {
       window.close();
+      // 認証先のページが元のウィンドウとのつながりを切ると、ここからは閉じられない
+      window.document.querySelector('p').textContent = 'このウィンドウを閉じてください。';
     }
   } else {
     const isSuccess = message.type === 'success';
@@ -160,6 +173,7 @@ const createPopupResponse = (message: AuthResult) => {
       if (!saved && isSuccess) saved = window.localStorage.getItem('${DRAFT_RETURN_TO_KEY}');
       window.sessionStorage.removeItem('${AUTH_RETURN_TO_KEY}');
       window.sessionStorage.removeItem('${AUTH_STARTED_AT_KEY}');
+      window.sessionStorage.removeItem('${AUTH_FLOW_ID_KEY}');
       if (message.type === 'error') window.sessionStorage.setItem('${AUTH_FAILED_KEY}', '1');
       if (saved && saved.startsWith('/') && !saved.startsWith('//') && !saved.includes(${serializedBackslash}) && !saved.startsWith('/auth/')) {
         returnTo = saved;

@@ -1,3 +1,5 @@
+import type { AuthFlow } from './authFlow';
+
 /** ログインの別ウィンドウから、アプリの画面へ結果を届けるチャンネル */
 export const AUTH_CHANNEL = 'auth';
 /** 同じタブの認証に失敗した印。戻った画面で1度だけ知らせる */
@@ -9,7 +11,12 @@ export const AUTH_FAILED_MESSAGE = 'ログインできませんでした';
 export const LOGIN_OPERATION = 'login';
 
 /** 認証のコールバックが画面へ渡す結果 */
-type AuthResult =
+type AuthResult = {
+  /** 始めたときの目印。読めなければ null */
+  flow: AuthFlow | null;
+} & AuthOutcome;
+
+type AuthOutcome =
   | {
       type: 'success';
       redirectTo: string;
@@ -19,4 +26,4 @@ type AuthResult =
   | { type: 'canceled' }
   | { type: 'error' };
 
-export type { AuthResult };
+export type { AuthOutcome, AuthResult };
