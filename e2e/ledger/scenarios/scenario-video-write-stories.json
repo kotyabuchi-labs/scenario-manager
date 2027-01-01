@@ -114,32 +114,6 @@
         ],
         "testBindings": ["main"],
         "satisfies": []
-      },
-      {
-        "caseId": "storybook-scenario-video-check-list",
-        "title": "動画を登録できたか分からないとき、「一覧を確かめる」でフォームを閉じ、入力を残したまま開き直せる",
-        "status": "implemented",
-        "layer": "storybook",
-        "fixture": "detail-panel-stories",
-        "roles": [],
-        "checks": [
-          {
-            "target": "surface:0e3aa5299f5e633a3dfa0ce95e457c152051006b7ac6d62c65e4cc86ff7eeed1",
-            "aspect": "render",
-            "layer": "storybook"
-          }
-        ],
-        "executions": [
-          {
-            "profile": "storybook",
-            "project": "",
-            "runtime": "storybook",
-            "variant": "desktop-1920",
-            "actorBindings": []
-          }
-        ],
-        "testBindings": ["main"],
-        "satisfies": []
       }
     ]
   }

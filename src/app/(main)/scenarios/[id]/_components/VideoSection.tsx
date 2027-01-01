@@ -54,11 +54,8 @@ export const VideoSection = ({
     submit,
     remove,
     closeDialog,
-    checkList,
-    isSaveUnknown,
   } = useVideoChanges({
     submitRef,
-    headingRef,
     scenarioId,
     videos,
     registrableSessions,
@@ -186,8 +183,6 @@ export const VideoSection = ({
         initialValues={form.input}
         onSubmit={(input) => submit(input)}
         failure={failure}
-        isSaveUnknown={isSaveUnknown}
-        onCheckList={() => checkList()}
         submitRef={submitRef}
         onExitComplete={() => handleFormClosed()}
       />

@@ -51,6 +51,20 @@ export const SaveFailed: Story = {
   },
 };
 
+export const ResultUnknown: Story = {
+  name: '保存の結果が分からない',
+  args: {
+    ...SaveFailed.args,
+    error: 'サーバーに接続できず、レビューを保存できたか確認できませんでした',
+  },
+};
+
+export const ResultUnknownMobile: Story = {
+  ...ResultUnknown,
+  name: '保存の結果が分からない（スマホ）',
+  globals: mobile,
+};
+
 export const TooLong: Story = {
   name: '文字数の上限を超えた入力',
   args: {

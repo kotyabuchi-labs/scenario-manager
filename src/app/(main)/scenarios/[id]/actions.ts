@@ -15,6 +15,7 @@ import {
 import {
   FAVORITE_ERROR_MESSAGE,
   PLAYED_ERROR_MESSAGE,
+  REVIEW_ALREADY_POSTED_MESSAGE,
   REVIEW_DELETE_ERROR_MESSAGE,
   REVIEW_SAVE_ERROR_MESSAGE,
   VIDEO_ALREADY_REGISTERED_MESSAGE,
@@ -119,14 +120,21 @@ export const createReviewAction = async (
 
   const result = await createReview({
     ...review.data,
+    userId: viewer.data,
     scenarioId,
     userReviewId,
     sessionId,
     isPlayedMarked,
   });
   if (!result.success) {
+    const failure = toActionFailure(result.error, REVIEW_SAVE_ERROR_MESSAGE);
+    if (failure.message === REVIEW_ALREADY_POSTED_MESSAGE) {
+      // 結果の分からなかった前の投稿が済んでいれば、読み直した一覧に出る
+      revalidateReviewPages(scenarioId);
+      return err(failure);
+    }
     logger.error`レビューを投稿できませんでした: ${result.error}`;
-    return err(toActionFailure(result.error, REVIEW_SAVE_ERROR_MESSAGE));
+    return err(failure);
   }
 
   revalidateReviewPages(scenarioId);
@@ -153,17 +161,22 @@ export const updateReviewAction = async (
   return ok(undefined);
 };
 
-/** 操作した利用者が投稿したレビューを削除する。 */
-export const deleteReviewAction = async ({
-  scenarioId,
-  userReviewId,
-}: ReviewTarget): Promise<Result<void, SaveFailure>> => {
+/**
+ * 操作した利用者が投稿したレビューを削除する。
+ * 応答が届かずに送り直したとき（isResend）は、もう無ければ前の削除が済んでいるので成功とする。
+ */
+export const deleteReviewAction = async (
+  { scenarioId, userReviewId }: ReviewTarget,
+  isResend: boolean,
+): Promise<Result<void, SaveFailure>> => {
   const viewer = await getCurrentUserId();
   if (!viewer.success) return err(viewer.error);
 
   const result = await deleteReview(userReviewId, viewer.data);
-  if (!result.success || !result.data) {
+  if (!result.success || !(result.data || isResend)) {
     logger.error`レビューを削除できませんでした（userReviewId: ${userReviewId}）: ${result.success ? '対象のレビューがありません' : result.error}`;
+    // 別の画面で削除済みなら、読み直した一覧から消える
+    if (result.success) revalidateReviewPages(scenarioId);
     return err({ message: REVIEW_DELETE_ERROR_MESSAGE });
   }
 
@@ -205,6 +218,8 @@ export const createVideoAction = async (
   if (!result.success) {
     const failure = toActionFailure(result.error, VIDEO_SAVE_ERROR_MESSAGE);
     if (failure.message === VIDEO_ALREADY_REGISTERED_MESSAGE) {
+      // 結果の分からなかった前の登録が済んでいれば、読み直した一覧に出る
+      revalidatePath(`/scenarios/${scenarioId}`);
       return err({ ...failure, field: 'videoUrl' });
     }
     logger.error`動画を登録できませんでした: ${result.error}`;
@@ -215,16 +230,19 @@ export const createVideoAction = async (
   return ok(undefined);
 };
 
-/** 操作した利用者が登録したプレイ動画を削除する。 */
-export const deleteVideoAction = async ({
-  scenarioId,
-  videoLinkId,
-}: VideoTarget): Promise<Result<void, SaveFailure>> => {
+/**
+ * 操作した利用者が登録したプレイ動画を削除する。
+ * 応答が届かずに送り直したとき（isResend）は、もう無ければ前の削除が済んでいるので成功とする。
+ */
+export const deleteVideoAction = async (
+  { scenarioId, videoLinkId }: VideoTarget,
+  isResend: boolean,
+): Promise<Result<void, SaveFailure>> => {
   const viewer = await getCurrentUserId();
   if (!viewer.success) return err(viewer.error);
 
   const result = await deleteVideo(videoLinkId, viewer.data);
-  if (!result.success || !result.data) {
+  if (!result.success || !(result.data || isResend)) {
     logger.error`動画を削除できませんでした（videoLinkId: ${videoLinkId}）: ${result.success ? '対象の動画がありません' : result.error}`;
     // 別の画面で削除済みなら、読み直した一覧から行が消える
     if (result.success) revalidatePath(`/scenarios/${scenarioId}`);

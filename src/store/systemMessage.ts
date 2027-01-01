@@ -2,8 +2,6 @@ import { atom } from 'jotai';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import type { ReactNode } from 'react';
-
 /**
  * メッセージのレベル（種類）
  */
@@ -19,8 +17,6 @@ export type SystemMessage = {
   createdAt: number;
   /** どの操作の結果か。同じ操作のメッセージは1つだけ残す */
   operation: string | undefined;
-  /** 文の下に置く、次の行動のボタン */
-  nextStep?: ReactNode;
 };
 
 /**
@@ -32,7 +28,6 @@ export type SystemMessageAction =
       level: MessageLevel;
       message: string;
       operation: string | undefined;
-      nextStep?: ReactNode;
     }
   | { type: 'remove'; id: string }
   | { type: 'removeByOperation'; operation: string };
@@ -61,7 +56,6 @@ export const systemMessageActionsAtom = atom(
           message: action.message,
           createdAt: Date.now(),
           operation: action.operation,
-          nextStep: action.nextStep,
         };
         set(systemMessagesAtom, [
           ...currentMessages.filter(

@@ -5007,7 +5007,7 @@
     }
   },
   {
-    "target": "surface:88d06aa9b7c0b40cb093c90c909a749fa858f7fb7ff550dceb7079d3bb47ebc3",
+    "target": "surface:bf43fedecc5d46ff48565684c6b962cc7e94da5bf881bedc13252cf20d79040e",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/FeedbackModal/DuplicatePostAlert.tsx"

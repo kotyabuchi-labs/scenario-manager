@@ -39,8 +39,10 @@ const INPUT = {
 };
 const SAVE_FAILED = '動画を登録できませんでした';
 
-/** DB が決まった応答だけを返すようにつなぐ。届いたリクエストを返す。 */
-const connect = (body: unknown = { message: CAUSE }, status = 500) => {
+type DbResponse = { body: unknown; status: number };
+
+/** DB が決まった応答を順に返すようにつなぐ（最後の応答は繰り返す）。届いたリクエストを返す。 */
+const connect = (...responses: [DbResponse, ...DbResponse[]] | []) => {
   const requests: string[] = [];
   vi.mocked(createDbClient).mockResolvedValue(
     createClient<Database>('https://db.test', 'key', {
@@ -48,6 +50,9 @@ const connect = (body: unknown = { message: CAUSE }, status = 500) => {
         fetch: async (input, init) => {
           const { pathname } = new URL(String(input));
           requests.push(`${init?.method} ${pathname.replace('/rest/v1', '')}`);
+          const { body, status } = responses[
+            Math.min(requests.length, responses.length) - 1
+          ] ?? { body: { message: CAUSE }, status: 500 };
           return Response.json(body, { status });
         },
       },
@@ -64,7 +69,7 @@ const ACTIONS = [
     log: `動画を登録できませんでした: Error: ${CAUSE}`,
   },
   {
-    run: () => deleteVideoAction(TARGET),
+    run: () => deleteVideoAction(TARGET, false),
     request: 'DELETE /video_links',
     message: '動画を削除できませんでした',
     log: `動画を削除できませんでした（videoLinkId: ${TARGET.videoLinkId}）: Error: ${CAUSE}`,
@@ -134,22 +139,80 @@ describe('プレイ動画を保存できないとき', () => {
     },
   );
 
+  /** 一意制約に反して断られた応答 */
+  const violates = (constraint: string) => ({
+    body: {
+      code: '23505',
+      message: `duplicate key value violates unique constraint "${constraint}"`,
+    },
+    status: 409,
+  });
+  const ID_TAKEN = violates('video_links_pkey');
+  const URL_TAKEN = violates('video_links_video_url_unique');
+  const OWN_ROW = {
+    body: [{ video_link_id: TARGET.videoLinkId }],
+    status: 200,
+  };
+  const NO_ROW = { body: [], status: 200 };
+
   it('登録済みの動画は、URL の欄の理由として返し、障害としてログに残さない', async () => {
-    connect({ code: '23505', message: 'duplicate key value' }, 409);
+    connect(URL_TAKEN, NO_ROW);
     expect(await createVideoAction(TARGET, INPUT)).toStrictEqual(
       err({ message: 'この動画は既に登録されています', field: 'videoUrl' }),
     );
     expect(logError).not.toHaveBeenCalled();
-    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(revalidatePath).toHaveBeenCalledExactlyOnceWith(
+      `/scenarios/${TARGET.scenarioId}`,
+    );
+  });
+
+  it('断られた相手が、同じ ID で本人が登録した行なら、送り直しとみて成功を返す', async () => {
+    for (const refusal of [ID_TAKEN, URL_TAKEN]) {
+      vi.mocked(revalidatePath).mockClear();
+      const requests = connect(refusal, OWN_ROW);
+      expect(await createVideoAction(TARGET, INPUT)).toStrictEqual(
+        ok(undefined),
+      );
+      expect(requests).toEqual(['POST /video_links', 'GET /video_links']);
+      expect(revalidatePath).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('ID が本人のものでない行と重なったら、登録済みとは言わず、ID の重なりとして返す', async () => {
+    connect(ID_TAKEN, NO_ROW);
+    expect(await createVideoAction(TARGET, INPUT)).toStrictEqual(
+      err({ message: SAVE_FAILED, isIdTaken: true }),
+    );
+  });
+
+  it('知らない制約に反したときと、断られた相手を読めないときは、決まった文言の失敗にする', async () => {
+    for (const responses of [
+      [violates('video_links_unknown_key')],
+      [ID_TAKEN, { body: { message: CAUSE }, status: 400 }],
+    ] as const) {
+      connect(...responses);
+      expect(await createVideoAction(TARGET, INPUT)).toStrictEqual(
+        err({ message: SAVE_FAILED }),
+      );
+    }
   });
 
   it('消えていた動画の削除は、失敗を返したうえで一覧を読み直させる', async () => {
-    connect([], 200);
-    expect(await deleteVideoAction(TARGET)).toStrictEqual(
+    connect(NO_ROW);
+    expect(await deleteVideoAction(TARGET, false)).toStrictEqual(
       err({ message: '動画を削除できませんでした' }),
     );
     expect(revalidatePath).toHaveBeenCalledExactlyOnceWith(
       `/scenarios/${TARGET.scenarioId}`,
+    );
+  });
+
+  it('削除の送り直しでは、もう無ければ成功にし、DB の失敗は失敗のまま返す', async () => {
+    connect(NO_ROW);
+    expect(await deleteVideoAction(TARGET, true)).toStrictEqual(ok(undefined));
+    connect();
+    expect(await deleteVideoAction(TARGET, true)).toStrictEqual(
+      err({ message: '動画を削除できませんでした' }),
     );
   });
 });

@@ -3,7 +3,6 @@
 import { type RefObject, useId } from 'react';
 import { isNil } from 'ramda';
 
-import { CheckVideoListButton } from './CheckVideoListButton';
 import { VideoForm } from './VideoForm';
 
 import { Button } from '@/components/elements/button/button';
@@ -23,10 +22,6 @@ type VideoFormDialogProps = {
   onSubmit: (input: VideoFormInput) => void;
   /** 登録できなかった理由 */
   failure: VideoFormFailure | null;
-  /** 登録できたか分からないか。一覧を確かめるボタンを出す */
-  isSaveUnknown: boolean;
-  /** 閉じて一覧を読み直す */
-  onCheckList: () => void;
   /** 送信のボタン。ログインの案内を閉じたあとのフォーカスの戻り先に使う */
   submitRef: RefObject<HTMLButtonElement | null>;
   /** 閉じ終わったとき */
@@ -42,8 +37,6 @@ export const VideoFormDialog = ({
   initialValues,
   onSubmit,
   failure,
-  isSaveUnknown,
-  onCheckList,
   submitRef,
   onExitComplete,
 }: VideoFormDialogProps) => {
@@ -58,11 +51,6 @@ export const VideoFormDialog = ({
       title="動画を登録"
       description={scenarioName}
       alert={isNil(failure) || isUrlFailure ? null : failure.message}
-      alertAction={
-        isSaveUnknown ? (
-          <CheckVideoListButton onClick={() => onCheckList()} />
-        ) : null
-      }
       onExitComplete={onExitComplete}
       mobileSheet
       footer={

@@ -758,12 +758,7 @@ export const resolveSurfaceCallbacks = ({
       if (trusted === 'pure' || trusted === 'query-cache') {
         // 配列の some・sort や setQueriesData の updater などに渡したその場の関数は、
         // その場で呼ばれるので中身もたどる。
-        for (const item of call.arguments)
-          if (
-            (ts.isArrowFunction(item) || ts.isFunctionExpression(item)) &&
-            !isNil(item.body)
-          )
-            walk(trace, item.body, frame, owner);
+        walkInlineBodies(trace, call.arguments, frame, owner);
       }
       // OAuth の開始など、アプリの外へ出る呼び出しは外部への遷移として記録する。
       if (trusted === 'external-navigation') trace.external = true;
@@ -813,6 +808,17 @@ export const resolveSurfaceCallbacks = ({
       );
       if (!isNil(resolved)) interpret(trace, resolved, call);
     };
+    /** 標準ライブラリにその場で渡した関数の中身をたどる。 */
+    function walkInlineBodies(
+      trace: Trace,
+      args: readonly ts.Expression[],
+      frame: Frame,
+      owner: SurfaceEndpoint,
+    ) {
+      for (const item of args)
+        if (ts.isArrowFunction(item) || ts.isFunctionExpression(item))
+          walk(trace, item.body, frame, owner);
+    }
     function walk(
       trace: Trace,
       node: ts.Node,
@@ -864,12 +870,12 @@ export const resolveSurfaceCallbacks = ({
         ts.forEachChild(node, (child) => {
           walk(trace, child, frame, owner);
         });
-      if (
-        ts.isNewExpression(node) &&
-        !adapters.isQueryConstruction(node) &&
-        !adapters.isPureConstruction(node)
-      )
-        issue(trace, node, 'SURFACE_CALLBACK_CALL_UNKNOWN');
+      if (ts.isNewExpression(node) && !adapters.isQueryConstruction(node)) {
+        if (adapters.isPureConstruction(node))
+          // new Promise に渡したその場の関数は、作ったときに呼ばれるので中身もたどる。
+          walkInlineBodies(trace, node.arguments ?? [], frame, owner);
+        else issue(trace, node, 'SURFACE_CALLBACK_CALL_UNKNOWN');
+      }
       return ts.isReturnStatement(node) || ts.isThrowStatement(node);
     }
 
