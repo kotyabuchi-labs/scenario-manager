@@ -22,6 +22,10 @@ const getStartButton = (page: Page) =>
     exact: true,
   });
 
+// 画面の写真の文字にだけ、LCD 向けの色の縁が付く環境がある（CI の Ubuntu）。
+// canvas で作る画像には付かず、比べると違う画素になるので、縁を付けずに描かせる。
+test.use({ launchOptions: { args: ['--disable-lcd-text'] } });
+
 const openStory = async (
   page: Page,
   viewport: { width: number; height: number },
