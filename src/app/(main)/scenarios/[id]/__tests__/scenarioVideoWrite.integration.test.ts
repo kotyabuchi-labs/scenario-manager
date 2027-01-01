@@ -553,24 +553,25 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
             ),
           ).toEqual(SAVE_FAILED);
 
+          const rejectedValues: [
+            { video_url?: string; title?: string },
+            string,
+          ][] = [
+            [{ video_url: ownVideo.video_url }, UNIQUE_VIOLATION],
+            [
+              { video_url: `https://youtu.be/${createVideoId()}` },
+              CHECK_VIOLATION,
+            ],
+            [{ video_url: `${newUrl}&t=10` }, CHECK_VIOLATION],
+            [{ video_url: 'https://www.twitch.tv/videos/1' }, CHECK_VIOLATION],
+            [{ title: ' ' }, CHECK_VIOLATION],
+            [{ title: 'あ'.repeat(101) }, CHECK_VIOLATION],
+          ];
           for (const writer of [
             fixture.actors['confirmed-player'].client,
             createIntegrationAdminClient(),
           ])
-            for (const [values, code] of [
-              [{ video_url: ownVideo.video_url }, UNIQUE_VIOLATION],
-              [
-                { video_url: `https://youtu.be/${createVideoId()}` },
-                CHECK_VIOLATION,
-              ],
-              [{ video_url: `${newUrl}&t=10` }, CHECK_VIOLATION],
-              [
-                { video_url: 'https://www.twitch.tv/videos/1' },
-                CHECK_VIOLATION,
-              ],
-              [{ title: ' ' }, CHECK_VIOLATION],
-              [{ title: 'あ'.repeat(101) }, CHECK_VIOLATION],
-            ] as const) {
+            for (const [values, code] of rejectedValues) {
               const { error } = await writer.from('video_links').insert({
                 video_link_id: ulid(),
                 scenario_id: scenarioId,
