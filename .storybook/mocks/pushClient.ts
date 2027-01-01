@@ -74,11 +74,13 @@ export const mockPushClient = ({
     [
       navigator,
       'serviceWorker',
-      {
+      Object.assign(new EventTarget(), {
         register: async () => registration,
         getRegistration: async () => registration,
         ready: Promise.resolve(registration),
-      },
+        // 画面の外枠（PushMessageListener）が、届いた知らせの受け取りを始める
+        startMessages: () => {},
+      }),
     ],
     [window, 'PushManager', hasPush ? class {} : undefined],
     [

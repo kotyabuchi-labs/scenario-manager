@@ -1,4 +1,5 @@
 import { isNil } from 'ramda';
+import { z } from 'zod';
 
 import {
   buildNotificationText,
@@ -6,12 +7,13 @@ import {
 } from '@/lib/notificationText';
 
 /** ブラウザに渡す中身。受け取った側（public/sw.js）が、そのまま OS の通知にする */
-type PushMessage = {
-  title: string;
-  body: string;
+export const pushMessageSchema = z.object({
+  title: z.string(),
+  body: z.string(),
   /** 押したときに開く先（サイトの中のパス） */
-  path: string;
-};
+  path: z.string(),
+});
+type PushMessage = z.infer<typeof pushMessageSchema>;
 
 /**
  * 本文の長さの上限。1文字は JSON で多くて6バイトなので、
@@ -19,7 +21,9 @@ type PushMessage = {
  */
 const MAX_BODY_CHARACTERS = 600;
 
-const truncate = (text: string): string => {
+/** 本文にする。detail があれば2行目に置く */
+export const toPushBody = (line: string, detail: string | null = null) => {
+  const text = isNil(detail) ? line : `${line}\n${detail}`;
   const characters = Array.from(text);
   return characters.length <= MAX_BODY_CHARACTERS
     ? text
@@ -41,7 +45,7 @@ export const buildNotificationMessage = (
   const { kind, title, detail } = text;
   return {
     title: kind,
-    body: truncate(isNil(detail) ? title : `${title}\n${detail}`),
+    body: toPushBody(title, detail),
     path: `/notifications/${notification.notification_id}/open`,
   };
 };

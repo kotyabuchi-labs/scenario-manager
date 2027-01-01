@@ -69,12 +69,23 @@ const isSessionNotificationType = (
 const actorName = (actor: NotificationTextSource['actor']) =>
   isNil(actor) ? '退会したユーザー' : `${actor.nickname}さん`;
 
-/** 表示する時点で確定している日程のうち、通知のあとに始まるいちばん早いものを「12月5日（土） 13:00〜18:00」にする。 */
+/** いちばん早い日程を「12月5日（土） 13:00〜18:00」にする。日程が無ければ null */
+export const formatFirstSchedule = (
+  blocks: { startAt: string; endAt: string }[],
+): string | null => {
+  const schedule = getFirstSessionSchedule(blocks, null);
+  if (isNil(schedule)) return null;
+  const time = formatSessionTime(schedule);
+  const date = formatSessionDateLong(schedule.date);
+  return time === '' ? date : `${date} ${time}`;
+};
+
+/** 表示する時点で確定している日程のうち、通知のあとに始まるいちばん早いもの */
 const confirmedSchedule = (
   session: Session,
   notifiedAt: string,
-): string | null => {
-  const schedule = getFirstSessionSchedule(
+): string | null =>
+  formatFirstSchedule(
     getNewlyConfirmedTimeBlocks(
       getConfirmedTimeBlocks(
         session.schedule_phase,
@@ -82,13 +93,7 @@ const confirmedSchedule = (
       ).map(({ start_at, end_at }) => ({ startAt: start_at, endAt: end_at })),
       notifiedAt,
     ),
-    null,
   );
-  if (isNil(schedule)) return null;
-  const time = formatSessionTime(schedule);
-  const date = formatSessionDateLong(schedule.date);
-  return time === '' ? date : `${date} ${time}`;
-};
 
 const sessionLines = (
   type: SessionNotificationType,

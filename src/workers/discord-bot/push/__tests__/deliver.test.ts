@@ -61,4 +61,26 @@ describe('送る予定を1件取り出して送る', () => {
       );
     },
   );
+
+  it('リマインダーの中身の形が違えば、送らずにログに残す', async () => {
+    const world = installFakeBotWorld({ tables: {} });
+    world.intercept(({ path }) =>
+      path === 'rpc/claim_push_delivery'
+        ? Response.json([
+            {
+              delivery_id: 'd1',
+              notification_id: null,
+              payload: { title: '題だけ' },
+            },
+          ])
+        : null,
+    );
+    await deliverNextPush(env);
+    expect(world.calls.map(({ path }) => path)).toEqual([
+      'rpc/claim_push_delivery',
+    ]);
+    expect(log).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('組み立てられませんでした'),
+    );
+  });
 });

@@ -1,7 +1,7 @@
 import { isNil } from 'ramda';
 
 import { MINUTE_MS } from '../notifications/constants';
-import { buildNotificationMessage } from './message';
+import { buildNotificationMessage, pushMessageSchema } from './message';
 import {
   claimDelivery,
   fetchNotification,
@@ -12,8 +12,10 @@ import { sendPush } from './send';
 
 import { fromEpochMs } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
+import { ok, type Result } from '@/types/result';
 
 import type { DiscordBotEnv } from '../env';
+import type { PushMessage } from './message';
 import type { PushDelivery } from './repository';
 
 const logger = getAppLogger(['app', 'discord-bot']);
@@ -30,6 +32,24 @@ const release = async (
   }
 };
 
+/** OS の通知の中身。リマインダーは予定に入れてあり、ほかは通知の行から組み立てる。組み立てられなければ null */
+const readMessage = async (
+  env: DiscordBotEnv,
+  { notification_id: notificationId, payload }: PushDelivery,
+): Promise<Result<PushMessage | null>> => {
+  if (isNil(notificationId)) {
+    const parsed = pushMessageSchema.safeParse(payload);
+    return ok(parsed.success ? parsed.data : null);
+  }
+  const notification = await fetchNotification(env, notificationId);
+  if (!notification.success) return notification;
+  return ok(
+    isNil(notification.data)
+      ? null
+      : buildNotificationMessage(notification.data),
+  );
+};
+
 /**
  * 送る予定を1件取り出して送る。二重に送らないよう、取り出した時点で送ったことにし、
  * 届いていないと確かめられたときだけ戻す
@@ -44,24 +64,21 @@ export const deliverNextPush = async (
     return;
   }
   const delivery = claimed.data;
-  if (isNil(delivery) || isNil(delivery.notification_id)) return;
+  if (isNil(delivery)) return;
   const { delivery_id: id } = delivery;
 
-  const notification = await fetchNotification(env, delivery.notification_id);
-  if (!notification.success) {
-    logger.warn`プッシュ通知の中身の取得に失敗（送り直す）: ${id} ${notification.error}`;
+  const message = await readMessage(env, delivery);
+  if (!message.success) {
+    logger.warn`プッシュ通知の中身の取得に失敗（送り直す）: ${id} ${message.error}`;
     await release(env, delivery, fromEpochMs(now.getTime() + MINUTE_MS));
     return;
   }
-  const message = isNil(notification.data)
-    ? null
-    : buildNotificationMessage(notification.data);
-  if (isNil(message)) {
+  if (isNil(message.data)) {
     logger.warn`プッシュ通知の文を組み立てられませんでした（送らない）: ${id}`;
     return;
   }
 
-  const outcome = await sendPush(env, delivery, message, now);
+  const outcome = await sendPush(env, delivery, message.data, now);
   switch (outcome.status) {
     case 'sent':
       return;

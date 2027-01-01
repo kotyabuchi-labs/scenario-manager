@@ -589,6 +589,109 @@
     "notApplicable": []
   },
   {
+    "target": "rpc:enqueue_push_reminders",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "リマインダーを、オンにしたブラウザごとの送る予定に足し、オフにした種類の分は足さない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで直接呼ぶと42501で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "ログイン中の利用者が直接呼んでも42501で拒否され、他人に送る予定を足せない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "2つの処理が同時に足しても、同じリマインダーは1つのブラウザに1回しか届かない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
     "target": "rpc:claim_push_delivery",
     "classification": "write",
     "requirements": [

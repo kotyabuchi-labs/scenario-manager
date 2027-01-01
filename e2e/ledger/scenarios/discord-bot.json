@@ -471,6 +471,78 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "push-reminder-start",
+        "title": "DM を受け取らない人にも、セッションの開始の前日と1時間前に1回ずつ届く",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:enqueue_push_reminders",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:enqueue_push_reminders",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.deliver-reminder"]
+      },
+      {
+        "caseId": "push-reminder-schedule",
+        "title": "DM を受け取らない人にも、スケジュールの未提出と日程の確定待ちが届く",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.deliver-reminder"]
       }
     ]
   }

@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { log } from '../../__tests__/recordedLogger';
 import {
   DiscordApiError,
   sendChannelMessage,
   sendDirectMessage,
 } from '../../discordApi';
+import { enqueueReminders } from '../../push/repository';
 import {
   claimNotifications,
   fetchAdjustingSessions,
@@ -25,6 +27,10 @@ import { err, ok } from '@/types/result';
 
 import type { DiscordBotEnv } from '../../env';
 
+vi.mock('@/lib/logger', async () => {
+  const { recordedLogger } = await import('../../__tests__/recordedLogger');
+  return recordedLogger;
+});
 vi.mock('../repository', () => ({
   claimNotifications: vi.fn(),
   fetchAdjustingSessions: vi.fn(),
@@ -39,6 +45,7 @@ vi.mock('../repository', () => ({
   recordDelivered: vi.fn(),
   releaseNotifications: vi.fn(),
 }));
+vi.mock('../../push/repository', () => ({ enqueueReminders: vi.fn() }));
 vi.mock('../../discordApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../discordApi')>()),
   sendChannelMessage: vi.fn(),
@@ -74,6 +81,7 @@ const givenScenarios = (count: number) => {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(enqueueReminders).mockResolvedValue(ok(undefined));
   givenScenarios(0);
   vi.mocked(fetchUpcomingScheduleBlocks).mockResolvedValue(ok([]));
   vi.mocked(fetchAdjustingSessions).mockResolvedValue(ok([]));
@@ -274,6 +282,92 @@ describe('runNotifications', () => {
     await runNotifications(env, new Date('2026-12-09T11:50:00Z'));
     expect(fetchAdjustingSessions).toHaveBeenCalledTimes(2);
     expect(sendDirectMessage).toHaveBeenCalledTimes(2);
+  });
+
+  describe('プッシュ通知でも送るリマインダー', () => {
+    /** 19:30 JST。30分後に始まるセッションに、参加者が1人いる */
+    const beforeStart = new Date('2026-12-09T10:30:00Z');
+    const sessionId = '01SESSION00000000000000000';
+    beforeEach(() => {
+      vi.mocked(fetchUpcomingScheduleBlocks).mockResolvedValue(
+        ok([
+          {
+            game_schedule_time_block_id: 'b1',
+            session_id: sessionId,
+            start_at: '2026-12-09T11:00:00Z',
+            end_at: '2026-12-09T14:00:00Z',
+          },
+        ]),
+      );
+      vi.mocked(fetchSessionsByIds).mockResolvedValue(
+        ok([
+          {
+            game_session_id: sessionId,
+            session_name: '卓A',
+            session_phase: 'PREPARATION',
+            schedule_phase: 'CONFIRMED',
+            manager_ids: [],
+            rescheduled_at: null,
+            scenario: null,
+            keeper: null,
+          },
+        ]),
+      );
+      vi.mocked(fetchConfirmedParticipants).mockResolvedValue(
+        ok([
+          {
+            session_id: sessionId,
+            user_id: 'u1',
+            participant_status: 'CONFIRMED',
+            participant_type: 'PLAYER',
+          },
+        ]),
+      );
+      vi.mocked(fetchUsersByIds).mockResolvedValue(
+        ok([
+          {
+            user_id: 'u1',
+            discord_account_id: '300000000000000002',
+            discord_dm_enabled: true,
+            notification_opt_outs: [],
+          },
+        ]),
+      );
+    });
+
+    it(
+      '送る予定を足せなくても、DM は送る',
+      { meta: { commonEvidence: ['bot-push-reminder-failure'] } },
+      async () => {
+        vi.mocked(enqueueReminders).mockResolvedValue(
+          err(new Error('足せない')),
+        );
+        await runNotifications(env, beforeStart);
+        expect(sendDirectMessage).toHaveBeenCalledOnce();
+        expect(log).toHaveBeenCalledWith(expect.stringContaining('足せない'));
+      },
+    );
+
+    it('DM を受け取る設定かを確認できなくても、送る予定には足す', async () => {
+      vi.mocked(fetchUsersByIds).mockResolvedValue(err(new Error('db down')));
+      await runNotifications(env, beforeStart);
+      expect(sendDirectMessage).not.toHaveBeenCalled();
+      expect(enqueueReminders).toHaveBeenCalledExactlyOnceWith(env, [
+        expect.objectContaining({
+          user_id: 'u1',
+          event_key: 'session_upcoming:b1:hour:u1',
+          kind: 'SESSION_HOUR_BEFORE',
+        }),
+      ]);
+    });
+
+    it('参加者を確認できなければ、送る予定に足さない', async () => {
+      vi.mocked(fetchConfirmedParticipants).mockResolvedValue(
+        err(new Error('db down')),
+      );
+      await runNotifications(env, beforeStart);
+      expect(enqueueReminders).not.toHaveBeenCalled();
+    });
   });
 
   it('対象が無ければ DB の送信済み確認も呼ばない', async () => {

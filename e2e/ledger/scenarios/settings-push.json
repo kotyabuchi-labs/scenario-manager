@@ -181,6 +181,11 @@
             "target": "rpc:count_pending_push_deliveries",
             "aspect": "authorization",
             "layer": "integration"
+          },
+          {
+            "target": "rpc:enqueue_push_reminders",
+            "aspect": "authorization",
+            "layer": "integration"
           }
         ],
         "executions": [
@@ -241,6 +246,11 @@
           {
             "target": "rpc:count_pending_push_deliveries",
             "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:enqueue_push_reminders",
+            "aspect": "rls",
             "layer": "integration"
           }
         ],

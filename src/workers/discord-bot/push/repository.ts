@@ -7,6 +7,7 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
 import type { DiscordBotEnv } from '../env';
+import type { PushReminder } from './reminderMessage';
 
 type ClaimedRow =
   Database['public']['Functions']['claim_push_delivery']['Returns'][number];
@@ -33,6 +34,17 @@ const NOTIFICATION_COLUMNS = `
 /** 最初の1行。無ければ null */
 const firstOf = <T>(result: Result<T[]>): Result<T | null> =>
   result.success ? ok(result.data[0] ?? null) : result;
+
+/** リマインダーを、受け取る人のブラウザごとの送る予定に足す。同じ event_key は1人に1回しか足さない */
+export const enqueueReminders = (
+  env: DiscordBotEnv,
+  reminders: PushReminder[],
+) =>
+  toVoidResult(
+    createBotDbClient(env).rpc('enqueue_push_reminders', {
+      p_reminders: reminders,
+    }),
+  );
 
 /** いま送れる予定の数 */
 export const countPendingDeliveries = async (

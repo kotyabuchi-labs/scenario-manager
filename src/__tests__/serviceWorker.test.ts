@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { buildPushReminder } from '@/workers/discord-bot/push/reminderMessage';
+
+import type { Reminder } from '@/workers/discord-bot/notifications/types';
 
 const SOURCE = readFileSync(
   path.resolve(import.meta.dirname, '../../public/sw.js'),
@@ -21,6 +24,40 @@ const MESSAGE = {
   body: '「深海卓」への参加が承認されました',
   path: '/notifications/1/open',
 };
+
+const REMINDED_AT = new Date('2026-12-04T11:00:00Z');
+const reminderBase = {
+  key: 'key',
+  userId: 'u1',
+  session: {
+    game_session_id: 'gs1',
+    session_name: '深海卓',
+    session_phase: 'PREPARATION',
+    schedule_phase: 'CONFIRMED',
+    manager_ids: [],
+    rescheduled_at: null,
+    scenario: null,
+    keeper: null,
+  },
+} satisfies Partial<Reminder>;
+const block = {
+  game_schedule_time_block_id: 'b1',
+  session_id: 'gs1',
+  start_at: '2026-12-05T04:00:00Z',
+  end_at: '2026-12-05T09:00:00Z',
+};
+/** 4種類のリマインダー */
+const REMINDERS: [Reminder, Reminder, Reminder, Reminder] = [
+  { ...reminderBase, kind: 'SESSION_DAY_BEFORE', block },
+  { ...reminderBase, kind: 'SESSION_HOUR_BEFORE', block },
+  {
+    ...reminderBase,
+    kind: 'SCHEDULE_NOT_SUBMITTED',
+    submittedCount: 0,
+    totalCount: 1,
+  },
+  { ...reminderBase, kind: 'DATE_NOT_CONFIRMED', memberCount: 1 },
+];
 
 type Listener = (event: Record<string, unknown>) => void;
 type Client = {
@@ -76,10 +113,10 @@ const startWorker = ({
     posted,
     push: (json: () => unknown) => dispatch('push', { data: { json } }),
     pushEmpty: () => dispatch('push', { data: null }),
-    click: async () => {
+    click: async (path = MESSAGE.path) => {
       const close = vi.fn();
       await dispatch('notificationclick', {
-        notification: { close, data: { path: MESSAGE.path } },
+        notification: { close, data: { path } },
       });
       return close;
     },
@@ -175,4 +212,42 @@ describe('プッシュ通知の受け取り（public/sw.js）', () => {
     expect(close).toHaveBeenCalledOnce();
     expect(worker.openWindow).toHaveBeenCalledExactlyOnceWith(MESSAGE.path);
   });
+
+  it(
+    '画面を見ていても、リマインダーは OS の通知を出す',
+    { meta: { criteria: ['settings.push.reminder-while-viewing'] } },
+    async () => {
+      const worker = startWorker({
+        clients: [{ visibilityState: 'visible', isReplying: true }],
+      });
+      await worker.push(
+        () => buildPushReminder(REMINDERS[1], REMINDED_AT).payload,
+      );
+      expect(worker.posted).not.toHaveBeenCalled();
+      expect(worker.showNotification).toHaveBeenCalledOnce();
+    },
+  );
+
+  it(
+    'リマインダーを押すと、種類ごとに決めた画面を開く',
+    { meta: { criteria: ['settings.push.reminder-open'] } },
+    async () => {
+      const worker = startWorker();
+      for (const reminder of REMINDERS) {
+        const { payload } = buildPushReminder(reminder, REMINDED_AT);
+        await worker.push(() => payload);
+        expect(worker.showNotification).toHaveBeenLastCalledWith(
+          payload.title,
+          expect.objectContaining({ data: { path: payload.path } }),
+        );
+        await worker.click(payload.path);
+      }
+      expect(worker.openWindow.mock.calls).toEqual([
+        ['/sessions/gs1'],
+        ['/sessions/gs1'],
+        ['/sessions/gs1/schedule/availability'],
+        ['/sessions/gs1/schedule/confirm'],
+      ]);
+    },
+  );
 });

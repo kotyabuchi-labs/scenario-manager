@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92（ボード「アプリ設定」「プロフィール設定とアプリ設定（スマホ）」「プッシュ通知の状態と届く通知」の PC・スマホ）
-- 関連する計画: [push-notifications](../../docs/plans/push-notifications.md)
+- 関連する計画: push-notifications（8950e10e）
 
 ## 1. 目的
 
@@ -155,7 +155,11 @@
 - id: settings.push.while-viewing
   kind: behavior
   status: active
-  statement: サイトの画面を見ている間に通知が届くと、ヘッダーの通知のバッジに増えた未読の件数が表示され、Safari と iPhone・iPad を除いて OS の通知は出ない
+  statement: サイトの画面を見ている間に、ヘッダーの通知と同じ出来事の通知が届くと、ヘッダーの通知のバッジに増えた未読の件数が表示され、Safari と iPhone・iPad を除いて OS の通知は出ない
+- id: settings.push.reminder-while-viewing
+  kind: behavior
+  status: active
+  statement: サイトの画面を見ている間でも、リマインダーの時刻に OS の通知が出る
 - id: settings.push.logout-stops
   kind: behavior
   status: active
@@ -208,7 +212,7 @@
 - id: settings.push.while-viewing-announced
   kind: constraint
   status: active
-  statement: サイトの画面を見ている間にプッシュ通知が届くと、新しい通知が届いたことが支援技術に伝わる
+  statement: サイトの画面を見ている間にヘッダーの通知と同じ出来事のプッシュ通知が届くと、新しい通知が届いたことが支援技術に伝わる
 ```
 
 ## 9. 決定事項
@@ -236,8 +240,8 @@
   reason: ユーザーの指示（2027-01-01）。iPhone の通知にはホーム画面のアプリのアイコンが使われるため、そこをそろえないと同じにならない
 - id: settings.decision.push-not-while-viewing
   status: accepted
-  decision: サイトを見ている間は OS の通知を出さず、ヘッダーの件数を増やす。Safari と iPhone・iPad では、見ている間も出す
-  reason: 見ている画面の中で気づけるので、二重に知らせない。Safari と iOS は、届いたのに通知を出さないことが続くと受け取りの登録を取り消すため、出さざるをえない
+  decision: サイトを見ている間は OS の通知を出さず、ヘッダーの件数を増やす。Safari と iPhone・iPad では、見ている間も出す。リマインダーは、どのブラウザでも見ている間も出す
+  reason: 見ている画面の中で気づけるので、二重に知らせない。Safari と iOS は、届いたのに通知を出さないことが続くと受け取りの登録を取り消すため、出さざるをえない。リマインダーはヘッダーの通知に行が無く、件数が増えないので、出さないと気づけない
 ```
 
 ## 10. 未決定事項

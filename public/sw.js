@@ -58,9 +58,12 @@ const isShownByViewer = async () => {
   return replies.includes(true);
 };
 
+/** ヘッダーの通知に行があるか。リマインダーには無く、画面の件数では気づけない */
+const isInHeader = (path) => path.startsWith(FALLBACK_MESSAGE.path);
+
 const receive = async (event) => {
   const { title, body, path } = readMessage(event);
-  const isShown = await isShownByViewer();
+  const isShown = isInHeader(path) && (await isShownByViewer());
   if (isShown && !mustAlwaysShow()) return;
   await self.registration.showNotification(title, {
     body,

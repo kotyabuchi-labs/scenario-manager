@@ -1099,6 +1099,14 @@ export const NOTIFICATION_CASES: Readonly<
     ...USER_ROW_SESSION,
     feedback: { vote: false, officialComment: true },
   },
+  'push-reminder-start': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'push-reminder-schedule': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
   'push-delivery-enqueue-failure': {
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,

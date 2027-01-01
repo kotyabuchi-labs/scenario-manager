@@ -1,8 +1,11 @@
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 
 import worker, { PushSender } from '../../index';
+import { HOUR_MS } from '../../notifications/constants';
+import { toJstDateKey } from '../../notifications/format';
 import { EVERY_MINUTE_CRON } from '../../schedules';
 
 import {
@@ -17,6 +20,7 @@ import {
 } from '@/__tests__/helpers/integrationFixture';
 import { createPushBrowser } from '@/__tests__/helpers/pushBrowser';
 import { Constants } from '@/db/types';
+import { parseJstInput } from '@/lib/dateTime';
 
 import type {
   NotificationIntegrationFixture,
@@ -46,6 +50,7 @@ vi.mock('@/lib/webPush/vapidPublicKey', async () => {
 const RUN = 'function:src/workers/discord-bot/index.ts#default/scheduled';
 const DELIVER =
   'function:src/workers/discord-bot/index.ts#PushSender/deliverNext';
+const REMINDER_RPC = 'rpc:enqueue_push_reminders';
 const CLAIM_RPC = 'rpc:claim_push_delivery';
 const COUNT_RPC = 'rpc:count_pending_push_deliveries';
 const EXECUTION_CONTEXT = {
@@ -53,6 +58,8 @@ const EXECUTION_CONTEXT = {
   passThroughOnException: () => {},
   props: {},
 };
+/** リマインダーの Cron（wrangler.jsonc の triggers.crons） */
+const NOTIFICATION_CRON = '*/10 * * * *';
 const DISCORD_ID = '900000000000000011';
 
 const messageSchema = z.strictObject({
@@ -76,6 +83,8 @@ const withBrowsers = async (
     network: ReturnType<typeof installDiscordBotNetwork>;
     /** 1分ごとの処理を1回動かす */
     runBot: () => Promise<void>;
+    /** リマインダーの処理を、その時刻に2つ同時に動かす */
+    runReminders: (now: Date) => Promise<void>;
     /** 前に呼んでから OS の通知が届いたブラウザと、その中身 */
     takeShown: () => ({ browser: string } & z.infer<typeof messageSchema>)[];
     /** GM あての通知を作り、その ID を返す */
@@ -99,6 +108,11 @@ const withBrowsers = async (
   });
   loopback.deliverNext = () =>
     new PushSender(EXECUTION_CONTEXT, network.env).deliverNext();
+  const runCron = (cron: string, now: Date) =>
+    worker.scheduled(
+      { cron, scheduledTime: now.getTime(), noRetry: () => {} },
+      network.env,
+    );
   try {
     const registered = await admin.from('push_subscriptions').insert(
       [...browsers].map(([endpoint, { name, keys }]) => ({
@@ -113,17 +127,15 @@ const withBrowsers = async (
       network,
       runBot: () => {
         const now = new Date();
-        return runBotAt(now, () =>
-          worker.scheduled(
-            {
-              cron: EVERY_MINUTE_CRON,
-              scheduledTime: now.getTime(),
-              noRetry: () => {},
-            },
-            network.env,
-          ),
-        );
+        return runBotAt(now, () => runCron(EVERY_MINUTE_CRON, now));
       },
+      runReminders: (now) =>
+        runBotAt(now, async () => {
+          await Promise.all([
+            runCron(NOTIFICATION_CRON, now),
+            runCron(NOTIFICATION_CRON, now),
+          ]);
+        }),
       takeShown: () =>
         network
           .takePushed()
@@ -502,6 +514,147 @@ describe.sequential('プッシュ通知を送る', () => {
             },
           );
           completeIntegrationCheck(evidence, RUN, 'atomicity');
+        },
+      );
+    },
+  );
+
+  test(
+    'Discord の DM を受け取らない人にも、セッションの開始の前日と1時間前に1回ずつ届き、オフにした種類は届かない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'push-reminder-start',
+          variant: 'keeper-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'keeper-only' }],
+        async (fixture, evidence) => {
+          const startAt = fixture.session.timeBlock?.startAt;
+          if (isNil(startAt)) throw new Error('確定した日程がありません');
+          const start = Date.parse(startAt);
+          await withBrowsers(
+            fixture,
+            async ({ admin, network, runBot, runReminders, takeShown }) => {
+              const optedOut = await admin
+                .from('notification_opt_outs')
+                .insert({
+                  user_id: userIdOf(fixture, 'confirmed-player'),
+                  channel: 'WEB_PUSH',
+                  kind: 'SESSION_DAY_BEFORE',
+                });
+              expect(optedOut.error).toBeNull();
+
+              const dayBefore = new Date(start - 23 * HOUR_MS);
+              await runReminders(dayBefore);
+              await runBot();
+              const first = takeShown();
+              expect(first.map(({ browser }) => browser)).toEqual([
+                'pc',
+                'phone',
+              ]);
+              for (const { title, body, path } of first) {
+                expect(title).toBe('セッションの開始');
+                expect(body).toContain('の開始が近づいています\n');
+                expect(path).toBe(`/sessions/${fixture.session.sessionId}`);
+              }
+              await runReminders(dayBefore);
+              await runBot();
+              expect(takeShown()).toEqual([]);
+
+              await runReminders(new Date(start - HOUR_MS / 2));
+              await runBot();
+              const second = takeShown();
+              expect(second.map(({ browser }) => browser)).toEqual([
+                'pc',
+                'phone',
+                'player',
+              ]);
+              for (const { body } of second)
+                expect(body).toMatch(/^まもなく「.+」が始まります\n/);
+              expect(network.takeDelivered()).toEqual([]);
+            },
+          );
+          completeIntegrationCheck(evidence, RUN, 'persist');
+          completeIntegrationCheck(evidence, REMINDER_RPC, 'persist');
+          completeIntegrationCheck(evidence, REMINDER_RPC, 'atomicity');
+        },
+        { session: { scheduleConfirmed: true } },
+      );
+    },
+  );
+
+  test(
+    'Discord の DM を受け取らない人にも、20時台にスケジュールの未提出と日程の確定待ちが届く',
+    {
+      meta: {
+        ledger: {
+          caseId: 'push-reminder-schedule',
+          variant: 'keeper-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'keeper-only' }],
+        async (fixture, evidence) => {
+          const { sessionId } = fixture.session;
+          // 送る期限はその日の終わりなので、今日の20時台にする
+          const now = parseJstInput(`${toJstDateKey(new Date())}T20:05:00`);
+          await withBrowsers(
+            fixture,
+            async ({ admin, network, runBot, runReminders, takeShown }) => {
+              await runReminders(now);
+              await runBot();
+              const missing = takeShown();
+              expect(missing.map(({ browser }) => browser)).toEqual([
+                'pc',
+                'phone',
+                'player',
+              ]);
+              for (const { title, path } of missing) {
+                expect(title).toBe('スケジュール');
+                expect(path).toBe(
+                  `/sessions/${sessionId}/schedule/availability`,
+                );
+              }
+
+              const submitted = await admin
+                .from('session_availability_time_blocks')
+                .insert(
+                  (['keeper-only', 'confirmed-player'] as const).map(
+                    (kind) => ({
+                      availability_time_block_id: ulid(),
+                      session_id: sessionId,
+                      user_id: userIdOf(fixture, kind),
+                      start_at: '2027-02-01T11:00:00Z',
+                      end_at: '2027-02-01T14:00:00Z',
+                    }),
+                  ),
+                );
+              expect(submitted.error).toBeNull();
+              await runReminders(now);
+              await runBot();
+              const ready = takeShown();
+              expect(ready.map(({ browser }) => browser)).toEqual([
+                'pc',
+                'phone',
+              ]);
+              for (const { title, path } of ready) {
+                expect(title).toBe('日程');
+                expect(path).toBe(`/sessions/${sessionId}/schedule/confirm`);
+              }
+              expect(network.takeDelivered()).toEqual([]);
+            },
+          );
+          completeIntegrationCheck(evidence, RUN, 'persist');
         },
       );
     },

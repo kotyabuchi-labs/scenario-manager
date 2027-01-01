@@ -55,6 +55,25 @@ type UserRow = Pick<
   notification_opt_outs: { kind: OptOutKind }[];
 };
 
+/** 1人に送るリマインダー1件。Discord の DM とプッシュ通知の両方が、ここから文を作る */
+type Reminder = {
+  /** 二重送信防止用の一意キー */
+  key: string;
+  userId: string;
+  session: SessionRow;
+} & (
+  | {
+      kind: 'SESSION_DAY_BEFORE' | 'SESSION_HOUR_BEFORE';
+      block: ScheduleBlockRow;
+    }
+  | {
+      kind: 'SCHEDULE_NOT_SUBMITTED';
+      submittedCount: number;
+      totalCount: number;
+    }
+  | { kind: 'DATE_NOT_CONFIRMED'; memberCount: number }
+);
+
 /** 通知の宛先 */
 type NotificationTarget =
   | { kind: 'channel'; channelId: string }
@@ -74,6 +93,7 @@ export type {
   NotificationJob,
   NotificationTarget,
   ParticipantRow,
+  Reminder,
   ScenarioRow,
   ScheduleBlockRow,
   SessionRow,

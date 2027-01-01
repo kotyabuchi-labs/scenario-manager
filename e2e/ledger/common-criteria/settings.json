@@ -6178,6 +6178,122 @@
     ]
   },
   {
+    "target": "rpc:enqueue_push_reminders",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "Bot だけが呼び、画面から呼ぶ操作ではない",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "1つの文ですべての予定を足し、途中の状態が残らない",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、実行の権限だけで動く",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-permission",
+            "expectation": "匿名とログイン中の利用者の呼び出しは、42501 で拒否する",
+            "evidence": [
+              {
+                "case": "settings-push-guest-deny",
+                "variants": ["anonymous"]
+              },
+              {
+                "case": "settings-push-own-only",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "予定を足すだけで、失敗後の後片付けをしない",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "bot-push-reminder-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "受け取るかの確認と追加を1つの文で行い、別に確かめる処理が無い",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "concurrent",
+            "expectation": "同時に呼んでも、同じリマインダーを2回足さない",
+            "evidence": [
+              {
+                "case": "push-reminder-start",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "notApplicable": {
+          "reason": "Bot だけが呼び、利用者への応答が無い",
+          "reference": "src/workers/discord-bot/notifications/run.ts"
+        }
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数が失敗したら、足せた扱いにせず、次の回でやり直す",
+            "evidence": [
+              {
+                "unit": "bot-push-reminder-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "オンにしたブラウザが無ければ、足す予定が無いのは正常な結果",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      }
+    ]
+  },
+  {
     "target": "rpc:claim_push_delivery",
     "criteria": [
       {
