@@ -135,6 +135,7 @@ claude-code-action は Claude の出力を隠すため、失敗の理由はア�
 
 - `api_error_status` が 401 / 403: WIF の設定（ルールの条件、Variables の4つ）を疑う
 - 404: モデル名（`CLAUDE_ISSUE_MODEL`）や、ワークスペースで使えるモデルを疑う
+- 400 で `Credit balance is too low`: WIF のルールがある組織の API クレジット残高が足りない。Console の Billing で残高を確かめる
 
 ## 費用の目安
 
