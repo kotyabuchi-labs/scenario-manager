@@ -4650,6 +4650,176 @@
           "reference": "src/components/elements/modal/modal.tsx"
         }
       ]
+    },
+    {
+      "base": "81c57f4ba709fb374058e211beae3cadceb9c2f4",
+      "policy": [
+        {
+          "deltaId": "0db50e9227e20722309501bdc7ac0e26e3efdb558f110298d3ac6781a84a1dca",
+          "reason": "基本情報の競合では、再読み込みを頼む代わりに入力を保って「最新の内容を読み込む」を出す形に変えたので、1つの約束を基本情報（info-conflict）とフェーズ・完了（phase-conflict）の2つに分けて置き換えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md の sessions.detail.error.info-conflict"
+        },
+        {
+          "deltaId": "1524950e755bc2db0f55db8f711c82029071a634a707428ed7fde59f79c0f5ec",
+          "reason": "失敗の文を「〜できませんでした」と起きたことだけにしたので、「時間をおいて」と勧める文の約束を、新しい文の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.error-message-policy"
+        },
+        {
+          "deltaId": "19d0f1ad163797714f8ddb2e24ecf5a50a8d0eb329fbc6805e2844b0ff31a780",
+          "reason": "プレイ済みは「押すたびに反転」から「プレイ済み・そうでないの指定」に変え、Action を togglePlayedForCurrentUserAction から setPlayedForCurrentUserAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
+        },
+        {
+          "deltaId": "222357606b9b590cfb9231b24aea96e0f47bce28642cfa5d59ede3dac575fed4",
+          "reason": "結果が分からないときに利用者に確かめてもらう約束をやめ、アプリが裏で確かめる約束（common.error.answer-lost-ui）に置き換えた",
+          "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
+        },
+        {
+          "deltaId": "289167cc0ca4fdde2eeddd5d02ace5a4e09d0c8dbcf1f01d2f6c8697be165d29",
+          "reason": "失敗の文を「〜できませんでした」と起きたことだけにしたので、「時間をおいて」と勧める文の約束を、新しい文の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.error-message-policy"
+        },
+        {
+          "deltaId": "4157d1a0ef66d2f7ac5e805c0461766369131ad0997e5e8b3bbccdab4701fb5c",
+          "reason": "投票は「押すたびに反転」から「投票した・していないの指定」に変え、Action を toggleVoteAction から setVoteAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.vote-target-state"
+        },
+        {
+          "deltaId": "42080ed3c151c9fe169c96da778888020eb1e62c1db1cda00e596c4019396475",
+          "reason": "シナリオの登録は、画面が決めた ID で送り、同じ ID の送り直しでは行を増やさずに成功を返す形にしたので、期待の文を直した。確かめる範囲は狭めていない",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "43c4b007b275f555ce5d1bda92bb9b3a83722dca04b778ae7b8ad503bd9969ea",
+          "reason": "失敗の文を「〜できませんでした」と起きたことだけにしたので、「時間をおいて」と勧める文の約束を、新しい文の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.error-message-policy"
+        },
+        {
+          "deltaId": "50f6d271346d53be4fd4df369a5d15b35f1c0e433808366fdb00d7f4bc2d92fc",
+          "reason": "投票は「押すたびに反転」から「投票した・していないの指定」に変え、Action を toggleVoteAction から setVoteAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.vote-target-state"
+        },
+        {
+          "deltaId": "55b8e618e4e918c7bfec735e72c7a7c7fffea6923c37be9a6e2fe9dcf4397fca",
+          "reason": "プレイ済みは「押すたびに反転」から「プレイ済み・そうでないの指定」に変え、Action を togglePlayedForCurrentUserAction から setPlayedForCurrentUserAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
+        },
+        {
+          "deltaId": "565926dac42d470ad412e2195856ce5cb2987232c4ac10b55005dcdb96f90174",
+          "reason": "投票は「押すたびに反転」から「投票した・していないの指定」に変え、Action を toggleVoteAction から setVoteAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.vote-target-state"
+        },
+        {
+          "deltaId": "57ad4e38dda9bd311cbba57f4fc61ad1f4029a540c0886d4d4cceebb7e9004d7",
+          "reason": "投票は「押すたびに反転」から「投票した・していないの指定」に変え、Action を toggleVoteAction から setVoteAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.vote-target-state"
+        },
+        {
+          "deltaId": "60120d991fde6aef1650d0df6324fdd689fe0c87fe15e7e8a97041546b1a7fc1",
+          "reason": "プレイ済みは「押すたびに反転」から「プレイ済み・そうでないの指定」に変え、Action を togglePlayedForCurrentUserAction から setPlayedForCurrentUserAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
+        },
+        {
+          "deltaId": "669fd55ae5d7f20df816cc89c6d8e2127c62b1206512e8d18690627bcf937244",
+          "reason": "失敗の文を「〜できませんでした」と起きたことだけにしたので、「時間をおいて」と勧める文の約束を、新しい文の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.error-message-policy"
+        },
+        {
+          "deltaId": "686e0b186ae032e447e900f4c113f48780f70c3be93a11be4a4011dc29c8e0a4",
+          "reason": "投票は「押すたびに反転」から「投票した・していないの指定」に変え、Action を toggleVoteAction から setVoteAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.vote-target-state"
+        },
+        {
+          "deltaId": "6d0bf14a561153ca7f04eadcf6f92b5ffd07b25e40aa5e59e7d085077cd5f26a",
+          "reason": "プレイ済みは「押すたびに反転」から「プレイ済み・そうでないの指定」に変え、Action を togglePlayedForCurrentUserAction から setPlayedForCurrentUserAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
+        },
+        {
+          "deltaId": "6de7d71bcff0b8a548550171cd6bdcafa16c5ac9c2a3b34cf15b33001a49d6af",
+          "reason": "プレイ済みは「押すたびに反転」から「プレイ済み・そうでないの指定」に変え、Action を togglePlayedForCurrentUserAction から setPlayedForCurrentUserAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
+        },
+        {
+          "deltaId": "731f52954a3140c936cc6e0ff3c75591a527a315a30e922c6211be79ebec4d07",
+          "reason": "上限に達したときの文を、上限といつまた送れるかを書く形に変えたので、古い文の約束を新しい文の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.error-message-policy"
+        },
+        {
+          "deltaId": "7825de0d56b9cf6b51b32decfa9d1ec00264bf8c1237906c6457f2fa09c2a674",
+          "reason": "投票は「押すたびに反転」から「投票した・していないの指定」に変え、Action を toggleVoteAction から setVoteAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.vote-target-state"
+        },
+        {
+          "deltaId": "a5a36c5c240ce8a82b843c3d1d0fcc5f265240dfcf6625089d8040f068d324c2",
+          "reason": "削除の結果が分からないときに利用者に確かめてもらう約束をやめ、裏で送り直して成否を決める約束（feedback.error.answer-lost と no-answer）に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.error.answer-lost"
+        },
+        {
+          "deltaId": "ab565e56f1467007c1f12cf25dbbf4e1151f77d5105e07daba415d92c4bb3faa",
+          "reason": "上限に達したときの文を、上限といつまた送れるかを書く形に変えたので、古い文の約束を新しい文の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.error-message-policy"
+        },
+        {
+          "deltaId": "aee3f004ffbf0301ac06d77328fefa47236330fda56ec6a2bc3dbb52a13bd049",
+          "reason": "投票は「押すたびに反転」から「投票した・していないの指定」に変え、Action を toggleVoteAction から setVoteAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.vote-target-state"
+        },
+        {
+          "deltaId": "b4bb03eaf4221f47ff4a28ba7fb797d8775134f5cde2254dfce32d8498f1ae35",
+          "reason": "シナリオの登録は、画面が決めた ID で送り、同じ ID の送り直しでは行を増やさずに成功を返す形にしたので、期待の文を直した。確かめる範囲は狭めていない",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "b9ad9dcd93832115640b589b8a5505aa71296c25d073da312e0107ce7a32e8af",
+          "reason": "失敗の文を「〜できませんでした」と起きたことだけにしたので、「時間をおいて」と勧める文の約束を、新しい文の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.error-message-policy"
+        },
+        {
+          "deltaId": "bbcf9c141f3232e19e96a097a7c7e5d3198ef2940763c2966acab59242f24223",
+          "reason": "投票は「押すたびに反転」から「投票した・していないの指定」に変え、Action を toggleVoteAction から setVoteAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.vote-target-state"
+        },
+        {
+          "deltaId": "c13e255cc45e680c3be9f7dd306d0ca26dc695732a09d43bd46a2fcbd61a04d1",
+          "reason": "プレイ済みは「押すたびに反転」から「プレイ済み・そうでないの指定」に変え、Action を togglePlayedForCurrentUserAction から setPlayedForCurrentUserAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
+        },
+        {
+          "deltaId": "c87f59a5674d3d6a79b5a0912d6b4c8ebd0b40600458ae0af93cf8608258f9f2",
+          "reason": "削除の結果が分からないときに利用者に確かめてもらう約束をやめ、裏で送り直して成否を決める約束（feedback.error.answer-lost と no-answer）に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.error.answer-lost"
+        },
+        {
+          "deltaId": "c98df7b85fb03847abe0887be986225f32d6380338f3d2c9e1163e4f1113c73c",
+          "reason": "シナリオの登録は、画面が決めた ID で送り、同じ ID の送り直しでは行を増やさずに成功を返す形にしたので、期待の文を直した。確かめる範囲は狭めていない",
+          "reference": ".claude/requirements/requirements-scenarios-new.md"
+        },
+        {
+          "deltaId": "d94d50913eec4a43a5c1c78c46470f3dd00d183d01d6996117cff9809cc17dd9",
+          "reason": "失敗の文を「〜できませんでした」と起きたことだけにしたので、「時間をおいて」と勧める文の約束を、新しい文の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.error-message-policy"
+        },
+        {
+          "deltaId": "e03627c1235c7ddfde0ea1d31467126885912af191d78461dd73d6a18593fd15",
+          "reason": "プレイ済みは「押すたびに反転」から「プレイ済み・そうでないの指定」に変え、Action を togglePlayedForCurrentUserAction から setPlayedForCurrentUserAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
+        },
+        {
+          "deltaId": "ec06992b8c1ec4cbf5e06feec2ad751bb2e28249a12ad071497b0e1f58116711",
+          "reason": "投票は「押すたびに反転」から「投票した・していないの指定」に変え、Action を toggleVoteAction から setVoteAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.vote-target-state"
+        },
+        {
+          "deltaId": "f1c4e402771b92bab245a34ff10895d1b78ab515845144ff5fe25112f5501e28",
+          "reason": "上限に達したときの文を、上限といつまた送れるかを書く形に変えたので、古い文の約束を新しい文の約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.decision.error-message-policy"
+        },
+        {
+          "deltaId": "fc15e34ae1ad5e848b6d5b866bf8d8ad4fa7d68cebe09448fc9f250fdbeab48d",
+          "reason": "プレイ済みは「押すたびに反転」から「プレイ済み・そうでないの指定」に変え、Action を togglePlayedForCurrentUserAction から setPlayedForCurrentUserAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
+          "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
+        }
+      ]
     }
   ]
 }

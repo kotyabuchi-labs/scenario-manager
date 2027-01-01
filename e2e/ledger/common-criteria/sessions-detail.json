@@ -6881,5 +6881,33 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx"
     }
+  },
+  {
+    "target": "surface:524d209325549d6c2b23c5098ba40ae9ca2499c65d43c125fb1c587dade0086d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx"
+    }
+  },
+  {
+    "target": "surface:18d069cfc9486d169d0178ead8b79b44f00cee92a6e873d7cbe8ce0a40c566b8",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:a3a1b8af1655c0f54a73a554207276c89e39813c83b23a43b71dd68f3593dff2",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx"
+    }
+  },
+  {
+    "target": "surface:a8dc6543ef31574a7d070e054689d9366579f6abaa5ee6cca72f61144862a825",
+    "exempt": {
+      "reason": "編集を閉じてページを読み直すだけで、更新は送らない。読み直しの失敗はページの入口が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.tsx"
+    }
   }
 ]
