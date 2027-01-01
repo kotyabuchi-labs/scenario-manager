@@ -10,10 +10,7 @@ import {
   revokeMemberPermission,
   sendChannelMessage,
 } from '../../discordApi';
-import {
-  CHANNEL_MAINTENANCE_CRON,
-  REQUESTED_DELETION_CRON,
-} from '../../schedules';
+import { CHANNEL_MAINTENANCE_CRON, EVERY_MINUTE_CRON } from '../../schedules';
 import { memberOverwrite } from '../access';
 import { MAX_SUBREQUESTS } from '../budget';
 import { DELETE_GRACE_MS } from '../deletion';
@@ -1031,6 +1028,6 @@ describe('Cron 設定', () => {
       'utf8',
     );
     expect(config).toContain(`"${CHANNEL_MAINTENANCE_CRON}"`);
-    expect(config).toContain(`"${REQUESTED_DELETION_CRON}"`);
+    expect(config).toContain(`"${EVERY_MINUTE_CRON}"`);
   });
 });

@@ -1,0 +1,469 @@
+[
+  {
+    "scenarioId": "settings-push",
+    "title": "アプリ設定のプッシュ通知",
+    "cases": [
+      {
+        "caseId": "settings-push-per-browser",
+        "title": "オンにしたブラウザだけが、アプリ設定を開き直してもオンのまま表示される",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "surface:3d46a5ce4e25b99a38b75fa6510b4b2b6819e71acd561ab226c7d0d4de14e594",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.per-browser", "settings.push.persists"]
+      },
+      {
+        "caseId": "settings-push-kind-persists",
+        "title": "種類の設定は、開き直しても、オフにしてから戻しても、別のブラウザでも、最後に保存した状態で表示される",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "surface:3d46a5ce4e25b99a38b75fa6510b4b2b6819e71acd561ab226c7d0d4de14e594",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.kind-persists"]
+      },
+      {
+        "caseId": "settings-push-save",
+        "title": "オンにしたブラウザだけが本人の届け先になり、オフにするとそのブラウザだけが外れる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#enablePush",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#disablePush",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:save_push_subscription",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:delete_push_subscription",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:has_push_subscription",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "settings-push-guest-deny",
+        "title": "未ログインでは届け先を読むことも変えることもできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#enablePush",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#disablePush",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:save_push_subscription",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:delete_push_subscription",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:has_push_subscription",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:claim_push_delivery",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:count_pending_push_deliveries",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:enqueue_push_reminders",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.own-only"]
+      },
+      {
+        "caseId": "settings-push-own-only",
+        "title": "他人の届け先は読むことも変えることもできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#enablePush",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#disablePush",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:save_push_subscription",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:delete_push_subscription",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:has_push_subscription",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:claim_push_delivery",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:count_pending_push_deliveries",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:enqueue_push_reminders",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.own-only"]
+      },
+      {
+        "caseId": "settings-push-one-owner",
+        "title": "同じブラウザで別の利用者がオンにすると、届け先はその利用者だけのものになる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#enablePush",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:save_push_subscription",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.one-owner"]
+      },
+      {
+        "caseId": "settings-push-invalid",
+        "title": "ブラウザが返す形でない届け先では保存できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#enablePush",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:save_push_subscription",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "settings-push-kind-save",
+        "title": "種類を切り替えると、Discord DM通知の設定を変えずに、本人のその種類だけが保存される",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#updatePushKind",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "settings-push-kind-guest-deny",
+        "title": "未ログインでは種類ごとの設定を読むことも変えることもできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#updatePushKind",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.own-only"]
+      },
+      {
+        "caseId": "settings-push-kind-own-only",
+        "title": "他人の種類ごとの設定は読むことも変えることもできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#updatePushKind",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.own-only"]
+      },
+      {
+        "caseId": "settings-push-kind-invalid",
+        "title": "決まっていない種類や値では保存できない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/pushActions.ts#updatePushKind",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

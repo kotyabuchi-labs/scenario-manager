@@ -37,7 +37,7 @@ test(
 
     // 認証も消えているので、開き直してもログインの案内になる。
     // 同じ文言が画面の中にもあるので、自動で開く案内のダイアログの中で確かめる
-    await settings.goto();
+    await page.goto('/settings');
     await expect(
       page
         .getByRole('dialog', { name: 'ログイン / 新規登録', exact: true })

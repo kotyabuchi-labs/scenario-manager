@@ -136,10 +136,14 @@
   status: accepted
   decision: 「保存期間」に、運営者が削除したフィードバックの内容と削除の理由を、削除から1年間保存すると書く
   reason: 運営が削除した投稿の文面を記録として残すため（requirements-feedback.md の feedback.decision.deletion-log。2026-12-31 のユーザーの承認）。書かないと、消えたはずの内容を持ち続けることが利用者に分からない
+- id: privacy.decision.push-provider
+  status: accepted
+  decision: プッシュ通知の配信で使うブラウザの提供元を「外部サービスの利用」に、送信先の URL と鍵を「取得する情報」に、残す期間を「保存期間」に書く
+  reason: 送信先はブラウザごとに決まり、運営者は選べないが、送信の事実と相手は利用者に分かるようにするため。内容は暗号化するので、提供元は読めない（requirements-settings-push.md）
 - id: privacy.decision.no-cookie-banner
   status: accepted
   decision: Cookie の同意の画面は置かず、使う目的と外部への送信をプライバシーポリシーで示す
-  reason: Cookie とブラウザーの保存領域は、ログインと表示の設定と、ログインが切れたときの入力を本人に戻すこと（requirements-common-login-expired.md）だけに使い、広告やアクセス解析の送信が無いため。日本の外部送信規律は、対象になる送信でも通知・公表・同意・オプトアウトのどれかを求めるもので、同意だけを求めてはいない（総務省の外部送信規律の FAQ、2026-12-25 に確認）。アクセス解析や広告を足すときは、公表する項目と同意の要否を見直す
+  reason: Cookie とブラウザーの保存領域は、ログインと表示の設定と、ログインが切れたときの入力を本人に戻すこと（requirements-common-login-expired.md）と、プッシュ通知をオンにしたブラウザの判別（requirements-settings-push.md）だけに使い、広告やアクセス解析の送信が無いため。日本の外部送信規律は、対象になる送信でも通知・公表・同意・オプトアウトのどれかを求めるもので、同意だけを求めてはいない（総務省の外部送信規律の FAQ、2026-12-25 に確認）。アクセス解析や広告を足すときは、公表する項目と同意の要否を見直す
 - id: privacy.decision.operator-on-request
   status: accepted
   decision: 運営者の氏名と住所はページに載せず、請求に応じて遅滞なく回答すると書く

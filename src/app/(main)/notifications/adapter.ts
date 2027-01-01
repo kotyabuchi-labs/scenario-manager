@@ -44,6 +44,22 @@ export const listNotifications = async (userId: string, limit?: number) => {
   return ok(data);
 };
 
+/** 本人あての1件。本人の行が無ければ（他人の通知・存在しない ID）null。 */
+export const findNotification = async (
+  userId: string,
+  notificationId: string,
+) => {
+  const supabase = await createDbClient();
+  const { data, error } = await supabase
+    .from('notifications')
+    .select(NOTIFICATION_SELECT)
+    .eq('recipient_id', userId)
+    .eq('notification_id', notificationId)
+    .maybeSingle();
+  if (!isNil(error)) return err(new Error(error.message));
+  return ok(data);
+};
+
 /** 本人あての未読の件数。 */
 export const countUnread = async (userId: string): Promise<Result<number>> => {
   const supabase = await createDbClient();

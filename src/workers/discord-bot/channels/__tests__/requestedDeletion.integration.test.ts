@@ -4,10 +4,7 @@ import { describe, expect, type TestContext, test, vi } from 'vitest';
 
 import worker, { SessionChannelsService } from '../../index';
 import { routeInteraction } from '../../interactions';
-import {
-  CHANNEL_MAINTENANCE_CRON,
-  REQUESTED_DELETION_CRON,
-} from '../../schedules';
+import { CHANNEL_MAINTENANCE_CRON, EVERY_MINUTE_CRON } from '../../schedules';
 
 import { waitUntil } from 'cloudflare:workers';
 import {
@@ -423,11 +420,11 @@ describe.sequential('頼まれた Discord のチャンネルの削除', () => {
           expect(await countSyncs()).toBe(0);
 
           const before = network.channels().length;
-          await runCron(REQUESTED_DELETION_CRON);
+          await runCron(EVERY_MINUTE_CRON);
           const between = network.channels().length;
           expect(between).toBeLessThan(before);
           expect(await readRecords()).toHaveLength(1);
-          await runCron(REQUESTED_DELETION_CRON);
+          await runCron(EVERY_MINUTE_CRON);
           expect(await readRecords()).toEqual([]);
           const names = network.channels().map(({ name }) => name);
           expect(names.filter((name) => name.startsWith('部屋'))).toEqual([]);

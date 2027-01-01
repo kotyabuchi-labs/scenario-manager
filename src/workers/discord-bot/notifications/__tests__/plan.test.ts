@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   planNewScenarioNotifications,
+  planReminderDms,
   planScheduleReminders,
-  planUpcomingSessionNotifications,
+  planUpcomingSessionReminders,
 } from '../plan';
 
 import type {
@@ -125,6 +126,28 @@ const optedOut = (userId: string, kind: DmKind): UserRow => ({
   notification_opt_outs: [{ kind }],
 });
 
+type DmSettings = { users: UserRow[]; appBaseUrl: string };
+const planUpcomingDms = ({
+  users,
+  appBaseUrl,
+  ...rows
+}: Parameters<typeof planUpcomingSessionReminders>[0] & DmSettings) =>
+  planReminderDms({
+    reminders: planUpcomingSessionReminders(rows),
+    users,
+    appBaseUrl,
+  });
+const planScheduleDms = ({
+  users,
+  appBaseUrl,
+  ...rows
+}: Parameters<typeof planScheduleReminders>[0] & DmSettings) =>
+  planReminderDms({
+    reminders: planScheduleReminders(rows),
+    users,
+    appBaseUrl,
+  });
+
 describe('planNewScenarioNotifications', () => {
   it('通知先を設定したサーバーへ新着シナリオを投稿する', () => {
     const jobs = planNewScenarioNotifications({
@@ -171,7 +194,7 @@ describe('planNewScenarioNotifications', () => {
   });
 });
 
-describe('planUpcomingSessionNotifications', () => {
+describe('開始が近いことを知らせる DM', () => {
   const now = new Date('2026-12-19T01:00:00Z'); // 10:00 JST
   const block = (startAt: string) => ({
     game_schedule_time_block_id: 'b1',
@@ -204,7 +227,7 @@ describe('planUpcomingSessionNotifications', () => {
     () => {
       const recipients = ['d-gm', 'd-pl1', 'd-spectator'];
       const notify = (startAt: string) =>
-        planUpcomingSessionNotifications({ ...base, blocks: [block(startAt)] });
+        planUpcomingDms({ ...base, blocks: [block(startAt)] });
 
       const day = notify('2026-12-19T11:00:00Z');
       expect(day.map(({ key }) => key)).toEqual([
@@ -239,7 +262,7 @@ describe('planUpcomingSessionNotifications', () => {
     { meta: { criteria: ['settings.dm.kind-delivery'] } },
     () => {
       const recipientsWithout = (kind: DmKind, startAt: string) =>
-        planUpcomingSessionNotifications({
+        planUpcomingDms({
           ...base,
           participants: [member('u-pl1'), member('u-pl2')],
           users: [optedOut('u-pl1', kind), dmUser('u-pl2', 'd-pl2')],
@@ -267,20 +290,20 @@ describe('planUpcomingSessionNotifications', () => {
 
   it('開始済み・24時間より先・中止・日程未確定は通知しない', () => {
     expect(
-      planUpcomingSessionNotifications({
+      planUpcomingDms({
         ...base,
         blocks: [block('2026-12-19T00:59:00Z'), block('2026-12-20T01:00:01Z')],
       }),
     ).toEqual([]);
     expect(
-      planUpcomingSessionNotifications({
+      planUpcomingDms({
         ...base,
         sessions: [session({ session_phase: 'CANCELLED' })],
         blocks: [block('2026-12-19T11:00:00Z')],
       }),
     ).toEqual([]);
     expect(
-      planUpcomingSessionNotifications({
+      planUpcomingDms({
         ...base,
         sessions: [session({ schedule_phase: 'ADJUSTING' })],
         blocks: [block('2026-12-19T11:00:00Z')],
@@ -289,7 +312,7 @@ describe('planUpcomingSessionNotifications', () => {
   });
 });
 
-describe('planScheduleReminders', () => {
+describe('スケジュールの DM', () => {
   const at20Jst = new Date('2026-12-09T11:05:00Z');
   const adjusting = session({ schedule_phase: 'ADJUSTING' });
   const participants = [
@@ -309,7 +332,7 @@ describe('planScheduleReminders', () => {
     { meta: { criteria: ['sessions.schedule.submit.reminder'] } },
     () => {
       const remind = (now: Date) =>
-        planScheduleReminders({
+        planScheduleDms({
           now,
           sessions: [adjusting],
           participants: [
@@ -350,7 +373,7 @@ describe('planScheduleReminders', () => {
     { meta: { criteria: ['settings.dm.kind-delivery'] } },
     () => {
       const keysWithout = (kind: DmKind) =>
-        planScheduleReminders({
+        planScheduleDms({
           now: at20Jst,
           sessions: [adjusting],
           participants: [
@@ -372,7 +395,7 @@ describe('planScheduleReminders', () => {
   );
 
   it('観戦者だけが未提出なら、観戦者への催促と、主催者への揃った知らせの両方を送る', () => {
-    const jobs = planScheduleReminders({
+    const jobs = planScheduleDms({
       now: at20Jst,
       sessions: [adjusting],
       participants: [
@@ -390,7 +413,7 @@ describe('planScheduleReminders', () => {
   });
 
   it('観戦者のほかに確定した参加者がいなければ、揃った知らせは送らない', () => {
-    const jobs = planScheduleReminders({
+    const jobs = planScheduleDms({
       now: at20Jst,
       sessions: [adjusting],
       participants: [member('u-pl1', { participant_type: 'SPECTATOR' })],
@@ -419,7 +442,7 @@ describe('planScheduleReminders', () => {
           schedulePhase?: SessionRow['schedule_phase'];
         } = {},
       ) =>
-        planScheduleReminders({
+        planScheduleDms({
           now: at20Jst,
           sessions: [
             session({ schedule_phase: schedulePhase, manager_ids: managerIds }),
@@ -460,7 +483,7 @@ describe('planScheduleReminders', () => {
   );
 
   it('全員提出済みで GM が作成者なら、日程確定のリマインドを1通だけ送る', () => {
-    const jobs = planScheduleReminders({
+    const jobs = planScheduleDms({
       now: at20Jst,
       sessions: [adjusting],
       participants,
@@ -487,7 +510,7 @@ describe('planScheduleReminders', () => {
       availabilities: AvailabilityRow[],
       others: ParticipantRow[] = [],
     ) =>
-      planScheduleReminders({
+      planScheduleDms({
         now: at20Jst,
         sessions: [rescheduled],
         participants: [...participants, ...others],
@@ -553,7 +576,7 @@ describe('planScheduleReminders', () => {
     'DM 通知に同意していない人には提出リマインドを送らない',
     { meta: { criteria: ['auth.dm.delivery-opt-in'] } },
     () => {
-      const jobs = planScheduleReminders({
+      const jobs = planScheduleDms({
         now: at20Jst,
         sessions: [adjusting],
         participants: [...participants, member('u-optout')],
@@ -577,7 +600,7 @@ describe('planScheduleReminders', () => {
         member('u-optout', { participant_type: 'KEEPER' }),
         member('u-pl1'),
       ];
-      const jobs = planScheduleReminders({
+      const jobs = planScheduleDms({
         now: at20Jst,
         sessions: [
           session({
@@ -596,7 +619,7 @@ describe('planScheduleReminders', () => {
 
   it('20時台以外は送らない', () => {
     expect(
-      planScheduleReminders({
+      planScheduleDms({
         now: new Date('2026-12-09T12:00:00Z'), // 21:00 JST
         sessions: [adjusting],
         participants,
@@ -609,7 +632,7 @@ describe('planScheduleReminders', () => {
 
   it('確定済みの参加者がいなければ送らない', () => {
     expect(
-      planScheduleReminders({
+      planScheduleDms({
         now: at20Jst,
         sessions: [adjusting],
         participants: [],
@@ -628,7 +651,7 @@ describe('DM の中身', () => {
     overrides: Partial<SessionRow> = {},
     endAt = '2026-12-19T14:30:00Z',
   ) => {
-    const [job] = planUpcomingSessionNotifications({
+    const [job] = planUpcomingDms({
       now,
       blocks: [
         {
@@ -648,7 +671,7 @@ describe('DM の中身', () => {
   };
   /** 観戦者1人を含む4人の卓で、submitters が提出したときの DM */
   const reminders = (submitters: string[]) =>
-    planScheduleReminders({
+    planScheduleDms({
       now: new Date('2026-12-09T11:05:00Z'),
       sessions: [session({ schedule_phase: 'ADJUSTING' })],
       participants: [

@@ -34,6 +34,7 @@
       "/home",
       "/logout",
       "/notifications",
+      "/notifications/*",
       "/privacy",
       "/profile",
       "/recruitments",

@@ -104,6 +104,7 @@ describe('書きかけの入力の保存', () => {
     expect(take()).toBeUndefined();
     expect(takeFormDraft('scenario', 'viewer')).toEqual(value);
     saveFormDraft('scenario', 'viewer', value);
+    saveFormDraft('session', 'viewer', value);
     clearFormDrafts();
     expect(Object.keys(window.localStorage)).toEqual(['tone']);
   });

@@ -9,10 +9,7 @@ import {
 } from '../../__tests__/fakeBotWorld';
 import { log } from '../../__tests__/recordedLogger';
 import worker, { SessionChannelsService } from '../../index';
-import {
-  CHANNEL_MAINTENANCE_CRON,
-  REQUESTED_DELETION_CRON,
-} from '../../schedules';
+import { CHANNEL_MAINTENANCE_CRON, EVERY_MINUTE_CRON } from '../../schedules';
 import { slotsOf, storedChannel } from './storedChannel';
 
 import { waitUntil } from 'cloudflare:workers';
@@ -230,7 +227,7 @@ describe('頼まれた削除: 1分ごとの処理', () => {
       world.intercept(() => null);
       world.calls.length = 0;
       at(new Date(NOW.getTime() + 60 * 1000));
-      await runCron(REQUESTED_DELETION_CRON);
+      await runCron(EVERY_MINUTE_CRON);
       expect(world.channelIds(GUILD)).toEqual([]);
       expect(world.rows(RECORDS)).toEqual([]);
       expect(world.calls.map(({ path }) => path)).not.toContain(
@@ -267,13 +264,13 @@ describe('頼まれた削除: 1分ごとの処理', () => {
           ...newer.map((id) => channel(id, 'cat-b')),
         ],
       });
-      await runCron(REQUESTED_DELETION_CRON);
+      await runCron(EVERY_MINUTE_CRON);
       expect(world.calls.length).toBeLessThanOrEqual(SUBREQUEST_LIMIT);
       expect(world.rows(RECORDS)).toHaveLength(1);
       expect(world.channelIds(GUILD)).not.toContain('cat-a');
       expect(world.channelIds(GUILD)).toContain('cat-b');
 
-      await runCron(REQUESTED_DELETION_CRON);
+      await runCron(EVERY_MINUTE_CRON);
       expect(world.channelIds(GUILD)).toEqual([]);
       expect(world.rows(RECORDS)).toEqual([]);
     },
@@ -287,23 +284,26 @@ describe('頼まれた削除: 1分ごとの処理', () => {
     async () => {
       const world = install({});
       at(new Date(NOW.getTime() + 59 * 1000));
-      await runCron(REQUESTED_DELETION_CRON);
+      await runCron(EVERY_MINUTE_CRON);
       expect(world.channelIds(GUILD)).toHaveLength(3);
 
       at(new Date(NOW.getTime() + 60 * 1000));
-      await runCron(REQUESTED_DELETION_CRON);
+      await runCron(EVERY_MINUTE_CRON);
       expect(world.channelIds(GUILD)).toEqual([]);
       expect(world.rows(RECORDS)).toEqual([]);
     },
   );
 
-  it('依頼が無ければ、DB を1回読むだけで終わる', async () => {
+  it('依頼もプッシュ通知も無ければ、DB を1回ずつ読むだけで終わる', async () => {
     at(NOW);
     const world = install({
       records: [recordRow({ deletion_requested_at: null })],
     });
-    await runCron(REQUESTED_DELETION_CRON);
-    expect(world.calls).toHaveLength(1);
+    await runCron(EVERY_MINUTE_CRON);
+    expect(world.calls.map(({ path }) => path)).toEqual([
+      'rpc/count_pending_push_deliveries',
+      RECORDS,
+    ]);
   });
 
   it(
@@ -389,7 +389,7 @@ describe('頼まれた削除: あきらめる', () => {
         records: [recordRow({ deletion_requested_at: minutesBefore(minutes) })],
       });
       world.intercept(failDeletionOf(['cat'], 500));
-      await runCron(REQUESTED_DELETION_CRON);
+      await runCron(EVERY_MINUTE_CRON);
       return world.rows(RECORDS)[0];
     };
     expect(await run(9)).toMatchObject({ deletion_failed_at: null });
@@ -412,14 +412,14 @@ describe('頼まれた削除: あきらめる', () => {
       ],
       channels: [channel('cat', null), ...ids.map((id) => channel(id, 'cat'))],
     });
-    await runCron(REQUESTED_DELETION_CRON);
+    await runCron(EVERY_MINUTE_CRON);
     expect(world.rows(RECORDS)).toEqual([
       expect.objectContaining({
         deletion_requested_at: minutesBefore(11),
         deletion_failed_at: null,
       }),
     ]);
-    await runCron(REQUESTED_DELETION_CRON);
+    await runCron(EVERY_MINUTE_CRON);
     expect(world.rows(RECORDS)).toEqual([]);
   });
 

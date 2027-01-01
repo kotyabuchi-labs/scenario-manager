@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { expect, fn } from 'storybook/test';
 
-import { DiscordDmKindRow } from './DiscordDmKindRow';
-import { DISCORD_DM_SAVE_FAILED_MESSAGE } from './schema';
+import { NotificationKindRow } from './NotificationKindRow';
+import { NOTIFICATION_SAVE_FAILED_MESSAGE } from './schema';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
 const meta = {
-  title: 'Pages/Settings/アプリ設定/Components/DiscordDmKindRow',
-  component: DiscordDmKindRow,
+  title: 'Pages/Settings/アプリ設定/Components/NotificationKindRow',
+  component: NotificationKindRow,
   args: {
     kind: 'SESSION_DAY_BEFORE',
     enabled: true,
@@ -21,7 +21,7 @@ const meta = {
       </ul>
     ),
   ],
-} satisfies Meta<typeof DiscordDmKindRow>;
+} satisfies Meta<typeof NotificationKindRow>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -31,7 +31,7 @@ export const Default: Story = {
   render: (args) => {
     const [enabled, setEnabled] = useState(args.enabled);
     return (
-      <DiscordDmKindRow
+      <NotificationKindRow
         {...args}
         enabled={enabled}
         onEnabledChange={setEnabled}
@@ -43,6 +43,11 @@ export const Default: Story = {
 export const Off: Story = {
   name: 'オフ',
   args: { kind: 'DATE_NOT_CONFIRMED', enabled: false },
+};
+
+export const NoTiming: Story = {
+  name: '届く時の無い種類',
+  args: { kind: 'FEEDBACK' },
 };
 
 /** 保存を待っているあいだ。押しても切り替わらない。 */
@@ -58,5 +63,5 @@ export const Saving: Story = {
 
 export const Failed: Story = {
   name: '保存失敗',
-  args: { failureMessage: DISCORD_DM_SAVE_FAILED_MESSAGE },
+  args: { failureMessage: NOTIFICATION_SAVE_FAILED_MESSAGE },
 };

@@ -12,11 +12,13 @@ import {
 import { syncCommands } from './commands/registration';
 import { routeInteraction } from './interactions';
 import { runNotifications } from './notifications/run';
+import { deliverNextPush } from './push/deliver';
+import { runPushDeliveries } from './push/run';
 import { ephemeral } from './responses';
-import { CHANNEL_MAINTENANCE_CRON, REQUESTED_DELETION_CRON } from './schedules';
+import { CHANNEL_MAINTENANCE_CRON, EVERY_MINUTE_CRON } from './schedules';
 import { verifyDiscordRequest } from './verify';
 
-import { WorkerEntrypoint, waitUntil } from 'cloudflare:workers';
+import { exports, WorkerEntrypoint, waitUntil } from 'cloudflare:workers';
 import { getAppLogger, setupLogger } from '@/lib/logger';
 
 import type { APIInteraction } from 'discord-api-types/v10';
@@ -28,6 +30,12 @@ import type {
   ManageableGuild,
 } from './channels/types';
 import type { DiscordBotEnv } from './env';
+
+/**
+ * この Worker 自身の名前付きエントリポイントを、別の実行として呼ぶ口。
+ * 型は全体に効く宣言（Cloudflare.GlobalProps）でも付けられるが、アプリと tsconfig を共有しているのでここに書く
+ */
+type BotExports = { PushSender: PushSender };
 
 const INTERACTIONS_PATH = '/interactions';
 /** 署名タイムスタンプの許容ずれ（リプレイ対策） */
@@ -106,9 +114,12 @@ export default {
 
   async scheduled(controller, env): Promise<void> {
     await setupLogger();
-    if (controller.cron === REQUESTED_DELETION_CRON) {
+    if (controller.cron === EVERY_MINUTE_CRON) {
+      const usedRequests = await runPushDeliveries(env, () =>
+        (exports as BotExports).PushSender.deliverNext(),
+      );
       try {
-        await runRequestedDeletions(env);
+        await runRequestedDeletions(env, usedRequests);
       } catch (e) {
         logger.error`頼まれた削除の処理で例外: ${e}`;
       }
@@ -135,6 +146,17 @@ export default {
     }
   },
 } satisfies ExportedHandler<DiscordBotEnv>;
+
+/**
+ * プッシュ通知を1件だけ送る、この Worker 自身から呼ぶ口。
+ * 暗号化に CPU を使うので、1件ごとに別の実行に分けて、CPU 時間の上限（無料プランは1回10ミリ秒）に収める
+ */
+export class PushSender extends WorkerEntrypoint<DiscordBotEnv> {
+  async deliverNext(): Promise<void> {
+    await setupLogger();
+    await deliverNextPush(this.env);
+  }
+}
 
 /**
  * アプリ（Next.js Worker）から Service Binding の RPC で呼ぶ口。

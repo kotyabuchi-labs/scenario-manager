@@ -713,6 +713,102 @@ export type Database = {
           },
         ];
       };
+      push_deliveries: {
+        Row: {
+          available_at: string;
+          claimed_at: string | null;
+          created_at: string;
+          delivery_id: string;
+          event_key: string;
+          expires_at: string;
+          notification_id: string | null;
+          payload: Json | null;
+          subscription_id: string | null;
+          user_id: string;
+        };
+        Insert: {
+          available_at?: string;
+          claimed_at?: string | null;
+          created_at?: string;
+          delivery_id?: string;
+          event_key: string;
+          expires_at: string;
+          notification_id?: string | null;
+          payload?: Json | null;
+          subscription_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          available_at?: string;
+          claimed_at?: string | null;
+          created_at?: string;
+          delivery_id?: string;
+          event_key?: string;
+          expires_at?: string;
+          notification_id?: string | null;
+          payload?: Json | null;
+          subscription_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_deliveries_notification_id_fkey';
+            columns: ['notification_id'];
+            isOneToOne: false;
+            referencedRelation: 'notifications';
+            referencedColumns: ['notification_id'];
+          },
+          {
+            foreignKeyName: 'push_deliveries_subscription_id_fkey';
+            columns: ['subscription_id'];
+            isOneToOne: false;
+            referencedRelation: 'push_subscriptions';
+            referencedColumns: ['subscription_id'];
+          },
+          {
+            foreignKeyName: 'push_deliveries_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      push_subscriptions: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          p256dh: string;
+          subscription_id: string;
+          user_id: string;
+        };
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          p256dh: string;
+          subscription_id?: string;
+          user_id: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          p256dh?: string;
+          subscription_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_subscriptions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       scenario_systems: {
         Row: {
           color: string;
@@ -1437,6 +1533,19 @@ export type Database = {
         Args: { p_enabled: boolean };
         Returns: boolean;
       };
+      claim_push_delivery: {
+        Args: never;
+        Returns: {
+          auth: string;
+          delivery_id: string;
+          endpoint: string;
+          expires_at: string;
+          notification_id: string;
+          p256dh: string;
+          payload: Json;
+          subscription_id: string;
+        }[];
+      };
       count_channel_template_sessions: {
         Args: never;
         Returns: {
@@ -1452,6 +1561,7 @@ export type Database = {
           total: number;
         }[];
       };
+      count_pending_push_deliveries: { Args: never; Returns: number };
       count_scenario_players: {
         Args: { p_scenario_ids: string[] };
         Returns: {
@@ -1538,6 +1648,14 @@ export type Database = {
         Args: { p_feedback_id: string; p_reason: string };
         Returns: undefined;
       };
+      delete_push_subscription: {
+        Args: { p_subscription_id: string };
+        Returns: undefined;
+      };
+      enqueue_push_reminders: {
+        Args: { p_reminders: Json };
+        Returns: undefined;
+      };
       discard_current_unregistered_account: { Args: never; Returns: undefined };
       escape_like_pattern: { Args: { p_value: string }; Returns: string };
       get_current_user: {
@@ -1615,6 +1733,10 @@ export type Database = {
           owner_name: string;
         }[];
       };
+      has_push_subscription: {
+        Args: { p_subscription_id: string };
+        Returns: boolean;
+      };
       invite_to_session: {
         Args: { p_session_id: string; p_user_ids: string[] };
         Returns: number;
@@ -1635,6 +1757,10 @@ export type Database = {
         } & 'the function public.left_session_name with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
       normalize_search_text: { Args: { p_value: string }; Returns: string };
+      push_kind_of: {
+        Args: { p_type: Database['public']['Enums']['notification_type'] };
+        Returns: Database['public']['Enums']['notification_opt_out_kind'];
+      };
       record_current_user_login: { Args: never; Returns: undefined };
       register_current_user: {
         Args: {
@@ -1720,6 +1846,10 @@ export type Database = {
           p_session_id: string;
         };
         Returns: undefined;
+      };
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string };
+        Returns: string;
       };
       save_session_player_slots: {
         Args: { p_base: Json; p_session_id: string; p_slots: Json };
@@ -1830,12 +1960,19 @@ export type Database = {
         | 'WONT_FIX'
         | 'DUPLICATE';
       handout_type: 'NONE' | 'PUBLIC' | 'SECRET';
-      notification_channel: 'DISCORD_DM';
+      notification_channel: 'DISCORD_DM' | 'WEB_PUSH';
       notification_opt_out_kind:
         | 'SESSION_DAY_BEFORE'
         | 'SESSION_HOUR_BEFORE'
         | 'SCHEDULE_NOT_SUBMITTED'
-        | 'DATE_NOT_CONFIRMED';
+        | 'DATE_NOT_CONFIRMED'
+        | 'PARTICIPATION'
+        | 'SESSION_REQUEST'
+        | 'DATE_DECISION'
+        | 'SESSION_CHANGE'
+        | 'VIDEO'
+        | 'APPLICATION'
+        | 'FEEDBACK';
       notification_type:
         | 'SESSION_INVITED'
         | 'APPLICATION_RECEIVED'
@@ -2012,12 +2149,19 @@ export const Constants = {
         'DUPLICATE',
       ],
       handout_type: ['NONE', 'PUBLIC', 'SECRET'],
-      notification_channel: ['DISCORD_DM'],
+      notification_channel: ['DISCORD_DM', 'WEB_PUSH'],
       notification_opt_out_kind: [
         'SESSION_DAY_BEFORE',
         'SESSION_HOUR_BEFORE',
         'SCHEDULE_NOT_SUBMITTED',
         'DATE_NOT_CONFIRMED',
+        'PARTICIPATION',
+        'SESSION_REQUEST',
+        'DATE_DECISION',
+        'SESSION_CHANGE',
+        'VIDEO',
+        'APPLICATION',
+        'FEEDBACK',
       ],
       notification_type: [
         'SESSION_INVITED',

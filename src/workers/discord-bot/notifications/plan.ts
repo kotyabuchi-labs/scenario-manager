@@ -6,11 +6,7 @@ import {
   HOUR_MS,
   NO_MENTIONS,
 } from './constants';
-import {
-  confirmReminderMessage,
-  startNoticeMessage,
-  submitReminderMessage,
-} from './dmMessage';
+import { reminderDmMessage } from './dmMessage';
 import { toJstDateKey, toJstHour, truncate } from './format';
 
 import { parseTimestamp } from '@/lib/dateTime';
@@ -21,6 +17,7 @@ import type {
   GuildRow,
   NotificationJob,
   ParticipantRow,
+  Reminder,
   ScenarioRow,
   ScheduleBlockRow,
   SessionRow,
@@ -130,24 +127,20 @@ export const planNewScenarioNotifications = ({
   });
 
 /**
- * 確定した日程の開始が近いことを、確定した参加者（観戦者を含む）へ DM で知らせる。
- * 開始1時間以内なら「まもなく」、24時間以内なら「前日」の通知を1回ずつ送る。
+ * 確定した日程の開始が近いことを、確定した参加者（観戦者を含む）へ知らせる。
+ * 開始1時間以内なら「まもなく」、24時間以内なら「前日」を1回ずつ送る。
  */
-export const planUpcomingSessionNotifications = ({
+export const planUpcomingSessionReminders = ({
   now,
   blocks,
   sessions,
   participants,
-  users,
-  appBaseUrl,
 }: {
   now: Date;
   blocks: ScheduleBlockRow[];
   sessions: SessionRow[];
   participants: ParticipantRow[];
-  users: UserRow[];
-  appBaseUrl: string;
-}): NotificationJob[] =>
+}): Reminder[] =>
   blocks.flatMap((block) => {
     const session = sessions.find(
       (s) => s.game_session_id === block.session_id,
@@ -160,25 +153,16 @@ export const planUpcomingSessionNotifications = ({
       return [];
     const remaining = parseTimestamp(block.start_at).getTime() - now.getTime();
     if (remaining <= 0 || remaining > DAY_MS) return [];
-    const kind = remaining <= HOUR_MS ? 'hour' : 'day';
-    const message = startNoticeMessage({ kind, session, block, appBaseUrl });
+    const isWithinHour = remaining <= HOUR_MS;
 
-    return confirmedParticipants(participants, session.game_session_id).flatMap(
-      (member) => {
-        const discordUserId = dmRecipientOf(
-          users,
-          member.user_id,
-          kind === 'hour' ? 'SESSION_HOUR_BEFORE' : 'SESSION_DAY_BEFORE',
-        );
-        if (isNil(discordUserId)) return [];
-        return [
-          {
-            key: `session_upcoming:${block.game_schedule_time_block_id}:${kind}:${member.user_id}`,
-            target: { kind: 'dm', discordUserId },
-            message,
-          },
-        ];
-      },
+    return confirmedParticipants(participants, session.game_session_id).map(
+      ({ user_id: userId }) => ({
+        key: `session_upcoming:${block.game_schedule_time_block_id}:${isWithinHour ? 'hour' : 'day'}:${userId}`,
+        kind: isWithinHour ? 'SESSION_HOUR_BEFORE' : 'SESSION_DAY_BEFORE',
+        userId,
+        session,
+        block,
+      }),
     );
   });
 
@@ -193,16 +177,12 @@ export const planScheduleReminders = ({
   sessions,
   participants,
   availabilities,
-  users,
-  appBaseUrl,
 }: {
   now: Date;
   sessions: SessionRow[];
   participants: ParticipantRow[];
   availabilities: AvailabilityRow[];
-  users: UserRow[];
-  appBaseUrl: string;
-}): NotificationJob[] => {
+}): Reminder[] => {
   if (!isReminderTime(now)) return [];
   const dateKey = toJstDateKey(now);
 
@@ -221,55 +201,52 @@ export const planScheduleReminders = ({
         .map((a) => a.user_id),
     );
     const missing = confirmed.filter((p) => !submitted.has(p.user_id));
-
-    const submitMessage = submitReminderMessage({
-      session,
-      submittedCount: confirmed.length - missing.length,
-      totalCount: confirmed.length,
-      appBaseUrl,
-    });
-    const submitReminders = missing.flatMap(
-      ({ user_id }): NotificationJob[] => {
-        const discordUserId = dmRecipientOf(
-          users,
-          user_id,
-          'SCHEDULE_NOT_SUBMITTED',
-        );
-        if (isNil(discordUserId)) return [];
-        return [
-          {
-            key: `availability_reminder:${sessionId}:${user_id}:${dateKey}`,
-            target: { kind: 'dm', discordUserId },
-            message: submitMessage,
-          },
-        ];
-      },
+    const submitReminders = missing.map(
+      ({ user_id: userId }): Reminder => ({
+        key: `availability_reminder:${sessionId}:${userId}:${dateKey}`,
+        kind: 'SCHEDULE_NOT_SUBMITTED',
+        userId,
+        session,
+        submittedCount: confirmed.length - missing.length,
+        totalCount: confirmed.length,
+      }),
     );
     const memberCount = confirmed.filter(isMember).length;
     if (memberCount === 0 || missing.some(isMember)) return submitReminders;
 
-    const confirmMessage = confirmReminderMessage({
-      session,
-      memberCount,
-      appBaseUrl,
-    });
-    const confirmReminders = session.manager_ids.flatMap(
-      (managerId): NotificationJob[] => {
-        const discordUserId = dmRecipientOf(
-          users,
-          managerId,
-          'DATE_NOT_CONFIRMED',
-        );
-        if (isNil(discordUserId)) return [];
-        return [
-          {
-            key: `confirm_reminder:${sessionId}:${managerId}:${dateKey}`,
-            target: { kind: 'dm', discordUserId },
-            message: confirmMessage,
-          },
-        ];
-      },
-    );
-    return [...submitReminders, ...confirmReminders];
+    return [
+      ...submitReminders,
+      ...session.manager_ids.map(
+        (userId): Reminder => ({
+          key: `confirm_reminder:${sessionId}:${userId}:${dateKey}`,
+          kind: 'DATE_NOT_CONFIRMED',
+          userId,
+          session,
+          memberCount,
+        }),
+      ),
+    ];
   });
 };
+
+/** リマインダーを、DM を受け取る人への DM にする */
+export const planReminderDms = ({
+  reminders,
+  users,
+  appBaseUrl,
+}: {
+  reminders: Reminder[];
+  users: UserRow[];
+  appBaseUrl: string;
+}): NotificationJob[] =>
+  reminders.flatMap((reminder) => {
+    const discordUserId = dmRecipientOf(users, reminder.userId, reminder.kind);
+    if (isNil(discordUserId)) return [];
+    return [
+      {
+        key: reminder.key,
+        target: { kind: 'dm', discordUserId },
+        message: reminderDmMessage(reminder, appBaseUrl),
+      },
+    ];
+  });

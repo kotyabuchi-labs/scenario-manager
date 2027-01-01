@@ -8,12 +8,15 @@ import {
   sendChannelMessage,
   sendDirectMessage,
 } from '../discordApi';
+import { buildPushReminder } from '../push/reminderMessage';
+import { enqueueReminders } from '../push/repository';
 import { DAY_MS, NEW_SCENARIO_WINDOW_MS } from './constants';
 import {
   isReminderTime,
   planNewScenarioNotifications,
+  planReminderDms,
   planScheduleReminders,
-  planUpcomingSessionNotifications,
+  planUpcomingSessionReminders,
 } from './plan';
 import {
   claimNotifications,
@@ -39,6 +42,7 @@ import type {
   AvailabilityRow,
   NotificationJob,
   ParticipantRow,
+  Reminder,
   SessionRow,
   UserRow,
 } from './types';
@@ -47,10 +51,10 @@ const logger = getAppLogger(['app', 'discord-bot']);
 
 /**
  * 1回の Cron で使う Discord API 呼び出しの上限。
- * Workers 無料プランのサブリクエスト上限（50/回）から DB 呼び出し（最大14回）と余裕を引いた値。
+ * Workers 無料プランのサブリクエスト上限（50/回）から DB 呼び出し（最大15回）と余裕を引いた値。
  * 送りきれなかった通知は次回の Cron で送る。
  */
-export const MAX_DISCORD_REQUESTS = 34;
+export const MAX_DISCORD_REQUESTS = 32;
 /** 送信済み確認1回あたりのキー数（GET の URL 長を抑える） */
 const SENT_KEY_CHUNK_SIZE = 40;
 /** 送信済み確認の最大回数（サブリクエスト上限を守る） */
@@ -72,13 +76,13 @@ const EMPTY_SUMMARY: NotificationRunSummary = {
 };
 
 /**
- * 通知対象を集めて送信候補を作る。時間に敏感な個人宛て（開始直前 → リマインド → 前日）を先に並べる。
+ * 通知対象を集めて、Discord に送る候補とリマインダーを作る。時間に敏感な個人宛て（開始直前 → リマインド → 前日）を先に並べる。
  * 取得に失敗した種類の通知は今回は作らず、次回に回す。
  */
 const collectJobs = async (
   env: DiscordBotEnv,
   now: Date,
-): Promise<NotificationJob[]> => {
+): Promise<{ jobs: NotificationJob[]; reminders: Reminder[] }> => {
   const [guilds, scenarios, blocks, adjusting] = await Promise.all([
     fetchNotifyGuilds(env),
     fetchRecentScenarios(
@@ -131,40 +135,62 @@ const collectJobs = async (
           appBaseUrl: env.APP_BASE_URL,
         })
       : [];
-  if (!participants.success || !users.success) {
+  if (!participants.success) {
     // 宛先と参加状況を確認できないため、個人宛ては今回送らない
-    logger.error`参加者情報の取得に失敗したため個人宛て通知を見送ります`;
-    return scenarioJobs;
+    logger.error`参加者の取得に失敗したため個人宛て通知を見送ります: ${participants.error}`;
+    return { jobs: scenarioJobs, reminders: [] };
   }
 
-  const upcoming = planUpcomingSessionNotifications({
+  const upcoming = planUpcomingSessionReminders({
     now,
     blocks: blockRows,
     sessions,
     participants: participantRows,
-    users: users.data,
-    appBaseUrl: env.APP_BASE_URL,
   });
   if (!availabilities.success) {
     logger.error`提出状況の取得に失敗したためリマインドを見送ります: ${availabilities.error}`;
   }
-  const reminders = availabilities.success
+  const scheduleReminders = availabilities.success
     ? planScheduleReminders({
         now,
         sessions: adjustingRows,
         participants: participantRows,
         availabilities: availabilities.data,
-        users: users.data,
-        appBaseUrl: env.APP_BASE_URL,
       })
     : [];
-  const isHourJob = (job: NotificationJob) => job.key.includes(':hour:');
-  return [
-    ...upcoming.filter(isHourJob),
-    ...reminders,
-    ...upcoming.filter((job) => !isHourJob(job)),
-    ...scenarioJobs,
+  const isHourBefore = ({ kind }: Reminder) => kind === 'SESSION_HOUR_BEFORE';
+  const reminders = [
+    ...upcoming.filter(isHourBefore),
+    ...scheduleReminders,
+    ...upcoming.filter((reminder) => !isHourBefore(reminder)),
   ];
+  if (!users.success) {
+    // DM を受け取る設定かを確認できないため、DM は今回送らない
+    logger.error`利用者の取得に失敗したため DM を見送ります: ${users.error}`;
+    return { jobs: scenarioJobs, reminders };
+  }
+  const dmJobs = planReminderDms({
+    reminders,
+    users: users.data,
+    appBaseUrl: env.APP_BASE_URL,
+  });
+  return { jobs: [...dmJobs, ...scenarioJobs], reminders };
+};
+
+/** リマインダーを、プッシュ通知でも送る予定に足す。足せなくても DM は送り、次の回でもう一度足す */
+const enqueuePushReminders = async (
+  env: DiscordBotEnv,
+  reminders: Reminder[],
+  now: Date,
+): Promise<void> => {
+  if (isEmpty(reminders)) return;
+  const enqueued = await enqueueReminders(
+    env,
+    reminders.map((reminder) => buildPushReminder(reminder, now)),
+  );
+  if (!enqueued.success) {
+    logger.error`プッシュ通知で送るリマインダーの記録に失敗（次の回でやり直す）: ${enqueued.error}`;
+  }
 };
 
 /**
@@ -277,7 +303,8 @@ export const runNotifications = async (
   env: DiscordBotEnv,
   now: Date = new Date(),
 ): Promise<NotificationRunSummary> => {
-  const jobs = await collectJobs(env, now);
+  const { jobs, reminders } = await collectJobs(env, now);
+  await enqueuePushReminders(env, reminders, now);
   if (isEmpty(jobs)) return EMPTY_SUMMARY;
   const { pending, alreadySent } = await filterUnsent(env, jobs);
   const { delivered, failed } = await deliverJobs(env, pending);

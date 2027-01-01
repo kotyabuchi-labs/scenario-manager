@@ -5,5 +5,8 @@
  */
 export const CHANNEL_MAINTENANCE_CRON = '5,15,25,35,45,55 * * * *';
 
-/** 頼まれたチャンネルの削除のうち、残っている分を拾う Cron。依頼が無い回は DB を1回読むだけで終わる */
-export const REQUESTED_DELETION_CRON = '* * * * *';
+/**
+ * プッシュ通知を送り、頼まれたチャンネルの削除のうち残っている分を拾う Cron。
+ * サブリクエスト上限は2つの仕事で分け合う。どちらも無い回は、DB を1回ずつ読むだけで終わる
+ */
+export const EVERY_MINUTE_CRON = '* * * * *';

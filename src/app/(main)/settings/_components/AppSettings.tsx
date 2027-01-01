@@ -6,6 +6,7 @@ import { AccountSection } from './AccountSection';
 import { ChannelTemplatesEntry } from './ChannelTemplatesEntry';
 import { DiscordDmSection } from './DiscordDmSection';
 import { PolicyLinks } from './PolicyLinks';
+import { PushSection } from './PushSection';
 import { SETTINGS_SECTIONS } from './sections';
 import * as styles from './styles';
 import { ToneSection } from './ToneSection';
@@ -28,6 +29,8 @@ const tocSections = Object.values(SETTINGS_SECTIONS);
 
 /** 配色・通知・チャンネル構成・アカウントをまとめた、アプリの使い方の設定。変更はその場で保存する。 */
 export const AppSettings = ({
+  isPushRegistered,
+  pushOptOuts,
   discordDmEnabled,
   discordDmOptOuts,
   channelTemplateCount,
@@ -52,6 +55,10 @@ export const AppSettings = ({
           <BrowsePanel layout="list" viewportRef={viewportRef}>
             <div className={settings_sections}>
               <ToneSection />
+              <PushSection
+                isPushRegistered={isPushRegistered}
+                pushOptOuts={pushOptOuts}
+              />
               <DiscordDmSection
                 discordDmEnabled={discordDmEnabled}
                 discordDmOptOuts={discordDmOptOuts}

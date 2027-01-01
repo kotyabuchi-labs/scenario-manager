@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import { Check } from '@phosphor-icons/react/ssr';
 
-import { DiscordDmKindRow } from './DiscordDmKindRow';
+import { NotificationKindRow } from './NotificationKindRow';
 import { SETTINGS_SECTIONS } from './sections';
 import * as styles from './styles';
 import { useDiscordDmSettings } from './useDiscordDmSettings';
@@ -56,12 +56,12 @@ export const DiscordDmSection = ({
         {/* 切り替えた直後に読み上げられるよう、結果が無い間も置いておく */}
         <output className={styles.discordDm_result}>
           {failures.all ? (
-            <span className={styles.discordDm_status({ tone: 'error' })}>
+            <span className={styles.status({ tone: 'error' })}>
               {failures.all}
             </span>
           ) : (
             isSaved && (
-              <span className={styles.discordDm_status({ tone: 'success' })}>
+              <span className={styles.status({ tone: 'success' })}>
                 <Check aria-hidden="true" />
                 保存しました
               </span>
@@ -70,9 +70,12 @@ export const DiscordDmSection = ({
         </output>
       </div>
       {enabled.all ? (
-        <div className={styles.discordDm_groups}>
+        <div className={styles.notificationKind_groups}>
           <section aria-labelledby={PARTICIPATING_ID}>
-            <h3 id={PARTICIPATING_ID} className={styles.discordDm_groupTitle}>
+            <h3
+              id={PARTICIPATING_ID}
+              className={styles.notificationKind_groupTitle}
+            >
               参加するセッション
             </h3>
             <ul>
@@ -83,7 +86,7 @@ export const DiscordDmSection = ({
                   'SCHEDULE_NOT_SUBMITTED',
                 ] as const
               ).map((kind) => (
-                <DiscordDmKindRow
+                <NotificationKindRow
                   key={kind}
                   kind={kind}
                   enabled={enabled[kind]}
@@ -95,11 +98,11 @@ export const DiscordDmSection = ({
             </ul>
           </section>
           <section aria-labelledby={MANAGING_ID}>
-            <h3 id={MANAGING_ID} className={styles.discordDm_groupTitle}>
+            <h3 id={MANAGING_ID} className={styles.notificationKind_groupTitle}>
               主催するセッション
             </h3>
             <ul>
-              <DiscordDmKindRow
+              <NotificationKindRow
                 kind="DATE_NOT_CONFIRMED"
                 enabled={enabled.DATE_NOT_CONFIRMED}
                 isSaving={saving.DATE_NOT_CONFIRMED ?? false}

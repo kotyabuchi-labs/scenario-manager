@@ -79,6 +79,9 @@ vi.mock('./_components/DesktopHeader/DesktopHeader', () => ({
 vi.mock('./_components/MainLayoutContent/AuthPopupListener', () => ({
   AuthPopupListener: hidden,
 }));
+vi.mock('./_components/MainLayoutContent/PushMessageListener', () => ({
+  PushMessageListener: hidden,
+}));
 vi.mock('./_components/MainLayoutContent/ResetListReturnPosition', () => ({
   ResetListReturnPosition: hidden,
 }));
