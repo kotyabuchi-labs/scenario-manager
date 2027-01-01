@@ -417,6 +417,12 @@ describe('応答が届かないとき', () => {
         expect(await unconfirmed(operation.done)).toBeVisible();
         expect(actionOf(operation.name)).toHaveBeenCalledTimes(ATTEMPTS);
         await waitFor(operation.expectKept);
+        await waitFor(() =>
+          expect(operation.submit()).not.toHaveAttribute(
+            'aria-disabled',
+            'true',
+          ),
+        );
 
         await user.click(operation.submit());
         await operation.expectDone();

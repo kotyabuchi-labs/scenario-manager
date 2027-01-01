@@ -642,7 +642,7 @@ describe('申請の承認と拒否', () => {
         await within(card('かすみ')).findByRole('alert'),
       ).toHaveTextContent(FAILED);
       expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
-      expect(approveButton('かすみ')).toBeEnabled();
+      await waitFor(() => expect(approveButton('かすみ')).toBeEnabled());
       expect(count('承認待ち')).toBe(3);
       expect(seat()).toHaveAttribute('aria-valuenow', '2');
       expect(card('かすみ')).toHaveFocus();
@@ -673,7 +673,7 @@ describe('申請の承認と拒否', () => {
         await within(card('かすみ')).findByRole('alert'),
       ).toHaveTextContent(FAILED);
       expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
-      expect(rejectButton('かすみ')).toBeEnabled();
+      await waitFor(() => expect(rejectButton('かすみ')).toBeEnabled());
       expect(count('承認待ち')).toBe(3);
       await waitFor(() => expect(card('かすみ')).toHaveFocus());
     },
@@ -736,7 +736,7 @@ describe('申請の承認と拒否', () => {
           'サーバーに接続できず、参加申請を承認できたか確認できませんでした',
         ),
       );
-      expect(approveButton('かすみ')).toBeEnabled();
+      await waitFor(() => expect(approveButton('かすみ')).toBeEnabled());
     },
   );
 
@@ -763,7 +763,7 @@ describe('申請の承認と拒否', () => {
         ),
       );
       expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
-      expect(rejectButton('かすみ')).toBeEnabled();
+      await waitFor(() => expect(rejectButton('かすみ')).toBeEnabled());
     },
   );
 
@@ -797,7 +797,7 @@ describe('申請の承認と拒否', () => {
       await user.click(blocked);
       expect(approveApplicationAction).not.toHaveBeenCalled();
 
-      expect(rejectButton('かすみ')).toBeEnabled();
+      await waitFor(() => expect(rejectButton('かすみ')).toBeEnabled());
       expect(
         within(card('あおい')).queryByText('プレイヤーの席が埋まっています'),
       ).toBeNull();
@@ -883,7 +883,7 @@ describe('GM の交代の確認', () => {
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
       expect(approveApplicationAction).not.toHaveBeenCalled();
       expect(names()).toEqual(['つばさ']);
-      expect(approveButton('つばさ')).toBeEnabled();
+      await waitFor(() => expect(approveButton('つばさ')).toBeEnabled());
     },
   );
 
@@ -960,7 +960,7 @@ describe('GM の交代の確認', () => {
       expect(
         await within(card('つばさ')).findByRole('alert'),
       ).toHaveTextContent(FAILED);
-      expect(approveButton('つばさ')).toBeEnabled();
+      await waitFor(() => expect(approveButton('つばさ')).toBeEnabled());
       expect(count('承認待ち')).toBe(1);
       expect(count('承認済み')).toBe(0);
     },
@@ -983,7 +983,7 @@ describe('GM の交代の確認', () => {
         ),
       );
       expect(document.body).not.toHaveTextContent('Failed to fetch');
-      expect(approveButton('つばさ')).toBeEnabled();
+      await waitFor(() => expect(approveButton('つばさ')).toBeEnabled());
     },
   );
 });

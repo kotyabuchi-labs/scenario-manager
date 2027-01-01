@@ -264,7 +264,9 @@ describe('アカウントの欄', () => {
           'サーバーに接続できず、ログアウトできたか確認できませんでした',
         ),
       ).toBeVisible();
-      expect(button).not.toHaveAttribute('aria-disabled', 'true');
+      await waitFor(() =>
+        expect(button).not.toHaveAttribute('aria-disabled', 'true'),
+      );
     },
   );
 });

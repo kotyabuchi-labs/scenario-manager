@@ -243,6 +243,12 @@ describe('チャンネルの削除を頼む', () => {
       );
       expect(requestChannelDeletionAction).toHaveBeenCalledTimes(2);
 
+      await waitFor(() =>
+        expect(confirmButton(dialog)).not.toHaveAttribute(
+          'aria-disabled',
+          'true',
+        ),
+      );
       await userEvent.click(confirmButton(dialog));
       await closed();
       expect(requestChannelDeletionAction).toHaveBeenCalledTimes(4);
