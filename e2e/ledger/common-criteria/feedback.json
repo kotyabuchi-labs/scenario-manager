@@ -2495,7 +2495,7 @@
     }
   },
   {
-    "target": "surface:1f754e9f950409dbc77caf097ab186f3dd61bb1201fcae6c9eaf8de9da5dc734",
+    "target": "surface:8ea55b38a391edc650007e8f4490ae6233e6b3017258f78ffc815be0c2d8965d",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -2575,6 +2575,20 @@
         }
       }
     ]
+  },
+  {
+    "target": "surface:4729244f26e0876ad42aa4e2b20e3fa99aa6ec5daa84907902ad669c0aee066d",
+    "exempt": {
+      "reason": "詳細に出ている画像を新しいタブで開くだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+    }
+  },
+  {
+    "target": "surface:5cb3033c3559d28a6154be6c5eb0cbbac97d717a6c3def09f4fd3e2c38d5801e",
+    "exempt": {
+      "reason": "詳細に出ている画像を新しいタブで開くだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+    }
   },
   {
     "target": "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9",

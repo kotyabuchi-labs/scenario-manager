@@ -1,10 +1,8 @@
 import {
   type APIApplicationCommandAutocompleteInteraction,
-  type APIButtonComponent,
   type APIChatInputApplicationCommandInteraction,
   type APIInteractionResponse,
   type APIMessageComponentInteraction,
-  type APIMessageTopLevelComponent,
   ButtonStyle,
   ComponentType,
   InteractionResponseType,
@@ -18,12 +16,7 @@ import {
   startRequestedDeletion,
 } from '../channels/requestedDeletion';
 import { parseChannelIds } from '../channels/schema';
-import { editOriginalResponse } from '../discordApi';
-import {
-  escapeMarkdown,
-  toJstShortDate,
-  truncate,
-} from '../notifications/format';
+import { escapeMarkdown, truncate } from '../notifications/format';
 import { ephemeral } from '../responses';
 import {
   type DeletionRequestOutcome,
@@ -34,14 +27,19 @@ import {
   requestChannelDeletion,
 } from './channelsRepository';
 import {
+  buttonRow,
   CHOICE_NAME_MAX_LENGTH,
+  editReply,
   findSessionChoices,
   GUILD_ONLY_MESSAGE,
   invokerIdOf,
   NOT_LINKED_MESSAGE,
+  type Reply,
   SESSION_REQUIRED_MESSAGE,
+  scheduleSuffix,
   stringOption,
   toChoices,
+  updateReply,
 } from './commandHelpers';
 import {
   CHANNELS_DELETE_COMMAND_NAME,
@@ -53,7 +51,6 @@ import {
   CHANNEL_PERMISSION_GUIDE,
   channelDeletionTarget,
 } from '@/lib/channelDeletionTarget';
-import { parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
@@ -105,12 +102,6 @@ const parseConfirmButtonId = (customId: string): ConfirmedTarget | null => {
     : { sessionId, categoryId };
 };
 
-/** セッション名に続ける日程。同じ名前のセッションを取り違えないように付ける */
-const scheduleSuffix = (scheduleDate: string | null) =>
-  isNil(scheduleDate)
-    ? '（日程未定）'
-    : `（${toJstShortDate(parseTimestamp(scheduleDate), new Date())}）`;
-
 /** /channels-delete で入力中のセッションの候補を返す */
 export const handleChannelsDeleteAutocomplete = async (
   interaction: APIApplicationCommandAutocompleteInteraction,
@@ -135,15 +126,6 @@ export const handleChannelsDeleteAutocomplete = async (
     ),
   );
 };
-
-type Reply = { content: string; components?: APIMessageTopLevelComponent[] };
-
-const buttonRow = (
-  ...components: APIButtonComponent[]
-): APIMessageTopLevelComponent => ({
-  type: ComponentType.ActionRow,
-  components,
-});
 
 /** 削除中の返信。書き換わらずに残っても、続きをセッション詳細で見られるようにする */
 const deletingReply = (env: DiscordBotEnv, sessionId: string): Reply => ({
@@ -247,24 +229,6 @@ const prepareConfirmation = async (
     sessionId,
     categoryId: session_discord_channels.category_id,
   });
-};
-
-/** 返信を書き換える。できなくても、利用者には前の返信が残る */
-const editReply = async (
-  env: DiscordBotEnv,
-  interactionToken: string,
-  // 渡さないと、前の返信のボタンが残る
-  { content, components = [] }: Reply,
-): Promise<void> => {
-  const edited = await editOriginalResponse(
-    env,
-    interactionToken,
-    content,
-    components,
-  );
-  if (!edited.success) {
-    logger.error`チャンネルの削除の返信に失敗: ${edited.error}`;
-  }
 };
 
 /** 確認を返信する。例外でも「考え中…」のまま残さない */
@@ -400,15 +364,6 @@ const deleteAndReply = async (
   }
 };
 
-/** 確認の返信を書き換えて、確認のボタンを消す */
-const updateConfirmation = ({
-  content,
-  components = [],
-}: Reply): APIInteractionResponse => ({
-  type: InteractionResponseType.UpdateMessage,
-  data: { content, components },
-});
-
 /** 確認と、残ったときのボタン。確認の「削除する」を押して初めて消す。知らないボタンなら null */
 export const handleChannelsDeleteButton = (
   interaction: APIMessageComponentInteraction,
@@ -416,7 +371,7 @@ export const handleChannelsDeleteButton = (
 ): APIInteractionResponse | null => {
   const customId = interaction.data.custom_id;
   if (customId === CANCEL_BUTTON_ID) {
-    return updateConfirmation({ content: CANCELLED_MESSAGE });
+    return updateReply({ content: CANCELLED_MESSAGE });
   }
   const discordUserId = invokerIdOf(interaction);
   if (isNil(discordUserId)) return null;
@@ -435,5 +390,5 @@ export const handleChannelsDeleteButton = (
   const target = parseConfirmButtonId(customId);
   if (isNil(target)) return null;
   waitUntil(deleteAndReply(env, interaction.token, target, discordUserId));
-  return updateConfirmation(deletingReply(env, target.sessionId));
+  return updateReply(deletingReply(env, target.sessionId));
 };

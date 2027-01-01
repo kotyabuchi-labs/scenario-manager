@@ -394,7 +394,7 @@ describe('FeedbackModal', () => {
       dialog.getByRole('list', { name: '送る内容の公開範囲' }),
     ).getAllByRole('listitem');
     expect(staffOnly).toHaveTextContent(
-      '運営だけに公開ページのURL・ブラウザ・選んだ要素',
+      '運営だけに公開ページのURL・ブラウザ・選んだ要素と周りの画面',
     );
   });
 
@@ -621,7 +621,9 @@ describe('FeedbackModal', () => {
       );
 
       expect(
-        await selected.findByRole('img', { name: '選んだ要素の見た目' }),
+        await selected.findByRole('img', {
+          name: '選んだ要素とその周りの見た目',
+        }),
       ).toHaveAttribute('src', elementPreviewUrl);
       expect(selected.getByText('参加を申し込む')).toBeVisible();
       expect(selected.getByText('ボタン')).toBeVisible();
@@ -699,11 +701,11 @@ describe('FeedbackModal', () => {
         dialog.getByRole('button', { name: '選んだ要素を外す' }),
       );
       const again = await pickElement(user);
-      await again.findByRole('img', { name: '選んだ要素の見た目' });
+      await again.findByRole('img', { name: '選んだ要素とその周りの見た目' });
 
       await act(async () => first.resolve(null));
       expect(
-        again.getByRole('img', { name: '選んだ要素の見た目' }),
+        again.getByRole('img', { name: '選んだ要素とその周りの見た目' }),
       ).toBeVisible();
     });
 
@@ -751,7 +753,9 @@ describe('FeedbackModal', () => {
         const user = userEvent.setup();
         render(<PickablePage />);
         const dialog = await pickElement(user);
-        await dialog.findByRole('img', { name: '選んだ要素の見た目' });
+        await dialog.findByRole('img', {
+          name: '選んだ要素とその周りの見た目',
+        });
         await user.click(
           dialog.getByRole('button', { name: '選んだ要素を外す' }),
         );
@@ -777,7 +781,9 @@ describe('FeedbackModal', () => {
         const user = userEvent.setup();
         render(<PickablePage />);
         const dialog = await pickElement(user);
-        await dialog.findByRole('img', { name: '選んだ要素の見た目' });
+        await dialog.findByRole('img', {
+          name: '選んだ要素とその周りの見た目',
+        });
         await user.click(dialog.getByRole('button', { name: 'キャンセル' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
@@ -818,7 +824,9 @@ describe('FeedbackModal', () => {
         const user = userEvent.setup();
         render(<PickablePage />);
         const dialog = await pickElement(user);
-        await dialog.findByRole('img', { name: '選んだ要素の見た目' });
+        await dialog.findByRole('img', {
+          name: '選んだ要素とその周りの見た目',
+        });
         await fillText(user, dialog);
         await user.click(dialog.getByRole('button', { name: '送信する' }));
 
@@ -829,7 +837,7 @@ describe('FeedbackModal', () => {
           dialog.getByRole('region', { name: '選んだ要素' }),
         );
         expect(
-          selected.getByRole('img', { name: '選んだ要素の見た目' }),
+          selected.getByRole('img', { name: '選んだ要素とその周りの見た目' }),
         ).toBeVisible();
         expect(selected.getByText('参加を申し込む')).toBeVisible();
 

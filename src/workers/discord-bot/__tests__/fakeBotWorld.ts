@@ -90,6 +90,8 @@ export const installFakeBotWorld = (initial: {
   tables: Record<string, Row[]>;
   /** サーバーごとのチャンネル */
   guilds?: Record<string, DiscordChannel[]>;
+  /** どのサーバーにも参加していない Discord ユーザー。途中で外すと参加したことになる */
+  absentUsers?: Set<string>;
   /** DB の関数。失敗はエラーコードを返す */
   functions?: Record<string, (args: Row) => string | null>;
 }) => {
@@ -100,6 +102,7 @@ export const installFakeBotWorld = (initial: {
       new Map(channels.map((channel) => [channel.id, channel])),
     ]),
   );
+  const isAbsent = (id = '') => initial.absentUsers?.has(id) ?? false;
   const calls: Call[] = [];
   const replies: Row[] = [];
   let sequence = 0;
@@ -143,7 +146,7 @@ export const installFakeBotWorld = (initial: {
   };
 
   const respondAsDiscord = ({ method, path, body }: Call): Response => {
-    const [resource, id = '', child] = path.slice(1).split('/');
+    const [resource, id = '', child, childId] = path.slice(1).split('/');
     const parsed: Row = body === '' ? {} : JSON.parse(body);
     if (resource === 'webhooks') {
       replies.push(parsed);
@@ -151,7 +154,11 @@ export const installFakeBotWorld = (initial: {
     }
     if (resource === 'guilds') {
       const channels = guilds.get(id);
-      if (child === 'members') return Response.json({ roles: [] });
+      if (child === 'members') {
+        return isAbsent(childId)
+          ? Response.json({ code: 10007 }, { status: 404 })
+          : Response.json({ roles: [] });
+      }
       if (isNil(channels))
         return Response.json({ code: 10004 }, { status: 404 });
       if (child !== 'channels') {
@@ -171,6 +178,9 @@ export const installFakeBotWorld = (initial: {
     if (resource === 'channels') {
       const guild = [...guilds.values()].find((channels) => channels.has(id));
       if (isNil(guild)) return Response.json({ code: 10003 }, { status: 404 });
+      if (child === 'permissions' && method === 'PUT' && isAbsent(childId)) {
+        return Response.json({ code: 10013 }, { status: 404 });
+      }
       if (method === 'DELETE' && isNil(child)) guild.delete(id);
       return Response.json({});
     }

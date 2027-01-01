@@ -4925,6 +4925,36 @@
       "base": "4ea8098911df05e5ff8a69120f4eea86554e5fab",
       "policy": [
         {
+          "deltaId": "194c74d0414cf7b332e39097f04dbc0d619a6613c2feb5215cc09ab5fbae9b27",
+          "reason": "要素の画像に周りの画面も写すようになり、ダイアログで伝える公開範囲の文言が変わったので、新しい約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.post.disclosure-surroundings"
+        },
+        {
+          "deltaId": "2a5f3a967583d033b3a0553a67422c37b48a8eb9eb683384beb519a266f1459f",
+          "reason": "要素だけでなく周りの画面も写し、要素を破線で囲む約束に変えた。文言と種類の確かめは続けている",
+          "reference": ".claude/requirements/requirements-feedback-element.md の feedback.element.selected.surroundings"
+        },
+        {
+          "deltaId": "2cbc164307e1963e4c2be52284be1a6746d12dda23c0b7cae88d184c62ca6508",
+          "reason": "画像に写る範囲が変わったので、枠に収める約束を新しい画像について書き直した",
+          "reference": ".claude/requirements/requirements-feedback-element.md の feedback.element.selected.image-fit"
+        },
+        {
+          "deltaId": "3b29e0732aa2b0c757e44b0bfa060252070eeeeecd3eeda38768d4d6619445b0",
+          "reason": "画像を拡大のリンクで包み、画像の読み込み失敗の操作の ID が変わったので付け替えた。期待する結果と確かめ方は変えていない",
+          "reference": "e2e/ledger/scenarios/feedback-element-admin.json#storybook-feedback-element-image-error"
+        },
+        {
+          "deltaId": "bf3b54cc11a3880187813dd87e0bbbdaba0b0a3550511750b9c5343898e1e288",
+          "reason": "画像を拡大のリンクで包み、画像の読み込み失敗の操作の ID が変わったので付け替えた。期待する結果と確かめ方は変えていない",
+          "reference": "e2e/ledger/scenarios/feedback-element-admin.json#storybook-feedback-element-image-error"
+        }
+      ]
+    },
+    {
+      "base": "cfecb6f7315222b6b360fa2afe66f6f911d2eb2e",
+      "policy": [
+        {
           "deltaId": "153f37ee018a3a8b640c46678778fbd5869dbfa28a5f108239e03d350e237d15",
           "reason": "トップの「ログイン」「はじめる」は、Discord の認証を直接始める代わりに、方法を選ぶ案内を開く。新しい約束に置き換えた",
           "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-landing-opens-choices"

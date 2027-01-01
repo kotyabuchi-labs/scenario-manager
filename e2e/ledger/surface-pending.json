@@ -20831,6 +20831,50 @@
     },
     {
       "category": "unresolved-binding",
+      "surfaceId": "surface:4729244f26e0876ad42aa4e2b20e3fa99aa6ec5daa84907902ad669c0aee066d",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/feedback/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:bde5849b0654aaaefd05c65bade4ebe640f716a913a2195064d0e21de754039d",
+        "surface-site:98dff48375d9589cb4b2789cc076e0397bb741ef16498df0c0c17d0ee06c03a5",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:b25f6bf76cd80b73c6fdec155ad485072bef704541e1223928f568c401fb705e",
+        "surface-site:bf38f43d1d996d7999059df649623f6b762f358055f4e913e0ef985a985e6705"
+      ],
+      "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx#FeedbackElementInfo",
+        "syntaxHash": "c734a3705e8c9b6ed32f9bbbf3545030fcedf35f18bfdd9dff92ca82f1e23c05",
+        "occurrence": 0
+      },
+      "bindingDigest": "6d6c42088bacaf78f8eba8d10299ee7b0862d5b61103771f4df570cfe46fab4d"
+    },
+    {
+      "category": "unresolved-binding",
+      "surfaceId": "surface:5cb3033c3559d28a6154be6c5eb0cbbac97d717a6c3def09f4fd3e2c38d5801e",
+      "entry": {
+        "kind": "product",
+        "id": "page:src/app/(main)/feedback/[id]/page.tsx"
+      },
+      "mountSiteIds": [
+        "surface-site:bde5849b0654aaaefd05c65bade4ebe640f716a913a2195064d0e21de754039d",
+        "surface-site:98dff48375d9589cb4b2789cc076e0397bb741ef16498df0c0c17d0ee06c03a5",
+        "surface-site:ae3ff2299fce4eede1585761cff1bf18b7e184ab079a94603a96e6860b1ae99d",
+        "surface-site:b25f6bf76cd80b73c6fdec155ad485072bef704541e1223928f568c401fb705e",
+        "surface-site:bf38f43d1d996d7999059df649623f6b762f358055f4e913e0ef985a985e6705"
+      ],
+      "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx#FeedbackElementInfo",
+        "syntaxHash": "c734a3705e8c9b6ed32f9bbbf3545030fcedf35f18bfdd9dff92ca82f1e23c05",
+        "occurrence": 0
+      },
+      "bindingDigest": "cb9af44fd674c00cb1b1a3eca62de61c346aed92ffa12be76f4d745e798b329c"
+    },
+    {
+      "category": "unresolved-binding",
       "surfaceId": "surface:c90a9558d6cb1e772a46ebc151fbc3d1d9c1f62e8800823fb96833a9fce97c11",
       "entry": {
         "kind": "product",

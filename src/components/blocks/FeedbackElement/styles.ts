@@ -1,20 +1,27 @@
 import { css, cva } from '@/styled-system/css';
 
-export const elementFrame = css({
-  position: 'relative',
-  display: 'grid',
-  placeItems: 'center',
-  minH: '18',
-  p: '3',
-  borderRadius: 'xl-plus',
-  bg: 'bg.page',
+export const elementFrame = cva({
+  base: {
+    position: 'relative',
+    display: 'grid',
+    placeItems: 'center',
+    minH: '18',
+    p: '2',
+    borderRadius: 'xl-plus',
+    bg: 'bg.page',
+  },
+  variants: {
+    /** 画像ができる前も同じ高さにし、できたときに下の内容を動かさない */
+    isHeightKept: { true: { h: '45' } },
+  },
 });
 
-/** 選んだ要素の全体を、縦横の比を保って枠に収める */
+/** 画像の全体を、縦横の比を保って枠に収める。高さを変えたら drawOutline.ts の SHOWN も合わせる */
 export const elementPreview = css({
   maxW: 'full',
-  maxH: '45',
+  maxH: '40',
   objectFit: 'contain',
+  borderRadius: 'md',
 });
 
 export const elementPlaceholder = css({
