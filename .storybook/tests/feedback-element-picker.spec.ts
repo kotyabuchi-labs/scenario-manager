@@ -581,20 +581,8 @@ const countDifference = (
   return different / total;
 };
 
-/** 範囲のどれも、画面の写真と同じに見える */
-const expectSameLook = (
-  preview: { width: number; pixels: number[] },
-  screen: { width: number; pixels: number[] },
-  boxes: Record<
-    string,
-    { x: number; y: number; width: number; height: number }
-  >,
-) => {
-  for (const [name, box] of Object.entries(boxes)) {
-    const difference = countDifference(preview, screen, box);
-    expect(difference, name).toBeLessThan(0.06);
-  }
-};
+/** 画面の写真と同じに見えるとみなす、違う画素の割合の上限 */
+const SAME_LOOK_LIMIT = 0.06;
 
 /** スクロールに合わせて縮むナビなどの動きが終わるのを待つ */
 const waitForMotionEnd = (page: Page) =>
@@ -646,7 +634,6 @@ test(
       .filter({ visible: true });
     const heading = page.getByRole('heading', { name: '概要', exact: true });
     await expect(toc).toBeVisible({ timeout: 30_000 });
-    const before = { toc: await getBox(toc), heading: await getBox(heading) };
     await heading.evaluate((node) => node.scrollIntoView({ block: 'start' }));
     await waitForMotionEnd(page);
     const tocBox = await getBox(toc);
@@ -671,21 +658,26 @@ test(
     ]);
     expectMarked(preview, { ...headingBox, x: headingBox.x - range.x });
     const tocLeft = tocBox.x - range.x;
-    expectSameLook(preview, screen, {
-      // 右は画像の端、下は読める高さまで
-      目次: {
-        x: tocLeft,
-        y: tocBox.y,
-        width: range.width - tocLeft,
-        height: 200,
-      },
-      本文: {
-        x: 120,
-        y: headingBox.y + headingBox.height + 16,
-        width: headingBox.width,
-        height: 100,
-      },
-    });
+    // CI の記録に残るのは落ちた行だけなので、部品ごとに行を分ける
+    // 右は画像の端、下は読める高さまで
+    const tocArea = {
+      x: tocLeft,
+      y: tocBox.y,
+      width: range.width - tocLeft,
+      height: 200,
+    };
+    expect(countDifference(preview, screen, tocArea)).toBeLessThan(
+      SAME_LOOK_LIMIT,
+    );
+    const textArea = {
+      x: 120,
+      y: headingBox.y + headingBox.height + 16,
+      width: headingBox.width,
+      height: 100,
+    };
+    expect(countDifference(preview, screen, textArea)).toBeLessThan(
+      SAME_LOOK_LIMIT,
+    );
   },
 );
 
@@ -880,12 +872,14 @@ test.describe('スマホ', () => {
       await expect
         .poll(async () => Math.round((await getBox(heading)).y))
         .toBe(110);
+      // ナビは、スクロールに気づいてから縮み始める。始まる前に写真を撮らない
+      await expect(
+        navigation.getByRole('link', { name: /（メニューを広げる）$/ }),
+      ).toBeVisible();
       await waitForMotionEnd(page);
-      const boxes = {
-        目次: await getBox(toc),
-        ナビ: await getBox(navigation),
-        本文: { x: 24, y: 150, width: 342, height: 90 },
-      };
+      const tocBox = await getBox(toc);
+      const navigationBox = await getBox(navigation);
+      const textArea = { x: 24, y: 150, width: 342, height: 90 };
       const headingBox = await getBox(heading);
       const screen = await readScreenshot(page);
 
@@ -899,7 +893,15 @@ test.describe('スマホ', () => {
       const preview = await readPreview(page);
       expect([preview.width, preview.height]).toEqual([390, 320]);
       expectMarked(preview, headingBox);
-      expectSameLook(preview, screen, boxes);
+      expect(countDifference(preview, screen, tocBox)).toBeLessThan(
+        SAME_LOOK_LIMIT,
+      );
+      expect(countDifference(preview, screen, navigationBox)).toBeLessThan(
+        SAME_LOOK_LIMIT,
+      );
+      expect(countDifference(preview, screen, textArea)).toBeLessThan(
+        SAME_LOOK_LIMIT,
+      );
     },
   );
 
