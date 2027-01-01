@@ -4,7 +4,10 @@ import { BookOpen, Heart } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
-import { RecruitmentApplyCard } from '../RecruitmentApplyCard';
+import {
+  RecruitmentApplyCard,
+  useApplicationStatus,
+} from '../RecruitmentApplyCard';
 import { RecruitmentJoinSteps } from './RecruitmentJoinSteps';
 import { RecruitmentMembers } from './RecruitmentMembers';
 import { RecruitmentSummary } from './RecruitmentSummary';
@@ -25,7 +28,10 @@ import { ParticipantTypes } from '@/db/enum';
 import { parseTimestamp } from '@/lib/dateTime';
 
 import type { SessionDetailView } from '@/app/(main)/sessions/interface';
-import type { RecruitmentApplyCardProps } from '../RecruitmentApplyCard';
+import type {
+  ApplicationStatus,
+  RecruitmentApplyCardProps,
+} from '../RecruitmentApplyCard';
 
 type RecruitmentDetailContentProps = Pick<
   RecruitmentApplyCardProps,
@@ -33,7 +39,7 @@ type RecruitmentDetailContentProps = Pick<
 > & {
   session: SessionDetailView;
   currentUserId: string | null;
-  participantStatus?: RecruitmentApplyCardProps['participantStatus'];
+  participantStatus?: ApplicationStatus;
 };
 
 const about = { id: 'recruitment-about', label: '募集文' };
@@ -62,10 +68,13 @@ export const RecruitmentDetailContent = ({
   const keeperName = keeperUser?.nickname || keeper?.userName;
   const keeperImage = keeperUser?.image;
 
-  const renderLayout: NonNullable<RecruitmentApplyCardProps['renderLayout']> = (
-    card,
-    isPending,
-  ) => (
+  // フックの関数をカードにそのまま渡すと E2E 台帳の解析が追えないので、渡す所で関数に包む
+  const { isPending, showPending, changeStatus } = useApplicationStatus({
+    sessionId: session.gameSessionId,
+    participantStatus,
+  });
+
+  return (
     <BrowsePanel
       layout="detail"
       detailLayout="withIntro"
@@ -139,7 +148,17 @@ export const RecruitmentDetailContent = ({
         </div>
 
         <aside className={styles.aside} aria-label="募集の案内">
-          {card}
+          <RecruitmentApplyCard
+            sessionId={session.gameSessionId}
+            sessionPhase={session.sessionPhase}
+            hasKeeper={!isNil(keeper)}
+            isLoggedIn={!isNil(currentUserId)}
+            isPending={isPending}
+            onApplying={() => showPending()}
+            onStatusChange={(status) => changeStatus(status)}
+            onApply={onApply}
+            onCancel={onCancel}
+          />
           <SectionToc sections={tocSections} appearance="rows" />
         </aside>
 
@@ -176,19 +195,6 @@ export const RecruitmentDetailContent = ({
         </div>
       </article>
     </BrowsePanel>
-  );
-
-  return (
-    <RecruitmentApplyCard
-      sessionId={session.gameSessionId}
-      sessionPhase={session.sessionPhase}
-      hasKeeper={!isNil(keeper)}
-      isLoggedIn={!isNil(currentUserId)}
-      participantStatus={participantStatus}
-      onApply={onApply}
-      onCancel={onCancel}
-      renderLayout={renderLayout}
-    />
   );
 };
 

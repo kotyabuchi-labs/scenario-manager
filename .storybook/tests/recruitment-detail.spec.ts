@@ -391,6 +391,72 @@ test(
 );
 
 test(
+  '取り消しに失敗した確認を閉じて開き直すと、前の失敗の文が残っていない',
+  {
+    tag: [
+      '@case:storybook-recruitment-cancel-failure',
+      '@variant:cancel-failure',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-recruitments-詳細--cancel-failure');
+    const open = page
+      .getByRole('complementary', { name: '募集の案内', exact: true })
+      .getByRole('button', { name: '申請を取り消す', exact: true });
+    const dialog = page.getByRole('alertdialog', {
+      name: '参加申請を取り消しますか？',
+      exact: true,
+    });
+    await open.click();
+    await dialog
+      .getByRole('button', { name: '申請を取り消す', exact: true })
+      .click();
+    await expect(dialog.getByRole('alert')).toHaveText(
+      '参加申請を取り消せませんでした',
+    );
+
+    await dialog.getByRole('button', { name: '戻る', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await open.click();
+    await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByText('参加申請を取り消せませんでした'),
+    ).toHaveCount(0);
+  },
+);
+
+test(
+  '募集詳細の GM・シナリオの名前とスマホの「一覧に戻る」が、それぞれの画面へのリンクになっている',
+  {
+    tag: [
+      '@case:storybook-recruitment-intro-links',
+      '@variant:intro-links',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'pages-recruitments-詳細--default');
+    const detail = page.getByRole('region', {
+      name: 'セッション詳細',
+      exact: true,
+    });
+    await expect(
+      detail.getByRole('link', { name: /GM太郎/ }).first(),
+    ).toHaveAttribute('href', '/users/@GM太郎');
+    await expect(
+      detail.getByRole('link', { name: 'シナリオ 深淵の呼び声', exact: true }),
+    ).toHaveAttribute('href', '/scenarios/01HSCENARIO000000000000001');
+
+    // PC は左の一覧の「一覧に戻る」を使うので、詳細の中のリンクは幅の狭い画面だけに出る
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(
+      detail.getByRole('link', { name: '一覧に戻る', exact: true }),
+    ).toHaveAttribute('href', '/recruitments');
+  },
+);
+
+test(
   '管理者詳細の編集と秘密セクションを維持する',
   {
     tag: [

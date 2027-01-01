@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { equals, isNil, symmetricDifference } from 'ramda';
 
+import { getSessionRecap, toRecapColumns } from '../history/[id]/adapter';
 import { PARTICIPANT_ERROR_MESSAGES } from '../participantAdapter';
 import { isSessionInState } from '../resentState';
 import { PERMISSION_DENIED_CODE, PHASE_DENIED_CODE } from '../rpcErrorCodes';
@@ -39,6 +40,7 @@ import {
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
+import type { SessionRecapValues } from '../history/[id]/schema';
 import type {
   SessionDetail,
   SessionLink,
@@ -415,32 +417,24 @@ export const updateSessionPhase = async (
 };
 
 /**
- * セッションを完了する（楽観的ロック付き）
+ * 結果と振り返りとともに、セッションを完了する（楽観的ロック付き）
  * 認可チェックは呼び出し元の Action 側で実施済み
  */
 export const completeSession = async (
   sessionId: string,
   expectedUpdatedAt: string,
-  note?: string,
+  recap: SessionRecapValues,
 ): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
 
-    const updatePayload: {
-      session_phase: 'COMPLETED';
-      completed_at: string;
-      completion_note?: string;
-    } = {
-      session_phase: 'COMPLETED',
-      completed_at: new Date().toISOString(),
-    };
-    if (note) {
-      updatePayload.completion_note = note;
-    }
-
     const { data: updatedSessions, error } = await supabase
       .from('game_sessions')
-      .update(updatePayload)
+      .update({
+        session_phase: SessionPhases.COMPLETED.value,
+        completed_at: new Date().toISOString(),
+        ...toRecapColumns(recap),
+      })
       .eq('game_session_id', sessionId)
       .eq('updated_at', expectedUpdatedAt)
       .select('game_session_id');
@@ -463,30 +457,18 @@ export const completeSession = async (
 
 /**
  * 応答が届かずに送り直された完了が断られたときに、前に送ったものが済んでいて、
- * 同じメモで完了になっているかを調べる。調べられなければ false
+ * 同じ結果と振り返りで完了になっているかを調べる。調べられなければ false
  */
-export const isCompletedWithNote = async (
+export const isCompletedWithRecap = async (
   sessionId: string,
-  note?: string,
+  recap: SessionRecapValues,
 ): Promise<boolean> => {
   const isCompleted = await isSessionInState(sessionId, {
     session_phase: SessionPhases.COMPLETED.value,
   });
   if (!isCompleted) return false;
-  const supabase = await createDbClient();
-  const { data, error } = await supabase
-    .rpc(
-      'get_session_manager_notes',
-      { p_session_id: sessionId },
-      { get: true },
-    )
-    .select('completion_note')
-    .maybeSingle();
-  if (!isNil(error)) {
-    logger.error`送り直しのあとの完了メモの取得エラー: ${error.message}`;
-    return false;
-  }
-  return (data?.completion_note ?? '') === (note ?? '');
+  const saved = await getSessionRecap(sessionId);
+  return saved.success && equals(saved.data, recap);
 };
 
 /**

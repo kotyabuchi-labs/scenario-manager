@@ -45,18 +45,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * デフォルト表示。シナリオ情報カード + チェックリスト + GMメモフォーム。
+ * シナリオの情報と、結果・振り返りの入力欄。
  */
 export const Default: Story = {
   name: '既定',
   play: async ({ canvasElement }) => {
     const dialog = within(
       await within(canvasElement.ownerDocument.body).findByRole('dialog', {
-        name: 'セッションを完了にしますか？',
+        name: 'セッションを完了にする',
       }),
     );
-    const note = dialog.getByRole('textbox', { name: /GMメモ/ });
-    await waitFor(() => expect(note).toHaveFocus());
+    const result = dialog.getByRole('textbox', { name: '結果' });
+    await waitFor(() => expect(result).toHaveFocus());
   },
 };
 
@@ -83,7 +83,7 @@ export const SuccessView: Story = {
   play: async ({ canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
     const confirmation = within(
-      await body.findByRole('dialog', { name: 'セッションを完了にしますか？' }),
+      await body.findByRole('dialog', { name: 'セッションを完了にする' }),
     );
     await userEvent.click(
       confirmation.getByRole('button', { name: '完了する' }),

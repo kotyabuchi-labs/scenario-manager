@@ -203,14 +203,3 @@ export const sessionBasicInfoSchema = z.object({
 
 /** セッション基本情報フォームの値型 */
 export type SessionBasicInfoValues = z.infer<typeof sessionBasicInfoSchema>;
-
-/** セッション完了のバリデーションスキーマ */
-export const completeSessionSchema = z.object({
-  note: z
-    .string()
-    .max(1000, '完了メモは1000文字以内で入力してください')
-    .optional(),
-});
-
-/** セッション完了フォームの値型 */
-export type CompleteSessionValues = z.infer<typeof completeSessionSchema>;

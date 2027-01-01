@@ -27,6 +27,11 @@
             "layer": "browser"
           },
           {
+            "target": "action:src/app/(main)/sessions/history/[id]/actions.ts#updateSessionRecapAction",
+            "aspect": "persist",
+            "layer": "browser"
+          },
+          {
             "target": "page:src/app/(main)/sessions/history/[id]/page.tsx",
             "aspect": "render",
             "layer": "browser"
@@ -92,7 +97,11 @@
           }
         ],
         "testBindings": ["main"],
-        "selection": "full-only"
+        "selection": "full-only",
+        "satisfies": [
+          "sessions.recap.complete.saved",
+          "sessions.recap.edit.persists"
+        ]
       },
       {
         "caseId": "session-journey-cancelled",

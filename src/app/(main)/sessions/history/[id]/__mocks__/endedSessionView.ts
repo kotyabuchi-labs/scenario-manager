@@ -10,6 +10,7 @@ import type {
   UpcomingSessionPage,
 } from '../../../interface';
 import type { EndedSessionView, OwnScenarioReview } from '../interface';
+import type { SessionRecapValues } from '../schema';
 
 export const endedSessionViewerId = 'akane';
 
@@ -70,6 +71,11 @@ export const ownReviewFixture = {
   updatedAt: '2026-11-23T03:00:00Z',
 } satisfies OwnScenarioReview['review'];
 
+export const recapFixture = {
+  result: '全員生還',
+  body: '遊んでくださってありがとうございました！終点の駅での判断がとても良くて、全員生還ルートに入れました。車掌さんとのロールプレイが特に印象に残っています。\n\n次回の続編を遊ぶ場合は、今回の探索者をそのまま使えます。SAN値の回復は終了時の値から1d10でどうぞ。',
+} satisfies SessionRecapValues;
+
 const completedSessionId = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 
 const completed = {
@@ -93,6 +99,7 @@ const completed = {
   ],
   viewerRole: 'PLAYER',
   currentUserId: endedSessionViewerId,
+  recap: { ...recapFixture, canEdit: false },
   ownReview: { review: null, isPlayed: true, sessionId: completedSessionId },
 } satisfies EndedSessionView;
 
@@ -122,6 +129,7 @@ export const endedSessionViews = {
     },
     participants: [keeper, minato],
     viewerRole: 'host',
+    recap: { result: '', body: '', canEdit: true },
     ownReview: { ...completed.ownReview, sessionId: undefined },
   },
   cancelled: {
@@ -141,6 +149,7 @@ export const endedSessionViews = {
       system: emokloreSystem,
     },
     participants: [keeper, player],
+    recap: null,
     ownReview: null,
   },
   spectator: {
@@ -175,6 +184,7 @@ export const endedSessionViews = {
     completedAt: '2026-10-03T11:00:00Z',
     schedule: null,
     participants: [keeper, player, minato],
+    recap: null,
   },
 } satisfies Record<string, EndedSessionView>;
 

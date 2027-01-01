@@ -5990,10 +5990,27 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"ログインが切れてから参加申請を送ると、ログインの案内が開いて申請は作られず、ログインし直すと入力が戻る\"],0]",
       "profile": "isolated",
-      "fingerprint": "6a582b84fb664e255b9b4851ddd801243b3fc239b83185cff3ecfb2694273e1b",
+      "fingerprint": "d1a0a0ef47fc6bff9185a92e04427b4eab8ac6acdf6b6046eb0f386ae2dc377f",
       "serialGroup": null,
       "caseId": "session-application-signed-out",
       "variant": "signed-out",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-application.spec.ts",
+      "titlePath": [
+        "募集詳細で枠とメッセージを選んで申請し、確認してから取り消す"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"募集詳細で枠とメッセージを選んで申請し、確認してから取り消す\"],0]",
+      "profile": "isolated",
+      "fingerprint": "6a32cc313a14a8fa538ffa1482a22a14c3b460e01ecddb26e912d79ddaef38dc",
+      "serialGroup": null,
+      "caseId": "recruitment-application-round-trip",
+      "variant": "detail",
       "binding": "main"
     },
     {
@@ -6007,7 +6024,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-application.spec.ts\",[\"参加申請と取り消しが申請者と主催者の再読み込みに反映される\"],0]",
       "profile": "isolated",
-      "fingerprint": "cd0a60f55cc8d46e3e43554b8f79eadc2ba0b3c923b1974b2f0a06bb61ac2831",
+      "fingerprint": "e8f71b0b0551b15516ff72ba2fdd4e3f07a28f4d741c7571aaece1e8b39d022a",
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",
@@ -6228,7 +6245,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
       "profile": "isolated",
-      "fingerprint": "5cb68f15e10a732c537094bba66b315987358c2d4a7074780c1ec0e16349294a",
+      "fingerprint": "0c04f7ebcb5486595e12e9434cd7fbb236c790421b1f2810fae8e43a0a5a6ba3",
       "serialGroup": null,
       "caseId": "session-journey",
       "variant": "complete",
@@ -6245,7 +6262,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"URLを知っている人だけの募集は、一覧に出ずに URL から開いて申請でき、全体公開に変えると一覧に出る\"],0]",
       "profile": "isolated",
-      "fingerprint": "bf102fe32e3730db3730b7df8592db77a68ec58e77b03caf96179f47556a2729",
+      "fingerprint": "81388af86216c1785cb5204cca34496c7c10d74e72e7ba60aa609f73bf09c740",
       "serialGroup": null,
       "caseId": "session-journey-link-only",
       "variant": "link-only",
@@ -6262,7 +6279,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する\"],0]",
       "profile": "isolated",
-      "fingerprint": "a73496bcfc00fc3201629ec4c5e894122f4dc816db7b3a01ea39f79a716726e5",
+      "fingerprint": "2670d0f35b23b9bbfe1d64c77ab247fd00d4fdf52f1efbc1bf53686f3b9c3bcc",
       "serialGroup": null,
       "caseId": "session-journey-newcomer",
       "variant": "newcomer",
@@ -6279,7 +6296,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/session-journey.spec.ts\",[\"申請の取り消し・日程の変更・中止が、相手の画面と通知に届く\"],0]",
       "profile": "isolated",
-      "fingerprint": "5352833c6aeecdee338333da1859a6f11ec6737417a1bac4028014d77ca1ded4",
+      "fingerprint": "07d9d5cb69e6140c7bc9b28721b05b9d2b9891ad2a643c363620ee4ff246fae3",
       "serialGroup": null,
       "caseId": "session-journey-cancelled",
       "variant": "cancelled",
@@ -6747,6 +6764,23 @@
     {
       "file": "e2e/isolated/session-application.spec.ts",
       "titlePath": [
+        "募集詳細で枠とメッセージを選んで申請し、確認してから取り消す"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-application.spec.ts\",[\"募集詳細で枠とメッセージを選んで申請し、確認してから取り消す\"],0]",
+      "profile": "isolated",
+      "fingerprint": "6a32cc313a14a8fa538ffa1482a22a14c3b460e01ecddb26e912d79ddaef38dc",
+      "serialGroup": null,
+      "caseId": "recruitment-application-round-trip",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/session-application.spec.ts",
+      "titlePath": [
         "参加申請と取り消しが申請者と主催者の再読み込みに反映される"
       ],
       "project": "mobile-chrome",
@@ -6755,7 +6789,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-application.spec.ts\",[\"参加申請と取り消しが申請者と主催者の再読み込みに反映される\"],0]",
       "profile": "isolated",
-      "fingerprint": "cd0a60f55cc8d46e3e43554b8f79eadc2ba0b3c923b1974b2f0a06bb61ac2831",
+      "fingerprint": "e8f71b0b0551b15516ff72ba2fdd4e3f07a28f4d741c7571aaece1e8b39d022a",
       "serialGroup": null,
       "caseId": "session-application-round-trip",
       "variant": "applicant",
@@ -6976,7 +7010,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る\"],0]",
       "profile": "isolated",
-      "fingerprint": "5cb68f15e10a732c537094bba66b315987358c2d4a7074780c1ec0e16349294a",
+      "fingerprint": "0c04f7ebcb5486595e12e9434cd7fbb236c790421b1f2810fae8e43a0a5a6ba3",
       "serialGroup": null,
       "caseId": "session-journey",
       "variant": "complete",
@@ -6993,7 +7027,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"URLを知っている人だけの募集は、一覧に出ずに URL から開いて申請でき、全体公開に変えると一覧に出る\"],0]",
       "profile": "isolated",
-      "fingerprint": "bf102fe32e3730db3730b7df8592db77a68ec58e77b03caf96179f47556a2729",
+      "fingerprint": "81388af86216c1785cb5204cca34496c7c10d74e72e7ba60aa609f73bf09c740",
       "serialGroup": null,
       "caseId": "session-journey-link-only",
       "variant": "link-only",
@@ -7010,7 +7044,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"初めての人が登録し、シナリオを探してお気に入りに入れ、募集に申請する\"],0]",
       "profile": "isolated",
-      "fingerprint": "a73496bcfc00fc3201629ec4c5e894122f4dc816db7b3a01ea39f79a716726e5",
+      "fingerprint": "2670d0f35b23b9bbfe1d64c77ab247fd00d4fdf52f1efbc1bf53686f3b9c3bcc",
       "serialGroup": null,
       "caseId": "session-journey-newcomer",
       "variant": "newcomer",
@@ -7027,7 +7061,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/session-journey.spec.ts\",[\"申請の取り消し・日程の変更・中止が、相手の画面と通知に届く\"],0]",
       "profile": "isolated",
-      "fingerprint": "5352833c6aeecdee338333da1859a6f11ec6737417a1bac4028014d77ca1ded4",
+      "fingerprint": "07d9d5cb69e6140c7bc9b28721b05b9d2b9891ad2a643c363620ee4ff246fae3",
       "serialGroup": null,
       "caseId": "session-journey-cancelled",
       "variant": "cancelled",
@@ -9776,6 +9810,23 @@
     {
       "file": ".storybook/tests/recruitment-detail.spec.ts",
       "titlePath": [
+        "募集詳細の GM・シナリオの名前とスマホの「一覧に戻る」が、それぞれの画面へのリンクになっている"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/recruitment-detail.spec.ts\",[\"募集詳細の GM・シナリオの名前とスマホの「一覧に戻る」が、それぞれの画面へのリンクになっている\"],0]",
+      "profile": "storybook",
+      "fingerprint": "6130b6bd039e2aaaeffb618ac5d6580766c310bb2c56a68c3be2e09ce04425bf",
+      "serialGroup": null,
+      "caseId": "storybook-recruitment-intro-links",
+      "variant": "intro-links",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/recruitment-detail.spec.ts",
+      "titlePath": [
         "募集詳細の案内と参加までの流れを画面幅に合わせて表示する 1920px"
       ],
       "project": "",
@@ -9907,6 +9958,23 @@
       "serialGroup": null,
       "caseId": "storybook-recruitment-detail-toc",
       "variant": "toc-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/recruitment-detail.spec.ts",
+      "titlePath": [
+        "取り消しに失敗した確認を閉じて開き直すと、前の失敗の文が残っていない"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/recruitment-detail.spec.ts\",[\"取り消しに失敗した確認を閉じて開き直すと、前の失敗の文が残っていない\"],0]",
+      "profile": "storybook",
+      "fingerprint": "50c8607fe1c79193f2d01db78e291e5de7886dec296059130ef6624365fe463a",
+      "serialGroup": null,
+      "caseId": "storybook-recruitment-cancel-failure",
+      "variant": "cancel-failure",
       "binding": "main"
     },
     {
@@ -11331,7 +11399,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-detail-operations.spec.ts\",[\"主催者は開催中のセッションを完了にでき、完了の確認と完了後の案内をそれぞれの方法で閉じられる\"],0]",
       "profile": "storybook",
-      "fingerprint": "9a499a475eacbd07acb84e5155190eb934f6dd171c76aa180cb5dcd0240540b7",
+      "fingerprint": "e4751b2f5c9c53bd816a326685f3f82570ab1e2b1c488bf88f9bad513e49097b",
       "serialGroup": null,
       "caseId": "storybook-session-detail-complete",
       "variant": "in-progress-1920",
@@ -11828,6 +11896,23 @@
       "serialGroup": null,
       "caseId": "storybook-session-player-slots",
       "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-recap.spec.ts",
+      "titlePath": [
+        "過去のセッションの詳細で、主催者は結果と振り返りを直せる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-recap.spec.ts\",[\"過去のセッションの詳細で、主催者は結果と振り返りを直せる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "23d1d6e24d2218fa7bf85d273d37c63d991e2823309d20dd9d661a62b147d8bc",
+      "serialGroup": null,
+      "caseId": "storybook-session-recap-edit",
+      "variant": "desktop-1920",
       "binding": "main"
     },
     {
