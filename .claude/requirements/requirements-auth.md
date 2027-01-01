@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ローカルの [画面モック ZIP](../../docs/designs/mocks/シナプレ管理くん%20画面モック（フロストトーン）-project.zip) の `DialogsAccount.dc.html`・`DialogsDiscordDM.dc.html`・`Profile.dc.html`）
-- 関連する計画: [auth-onboarding-discord-dm](../../docs/plans/auth-onboarding-discord-dm.md)、[google-login](../../docs/plans/google-login.md)、existing-user-dm-prompt（a138b5c5）、discord-bot（5c39d6c2、docs/plans/discord-bot.md）、[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)
+- 関連する計画: [auth-onboarding-discord-dm](../../docs/plans/auth-onboarding-discord-dm.md)、google-login（c5d38d33）、existing-user-dm-prompt（a138b5c5）、discord-bot（5c39d6c2、docs/plans/discord-bot.md）、[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)
 
 ## 1. 目的
 

@@ -1,13 +1,18 @@
 'use client';
 
-import { useId, useRef } from 'react';
+import { useId, useRef, useSyncExternalStore } from 'react';
 
+import { LastUsedMark } from './LastUsedMark';
 import * as styles from './styles';
 
 import { PolicyNote } from '@/components/blocks/PolicyNote';
 import { Button } from '@/components/elements/button/button';
 import { LoginProviderIcon } from '@/components/elements/LoginProviderIcon';
 import { Modal } from '@/components/elements/modal';
+import {
+  getLastLoginProvider,
+  subscribeLastLoginProvider,
+} from '@/lib/lastLoginProvider';
 
 import type { LoginProvider } from '@/lib/loginProvider';
 import type { AuthPromptRequest } from './authPromptContext';
@@ -28,6 +33,14 @@ export const AuthPromptDialog = ({
 }: AuthPromptDialogProps) => {
   const firstChoiceRef = useRef<HTMLButtonElement>(null);
   const policyNoteId = useId();
+  const lastUsedId = useId();
+  const lastUsed = useSyncExternalStore(
+    subscribeLastLoginProvider,
+    getLastLoginProvider,
+    () => null,
+  );
+  const describedBy = (provider: LoginProvider) =>
+    provider === lastUsed ? `${policyNoteId} ${lastUsedId}` : policyNoteId;
 
   return (
     <Modal
@@ -51,24 +64,26 @@ export const AuthPromptDialog = ({
           size="lg"
           variant="subtle"
           status="secondary"
-          aria-describedby={policyNoteId}
+          aria-describedby={describedBy('discord')}
           className={styles.loginChoices_button}
           onClick={() => onSelect('discord')}
         >
           <LoginProviderIcon provider="discord" />
           Discordで続ける
+          {lastUsed === 'discord' ? <LastUsedMark id={lastUsedId} /> : null}
         </Button>
         <Button
           type="button"
           size="lg"
           variant="subtle"
           status="secondary"
-          aria-describedby={policyNoteId}
+          aria-describedby={describedBy('google')}
           className={styles.loginChoices_button}
           onClick={() => onSelect('google')}
         >
           <LoginProviderIcon provider="google" />
           Googleで続ける
+          {lastUsed === 'google' ? <LastUsedMark id={lastUsedId} /> : null}
         </Button>
       </div>
     </Modal>

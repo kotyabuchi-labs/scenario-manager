@@ -48,3 +48,9 @@ export const loginChoices_button = css({
   color: 'text.title',
   '& svg': { boxSize: '5' },
 });
+
+export const lastUsedMark = css({
+  position: 'absolute',
+  right: '3.5',
+  display: 'inline-flex',
+});

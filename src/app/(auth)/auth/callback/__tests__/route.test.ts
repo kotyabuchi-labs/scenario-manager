@@ -116,7 +116,10 @@ const createBrowserContext = (
       removeItem: vi.fn(),
       setItem: vi.fn(),
     },
-    localStorage: { getItem: vi.fn().mockReturnValue(draftReturnTo) },
+    localStorage: {
+      getItem: vi.fn().mockReturnValue(draftReturnTo),
+      setItem: vi.fn(),
+    },
   };
   return {
     context: { window: browserWindow, BroadcastChannel: TestBroadcastChannel },
