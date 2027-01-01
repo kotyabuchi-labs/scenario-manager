@@ -79,6 +79,7 @@ const channels = (created: CreatedSessionChannels | null) =>
       templateId: 'simple',
       name: 'シンプル',
       ownerName: null,
+      unlinkedUserIds: [],
       created,
     }),
   );

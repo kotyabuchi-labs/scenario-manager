@@ -1,7 +1,7 @@
 -- ログイン方法の連携: Discord の番号は本人の identity からだけ決まり、登録前の認証の記録は本人だけが消せる
 BEGIN;
 \ir helpers/actors.psql
-SELECT plan(24);
+SELECT plan(28);
 
 CREATE FUNCTION pg_temp.add_account(p_user_id text, p_provider text, p_provider_id text) RETURNS void
 LANGUAGE sql AS $$
@@ -96,6 +96,26 @@ SELECT lives_ok(
   $$ SELECT pg_temp.add_account('t_google', 'google', 'g-2') $$,
   '空いたアカウントは、登録済みの利用者に連携できる'
 );
+
+-- チャンネルに入れない、連携していない参加者
+SELECT pg_temp.add_users('t_gm', 't_linked', 't_unlinked', 't_pending');
+UPDATE public.users SET discord_account_id = 'd-linked' WHERE user_id = 't_linked';
+INSERT INTO public.game_sessions (game_session_id, session_name, created_by_id, keeper_id)
+VALUES ('t_session', '卓', 't_gm', 't_gm');
+INSERT INTO public.session_participants (session_id, user_id, participant_type, participant_status)
+SELECT 't_session', user_id, 'PLAYER', participant_status::participant_status
+FROM (VALUES ('t_linked', 'CONFIRMED'), ('t_unlinked', 'CONFIRMED'), ('t_pending', 'PENDING'))
+  AS participants (user_id, participant_status);
+CREATE FUNCTION pg_temp.unlinked_sql() RETURNS text LANGUAGE sql AS $$
+  SELECT 'SELECT unnest(unlinked_user_ids) FROM get_session_channel_template(''t_session'')'
+$$;
+SELECT is(
+  pg_temp.values_as('t_gm', pg_temp.unlinked_sql()),
+  '{t_unlinked}', '主催者には、確定した参加者のうち連携していない人だけが返る'
+);
+SELECT is(pg_temp.values_as('t_linked', pg_temp.unlinked_sql()), '{}', 'ほかの参加者には返らない');
+SELECT is(pg_temp.values_as('t_discord', pg_temp.unlinked_sql()), '{}', '参加していない人には返らない');
+SELECT is(pg_temp.error_as('anon', pg_temp.unlinked_sql()), '42501', '未ログインでは呼べない');
 
 SELECT * FROM finish();
 ROLLBACK;

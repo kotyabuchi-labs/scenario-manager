@@ -23,6 +23,7 @@ const meta = {
         'purple',
         'muted',
         'neutralSubtle',
+        'card',
       ],
     },
     size: {
@@ -69,6 +70,7 @@ export const Tones: Story = {
       <Pill tone="purple">purple</Pill>
       <Pill tone="muted">muted</Pill>
       <Pill tone="neutralSubtle">neutralSubtle</Pill>
+      <Pill tone="card">card</Pill>
     </div>
   ),
 };

@@ -17,6 +17,7 @@ import {
 } from '@/lib/authReturnTo';
 import { createDiscordLoginMarker } from '@/lib/discordLoginMarker';
 import { DRAFT_RETURN_TO_KEY } from '@/lib/formDraft';
+import { LAST_LOGIN_PROVIDER_KEY } from '@/lib/lastLoginProvider';
 import { getAppLogger } from '@/lib/logger';
 import { deleteAvatar, syncDiscordAvatar } from '@/lib/storage/discordAvatar';
 import { createClient } from '@/lib/supabase/server';
@@ -190,6 +191,13 @@ const createPopupResponse = (message: AuthResult) => {
 <p>認証処理中です。</p>
 <script>
   const message = ${serializedMessage};
+  if (message.type === 'success' && message.flow) {
+    try {
+      window.localStorage.setItem('${LAST_LOGIN_PROVIDER_KEY}', message.flow.provider);
+    } catch {
+      // ストレージが利用できなければ、次の案内に「前回」が出ないだけ
+    }
+  }
   if (message.flow?.isPopup) {
     try {
       const channel = new BroadcastChannel('${AUTH_CHANNEL}');

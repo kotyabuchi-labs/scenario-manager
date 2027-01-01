@@ -6,6 +6,7 @@ import { waitForMockAction } from '../../../../../../../.storybook/mocks/actionD
 import {
   mockCreatedTemplate,
   mockSelectableTemplate,
+  mockUnlinkedParticipants,
 } from '../../__mocks__/channelTemplateMocks';
 import {
   requestChannelDeletionAction,
@@ -68,6 +69,33 @@ export const OthersTemplate: Story = {
         name: '密談多めの卓',
         ownerName: 'ミナ',
       },
+    },
+  },
+};
+
+/** 開催前か進行中のセッションに、Discord を連携していない参加者がいる。 */
+export const Unlinked: Story = {
+  name: 'Discord未連携の参加者がいる',
+  args: {
+    template: {
+      ...mockSelectableTemplate,
+      unlinkedParticipants: mockUnlinkedParticipants,
+    },
+  },
+};
+
+export const UnlinkedMobile: Story = {
+  ...Unlinked,
+  name: 'Discord未連携の参加者がいる（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+export const CreatedUnlinked: Story = {
+  name: '作成済みで、Discord未連携の参加者がいる',
+  args: {
+    template: {
+      ...mockCreatedTemplate,
+      unlinkedParticipants: mockUnlinkedParticipants.slice(0, 1),
     },
   },
 };

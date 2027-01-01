@@ -5215,6 +5215,16 @@
           "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
         }
       ]
+    },
+    {
+      "base": "7193251c3581421710e9ec8431a0ed9a97f6bd31",
+      "policy": [
+        {
+          "deltaId": "147fa7c496e5e85789fec6aa3c28b20464e67e209dcb572f689c3da860e63fac",
+          "reason": "チャンネル構成の読み取りが、Discord を連携していない確定した参加者も返すようになったので、その約束を期待に足した。元の約束は変えていない",
+          "reference": "supabase/migrations/20270101160000_return_unlinked_participants.sql"
+        }
+      ]
     }
   ]
 }

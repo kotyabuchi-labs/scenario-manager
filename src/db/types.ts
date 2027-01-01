@@ -1702,6 +1702,7 @@ export type Database = {
           owner_name: string;
           template: string;
           template_name: string;
+          unlinked_user_ids: string[];
         }[];
       };
       get_session_invited_user_ids: {
