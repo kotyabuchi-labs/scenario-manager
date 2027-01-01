@@ -10,7 +10,7 @@ export type DiscordDmAnswer = z.infer<typeof discordDmAnswerSchema>;
 
 export const DISCORD_DM_ANSWER_FAILURE_MESSAGES = {
   'already-answered':
-    '別の画面ですでに回答済みのため、保存しませんでした。いまの設定は、アプリ設定の「Discord DM通知」で確認・変更できます',
+    '別の画面ですでに回答済みのため、保存しませんでした。いまの設定は、アプリ設定の「Discord連携」で確認・変更できます',
   'viewer-changed': 'ログインの状態が変わったため、保存しませんでした',
   failed: '回答を保存できませんでした',
 } as const;

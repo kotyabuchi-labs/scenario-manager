@@ -32,6 +32,7 @@ export default async function SettingsPage() {
     discordDmEnabled,
     discordDmOptOuts,
     channelTemplateCount,
+    loginMethods,
     account,
   } = settings;
   return (
@@ -41,6 +42,7 @@ export default async function SettingsPage() {
       discordDmEnabled={discordDmEnabled}
       discordDmOptOuts={discordDmOptOuts}
       channelTemplateCount={channelTemplateCount}
+      loginMethods={loginMethods}
       account={account}
     />
   );

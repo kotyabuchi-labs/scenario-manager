@@ -7,6 +7,7 @@ import { hasPushSubscription } from './pushAdapter';
 import { Roles } from '@/db/enum';
 import { formatDateJst } from '@/lib/formatters';
 import { getOwnProfile } from '@/lib/ownProfile';
+import { getLoginMethods } from '@/lib/supabase/signupAccount';
 import { readPushSubscriptionId } from '@/lib/webPush/subscriptionCookie';
 import { ok } from '@/types/result';
 
@@ -32,15 +33,6 @@ export const getSettingsViewModel = async () => {
   // いまの設定が分からないまま、オンとして見せない
   if (!push.success) throw push.error;
   if (!optOuts.success) throw optOuts.error;
-  const metadata = authUser.user_metadata;
-  const discordNames: unknown[] = [
-    metadata.custom_claims?.global_name,
-    metadata.full_name,
-    metadata.name,
-  ];
-  const discordName = discordNames.find(
-    (name): name is string => typeof name === 'string' && name.trim() !== '',
-  );
 
   return {
     status: 'registered',
@@ -50,8 +42,8 @@ export const getSettingsViewModel = async () => {
     discordDmOptOuts: optOuts.data.discordDm,
     // 入口に添える数なので、取得できなくても設定の画面は出す
     channelTemplateCount: templateCount.success ? templateCount.data : null,
+    loginMethods: getLoginMethods(authUser),
     account: {
-      discordName: discordName ?? null,
       roleLabel: Roles[user.role].label,
       registeredDate: formatDateJst(user.createdAt),
     },

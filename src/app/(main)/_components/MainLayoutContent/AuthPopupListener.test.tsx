@@ -42,7 +42,12 @@ vi.mock('@/lib/supabase/client', () => ({
   createClient: vi.fn(),
 }));
 
-const FLOW = { id: 'flow-here', provider: 'discord', isPopup: true } as const;
+const FLOW = {
+  id: 'flow-here',
+  provider: 'discord',
+  isPopup: true,
+  linkFrom: null,
+} as const;
 const OTHER_FLOW = { ...FLOW, id: 'flow-other-tab' };
 
 /** ヘッダーやボタンなど、ログインを始める入口の部品を模す。 */
@@ -58,6 +63,7 @@ const openLoginPopup = () => {
     getDefaultStore().set(setLoginPopupAtom, {
       window: popup,
       provider: 'discord',
+      isLinking: false,
     }),
   );
   return popup;
@@ -131,15 +137,15 @@ describe('AuthPopupListener', () => {
   it('ログイン中の表示が閉じる動きの間、文言を前の段階に戻さない', () => {
     const onCancel = () => {};
     const { rerender } = render(
-      <LoginProgressDialog provider="google" isMoving onCancel={onCancel} />,
+      <LoginProgressDialog
+        auth={{ provider: 'google', isLinking: false }}
+        isMoving
+        onCancel={onCancel}
+      />,
     );
 
     rerender(
-      <LoginProgressDialog
-        provider={null}
-        isMoving={false}
-        onCancel={onCancel}
-      />,
+      <LoginProgressDialog auth={null} isMoving={false} onCancel={onCancel} />,
     );
 
     expect(screen.queryByText(/^開いたウィンドウ/)).toBeNull();

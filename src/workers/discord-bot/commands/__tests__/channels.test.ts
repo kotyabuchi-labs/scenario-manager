@@ -2,6 +2,8 @@ import {
   type APIInteraction,
   ApplicationCommandOptionType,
   ApplicationCommandType,
+  ButtonStyle,
+  ComponentType,
   InteractionResponseType,
   InteractionType,
   MessageFlags,
@@ -36,7 +38,9 @@ vi.mock('../../discordApi', async (importOriginal) => ({
   editOriginalResponse: vi.fn(),
 }));
 
-const env = {} as DiscordBotEnv;
+const env = {
+  APP_BASE_URL: 'https://app.example.test',
+} as DiscordBotEnv;
 const SESSION = '01J00000000000000000000001';
 const APP_USER = '01J00000000000000000000002';
 const GUILD = '100000000000000001';
@@ -174,15 +178,37 @@ describe('/channels', () => {
     );
   });
 
-  it('Discord 未連携なら作成せずに案内する', async () => {
-    vi.mocked(fetchAppUserIdByDiscordId).mockResolvedValue(ok(null));
-    await routeInteraction(command(), env);
-    await Promise.all(pending);
-    expect(createChannelsIfEveryoneCanJoin).not.toHaveBeenCalled();
-    expect(vi.mocked(editOriginalResponse).mock.calls[0]?.[2]).toContain(
-      '連携',
-    );
-  });
+  it(
+    'Discord を連携していなければ、作成せずに、本人だけに見える返信でアプリ設定へ案内する',
+    { meta: { criteria: ['auth.providers.bot-unlinked'] } },
+    async () => {
+      vi.mocked(fetchAppUserIdByDiscordId).mockResolvedValue(ok(null));
+      const response = await routeInteraction(command(), env);
+      await Promise.all(pending);
+      expect(response).toMatchObject({
+        data: { flags: MessageFlags.Ephemeral },
+      });
+      expect(createChannelsIfEveryoneCanJoin).not.toHaveBeenCalled();
+      expect(editOriginalResponse).toHaveBeenCalledExactlyOnceWith(
+        env,
+        'token-1',
+        'シナプレ管理くんのアカウントと連携していません。',
+        [
+          {
+            type: ComponentType.ActionRow,
+            components: [
+              {
+                type: ComponentType.Button,
+                style: ButtonStyle.Link,
+                label: 'アプリ設定を開く',
+                url: 'https://app.example.test/settings#discord',
+              },
+            ],
+          },
+        ],
+      );
+    },
+  );
 
   it('サーバー外では実行できない', async () => {
     const response = await routeInteraction(
@@ -214,7 +240,13 @@ describe('/channels のオートコンプリート', () => {
     const response = await routeInteraction(autocomplete(''), env);
     expect(fetchManagedSessions).not.toHaveBeenCalled();
     expect(response).toMatchObject({
-      data: { choices: [{ name: expect.stringContaining('未連携') }] },
+      data: {
+        choices: [
+          {
+            name: 'シナプレ管理くんのアカウントと連携していません（実行すると案内が出ます）',
+          },
+        ],
+      },
     });
   });
 

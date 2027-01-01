@@ -79,7 +79,12 @@
         { "kind": "directory", "path": "src/context" },
         { "kind": "file", "path": "src/lib/authReturnTo.ts" },
         { "kind": "file", "path": "src/hooks/useLogin.ts" },
+        {
+          "kind": "file",
+          "path": "src/app/(main)/settings/_components/useLinkAccount.ts"
+        },
         { "kind": "file", "path": "src/lib/authFlow.ts" },
+        { "kind": "file", "path": "src/lib/startAuthFlow.ts" },
         { "kind": "file", "path": "src/app/layout.tsx" },
         { "kind": "file", "path": "src/app/(main)/layout.tsx" },
         { "kind": "file", "path": "src/middleware.ts" },

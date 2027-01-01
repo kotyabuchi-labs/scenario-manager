@@ -230,6 +230,7 @@ describe('ログインの案内', () => {
           id: window.sessionStorage.getItem(AUTH_FLOW_ID_KEY),
           provider: 'discord',
           isPopup: true,
+          linkFrom: null,
         },
       });
       channel.close();

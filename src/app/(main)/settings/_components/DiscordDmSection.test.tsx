@@ -27,13 +27,14 @@ const setup = (
   const user = userEvent.setup();
   render(
     <DiscordDmSection
+      inputId="dm"
       discordDmEnabled={discordDmEnabled}
       discordDmOptOuts={discordDmOptOuts}
     />,
   );
   return {
     user,
-    dmSwitch: screen.getByRole('switch', { name: 'Discord DM通知' }),
+    dmSwitch: screen.getByRole('switch', { name: 'DM通知' }),
     status: screen.getByRole('status'),
   };
 };
@@ -45,36 +46,48 @@ describe('DiscordDmSection', () => {
   });
 
   it(
-    'スイッチは「Discord DM通知」の名前を持ち、保存済みの受信設定をオン・オフの状態で伝える',
+    'スイッチは「DM通知」の名前を持ち、保存済みの受信設定をオン・オフの状態で伝える',
     { meta: { criteria: ['settings.a11y.dm-switch'] } },
     () => {
       const { unmount } = render(
-        <DiscordDmSection discordDmEnabled discordDmOptOuts={[]} />,
+        <DiscordDmSection
+          inputId="dm"
+          discordDmEnabled
+          discordDmOptOuts={[]}
+        />,
       );
       expect(
-        screen.getByRole('switch', { name: 'Discord DM通知', checked: true }),
+        screen.getByRole('switch', { name: 'DM通知', checked: true }),
       ).toBeVisible();
       unmount();
 
       render(
-        <DiscordDmSection discordDmEnabled={false} discordDmOptOuts={[]} />,
+        <DiscordDmSection
+          inputId="dm"
+          discordDmEnabled={false}
+          discordDmOptOuts={[]}
+        />,
       );
       expect(
-        screen.getByRole('switch', { name: 'Discord DM通知', checked: false }),
+        screen.getByRole('switch', { name: 'DM通知', checked: false }),
       ).toBeVisible();
     },
   );
 
   it('画面を開いたまま別の場所で設定が変わり、画面が取り直されたら、いまの設定を示す', () => {
     const { rerender } = render(
-      <DiscordDmSection discordDmEnabled={false} discordDmOptOuts={[]} />,
+      <DiscordDmSection
+        inputId="dm"
+        discordDmEnabled={false}
+        discordDmOptOuts={[]}
+      />,
     );
 
-    rerender(<DiscordDmSection discordDmEnabled discordDmOptOuts={[]} />);
+    rerender(
+      <DiscordDmSection inputId="dm" discordDmEnabled discordDmOptOuts={[]} />,
+    );
 
-    expect(
-      screen.getByRole('switch', { name: 'Discord DM通知' }),
-    ).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'DM通知' })).toBeChecked();
   });
 
   it(
@@ -222,7 +235,7 @@ describe('Discord DM通知の種類ごとの設定', () => {
   const kindSwitch = (name: string) => screen.getByRole('switch', { name });
   /** 立場ごとの見出しと、その下のスイッチの名前・状態 */
   const shownKinds = () =>
-    screen.queryAllByRole('heading', { level: 3 }).map((heading) => [
+    screen.queryAllByRole('heading', { level: 4 }).map((heading) => [
       heading.textContent,
       within(screen.getByRole('region', { name: heading.textContent ?? '' }))
         .getAllByRole('switch')

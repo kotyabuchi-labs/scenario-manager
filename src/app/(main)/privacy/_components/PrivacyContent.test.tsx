@@ -37,18 +37,48 @@ describe('PrivacyContent', () => {
   );
 
   it(
-    'メールアドレスを受け取ることと、使っていないことを表示する',
-    { meta: { criteria: ['privacy.content.email-unused'] } },
+    'どちらのログインでもメールアドレスを受け取ることと、その使い道を表示する',
+    { meta: { criteria: ['privacy.content.email-use'] } },
     () => {
       render(<PrivacyContent />);
 
       const collected = getSection('取得する情報');
       expect(
-        collected.getByText(/Discordから提供を受ける情報.*メールアドレス/),
+        collected.getByText(
+          /Discordから提供を受ける情報.*メールアドレスは、複数のログイン方法を同じ利用者のものとして扱うため、およびご請求の際にご本人であることを確認するためにのみ利用します/,
+        ),
       ).toBeVisible();
       expect(
         collected.getByText(
-          /メールアドレスは.*本サービスの機能では利用していません/,
+          /Googleから提供を受ける情報.*メールアドレスは、複数のログイン方法を同じ利用者のものとして扱うため、ご本人に連携中のアカウントを表示するため、およびご請求の際にご本人であることを確認するためにのみ利用します/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    'Googleから氏名と画像を受け取るが、使っていないことを表示する',
+    { meta: { criteria: ['privacy.content.google-profile-unused'] } },
+    () => {
+      render(<PrivacyContent />);
+
+      expect(
+        getSection('取得する情報').getByText(
+          /氏名およびプロフィール画像は.*本サービスの機能では利用していません/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    'ログインに使うGoogleの会社名と国を表示する',
+    { meta: { criteria: ['privacy.content.google-service'] } },
+    () => {
+      render(<PrivacyContent />);
+
+      expect(
+        getSection('外部サービスの利用と外国における取扱い').getByText(
+          /Google（Google LLC、アメリカ合衆国）：ログイン/,
         ),
       ).toBeVisible();
     },

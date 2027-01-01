@@ -1,50 +1,45 @@
 'use client';
 
-import { useId } from 'react';
 import { Check } from '@phosphor-icons/react/ssr';
 
 import { NotificationKindRow } from './NotificationKindRow';
-import { SETTINGS_SECTIONS } from './sections';
 import * as styles from './styles';
 import { useDiscordDmSettings } from './useDiscordDmSettings';
 
-import { DiscordIcon } from '@/components/elements/DiscordIcon';
 import { Switch } from '@/components/elements/switch';
-import { settings_section, settings_sectionTitle } from '@/styles/settingsPage';
 
 import type { SettingsViewModel } from '../viewModel';
 
 type DiscordDmSectionProps = Pick<
   SettingsViewModel,
   'discordDmEnabled' | 'discordDmOptOuts'
->;
+> & {
+  /** 全体のスイッチの id */
+  inputId: string;
+};
 
-const { id, label } = SETTINGS_SECTIONS.discordDm;
-const TITLE_ID = `${id}-title`;
-const PARTICIPATING_ID = `${id}-participating`;
-const MANAGING_ID = `${id}-managing`;
+const TITLE_ID = 'discord-dm-title';
+const PARTICIPATING_ID = 'discord-dm-participating';
+const MANAGING_ID = 'discord-dm-managing';
 
 /** Discord DM通知を受け取るかと、受け取る種類を切り替える。切り替えた時点で保存する。 */
 export const DiscordDmSection = ({
   discordDmEnabled,
   discordDmOptOuts,
+  inputId,
 }: DiscordDmSectionProps) => {
-  const inputId = useId();
   const { enabled, saving, failures, isSaved, save } = useDiscordDmSettings({
     discordDmEnabled,
     discordDmOptOuts,
   });
 
   return (
-    <section id={id} className={settings_section} aria-labelledby={TITLE_ID}>
+    <section className={styles.discordDm} aria-labelledby={TITLE_ID}>
       <div className={styles.discordDm_header}>
-        <h2 id={TITLE_ID} className={settings_sectionTitle}>
+        <h3 id={TITLE_ID} className={styles.discord_itemTitle}>
           {/* 見出しを押しても切り替わるよう、入力欄の label にする */}
-          <label htmlFor={inputId} className={styles.section_heading}>
-            <DiscordIcon size={20} aria-hidden />
-            {label}
-          </label>
-        </h2>
+          <label htmlFor={inputId}>DM通知</label>
+        </h3>
         <Switch
           checked={enabled.all}
           readOnly={saving.all ?? false}
@@ -72,12 +67,12 @@ export const DiscordDmSection = ({
       {enabled.all ? (
         <div className={styles.notificationKind_groups}>
           <section aria-labelledby={PARTICIPATING_ID}>
-            <h3
+            <h4
               id={PARTICIPATING_ID}
               className={styles.notificationKind_groupTitle}
             >
               参加するセッション
-            </h3>
+            </h4>
             <ul>
               {(
                 [
@@ -98,9 +93,9 @@ export const DiscordDmSection = ({
             </ul>
           </section>
           <section aria-labelledby={MANAGING_ID}>
-            <h3 id={MANAGING_ID} className={styles.notificationKind_groupTitle}>
+            <h4 id={MANAGING_ID} className={styles.notificationKind_groupTitle}>
               主催するセッション
-            </h3>
+            </h4>
             <ul>
               <NotificationKindRow
                 kind="DATE_NOT_CONFIRMED"

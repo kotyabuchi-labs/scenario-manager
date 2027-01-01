@@ -3,19 +3,16 @@
 import { useCallback } from 'react';
 import { useSetAtom } from 'jotai';
 import { isNil } from 'ramda';
-import { ulid } from 'ulid';
 
 import { useSystemMessageActions } from './useSystemMessage';
 
-import { saveAuthFlow } from '@/lib/authFlow';
 import { AUTH_FAILED_MESSAGE, LOGIN_OPERATION } from '@/lib/authResult';
-import {
-  AUTH_FLOW_ID_KEY,
-  AUTH_RETURN_TO_KEY,
-  AUTH_STARTED_AT_KEY,
-  normalizeAuthReturnTo,
-} from '@/lib/authReturnTo';
 import { getAppLogger } from '@/lib/logger';
+import {
+  AUTH_WINDOW_NAME,
+  getAuthWindowFeatures,
+  startAuthFlow,
+} from '@/lib/startAuthFlow';
 import { createClient } from '@/lib/supabase/client';
 import { setLoginPopupAtom } from '@/store/loginPopup';
 
@@ -24,41 +21,19 @@ import type { LoginPopup } from '@/store/loginPopup';
 
 const logger = getAppLogger(['app', 'auth']);
 
-const POPUP_WIDTH = 500;
-const POPUP_HEIGHT = 700;
-
-const LANDING_PATH = '/';
-/** 同じ名前で開くと、前に開いた認証のウィンドウを使い回す */
-const AUTH_WINDOW_NAME = 'login-auth';
-
 /** 認証の画面を開く。始められなければ false、別ウィンドウで開いたらそのウィンドウを返す。 */
 const startAuth = async (
   provider: LoginProvider,
   returnTo: string | undefined,
 ): Promise<boolean | LoginPopup> => {
-  const isMobile = window.innerWidth < 768;
   const supabase = createClient();
-  const { pathname, search, hash } = window.location;
-  const startedAt = normalizeAuthReturnTo(`${pathname}${search}${hash}`);
-  window.sessionStorage.setItem(AUTH_STARTED_AT_KEY, startedAt);
-  window.sessionStorage.setItem(
-    AUTH_RETURN_TO_KEY,
-    normalizeAuthReturnTo(
-      returnTo ?? (pathname === LANDING_PATH ? null : startedAt),
-    ),
-  );
+  const redirectTo = `${window.location.origin}/auth/callback`;
 
-  const flowId = ulid();
-  window.sessionStorage.setItem(AUTH_FLOW_ID_KEY, flowId);
-  saveAuthFlow({ id: flowId, provider, isPopup: !isMobile });
-
-  if (isMobile) {
+  if (!startAuthFlow({ provider, linkFrom: null }, returnTo)) {
     // SP: リダイレクト方式（ポップアップはブロックされるため）
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
+      options: { redirectTo },
     });
     return isNil(error);
   }
@@ -66,26 +41,17 @@ const startAuth = async (
   // PC: ポップアップ方式
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: {
-      redirectTo: `${window.location.origin}/auth/callback`,
-      skipBrowserRedirect: true,
-    },
+    options: { redirectTo, skipBrowserRedirect: true },
   });
   if (!isNil(error) || !data.url) return false;
 
-  const left = Math.round(
-    window.screenX + (window.outerWidth - POPUP_WIDTH) / 2,
-  );
-  const top = Math.round(
-    window.screenY + (window.outerHeight - POPUP_HEIGHT) / 2,
-  );
   const popup = window.open(
     data.url,
     AUTH_WINDOW_NAME,
-    `width=${POPUP_WIDTH},height=${POPUP_HEIGHT},left=${left},top=${top}`,
+    getAuthWindowFeatures(),
   );
   // ブラウザーが別ウィンドウを止めると null になる
-  return isNil(popup) ? false : { window: popup, provider };
+  return isNil(popup) ? false : { window: popup, provider, isLinking: false };
 };
 
 /**

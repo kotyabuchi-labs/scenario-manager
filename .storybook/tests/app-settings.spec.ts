@@ -8,8 +8,8 @@ const desktop = { width: 1920, height: 1080 };
 const mobile = { width: 390, height: 844 };
 const sectionNames = [
   '配色',
-  'Discord DM通知',
-  'チャンネル構成',
+  'プッシュ通知',
+  'Discord連携',
   'アカウント',
 ] as const;
 
@@ -142,11 +142,9 @@ test(
     await openStory(page, 'pages-settings-アプリ設定--default');
 
     await test.step('DM通知を切り替えると保存される', async () => {
-      const dm = section(page, 'Discord DM通知');
-      await dm.getByText('Discord DM通知', { exact: true }).click();
-      await expect(
-        dm.getByRole('switch', { name: 'Discord DM通知' }),
-      ).toBeChecked();
+      const dm = section(page, 'DM通知');
+      await dm.getByText('DM通知', { exact: true }).click();
+      await expect(dm.getByRole('switch', { name: 'DM通知' })).toBeChecked();
       await expect(dm.getByRole('status')).toHaveText('保存しました');
     });
 
@@ -186,7 +184,7 @@ const PUSH_KINDS = [
 const toggleEveryKind = async (
   page: Page,
   storyId: string,
-  sectionName: 'Discord DM通知' | 'プッシュ通知',
+  sectionName: 'DM通知' | 'プッシュ通知',
   kinds: readonly (readonly [name: string, wasOn: boolean])[],
 ) => {
   await openStory(page, storyId);
@@ -219,7 +217,7 @@ test(
     await toggleEveryKind(
       page,
       'pages-settings-アプリ設定--dm-on',
-      'Discord DM通知',
+      'DM通知',
       DM_KINDS,
     );
   },
@@ -239,7 +237,7 @@ test(
     await toggleEveryKind(
       page,
       'pages-settings-アプリ設定--dm-on-mobile',
-      'Discord DM通知',
+      'DM通知',
       DM_KINDS,
     );
   },
@@ -282,5 +280,78 @@ test(
       'プッシュ通知',
       PUSH_KINDS,
     );
+  },
+);
+
+/** 「連携」を押す。Story の認証は始められないので、失敗の知らせまで確かめる */
+const expectLinkFails = async (
+  page: Page,
+  sectionName: string,
+  provider: 'Discord' | 'Google',
+) => {
+  const link = section(page, sectionName).getByRole('button', {
+    name: `${provider}を連携`,
+  });
+  await link.click();
+  // 知らせは押した欄の1か所だけ
+  await expect(page.getByRole('alert')).toHaveCount(1);
+  await expect(section(page, sectionName).getByRole('alert')).toHaveText(
+    `${provider}を連携できませんでした。`,
+  );
+  await expect(link).toBeFocused();
+};
+
+const checkUnlinked = async (page: Page, storySuffix: '' | '-mobile') => {
+  await openStory(
+    page,
+    `pages-settings-アプリ設定--discord-unlinked${storySuffix}`,
+  );
+  const dmSwitch = section(page, 'Discord連携').getByRole('switch', {
+    name: 'DM通知',
+  });
+  await expect(dmSwitch).toHaveAttribute('aria-disabled', 'true');
+  await expect(dmSwitch).not.toBeChecked();
+  await section(page, 'Discord連携')
+    .getByRole('heading', { name: 'DM通知' })
+    .click();
+  await dmSwitch.press('Space');
+  await expect(dmSwitch).not.toBeChecked();
+  await expectLinkFails(page, 'Discord連携', 'Discord');
+  await expectLinkFails(page, 'アカウント', 'Discord');
+
+  await openStory(
+    page,
+    `pages-settings-アプリ設定--google-unlinked${storySuffix}`,
+  );
+  await expectLinkFails(page, 'アカウント', 'Google');
+};
+
+test(
+  '連携していないログイン方法の「連携」と、使えないDM通知のスイッチを示す',
+  {
+    tag: [
+      '@case:storybook-app-settings-unlinked',
+      '@variant:unlinked-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize(desktop);
+    await checkUnlinked(page, '');
+  },
+);
+
+test(
+  'スマホでも、連携していないログイン方法の「連携」と、使えないDM通知のスイッチを示す',
+  {
+    tag: [
+      '@case:storybook-app-settings-unlinked',
+      '@variant:unlinked-390',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.setViewportSize(mobile);
+    await checkUnlinked(page, '-mobile');
   },
 );

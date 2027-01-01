@@ -5155,6 +5155,66 @@
           "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
         }
       ]
+    },
+    {
+      "base": "21f75e3447f1f05490dbf72587b9cb49c061d853",
+      "policy": [
+        {
+          "deltaId": "0c45be97bb714baf0ea23b2753e73f98051a5515e5a101b175cde35774542bf9",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
+        },
+        {
+          "deltaId": "115c261fead66a7f1a11a523496874e2cddb4d9c34d6648ec0c6f5ff208e5df0",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "46d72f143af6cc993b0019110dc5589ce1e7ee99119584e338c324abf97361a2",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "4cb95daffa4530f7d8089fab2420efc5f36b471baba0b5797ac36781bed8d5d3",
+          "reason": "ログイン方法をまとめるのにメールアドレスを使うようになり、使っていないと書けなくなったので、使い道を書く約束に置き換えた",
+          "reference": ".claude/requirements/requirements-privacy.md の privacy.content.email-use"
+        },
+        {
+          "deltaId": "6819bf0408cde943ca58dbb53b81d1fe5bff018fb3b6f881b02966c64a08cfd5",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "6c77e3f4ea389fce68aa5d5cdc5c8274b7557b7a884cb9b5d08896978686f3f1",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "7a97d0da10c2f68c7cd0592f8f71515b7c770c7ca8069cb67a4b1cd2b5b54a2e",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の1つの欄にまとめ、欄の数が変わったので、期待から数を外した。並び方と目次のリンクの確かめは変えていない",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.decision.providers-discord-group"
+        },
+        {
+          "deltaId": "8164e6b7229f9c0aa7da31238c634c1572f77b27e50caee341c67db553933c6c",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+        },
+        {
+          "deltaId": "d7d7f2b39071e1e9f2f40e557d1aa78230fc6fc113b902915acb1b48801179a3",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "e7e6f1124dc2cd9c193f282b10af6c6092e9eb874ad95048b73d2957ff7400f0",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
+        },
+        {
+          "deltaId": "f9be64c71360d3d8fae0f10b3b17b68eb883df49b8a3e2ffe7a76308e7d5e333",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+        }
+      ]
     }
   ]
 }

@@ -55,7 +55,6 @@ const DELETED =
 const NOT_STARTED =
   'サーバーと通信できませんでした。チャンネルの削除は始まっていません。';
 const PERMISSION = 'Bot の「チャンネルの管理」の権限を確かめてください。';
-const NOT_LINKED = expect.stringContaining('Discord でログインしてから');
 
 /** ボタンの無い返信。前の返信のボタンも消す */
 const plain = (content: string) => ({ content, components: [] });
@@ -73,6 +72,14 @@ const deleting = withButton(DELETING, {
   label: 'セッション詳細を開く',
   url: `https://app.example.test/sessions/${SESSION}`,
 });
+const NOT_LINKED = withButton(
+  'シナプレ管理くんのアカウントと連携していません。',
+  {
+    style: ButtonStyle.Link,
+    label: 'アプリ設定を開く',
+    url: 'https://app.example.test/settings#discord',
+  },
+);
 const stopped = (target: string) =>
   withButton(`${target}を削除できませんでした。${PERMISSION}`, {
     style: ButtonStyle.Secondary,
@@ -369,15 +376,24 @@ describe('/channels-delete の確認', () => {
 
   it(
     '主催者でない人と、連携していない人には確認を出さない。「チャンネルの管理」権限の無い人にもコマンドは表示する',
-    { meta: { criteria: ['sessions.channel-delete.access.command'] } },
+    {
+      meta: {
+        criteria: [
+          'sessions.channel-delete.access.command',
+          'auth.providers.bot-unlinked',
+        ],
+      },
+    },
     async () => {
-      for (const [discordUserId, content] of [
-        [PLAYER_DISCORD, NOT_MANAGER],
+      for (const [discordUserId, reply] of [
+        [PLAYER_DISCORD, plain(NOT_MANAGER)],
         [UNLINKED_DISCORD, NOT_LINKED],
       ] as const) {
         const world = install({});
-        await runCommand(discordUserId);
-        expect(world.replies).toEqual([{ content, components: [] }]);
+        expect(await runCommand(discordUserId)).toMatchObject({
+          data: { flags: MessageFlags.Ephemeral },
+        });
+        expect(world.replies).toEqual([reply]);
       }
       const definition = COMMAND_DEFINITIONS.find(
         ({ name }) => name === 'channels-delete',

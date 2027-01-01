@@ -29,7 +29,7 @@ import {
   findSessionChoices,
   GUILD_ONLY_MESSAGE,
   invokerIdOf,
-  NOT_LINKED_MESSAGE,
+  notLinkedReply,
   type Reply,
   SESSION_REQUIRED_MESSAGE,
   scheduleSuffix,
@@ -219,7 +219,7 @@ const createForReply = async (
   const { discordUserId, ...target } = request;
   const appUserId = await fetchAppUserIdByDiscordId(env, discordUserId);
   if (!appUserId.success) return { content: NOT_CREATED_MESSAGE };
-  if (isNil(appUserId.data)) return { content: NOT_LINKED_MESSAGE };
+  if (isNil(appUserId.data)) return notLinkedReply(env);
   const input = { ...target, appUserId: appUserId.data };
   if (isConfirmed) {
     const created = await createSessionChannels(env, input);

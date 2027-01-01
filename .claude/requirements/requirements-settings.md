@@ -6,7 +6,7 @@
 
 ## 1. 目的
 
-利用者が、アプリの使い方に関わる設定（配色・Discord DM通知・チャンネル構成）と、ログインしているアカウントの確認・ログアウトを、ほかの人に見せるプロフィールの編集とは別の画面で行えるようにする。
+利用者が、アプリの使い方に関わる設定（配色・Discord連携）と、ログイン方法の確認・追加・ログアウトを、ほかの人に見せるプロフィールの編集とは別の画面で行えるようにする。
 
 ## 2. 利用者と権限
 
@@ -15,7 +15,7 @@
 | 利用者 | できること | できないこと |
 |--------|-----------|-------------|
 | 未ログイン | 前にこのブラウザで選んだ配色のまま使う | アプリ設定を開く（ログインを案内する） |
-| ログイン済み（本人） | 配色を選ぶ、DM通知の受信を切り替える、チャンネル構成の編集へ移る、アカウントを確かめる、ログアウトする | 他人の設定を変える（[requirements-auth.md](requirements-auth.md) の `auth.access.dm-own-only`） |
+| ログイン済み（本人） | 配色を選ぶ、DM通知の受信を切り替える、チャンネル構成の編集へ移る、ログイン方法を足す、アカウントを確かめる、ログアウトする | 他人の設定を変える（[requirements-auth.md](requirements-auth.md) の `auth.access.dm-own-only`） |
 
 ```criteria
 - id: settings.access.guest-login-required
@@ -28,11 +28,12 @@
 
 ### 対象
 
-- アプリ設定（`/settings`）: 配色、Discord DM通知の受信設定（全体と種類ごと）、チャンネル構成の入口、アカウントの情報、ログアウト、利用規約とプライバシーポリシーへのリンクの置き場所
+- アプリ設定（`/settings`）: 配色、Discord連携（DM通知の受信設定（全体と種類ごと）とチャンネル構成の入口）、アカウントの情報、ログアウト、利用規約とプライバシーポリシーへのリンクの置き場所
 - アプリ設定への入口（サイドメニュー・アバターのメニュー・自分の利用者のページ）
 
 ### 範囲外
 
+- ログイン方法の一覧と追加、「Discord連携」の節のまとまり、Discordを連携していない人の表示（[requirements-auth-providers.md](requirements-auth-providers.md) の 5.3・5.4）
 - 表示名・ユーザーID・自己紹介の編集（プロフィール設定。[requirements-profile.md](requirements-profile.md)）
 - チャンネル構成のテンプレートの一覧と編集（[requirements-profile-channel-templates.md](requirements-profile-channel-templates.md)）
 - DM通知の確認の表示内容・回答の記録・Bot の送信対象（[requirements-auth.md](requirements-auth.md) の 5.4・6）
@@ -44,8 +45,8 @@
 
 1. PC ではサイドメニューかアバターのメニュー、スマホでは自分のページの「アプリ設定」から開く。
 2. 配色の見本を選ぶと、その場で画面全体の色が変わる。
-3. Discord DM通知のスイッチを切り替えると、その場で保存される。オンにすると種類ごとのスイッチが並び、受け取る種類を選べる。
-4. 「テンプレートを編集」でチャンネル構成の画面へ移る。
+3. 「Discord連携」の節のDM通知のスイッチを切り替えると、その場で保存される。オンにすると種類ごとのスイッチが並び、受け取る種類を選べる。
+4. 同じ節の「テンプレートを編集」でチャンネル構成の画面へ移る。
 5. アカウントの欄でログイン方法・権限・登録日を確かめる。「ログアウト」でログアウトする。
 
 ## 5. 機能要件
@@ -73,7 +74,7 @@
 - id: settings.view.account
   kind: behavior
   status: active
-  statement: アカウントの欄に、ログイン方法（Discord と、Discord の表示名が分かればその名前）・権限・登録日が表示される
+  statement: アカウントの欄に、ログイン方法・権限・登録日が表示される
 ```
 
 ### 5.2 配色
@@ -89,29 +90,29 @@
   statement: 選んだ配色はブラウザに残り、開き直したときも、ログアウトしたあとも、その配色で表示される
 ```
 
-### 5.3 Discord DM通知
+### 5.3 DM通知
 
 ```criteria
 - id: settings.dm.current-setting
   kind: behavior
   status: active
-  statement: 登録済みの利用者がアプリ設定を開くと、「Discord DM通知」のスイッチは保存済みの受信設定を示す
+  statement: 登録済みの利用者がアプリ設定を開くと、「DM通知」のスイッチは保存済みの受信設定を示す
 - id: settings.dm.toggle-save
   kind: behavior
   status: active
-  statement: Discord DM通知のスイッチを切り替えると、ほかのボタンを押さなくてもその設定が保存される
+  statement: DM通知のスイッチを切り替えると、ほかのボタンを押さなくてもその設定が保存される
 - id: settings.dm.saved-notice
   kind: behavior
   status: active
-  statement: Discord DM通知のスイッチのそばには、ふだんは何も表示されず、切り替えた設定が保存された直後だけ「保存しました」と表示される
+  statement: DM通知のスイッチのそばには、ふだんは何も表示されず、切り替えた設定が保存された直後だけ「保存しました」と表示される
 - id: settings.dm.persists
   kind: behavior
   status: active
-  statement: Discord DM通知の設定の切り替えが保存されたあとアプリ設定を開き直すと、スイッチは最後に保存した状態を示す
+  statement: DM通知の設定の切り替えが保存されたあとアプリ設定を開き直すと、スイッチは最後に保存した状態を示す
 - id: settings.dm.kinds-shown
   kind: behavior
   status: active
-  statement: Discord DM通知がオンのときだけ、「参加するセッション」に「セッションの開始（前日）」「セッションの開始（1時間前）」「スケジュールの未提出（毎日 20:00）」、「主催するセッション」に「日程の確定待ち（毎日 20:00）」のスイッチが並び、それぞれが保存済みの受信設定を示す。一度も切り替えていない種類はオンになっている
+  statement: DM通知がオンのときだけ、「参加するセッション」に「セッションの開始（前日）」「セッションの開始（1時間前）」「スケジュールの未提出（毎日 20:00）」、「主催するセッション」に「日程の確定待ち（毎日 20:00）」のスイッチが並び、それぞれが保存済みの受信設定を示す。一度も切り替えていない種類はオンになっている
 - id: settings.dm.kind-save
   kind: behavior
   status: active
@@ -119,15 +120,15 @@
 - id: settings.dm.kind-persists
   kind: behavior
   status: active
-  statement: 種類の受信設定は、アプリ設定を開き直しても、Discord DM通知をオフにしてからオンに戻しても、最後に保存した状態のまま残る
+  statement: 種類の受信設定は、アプリ設定を開き直しても、DM通知をオフにしてからオンに戻しても、最後に保存した状態のまま残る
 - id: settings.dm.kind-delivery
   kind: behavior
   status: active
-  statement: Discord DM通知がオンでも、オフにした種類の DM は本人に届かず、オンのままの種類の DM は届く。ほかの人への DM は変わらない
+  statement: DM通知がオンでも、オフにした種類の DM は本人に届かず、オンのままの種類の DM は届く。ほかの人への DM は変わらない
 - id: settings.dm.pending
   kind: behavior
   status: active
-  statement: Discord DM通知のスイッチの保存中にスイッチを再び操作しても、新たな設定変更は送信されない
+  statement: DM通知のスイッチの保存中にスイッチを再び操作しても、新たな設定変更は送信されない
 ```
 
 ### 5.4 ログアウト
@@ -161,7 +162,7 @@
 
 ## 6. 業務ルールと不変条件
 
-Discord DM通知の全体の設定の不変条件は [requirements-auth.md](requirements-auth.md) の 6 に書く。
+DM通知の全体の設定の不変条件は [requirements-auth.md](requirements-auth.md) の 6 に書く。
 
 ```criteria
 - id: settings.dm.kind-own-only
@@ -178,7 +179,7 @@ Discord DM通知の全体の設定の不変条件は [requirements-auth.md](requ
 - id: settings.dm.save-failure
   kind: behavior
   status: active
-  statement: Discord DM通知の設定の保存に失敗すると、スイッチが最後に保存した設定に戻り、保存の失敗が表示され、再試行できる
+  statement: DM通知の設定の保存に失敗すると、スイッチが最後に保存した設定に戻り、保存の失敗が表示され、再試行できる
 - id: settings.dm.kind-save-failure
   kind: behavior
   status: active
@@ -186,11 +187,11 @@ Discord DM通知の全体の設定の不変条件は [requirements-auth.md](requ
 - id: settings.dm.answer-lost
   kind: behavior
   status: active
-  statement: Discord DM通知の全体と種類ごとの受信設定の保存で、通信が途切れてサーバーの応答を受け取れないと、送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+  statement: DM通知の全体と種類ごとの受信設定の保存で、通信が途切れてサーバーの応答を受け取れないと、送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
 - id: settings.dm.no-answer
   kind: behavior
   status: active
-  statement: Discord DM通知の設定の保存を送り直しても応答を受け取れないと、押したスイッチが最後に保存した設定に戻り、「サーバーに接続できず、通知の設定を保存できたか確認できませんでした」と表示され、もう一度変えられる
+  statement: DM通知の設定の保存を送り直しても応答を受け取れないと、押したスイッチが最後に保存した設定に戻り、「サーバーに接続できず、通知の設定を保存できたか確認できませんでした」と表示され、もう一度変えられる
 ```
 
 ## 8. 非機能要件
@@ -199,7 +200,7 @@ Discord DM通知の全体の設定の不変条件は [requirements-auth.md](requ
 - id: settings.a11y.dm-switch
   kind: constraint
   status: active
-  statement: Discord DM通知のスイッチは「Discord DM通知」のアクセシブル名を持ち、オン・オフの状態が支援技術に伝わる
+  statement: DM通知のスイッチは「DM通知」のアクセシブル名を持ち、オン・オフの状態が支援技術に伝わる
 - id: settings.a11y.dm-kind-switches
   kind: constraint
   status: active
@@ -225,6 +226,10 @@ Discord DM通知の全体の設定の不変条件は [requirements-auth.md](requ
   status: accepted
   decision: 自分の利用者のページ（見る）・プロフィール設定（/profile。ほかの人に見せる項目を直す）・アプリ設定（/settings。使い方の設定とアカウント）の3つに分ける。通知・チャンネル構成・アカウント・ログアウトはアプリ設定へ移し、前の URL からは転送しない
   reason: チャンネル構成などプロフィールと関係のない設定が増えた（ユーザー指示 2026-12-30）。転送しないのは、後方互換を残さない開発の原則による
+- id: settings.decision.login-methods-owner
+  status: accepted
+  decision: アカウントの欄にあるログイン方法の中身（2行の並び・アカウント名・「連携」）は requirements-auth-providers.md の auth.providers.link-list が決め、この文書の settings.view.account は欄に並ぶ項目だけを決める
+  reason: 連携の操作と一緒に変わる約束なので、同じ約束を2か所に書かない
 - id: settings.decision.in-app-always
   status: accepted
   decision: アプリ内の通知は常に届け、受け取りの設定を置かない。受け取りを選べるのは、アプリの外へ届く通知だけにする

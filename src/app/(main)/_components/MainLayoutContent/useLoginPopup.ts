@@ -36,5 +36,11 @@ export const useLoginPopup = () => {
     };
   }, [popup, stopWaiting]);
 
-  return { waitingProvider: popup?.provider ?? null, stopWaiting, cancel };
+  return {
+    waitingAuth: isNil(popup)
+      ? null
+      : { provider: popup.provider, isLinking: popup.isLinking },
+    stopWaiting,
+    cancel,
+  };
 };

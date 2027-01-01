@@ -4,6 +4,7 @@ import { ulid } from 'ulid';
 
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
 import { anonymousStorageState, signInFixtureActor } from './authState';
+import { linkFixtureDiscord } from './discordIdentity';
 import { fixtureActorSchema } from './fixtureSchema';
 import { fixtureUserName } from './fixtureUserName';
 import { createOwnedRows } from './ownedRow';
@@ -217,13 +218,15 @@ export const createNotificationActors = async (
   };
 };
 
-/** 通知の画面とベルのisolatedのcaseで、通知の受け手と、通知を作った相手の2人を作る。 */
+/** 通知とDM設定のisolatedのcaseで、Discordを連携した通知の受け手と、通知を作った相手の2人を作る。 */
 export const createNotificationInboxActors = async (
   connection: FixtureConnection,
   journal: FixtureJournal,
 ) => {
   const { create } = await prepareActorFactory(connection, journal);
-  return create('applicant', 'keeper-only');
+  const actors = await create('applicant', 'keeper-only');
+  await linkFixtureDiscord(connection, actors.applicant.identity.authUserId);
+  return actors;
 };
 
 /** シナリオの登録のisolatedのcaseで、登録する1人を作る。 */
