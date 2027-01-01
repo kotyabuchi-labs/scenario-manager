@@ -81,7 +81,7 @@ describe('PrivacyContent', () => {
       ),
     ).toBeVisible();
     expect(screen.getByText('制定日：2026年12月25日')).toBeVisible();
-    expect(screen.getByText('改定日：2026年12月31日')).toBeVisible();
+    expect(screen.getByText('改定日：2027年1月1日')).toBeVisible();
   });
 
   it(

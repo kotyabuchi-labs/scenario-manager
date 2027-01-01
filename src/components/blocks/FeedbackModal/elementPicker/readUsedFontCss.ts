@@ -22,15 +22,26 @@ const listFontFaceRules = (rules: CSSRuleList): CSSFontFaceRule[] =>
 const toFaceKey = (family: string, unicodeRange: string) =>
   `${family.replaceAll(/["']/g, '')}|${unicodeRange}`;
 
-/** 要素に出ている文字。入力欄の例文は、文字としては読めないので足す */
-const readText = (element: Element) =>
+/** 要素がじかに持つ文字。入力欄の例文は、文字としては読めないので足す */
+const readOwnText = (element: Element) =>
   [
-    element.textContent,
     readAttribute(element, 'placeholder'),
-    ...Array.from(element.querySelectorAll('[placeholder]'), (field) =>
-      readAttribute(field, 'placeholder'),
+    ...Array.from(element.childNodes, (node) =>
+      node instanceof Text ? node.data : '',
     ),
   ].join('');
+
+/** 書体の指定ごとに、その書体で出ている文字を集める */
+const groupTextByFamily = (elements: Iterable<Element>) => {
+  const texts = new Map<string, string>();
+  for (const element of elements) {
+    const text = readOwnText(element);
+    if (text === '') continue;
+    const { fontFamily } = getComputedStyle(element);
+    texts.set(fontFamily, `${texts.get(fontFamily) ?? ''}${text}`);
+  }
+  return texts;
+};
 
 const toDataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -61,11 +72,17 @@ const embedFontFile = async (rule: CSSFontFaceRule): Promise<string> => {
  * 要素に出ている文字に使うフォントを、画像に埋め込める CSS にする。
  * 日本語のフォントは100個を超えるファイルに分かれているので、文字の分だけを選ぶ。
  */
-export const readUsedFontCss = async (element: Element): Promise<string> => {
-  const { fontFamily } = getComputedStyle(element);
-  const faces = await document.fonts.load(
-    `16px ${fontFamily}`,
-    readText(element),
+export const readUsedFontCss = async (
+  elements: Iterable<Element>,
+): Promise<string> => {
+  // 読み込めない書体があっても、ほかの書体で描く
+  const loaded = await Promise.allSettled(
+    Array.from(groupTextByFamily(elements), ([fontFamily, text]) =>
+      document.fonts.load(`16px ${fontFamily}`, text),
+    ),
+  );
+  const faces = loaded.flatMap((result) =>
+    result.status === 'fulfilled' ? result.value : [],
   );
   const used = new Set(
     faces.map(({ family, unicodeRange }) => toFaceKey(family, unicodeRange)),

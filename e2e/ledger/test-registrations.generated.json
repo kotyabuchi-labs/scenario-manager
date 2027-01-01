@@ -7901,6 +7901,23 @@
     {
       "file": ".storybook/tests/feedback-element-admin.spec.ts",
       "titlePath": [
+        "運営が画像か「拡大」を押すと、その画像だけが新しいタブで開く"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-admin.spec.ts\",[\"運営が画像か「拡大」を押すと、その画像だけが新しいタブで開く\"],0]",
+      "profile": "storybook",
+      "fingerprint": "968fb57926e2437c1397cc6d52a027fd7f4bba29da03328e863eba2f83906f8c",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-image-open",
+      "variant": "moderator-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-admin.spec.ts",
+      "titlePath": [
         "運営の管理者設定に、選んだ時点の要素の画像が全体の収まる大きさで表示される"
       ],
       "project": "",
@@ -7909,7 +7926,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-admin.spec.ts\",[\"運営の管理者設定に、選んだ時点の要素の画像が全体の収まる大きさで表示される\"],0]",
       "profile": "storybook",
-      "fingerprint": "8c97c48259f4c77cd10d7cce8ef14ba04acfd8aa68e6261ec9d6cdcee2066879",
+      "fingerprint": "8bfdf89b6218f6c385255e778525de33fbd5693da9525ab7a0931c52965c64cc",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-image",
       "variant": "moderator-1920",
@@ -7960,7 +7977,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"PC で「案内を上へ移す」を押すと案内が上に移り、隠れていた要素をクリックで選べる\"],0]",
       "profile": "storybook",
-      "fingerprint": "be901f58cb9336c464a33788ce2478852fcaac106364bfd6efe3f2fcff9080da",
+      "fingerprint": "538a329da01709019bdf9ccd14c9c761a444e32ab1ef821006736eb4f8b19a1d",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-guide-move-desktop",
       "variant": "pick-1920",
@@ -7977,7 +7994,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"「画面の要素を選ぶ」で元の画面と案内が出て、キャンセルか Esc で書きかけのままダイアログに戻る\"],0]",
       "profile": "storybook",
-      "fingerprint": "2cf1d77fc4824fd1b4d39654dff707304a0eb40b377c9f25145172327840c7c8",
+      "fingerprint": "4a553775b4fe172cdcd5b214061e8850a3940eca5f1e8b32ea0b23b401bf4640",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-start-cancel",
       "variant": "pick-1920",
@@ -7994,7 +8011,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"キーボードだけで、Tab で移った要素に枠が付き、Enter でその要素が選ばれる\"],0]",
       "profile": "storybook",
-      "fingerprint": "9726b7d2f72b1840b777b7fb6e8e2a0595e1bcbbedd186c00d3a4eab9d93de0d",
+      "fingerprint": "e868965ece61cd1b2f77698bf522cc0bc7ea7472fe0b0799eb90ad40f545302c",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-keyboard",
       "variant": "pick-1920",
@@ -8012,9 +8029,27 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"スマホ\",\"「案内を上へ移す」を押すと案内が上に移り、隠れていた下のナビの項目を選べる\"],0]",
       "profile": "storybook",
-      "fingerprint": "fae933c2d29fc03e040051739149adae961e2f9416140280ae13e8c1782b15ca",
+      "fingerprint": "95e78bb2b70b439a56a2dd055e50128b75dd9f2b21512976c2a9e63bdf126340",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-guide-move",
+      "variant": "pick-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "スマホ",
+        "スクロールした画面でも、固定された部品と本文が、見えていた位置のまま画像に写る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"スマホ\",\"スクロールした画面でも、固定された部品と本文が、見えていた位置のまま画像に写る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "753856bbf90cbe66389351fd2c42adb266c60ae18eebe92ed992449baf2d3680",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-scrolled",
       "variant": "pick-390",
       "binding": "main"
     },
@@ -8030,7 +8065,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"スマホ\",\"タップした要素に枠が付き、別の要素をタップすると枠が移り、「この要素を選ぶ」で決まる\"],0]",
       "profile": "storybook",
-      "fingerprint": "5257f9a2170ef2d759a107ffdfe9397de80ca9686b0c508f0078eb1d07c83ab1",
+      "fingerprint": "6b5244836034924860f2829bbdc4645434111f1f4d763e9d4f9dc8c744ae6e33",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-touch",
       "variant": "pick-390",
@@ -8047,7 +8082,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"マウスを重ねた要素に枠と文言か種類が出て、スクロールしても枠が要素に付いていく\"],0]",
       "profile": "storybook",
-      "fingerprint": "623626cbc932dbb641bab542696c60de808564f3e70aad67c5a788c0f4c7585e",
+      "fingerprint": "00dcdc5270eba3efa3c1cf2d9f6b37f695f0be25dd720f0c12b62854ce00af72",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-hover",
       "variant": "pick-1920",
@@ -8056,17 +8091,51 @@
     {
       "file": ".storybook/tests/feedback-element-picker.spec.ts",
       "titlePath": [
-        "入力欄に書いた文字と選択欄で選んだ値は、要素の文言にも画像にも含まれない"
+        "一覧や本文の中だけをスクロールしても、張り付いた目次と本文が、見えていた位置のまま画像に写る"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"入力欄に書いた文字と選択欄で選んだ値は、要素の文言にも画像にも含まれない\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"一覧や本文の中だけをスクロールしても、張り付いた目次と本文が、見えていた位置のまま画像に写る\"],0]",
       "profile": "storybook",
-      "fingerprint": "d5b12af20dfb08879c5d38ff0a2a11c5bd7fcae89c469ee5eceec7b776ef7a1f",
+      "fingerprint": "51682df6f864befce317a2786bee2ab84f19845fe0de9e080766c30e91abe221",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-scrolled",
+      "variant": "pick-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "入力欄に書いた文字と選択欄で選んだ値は、入力欄の隣の要素を選んでも、文言にも画像にも含まれない"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"入力欄に書いた文字と選択欄で選んだ値は、入力欄の隣の要素を選んでも、文言にも画像にも含まれない\"],0]",
+      "profile": "storybook",
+      "fingerprint": "a9426e7caea0de5c2050eba5108475562ae24b0f1c29b4c74c89e99d99beb809",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-privacy",
+      "variant": "pick-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/feedback-element-picker.spec.ts",
+      "titlePath": [
+        "画面に収まらない要素を選んでも、見えている部分だけが、枠に収まる大きさの画像で出る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"画面に収まらない要素を選んでも、見えている部分だけが、枠に収まる大きさの画像で出る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "d88fa9bc0f986e002e0c80d66779850a621e20284f2c463f56ef35e62ef37f4e",
+      "serialGroup": null,
+      "caseId": "storybook-feedback-element-large",
       "variant": "pick-1920",
       "binding": "main"
     },
@@ -8081,7 +8150,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"要素をクリックすると選ばれ、画面の移動もボタンの操作も起きずに書きかけのダイアログへ戻る\"],0]",
       "profile": "storybook",
-      "fingerprint": "87fd06dcff236e748ce0d5eb3034048045719879fdab1660c76c1d677c0045d6",
+      "fingerprint": "546f53896c679ad30528c926cf930a8db731f500aca1f8e1b695d729c9df198b",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-click",
       "variant": "pick-1920",
@@ -8090,15 +8159,15 @@
     {
       "file": ".storybook/tests/feedback-element-picker.spec.ts",
       "titlePath": [
-        "選んだ要素の見た目・文言・種類が出て、大きい要素は縮めて全体が、長い文言は80文字までが出る"
+        "選んだ要素と周りの画面が破線つきの画像で出て、文言と種類が添えられ、長い文言は80文字までが出る"
       ],
       "project": "",
       "repeatEachIndex": 0,
       "expectedStatus": "passed",
       "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"選んだ要素の見た目・文言・種類が出て、大きい要素は縮めて全体が、長い文言は80文字までが出る\"],0]",
+      "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"選んだ要素と周りの画面が破線つきの画像で出て、文言と種類が添えられ、長い文言は80文字までが出る\"],0]",
       "profile": "storybook",
-      "fingerprint": "ea8f1137a6afdd75eb65fe585d1275756f1938f76919712c9aac45a09713b859",
+      "fingerprint": "b8bf7c964ff6c3ff9dd017d5e7ed2e89d88478f9cea78989b7a95e4325907f8b",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-selected",
       "variant": "pick-1920",

@@ -240,6 +240,14 @@ export const adminInfo_link = css({
   '& > svg': { display: 'inline', ms: '1', verticalAlign: 'middle' },
 });
 
+export const adminElement_open = css({ ms: 'auto', fontSize: 'sm' });
+
+export const adminElement_imageLink = css({
+  display: 'grid',
+  placeItems: 'center',
+  maxW: 'full',
+});
+
 export const adminElement_selector = css({ display: 'grid', gap: '1.5' });
 
 export const adminElement_code = css({

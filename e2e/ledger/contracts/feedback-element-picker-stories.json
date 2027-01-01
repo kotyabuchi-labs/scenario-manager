@@ -130,6 +130,13 @@
             "runtime": "storybook",
             "variant": "pick-1920",
             "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "pick-390",
+            "actorBindings": []
           }
         ]
       }
