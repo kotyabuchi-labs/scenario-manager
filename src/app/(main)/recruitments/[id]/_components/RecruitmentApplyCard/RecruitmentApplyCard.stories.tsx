@@ -89,6 +89,11 @@ export const Closed: Story = {
   args: { sessionPhase: 'PREPARATION' },
 };
 
+export const PendingAfterClosed: Story = {
+  name: '締め切り後の申請中',
+  args: { participantStatus: 'PENDING', sessionPhase: 'PREPARATION' },
+};
+
 export const LookingForKeeper: Story = {
   name: 'GM 募集中',
   args: { hasKeeper: false },

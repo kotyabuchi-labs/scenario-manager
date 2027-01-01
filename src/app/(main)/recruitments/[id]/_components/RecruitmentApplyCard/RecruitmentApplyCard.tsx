@@ -57,7 +57,7 @@ export type RecruitmentApplyCardProps = {
   onCancel: CancelApplicationDialogProps['onCancel'];
 };
 
-type FocusTarget = 'pendingHeading' | 'formHeading' | 'message';
+type FocusTarget = 'pendingHeading' | 'cardHeading' | 'message';
 
 const MESSAGE_MAX_LENGTH =
   participationRequestSchema.shape.applicationMessage.unwrap().maxLength ??
@@ -179,9 +179,7 @@ export const RecruitmentApplyCard = ({
   ) => {
     const result = await onCancel(id, values, isResend);
     if (result.success) {
-      if (sessionPhase === SessionPhases.RECRUITING.value) {
-        nextFocus.current = 'formHeading';
-      }
+      nextFocus.current = 'cardHeading';
       onStatusChange(null);
     }
     return result;
@@ -204,7 +202,12 @@ export const RecruitmentApplyCard = ({
     return (
       <Card asChild padding="none">
         <section className={styles.card} aria-labelledby={headingId}>
-          <h2 id={headingId} className={styles.card_title}>
+          <h2
+            id={headingId}
+            className={styles.card_title}
+            tabIndex={-1}
+            ref={(element) => focusRequestedElement('cardHeading', element)}
+          >
             募集を締め切りました
           </h2>
         </section>
@@ -223,7 +226,7 @@ export const RecruitmentApplyCard = ({
             id={headingId}
             className={styles.card_title}
             tabIndex={-1}
-            ref={(element) => focusRequestedElement('formHeading', element)}
+            ref={(element) => focusRequestedElement('cardHeading', element)}
           >
             参加を申請する
           </h2>
