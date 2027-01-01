@@ -35,6 +35,7 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   );
   sb.mock(import('../src/app/(main)/sessions/[id]/invite/actions.ts'));
   sb.mock(import('../src/app/(main)/sessions/memberSearch/actions.ts'));
+  sb.mock(import('../src/app/(main)/sessions/history/[id]/actions.ts'));
   sb.mock(import('../src/app/(main)/sessions/new/actions.ts'));
   sb.mock(import('../src/components/blocks/FeedbackModal/actions.ts'));
   sb.mock(import('../src/components/blocks/SignupModal/actions.ts'));

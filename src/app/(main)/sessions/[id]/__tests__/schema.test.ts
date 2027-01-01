@@ -4,7 +4,6 @@ import {
   cancelApplicationSchema,
   cancelSessionSchema,
   characterSheetSchema,
-  completeSessionSchema,
   participationRequestSchema,
   sessionBasicInfoSchema,
   sessionLinkSchema,
@@ -340,38 +339,5 @@ describe('cancelApplicationSchema', () => {
   it('空オブジェクトでバリデーション成功する', () => {
     const result = cancelApplicationSchema.safeParse({});
     expect(result.success).toBe(true);
-  });
-});
-
-describe('completeSessionSchema', () => {
-  it('メモなしでバリデーション成功する', () => {
-    const result = completeSessionSchema.safeParse({});
-    expect(result.success).toBe(true);
-  });
-
-  it('メモ付きでバリデーション成功する', () => {
-    const result = completeSessionSchema.safeParse({
-      note: 'セッション完了。次回は来月予定。',
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it('1000文字のメモはバリデーション成功する', () => {
-    const result = completeSessionSchema.safeParse({
-      note: 'あ'.repeat(1000),
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it('1001文字以上のメモはバリデーション失敗する', () => {
-    const result = completeSessionSchema.safeParse({
-      note: 'あ'.repeat(1001),
-    });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.message).toBe(
-        '完了メモは1000文字以内で入力してください',
-      );
-    }
   });
 });

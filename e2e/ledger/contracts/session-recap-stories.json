@@ -1,0 +1,152 @@
+[
+  {
+    "target": "surface:ae62aa0976ae5b646d41dbe8298c685f9a6c8fb2c10827e9181cea8b31051998",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の完了したセッションの詳細Storyで「振り返りを編集」を押すと、保存してある内容の入った入力欄に替わり、「結果」にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-recap.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:3f7c593a088ed22b169bd3dff5296fbe3225de929a23d9b7cc69f83161b71509",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の完了したセッションの詳細Storyで「キャンセル」を押すと、書きかけを捨てて元の結果の表示に戻り、「振り返りを編集」にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-recap.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b7528653af6acad0fad4a5f0b5bb2e3f1cdaca308e8037ef9eafdddc32130672",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の完了したセッションの詳細Storyで「結果」に書いた文が、保存した「振り返り」の節に出る。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-recap.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:abd65ca4fbd5be1f14670cbeec922409f7e4425885f190298b0604e65256e2e0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の完了したセッションの詳細Storyで「振り返り」に書いた文が、保存した「振り返り」の節に出る。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-recap.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1d2a08da57abf77b16849aa5370b816cb0ccd5f3957988707ef4a7441110427d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の完了したセッションの詳細Storyで「保存する」を押すと、応答を待つ間に直した内容の表示に変わり、応答が返ると「振り返りを編集」にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-recap.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:69a03bcd62dd50b3bfa90d8898ab55b4a3766d0cd8cbb0369e32b89331931e3f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの主催者の完了したセッションの詳細Storyで「結果」で Enter を押すと、送信されずに「振り返り」へフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/history/[id]/SessionHistoryDetailPage.stories.tsx",
+          ".storybook/tests/session-recap.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

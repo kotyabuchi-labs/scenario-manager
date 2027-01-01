@@ -59,10 +59,10 @@ const buildAuthUser = (providers: readonly ('discord' | 'google')[]) => ({
 
 /** 認証を始めた画面が残した Cookie を、別ウィンドウかどうかを添えて読めるようにする。 */
 const startedFlow = (isPopup: boolean) => {
-  const flow = { id: 'flow-1', provider: 'discord', isPopup };
+  const flow = { id: 'flow-1', provider: 'discord', isPopup, linkFrom: null };
   getCookie.mockImplementation((name: string) =>
     name === AUTH_FLOW_COOKIE_NAME
-      ? { name, value: `discord.${isPopup ? 'popup' : 'tab'}.${flow.id}` }
+      ? { name, value: `discord.${isPopup ? 'popup' : 'tab'}.login.${flow.id}` }
       : undefined,
   );
   return flow;
@@ -116,7 +116,10 @@ const createBrowserContext = (
       removeItem: vi.fn(),
       setItem: vi.fn(),
     },
-    localStorage: { getItem: vi.fn().mockReturnValue(draftReturnTo) },
+    localStorage: {
+      getItem: vi.fn().mockReturnValue(draftReturnTo),
+      setItem: vi.fn(),
+    },
   };
   return {
     context: { window: browserWindow, BroadcastChannel: TestBroadcastChannel },

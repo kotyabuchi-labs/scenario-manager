@@ -5040,5 +5040,81 @@
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/(moderation)/feedback/deletions/_components/DeletionLogHeader.tsx"
     }
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#FeedbackImageCleaner/run",
+    "criteria": [
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "画像と投稿を読んでログに残すだけで、データを変えない",
+          "reference": "src/workers/discord-bot/feedbackImages/findUnused.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "notApplicable": {
+          "reason": "Bot 自身の1日1回の処理からだけ呼ばれ、利用者の権限を確かめる操作が無い",
+          "reference": "src/workers/discord-bot/index.ts"
+        }
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "画像と投稿を読んでログに残すだけで、データを変えない",
+          "reference": "src/workers/discord-bot/feedbackImages/findUnused.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "unread",
+            "expectation": "投稿を読めなければ、原因をログに残す",
+            "evidence": [
+              {
+                "unit": "bot-feedback-image-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "unread",
+            "expectation": "投稿を読めなければ、どの画像も使われていないと扱わない",
+            "evidence": [
+              {
+                "case": "feedback-image-unused",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "画像と投稿を読んでログに残すだけで、データを変えない",
+          "reference": "src/workers/discord-bot/feedbackImages/findUnused.ts"
+        }
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "notApplicable": {
+          "reason": "呼び出し元に情報を返さない",
+          "reference": "src/workers/discord-bot/index.ts"
+        }
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "画像と投稿を読んでログに残すだけで、データを変えない",
+          "reference": "src/workers/discord-bot/feedbackImages/findUnused.ts"
+        }
+      }
+    ]
   }
 ]

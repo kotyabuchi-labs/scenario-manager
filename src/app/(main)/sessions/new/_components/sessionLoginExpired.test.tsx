@@ -220,7 +220,10 @@ it(
     await user.click(within(dialog).getByRole('button', { name: '閉じる' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     vi.mocked(createSessionAction).mockResolvedValueOnce(ok(undefined));
-    await user.click(submit());
+    // 送信中の表示が戻るのは、案内が開いたあとになる
+    await user.click(
+      await screen.findByRole('button', { name: 'セッションを作成' }),
+    );
     await waitFor(() => expect(push).toHaveBeenCalled());
     page.unmount();
     openPage();

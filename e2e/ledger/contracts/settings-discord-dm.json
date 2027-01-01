@@ -272,13 +272,13 @@
     "notApplicable": []
   },
   {
-    "target": "surface:abb8353dcab276c62981a3ce2c34a6b932024a003485477b09dedbe99ef6b43a",
+    "target": "surface:b3f2e2c643821757ebd86115714a584ab90d651d8513341a2e9caab296cd3254",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["browser"],
-        "expectation": "アプリ設定の「Discord DM通知」を切り替えると「保存しました」と出る。画面を開き直すと、スイッチは最後に保存した状態を示す。",
+        "expectation": "アプリ設定の「DM通知」を切り替えると「保存しました」と出る。画面を開き直すと、スイッチは最後に保存した状態を示す。",
         "basis": [
           ".claude/requirements/requirements-settings.md",
           "e2e/isolated/settings-discord-dm.spec.ts",

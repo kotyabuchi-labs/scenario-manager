@@ -131,6 +131,7 @@ describe('未ログインで開いたセッション一覧', () => {
         flow: {
           provider: 'discord',
           isPopup: true,
+          linkFrom: null,
           id: window.sessionStorage.getItem(AUTH_FLOW_ID_KEY),
         },
         type: 'success',

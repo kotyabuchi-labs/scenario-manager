@@ -17,8 +17,16 @@
     // 無料プランの Cron Triggers はアカウントあたり5本。
     // 通知（1本目）、チャンネルの同期・自動の削除（2本目）、プッシュ通知の送信と頼まれた削除の残り（3本目）の3本に抑える。
     // 2本目と3本目は schedules.ts と一致させる
+    // 1日1回のフィードバックの画像の確認は、本数を増やさないよう2本目に相乗りする
     "crons": ["*/10 * * * *", "5,15,25,35,45,55 * * * *", "* * * * *"]
   },
+  // フィードバックの画像。アプリの wrangler.jsonc と同じバケットにする
+  "r2_buckets": [
+    {
+      "binding": "FEEDBACK_SCREENSHOTS",
+      "bucket_name": "feedback-screenshots"
+    }
+  ],
   "observability": {
     // アクセス1件ごとの記録を切る理由は、ルートの wrangler.jsonc と同じ
     "logs": { "enabled": true, "invocation_logs": false }

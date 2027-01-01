@@ -1,20 +1,20 @@
 'use client';
 
 import { useId, useOptimistic, useRef, useState, useTransition } from 'react';
-import { LockSimple, Plus } from '@phosphor-icons/react/ssr';
+import { Plus } from '@phosphor-icons/react/ssr';
 import { equals, isNil } from 'ramda';
 import { ulid } from 'ulid';
 
 import { deleteLinkAction, upsertLinkAction } from '../../actions';
 import { parseLinkDraft } from '../../sessionFormDrafts';
 import * as pageStyles from '../../styles';
+import { ParticipantsOnlyBadge } from '../ParticipantsOnlyBadge';
 import { getLinkLabels } from './getLinkLabels';
 import { LinkFormDialog } from './LinkFormDialog';
 import { LinkItem } from './LinkItem';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
-import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { confirmRepeatableSave } from '@/lib/confirmSave';
@@ -246,14 +246,7 @@ export const ToolsSection = ({
 
       <div className={pageStyles.tools_list}>
         {!canViewLinks ? (
-          <Badge
-            size="xs"
-            variant="muted"
-            icon={<LockSimple size={12} aria-hidden="true" />}
-            className={pageStyles.tools_lockedBadge}
-          >
-            参加者だけに表示
-          </Badge>
+          <ParticipantsOnlyBadge className={pageStyles.tools_lockedBadge} />
         ) : optimisticLinks.length === 0 ? (
           <p className={pageStyles.emptyText}>リンクはまだ追加されていません</p>
         ) : (

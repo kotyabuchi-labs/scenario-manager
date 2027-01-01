@@ -1,9 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createNotificationInboxActors } from '../../e2e/fixtures/actors';
+import { linkFixtureDiscord } from '../../e2e/fixtures/discordIdentity';
 import { fixtureResourceKey } from '../../e2e/fixtures/fixtureSchema';
 import { createNotificationInboxFixture } from '../../e2e/fixtures/notificationInbox';
 import { fixtureContext, mockFixtureApi } from './fixtures/fixtureApi';
+
+// 連携の記録は専用 DB のコンテナーへ直接書くので、ここでは呼ばれたことだけを見る
+vi.mock('../../e2e/fixtures/discordIdentity', () => ({
+  linkFixtureDiscord: vi.fn(),
+}));
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -38,6 +44,10 @@ describe('受け手あての通知を並べるisolatedのfixture', () => {
     const after = Date.now();
     const keeper = actors['keeper-only'].identity.appUserId;
     const applicant = actors.applicant.identity.appUserId;
+    expect(linkFixtureDiscord).toHaveBeenCalledExactlyOnceWith(
+      connection,
+      actors.applicant.identity.authUserId,
+    );
     expect(api.rows.get('game_sessions')).toEqual([
       expect.objectContaining({
         game_session_id: result.sessionId,

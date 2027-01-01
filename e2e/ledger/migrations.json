@@ -1588,6 +1588,91 @@
       ]
     },
     {
+      "base": "bd666ac7e7168ccdcb9ff9b9dcaa6378a532c154",
+      "policy": [
+        {
+          "deltaId": "0bc3455d452d58790d2a935ede8d84162f080827f2f38ba84f317603afd2898a",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "15fb49cc9147edd655bf8b6445e73feeb56d0ee5fde2698c59d42b8d02786995",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "1839c80e4230361e937199813f5bab23f5c0da2029980755779d8c65ca051976",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "226ad1b3a3ef42dc21e1decaf8ebce678b272bbf8500f285853a62c26551be39",
+          "reason": "完了メモをやめて結果と振り返りを保存するようにしたので、期待の文の対象と上限を替えた。完了の状態・完了日時・拒否の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-recap.md の sessions.decision.recap-replaces-completion-note"
+        },
+        {
+          "deltaId": "3a23ab1116a268986100b1f8dec387aca0d4c287023be6819791b390e1284d5b",
+          "reason": "完了のダイアログの GMメモの欄をやめ、振り返りの欄に替えたので ID が変わった。入力した文字が入る期待を、新しい欄の契約に引き継いだ",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "67316974311816b8551445b8d6e70a9276c4448feccfc35dbad4aa0cbfaa8b8b",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "82182f1f546376bf9a4b0179835eb4a5baed5d2681342f789d440e1e80944db1",
+          "reason": "完了メモの欄をやめたので、完了の約束を sessions.detail.complete.confirmed に、書いた内容の約束を sessions.recap.complete.saved に分けた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md の sessions.decision.detail-completion-note-removed"
+        },
+        {
+          "deltaId": "9e0849a46a69d66d12a4be12cd116492c2c4b9488d2865d5f2d80da5f62559fe",
+          "reason": "完了メモの欄をやめた。入力の上限は sessions.recap.input.limit-result と limit-body が持つ",
+          "reference": ".claude/requirements/requirements-sessions-detail.md の sessions.decision.detail-completion-note-removed"
+        },
+        {
+          "deltaId": "b689f51bd9d8f7576c469d1a7db7f23d3643db924824614d6f194a5ad33e181d",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "bafb48b265e65868385c78442d9436f2219145e8a6808a40864214ea71429f6d",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "c080c609ae6d29a52621407e8eee511914ee126f16cd6c437e19238275b41ea5",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "c4eaabce169d056335e044eae92613b1407fa4579b762fbe7c8055df12dfc31d",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "d0cddd5ed6ae1cbc24c750ecd96328b042f64016fa48c0acc88adb3be0713962",
+          "reason": "完了のダイアログの GMメモの欄をやめ、振り返りの欄に替えたので ID が変わった。入力した文字が入る期待を、新しい欄の契約に引き継いだ",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "d13d2526e5c4d7fbeb7050cc5472d31ba957c196abf444e11ea74b70dc6449d5",
+          "reason": "振り返りの節が加わり、固定の2項目の約束を、表示している節だけを並べる sessions.history.detail.toc-sections に替えた",
+          "reference": ".claude/requirements/requirements-sessions-history.md の sessions.decision.history-toc-sections"
+        },
+        {
+          "deltaId": "dc29188df39cbdbc4cf03c727ea7fcfda7ead067014bf7cac5ab164dac20e0b1",
+          "reason": "完了のダイアログの操作の ID が変わったので、同じ操作の確かめを新しい ID に付け替えた。結果の欄の確かめを足し、減らした確かめは無い",
+          "reference": "e2e/ledger/contracts/session-detail-operation-stories.json"
+        },
+        {
+          "deltaId": "f34f7d575fffd01694fc5869ee778429e70525c7a450c32ec0755204cdfe0032",
+          "reason": "完了メモをやめて結果と振り返りを保存するようにしたので、期待の文の対象と上限を替えた。完了の状態・完了日時・拒否の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-recap.md の sessions.decision.recap-replaces-completion-note"
+        }
+      ]
+    },
+    {
       "base": "4ad1f8806154472e04ea032e097bc32baf033fda",
       "policy": [
         {
@@ -5153,6 +5238,76 @@
           "deltaId": "d6d655a51b3df6cad0360a0f8bb5ebdbebd6dab68bfda48de47198c7943ec43f",
           "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
           "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
+        }
+      ]
+    },
+    {
+      "base": "21f75e3447f1f05490dbf72587b9cb49c061d853",
+      "policy": [
+        {
+          "deltaId": "0c45be97bb714baf0ea23b2753e73f98051a5515e5a101b175cde35774542bf9",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
+        },
+        {
+          "deltaId": "115c261fead66a7f1a11a523496874e2cddb4d9c34d6648ec0c6f5ff208e5df0",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "46d72f143af6cc993b0019110dc5589ce1e7ee99119584e338c324abf97361a2",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "4cb95daffa4530f7d8089fab2420efc5f36b471baba0b5797ac36781bed8d5d3",
+          "reason": "ログイン方法をまとめるのにメールアドレスを使うようになり、使っていないと書けなくなったので、使い道を書く約束に置き換えた",
+          "reference": ".claude/requirements/requirements-privacy.md の privacy.content.email-use"
+        },
+        {
+          "deltaId": "6819bf0408cde943ca58dbb53b81d1fe5bff018fb3b6f881b02966c64a08cfd5",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "6c77e3f4ea389fce68aa5d5cdc5c8274b7557b7a884cb9b5d08896978686f3f1",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "7a97d0da10c2f68c7cd0592f8f71515b7c770c7ca8069cb67a4b1cd2b5b54a2e",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の1つの欄にまとめ、欄の数が変わったので、期待から数を外した。並び方と目次のリンクの確かめは変えていない",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.decision.providers-discord-group"
+        },
+        {
+          "deltaId": "8164e6b7229f9c0aa7da31238c634c1572f77b27e50caee341c67db553933c6c",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+        },
+        {
+          "deltaId": "d7d7f2b39071e1e9f2f40e557d1aa78230fc6fc113b902915acb1b48801179a3",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "e7e6f1124dc2cd9c193f282b10af6c6092e9eb874ad95048b73d2957ff7400f0",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
+        },
+        {
+          "deltaId": "f9be64c71360d3d8fae0f10b3b17b68eb883df49b8a3e2ffe7a76308e7d5e333",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+        }
+      ]
+    },
+    {
+      "base": "7193251c3581421710e9ec8431a0ed9a97f6bd31",
+      "policy": [
+        {
+          "deltaId": "147fa7c496e5e85789fec6aa3c28b20464e67e209dcb572f689c3da860e63fac",
+          "reason": "チャンネル構成の読み取りが、Discord を連携していない確定した参加者も返すようになったので、その約束を期待に足した。元の約束は変えていない",
+          "reference": "supabase/migrations/20270101160000_return_unlinked_participants.sql"
         }
       ]
     }

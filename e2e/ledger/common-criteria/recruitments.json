@@ -1710,5 +1710,344 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/recruitments/_components/RecruitmentFilters/RecruitmentFilters.tsx"
     }
+  },
+  {
+    "target": "surface:0480305e5c41462b154e056f8b88a04668f507346eeacd5beb8343e83134c957",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:caf5fd392c988d10a1a5004aff700cab015f1656ac3e1a1cc0256199f85a8926",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:c2c8da4b78810315d5efda3f57ac371b844ba27cd86b82adc443f8d98e204914",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:a35dbc605c25d0079188ea96ca8f5053817d0769137193a8872862c9277a2879",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:b959d6bb457b8241d15047bb03eeb18e843e83731a6d211fb50fca71bbef58f1",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/radio-group/radio-group.tsx"
+    }
+  },
+  {
+    "target": "surface:0f9dd022e72d7d9337eeee41b9719118088b17197127362ccbff09beba85a1d8",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:2d54afeecace08d6c1e93cc39895520048b541fcd4848d09561830b498f6ab05",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SectionToc/SectionToc.tsx"
+    }
+  },
+  {
+    "target": "surface:6a9e46eb6ee6c619e91aa3ec85788cdb6bb54183ceea6d7669a164e7ad6d9ff0",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyPending.tsx"
+    }
+  },
+  {
+    "target": "surface:034d277207c5d1a50eb0b1702d47a63040444da2e72a1a282e2d37b3dd18dc3a",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentDetailContent.tsx"
+    }
+  },
+  {
+    "target": "surface:e6c851a4329893c0e2b96921647847f70d5f4238e771c0dbadc91d27ca09939d",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentDetailContent.tsx"
+    }
+  },
+  {
+    "target": "surface:4dff2f3c9581d9a7520a574fdff6293c8f23114f094054597a374e49726e5c1c",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx"
+    }
+  },
+  {
+    "target": "surface:18ba5f961340dc1192b47aea8716f09220b7ffe8829453737a80ecd3b63f04b4",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "申請に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "recruitment-apply-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "申請に失敗しても、選んだ参加タイプと入力したメッセージが残る",
+            "evidence": [
+              {
+                "unit": "recruitment-apply-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で申請に失敗すると、ログインの案内ではなく理由が出て、もう一度申請できる",
+            "evidence": [
+              {
+                "unit": "recruitment-apply-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "申請に失敗すると、先に出した承認待ちの表示が消え、申請のフォームに戻る",
+            "evidence": [
+              {
+                "unit": "recruitment-apply-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで申請のフォームは出ず、取り消しのボタンも押せない",
+            "evidence": [
+              {
+                "unit": "recruitment-apply-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、申請できたか確認できなかったことを出す",
+            "evidence": [
+              {
+                "unit": "recruitment-apply-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答が途切れると承認待ちの表示のまま裏で送り直し、それでも届かなければ、申請できたか確認できなかったことが出て入力が残る",
+            "evidence": [
+              {
+                "unit": "recruitment-apply-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "利用者の登録が無いときは、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "unit": "recruitment-apply-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:54f2630f7e1a48e76f7bf11c91912aaee849ab936c8d6e8eabf826d4b2767e81",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "取り消しに失敗すると、失敗の文が確認の中に role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "recruitment-cancel-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認のボタンを押すだけで、入力を伴わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/CancelApplicationDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で取り消しに失敗すると、その理由が出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "recruitment-cancel-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "成功を確認した後に表示を変える経路で、楽観的な保存済み状態の変更を行わない",
+          "reference": "src/app/(main)/sessions/[id]/_components/CancelApplicationDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、重ねて送ることも確認を閉じることもできない",
+            "evidence": [
+              {
+                "unit": "recruitment-cancel-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/CancelApplicationDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/CancelApplicationDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存・確認・遷移操作で一覧取得を独自に実行しない。保存失敗の通知と入力保持、結果不明の確認はそれぞれの共通要件で検証する",
+          "reference": "src/app/(main)/sessions/[id]/_components/CancelApplicationDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、取り消せたか確認できなかったことを出す",
+            "evidence": [
+              {
+                "unit": "recruitment-cancel-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答が途切れると裏で送り直し、それでも届かなければ、取り消せたか確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "recruitment-cancel-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "利用者の登録が無いときは、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "unit": "recruitment-cancel-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

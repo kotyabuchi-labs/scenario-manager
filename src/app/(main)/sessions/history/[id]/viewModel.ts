@@ -7,6 +7,8 @@ import {
 } from '../../../scenarios/[id]/adapter';
 import { getSessionDetail } from '../../[id]/adapter';
 import { resolveSessionViewer } from '../../[id]/viewModel';
+import { getSessionRecap } from './adapter';
+import { isEmptyRecap } from './schema';
 
 import {
   ParticipantStatuses,
@@ -50,6 +52,18 @@ const loadOwnReview = async (
     isPlayed: preference.success ? (preference.data?.isPlayed ?? false) : null,
     sessionId,
   };
+};
+
+/** 結果と振り返りを読み込む。何も書かれていなければ、書ける人にだけ節を出す。 */
+const loadRecap = async (
+  sessionId: string,
+  canEdit: boolean,
+): Promise<Result<EndedSessionView['recap']>> => {
+  const result = await getSessionRecap(sessionId);
+  if (!result.success) return result;
+  const recap = result.data;
+  if (isNil(recap)) return ok(null);
+  return ok(isEmptyRecap(recap) && !canEdit ? null : { ...recap, canEdit });
 };
 
 /** 完了・中止のセッションの履歴詳細を組み立てる。 */
@@ -120,12 +134,15 @@ export const loadEndedSessionView = async (
       ? ParticipantTypes.KEEPER.value
       : (confirmedRole ?? (userRole === 'manager' ? 'host' : null));
 
-  const ownReview =
-    sessionPhase === SessionPhases.COMPLETED.value &&
-    !isNil(scenario) &&
-    !isNil(currentUserId) &&
-    !isNil(viewerRole)
-      ? await loadOwnReview(
+  // 完了したセッションに関わった人だけが、振り返りを読み、レビューを書ける
+  const isCompletedMember =
+    sessionPhase === SessionPhases.COMPLETED.value && !isNil(viewerRole);
+  const [recap, ownReview] = await Promise.all([
+    isCompletedMember
+      ? loadRecap(session.gameSessionId, userRole === 'manager')
+      : ok(null),
+    isCompletedMember && !isNil(scenario) && !isNil(currentUserId)
+      ? loadOwnReview(
           scenario.scenarioId,
           currentUserId,
           viewerRole === ParticipantTypes.KEEPER.value ||
@@ -133,7 +150,9 @@ export const loadEndedSessionView = async (
             ? session.gameSessionId
             : undefined,
         )
-      : null;
+      : null,
+  ]);
+  if (!recap.success) return recap;
 
   const schedule = getFirstSessionSchedule(scheduleTimeBlocks, scheduleDate);
   const durationMinutes =
@@ -162,6 +181,7 @@ export const loadEndedSessionView = async (
       participants,
       viewerRole,
       currentUserId,
+      recap: recap.data,
       ownReview,
     },
   });

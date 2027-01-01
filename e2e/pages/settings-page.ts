@@ -30,11 +30,11 @@ export class SettingsPage extends BasePage {
       .getByRole('region', { name: 'アカウント' })
       .getByRole('button', { name: 'ログアウト' });
 
-    this.discordDm = page.getByRole('region', { name: 'Discord DM通知' });
+    this.discordDm = page.getByRole('region', { name: 'DM通知' });
     this.discordDmSwitch = this.discordDm.getByRole('switch', {
-      name: 'Discord DM通知',
+      name: 'DM通知',
     });
-    this.discordDmLabel = this.discordDm.getByText('Discord DM通知', {
+    this.discordDmLabel = this.discordDm.getByText('DM通知', {
       exact: true,
     });
     this.discordDmStatus = this.discordDm.getByRole('status');

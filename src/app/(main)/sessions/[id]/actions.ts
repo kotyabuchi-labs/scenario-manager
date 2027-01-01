@@ -2,6 +2,7 @@
 
 import { isNil } from 'ramda';
 
+import { sessionRecapSchema } from '../history/[id]/schema';
 import {
   addParticipant,
   applyToSession,
@@ -18,7 +19,7 @@ import {
   completeSession,
   deleteSessionLink,
   getSessionPhase,
-  isCompletedWithNote,
+  isCompletedWithRecap,
   isRescheduledWith,
   requestCharacterSheets,
   rescheduleSession,
@@ -54,7 +55,6 @@ import {
   cancelApplicationSchema,
   cancelSessionSchema,
   characterSheetSchema,
-  completeSessionSchema,
   participationRequestSchema,
   playerSlotsSchema,
   removeParticipantSchema,
@@ -83,12 +83,12 @@ import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
+import type { SessionRecapValues } from '../history/[id]/schema';
 import type {
   AddParticipantValues,
   CancelApplicationValues,
   CancelSessionValues,
   CharacterSheetRequestStatus,
-  CompleteSessionValues,
   ParticipationRequestValues,
   PlayerSlotsValues,
   RemoveParticipantValues,
@@ -912,12 +912,12 @@ export const cancelSessionAction = async (
 };
 
 /**
- * セッションを完了する（楽観的ロック付き）
+ * 結果と振り返りとともに、セッションを完了する（楽観的ロック付き）
  */
 export const completeSessionAction = async (
   sessionId: string,
   expectedUpdatedAt: string,
-  data: CompleteSessionValues,
+  recap: SessionRecapValues,
   isResend = false,
 ): Promise<Result<void, SaveFailure>> => {
   const failureMessage = 'セッションを完了にできませんでした';
@@ -931,7 +931,7 @@ export const completeSessionAction = async (
       return err({ message: 'この操作を行う権限がありません' });
     }
 
-    const parsed = completeSessionSchema.safeParse(data);
+    const parsed = sessionRecapSchema.safeParse(recap);
     if (!parsed.success) {
       return err({
         message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
@@ -946,11 +946,11 @@ export const completeSessionAction = async (
 
     // セッション完了（adapter経由）
     const result = validatePhaseTransition(phaseResult.data, 'COMPLETED')
-      ? await completeSession(sessionId, expectedUpdatedAt, parsed.data.note)
+      ? await completeSession(sessionId, expectedUpdatedAt, parsed.data)
       : err(userFacingError(PHASE_DENIED_MESSAGE));
     if (
       !result.success &&
-      !(isResend && (await isCompletedWithNote(sessionId, parsed.data.note)))
+      !(isResend && (await isCompletedWithRecap(sessionId, parsed.data)))
     ) {
       logger.error`セッション完了処理エラー: ${result.error}`;
       return err(toActionFailure(result.error, failureMessage));

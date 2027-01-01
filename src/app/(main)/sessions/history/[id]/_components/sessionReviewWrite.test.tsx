@@ -57,6 +57,10 @@ vi.mock('@/app/(main)/scenarios/[id]/adapter', () => ({
   getUserScenarioPreference: vi.fn(),
 }));
 vi.mock('../../../[id]/adapter', () => ({ getSessionDetail: vi.fn() }));
+vi.mock('../adapter', () => ({
+  getSessionRecap: vi.fn(async () => ok(null)),
+}));
+vi.mock('../actions');
 vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -222,24 +226,6 @@ describe('過去のセッションからのレビュー', () => {
       expect(
         screen.getByRole('region', { name: 'いっしょに遊んだ人' }),
       ).toBeVisible();
-    },
-  );
-
-  it(
-    'レビューの節があるときだけ、2つの節へ移動する目次を出す',
-    { meta: { criteria: ['sessions.history.detail.toc'] } },
-    () => {
-      const { unmount } = open();
-      const toc = within(screen.getByRole('navigation', { name: '目次' }));
-      for (const name of ['いっしょに遊んだ人', 'シナリオのレビュー']) {
-        const href = toc.getByRole('link', { name }).getAttribute('href');
-        expect(document.querySelector(href ?? '')).toBe(
-          screen.getByRole('region', { name }),
-        );
-      }
-      unmount();
-      open(endedSessionViews.cancelled);
-      expect(screen.queryByRole('navigation', { name: '目次' })).toBeNull();
     },
   );
 

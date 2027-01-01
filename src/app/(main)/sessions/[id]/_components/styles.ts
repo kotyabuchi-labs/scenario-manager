@@ -218,6 +218,18 @@ export const dialog_field = css({
   gap: '2',
 });
 
+/** 同じ人に見える欄を、見える相手の札の下にまとめる */
+export const dialog_recap = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '3.5',
+  minW: '0',
+  border: 'none',
+  padding: '0',
+  margin: '0',
+  '& > legend': { mb: '3.5' },
+});
+
 /** 欄の名前と、書いた内容が誰に届くかの札を並べる */
 export const dialog_labelRow = css({
   display: 'flex',

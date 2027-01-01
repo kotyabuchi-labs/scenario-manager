@@ -9,6 +9,10 @@ export const createClient = () => ({
       data: { url: null },
       error: new Error('Storybookでは認証を開始しません'),
     }),
+    linkIdentity: async () => ({
+      data: { url: null },
+      error: new Error('Storybookでは認証を開始しません'),
+    }),
     signOut: async () => ({ error: null }),
   },
 });

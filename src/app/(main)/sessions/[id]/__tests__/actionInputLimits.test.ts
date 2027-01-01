@@ -1,6 +1,8 @@
 import { ulid } from 'ulid';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { updateSessionRecapAction } from '../../history/[id]/actions';
+import { updateSessionRecap } from '../../history/[id]/adapter';
 import { cancelSession } from '../../participantAdapter';
 import {
   cancelSessionAction,
@@ -20,6 +22,7 @@ import {
 
 import { ok } from '@/types/result';
 
+import type { SessionRecapValues } from '../../history/[id]/schema';
 import type { SessionBasicInfoValues, SessionLinkValues } from '../schema';
 
 vi.mock('@/lib/currentUser', () => ({
@@ -28,6 +31,7 @@ vi.mock('@/lib/currentUser', () => ({
 vi.mock('@/app/(main)/sessions/revalidateSession', () => ({
   revalidateSession: vi.fn(),
 }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({
   // 今のシナリオの読み取りと、キャラシの本人の確認に答える
   createDbClient: async () => {
@@ -48,6 +52,7 @@ vi.mock('../../participantAdapter', () => ({
   cancelSession: vi.fn(),
   isSessionManager: async () => true,
 }));
+vi.mock('../../history/[id]/adapter', () => ({ updateSessionRecap: vi.fn() }));
 vi.mock('../adapter', () => ({
   completeSession: vi.fn(),
   getSessionPhase: async () => ok('IN_PROGRESS'),
@@ -66,6 +71,7 @@ const saves = [
   updateCharacterSheetUrl,
   updateSessionBasicInfo,
   updateSessionMemo,
+  updateSessionRecap,
   upsertSessionLink,
 ];
 
@@ -78,6 +84,7 @@ beforeEach(() => {
   vi.mocked(updateCharacterSheetUrl).mockResolvedValue(ok(undefined));
   vi.mocked(updateSessionBasicInfo).mockResolvedValue(ok(undefined));
   vi.mocked(updateSessionMemo).mockResolvedValue(ok(undefined));
+  vi.mocked(updateSessionRecap).mockResolvedValue(ok(undefined));
   vi.mocked(upsertSessionLink).mockResolvedValue(ok(undefined));
 });
 
@@ -200,19 +207,57 @@ describe('セッション詳細の保存で、サーバーが受け付ける入�
       }),
   );
 
-  it(
-    '完了メモは1000文字までを受け付ける',
-    { meta: { criteria: ['sessions.detail.input.limit-completion-note'] } },
-    () =>
-      expectLimit(
-        (note: string) => completeSessionAction(id, updatedAt, { note }),
+  const expectRecapLimit = async (
+    name: keyof SessionRecapValues,
+    limit: number,
+    message: string,
+  ) => {
+    for (const save of [
+      (recap: SessionRecapValues) =>
+        completeSessionAction(id, updatedAt, recap),
+      (recap: SessionRecapValues) => updateSessionRecapAction(id, recap),
+    ]) {
+      for (const mock of saves) vi.mocked(mock).mockClear();
+      await expectLimit(
+        (text: string) => save({ result: '', body: '', [name]: text }),
         {
-          accepted: ['', 'あ'.repeat(1000)],
-          rejected: [
-            ['あ'.repeat(1001), '完了メモは1000文字以内で入力してください'],
-          ],
+          accepted: ['', 'あ'.repeat(limit)],
+          rejected: [['あ'.repeat(limit + 1), message]],
         },
+      );
+    }
+  };
+
+  it(
+    '結果は、完了にするときもあとから直すときも30文字までを受け付ける',
+    { meta: { criteria: ['sessions.recap.input.limit-result'] } },
+    () => expectRecapLimit('result', 30, '結果は30文字以内で入力してください'),
+  );
+
+  it(
+    '振り返りは、完了にするときもあとから直すときも2000文字までを受け付ける',
+    { meta: { criteria: ['sessions.recap.input.limit-body'] } },
+    () =>
+      expectRecapLimit(
+        'body',
+        2000,
+        '振り返りは2000文字以内で入力してください',
       ),
+  );
+
+  it(
+    '結果と振り返りは前後の空白を除いて残し、空白だけなら書かれていない扱いにする',
+    { meta: { criteria: ['sessions.recap.input.trim'] } },
+    async () => {
+      await updateSessionRecapAction(id, {
+        result: ' 全員生還 ',
+        body: ' \n ',
+      });
+      expect(updateSessionRecap).toHaveBeenCalledExactlyOnceWith(id, {
+        result: '全員生還',
+        body: '',
+      });
+    },
   );
 
   it(

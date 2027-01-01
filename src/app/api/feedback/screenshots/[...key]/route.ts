@@ -8,11 +8,11 @@ import {
   getCurrentUserId,
 } from '@/lib/currentUser';
 import { FEEDBACK_IMAGE_TYPES } from '@/lib/storage/feedbackImageRules';
-import { FEEDBACK_SCREENSHOT_EXTENSIONS } from '@/lib/storage/feedbackScreenshotRules';
 import {
-  getScreenshot,
+  FEEDBACK_SCREENSHOT_EXTENSIONS,
   isScreenshotKey,
-} from '@/lib/storage/feedbackScreenshots';
+} from '@/lib/storage/feedbackScreenshotRules';
+import { getScreenshot } from '@/lib/storage/feedbackScreenshots';
 
 export const dynamic = 'force-dynamic';
 

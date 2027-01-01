@@ -1,0 +1,516 @@
+[
+  {
+    "target": "surface:b959d6bb457b8241d15047bb03eeb18e843e83731a6d211fb50fca71bbef58f1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "GMが決まっていない募集の詳細で参加タイプの「観戦者」を選ぶと、申請のボタンが「観戦者として申請する」に変わり、主催者の申請管理にも観戦の申請として表示される。",
+        "basis": [
+          "e2e/isolated/session-application.spec.ts",
+          "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a35dbc605c25d0079188ea96ca8f5053817d0769137193a8872862c9277a2879",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "募集の詳細で「GMへのメッセージ」に入力して申請すると、主催者の申請管理の申請カードに入力した文が表示される。",
+        "basis": [
+          "e2e/isolated/session-application.spec.ts",
+          "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:18ba5f961340dc1192b47aea8716f09220b7ffe8829453737a80ecd3b63f04b4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "募集の詳細で申請のボタンを押すとカードが承認待ちの案内に変わり、再読み込みしても承認待ちのまま残る。",
+        "basis": [
+          "e2e/isolated/session-application.spec.ts",
+          "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyCard.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6a9e46eb6ee6c619e91aa3ec85788cdb6bb54183ceea6d7669a164e7ad6d9ff0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "承認待ちのカードの「申請を取り消す」を押すと、取り消しの確認が開き、申請はまだ取り消されない。",
+        "basis": [
+          "e2e/isolated/session-application.spec.ts",
+          "src/app/(main)/recruitments/[id]/_components/RecruitmentApplyCard/RecruitmentApplyPending.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c2c8da4b78810315d5efda3f57ac371b844ba27cd86b82adc443f8d98e204914",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "取り消しの確認で「戻る」を押すと確認が閉じ、カードは承認待ちのまま残る。",
+        "basis": [
+          "e2e/isolated/session-application.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/CancelApplicationDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0480305e5c41462b154e056f8b88a04668f507346eeacd5beb8343e83134c957",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "取り消しの確認で Esc を押すと確認が閉じ、カードは承認待ちのまま残る。",
+        "basis": [
+          "e2e/isolated/session-application.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/CancelApplicationDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:54f2630f7e1a48e76f7bf11c91912aaee849ab936c8d6e8eabf826d4b2767e81",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "取り消しの確認で「申請を取り消す」を押すと確認が閉じて申請のフォームに戻り、再読み込みしてもフォームのままで、主催者の申請管理からも消える。",
+        "basis": [
+          "e2e/isolated/session-application.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/CancelApplicationDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4dff2f3c9581d9a7520a574fdff6293c8f23114f094054597a374e49726e5c1c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの募集詳細のStoryで、「一覧に戻る」が募集の一覧へのリンクになっている。",
+        "basis": [
+          ".storybook/tests/recruitment-detail.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/SessionDetailBackLink.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "intro-links",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:caf5fd392c988d10a1a5004aff700cab015f1656ac3e1a1cc0256199f85a8926",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "取り消しに失敗したStoryで、失敗の文が出た確認を閉じて開き直すと、前の失敗の文が残っていない。",
+        "basis": [
+          ".storybook/tests/recruitment-detail.spec.ts",
+          "src/app/(main)/recruitments/RecruitmentDetailPage.stories.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "cancel-failure",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e6c851a4329893c0e2b96921647847f70d5f4238e771c0dbadc91d27ca09939d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "募集詳細のStoryで、GMの名前がそのGMの利用者のページへのリンクになっている。",
+        "basis": [
+          ".storybook/tests/recruitment-detail.spec.ts",
+          "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentDetailContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "intro-links",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:034d277207c5d1a50eb0b1702d47a63040444da2e72a1a282e2d37b3dd18dc3a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "募集詳細のStoryで、シナリオの名前がそのシナリオの詳細へのリンクになっている。",
+        "basis": [
+          ".storybook/tests/recruitment-detail.spec.ts",
+          "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailContent/RecruitmentDetailContent.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "intro-links",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0f9dd022e72d7d9337eeee41b9719118088b17197127362ccbff09beba85a1d8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxと1920pxの募集詳細のStoryで、目次の「募集文」が募集文の節へのリンク（#recruitment-about）になっている。",
+        "basis": [
+          ".storybook/tests/recruitment-detail.spec.ts",
+          "src/components/blocks/SectionToc/SectionToc.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "toc-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "toc-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2d54afeecace08d6c1e93cc39895520048b541fcd4848d09561830b498f6ab05",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxと1920pxの募集詳細のStoryで、目次の「参加者」を押すと参加者の節が表示領域の先頭に来て、その項目が今いる節（aria-current=location）になる。",
+        "basis": [
+          ".storybook/tests/recruitment-detail.spec.ts",
+          "src/components/blocks/SectionToc/SectionToc.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "toc-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "toc-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

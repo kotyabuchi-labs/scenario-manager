@@ -1,3 +1,5 @@
+import { fn } from 'storybook/test';
+
 import { pageStoryUser } from '../../../../.storybook/components/PageStoryFrame';
 import {
   pagedRecruitmentFetcher,
@@ -8,10 +10,15 @@ import {
   resetRecoveringRecruitmentFetcher,
 } from './__mocks__/RecruitmentsStoryFrame';
 import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
-import { RecruitmentDetailContent } from './[id]/_components/RecruitmentDetailContent';
+import {
+  RecruitmentDetailContent,
+  type RecruitmentDetailContentProps,
+} from './[id]/_components/RecruitmentDetailContent';
 import detailStories from './[id]/_components/RecruitmentDetailContent/RecruitmentDetailContent.stories';
 import { RecruitmentDetailSkeleton } from './[id]/_components/RecruitmentDetailSkeleton';
 import ErrorPage from './error';
+
+import { err } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -64,6 +71,15 @@ export const Guest: Story = {
 export const Pending: Story = {
   name: '申請中',
   args: { participantStatus: 'PENDING' },
+};
+export const CancelFailure: Story = {
+  name: '取り消しの失敗',
+  args: {
+    participantStatus: 'PENDING',
+    onCancel: fn<RecruitmentDetailContentProps['onCancel']>(async () =>
+      err({ message: '参加申請を取り消せませんでした' }),
+    ),
+  },
 };
 export const MultipleDates: Story = {
   name: '複数日程',

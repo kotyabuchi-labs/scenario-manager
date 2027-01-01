@@ -22,7 +22,7 @@ export const CompanionsSection = ({
   return (
     <section
       id={ENDED_SESSION_SECTION_IDS.companions}
-      className={styles.companions_root}
+      className={styles.section_root}
       aria-labelledby={titleId}
       tabIndex={-1}
     >

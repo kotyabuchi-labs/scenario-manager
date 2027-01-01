@@ -1,0 +1,424 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/history/[id]/actions.ts#updateSessionRecapAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "not-completed",
+            "expectation": "完了していないことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "unit": "session-recap-save-failure"
+              },
+              {
+                "case": "session-recap-invalid",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "結果と振り返りを1つの UPDATE で置き換え、途中で片方だけ残ることがない",
+          "reference": "src/app/(main)/sessions/history/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-recap-save-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者や主催者かどうかを確かめられなければ保存せず、主催者でない人の保存は行を変えない",
+            "evidence": [
+              {
+                "unit": "session-recap-save-viewer"
+              },
+              {
+                "case": "session-recap-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "1つの UPDATE で置き換えるだけで、失敗後の補償削除を行わない",
+          "reference": "src/app/(main)/sessions/history/[id]/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者かの確認と保存の失敗は、どちらも原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-recap-save-failure"
+              },
+              {
+                "unit": "session-recap-save-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "state",
+            "expectation": "完了しているかを UPDATE の条件と DB の制約で確かめ、完了していなければ何も書かない",
+            "evidence": [
+              {
+                "case": "session-recap-invalid",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "結果と振り返りを丸ごと置き換え、同じ内容を送り直しても同じ状態になる",
+            "evidence": [
+              {
+                "case": "session-recap-save",
+                "variants": ["creator-only", "keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DB のエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-recap-save-failure"
+              },
+              {
+                "unit": "session-recap-save-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗したときは成功を返さず、画面を読み直さない",
+            "evidence": [
+              {
+                "unit": "session-recap-save-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-completed",
+            "expectation": "変わる行が無ければ（完了していないセッション）、失敗を返す",
+            "evidence": [
+              {
+                "unit": "session-recap-save-failure"
+              },
+              {
+                "case": "session-recap-invalid",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:get_session_recap",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、画面の入口で分ける",
+          "reference": "supabase/migrations/20270102100000_add_session_recap.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない呼び出しは拒否し、主催者・参加が確定した人と分からない人には値を返さない",
+            "evidence": [
+              {
+                "case": "session-recap-read",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "振り返りの読み出しに失敗すると、対象のセッションのIDと原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-recap-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "振り返りの読み出しに失敗すると、書かれていないこととして返さず、失敗として返す",
+            "evidence": [
+              {
+                "unit": "session-recap-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "振り返りの読み出しに失敗すると、DB の文言を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "session-recap-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-allowed",
+            "expectation": "主催者・参加が確定した人と確かめられない人には、値を返さない",
+            "evidence": [
+              {
+                "case": "session-recap-read",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:1d2a08da57abf77b16849aa5370b816cb0ccd5f3957988707ef4a7441110427d",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、失敗の文が入力欄の下に role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "session-recap-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、書いた結果と振り返りを残した入力欄に戻る",
+            "evidence": [
+              {
+                "unit": "session-recap-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で保存に失敗すると、ログインの案内ではなく、保存できなかった理由が出る",
+            "evidence": [
+              {
+                "unit": "session-recap-submit-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、先に変えた表示が消え、やめると元の結果と振り返りに戻る",
+            "evidence": [
+              {
+                "unit": "session-recap-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで保存のボタンが無くなり、1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "session-recap-submit-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "結果と振り返りを保存する操作で、読み込みをしない。読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "結果と振り返りを保存する操作で、読み込みをしない。読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "結果と振り返りを保存する操作で、読み込みをしない。読み込みの失敗は、ページの取得が扱う",
+          "reference": "src/app/(main)/sessions/history/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、保存できたか確認できなかったことだけを出す",
+            "evidence": [
+              {
+                "unit": "session-recap-submit-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、保存できたか確認できなかったことが出て、もう一度実行できる",
+            "evidence": [
+              {
+                "unit": "session-recap-submit-unknown"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "session-recap-submit-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:ae62aa0976ae5b646d41dbe8298c685f9a6c8fb2c10827e9181cea8b31051998",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/history/[id]/_components/SessionRecapSection.tsx"
+    }
+  },
+  {
+    "target": "surface:3f7c593a088ed22b169bd3dff5296fbe3225de929a23d9b7cc69f83161b71509",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/history/[id]/_components/SessionRecapSection.tsx"
+    }
+  },
+  {
+    "target": "surface:b7528653af6acad0fad4a5f0b5bb2e3f1cdaca308e8037ef9eafdddc32130672",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:abd65ca4fbd5be1f14670cbeec922409f7e4425885f190298b0604e65256e2e0",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:69a03bcd62dd50b3bfa90d8898ab55b4a3766d0cd8cbb0369e32b89331931e3f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/history/[id]/_components/SessionRecapFields.tsx"
+    }
+  }
+]

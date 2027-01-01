@@ -49,8 +49,20 @@
   statement: プライバシーポリシーを開くと、「取得する情報」「利用目的」「他の利用者に表示される情報」「第三者への提供」「外部サービスの利用と外国における取扱い」「Cookie等の利用」「保存期間」「安全管理措置」「開示、訂正、削除等のご請求」「本ポリシーの変更」「お問い合わせ窓口」の節がこの順に表示される
 - id: privacy.content.email-unused
   kind: behavior
-  status: active
+  status: retired
   statement: 「取得する情報」の節に、Discord のログインでメールアドレスを受け取ることと、それをアプリの機能では使っていないことが表示される
+- id: privacy.content.email-use
+  kind: behavior
+  status: active
+  statement: 「取得する情報」の節に、DiscordとGoogleのどちらのログインでもメールアドレスを受け取ることと、ログイン方法をまとめるためと、請求を受けたときの本人確認のため（Googleは、本人に連携中のアカウントを見せるためにも）だけに使うことが表示される
+- id: privacy.content.google-profile-unused
+  kind: behavior
+  status: active
+  statement: 「取得する情報」の節に、Googleの氏名とプロフィール画像は受け取るが使っていないことが表示される
+- id: privacy.content.google-service
+  kind: behavior
+  status: active
+  statement: 「外部サービスの利用と外国における取扱い」の節に、ログインに使うGoogleの会社名と国が表示される
 - id: privacy.content.withdrawal
   kind: behavior
   status: active
@@ -117,9 +129,14 @@
   decision: アカウントの削除は、当面は問い合わせで受けて運営が手で行う。画面からの退会は別に作る
   reason: 削除を求める方法を先に用意するため（2026-12-25 のユーザーの判断）
 - id: privacy.decision.disclose-email
-  status: accepted
+  status: superseded
+  supersededBy: privacy.decision.disclose-email-use
   decision: メールアドレスは、受け取っているがアプリの機能では使っていないと書く
   reason: Discord のログインの仕組みが既定で求めるため、受け取らない形にできると確かめられていない（2026-12-25 のユーザーの判断）
+- id: privacy.decision.disclose-email-use
+  status: accepted
+  decision: メールアドレスは、ログイン方法をまとめるため、本人に連携中のGoogleアカウントを見せるため、請求を受けたときの本人確認のためだけに使うと書く。Googleの氏名と画像は、受け取っているが使っていないと書く
+  reason: Googleでもログインできるようになり、認証の仕組みが、確かめ済みの同じメールアドレスのアカウントを同じ利用者にまとめるようになった（auth.providers.verified-email-same-user）ので、使っていないとは書けなくなったため
 - id: privacy.decision.formal-wording
   status: accepted
   decision: プライバシーポリシーの本文だけは、ほかの画面の短い言い切りにそろえず、「本サービス」「運営者」を使う改まった言葉使いで書く

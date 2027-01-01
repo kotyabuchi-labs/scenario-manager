@@ -79,7 +79,7 @@ const openComplete = async (user: User) => {
   await user.click(
     screen.getByRole('button', { name: 'セッションを完了にする' }),
   );
-  return screen.findByRole('dialog', { name: 'セッションを完了にしますか？' });
+  return screen.findByRole('dialog', { name: 'セッションを完了にする' });
 };
 const press = (user: User, dialog: HTMLElement, name: string) =>
   user.click(within(dialog).getByRole('button', { name }));
@@ -190,11 +190,11 @@ describe('セッションの進行の操作', () => {
   );
 
   it(
-    '完了のダイアログで任意のメモを書いて確定すると、完了したことを伝えて完了に変わる',
+    '完了のダイアログで「完了する」を押すと、完了したことを伝えて完了に変わる',
     {
       meta: {
         criteria: [
-          'sessions.detail.complete.done',
+          'sessions.detail.complete.confirmed',
           'sessions.detail.complete.review-link',
         ],
       },
@@ -202,14 +202,18 @@ describe('セッションの進行の操作', () => {
     async () => {
       const user = userEvent.setup();
       const reviewHref = `/sessions/history/${id}#session-review`;
-      for (const { note, scenario, reviewLinks } of [
+      for (const { recap, scenario, reviewLinks } of [
         {
-          note: '次回は導入を短くする',
+          recap: { result: '全員生還', body: '次回は導入を短くする' },
           scenario: mockSession.scenario,
           reviewLinks: [reviewHref],
         },
         // シナリオが決まっていなければ、レビューへの入口は出ない
-        { note: '', scenario: null, reviewLinks: [] },
+        {
+          recap: { result: '', body: '' },
+          scenario: null,
+          reviewLinks: [],
+        },
       ]) {
         vi.mocked(completeSessionAction).mockReset();
         const detail = await openAsManager({
@@ -221,11 +225,15 @@ describe('セッションの進行の操作', () => {
           return ok(undefined);
         });
         const dialog = await openComplete(user);
-        if (note !== '')
-          await user.type(
-            within(dialog).getByRole('textbox', { name: /GMメモ/ }),
-            note,
-          );
+        for (const [name, text] of [
+          ['結果', recap.result],
+          ['振り返り', recap.body],
+        ] as const)
+          if (text !== '')
+            await user.type(
+              within(dialog).getByRole('textbox', { name }),
+              text,
+            );
         await press(user, dialog, '完了する');
 
         expect(
@@ -243,7 +251,7 @@ describe('セッションの進行の操作', () => {
         expect(completeSessionAction).toHaveBeenCalledExactlyOnceWith(
           id,
           updatedAt,
-          { note },
+          recap,
           false,
         );
         expect(phaseBadge('完了')).toBeInTheDocument();

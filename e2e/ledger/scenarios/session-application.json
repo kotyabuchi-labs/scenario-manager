@@ -618,6 +618,86 @@
         ],
         "testBindings": ["main"],
         "satisfies": ["sessions.participation.input.withdraw-reason-required"]
+      },
+      {
+        "caseId": "recruitment-application-round-trip",
+        "title": "募集詳細で枠とメッセージを選んで申請し、確認してから取り消す",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator", "observer"],
+        "checks": [
+          {
+            "target": "surface:b959d6bb457b8241d15047bb03eeb18e843e83731a6d211fb50fca71bbef58f1",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:a35dbc605c25d0079188ea96ca8f5053817d0769137193a8872862c9277a2879",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:18ba5f961340dc1192b47aea8716f09220b7ffe8829453737a80ecd3b63f04b4",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:6a9e46eb6ee6c619e91aa3ec85788cdb6bb54183ceea6d7669a164e7ad6d9ff0",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:c2c8da4b78810315d5efda3f57ac371b844ba27cd86b82adc443f8d98e204914",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:0480305e5c41462b154e056f8b88a04668f507346eeacd5beb8343e83134c957",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:54f2630f7e1a48e76f7bf11c91912aaee849ab936c8d6e8eabf826d4b2767e81",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              },
+              {
+                "role": "observer",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
       }
     ]
   }

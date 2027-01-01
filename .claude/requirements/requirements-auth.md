@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ローカルの [画面モック ZIP](../../docs/designs/mocks/シナプレ管理くん%20画面モック（フロストトーン）-project.zip) の `DialogsAccount.dc.html`・`DialogsDiscordDM.dc.html`・`Profile.dc.html`）
-- 関連する計画: [auth-onboarding-discord-dm](../../docs/plans/auth-onboarding-discord-dm.md)、[google-login](../../docs/plans/google-login.md)、existing-user-dm-prompt（a138b5c5）、discord-bot（5c39d6c2、docs/plans/discord-bot.md）、[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)
+- 関連する計画: [auth-onboarding-discord-dm](../../docs/plans/auth-onboarding-discord-dm.md)、google-login（c5d38d33）、existing-user-dm-prompt（a138b5c5）、discord-bot（5c39d6c2、docs/plans/discord-bot.md）、[Issue #38](https://github.com/kotyabuchi-labs/scenario-manager/issues/38)
 
 ## 1. 目的
 
@@ -26,7 +26,7 @@
   statement: 未ログインの呼び出しでDM通知の設定を変更しようとしても拒否され、どの利用者の設定も回答日時も変わらない
   conditions:
     - id: settings
-      expectation: アプリ設定の「Discord DM通知」の変更を呼び出しても拒否され、どの利用者の設定も回答日時も変わらない
+      expectation: アプリ設定の「DM通知」の変更を呼び出しても拒否され、どの利用者の設定も回答日時も変わらない
     - id: answer
       expectation: ログイン時の確認への回答を呼び出しても拒否され、どの利用者の設定も回答日時も変わらない
 - id: auth.access.dm-own-only
@@ -35,7 +35,7 @@
   statement: ログイン中の利用者が他人のDM通知の設定や回答日時を画面を通さずに変更しようとしても拒否され、他人の設定も回答日時も変わらない
   conditions:
     - id: settings
-      expectation: アプリ設定の「Discord DM通知」の変更に他人を指定しても、他人の設定も回答日時も変わらない
+      expectation: アプリ設定の「DM通知」の変更に他人を指定しても、他人の設定も回答日時も変わらない
     - id: answer
       expectation: ログイン時の確認への回答に他人を指定しても、他人の設定も回答日時も変わらない
 - id: auth.access.guest-no-onboarding
@@ -70,7 +70,7 @@
    - Discordでログインした新規利用者はプロフィール設定を「基本情報 → 追加情報 → 通知」の3手順で進め、DMを受け取るか選ぶ。登録完了の表示で「はじめる」を押す。
    - 登録済みでDMの受け取りについて未回答の利用者は、DM通知の確認に答える。
    - 登録済みで回答済みの利用者は、そのままページを利用できる。
-3. DMを受け取るかどうかは後からアプリ設定の「Discord DM通知」で切り替えられる。
+3. DMを受け取るかどうかは後からアプリ設定の「Discord連携」で切り替えられる。
 
 ## 5. 機能要件
 
@@ -207,7 +207,7 @@
 - id: auth.dm.change-later
   kind: behavior
   status: active
-  statement: DM確認には、アプリ設定の「Discord DM通知」で受け取るかどうかを後から変更できることが表示される
+  statement: DM確認には、アプリ設定の「Discord連携」で受け取るかどうかを後から変更できることが表示される
 - id: auth.dm.delivery-caveat
   kind: behavior
   status: retired
@@ -479,7 +479,7 @@
     - 写せなかったときだけDiscordのURLを保存する: その間、アカウントIDを誰でも読める
 - id: auth.decision.dm-short-notice
   status: accepted
-  decision: DM確認では、届くお知らせを名前・対象・時刻の札で並べ、下の文は「受け取らなくても、すべての機能を使えます。アプリ設定の「Discord DM通知」でいつでも変更できます。」だけにする（`auth.dm.delivery-caveat` をやめる）
+  decision: DM確認では、届くお知らせを名前・対象・時刻の札で並べ、下の文は「受け取らなくても、すべての機能を使えます。アプリ設定の「Discord連携」でいつでも変更できます。」だけにする（`auth.dm.delivery-caveat` をやめる）
   reason: 文章ではなく画面の部品で伝える（ユーザー指示 2026-12-30）。受け取らなくても使えることは、同意を決めるための約束（`auth.decision.dm-explicit-opt-in`）なので残す
 ```
 

@@ -197,7 +197,7 @@ describe.sequential('セッション詳細の保存', () => {
 
   for (const variant of ['creator-only', 'keeper-only'] as const)
     test(
-      `主催者が進行中のセッションを完了にすると、完了と完了メモが残る（${variant}）`,
+      `主催者が進行中のセッションを完了にすると、完了と、結果・振り返りが残る（${variant}）`,
       {
         meta: {
           ledger: {
@@ -221,11 +221,16 @@ describe.sequential('セッション詳細の保存', () => {
           async (fixture, evidence) => {
             const { sessionId, read, as } = sessionReader(fixture, NAME);
             const initial = await read();
-            const note = '振'.repeat(1000);
+            const recap = {
+              result: '結'.repeat(30),
+              body: '振'.repeat(2000),
+            };
             const result = await as(variant, () =>
-              completeSessionAction(sessionId, initial.session.updated_at, {
-                note,
-              }),
+              completeSessionAction(
+                sessionId,
+                initial.session.updated_at,
+                recap,
+              ),
             );
             expect(result.success).toBe(true);
             const completed = await read();
@@ -234,7 +239,8 @@ describe.sequential('セッション詳細の保存', () => {
               session: {
                 ...initial.session,
                 session_phase: 'COMPLETED',
-                completion_note: note,
+                recap_result: recap.result,
+                recap_body: recap.body,
                 completed_at: expect.any(String),
                 updated_at: expect.any(String),
               },
@@ -242,17 +248,18 @@ describe.sequential('セッション詳細の保存', () => {
             expect(vi.mocked(revalidatePath).mock.calls).toEqual(
               sessionRevalidationCalls(sessionId),
             );
-            // 応答が届かずに送り直したときは、同じメモなら成功にし、違うメモなら断る
+            // 応答が届かずに送り直したときは、同じ内容なら成功にし、どちらかが違えば断る
             for (const { sent, success } of [
-              { sent: note, success: true },
-              { sent: '違うメモ', success: false },
+              { sent: recap, success: true },
+              { sent: { ...recap, result: '' }, success: false },
+              { sent: { ...recap, body: '違う内容' }, success: false },
             ])
               expect(
                 await as(variant, () =>
                   completeSessionAction(
                     sessionId,
                     initial.session.updated_at,
-                    { note: sent },
+                    sent,
                     true,
                   ),
                 ),
@@ -554,7 +561,12 @@ describe.sequential('セッション詳細の保存', () => {
                 isResend,
               ),
             complete: (updatedAt: string, isResend = false) =>
-              completeSessionAction(sessionId, updatedAt, {}, isResend),
+              completeSessionAction(
+                sessionId,
+                updatedAt,
+                { result: '', body: '' },
+                isResend,
+              ),
           };
           // 送り直しでも、前に送った分が済んでいなければ同じく断る
           for (const isResend of [false, true])
@@ -645,7 +657,7 @@ describe.sequential('セッション詳細の保存', () => {
   );
 
   test(
-    '決まりに合わないメモ・リンク・完了メモは、直接呼んでも受け付けない',
+    '決まりに合わないメモ・リンク・振り返りは、直接呼んでも受け付けない',
     {
       meta: {
         ledger: {
@@ -698,10 +710,11 @@ describe.sequential('セッション詳細の保存', () => {
                 ),
             },
             {
-              message: '完了メモは1000文字以内で入力してください',
+              message: '振り返りは2000文字以内で入力してください',
               attempt: () =>
                 completeSessionAction(sessionId, initial.session.updated_at, {
-                  note: 'あ'.repeat(1001),
+                  result: '',
+                  body: 'あ'.repeat(2001),
                 }),
             },
           ];

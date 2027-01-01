@@ -352,12 +352,16 @@ export const detailForms: DetailForm[] = [
     fill: async (user) => {
       await user.click(button('セッションを完了にする'));
       await screen.findByRole('dialog', {
-        name: 'セッションを完了にしますか？',
+        name: 'セッションを完了にする',
       });
-      await user.type(field(/GMメモ/), '次は続編');
+      await user.type(field('結果'), '全員生還');
+      await user.type(field('振り返り'), '次は続編');
     },
     submit: '完了する',
     summary: 'セッションを完了にできませんでした',
-    expectInput: () => expect(field(/GMメモ/)).toHaveValue('次は続編'),
+    expectInput: () => {
+      expect(field('結果')).toHaveValue('全員生還');
+      expect(field('振り返り')).toHaveValue('次は続編');
+    },
   },
 ];

@@ -57,6 +57,27 @@ describe('TermsContent', () => {
   );
 
   it(
+    'DiscordとGoogleのどちらのアカウントでもログインできることを表示する',
+    { meta: { criteria: ['terms.content.login-accounts'] } },
+    () => {
+      render(<TermsContent />);
+
+      expect(
+        getSection('利用資格およびアカウント').getByText(
+          /DiscordまたはGoogleのアカウントでログインし、利用登録を行う/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it('制定日と改定日を表示する', () => {
+    render(<TermsContent />);
+
+    expect(screen.getByText('制定日：2026年12月25日')).toBeVisible();
+    expect(screen.getByText('改定日：2027年1月1日')).toBeVisible();
+  });
+
+  it(
     'ログイン・利用登録・シナリオの登録の手続を続けると、同意したことになると表示する',
     { meta: { criteria: ['terms.content.consent-scenes'] } },
     () => {
