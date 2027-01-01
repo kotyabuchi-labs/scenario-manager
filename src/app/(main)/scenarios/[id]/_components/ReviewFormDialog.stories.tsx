@@ -47,9 +47,22 @@ export const SaveFailed: Story = {
   args: {
     ...Editing.args,
     isEditing: false,
-    error:
-      'レビューを保存できませんでした。時間をおいてもう一度お試しください。',
+    error: 'レビューを保存できませんでした',
   },
+};
+
+export const ResultUnknown: Story = {
+  name: '保存の結果が分からない',
+  args: {
+    ...SaveFailed.args,
+    error: 'サーバーに接続できず、レビューを保存できたか確認できませんでした',
+  },
+};
+
+export const ResultUnknownMobile: Story = {
+  ...ResultUnknown,
+  name: '保存の結果が分からない（スマホ）',
+  globals: mobile,
 };
 
 export const TooLong: Story = {

@@ -4,10 +4,15 @@ import { ulid } from 'ulid';
 
 import { SESSION_CREATE_FAILED_MESSAGE } from './schema';
 
+import { isUniqueViolation } from '@/db/helpers';
+import { idTakenError, userFacingError } from '@/lib/actionFailure';
 import { THIRTY_MINUTES_MINUTES } from '@/lib/availability/timeBlockUtils';
+import {
+  TEMPLATE_MISSING_CODE,
+  TEMPLATE_MISSING_MESSAGE,
+} from '@/lib/channelTemplates/missingTemplate';
 import { parseJstInput } from '@/lib/dateTime';
 import { createDbClient } from '@/lib/supabase/server';
-import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database, Json } from '@/db/types';
@@ -49,21 +54,6 @@ export type CreateSessionRpcArgs = StrictOmit<
 };
 
 /**
- * セッション作成結果の型
- */
-export type CreateSessionResult = {
-  gameSessionId: string;
-  sessionName: string;
-  sessionPhase: string;
-  scenarioId: string | null;
-  scheduledAt: string | null;
-  recruitedPlayerCount: number | null;
-  tools: string | null;
-  isBeginnerFriendly: boolean;
-  visibility: string;
-};
-
-/**
  * エラーメッセージ定数
  */
 const ERROR_MESSAGES = {
@@ -74,12 +64,14 @@ const ERROR_MESSAGES = {
 } as const;
 
 /**
- * セッションを作成する
+ * 画面で決めた ID で、セッションを作成する。
+ * 同じ ID のセッションが既に本人のものとしてあれば、応答が届かずに送り直したものなので、成功にする。
  */
 export const createSession = async (
+  gameSessionId: string,
   input: CreateSessionInput,
   userId: string,
-): Promise<Result<CreateSessionResult>> => {
+): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
 
@@ -96,8 +88,6 @@ export const createSession = async (
     if (isNil(user)) {
       return err(new Error(ERROR_MESSAGES.USER_NOT_FOUND));
     }
-
-    const gameSessionId = ulid();
 
     const confirmedCandidates = (input.scheduleCandidates ?? []).filter(
       (candidate) => candidate.from.trim() !== '',
@@ -142,39 +132,32 @@ export const createSession = async (
       p_initial_availability_time_blocks:
         initialAvailabilityTimeBlockPayload as unknown as Json,
       p_invited_members: (input.invitedMembers ?? []) as unknown as Json,
+      p_channel_template: input.channelTemplateId,
     };
 
-    const { data: createdSessions, error: createError } = await supabase.rpc(
+    const { error } = await supabase.rpc(
       'create_session_transaction',
       rpcArgs as Database['public']['Functions']['create_session_transaction']['Args'],
     );
+    if (isNil(error)) return ok(undefined);
 
-    if (createError || !createdSessions || createdSessions.length === 0) {
-      return err(
-        new Error(createError?.message ?? ERROR_MESSAGES.CREATE_FAILED),
-      );
-    }
+    // ID の重なりより先に、ほかの理由（選んだテンプレートが消えたなど）で断られることもある
+    const { data: sent, error: sentError } = await supabase
+      .from('game_sessions')
+      .select('game_session_id')
+      .eq('game_session_id', gameSessionId)
+      .eq('created_by_id', userId)
+      .maybeSingle();
+    if (!isNil(sentError)) return err(new Error(sentError.message));
+    if (!isNil(sent)) return ok(undefined);
 
-    const firstSession = createdSessions[0];
-    if (isNil(firstSession)) {
-      return err(new Error(ERROR_MESSAGES.CREATE_FAILED));
-    }
-
-    const session = camelCaseKeys(firstSession);
-
-    return ok({
-      gameSessionId: session.gameSessionId,
-      sessionName: session.sessionName,
-      sessionPhase: session.sessionPhase,
-      // DB関数の RETURNS TABLE は non-null で宣言されるが、
-      // 実データはカラムの nullable に従うためワイドニング
-      scenarioId: session.scenarioId as string | null,
-      scheduledAt: session.scheduledAt as string | null,
-      recruitedPlayerCount: session.recruitedPlayerCount as number | null,
-      tools: session.tools as string | null,
-      isBeginnerFriendly: session.isBeginnerFriendly,
-      visibility: session.visibility,
-    });
+    if (isUniqueViolation(error, 'game_sessions_pkey'))
+      return err(idTakenError());
+    return err(
+      error.code === TEMPLATE_MISSING_CODE
+        ? userFacingError(TEMPLATE_MISSING_MESSAGE)
+        : new Error(error.message),
+    );
   } catch (e) {
     return err(
       e instanceof Error ? e : new Error(ERROR_MESSAGES.CREATE_FAILED),

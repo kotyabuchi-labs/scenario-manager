@@ -284,6 +284,14 @@
   kind: behavior
   status: active
   statement: ユーザーIDの重複以外の理由で最終手順の登録に失敗すると、通知の確認画面に留まり、「ユーザー登録を完了できませんでした」と表示され、入力を保ったまま、もう一度回答を選んで登録できる
+- id: profile.signup.answer-lost
+  kind: behavior
+  status: active
+  statement: 最終手順の登録で、通信が途切れてサーバーの応答を受け取れないと、送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: profile.signup.no-answer
+  kind: behavior
+  status: active
+  statement: 最終手順の登録を送り直しても応答を受け取れないと、通知の確認画面に留まり、「サーバーに接続できず、ユーザー登録を完了できたか確認できませんでした」と表示され、入力を保ったまま、もう一度回答を選んで登録できる
 - id: profile.signup.user-name-check-on-blur
   kind: behavior
   status: active
@@ -350,6 +358,10 @@
   kind: invariant
   status: active
   statement: ユーザーIDは大文字と小文字を区別する。「Taro」を使っている利用者がいても、別の利用者は「taro」を使える
+- id: profile.signup.resend-single
+  kind: invariant
+  status: active
+  statement: 初回の登録を送り直しても、利用者は1人しか作られない。前に送った同じ内容の登録が済んでいれば成功が返り、内容が違えば失敗が返る
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -418,6 +430,14 @@
   kind: behavior
   status: active
   statement: ユーザーIDの重複とログインが切れていたこと以外の理由で更新に失敗すると、状態に「プロフィールを更新できませんでした」と表示され、欄の入力は保たれ、もう一度更新できる。DB や通信のエラーの文はそのまま表示しない
+- id: profile.update.answer-lost
+  kind: behavior
+  status: active
+  statement: プロフィールの更新で、通信が途切れてサーバーの応答を受け取れないと、送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: profile.update.no-answer
+  kind: behavior
+  status: active
+  statement: プロフィールの更新を送り直しても応答を受け取れないと、状態に「サーバーに接続できず、プロフィールを更新できたか確認できませんでした」と表示され、欄の入力は保たれ、もう一度更新できる
 - id: profile.dm.save-failure
   kind: behavior
   status: retired

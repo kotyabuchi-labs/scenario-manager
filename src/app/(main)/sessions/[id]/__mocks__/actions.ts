@@ -1,6 +1,5 @@
 import { waitForMockAction } from '@storybook-mocks/actionDelay';
 import { fn } from 'storybook/test';
-import { ulid } from 'ulid';
 
 import { ok } from '@/types/result';
 
@@ -21,19 +20,9 @@ export const updateMemoAction = fn<typeof Actions.updateMemoAction>(
 );
 
 export const upsertLinkAction = fn<typeof Actions.upsertLinkAction>(
-  async (sessionId, data) => {
+  async () => {
     await waitForMockAction();
-
-    const timestamp = new Date().toISOString();
-    return ok({
-      linkId: data.linkId ?? ulid(),
-      sessionId,
-      linkType: data.linkType,
-      url: data.url,
-      label: data.label ?? null,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    });
+    return ok(undefined);
   },
 );
 
@@ -57,6 +46,27 @@ export const savePlayerSlotsAction = fn<typeof Actions.savePlayerSlotsAction>(
     return ok(undefined);
   },
 );
+
+export const updateSessionChannelTemplateAction = fn<
+  typeof Actions.updateSessionChannelTemplateAction
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});
+
+export const requestChannelDeletionAction = fn<
+  typeof Actions.requestChannelDeletionAction
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});
+
+export const isDeletingChannelsAction = fn<
+  typeof Actions.isDeletingChannelsAction
+>(async () => {
+  await waitForMockAction();
+  return ok(true);
+});
 
 export const applyToSessionAction = fn<typeof Actions.applyToSessionAction>(
   async () => {

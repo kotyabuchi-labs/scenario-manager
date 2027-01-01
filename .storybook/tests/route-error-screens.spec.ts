@@ -34,9 +34,10 @@ const routes = [
     name: 'フィードバック詳細',
     message: 'フィードバックを取得できませんでした',
   },
+  { name: '削除の記録', message: '削除の記録を取得できませんでした' },
   {
     name: '作成ページ',
-    message: '利用者を確認できませんでした。時間をおいて再度お試しください',
+    message: '利用者を確認できませんでした',
   },
   {
     name: 'シナリオの一覧',
@@ -46,7 +47,7 @@ const routes = [
 
 for (const { variant, viewport } of viewports) {
   test(
-    `12画面のエラーと再試行を${viewport.width}pxで確認する`,
+    `13画面のエラーと再試行を${viewport.width}pxで確認する`,
     {
       tag: [
         '@case:storybook-route-error-retry',

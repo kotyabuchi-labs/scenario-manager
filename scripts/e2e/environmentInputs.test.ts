@@ -93,7 +93,6 @@ describe('専用Supabase設定', () => {
       '[db.seed]\nenabled = true\nsql_paths = ["./seed.sql"]',
     );
     expect(config).toContain('[auth]\nenabled = true');
-    expect(config).toContain('[storage]\nenabled = true');
     for (const service of [
       'db.pooler',
       'realtime',
@@ -101,8 +100,7 @@ describe('専用Supabase設定', () => {
       'inbucket',
       'analytics',
       'edge_runtime',
-      'storage.image_transformation',
-      'storage.s3_protocol',
+      'storage',
     ])
       expect(config).toContain(`[${service}]\nenabled = false`);
     expect(config).not.toMatch(

@@ -284,6 +284,10 @@
   kind: invariant
   status: active
   statement: 新規利用者の最終手順で登録が成功した場合、利用者のプロフィールとDM通知の回答は両方保存され、登録処理が失敗した場合はどちらも作成されない
+- id: auth.dm.resend-settled
+  kind: invariant
+  status: active
+  statement: 登録済みの利用者のDM確認の回答の送り直しは、同じ回答が済んでいれば成功が返り、違う回答が済んでいれば断られて、最初の回答が残る
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -303,8 +307,12 @@
   statement: Discord認証の開始や認証処理に失敗すると、元の画面に「ログインに失敗しました。もう一度お試しください。」と表示され、もう一度ログインを始められる
 - id: auth.login.failed
   kind: behavior
-  status: active
+  status: retired
   statement: Discord認証の開始や認証処理に失敗すると、元の画面に「ログインできませんでした。もう一度お試しください。」と表示され、もう一度ログインを始められる
+- id: auth.login.failed-message
+  kind: behavior
+  status: active
+  statement: Discord認証の開始や認証処理に失敗すると、元の画面に「ログインできませんでした」と表示され、もう一度ログインを始められる
 - id: auth.signup.lookup-failure
   kind: behavior
   status: active
@@ -313,6 +321,14 @@
   kind: behavior
   status: active
   statement: 登録済みで未回答の利用者が通信やDBのエラーでDM確認の回答を保存できなかったときは、確認画面に留まり、保存の失敗を知らせ、回答を再試行できる
+- id: auth.dm.answer-lost
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者のDM確認の回答の保存で、通信が途切れてサーバーの応答を受け取れないと、送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: auth.dm.no-answer
+  kind: behavior
+  status: active
+  statement: 登録済みの利用者のDM確認の回答を送り直しても応答を受け取れないと、確認画面に留まり、「サーバーに接続できず、回答を保存できたか確認できませんでした」と表示され、もう一度回答できる
 - id: auth.dm.concurrent-answer-error
   kind: behavior
   status: active

@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { scenarios as listedScenarios } from '../../_components/ScenarioListPanel/fixtures';
 import {
   setFavoriteForCurrentUserAction,
-  togglePlayedForCurrentUserAction,
+  setPlayedForCurrentUserAction,
 } from '../actions';
 import * as adapter from '../adapter';
 import {
@@ -51,7 +51,8 @@ import type {
   VideoLinkWithSession,
 } from '../interface';
 
-const { useAuth, signInWithOAuth } = vi.hoisted(() => ({
+const { refresh, useAuth, signInWithOAuth } = vi.hoisted(() => ({
+  refresh: vi.fn(),
   useAuth: vi.fn(),
   signInWithOAuth: vi.fn(),
 }));
@@ -62,6 +63,7 @@ vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
+  useRouter: () => ({ refresh }),
 }));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({ auth: { signInWithOAuth } }),
@@ -123,6 +125,7 @@ const buildDetail = ({
     ok(reviewPageOf(reviews)),
   );
   vi.mocked(adapter.getOwnReview).mockResolvedValue(ok(null));
+  vi.mocked(adapter.getRegistrableSessions).mockResolvedValue(ok([]));
   vi.mocked(adapter.getScenarioSessions).mockResolvedValue(ok(sessions));
   vi.mocked(adapter.getScenarioVideoLinks).mockResolvedValue(ok(videos));
   vi.mocked(adapter.getScenarioPlayedCount).mockResolvedValue(ok(playedCount));
@@ -194,7 +197,7 @@ const preferences = [
   {
     name: 'プレイ済み',
     option: 'isPlayed',
-    action: vi.mocked(togglePlayedForCurrentUserAction),
+    action: vi.mocked(setPlayedForCurrentUserAction),
     loginMessage: 'プレイ済みにするにはログインが必要です。',
     errorMessage: 'プレイ済みを保存できませんでした',
   },
@@ -701,7 +704,10 @@ describe('お気に入りとプレイ済み', () => {
         expect(isPressed('プレイ済み')).toBe(String(!next));
         await user.click(toggle('プレイ済み'));
         expect(isPressed('プレイ済み')).toBe(String(next));
-        expect(played.action).toHaveBeenCalledExactlyOnceWith(SCENARIO_ID);
+        expect(played.action).toHaveBeenCalledExactlyOnceWith(
+          SCENARIO_ID,
+          next,
+        );
         await respond(ok(undefined));
       }),
   );
@@ -1224,7 +1230,9 @@ describe('節ごとの読み込みの失敗', () => {
       expect(reviews.getByText('レビューを読み込めませんでした')).toBeVisible();
       expect(reviews.queryByText(/件$/)).toBeNull();
       expect(reviews.queryByText(/まだレビューがありません/)).toBeNull();
-      expect(reviews.queryByRole('button')).toBeNull();
+      expect(reviews.getAllByRole('button')).toEqual([
+        reviews.getByRole('button', { name: '再試行' }),
+      ]);
       expect(failedNotices()).toHaveLength(1);
     },
   );
@@ -1241,6 +1249,34 @@ describe('節ごとの読み込みの失敗', () => {
       expect(videos.queryByText('まだプレイ動画がありません')).toBeNull();
       expect(failedNotices()).toHaveLength(1);
     },
+  );
+
+  it(
+    '読み込めなかった節の「再試行」を押すと、サーバーから読み直す',
+    {
+      meta: {
+        criteria: ['scenarios.detail.error.section-retry'],
+        commonEvidence: ['scenario-detail-section-retry'],
+      },
+    },
+    () =>
+      forEachCase(
+        [
+          { target: 'getScenarioSessions', name: '関連セッション' },
+          { target: 'getScenarioReviews', name: 'レビュー' },
+          { target: 'getScenarioVideoLinks', name: 'プレイ動画' },
+        ] as const,
+        async ({ target, name }) => {
+          refresh.mockClear();
+          await openWithFailure(target);
+          const retry = section(name).getByRole('button', { name: '再試行' });
+          expect(retry).toHaveAccessibleDescription(
+            `${name}を読み込めませんでした`,
+          );
+          await userEvent.click(retry);
+          expect(refresh).toHaveBeenCalledOnce();
+        },
+      ),
   );
 
   it(

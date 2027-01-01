@@ -8,20 +8,38 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { equals } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { appSettingsArgs } from '../__mocks__/settings';
 import { AppSettings } from '../_components/AppSettings';
 import { ChannelTemplatesEntry } from '../_components/ChannelTemplatesEntry';
-import { cocTemplate, mysteryTemplate, templates } from './__mocks__/templates';
+import {
+  cocTemplate,
+  mysteryTemplate,
+  sharedTemplate,
+  templates,
+} from './__mocks__/templates';
 import {
   deleteChannelTemplateAction,
+  importSharedTemplateAction,
+  previewSharedTemplateAction,
   saveChannelTemplateAction,
+  setTemplateSharedAction,
 } from './actions';
-import { getOwnChannelTemplates } from './adapter';
+import {
+  countTemplateSessions,
+  getOwnChannelTemplates,
+  getSharedChannelTemplate,
+} from './adapter';
 import ErrorPage from './error';
 import ChannelTemplatesPage from './page';
 
+import {
+  ATTEMPTS,
+  loseAnswers,
+  neverReach,
+} from '@/__tests__/helpers/lostAnswer';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { getCurrentUserId } from '@/lib/currentUser';
@@ -41,8 +59,15 @@ const { router, layout } = vi.hoisted(() => ({
 vi.mock('./actions', () => ({
   saveChannelTemplateAction: vi.fn(),
   deleteChannelTemplateAction: vi.fn(),
+  setTemplateSharedAction: vi.fn(),
+  previewSharedTemplateAction: vi.fn(),
+  importSharedTemplateAction: vi.fn(),
 }));
-vi.mock('./adapter', () => ({ getOwnChannelTemplates: vi.fn() }));
+vi.mock('./adapter', () => ({
+  countTemplateSessions: vi.fn(),
+  getOwnChannelTemplates: vi.fn(),
+  getSharedChannelTemplate: vi.fn(),
+}));
 vi.mock('../actions', () => ({ updateDiscordDmPreference: vi.fn() }));
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
 vi.mock('@/lib/currentUser', () => ({ getCurrentUserId: vi.fn() }));
@@ -65,6 +90,8 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useRouter: () => router,
   usePathname: () => '/settings/channel-templates',
 }));
+
+type SessionCounts = Awaited<ReturnType<typeof countTemplateSessions>>;
 
 /** 保存されているテンプレート。保存の Action の結果に合わせて、テストが書き換える */
 let stored: SavedChannelTemplate[] = [];
@@ -133,6 +160,9 @@ const selectedRow = () =>
     ?.querySelector('[data-user-value]')?.textContent;
 const settings = (name: string) =>
   within(screen.getByRole('dialog', { name: `「${name}」の設定` }));
+/** 設定の欄の、その人の権限の行 */
+const accessOf = (panel: ReturnType<typeof settings>, role: string) =>
+  within(panel.getByRole('radiogroup', { name: `${role}の権限` }));
 const preview = () =>
   within(screen.getByRole('list', { name: /のときに作られるチャンネル$/ }))
     .getAllByRole('listitem')
@@ -153,6 +183,9 @@ const DIRTY = '未保存';
 const SAVED = '保存しました。次に作るチャンネルから使われます';
 const SAVED_AT = '2026-12-28T03:00:00+00:00';
 
+/** 失敗の文は処理の終わりより先に出ることがあるので、もう一度押せるまで待つ */
+const idle = (target: HTMLElement) =>
+  waitFor(() => expect(target).not.toHaveAttribute('aria-disabled', 'true'));
 const setText = async (
   user: ReturnType<typeof userEvent.setup>,
   field: HTMLElement,
@@ -169,9 +202,15 @@ beforeEach(() => {
   stored = [...templates];
   vi.mocked(getCurrentUserId).mockResolvedValue(ok(USER_ID));
   vi.mocked(getOwnChannelTemplates).mockImplementation(async () => ok(stored));
+  vi.mocked(countTemplateSessions).mockResolvedValue(ok(new Map()));
   vi.mocked(saveChannelTemplateAction).mockImplementation(
     async ({ templateId }, values) => {
-      const saved = { templateId, updatedAt: SAVED_AT, ...values };
+      const saved = {
+        templateId,
+        updatedAt: SAVED_AT,
+        shareId: null,
+        ...values,
+      };
       stored = [
         saved,
         ...stored.filter((item) => item.templateId !== templateId),
@@ -439,9 +478,7 @@ describe('作成と複製', () => {
         screen.getByRole('heading', { name: '新しいテンプレート' }),
       ).toBeInTheDocument();
       expect(templateName()).toHaveValue('');
-      expect(rows().map((row) => row.textContent)).toEqual([
-        '一般PL全員閲覧・投稿',
-      ]);
+      expect(rows().map((row) => row.textContent)).toEqual(['一般PL全員 編集']);
       expect(status()).toHaveTextContent(DIRTY);
       expect(ownList().getAllByRole('link')).toHaveLength(2);
       expect(
@@ -514,30 +551,36 @@ describe('作成と複製', () => {
         templateId: created?.templateId,
         updatedAt: SAVED_AT,
       });
-
-      // もう一度同じものを複製すると、別の新しい編集が始まる
-      await follow(page, link('標準を複製'));
-      expect(templateName()).toHaveValue('標準のコピー');
-      expect(status()).toHaveTextContent(DIRTY);
-
-      // 2つ目の保存でも、編集の欄は作り直されない
-      router.replace.mockImplementationOnce(async (href: string) => {
-        // URL が変わるまでに、保存の知らせが先に描かれる
-        await screen.findByText(SAVED);
-        await page.move(href);
-      });
-      await page.user.click(selectRow('観戦'));
-      await page.user.click(save());
-      await waitFor(() => expect(stored).toHaveLength(4));
-      await waitFor(() =>
-        expect(page.visited.at(-1)).toBe(
-          `${PATH}?template=${stored[0]?.templateId}`,
-        ),
-      );
-      expect(selectedRow()).toBe('観戦');
-      expect(status()).toHaveTextContent(SAVED);
     },
   );
+
+  it('保存したあと、もう一度同じものを複製すると、別の新しい編集が始まる', async () => {
+    const page = await open(`${PATH}?from=standard`);
+    await page.user.click(save());
+    await waitFor(() => expect(stored).toHaveLength(3));
+    await waitFor(() => expect(status()).toHaveTextContent(SAVED));
+
+    await follow(page, link('標準を複製'));
+    expect(templateName()).toHaveValue('標準のコピー');
+    expect(status()).toHaveTextContent(DIRTY);
+
+    // 2つ目の保存でも、編集の欄は作り直されない
+    router.replace.mockImplementationOnce(async (href: string) => {
+      // URL が変わるまでに、保存の知らせが先に描かれる
+      await screen.findByText(SAVED);
+      await page.move(href);
+    });
+    await page.user.click(selectRow('観戦'));
+    await page.user.click(save());
+    await waitFor(() => expect(stored).toHaveLength(4));
+    await waitFor(() =>
+      expect(page.visited.at(-1)).toBe(
+        `${PATH}?template=${stored[0]?.templateId}`,
+      ),
+    );
+    expect(selectedRow()).toBe('観戦');
+    expect(status()).toHaveTextContent(SAVED);
+  });
 
   it('保存を待つ間に別の画面へ移っていたら、保存が終わっても引き戻さない', async () => {
     const page = await open(`${PATH}?from=simple`);
@@ -578,14 +621,12 @@ describe('チャンネルの編集', () => {
   const openCoc = () => open(templateUrl(cocTemplate));
 
   it(
-    '足したチャンネルは、PL全員が閲覧・投稿できるものとして最後に加わり、設定の欄に選ばれる',
+    '足したチャンネルは、PL全員が編集でき観戦者には見えないものとして最後に加わり、設定の欄に選ばれる',
     { meta: { criteria: ['profile.channel-templates.edit.add'] } },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
       await user.click(button('テキストチャンネルを足す'));
-      expect(rows().at(-1)).toHaveTextContent(
-        '新しいチャンネルPL全員閲覧・投稿',
-      );
+      expect(rows().at(-1)).toHaveTextContent(/^新しいチャンネルPL全員 編集$/);
       expect(selectedRow()).toBe('新しいチャンネル');
       expect(
         settings('新しいチャンネル').getByRole('radio', { name: 'テキスト' }),
@@ -598,7 +639,7 @@ describe('チャンネルの編集', () => {
         '新しいチャンネル',
         '新しいボイス',
       ]);
-      expect(rows().at(-1)).toHaveTextContent('PL全員閲覧・投稿');
+      expect(rows().at(-1)).toHaveTextContent(/^新しいボイスPL全員 編集$/);
       expect(
         settings('新しいボイス').getByRole('radio', { name: 'ボイス' }),
       ).toBeChecked();
@@ -707,9 +748,10 @@ describe('チャンネルの編集', () => {
         shared.getByRole('switch', { name: 'PLの数だけ作る' }),
       ).not.toBeChecked();
       expect(
-        shared.getByRole('radio', {
-          name: '特定のPLが閲覧',
-        }),
+        accessOf(shared, 'PL').getByRole('radio', { name: '閲覧' }),
+      ).toBeChecked();
+      expect(
+        accessOf(shared, '観戦者').getByRole('radio', { name: '非表示' }),
       ).toBeChecked();
       expect(shared.getByRole('radio', { name: 'PL全員' })).toBeChecked();
 
@@ -720,14 +762,14 @@ describe('チャンネルの編集', () => {
       );
       const renamed = settings('Shared Info');
       await user.click(renamed.getByText('ボイス'));
-      await user.click(renamed.getByText('特定のPLが投稿'));
-      expect(rows()[1]).toHaveTextContent('Shared InfoPL全員閲覧・投稿');
+      await user.click(accessOf(renamed, 'PL').getByText('編集'));
+      expect(rows()[1]).toHaveTextContent('Shared InfoPL全員 編集');
       expect(
         within(rows()[1] as HTMLElement).getByRole('img', {
           name: 'ボイスチャンネル',
         }),
       ).toBeInTheDocument();
-      expect(preview()).toContain('Shared InfoGM・PL全員');
+      expect(preview()).toContain('Shared InfoPL全員 編集');
     },
   );
 
@@ -759,32 +801,61 @@ describe('チャンネルの編集', () => {
   );
 
   it(
-    '権限の選択肢ごとに、GM・対象のPL・観戦者ができることを示す',
-    { meta: { criteria: ['profile.channel-templates.edit.access-table'] } },
+    '権限は PL と観戦者のそれぞれで3つから選べ、並びには見られる人とできることが出る',
+    {
+      meta: {
+        criteria: [
+          'profile.channel-templates.edit.access-by-role',
+          'profile.channel-templates.edit.access-pills',
+        ],
+      },
+    },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
       await user.click(selectRow('一般'));
-      const access = within(
-        settings('一般').getByRole('radiogroup', { name: '権限' }),
-      );
-      for (const [name, summary] of [
-        ['全員が投稿', 'GM: 投稿可、対象のPL: 投稿可、観戦者: 投稿可'],
-        ['特定のPLが閲覧', 'GM: 投稿可、対象のPL: 閲覧のみ、観戦者: 非表示'],
-        ['特定のPLが投稿', 'GM: 投稿可、対象のPL: 投稿可、観戦者: 非表示'],
-      ] as const) {
-        expect(access.getByRole('radio', { name })).toHaveAccessibleDescription(
-          summary,
-        );
+      const general = settings('一般');
+      const players = accessOf(general, 'PL');
+      const spectators = accessOf(general, '観戦者');
+      for (const role of [players, spectators]) {
+        expect(role.getAllByRole('radio')).toHaveLength(3);
+        for (const name of ['編集', '閲覧', '非表示']) {
+          expect(role.getByRole('radio', { name })).toBeEnabled();
+        }
       }
+
+      await user.click(spectators.getByText('閲覧'));
+      expect(rows()[0]).toHaveTextContent(/^一般PL全員 編集観戦者 閲覧$/);
+      await user.click(players.getByText('閲覧'));
+      await user.click(spectators.getByText('編集'));
+      expect(rows()[0]).toHaveTextContent(/^一般PL全員 閲覧観戦者 編集$/);
+      await user.click(players.getByText('非表示'));
+      expect(rows()[0]).toHaveTextContent(/^一般観戦者 編集$/);
+      expect(spectators.getByRole('radio', { name: '編集' })).toBeChecked();
     },
   );
 
   it(
-    '権限は3つから選べ、「全員」以外では対象の PL を選べる。「特定のPC」では PC1〜PC8 を複数選べる',
+    'PL と観戦者の両方を非表示にすると、権限の欄と並びに「GMのみ」と出る',
+    { meta: { criteria: ['profile.channel-templates.edit.keeper-only'] } },
+    async () => {
+      const { user } = await open(templateUrl(mysteryTemplate));
+      await user.click(selectRow('一般'));
+      const access = within(
+        settings('一般').getByRole('group', { name: '権限' }),
+      );
+      expect(access.queryByText('GMのみ')).toBeNull();
+      await user.click(accessOf(settings('一般'), 'PL').getByText('非表示'));
+      expect(access.getByText('GMのみ')).toBeInTheDocument();
+      expect(rows()[0]).toHaveTextContent(/^一般GMのみ$/);
+    },
+  );
+
+  it(
+    'PL に見せる間は対象を選べ、「特定のPC」では PC1〜PC8 を複数選べる。非表示から戻すと、選んでいた対象に戻る',
     {
       meta: {
         criteria: [
-          'profile.channel-templates.edit.access-choices',
+          'profile.channel-templates.edit.target',
           'profile.channel-templates.edit.pick-pcs',
         ],
       },
@@ -793,21 +864,8 @@ describe('チャンネルの編集', () => {
       const { user } = await open(templateUrl(mysteryTemplate));
       await user.click(selectRow('一般'));
       const general = settings('一般');
-      const access = within(general.getByRole('radiogroup', { name: '権限' }));
-      expect(
-        access
-          .getAllByRole('radio')
-          .map((radio) => radio.getAttribute('aria-label')),
-      ).toEqual(['全員が投稿', '特定のPLが閲覧', '特定のPLが投稿']);
-
-      await user.click(access.getByText('全員が投稿'));
-      expect(rows()[0]).toHaveTextContent(/^一般全員$/);
-      expect(
-        general.queryByRole('radiogroup', { name: '対象のPL' }),
-      ).toBeNull();
-
-      await user.click(access.getByText('特定のPLが閲覧'));
-      expect(rows()[0]).toHaveTextContent('一般PL全員閲覧のみ');
+      const targetField = () =>
+        general.queryByRole('radiogroup', { name: '対象のPL' });
       const target = within(
         general.getByRole('radiogroup', { name: '対象のPL' }),
       );
@@ -831,44 +889,50 @@ describe('チャンネルの編集', () => {
         'aria-pressed',
         'true',
       );
-      expect(rows()[0]).toHaveTextContent('一般PC1・PC3閲覧のみ');
-      await user.click(pcs.getByRole('button', { name: 'PC3' }));
-      expect(rows()[0]).toHaveTextContent('一般PC1閲覧のみ');
+      expect(rows()[0]).toHaveTextContent('一般PC1・PC3 編集');
+
+      await user.click(accessOf(general, 'PL').getByText('非表示'));
+      expect(targetField()).toBeNull();
+      await user.click(accessOf(general, 'PL').getByText('閲覧'));
+      expect(targetField()).toBeInTheDocument();
+      expect(rows()[0]).toHaveTextContent('一般PC1・PC3 閲覧');
     },
   );
 
   it(
-    '「PLの数だけ作る」では対象が担当の PL に決まり、権限は2つから選べる',
+    '「PLの数だけ作る」の間は行が「担当のPL」になって対象が消え、観戦者とそれぞれに選べる。外すと元の対象に戻る',
     {
-      meta: { criteria: ['profile.channel-templates.edit.per-player-access'] },
+      meta: { criteria: ['profile.channel-templates.edit.per-player-roles'] },
     },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
       await user.click(selectRow('一般'));
       const general = settings('一般');
-      await user.click(general.getByText('全員が投稿'));
+      await user.click(general.getByText('特定のPC'));
+      await user.click(general.getByRole('button', { name: 'PC2' }));
       const perPlayer = general.getByRole('switch', {
         name: 'PLの数だけ作る',
       });
       await user.click(perPlayer);
 
       expect(rows()[0]).toHaveTextContent(
-        '一般1, 一般2 …PLの数だけ担当のPL閲覧・投稿',
+        /^一般1, 一般2 …PLの数だけ担当のPL 編集$/,
       );
       expect(
         general.queryByRole('radiogroup', { name: '対象のPL' }),
       ).toBeNull();
       expect(
-        within(general.getByRole('radiogroup', { name: '権限' }))
-          .getAllByRole('radio')
-          .map((radio) => radio.getAttribute('aria-label')),
-      ).toEqual(['特定のPLが閲覧', '特定のPLが投稿']);
-      await user.click(general.getByText('特定のPLが閲覧'));
-      expect(rows()[0]).toHaveTextContent('担当のPL閲覧のみ');
+        general.queryByRole('radiogroup', { name: 'PLの権限' }),
+      ).toBeNull();
+      for (const role of ['担当のPL', '観戦者']) {
+        expect(accessOf(general, role).getAllByRole('radio')).toHaveLength(3);
+      }
+      await user.click(accessOf(general, '担当のPL').getByText('閲覧'));
+      await user.click(accessOf(general, '観戦者').getByText('編集'));
+      expect(rows()[0]).toHaveTextContent('担当のPL 閲覧観戦者 編集');
 
-      // 外すと、対象は PL 全員に戻る
       await user.click(perPlayer);
-      expect(rows()[0]).toHaveTextContent('一般PL全員閲覧のみ');
+      expect(rows()[0]).toHaveTextContent(/^一般PC2 閲覧観戦者 編集$/);
     },
   );
 
@@ -878,16 +942,16 @@ describe('チャンネルの編集', () => {
     async () => {
       const { user } = await openCoc();
       const two = [
-        '一般GM・PL全員',
-        '共通情報GM・PL全員（閲覧のみ）',
-        'pc1GM・PC1のPL',
-        'pc2GM・PC2のPL',
-        'ho1GM・PC1のPL（閲覧のみ）',
-        'ho2GM・PC2のPL（閲覧のみ）',
-        '観戦全員（観戦者も投稿可）',
-        '全体会議全員（観戦者も投稿可）',
-        '密談 PC1・PC2GM・PC1・PC2のPL',
-        '密談場所1GM・PL全員',
+        '一般PL全員 編集',
+        '共通情報PL全員 閲覧',
+        'pc1PC1 編集',
+        'pc2PC2 編集',
+        'ho1PC1 閲覧',
+        'ho2PC2 閲覧',
+        '観戦PL全員 編集観戦者 編集',
+        '全体会議PL全員 編集観戦者 編集',
+        '密談 PC1・PC2PC1・PC2 編集',
+        '密談場所1PL全員 編集',
       ];
       expect(playerCount()).toHaveValue('2');
       expect(preview()).toEqual(two);
@@ -899,14 +963,14 @@ describe('チャンネルの編集', () => {
 
       await setText(user, playerCount(), '1');
       expect(preview()).toEqual([
-        '一般GM・PL全員',
-        '共通情報GM・PL全員（閲覧のみ）',
-        'pc1GM・PC1のPL',
-        'ho1GM・PC1のPL（閲覧のみ）',
-        '観戦全員（観戦者も投稿可）',
-        '全体会議全員（観戦者も投稿可）',
-        '密談 PC1・PC2GM・PC1のPL',
-        '密談場所1GM・PL全員',
+        '一般PL全員 編集',
+        '共通情報PL全員 閲覧',
+        'pc1PC1 編集',
+        'ho1PC1 閲覧',
+        '観戦PL全員 編集観戦者 編集',
+        '全体会議PL全員 編集観戦者 編集',
+        '密談 PC1・PC2PC1 編集PC2 該当なし',
+        '密談場所1PL全員 編集',
       ]);
 
       // テキストの名前は Discord での形にする
@@ -916,7 +980,7 @@ describe('チャンネルの編集', () => {
         settings('一般').getByRole('textbox', { name: /^名前/ }),
         'Main Room',
       );
-      expect(preview()[0]).toBe('main-roomGM・PL全員');
+      expect(preview()[0]).toBe('main-roomPL全員 編集');
     },
   );
 
@@ -1101,6 +1165,38 @@ describe('保存と取り消し', () => {
 
 describe('削除', () => {
   it(
+    '選んでいるセッションがあれば、その件数と「標準」に変わることを確認に示す',
+    {
+      meta: { criteria: ['sessions.channel-template.delete.used-count'] },
+    },
+    async () => {
+      const describeDeletion = async (counts: SessionCounts) => {
+        vi.mocked(countTemplateSessions).mockResolvedValue(counts);
+        const { user } = await open(templateUrl(cocTemplate));
+        await user.click(button('このテンプレートを削除'));
+        const dialog = await screen.findByRole('alertdialog');
+        const text = dialog.textContent;
+        cleanup();
+        return text;
+      };
+      const { templateId } = cocTemplate;
+
+      expect(await describeDeletion(ok(new Map([[templateId, 2]])))).toContain(
+        'このテンプレートを選んでいる2件のセッションは「標準」に変わります',
+      );
+      expect(
+        await describeDeletion(ok(new Map([[mysteryTemplate.templateId, 3]]))),
+      ).not.toContain('セッション');
+      // 件数を取得できなくても、0件とは言わず、画面と削除は使える
+      expect(
+        await describeDeletion(err(new Error('relation is down'))),
+      ).toContain(
+        'このテンプレートを選んでいるセッションは「標準」に変わります',
+      );
+    },
+  );
+
+  it(
     '確認でテンプレートの名前と、作成済みのチャンネルが変わらないことを示し、やめると残る。消すと一覧に移って見出しにフォーカスする',
     {
       meta: {
@@ -1148,7 +1244,10 @@ describe('削除', () => {
     '削除に失敗すると、理由が出て一覧に残り、もう一度削除できる',
     {
       meta: {
-        criteria: ['profile.channel-templates.error.delete-failed'],
+        criteria: [
+          'profile.channel-templates.error.delete-failed',
+          'profile.channel-templates.error.no-answer#delete',
+        ],
         commonEvidence: ['channel-templates-delete-failure'],
       },
     },
@@ -1172,13 +1271,12 @@ describe('削除', () => {
       await act(async () =>
         resolve(
           err({
-            message:
-              'テンプレートを削除できませんでした。時間をおいて、もう一度お試しください。',
+            message: 'テンプレートを削除できませんでした',
           }),
         ),
       );
       expect(await screen.findByRole('alert')).toHaveTextContent(
-        'テンプレートを削除できませんでした。時間をおいて、もう一度お試しください。',
+        'テンプレートを削除できませんでした',
       );
       expect(
         screen.getByRole('link', { name: /いつもの CoC 卓/, hidden: true }),
@@ -1196,17 +1294,16 @@ describe('削除', () => {
         ).toBeInTheDocument();
       }
 
-      // 通信が途切れたら、消えたかどうかを確かめる方法を伝える
-      vi.mocked(deleteChannelTemplateAction).mockRejectedValueOnce(
-        new Error('Failed to fetch'),
-      );
+      // 送り直しても返事が無ければ、消えたかどうかを言い切らない
+      neverReach(deleteChannelTemplateAction);
       await user.click(confirm);
       expect(
         await screen.findByText(
-          '結果を確認できませんでした。ページを再読み込みして確かめてください',
+          'サーバーに接続できず、テンプレートを削除できたか確認できませんでした',
         ),
       ).toBeInTheDocument();
       expect(screen.queryByText(/Failed to fetch/)).toBeNull();
+      await idle(confirm);
 
       // ログインが切れていたら、ログインの案内に替える
       vi.mocked(deleteChannelTemplateAction).mockResolvedValueOnce(
@@ -1227,7 +1324,313 @@ describe('削除', () => {
   );
 });
 
+describe('共有', () => {
+  const SHARE_ID = 'K7M2QX9R4TBN';
+  const sharing = () =>
+    screen.findByRole('switch', { name: 'リンクか ID を知っている人に共有' });
+  const stopConfirm = () =>
+    screen.findByRole('alertdialog', {
+      name: '渡したリンクと ID を無効にしますか？',
+    });
+
+  it(
+    '共有をオンにすると、リンクと ID が出て、それぞれをコピーできる',
+    {
+      meta: {
+        criteria: ['profile.channel-templates-share.publish.link-and-id'],
+      },
+    },
+    async () => {
+      vi.mocked(setTemplateSharedAction).mockImplementation(
+        async (_templateId, isShared) =>
+          ok({ shareId: isShared ? SHARE_ID : null }),
+      );
+      const { user } = await open(templateUrl(cocTemplate));
+      await user.click(button('共有'));
+      expect(await sharing()).not.toBeChecked();
+      expect(screen.queryByRole('textbox', { name: 'リンク' })).toBeNull();
+
+      await user.click(await sharing());
+      expect(setTemplateSharedAction).toHaveBeenCalledWith(
+        cocTemplate.templateId,
+        true,
+      );
+      const url = `${location.origin}/settings/channel-templates?share=K7M2-QX9R-4TBN`;
+      expect(
+        await screen.findByRole('textbox', { name: 'リンク' }),
+      ).toHaveValue(url);
+      expect(screen.getByRole('textbox', { name: 'ID' })).toHaveValue(
+        'K7M2-QX9R-4TBN',
+      );
+
+      await user.click(button('リンクをコピー'));
+      expect(await screen.findByText('リンクをコピーしました')).toHaveRole(
+        'status',
+      );
+      expect(await navigator.clipboard.readText()).toBe(url);
+      await user.click(button('IDをコピー'));
+      expect(await screen.findByText('IDをコピーしました')).toBeInTheDocument();
+      // 成功の印は、いまクリップボードに入っている方だけに残す
+      expect(screen.queryByText('リンクをコピーしました')).toBeNull();
+      expect(await navigator.clipboard.readText()).toBe('K7M2-QX9R-4TBN');
+    },
+  );
+
+  it(
+    '共有をオフにすると確認が出て、取りやめると共有は続き、確定すると止まる',
+    {
+      meta: {
+        criteria: ['profile.channel-templates-share.publish.stop-confirm'],
+      },
+    },
+    async () => {
+      vi.mocked(setTemplateSharedAction).mockReset();
+      vi.mocked(setTemplateSharedAction).mockResolvedValue(
+        ok({ shareId: null }),
+      );
+      stored = [{ ...cocTemplate, shareId: SHARE_ID }];
+      const { user } = await open(templateUrl(cocTemplate));
+      await user.click(button('共有'));
+      const toggle = await sharing();
+
+      for (const cancel of [
+        () => user.click(button('キャンセル')),
+        () => user.keyboard('{Escape}'),
+      ]) {
+        await user.click(toggle);
+        const confirm = await stopConfirm();
+        expect(confirm).toHaveTextContent('K7M2-QX9R-4TBN');
+        expect(toggle).toBeChecked();
+        await cancel();
+        await waitFor(() => expect(confirm).not.toBeInTheDocument());
+        expect(toggle).toBeChecked();
+        await waitFor(() => expect(toggle).toHaveFocus());
+      }
+      expect(setTemplateSharedAction).not.toHaveBeenCalled();
+
+      await user.click(toggle);
+      await stopConfirm();
+      await user.click(button('無効にする'));
+      await waitFor(() => expect(toggle).not.toBeChecked());
+      expect(setTemplateSharedAction).toHaveBeenCalledExactlyOnceWith(
+        cocTemplate.templateId,
+        false,
+      );
+      expect(screen.queryByRole('textbox', { name: 'リンク' })).toBeNull();
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+      await waitFor(() => expect(toggle).toHaveFocus());
+    },
+  );
+
+  it(
+    '保存していない変更があるときだけ、リンクと ID に含まれないことが出る',
+    {
+      meta: {
+        criteria: ['profile.channel-templates-share.publish.unsaved-notice'],
+      },
+    },
+    async () => {
+      const NOTICE = '未保存の変更は含まれません';
+      stored = [{ ...cocTemplate, shareId: SHARE_ID }];
+      const { user } = await open(templateUrl(cocTemplate));
+      await user.click(button('共有'));
+      await sharing();
+      expect(screen.queryByText(NOTICE)).toBeNull();
+      await user.click(button('閉じる'));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+      await user.type(templateName(), '改');
+      await user.click(button('共有'));
+      await sharing();
+      expect(screen.getByText(NOTICE)).toBeVisible();
+    },
+  );
+
+  it(
+    '共有しているテンプレートだけ、一覧と編集の画面に「共有中」の札が出る',
+    {
+      meta: { criteria: ['profile.channel-templates-share.publish.badge'] },
+    },
+    async () => {
+      stored = [{ ...cocTemplate, shareId: SHARE_ID }, mysteryTemplate];
+      const { move } = await open(templateUrl(cocTemplate));
+      const form = () =>
+        within(screen.getByRole('form', { name: 'テンプレートを編集' }));
+      expect(
+        ownList().getByRole('link', { name: /いつもの CoC 卓/ }),
+      ).toHaveTextContent('共有中');
+      expect(
+        ownList().getByRole('link', { name: /マダミス 6人用/ }),
+      ).not.toHaveTextContent('共有中');
+      expect(form().getByText('共有中')).toBeVisible();
+
+      await move(templateUrl(mysteryTemplate));
+      await waitFor(() =>
+        expect(templateName()).toHaveValue(mysteryTemplate.name),
+      );
+      expect(form().queryByText('共有中')).toBeNull();
+
+      // 別の画面で共有を始めたあとに取り直すと、開いたままの画面にも反映する
+      stored = [cocTemplate, { ...mysteryTemplate, shareId: SHARE_ID }];
+      await move(templateUrl(mysteryTemplate));
+      expect(form().getByText('共有中')).toBeVisible();
+    },
+  );
+
+  it(
+    '共有の開始に失敗すると、スイッチはオフに戻り、理由が出る',
+    {
+      meta: {
+        criteria: [
+          'profile.channel-templates-share.error.publish-failed',
+          'profile.channel-templates-share.error.no-answer#publish',
+        ],
+        commonEvidence: ['channel-templates-share-screen-failure'],
+      },
+    },
+    async () => {
+      const SUMMARY = 'テンプレートを共有できませんでした';
+      vi.mocked(setTemplateSharedAction).mockReset();
+      stored = [{ ...cocTemplate, shareId: null }];
+      const { user } = await open(templateUrl(cocTemplate));
+      await user.click(button('共有'));
+      const toggle = await sharing();
+      const submit = () => user.click(toggle);
+
+      const { promise, resolve } =
+        Promise.withResolvers<
+          Awaited<ReturnType<typeof setTemplateSharedAction>>
+        >();
+      vi.mocked(setTemplateSharedAction).mockReturnValueOnce(promise);
+      await submit();
+      // 応答を待つ間に押しても、もう一度送らない
+      fireEvent.click(toggle);
+      expect(setTemplateSharedAction).toHaveBeenCalledTimes(1);
+      // 待つ間は閉じられず、失敗を見逃さない
+      await user.keyboard('{Escape}');
+      expect(toggle).toBeChecked();
+
+      await act(async () => resolve(err({ message: SUMMARY })));
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(SUMMARY);
+      await waitFor(() => expect(toggle).not.toBeChecked());
+
+      for (const reason of ['unregistered', 'unavailable'] as const) {
+        vi.mocked(setTemplateSharedAction).mockResolvedValueOnce(
+          err({ reason, message: `理由 ${reason}` }),
+        );
+        await submit();
+        expect(
+          await screen.findByText(`${SUMMARY}。理由 ${reason}`),
+        ).toBeInTheDocument();
+        await waitFor(() => expect(toggle).not.toBeChecked());
+      }
+
+      neverReach(setTemplateSharedAction);
+      await submit();
+      expect(
+        await screen.findByText(
+          'サーバーに接続できず、テンプレートを共有できたか確認できませんでした',
+        ),
+      ).toBeInTheDocument();
+      await waitFor(() => expect(toggle).not.toBeChecked());
+
+      vi.mocked(setTemplateSharedAction).mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      await submit();
+      expect(
+        await screen.findByRole('dialog', { name: /ログイン/ }),
+      ).toHaveTextContent(SUMMARY);
+    },
+  );
+
+  it(
+    '共有の停止に失敗すると、確認は開いたままで共有は続き、理由が出る',
+    {
+      meta: {
+        criteria: [
+          'profile.channel-templates-share.error.publish-failed',
+          'profile.channel-templates-share.error.no-answer#stop',
+        ],
+        commonEvidence: ['channel-templates-share-stop-failure'],
+      },
+    },
+    async () => {
+      const SUMMARY = '共有を止められませんでした';
+      vi.mocked(setTemplateSharedAction).mockReset();
+      stored = [{ ...cocTemplate, shareId: SHARE_ID }];
+      const { user } = await open(templateUrl(cocTemplate));
+      await user.click(button('共有'));
+      const toggle = await sharing();
+      await user.click(toggle);
+      const confirm = await stopConfirm();
+      // 確認の中からそのまま試し直せる
+      const submit = () => user.click(button('無効にする'));
+
+      const { promise, resolve } =
+        Promise.withResolvers<
+          Awaited<ReturnType<typeof setTemplateSharedAction>>
+        >();
+      vi.mocked(setTemplateSharedAction).mockReturnValueOnce(promise);
+      await submit();
+      // 応答を待つ間に押しても、もう一度送らない
+      fireEvent.click(button(/無効にする|読み込み|Loading/));
+      expect(setTemplateSharedAction).toHaveBeenCalledTimes(1);
+      // 待つ間は閉じられず、失敗を見逃さない
+      await user.keyboard('{Escape}');
+      expect(confirm).toBeVisible();
+      expect(toggle).toBeChecked();
+
+      await act(async () => resolve(err({ message: SUMMARY })));
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(SUMMARY);
+      expect(confirm).toContainElement(alert);
+      await waitFor(() => expect(toggle).toBeChecked());
+
+      for (const reason of ['unregistered', 'unavailable'] as const) {
+        vi.mocked(setTemplateSharedAction).mockResolvedValueOnce(
+          err({ reason, message: `理由 ${reason}` }),
+        );
+        await submit();
+        expect(
+          await screen.findByText(`${SUMMARY}。理由 ${reason}`),
+        ).toBeInTheDocument();
+        await waitFor(() => expect(toggle).toBeChecked());
+      }
+
+      neverReach(setTemplateSharedAction);
+      await submit();
+      expect(
+        await screen.findByText(
+          'サーバーに接続できず、共有を止められたか確認できませんでした',
+        ),
+      ).toBeInTheDocument();
+      await waitFor(() => expect(toggle).toBeChecked());
+
+      vi.mocked(setTemplateSharedAction).mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      await submit();
+      expect(
+        await screen.findByRole('dialog', { name: /ログイン/ }),
+      ).toHaveTextContent(SUMMARY);
+      await waitFor(() => expect(confirm).not.toBeInTheDocument());
+    },
+  );
+});
+
 describe('入力の検証と保存の失敗', () => {
+  const expectBlocked = async (
+    user: ReturnType<typeof userEvent.setup>,
+    message: string,
+  ) => {
+    expect(status()).toHaveTextContent(message);
+    expect(save()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(save());
+    expect(saveChannelTemplateAction).not.toHaveBeenCalled();
+  };
+
   it(
     '規則に合わない内容は欄の下と状態に理由が出て、別のチャンネルの誤りは並びにも印が付き、保存できない',
     {
@@ -1237,12 +1640,6 @@ describe('入力の検証と保存の失敗', () => {
     },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
-      const expectBlocked = async (message: string) => {
-        expect(status()).toHaveTextContent(message);
-        expect(save()).toHaveAttribute('aria-disabled', 'true');
-        await user.click(save());
-        expect(saveChannelTemplateAction).not.toHaveBeenCalled();
-      };
       const FIX = '入力内容を直すと保存できます';
 
       await user.clear(templateName());
@@ -1250,7 +1647,7 @@ describe('入力の検証と保存の失敗', () => {
       expect(templateName()).toHaveAccessibleDescription(
         'テンプレートの名前を入力してください',
       );
-      await expectBlocked(FIX);
+      await expectBlocked(user, FIX);
       fireEvent.change(templateName(), { target: { value: 'あ'.repeat(51) } });
       expect(templateName()).toHaveAccessibleDescription(
         'テンプレートの名前は50文字までです',
@@ -1264,11 +1661,11 @@ describe('入力の検証と保存の失敗', () => {
       expect(channelName()).toHaveAccessibleDescription(
         /^チャンネルの名前を入力してください/,
       );
-      await expectBlocked(FIX);
+      await expectBlocked(user, FIX);
       await user.click(selectRow('全体会議'));
-      expect(rows()[0]).toHaveTextContent('名前なしPL全員閲覧・投稿要修正');
+      expect(rows()[0]).toHaveTextContent('名前なしPL全員 編集要修正');
       expect(rows()[1]).not.toHaveTextContent('要修正');
-      await expectBlocked(FIX);
+      await expectBlocked(user, FIX);
 
       await user.click(selectRow('名前なし'));
       await user.type(channelName(), '一般');
@@ -1276,13 +1673,26 @@ describe('入力の検証と保存の失敗', () => {
       expect(
         settings('一般').getByText('対象のPCを1つ以上選んでください'),
       ).toBeInTheDocument();
-      expect(rows()[0]).toHaveTextContent('PC未選択閲覧・投稿要修正');
-      await expectBlocked(FIX);
-      await user.click(selectRow('一般'));
-      await user.click(settings('一般').getByText('PL全員'));
+      expect(rows()[0]).toHaveTextContent('PC未選択 編集要修正');
+      await expectBlocked(user, FIX);
+    },
+  );
 
+  it(
+    'テキストチャンネルが無い・作られるチャンネルが多すぎる内容は、理由が出て保存できない',
+    {
+      meta: {
+        criteria: ['profile.channel-templates.input.error-display'],
+      },
+    },
+    async () => {
+      const { user } = await open(templateUrl(mysteryTemplate));
+      await user.click(selectRow('一般'));
       await user.click(settings('一般').getByText('ボイス'));
-      await expectBlocked('テキストチャンネルを1つ以上入れると保存できます');
+      await expectBlocked(
+        user,
+        'テキストチャンネルを1つ以上入れると保存できます',
+      );
       await user.click(selectRow('一般'));
       await user.click(settings('一般').getByText('テキスト'));
 
@@ -1293,6 +1703,7 @@ describe('入力の検証と保存の失敗', () => {
         );
       }
       await expectBlocked(
+        user,
         '作られるチャンネルが多すぎます。減らすと保存できます',
       );
       expect(screen.getByText(/26 \/ 25/)).toBeInTheDocument();
@@ -1305,6 +1716,7 @@ describe('入力の検証と保存の失敗', () => {
       meta: {
         criteria: [
           'profile.channel-templates.error.save-failed',
+          'profile.channel-templates.error.no-answer#save',
           'profile.channel-templates.a11y.status-announced',
         ],
         commonEvidence: ['channel-templates-save-failure'],
@@ -1317,10 +1729,9 @@ describe('入力の検証と保存の失敗', () => {
         await user.click(save());
         await waitFor(() => expect(status()).toHaveTextContent(message));
         expect(templateName()).toHaveValue('新しい卓');
-        expect(save()).toHaveAttribute('aria-disabled', 'false');
+        await idle(save());
       };
-      const FAILED =
-        'テンプレートを保存できませんでした。編集の内容はそのままです。時間をおいて、もう一度お試しください。';
+      const FAILED = 'テンプレートを保存できませんでした';
       vi.mocked(saveChannelTemplateAction).mockResolvedValueOnce(
         err({ message: FAILED }),
       );
@@ -1335,11 +1746,9 @@ describe('入力の検証と保存の失敗', () => {
         );
       }
 
-      vi.mocked(saveChannelTemplateAction).mockRejectedValueOnce(
-        new Error('Failed to fetch'),
-      );
+      neverReach(saveChannelTemplateAction);
       await expectFailure(
-        '結果を確認できませんでした。ページを再読み込みして確かめてください',
+        'サーバーに接続できず、テンプレートを保存できたか確認できませんでした',
       );
       expect(status()).not.toHaveTextContent('Failed to fetch');
 
@@ -1473,6 +1882,11 @@ describe('広い幅での編集', () => {
     },
   );
 
+  const expectClosed = async () => {
+    await waitFor(() => expect(panel()).toBeNull());
+    expect(editingRows()).toEqual([]);
+  };
+
   it(
     '閉じるボタンか Escape で閉じると行にフォーカスが戻り、見本を押しても閉じる',
     {
@@ -1486,10 +1900,6 @@ describe('広い幅での編集', () => {
         within(screen.getByRole('dialog')).getByRole('button', {
           name: '閉じる',
         });
-      const expectClosed = async () => {
-        await waitFor(() => expect(panel()).toBeNull());
-        expect(editingRows()).toEqual([]);
-      };
 
       await user.click(selectRow('共通情報'));
       await user.click(selectRow('観戦'));
@@ -1508,8 +1918,18 @@ describe('広い幅での編集', () => {
       await user.click(playerCount());
       await expectClosed();
       expect(playerCount()).toHaveFocus();
+    },
+  );
 
-      // 変えた内容は閉じても残り、未保存と分かる。保存の段を押しても閉じる
+  it(
+    '変えた内容は閉じても残って未保存と分かり、保存の段を押しても閉じる',
+    {
+      meta: {
+        criteria: ['profile.channel-templates.edit.settings-close'],
+      },
+    },
+    async () => {
+      const { user } = await open(templateUrl(cocTemplate));
       await user.click(selectRow('観戦'));
       await user.type(screen.getByRole('textbox', { name: /^名前/ }), '席');
       await user.keyboard('{Escape}');
@@ -1549,4 +1969,603 @@ describe('狭い幅での編集', () => {
       await screen.findByRole('dialog', { name: '「新しいチャンネル」の設定' }),
     ).toBeInTheDocument();
   });
+});
+
+describe('共有されたテンプレートの取り込み', () => {
+  const ID = 'K7M2-QX9R-4TBN';
+  const SHARE_URL = `${PATH}?share=${ID}`;
+  const NOT_FOUND = 'テンプレートが見つかりません。ID を確かめてください。';
+  const dialog = async () =>
+    within(
+      await screen.findByRole('dialog', { name: 'テンプレートを取り込む' }),
+    );
+  const field = () => screen.getByRole('textbox', { name: 'リンクか ID' });
+  const expectContent = async () => {
+    const shown = await dialog();
+    expect(
+      await shown.findByRole('heading', { name: 'いつもの CoC 卓' }),
+    ).toBeVisible();
+    expect(shown.getByText('ミナのテンプレート')).toBeVisible();
+    const channels = within(
+      shown.getByRole('list', { name: 'チャンネル' }),
+    ).getAllByRole('listitem');
+    expect(channels).toHaveLength(sharedTemplate.channels.length);
+    sharedTemplate.channels.forEach(({ name }, index) => {
+      expect(channels[index]).toHaveTextContent(name);
+    });
+  };
+
+  beforeEach(() => {
+    vi.mocked(getSharedChannelTemplate).mockReset();
+    vi.mocked(previewSharedTemplateAction).mockReset();
+    vi.mocked(importSharedTemplateAction).mockReset();
+    vi.mocked(getSharedChannelTemplate).mockResolvedValue(ok(sharedTemplate));
+    vi.mocked(previewSharedTemplateAction).mockResolvedValue(
+      ok(sharedTemplate),
+    );
+  });
+
+  it(
+    '未ログインで共有リンクを開くとログインの案内が出て、ログインすると内容が出る',
+    {
+      meta: {
+        criteria: [
+          'profile.channel-templates-share.access.guest-login-required',
+        ],
+      },
+    },
+    async () => {
+      vi.mocked(getCurrentUserId).mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      const { move } = await open(SHARE_URL);
+      expect(
+        screen.getByText('共有されたテンプレートを見るにはログインが必要です'),
+      ).toBeVisible();
+      expect(getSharedChannelTemplate).not.toHaveBeenCalled();
+
+      await move(SHARE_URL);
+      await expectContent();
+    },
+  );
+
+  it(
+    '共有リンクを開くか、ID かリンクを入れると、名前・作った人・チャンネルが出る',
+    { meta: { criteria: ['profile.channel-templates-share.import.preview'] } },
+    async () => {
+      const { user } = await open(SHARE_URL);
+      await expectContent();
+      expect(getSharedChannelTemplate).toHaveBeenCalledWith('K7M2QX9R4TBN');
+      await user.click(button('キャンセル'));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+      for (const input of [ID, `https://example.com${SHARE_URL}`]) {
+        await user.click(button('リンク・ID から取り込む'));
+        await dialog();
+        expect(field()).toHaveValue('');
+        await user.type(field(), input);
+        await user.click(button('内容を見る'));
+        await expectContent();
+        expect(previewSharedTemplateAction).toHaveBeenLastCalledWith(input);
+        await user.click(button('キャンセル'));
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      }
+    },
+  );
+
+  it(
+    '「自分のテンプレートに追加」を押すと保存され、その編集の画面が開く',
+    { meta: { criteria: ['profile.channel-templates-share.import.add'] } },
+    async () => {
+      vi.mocked(importSharedTemplateAction).mockImplementation(
+        async (_input, templateId) => {
+          stored = [
+            {
+              ...mysteryTemplate,
+              templateId,
+              name: sharedTemplate.name,
+              channels: sharedTemplate.channels,
+              shareId: null,
+            },
+          ];
+          return ok(undefined);
+        },
+      );
+      stored = [];
+      const { user, visited } = await open(SHARE_URL);
+      await user.click(
+        await screen.findByRole('button', { name: '自分のテンプレートに追加' }),
+      );
+
+      await waitFor(() => expect(visited).toHaveLength(1));
+      expect(importSharedTemplateAction).toHaveBeenCalledTimes(1);
+      expect(visited[0]).toBe(`${PATH}?template=${stored[0]?.templateId}`);
+      expect(vi.mocked(importSharedTemplateAction).mock.lastCall?.[0]).toBe(ID);
+      // 戻ったときに取り込む画面がもう一度開かないよう、共有リンクは履歴に残さない
+      expect(router.push).not.toHaveBeenCalled();
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(templateName()).toHaveValue('いつもの CoC 卓');
+      expect(rows()).toHaveLength(sharedTemplate.channels.length);
+      await waitFor(() =>
+        expect(
+          screen.getByRole('heading', { name: 'テンプレートを編集' }),
+        ).toHaveFocus(),
+      );
+    },
+  );
+
+  it(
+    '見つからない ID は、どれも同じ文が出て、入力は残る',
+    { meta: { criteria: ['profile.channel-templates-share.error.not-found'] } },
+    async () => {
+      vi.mocked(previewSharedTemplateAction).mockResolvedValue(
+        err({ message: NOT_FOUND, isNotFound: true }),
+      );
+      const { user } = await open();
+      await user.click(button('リンク・ID から取り込む'));
+      await dialog();
+      // 共有を止めた ID は、サーバーが見つからないと答える。形の違う文字は送らない
+      for (const input of ['ID ではない文字', 'K7M2-QX9R-4TBX']) {
+        await user.clear(field());
+        expect(screen.queryByText(NOT_FOUND)).toBeNull();
+        await user.type(field(), input);
+        await user.click(button('内容を見る'));
+        expect(await screen.findByText(NOT_FOUND)).toBeVisible();
+        expect(field()).toHaveValue(input);
+        expect(field()).toHaveAccessibleDescription(NOT_FOUND);
+      }
+      // 正しい形に直すと、前の失敗は消える
+      await user.clear(field());
+      await user.type(field(), ID);
+      expect(screen.queryByText(NOT_FOUND)).toBeNull();
+      expect(previewSharedTemplateAction).toHaveBeenCalledTimes(1);
+
+      cleanup();
+      vi.mocked(getSharedChannelTemplate).mockResolvedValue(ok(null));
+      await open(SHARE_URL);
+      expect(await screen.findByText(NOT_FOUND)).toBeVisible();
+      expect(field()).toHaveValue(ID);
+    },
+  );
+
+  it(
+    '20件あると、追加のボタンの代わりに、上限に達した件数が出る',
+    {
+      meta: {
+        criteria: ['profile.channel-templates-share.error.limit-reached'],
+      },
+    },
+    async () => {
+      const LIMIT = '自分のテンプレート 20 / 20件';
+      const fill = (count: number) =>
+        Array.from({ length: count }, (_, index) => ({
+          ...cocTemplate,
+          templateId: `01KDHTEMPLATE${String(index).padStart(13, '0')}`,
+        }));
+      stored = fill(20);
+      await open(SHARE_URL);
+      await expectContent();
+      const shown = await dialog();
+      expect(shown.getByText(LIMIT)).toBeVisible();
+      expect(
+        shown.queryByRole('button', { name: '自分のテンプレートに追加' }),
+      ).toBeNull();
+
+      cleanup();
+      stored = fill(19);
+      await open(SHARE_URL);
+      await expectContent();
+      expect(button('自分のテンプレートに追加')).toBeEnabled();
+      expect(screen.queryByText(LIMIT)).toBeNull();
+    },
+  );
+
+  it(
+    '追加に失敗すると、内容を保ったまま失敗が出て、もう一度追加できる',
+    {
+      meta: {
+        criteria: [
+          'profile.channel-templates-share.error.import-failed',
+          'profile.channel-templates-share.error.no-answer#import',
+        ],
+        commonEvidence: ['channel-templates-import-screen-failure'],
+      },
+    },
+    async () => {
+      const { user, visited } = await open(SHARE_URL);
+      const add = () => user.click(button('自分のテンプレートに追加'));
+      const expectFailure = async (message: string) => {
+        await waitFor(() =>
+          expect(screen.getByRole('alert')).toHaveTextContent(message),
+        );
+        await expectContent();
+        await waitFor(() =>
+          expect(button('自分のテンプレートに追加')).toBeEnabled(),
+        );
+      };
+      await expectContent();
+
+      const { promise, resolve } =
+        Promise.withResolvers<
+          Awaited<ReturnType<typeof importSharedTemplateAction>>
+        >();
+      vi.mocked(importSharedTemplateAction).mockReturnValueOnce(promise);
+      await add();
+      // 待つ間は、もう一度送ることも閉じることもできない
+      fireEvent.click(screen.getByRole('button', { name: /追加中/ }));
+      await user.keyboard('{Escape}');
+      expect(importSharedTemplateAction).toHaveBeenCalledTimes(1);
+      await act(async () => resolve(err({ message: '追加できませんでした' })));
+      await expectFailure('追加できませんでした');
+
+      for (const reason of ['unregistered', 'unavailable'] as const) {
+        vi.mocked(importSharedTemplateAction).mockResolvedValueOnce(
+          err({ reason, message: `理由 ${reason}` }),
+        );
+        await add();
+        await expectFailure(
+          `テンプレートを追加できませんでした。理由 ${reason}`,
+        );
+      }
+
+      neverReach(importSharedTemplateAction);
+      await add();
+      await expectFailure(
+        'サーバーに接続できず、テンプレートを追加できたか確認できませんでした',
+      );
+      expect(screen.queryByText(/Failed to fetch/)).toBeNull();
+      expect(visited).toEqual([]);
+
+      vi.mocked(importSharedTemplateAction).mockResolvedValueOnce(
+        ok(undefined),
+      );
+      await add();
+      await waitFor(() => expect(visited).toHaveLength(1));
+      // 送り直しても2つにならないよう、どれも同じ ID で送る
+      const ids = vi
+        .mocked(importSharedTemplateAction)
+        .mock.calls.map(([, templateId]) => templateId);
+      expect(ids).toHaveLength(4 + ATTEMPTS);
+      expect(new Set(ids).size).toBe(1);
+    },
+  );
+
+  it(
+    '内容を読み込めないと、入力を残したまま理由が出て、もう一度送れる',
+    {
+      meta: {
+        criteria: ['profile.channel-templates-share.error.read-failed'],
+        commonEvidence: ['channel-templates-preview-screen-failure'],
+      },
+    },
+    async () => {
+      const { user } = await open();
+      await user.click(button('リンク・ID から取り込む'));
+      await dialog();
+      await user.type(field(), ID);
+      const send = () => user.click(button('内容を見る'));
+      const expectFailure = async (message: string) => {
+        await waitFor(() =>
+          expect(screen.getByRole('alert')).toHaveTextContent(message),
+        );
+        expect(field()).toHaveValue(ID);
+        expect(field()).toBeValid();
+        expect(field()).not.toHaveAccessibleDescription();
+        await waitFor(() => expect(button('内容を見る')).toBeEnabled());
+      };
+
+      const { promise, resolve } =
+        Promise.withResolvers<
+          Awaited<ReturnType<typeof previewSharedTemplateAction>>
+        >();
+      vi.mocked(previewSharedTemplateAction).mockReturnValueOnce(promise);
+      await send();
+      fireEvent.click(screen.getByRole('button', { name: /読み込み中/ }));
+      await user.type(field(), '{Enter}');
+      expect(previewSharedTemplateAction).toHaveBeenCalledTimes(1);
+      await act(async () => resolve(err({ message: '読み込めませんでした' })));
+      await expectFailure('読み込めませんでした');
+
+      for (const reason of ['unregistered', 'unavailable'] as const) {
+        vi.mocked(previewSharedTemplateAction).mockResolvedValueOnce(
+          err({ reason, message: `理由 ${reason}` }),
+        );
+        await send();
+        await expectFailure(
+          `テンプレートを読み込めませんでした。理由 ${reason}`,
+        );
+      }
+
+      vi.mocked(previewSharedTemplateAction).mockRejectedValueOnce(
+        new Error('Failed to fetch'),
+      );
+      await send();
+      await expectFailure('テンプレートを読み込めませんでした');
+      expect(screen.queryByText(/Failed to fetch/)).toBeNull();
+
+      await send();
+      await expectContent();
+    },
+  );
+
+  it(
+    '共有リンクの内容だけを読み込めなくても、自分の一覧は出る',
+    { meta: { commonEvidence: ['channel-templates-share-link-failure'] } },
+    async () => {
+      vi.mocked(getSharedChannelTemplate).mockResolvedValue(
+        err(new Error('internal')),
+      );
+      await open(SHARE_URL);
+      expect(
+        (await dialog()).getByText('テンプレートを読み込めませんでした'),
+      ).toBeVisible();
+      expect(field()).toHaveValue(ID);
+      expect(screen.queryByText(/internal/)).toBeNull();
+      expect(screen.getByText(cocTemplate.name)).toBeInTheDocument();
+    },
+  );
+
+  it('ログインが切れていると、入力を閉じてログインの案内を出す', async () => {
+    vi.mocked(previewSharedTemplateAction).mockResolvedValue(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
+    const { user } = await open();
+    await user.click(button('リンク・ID から取り込む'));
+    await dialog();
+    await user.click(button('内容を見る'));
+    expect(
+      await screen.findByText('リンクか ID を入力してください'),
+    ).toBeVisible();
+    await user.type(field(), ID);
+    await user.click(button('内容を見る'));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'テンプレートを取り込む' }),
+      ).toBeNull(),
+    );
+    expect(
+      await screen.findByText(/テンプレートを読み込めませんでした/),
+    ).toBeVisible();
+  });
+
+  it('追加のときにログインが切れていても、ログインのあとに続きから始められる', async () => {
+    vi.mocked(importSharedTemplateAction).mockResolvedValue(
+      err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+    );
+    window.history.replaceState(null, '', SHARE_URL);
+    const { user } = await open(SHARE_URL);
+    await expectContent();
+    await user.click(button('自分のテンプレートに追加'));
+    await user.click(await screen.findByRole('button', { name: '閉じる' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // ログインすると今の URL に戻るので、共有の指定を残す
+    expect(`${location.pathname}${location.search}`).toBe(SHARE_URL);
+    await user.click(button('リンク・ID から取り込む'));
+    await expectContent();
+    await user.click(button('キャンセル'));
+    expect(location.search).toBe('');
+  });
+});
+
+describe('返事が届かないとき', () => {
+  /** サーバーでの処理は済ませ、1回目の応答だけを落とす */
+  const loseFirst = <Args extends unknown[], Answer>(
+    action: (...args: Args) => Promise<Answer>,
+    run?: (...args: Args) => Promise<Answer>,
+  ) => {
+    vi.mocked(action).mockClear();
+    if (run) vi.mocked(action).mockImplementation(run);
+    loseAnswers(action, 1);
+  };
+  const expectNoFailure = () =>
+    expect(screen.queryByText(/できませんでした/)).toBeNull();
+
+  it(
+    'テンプレートの保存と削除は、裏で送り直して、いつもの成功の表示になる',
+    {
+      meta: {
+        commonEvidence: ['channel-templates-resend-own'],
+        criteria: [
+          'profile.channel-templates.error.answer-lost#save',
+          'profile.channel-templates.error.answer-lost#delete',
+        ],
+      },
+    },
+    async () => {
+      const saving = await open(templateUrl(mysteryTemplate));
+      await setText(saving.user, templateName(), '新しい卓');
+      loseFirst(saveChannelTemplateAction);
+      await saving.user.click(save());
+      await waitFor(() => expect(status()).toHaveTextContent(SAVED));
+      expect(saveChannelTemplateAction).toHaveBeenCalledTimes(2);
+      expectNoFailure();
+      cleanup();
+
+      const deleting = await open(templateUrl(cocTemplate));
+      await deleting.user.click(button('このテンプレートを削除'));
+      loseFirst(deleteChannelTemplateAction);
+      await deleting.user.click(
+        await screen.findByRole('button', { name: '削除する' }),
+      );
+      await waitFor(() => expect(deleting.visited).toEqual([PATH]));
+      expect(deleteChannelTemplateAction).toHaveBeenCalledTimes(2);
+      expectNoFailure();
+    },
+  );
+
+  it(
+    '共有の開始・停止と、共有されたテンプレートの追加は、裏で送り直して、いつもの成功の表示になる',
+    {
+      meta: {
+        commonEvidence: ['channel-templates-resend-share'],
+        criteria: [
+          'profile.channel-templates-share.error.answer-lost#publish',
+          'profile.channel-templates-share.error.answer-lost#stop',
+          'profile.channel-templates-share.error.answer-lost#import',
+        ],
+      },
+    },
+    async () => {
+      const setShared: typeof setTemplateSharedAction = async (_, isShared) =>
+        ok({ shareId: isShared ? 'K7M2QX9R4TBN' : null });
+      stored = [{ ...cocTemplate, shareId: null }];
+      const sharing = await open(templateUrl(cocTemplate));
+      await sharing.user.click(button('共有'));
+      const toggle = await screen.findByRole('switch');
+      loseFirst(setTemplateSharedAction, setShared);
+      await sharing.user.click(toggle);
+      expect(await screen.findByDisplayValue('K7M2-QX9R-4TBN')).toBeVisible();
+      expect(setTemplateSharedAction).toHaveBeenCalledTimes(2);
+      expectNoFailure();
+
+      loseFirst(setTemplateSharedAction, setShared);
+      await sharing.user.click(toggle);
+      await sharing.user.click(
+        await screen.findByRole('button', { name: '無効にする' }),
+      );
+      await waitFor(() => expect(toggle).not.toBeChecked());
+      expect(screen.queryByDisplayValue('K7M2-QX9R-4TBN')).toBeNull();
+      expect(setTemplateSharedAction).toHaveBeenCalledTimes(2);
+      expectNoFailure();
+      cleanup();
+
+      vi.mocked(getSharedChannelTemplate).mockResolvedValue(ok(sharedTemplate));
+      const importing = await open(`${PATH}?share=K7M2QX9R4TBN`);
+      loseFirst(importSharedTemplateAction, async () => ok(undefined));
+      await importing.user.click(
+        await screen.findByRole('button', { name: '自分のテンプレートに追加' }),
+      );
+      await waitFor(() => expect(importing.visited).toHaveLength(1));
+      const ids = vi
+        .mocked(importSharedTemplateAction)
+        .mock.calls.map(([, id]) => id);
+      expect(ids).toHaveLength(2);
+      expect(new Set(ids).size).toBe(1);
+      expectNoFailure();
+    },
+  );
+
+  it('新しいテンプレートの ID がほかの行と重なったら、ID を振り直して保存と追加をやり直し、画面には出さない', async () => {
+    const taken = { message: '保存できませんでした', isIdTaken: true as const };
+    const saving = await open(`${PATH}?from=blank`);
+    await setText(saving.user, templateName(), '新しい卓');
+    vi.mocked(saveChannelTemplateAction).mockResolvedValueOnce(err(taken));
+    await saving.user.click(save());
+    await waitFor(() => expect(saving.visited).toHaveLength(1));
+    const savedIds = vi
+      .mocked(saveChannelTemplateAction)
+      .mock.calls.map(([{ templateId }]) => templateId);
+    expect(new Set(savedIds).size).toBe(2);
+    expect(saving.visited[0]).toContain(savedIds[1]);
+    expectNoFailure();
+    cleanup();
+
+    vi.mocked(getSharedChannelTemplate).mockResolvedValue(ok(sharedTemplate));
+    const importing = await open(`${PATH}?share=K7M2QX9R4TBN`);
+    vi.mocked(importSharedTemplateAction)
+      .mockResolvedValueOnce(err(taken))
+      .mockResolvedValueOnce(ok(undefined));
+    await importing.user.click(
+      await screen.findByRole('button', { name: '自分のテンプレートに追加' }),
+    );
+    await waitFor(() => expect(importing.visited).toHaveLength(1));
+    const copyIds = vi
+      .mocked(importSharedTemplateAction)
+      .mock.calls.map(([, id]) => id);
+    expect(new Set(copyIds).size).toBe(2);
+    expect(importing.visited[0]).toContain(copyIds[1]);
+    expectNoFailure();
+  });
+
+  it('ID を振り直したあとに返事が届かなければ、もう一度押したときも振り直した ID で送る', async () => {
+    const taken = { message: '保存できませんでした', isIdTaken: true as const };
+    const saving = await open(`${PATH}?from=blank`);
+    await setText(saving.user, templateName(), '新しい卓');
+    vi.mocked(saveChannelTemplateAction).mockResolvedValueOnce(err(taken));
+    neverReach(saveChannelTemplateAction);
+    await saving.user.click(save());
+    await waitFor(() => expect(status()).toHaveTextContent(/確認できません/));
+    await idle(save());
+    await saving.user.click(save());
+    await waitFor(() => expect(saving.visited).toHaveLength(1));
+    const savedIds = vi
+      .mocked(saveChannelTemplateAction)
+      .mock.calls.map(([{ templateId }]) => templateId);
+    expect(savedIds).toHaveLength(ATTEMPTS + 2);
+    expect(new Set(savedIds.slice(1)).size).toBe(1);
+    expect(savedIds[0]).not.toBe(savedIds[1]);
+    cleanup();
+
+    vi.mocked(getSharedChannelTemplate).mockResolvedValue(ok(sharedTemplate));
+    const importing = await open(`${PATH}?share=K7M2QX9R4TBN`);
+    const add = async () => {
+      const target = await screen.findByRole('button', {
+        name: '自分のテンプレートに追加',
+      });
+      await idle(target);
+      await importing.user.click(target);
+    };
+    vi.mocked(importSharedTemplateAction).mockResolvedValueOnce(err(taken));
+    neverReach(importSharedTemplateAction);
+    await add();
+    await screen.findByText(/確認できませんでした/);
+    vi.mocked(importSharedTemplateAction).mockResolvedValueOnce(ok(undefined));
+    await add();
+    await waitFor(() => expect(importing.visited).toHaveLength(1));
+    const copyIds = vi
+      .mocked(importSharedTemplateAction)
+      .mock.calls.map(([, id]) => id);
+    expect(copyIds).toHaveLength(ATTEMPTS + 2);
+    expect(new Set(copyIds.slice(1)).size).toBe(1);
+    expect(copyIds[0]).not.toBe(copyIds[1]);
+  });
+
+  it(
+    '保存できていたのに結果が分からなかったあと、直してもう一度保存すると、食い違いにせず直した内容を保存する',
+    { meta: { criteria: ['profile.channel-templates.error.resend-edited'] } },
+    async () => {
+      // 実際と同じく、読み込んだ版と違えば断り、内容まで同じなら成功にする
+      let version = 0;
+      vi.mocked(saveChannelTemplateAction).mockImplementation(
+        async ({ templateId, updatedAt }, values) => {
+          const latest = stored.find((item) => item.templateId === templateId);
+          if (latest && latest.updatedAt !== updatedAt) {
+            const { name, channels } = latest;
+            return equals({ name, channels }, values)
+              ? ok({ updatedAt: latest.updatedAt })
+              : err({ message: '別の画面で変更されました', latest });
+          }
+          version += 1;
+          const saved = {
+            ...values,
+            templateId,
+            updatedAt: `2027-01-01T00:00:0${version}+00:00`,
+            shareId: null,
+          };
+          stored = [
+            saved,
+            ...stored.filter((item) => item.templateId !== templateId),
+          ];
+          return ok({ updatedAt: saved.updatedAt });
+        },
+      );
+      for (const url of [templateUrl(mysteryTemplate), `${PATH}?from=blank`]) {
+        const { user } = await open(url);
+        await setText(user, templateName(), '1回目');
+        loseAnswers(saveChannelTemplateAction, ATTEMPTS);
+        await user.click(save());
+        await waitFor(() =>
+          expect(status()).toHaveTextContent(/確認できません/),
+        );
+        await idle(save());
+
+        await setText(user, templateName(), '2回目');
+        await user.click(save());
+        await waitFor(() => expect(status()).toHaveTextContent(SAVED));
+        expect(stored.map(({ name }) => name)).toContain('2回目');
+        expect(stored.map(({ name }) => name)).not.toContain('1回目');
+        cleanup();
+      }
+    },
+  );
 });

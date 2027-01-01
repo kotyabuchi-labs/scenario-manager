@@ -346,15 +346,6 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
-        "ownerId": "function:src/app/(main)/scenarios/[id]/_components/ScenarioDetailPanel/ScenarioDetailPanelPreview.tsx#ScenarioDetailPanelPreview",
-        "syntaxHash": "6d98682402bdbcd94c4e43a7474d74fa7e510b8c59654e8e7c88e6906ce5da14",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "source-diagnostic",
-      "code": "UNRESOLVED_CALL",
-      "anchor": {
         "ownerId": "function:src/app/(main)/scenarios/_components/ScenarioCompactPane/ScenarioCompactPane.tsx#ScenarioCompactPane",
         "syntaxHash": "2f27455691839bcdcfa30a9c64f1d926f7e54ccb2110eaf8669e04c928868e6e",
         "occurrence": 0
@@ -751,6 +742,24 @@
       "category": "source-diagnostic",
       "code": "UNRESOLVED_CALL",
       "anchor": {
+        "ownerId": "function:src/app/(main)/settings/channel-templates/_components/useSaveTemplate.ts#useSaveTemplate/save",
+        "syntaxHash": "0a0291056b02fd4c9b8d2c22a501afe5a51acece8b8869985ad85786150aa625",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/app/(main)/settings/channel-templates/_components/useSaveTemplate.ts#useSaveTemplate/save",
+        "syntaxHash": "97125ce862f5b47db821f7e00dbafe35b965c85ec6350266498f3715506e02a7",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
         "ownerId": "function:src/app/api/sessions/search/route.ts#GET",
         "syntaxHash": "6d61687396d0cdc0fd0f53da822e5acff2af41de3908f638e43460949649a032",
         "occurrence": 0
@@ -1086,6 +1095,15 @@
       "anchor": {
         "ownerId": "function:src/hooks/useFormDraft.ts#useFormDraft",
         "syntaxHash": "ea6b52d68657a67484c914e78b40e7fc05d2f8384dfab36374a33358ab1cf59b",
+        "occurrence": 0
+      }
+    },
+    {
+      "category": "source-diagnostic",
+      "code": "UNRESOLVED_CALL",
+      "anchor": {
+        "ownerId": "function:src/lib/confirmSave.ts#confirmSave",
+        "syntaxHash": "02098b3eea974d1c456c924a6d34717b444711106a8b3866ad449bbf1764c7e0",
         "occurrence": 0
       }
     },

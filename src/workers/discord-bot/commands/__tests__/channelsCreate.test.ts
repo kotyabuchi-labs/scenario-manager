@@ -6,7 +6,9 @@ import {
 } from 'discord-api-types/v10';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SUBREQUEST_LIMIT } from '../../__tests__/fakeBotWorld';
 import { routeInteraction } from '../../interactions';
+import { LARGEST_TEMPLATE } from './largestTemplate';
 
 import { waitUntil } from 'cloudflare:workers';
 
@@ -22,8 +24,6 @@ const env = {
   SUPABASE_URL: 'https://db.example.test',
   SUPABASE_SERVICE_ROLE_KEY: 'key',
 } as DiscordBotEnv;
-/** Workers の無料プランで、1回の処理が外部を呼べる回数 */
-const SUBREQUEST_LIMIT = 50;
 const SESSION = '01J00000000000000000000001';
 const GM = '01J00000000000000000000002';
 const TEMPLATE = '01J00000000000000000000003';
@@ -38,30 +38,14 @@ const SPECTATORS = Array.from({ length: 4 }, (_, index) => ({
   discord_account_id: `30000000000000001${index}`,
 }));
 
-/** 8人のセッションで、作れる上限の25個になるテンプレート */
-const LARGEST_TEMPLATE = [
-  ...['PC', 'HO', '個別'].map((name) => ({
-    name,
-    kind: 'text',
-    audience: 'per_player',
-    readOnly: false,
-    slots: [],
-  })),
-  {
-    name: '一般',
-    kind: 'text',
-    audience: 'players',
-    readOnly: false,
-    slots: [],
-  },
-];
-
 type Call = { method: string; url: URL; body: string };
 type Handler = (call: Call) => Response | null;
 
 let calls: Call[];
 let replies: string[];
 let createdNames: string[];
+/** セッションに選ばれている構成。標準なら null */
+let sessionTemplate: unknown;
 
 const memberRow = (type: string) => (user: { user_id: string }) => ({
   user_id: user.user_id,
@@ -92,6 +76,7 @@ const respondDb = (
         max_participant_count: 8,
         remaining_seat_count: 0,
         game_schedule_time_blocks: [{ start_at: '2026-12-19T11:00:00Z' }],
+        session_channel_templates: sessionTemplate,
       },
     ]);
   }
@@ -107,7 +92,9 @@ const respondDb = (
           {
             discord_account_id: GM_DISCORD,
             discord_channel_templates:
-              templateChannels === null ? [] : [{ channels: templateChannels }],
+              templateChannels === null
+                ? []
+                : [{ name: '自分の構成', channels: templateChannels }],
           },
         ]
       : [
@@ -183,6 +170,7 @@ beforeEach(() => {
   calls = [];
   replies = [];
   createdNames = [];
+  sessionTemplate = null;
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -225,24 +213,63 @@ describe('/channels での作成', () => {
         : null;
     });
     expect(createdNames).toHaveLength(26);
-    expect(replies).toEqual([expect.stringContaining('時間をおいて')]);
+    expect(replies).toEqual([
+      expect.stringContaining('チャンネルを作成できませんでした'),
+    ]);
     expect(calls.length).toBeLessThanOrEqual(SUBREQUEST_LIMIT);
   });
 
+  it('テンプレートを選ばず、セッションの構成も選ばれていなければ、標準の構成で作る', async () => {
+    await run(undefined, null);
+    expect(createdNames).toEqual([
+      '[12/19]卓A',
+      '一般',
+      '共通情報',
+      ...PLAYERS.map((_, index) => `PC${index + 1}`),
+      '観戦',
+      '解説',
+      '全体会議',
+      '密談場所1',
+    ]);
+  });
+
   it(
-    'テンプレートを選ばなければ、標準の構成で作る',
-    { meta: { criteria: ['discord.channels.select.default'] } },
+    '使ったテンプレートの名前を返信する',
+    { meta: { criteria: ['sessions.channel-template.discord.reply-name'] } },
     async () => {
       await run(undefined, null);
-      expect(createdNames).toEqual([
-        '[12/19]卓A',
-        '一般',
-        '共通情報',
-        ...PLAYERS.map((_, index) => `PC${index + 1}`),
-        '観戦',
-        '解説',
-        '全体会議',
-        '密談場所1',
+      expect(replies.at(-1)).toContain('テンプレート: 標準\n');
+
+      await run(TEMPLATE, LARGEST_TEMPLATE);
+      expect(replies.at(-1)).toContain('テンプレート: 自分の構成\n');
+
+      sessionTemplate = {
+        preset_id: null,
+        template_id: TEMPLATE,
+        discord_channel_templates: {
+          name: 'ほかの主催者の構成',
+          channels: LARGEST_TEMPLATE,
+        },
+      };
+      await run(undefined, null);
+      expect(replies.at(-1)).toContain('テンプレート: ほかの主催者の構成\n');
+    },
+  );
+
+  it(
+    'セッションに選ばれている構成を読み込めなければ、標準の構成で代わりに作らず、作成できなかったことを知らせる',
+    {
+      meta: { criteria: ['sessions.channel-template.error.no-fallback-reply'] },
+    },
+    async () => {
+      await run(undefined, null, ({ url }) =>
+        url.searchParams.get('select')?.includes('session_channel_templates')
+          ? Response.json({ message: 'down' }, { status: 500 })
+          : null,
+      );
+      expect(createdNames).toEqual([]);
+      expect(replies).toEqual([
+        'Discord またはサーバーと通信できず、チャンネルを作成できませんでした。',
       ]);
     },
   );
@@ -260,8 +287,8 @@ describe('/channels での作成', () => {
   );
 
   it(
-    'テンプレートを読み込めなければ、標準の構成で代わりに作らず、時間をおくように促す',
-    { meta: { criteria: ['discord.channels.error.template-load'] } },
+    'テンプレートを読み込めなければ、標準の構成で代わりに作らず、作成できなかったことを知らせる',
+    { meta: { criteria: ['discord.channels.error.template-load-reply'] } },
     async () => {
       await run(TEMPLATE, LARGEST_TEMPLATE, ({ url }) =>
         url.searchParams.get('select')?.includes('discord_channel_templates')
@@ -270,7 +297,7 @@ describe('/channels での作成', () => {
       );
       expect(createdNames).toEqual([]);
       expect(replies).toEqual([
-        'Discord またはサーバーと通信できませんでした。時間をおいてもう一度お試しください。',
+        'Discord またはサーバーと通信できず、チャンネルを作成できませんでした。',
       ]);
     },
   );

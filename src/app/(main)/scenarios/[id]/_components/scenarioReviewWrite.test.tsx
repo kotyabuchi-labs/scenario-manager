@@ -35,16 +35,16 @@ vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
+  useRouter: () => ({ refresh: vi.fn() }),
 }));
 
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
 vi.setConfig({ testTimeout: 20_000 });
 
 const VIEWER = { userId: 'viewer', nickname: 'わたし', avatar: null };
-const SAVE_ERROR =
-  'レビューを保存できませんでした。時間をおいてもう一度お試しください。';
+const SAVE_ERROR = 'レビューを保存できませんでした';
 const SAVE_UNKNOWN =
-  'レビューを保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。';
+  'サーバーに接続できず、レビューを保存できたか確認できませんでした';
 const VIEWER_FAILURES: SaveFailure[] = [
   { reason: 'unavailable', message: '利用者を確認できませんでした' },
   { reason: 'unregistered', message: 'プロフィールの登録をお願いします' },
@@ -102,9 +102,10 @@ const open = ({ reviews = [others], ...props }: OpenOptions = {}) => {
           hasOwnReview={reviews.includes(own)}
           now="2026-12-01T00:00:00.000Z"
           onSetFavorite={async () => ok(undefined)}
-          onTogglePlayed={async () => ok(undefined)}
+          onSetPlayed={async () => ok(undefined)}
           sessions={[]}
           videos={[]}
+          registrableSessions={[]}
           reviewPage={reviewPageOf(reviews)}
           isLoggedIn={isLoggedIn}
           {...(isLoggedIn ? { currentUserId: VIEWER.userId } : {})}
@@ -128,7 +129,18 @@ const hold = <Args extends unknown[]>(
     succeed: () => act(async () => response.resolve(ok(undefined))),
     fail: (error: SaveFailure = { message: SAVE_ERROR }) =>
       act(async () => response.resolve(err(error))),
-    disconnect: () => act(async () => response.reject(new Error('network'))),
+    /** 裏で送り直しても、応答を受け取れない */
+    disconnect: () =>
+      act(async () => {
+        vi.mocked(action).mockRejectedValue(new Error('network'));
+        response.reject(new Error('network'));
+      }),
+    /** 応答は受け取れなかったが、裏で送り直したら結果が届く */
+    answerOnResend: (result: Result<void, SaveFailure>) =>
+      act(async () => {
+        vi.mocked(action).mockResolvedValueOnce(result);
+        response.reject(new Error('network'));
+      }),
   };
 };
 
@@ -147,6 +159,11 @@ const writeButton = () =>
 const press = async (user: User, name: string) =>
   user.click(await screen.findByRole('button', { name }));
 const form = (name = 'レビューを書く') => screen.findByRole('dialog', { name });
+/** 開き直したフォームの知らせ。閉じかけの前のフォームをつかまないよう、フォームから探し直す */
+const formAlert = (name = 'レビューを書く') =>
+  waitFor(() =>
+    within(screen.getByRole('dialog', { name })).getByRole('alert'),
+  );
 const closed = (role: 'dialog' | 'alertdialog' = 'dialog') =>
   waitFor(() => expect(screen.queryByRole(role)).toBeNull());
 const openComment = () => screen.getByRole('textbox', { name: /公開コメント/ });
@@ -174,6 +191,9 @@ const WRITTEN = {
   spoilerComment: '結末がよい',
 };
 const expectFilled = async (name?: string) => {
+  // 送信が終わって一覧が元に戻るのを先に待つ。先にフォームを探すと、閉じかけの前のフォームをつかむ。
+  // 戻るまでは、続けて送ることもできない
+  await waitFor(() => expect(comments()).not.toContain('よかった'));
   await form(name);
   await waitFor(() => expect(star(4)).toBeChecked());
   expect(openComment()).toHaveValue('よかった');
@@ -452,8 +472,8 @@ describe('レビューの投稿', () => {
     {
       meta: {
         criteria: [
-          'scenarios.review.error.save-failed',
-          'scenarios.review.error.played-post-failed',
+          'scenarios.review.error.save-failed-message',
+          'scenarios.review.error.played-post-failed-message',
           'scenarios.review.a11y.form-errors#save-failure',
         ],
         commonEvidence: [
@@ -472,9 +492,7 @@ describe('レビューの投稿', () => {
         await response.fail();
 
         await expectFilled();
-        expect(
-          await within(await form()).findByRole('alert'),
-        ).toHaveTextContent(SAVE_ERROR);
+        expect(await formAlert()).toHaveTextContent(SAVE_ERROR);
         await waitFor(() => expect(comments()).toEqual(['人の感想']));
         expect(count()).toBe('1件');
         expect(playedButton()).toHaveAttribute(
@@ -493,10 +511,10 @@ describe('レビューの投稿', () => {
   );
 
   it(
-    '応答を受け取れなかったときは、保存できたか確認できないことと確かめ方を、入力を保ったフォームで知らせる',
+    '裏で送り直しても応答を受け取れなかったときは、保存できたか確認できないことを、入力を保ったフォームで知らせる',
     {
       meta: {
-        criteria: ['scenarios.review.error.save-unknown'],
+        criteria: ['scenarios.review.error.save-no-answer'],
         commonEvidence: [
           'review-submit-unknown',
           'review-post-played-unknown',
@@ -512,9 +530,15 @@ describe('レビューの投稿', () => {
         await send(user, buttons);
         await response.disconnect();
         await expectFilled();
-        const alert = await within(await form()).findByRole('alert');
+        const alert = await formAlert();
         expect(alert).toHaveTextContent(SAVE_UNKNOWN);
         expect(alert).not.toHaveTextContent('network');
+
+        const retried = hold(createReviewAction);
+        await send(user, buttons);
+        await retried.succeed();
+        await closed();
+        expect(comments()).toContain('よかった');
         unmount();
       }
     },
@@ -540,9 +564,7 @@ describe('レビューの投稿', () => {
           await send(user, buttons);
           await response.fail(failure);
           await expectFilled();
-          expect(
-            await within(await form()).findByRole('alert'),
-          ).toHaveTextContent(failure.message);
+          expect(await formAlert()).toHaveTextContent(failure.message);
           expect(screen.queryByText(/ログインが切れた/)).toBeNull();
         }
         unmount();
@@ -559,7 +581,7 @@ describe('レビューの投稿', () => {
       await fill(user);
       await press(user, '投稿する');
       await response.fail({ message: 'このシナリオのレビューは投稿済みです' });
-      expect(await within(await form()).findByRole('alert')).toHaveTextContent(
+      expect(await formAlert()).toHaveTextContent(
         'このシナリオのレビューは投稿済みです',
       );
     },
@@ -754,8 +776,8 @@ describe('自分のレビューの編集と削除', () => {
     {
       meta: {
         criteria: [
-          'scenarios.review.error.save-failed',
-          'scenarios.review.error.save-unknown',
+          'scenarios.review.error.save-failed-message',
+          'scenarios.review.error.save-no-answer',
         ],
         commonEvidence: ['review-submit-edit-failed'],
       },
@@ -775,14 +797,53 @@ describe('自分のレビューの編集と削除', () => {
         await press(user, '保存する');
         await waitFor(() => expect(comments()).toEqual(['直した感想']));
         await response[outcome]();
-        expect(
-          await within(await form('レビューを編集')).findByRole('alert'),
-        ).toHaveTextContent(message);
+        expect(await formAlert('レビューを編集')).toHaveTextContent(message);
         expect(openComment()).toHaveValue('直した感想');
         await waitFor(() => expect(comments()).toEqual(['前の感想']));
       }
     },
   );
+
+  it(
+    '投稿の応答が途切れても裏で送り直し、届いた応答のとおりに表示する。何度送っても同じ ID で送る',
+    { meta: { criteria: ['scenarios.review.error.answer-lost#save'] } },
+    async () => {
+      const { user } = open({ isPlayed: true });
+      await fill(user);
+      const first = hold(createReviewAction);
+      await press(user, '投稿する');
+      await first.answerOnResend(err({ message: SAVE_ERROR }));
+      await expectFilled();
+      expect(await formAlert()).toHaveTextContent(SAVE_ERROR);
+
+      const second = hold(createReviewAction);
+      await press(user, '投稿する');
+      await second.answerOnResend(ok(undefined));
+      // フォームは送った時点で閉じる。裏の送り直しが済むまで待ってから、失敗を知らせないことを確かめる
+      await waitFor(() => expect(createReviewAction).toHaveBeenCalledTimes(4));
+      await closed();
+      expect(screen.queryByText(/できませんでした/)).toBeNull();
+      const ids = vi
+        .mocked(createReviewAction)
+        .mock.calls.map(([{ userReviewId }]) => userReviewId);
+      expect(new Set(ids).size).toBe(1);
+    },
+  );
+
+  it('ID がほかのレビューと重なったら、新しい ID で1回やり直し、何も知らせない', async () => {
+    const { user } = open({ isPlayed: true });
+    vi.mocked(createReviewAction)
+      .mockResolvedValueOnce(err({ message: SAVE_ERROR, isIdTaken: true }))
+      .mockResolvedValue(ok(undefined));
+    await fill(user);
+    await press(user, '投稿する');
+    await closed();
+    await waitFor(() => expect(createReviewAction).toHaveBeenCalledTimes(2));
+    const [first, second] = vi.mocked(createReviewAction).mock.calls;
+    expect(second?.[0].userReviewId).not.toBe(first?.[0].userReviewId);
+    expect(second?.[1]).toEqual(first?.[1]);
+    expect(screen.queryByText(/できませんでした/)).toBeNull();
+  });
 
   const confirmDelete = async (user: User) => {
     await press(user, '自分のレビューを削除');
@@ -832,14 +893,57 @@ describe('自分のレビューの編集と削除', () => {
         ).toHaveFocus(),
       );
       await response.succeed();
-      expect(deleteReviewAction).toHaveBeenCalledExactlyOnceWith({
-        scenarioId: scenarioFixture.scenarioId,
-        userReviewId: 'r-own',
-      });
+      expect(deleteReviewAction).toHaveBeenCalledExactlyOnceWith(
+        { scenarioId: scenarioFixture.scenarioId, userReviewId: 'r-own' },
+        false,
+      );
       expect(comments()).toEqual(['人の感想', '古い感想']);
       await press(user, 'レビューを書く');
       await form();
       expect(openComment()).toHaveValue('');
+    },
+  );
+
+  it(
+    '削除の応答が途切れたら送り直しと伝えて裏で送り、分からないままなら、次の削除も送り直しとして送る',
+    { meta: { criteria: ['scenarios.review.error.answer-lost#delete'] } },
+    async () => {
+      const target = {
+        scenarioId: scenarioFixture.scenarioId,
+        userReviewId: 'r-own',
+      };
+      const pressDelete = async (user: User) => {
+        const dialog = await confirmDelete(user);
+        await user.click(dialog.getByRole('button', { name: '削除する' }));
+      };
+      const { user: another, unmount } = open({ reviews: [own] });
+      const confirmed = hold(deleteReviewAction);
+      await pressDelete(another);
+      await confirmed.answerOnResend(ok(undefined));
+      await waitFor(() => expect(deleteReviewAction).toHaveBeenCalledTimes(2));
+      expect(comments()).toEqual([]);
+      expect(screen.queryByText(/できませんでした/)).toBeNull();
+      unmount();
+      vi.mocked(deleteReviewAction).mockReset();
+
+      const { user } = open({ reviews: [own] });
+      const first = hold(deleteReviewAction);
+      await pressDelete(user);
+      await first.disconnect();
+      await screen.findByText(/レビューを削除できたか確認できませんでした/);
+      await waitFor(() => expect(comments()).toEqual(['前の感想']));
+      expect(vi.mocked(deleteReviewAction).mock.calls).toEqual([
+        [target, false],
+        [target, true],
+        [target, true],
+      ]);
+
+      const second = hold(deleteReviewAction);
+      await pressDelete(user);
+      await second.succeed();
+      expect(deleteReviewAction).toHaveBeenLastCalledWith(target, true);
+      expect(comments()).toEqual([]);
+      expect(screen.queryByText(/できませんでした/)).toBeNull();
     },
   );
 
@@ -849,7 +953,7 @@ describe('自分のレビューの編集と削除', () => {
       meta: {
         criteria: [
           'scenarios.review.error.delete-failed',
-          'scenarios.review.error.delete-unknown',
+          'scenarios.review.error.delete-no-answer',
         ],
         commonEvidence: ['review-delete-failed'],
       },
@@ -860,7 +964,7 @@ describe('自分のレビューの編集と削除', () => {
         ['fail', 'レビューを削除できませんでした'],
         [
           'disconnect',
-          'レビューを削除できたか確認できませんでした。ページを再読み込みして確かめてください',
+          'サーバーに接続できず、レビューを削除できたか確認できませんでした',
         ],
       ] as const) {
         const response = hold(deleteReviewAction);

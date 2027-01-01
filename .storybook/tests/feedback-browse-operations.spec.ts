@@ -4,6 +4,7 @@ import {
   authorFeedback,
   exampleFeedback,
 } from '../../src/app/(main)/feedback/__mocks__/feedbackMocks';
+import { finishMockActions, pauseMockActions } from './pauseMockActions';
 
 import type { Locator, Page } from '@playwright/test';
 
@@ -75,9 +76,12 @@ test(
         .getByRole('button', { name: '投票する', exact: true });
       await expect(vote).toHaveAttribute('aria-pressed', 'false');
       await expect(vote).toHaveText(String(exampleFeedback.voteCount));
+      // Story では、投票済みの表示は送信中だけ出る
+      await pauseMockActions(page);
       await vote.click();
       await expect(vote).toHaveAttribute('aria-pressed', 'true');
       await expect(vote).toHaveText(String(exampleFeedback.voteCount + 1));
+      await finishMockActions(page);
     });
 
     await test.step('並び替えを新着順にすると、いちばん新しい投稿が先頭になる', async () => {

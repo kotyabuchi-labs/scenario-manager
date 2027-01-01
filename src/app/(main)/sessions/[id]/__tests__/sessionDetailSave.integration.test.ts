@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { describe, expect, test, vi } from 'vitest';
 
 import {
@@ -35,6 +36,7 @@ import type { Result } from '@/types/result';
 import type { SessionBasicInfoValues } from '../schema';
 
 const NAME = '卓';
+const OTHER_NAME = '別の卓';
 const STALE_MESSAGE =
   'ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください';
 
@@ -64,6 +66,11 @@ describe.sequential('セッション詳細の保存', () => {
               participants: [KEEPER, PLAYER],
               links: ['変えるリンク', '消すリンク'],
             },
+            {
+              session_name: OTHER_NAME,
+              participants: [KEEPER],
+              links: ['別の卓のリンク'],
+            },
           ],
           async (fixture, evidence) => {
             const { sessionId, read, as } = sessionReader(fixture, NAME);
@@ -75,8 +82,8 @@ describe.sequential('セッション詳細の保存', () => {
               return link.link_id;
             };
             /** 成功と、詳細と一覧の再検証を確かめる。 */
-            const save = async <T extends { success: boolean }>(
-              operation: () => Promise<T>,
+            const save = async (
+              operation: () => Promise<{ success: boolean }>,
             ) => {
               vi.mocked(revalidatePath).mockClear();
               const result = await as(variant, operation);
@@ -84,7 +91,6 @@ describe.sequential('セッション詳細の保存', () => {
               expect(vi.mocked(revalidatePath).mock.calls).toEqual(
                 sessionRevalidationCalls(sessionId),
               );
-              return result;
             };
 
             const info = {
@@ -102,6 +108,15 @@ describe.sequential('セッション詳細の保存', () => {
                 info,
               ),
             );
+            // 応答が届かずに送り直したときは、済んでいれば成功にする
+            await save(() =>
+              updateBasicInfoAction(
+                sessionId,
+                initial.session.updated_at,
+                info,
+                true,
+              ),
+            );
             await save(() => updateMemoAction(sessionId, '変えたメモ'));
             const edited = {
               linkId: linkIdOf('変えるリンク'),
@@ -109,7 +124,7 @@ describe.sequential('セッション詳細の保存', () => {
               url: 'https://example.com/edited',
               label: '変えたリンク',
             } as const;
-            await save(() => upsertLinkAction(sessionId, edited));
+            await save(() => upsertLinkAction(sessionId, edited, null));
             await save(() =>
               deleteLinkAction(linkIdOf('消すリンク'), sessionId),
             );
@@ -118,17 +133,28 @@ describe.sequential('セッション詳細の保存', () => {
               url: 'https://example.com/added',
               label: '足したリンク',
             } as const;
-            const created = await save(() =>
-              upsertLinkAction(sessionId, added),
-            );
-            if (!created.success) throw new Error('リンクを足せていません。');
+            const addedId = ulid();
             const resource = {
               kind: 'session_links',
-              id: created.data.linkId,
+              id: addedId,
               sessionId,
             } as const;
             await journal.reserve(resource);
+            await save(() => upsertLinkAction(sessionId, added, addedId));
             await journal.record(resource);
+            // 応答が届かずに同じ ID で送り直しても、1件だけ足す
+            await save(() => upsertLinkAction(sessionId, added, addedId));
+            // 別のセッションのリンクと同じ ID なら、ID の重なりとして断り、そのリンクは変えない
+            const other = sessionReader(fixture, OTHER_NAME);
+            const otherBefore = (await other.read()).links;
+            const takenId = otherBefore[0]?.link_id;
+            if (isNil(takenId)) throw new Error('リンクを作っていません。');
+            expect(
+              await as(variant, () =>
+                upsertLinkAction(sessionId, added, takenId),
+              ),
+            ).toMatchObject({ success: false, error: { isIdTaken: true } });
+            expect((await other.read()).links).toEqual(otherBefore);
 
             const { scenarioId: _, ...shownInfo } = info;
             expect(await as(variant, () => loadView(sessionId))).toMatchObject({
@@ -202,7 +228,8 @@ describe.sequential('セッション詳細の保存', () => {
               }),
             );
             expect(result.success).toBe(true);
-            expect(await read()).toEqual({
+            const completed = await read();
+            expect(completed).toEqual({
               ...initial,
               session: {
                 ...initial.session,
@@ -215,6 +242,22 @@ describe.sequential('セッション詳細の保存', () => {
             expect(vi.mocked(revalidatePath).mock.calls).toEqual(
               sessionRevalidationCalls(sessionId),
             );
+            // 応答が届かずに送り直したときは、同じメモなら成功にし、違うメモなら断る
+            for (const { sent, success } of [
+              { sent: note, success: true },
+              { sent: '違うメモ', success: false },
+            ])
+              expect(
+                await as(variant, () =>
+                  completeSessionAction(
+                    sessionId,
+                    initial.session.updated_at,
+                    { note: sent },
+                    true,
+                  ),
+                ),
+              ).toMatchObject({ success });
+            expect(await read()).toEqual(completed);
             completeIntegrationCheck(
               evidence,
               DETAIL_ACTIONS.complete,
@@ -496,26 +539,40 @@ describe.sequential('セッション詳細の保存', () => {
           vi.mocked(revalidatePath).mockClear();
 
           const operations = {
-            info: (updatedAt: string) =>
-              updateBasicInfoAction(sessionId, updatedAt, {
-                ...basicInfoOf(opened),
-                sessionName: '後から変えた名前',
-              }),
-            phase: (updatedAt: string) =>
-              updateSessionPhaseAction(sessionId, 'CANCELLED', updatedAt),
-            complete: (updatedAt: string) =>
-              completeSessionAction(sessionId, updatedAt, {}),
+            info: (updatedAt: string, isResend = false) =>
+              updateBasicInfoAction(
+                sessionId,
+                updatedAt,
+                { ...basicInfoOf(opened), sessionName: '後から変えた名前' },
+                isResend,
+              ),
+            phase: (updatedAt: string, isResend = false) =>
+              updateSessionPhaseAction(
+                sessionId,
+                'CANCELLED',
+                updatedAt,
+                isResend,
+              ),
+            complete: (updatedAt: string, isResend = false) =>
+              completeSessionAction(sessionId, updatedAt, {}, isResend),
           };
-          for (const [name, operation] of Object.entries(operations)) {
-            const result = await as('keeper-only', () =>
-              operation(opened.updated_at),
-            );
-            expect(result, name).toEqual({
-              success: false,
-              error: { message: STALE_MESSAGE },
-            });
-            expect(await read(), name).toEqual(current);
-          }
+          // 送り直しでも、前に送った分が済んでいなければ同じく断る
+          for (const isResend of [false, true])
+            for (const [name, operation] of Object.entries(operations)) {
+              const result = await as('keeper-only', () =>
+                operation(opened.updated_at, isResend),
+              );
+              expect(result, name).toEqual({
+                success: false,
+                error: {
+                  message:
+                    name === 'info'
+                      ? 'ほかの人が先に編集したため、基本情報を保存できませんでした'
+                      : STALE_MESSAGE,
+                },
+              });
+              expect(await read(), name).toEqual(current);
+            }
           expect(revalidatePath).not.toHaveBeenCalled();
 
           // 開き直したあとの更新日時なら受け付ける。
@@ -631,10 +688,14 @@ describe.sequential('セッション詳細の保存', () => {
             {
               message: 'http:// または https:// で始まるURLを入力してください',
               attempt: () =>
-                upsertLinkAction(sessionId, {
-                  ...editedLink,
-                  url: 'ftp://example.com',
-                }),
+                upsertLinkAction(
+                  sessionId,
+                  {
+                    ...editedLink,
+                    url: 'ftp://example.com',
+                  },
+                  null,
+                ),
             },
             {
               message: '完了メモは1000文字以内で入力してください',

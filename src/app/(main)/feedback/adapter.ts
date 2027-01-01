@@ -1,16 +1,18 @@
 import { isNil } from 'ramda';
-import { ulid } from 'ulid';
+import { z } from 'zod';
 
 import {
   COMMENT_LIMIT_MESSAGE,
   COMMENTS_PER_HOUR,
+  DUPLICATE_POST_MESSAGE,
   POST_LIMIT_MESSAGE,
   POSTS_PER_DAY,
 } from './limits';
 import { VOTE_CLOSED_MESSAGE } from './messages';
 
 import { extractValues, FeedbackCategories, FeedbackStatuses } from '@/db/enum';
-import { userFacingError } from '@/lib/actionFailure';
+import { isUniqueViolation } from '@/db/helpers';
+import { idTakenError, userFacingError } from '@/lib/actionFailure';
 import { fromEpochMs, getTokyoDayStart } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { getTokyoDate } from '@/lib/sessionSchedule';
@@ -373,48 +375,23 @@ export const getFeedbackModerationInfo = async (
 const toVoteError = ({ code, message }: PostgrestError) =>
   code === '42501' ? userFacingError(VOTE_CLOSED_MESSAGE) : new Error(message);
 
-/**
- * 投票をトグルする
- */
-export const toggleFeedbackVote = async (
+/** 投票しているかどうかを、送られた状態にする。既にその状態なら何も変わらない。 */
+export const setFeedbackVote = async (
   feedbackId: string,
   userId: string,
-): Promise<Result<boolean>> => {
+  hasVoted: boolean,
+): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
-
-    // 既存の投票を確認
-    const { data: existing } = await supabase
-      .from('feedback_votes')
-      .select('feedback_id')
-      .eq('feedback_id', feedbackId)
-      .eq('user_id', userId)
-      .maybeSingle();
-
-    if (!isNil(existing)) {
-      // 投票取り消し
-      const { error } = await supabase
-        .from('feedback_votes')
-        .delete()
-        .eq('feedback_id', feedbackId)
-        .eq('user_id', userId);
-
-      if (error) {
-        return err(toVoteError(error));
-      }
-      return ok(false);
-    }
-
-    // 投票追加
-    const { error } = await supabase.from('feedback_votes').insert({
-      feedback_id: feedbackId,
-      user_id: userId,
-    });
-
-    if (error) {
-      return err(toVoteError(error));
-    }
-    return ok(true);
+    const votes = supabase.from('feedback_votes');
+    const vote = { feedback_id: feedbackId, user_id: userId };
+    const { error } = await (hasVoted
+      ? votes.upsert(vote, {
+          onConflict: 'feedback_id,user_id',
+          ignoreDuplicates: true,
+        })
+      : votes.delete().match(vote));
+    return isNil(error) ? ok(undefined) : err(toVoteError(error));
   } catch (e) {
     return err(
       e instanceof Error ? e : new Error('投票を処理できませんでした'),
@@ -422,18 +399,40 @@ export const toggleFeedbackVote = async (
   }
 };
 
+/** コメントを書いた利用者の ID を調べる。コメントが無ければ null を返す。 */
+export const getCommentAuthorId = async (
+  commentId: string,
+): Promise<Result<string | null>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('feedback_comments')
+      .select('user_id')
+      .eq('comment_id', commentId)
+      .maybeSingle();
+    return isNil(error)
+      ? ok(data?.user_id ?? null)
+      : err(new Error(error.message));
+  } catch (e) {
+    return err(
+      e instanceof Error ? e : new Error('コメントを確認できませんでした'),
+    );
+  }
+};
+
 /**
- * コメントを作成する
+ * コメントを作成する。
+ * 同じ ID の本人のコメントがあれば、応答が途切れて送り直されたものなので、作成済みとして成功にする。
  */
 export const createFeedbackComment = async (
+  commentId: string,
   feedbackId: string,
   userId: string,
   content: string,
   isOfficial: boolean,
-): Promise<Result<{ commentId: string }>> => {
+): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
-    const commentId = ulid();
 
     const { error } = await supabase.from('feedback_comments').insert({
       comment_id: commentId,
@@ -443,14 +442,18 @@ export const createFeedbackComment = async (
       is_official: isOfficial,
     });
 
-    if (error) {
-      if (isLimitExceeded(error)) {
-        return err(userFacingError(COMMENT_LIMIT_MESSAGE));
-      }
+    if (isNil(error)) return ok(undefined);
+    const isIdTaken = isUniqueViolation(error, 'feedback_comments_pkey');
+    if (!isIdTaken && !isLimitExceeded(error))
       return err(new Error(error.message));
-    }
 
-    return ok({ commentId });
+    // 上限は行を足す前に数えるので、途切れた1回目で上限に達していると、ID の重なりより先に断られる
+    const author = await getCommentAuthorId(commentId);
+    if (!author.success) return author;
+    if (author.data === userId) return ok(undefined);
+    return err(
+      isIdTaken ? idTakenError() : userFacingError(COMMENT_LIMIT_MESSAGE),
+    );
   } catch (e) {
     return err(
       e instanceof Error ? e : new Error('コメントを作成できませんでした'),
@@ -592,18 +595,19 @@ export const deleteFeedback = async (
     const supabase = await createDbClient();
 
     // 投稿者本人 & ステータス NEW のみ削除可能
-    const { data: feedback } = await supabase
+    const { data: feedback, error: readError } = await supabase
       .from('feedbacks')
       .select('user_id, status, screenshot_url')
       .eq('feedback_id', feedbackId)
       .maybeSingle();
 
+    if (!isNil(readError)) return err(new Error(readError.message));
     if (isNil(feedback))
-      return err(new Error('フィードバックが見つかりません'));
+      return err(userFacingError('フィードバックが見つかりません'));
     if (feedback.user_id !== userId)
-      return err(new Error('削除権限がありません'));
+      return err(userFacingError('削除権限がありません'));
     if (feedback.status !== 'NEW')
-      return err(new Error('受付中のフィードバックのみ削除できます'));
+      return err(userFacingError('受付中のフィードバックのみ削除できます'));
 
     // 画像を先に消す。投稿を先に消すと、画像を消せなかったときに、残った画像をたどれなくなる
     const images = await deleteFeedbackImages(
@@ -634,18 +638,59 @@ export const deleteFeedback = async (
   }
 };
 
+/**
+ * 運営がフィードバックを削除し、理由と元の内容を記録に残す（状態と投稿者を問わない）。
+ */
+export const deleteFeedbackAsModerator = async (
+  feedbackId: string,
+  reason: string,
+): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data: feedback, error: readError } = await supabase
+      .from('feedbacks')
+      .select('screenshot_url')
+      .eq('feedback_id', feedbackId)
+      .maybeSingle();
+
+    if (!isNil(readError)) return err(new Error(readError.message));
+    if (isNil(feedback))
+      return err(userFacingError('フィードバックが見つかりません'));
+
+    // 画像を先に消す理由は deleteFeedback と同じ
+    const images = await deleteFeedbackImages(
+      collectImageKeys(feedbackId, feedback.screenshot_url),
+    );
+    if (!images.success) return images;
+
+    const { error } = await supabase.rpc('delete_feedback_as_moderator', {
+      p_feedback_id: feedbackId,
+      p_reason: reason,
+    });
+    return isNil(error) ? ok(undefined) : err(new Error(error.message));
+  } catch (e) {
+    return err(
+      e instanceof Error
+        ? e
+        : new Error('フィードバックを削除できませんでした'),
+    );
+  }
+};
+
 const NOT_EDITABLE_MESSAGE =
   '受付中または検討中のフィードバックのみ編集できます';
 /** 権限が足りないときの PostgreSQL のエラーコード */
 const INSUFFICIENT_PRIVILEGE = '42501';
 
 /**
- * フィードバックを更新する（投稿者本人 & ステータス NEW/TRIAGED のみ）
+ * フィードバックを更新する（投稿者本人 & ステータス NEW/TRIAGED のみ）。
+ * 応答が届かずに送り直したとき（isResend）は、編集できない状態に変わっていても、同じ内容が保存されていれば成功とする。
  */
 export const updateFeedback = async (
   feedbackId: string,
   userId: string,
   data: { category: string; title: string; description: string },
+  isResend: boolean,
 ): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
@@ -653,7 +698,7 @@ export const updateFeedback = async (
     // 投稿者本人 & ステータス NEW/TRIAGED のみ編集可能
     const { data: feedback } = await supabase
       .from('feedbacks')
-      .select('user_id, status')
+      .select('user_id, status, category, title, description')
       .eq('feedback_id', feedbackId)
       .maybeSingle();
 
@@ -661,6 +706,12 @@ export const updateFeedback = async (
       return err(userFacingError('フィードバックが見つかりません'));
     if (feedback.user_id !== userId)
       return err(userFacingError('編集権限がありません'));
+    // 途切れた1回目で保存できている。もう一度書くと、そのあと運営が変えた状態を NEW に戻してしまう
+    const isSaved =
+      feedback.category === data.category &&
+      feedback.title === data.title &&
+      feedback.description === data.description;
+    if (isResend && isSaved) return ok(undefined);
     if (feedback.status !== 'NEW' && feedback.status !== 'TRIAGED')
       return err(userFacingError(NOT_EDITABLE_MESSAGE));
 
@@ -688,26 +739,42 @@ export const updateFeedback = async (
     return err(
       e instanceof Error
         ? e
-        : new Error(
-            'フィードバックを更新できませんでした。時間をおいてもう一度お試しください。',
-          ),
+        : new Error('フィードバックを更新できませんでした'),
     );
   }
+};
+
+/** 直前の投稿とほぼ同じ内容の投稿を断るときの、DB のエラーコード */
+const DUPLICATE_POST = 'PT409';
+
+/** エラーの詳細に添えられた、直前の投稿 */
+const previousPostSchema = z
+  .string()
+  .transform((details) => JSON.parse(details))
+  .pipe(z.object({ feedbackId: z.string(), title: z.string() }));
+
+/** 直前の投稿とほぼ同じ内容で受け付けられなかったこと */
+export type DuplicatePost = {
+  message: string;
+  previousPost: z.infer<typeof previousPostSchema>;
 };
 
 /** 投稿と、付いていれば要素を、1つのトランザクションで保存する。 */
 export const createFeedback = async (
   args: Database['public']['Functions']['create_feedback']['Args'],
-): Promise<Result<void>> => {
+): Promise<Result<void, Error | DuplicatePost>> => {
   try {
     const supabase = await createDbClient();
     const { error } = await supabase.rpc('create_feedback', args);
     if (isNil(error)) return ok(undefined);
-    return err(
-      isLimitExceeded(error)
-        ? userFacingError(POST_LIMIT_MESSAGE)
-        : new Error(error.message),
-    );
+    if (isLimitExceeded(error)) return err(userFacingError(POST_LIMIT_MESSAGE));
+    if (error.code === DUPLICATE_POST) {
+      return err({
+        message: DUPLICATE_POST_MESSAGE,
+        previousPost: previousPostSchema.parse(error.details),
+      });
+    }
+    return err(new Error(error.message));
   } catch (e) {
     return err(
       e instanceof Error
@@ -717,18 +784,20 @@ export const createFeedback = async (
   }
 };
 
-/** 投稿が保存されているかを確かめる。 */
-export const isFeedbackSaved = async (
+/** 保存されている投稿の、投稿者とスクリーンショットを調べる。投稿が無ければ null を返す。 */
+export const getSavedFeedback = async (
   feedbackId: string,
-): Promise<Result<boolean>> => {
+): Promise<
+  Result<Pick<Tables<'feedbacks'>, 'user_id' | 'screenshot_url'> | null>
+> => {
   try {
     const supabase = await createDbClient();
     const { data, error } = await supabase
       .from('feedbacks')
-      .select('feedback_id')
+      .select('user_id, screenshot_url')
       .eq('feedback_id', feedbackId)
       .maybeSingle();
-    return isNil(error) ? ok(!isNil(data)) : err(new Error(error.message));
+    return isNil(error) ? ok(data) : err(new Error(error.message));
   } catch (e) {
     return err(
       e instanceof Error

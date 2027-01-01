@@ -4,12 +4,7 @@ import { resolveGrants, toWriteGrants } from './access';
 import { formatCategoryName } from './layout';
 
 import type { SessionViewers } from './access';
-import type {
-  ChannelAccess,
-  ChannelState,
-  Grant,
-  StoredChannel,
-} from './types';
+import type { ChannelState, Grant, GrantAccess, StoredChannel } from './types';
 
 /** 権限を付け外しする相手と場所。channel が null ならカテゴリ */
 type PermissionTarget = {
@@ -18,7 +13,7 @@ type PermissionTarget = {
 };
 /** Discord に対して行う操作（どれも1回の API 呼び出し） */
 type PermissionAction = PermissionTarget &
-  ({ kind: 'revoke' } | { kind: 'grant'; access: ChannelAccess });
+  ({ kind: 'revoke' } | { kind: 'grant'; access: GrantAccess });
 
 type SyncPlan = {
   actions: PermissionAction[];

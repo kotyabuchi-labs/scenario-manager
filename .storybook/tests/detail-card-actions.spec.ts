@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { pauseMockActions } from './pauseMockActions';
+import { finishMockActions, pauseMockActions } from './pauseMockActions';
 
 import type { Page } from '@playwright/test';
 
@@ -38,7 +38,7 @@ test(
       await save.click();
       await expect(save).toHaveAttribute('aria-disabled', 'true');
       await expect(save).toHaveText('保存中...');
-      await page.clock.resume();
+      await finishMockActions(page);
       await expect(admin.getByText('保存しました')).toBeVisible({
         timeout: 15_000,
       });

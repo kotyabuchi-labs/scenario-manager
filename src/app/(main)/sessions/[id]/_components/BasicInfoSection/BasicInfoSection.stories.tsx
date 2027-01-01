@@ -1,23 +1,29 @@
-import { fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { createScenarioSystem } from '../../../__mocks__/sessionMocks';
+import { BASIC_INFO_CONFLICT_MESSAGE } from '../../messages';
 import { BasicInfoSection } from './BasicInfoSection';
 
-import { ok } from '@/types/result';
+import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ParticipantWithUser, SessionDetail } from '../../../interface';
+import type { updateBasicInfoAction } from '../../actions';
 
 const meta = {
   title: 'Pages/Sessions/詳細/Components/BasicInfoSection',
   component: BasicInfoSection,
   tags: ['autodocs'],
-  args: { onUpdate: fn(async () => ok(undefined)) },
+  args: {
+    onUpdate: fn<typeof updateBasicInfoAction>(async () => ok(undefined)),
+  },
 } satisfies Meta<typeof BasicInfoSection>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
+
+const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
 
 const mockKeeper = {
   userId: '01HKEEPER00000000000000001',
@@ -166,6 +172,80 @@ export const Editing: Story = {
       within(canvasElement).getByRole('button', { name: '基本情報を編集' }),
     );
   },
+};
+
+const pressSave = async (canvasElement: HTMLElement) => {
+  const canvas = within(canvasElement);
+  await userEvent.click(canvas.getByRole('button', { name: '基本情報を編集' }));
+  await userEvent.click(canvas.getByRole('button', { name: '保存' }));
+  return canvas;
+};
+
+/** 開いている間に、もう1人の主催者が先に保存していた。 */
+export const Conflicted: Story = {
+  name: 'ほかの人が先に編集',
+  args: {
+    ...Default.args,
+    onUpdate: fn<typeof updateBasicInfoAction>(async () =>
+      err({ message: BASIC_INFO_CONFLICT_MESSAGE }),
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = await pressSave(canvasElement);
+    await expect(
+      await canvas.findByRole('button', { name: '最新の内容を読み込む' }),
+    ).toBeVisible();
+  },
+};
+
+export const MobileConflicted: Story = {
+  ...Conflicted,
+  name: 'ほかの人が先に編集（スマホ）',
+  globals: mobile,
+};
+
+/** 入力を捨てて、最新の内容を読み込むかを確かめる。 */
+export const ReloadConfirm: Story = {
+  ...Conflicted,
+  name: '最新の内容を読み込む確認',
+  play: async ({ canvasElement }) => {
+    const canvas = await pressSave(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: '最新の内容を読み込む' }),
+    );
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByRole('alertdialog', {
+        name: '変更を保存せずに読み込みますか？',
+      }),
+    ).toBeVisible();
+  },
+};
+
+/** 送り直しても応答が届かなかった。 */
+export const Unconfirmed: Story = {
+  name: '保存の結果が分からない',
+  args: {
+    ...Default.args,
+    onUpdate: fn<typeof updateBasicInfoAction>(() =>
+      Promise.reject(new TypeError('Failed to fetch')),
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = await pressSave(canvasElement);
+    // 裏で送り直してから知らせる
+    const message = await canvas.findByText(
+      'サーバーに接続できず、基本情報を保存できたか確認できませんでした',
+      {},
+      { timeout: 10_000 },
+    );
+    await waitFor(() => expect(message).toBeVisible());
+  },
+};
+
+export const MobileUnconfirmed: Story = {
+  ...Unconfirmed,
+  name: '保存の結果が分からない（スマホ）',
+  globals: mobile,
 };
 
 /**

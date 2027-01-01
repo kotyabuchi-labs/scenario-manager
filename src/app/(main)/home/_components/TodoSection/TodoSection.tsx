@@ -2,11 +2,11 @@ import { useId } from 'react';
 import { isNil } from 'ramda';
 
 import * as homeStyles from '../../styles';
-import { SectionLoadError } from '../SectionLoadError';
 import * as styles from './styles';
 import { TodoCard } from './TodoCard';
 
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
+import { SectionLoadError } from '@/components/blocks/SectionLoadError';
 import { Badge } from '@/components/elements/badge';
 
 import type { HomeTodo } from '../../interface';

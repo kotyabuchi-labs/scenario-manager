@@ -303,6 +303,14 @@ GM をやりたい利用者:
   kind: behavior
   status: active
   statement: プレイ済みの保存に、ログインが切れていたこと以外の理由で失敗すると、ボタンの選択状態が押す前に戻り、画面上部のメッセージで「プレイ済みを保存できませんでした」と表示され、もう一度押せる
+- id: scenarios.detail.error.preference-answer-lost
+  kind: behavior
+  status: active
+  statement: お気に入りまたはプレイ済みの保存で、通信が途切れてサーバーの応答を受け取れないと、ボタンは押したあとの選択状態のまま同じ保存を裏で送り直し、成功が届けば何も知らせない
+- id: scenarios.detail.error.preference-no-answer
+  kind: behavior
+  status: active
+  statement: お気に入りまたはプレイ済みの保存を送り直しても応答を受け取れないと、ボタンの選択状態が押す前に戻り、画面上部のメッセージで「サーバーに接続できず、（お気に入り・プレイ済み）を保存できたか確認できませんでした」と表示される
 - id: scenarios.detail.error.load-failed
   kind: behavior
   status: active
@@ -315,6 +323,10 @@ GM をやりたい利用者:
   kind: behavior
   status: active
   statement: 関連セッションの読み込みに失敗すると、関連セッションの節に「関連セッションを読み込めませんでした」と表示され、0件のときの表示は出さない
+- id: scenarios.detail.error.section-retry
+  kind: behavior
+  status: active
+  statement: 関連セッション・レビュー・プレイ動画の読み込みに失敗すると、その節に「再試行」のボタンが表示され、押すとサーバーから読み直され、読み込めたらその節の見出しへフォーカスが移る
 - id: scenarios.detail.error.preference-load-failed
   kind: behavior
   status: active
@@ -419,7 +431,7 @@ GM をやりたい利用者:
     - お気に入りは本人だけに読ませる: 2026-12-19 のユーザーの判断で、今のままにした
 - id: scenarios.decision.detail-load-failure-distinct
   status: accepted
-  decision: シナリオ本体の読み込みに失敗したら、見つからない画面ではなく読み込めなかったことと再読み込みの導線を出す。節ごとの読み込みに失敗したら、その節に「読み込めませんでした」を出し、0件の表示と区別する
+  decision: シナリオ本体の読み込みに失敗したら、見つからない画面ではなく読み込めなかったことと再読み込みの導線を出す。節ごとの読み込みに失敗したら、その節に「〜を読み込めませんでした」と「再試行」を出し、0件の表示と区別する
   reason: 0件と失敗が同じに見えると、レビューや関連セッションが無いと誤解させる。自分のお気に入りの読み取りの失敗が未選択に見えると、押したときに逆の状態を保存してしまう
   rejected:
     - 失敗を0件・未選択として表示する（以前の実装）: 誤解と誤った保存を招く

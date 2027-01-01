@@ -197,6 +197,8 @@ export const list_empty = css({
 
 /** 編集と並べる幅では、面のいちばん下に置く */
 export const list_new = css({
+  display: 'grid',
+  gap: '2',
   '@container two-pane-shell (min-width: 1072px)': { order: '1', mt: 'auto' },
 });
 
@@ -241,7 +243,6 @@ export const editor_header = css({
 });
 
 export const editor_title = css({
-  gridColumn: '1 / -1',
   color: 'text.title',
   fontSize: '2xl-plus',
   fontWeight: 'semibold',
@@ -249,11 +250,33 @@ export const editor_title = css({
   '@container two-pane-shell (max-width: 767.98px)': { srOnly: true },
 });
 
-export const editor_delete = css({
+/** 見出しと「共有中」の札。スマホでは見出しを読み上げ用にし、札だけを名前の上に出す */
+export const editor_titleRow = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  gridColumn: '1 / -1',
+  '@container two-pane-shell (max-width: 767.98px)': { display: 'contents' },
+});
+
+export const editor_sharedBadge = css({
+  gridColumn: '1 / -1',
+  justifySelf: 'start',
+});
+
+export const editor_actions = css({
+  display: 'flex',
+  gap: '2',
   gridColumn: '2',
   // 名前の欄の下端にそろえる
   alignSelf: 'end',
   '@container two-pane-shell (max-width: 767.98px)': { gridRow: '1' },
+  // 戻るリンクと並ばない幅では、次の段に置く
+  '@container two-pane-shell (max-width: 339.98px)': {
+    gridColumn: '1 / -1',
+    gridRow: '2',
+    justifySelf: 'end',
+  },
 });
 
 export const editor_name = css({
@@ -476,12 +499,19 @@ export const row_open = css({
   '@container two-pane-shell (max-width: 767.98px)': { display: 'none' },
 });
 
-/** 対象の人と投稿できるかの札。広い幅では行の右端に寄せる */
+/** 見られる人とできることの札。広い幅では行の右端に寄せる */
 export const row_access = css({
   display: 'flex',
   flexWrap: 'wrap',
   gap: '1',
   '@container two-pane-shell (min-width: 768px)': { order: '1', ms: 'auto' },
+});
+
+/** 札の中の、人の名前・絵・できること */
+export const accessLabel = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
 });
 
 /** 設定を重ねている間はその下に隠れるので、フォーカスも止まらないようにする */
@@ -611,13 +641,7 @@ export const preview_name = css({
   overflowWrap: 'anywhere',
 });
 
-export const preview_access = css({
-  ms: 'auto',
-  ps: '2',
-  color: 'text.body',
-  fontSize: 'xs',
-  textAlign: 'end',
-});
+export const preview_access = css({ ms: 'auto', ps: '2' });
 
 export const settings = cva({
   base: { display: 'grid' },
@@ -657,73 +681,30 @@ export const name_count = css({
   '&[data-invalid="true"]': { color: 'error.text' },
 });
 
-export const access = css({ display: 'grid', gap: '1' });
-
-/** 見出しと選択肢の行で、列の位置をそろえる */
-const accessColumns = {
-  display: 'grid',
-  gridTemplateColumns: '[minmax(0, 1fr) repeat(3, 3.25rem)]',
-  alignItems: 'center',
-  columnGap: '1',
-} as const;
-
 export const access_header = css({
-  ...accessColumns,
-  color: 'text.secondary',
-  fontSize: 'xs',
-  textAlign: 'center',
-});
-
-export const access_row = css({
-  ...accessColumns,
-  minH: '12',
-  borderRadius: 'lg',
-  cursor: 'pointer',
-  '&:has(input:focus-visible)': { outline: 'focusRing' },
-});
-
-export const access_name = css({
   display: 'flex',
   alignItems: 'center',
   gap: '2',
-  color: 'text.title',
-  fontSize: 'sm',
-  fontWeight: 'semibold',
+  // 札の有無で下の行が動かないようにする
+  minH: '6',
 });
 
-export const access_mark = css({
+/** 人の名前と、できることの帯。対象の欄は帯の下にそろえる */
+export const access_row = css({
   display: 'grid',
-  placeItems: 'center',
-  flexShrink: '0',
-  w: '5',
-  h: '5',
-  borderRadius: 'full',
-  borderWidth: 'thin',
-  borderStyle: 'solid',
-  borderColor: 'text.placeholder',
-  color: 'transparent',
-  _checked: {
-    bg: 'primary.default',
-    borderColor: 'primary.default',
-    color: 'text.white',
-  },
+  gridTemplateColumns: '[token(sizes.16) minmax(0, 1fr)]',
+  alignItems: 'center',
+  columnGap: '2',
+  rowGap: '2',
+  color: 'text.body',
+  fontSize: 'sm',
 });
 
-export const access_ability = cva({
-  base: {
-    display: 'grid',
-    justifyItems: 'center',
-    gap: '0.5',
-    fontSize: 'xs',
-    whiteSpace: 'nowrap',
-  },
-  variants: {
-    ability: {
-      write: { color: 'text.body' },
-      read: { color: 'text.body' },
-      hidden: { color: 'text.secondary' },
-    },
-  },
+export const target = css({
+  display: 'grid',
+  gridColumn: '2',
+  gap: '1.5',
+  pb: '1.5',
 });
 
 export const position = css({
@@ -736,4 +717,72 @@ export const position_text = css({
   flex: '1',
   color: 'text.body',
   fontSize: 'sm',
+});
+
+export const dialogBody = css({ display: 'grid', gap: '4' });
+
+export const copyField_input = css({ textOverflow: 'ellipsis' });
+
+/** 欄の内側の余白に重ね、右端のすき間を上下とそろえる */
+export const copyField_button = css({ me: '-2' });
+
+export const share_notice = css({ justifySelf: 'start' });
+
+export const stopSharing_id = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2.5',
+  px: '3.5',
+  py: '3',
+  borderRadius: '2xl',
+  bg: 'bg.subtle',
+});
+
+export const stopSharing_value = css({
+  flex: '1',
+  minW: '0',
+  color: 'text.secondary',
+  textDecoration: 'line-through',
+});
+
+/** フッターの左端に置く */
+export const import_limit = css({
+  display: 'flex',
+  alignItems: 'center',
+  me: 'auto',
+});
+
+export const shared_header = css({ display: 'grid', gap: '1' });
+
+export const shared_name = css({
+  color: 'text.title',
+  fontSize: 'lg',
+  fontWeight: 'bold',
+  overflowWrap: 'anywhere',
+  borderRadius: 'sm',
+  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const shared_channels = css({
+  display: 'grid',
+  gap: '0.5',
+  p: '1.5',
+  borderRadius: '2xl',
+  bg: 'bg.subtle',
+});
+
+export const shared_channel = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '2',
+  px: '2.5',
+  py: '2',
+});
+
+export const shared_labels = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '1',
+  ms: 'auto',
 });

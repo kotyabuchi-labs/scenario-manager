@@ -1,10 +1,8 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { mockComments } from '../../__mocks__/feedbackDetailMocks';
 import { exampleFeedback } from '../../__mocks__/feedbackMocks';
-import { createCommentAction } from '../../actions';
 import { CommentSection } from './CommentSection';
 
 import { AuthProvider } from '@/context';
@@ -108,38 +106,6 @@ describe('コメント欄', () => {
       expect(
         screen.getByRole('button', { name: 'コメントする' }),
       ).toHaveAccessibleDescription('運営チーム');
-    },
-  );
-
-  it(
-    '通信が途切れて応答が返らなくても、加えたコメントを消し、書いた内容を戻して知らせる',
-    { meta: { criteria: ['feedback.error.comment-failed#no-response'] } },
-    async () => {
-      const user = userEvent.setup();
-      const response =
-        Promise.withResolvers<
-          Awaited<ReturnType<typeof createCommentAction>>
-        >();
-      vi.mocked(createCommentAction).mockReturnValueOnce(response.promise);
-      renderComments({ comments: [] });
-      const textbox = screen.getByRole('textbox', { name: 'コメント' });
-
-      await user.type(textbox, '届かないコメント');
-      await user.click(screen.getByRole('button', { name: 'コメントする' }));
-      expect(await screen.findByRole('listitem')).toHaveTextContent(
-        '届かないコメント',
-      );
-      expect(textbox).toHaveValue('');
-
-      await act(async () => response.reject(new Error('network')));
-
-      expect(await screen.findByRole('alert')).toHaveTextContent(
-        /^コメントを送れませんでした。時間をおいてもう一度お試しください。$/,
-      );
-      await waitFor(() =>
-        expect(screen.queryByRole('listitem')).not.toBeInTheDocument(),
-      );
-      expect(textbox).toHaveValue('届かないコメント');
     },
   );
 

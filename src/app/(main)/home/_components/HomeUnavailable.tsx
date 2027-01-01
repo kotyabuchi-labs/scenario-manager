@@ -1,7 +1,7 @@
 import * as styles from '../styles';
-import { SectionLoadError } from './SectionLoadError';
 
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import { SectionLoadError } from '@/components/blocks/SectionLoadError';
 
 export const HomeUnavailable = () => (
   <>

@@ -97,11 +97,12 @@ const request = (
   fixture: Fixture,
   operator: keyof Fixture['actors'],
   sessionId = fixture.session.sessionId,
+  isResend = false,
 ) =>
   withIntegrationRequest(
     fixture.actors[operator],
     fixture.journal.ownerTag,
-    () => requestCharacterSheetsAction(sessionId),
+    () => requestCharacterSheetsAction(sessionId, isResend),
   );
 
 // 申請中のプレイヤーには依頼しないことも確かめる
@@ -129,6 +130,12 @@ describe.sequential('キャラシの登録を促す', () => {
           [{ role: 'operator', actor: variant }],
           async (fixture, evidence) => {
             expect(await request(fixture, variant)).toEqual({
+              success: true,
+              data: { status: 'SENT' },
+            });
+            await expectRequestedOnlyPlayer(fixture, variant);
+            // 応答が届かずに送り直したときは、済んだことを成功として返し、依頼を増やさない
+            expect(await request(fixture, variant, undefined, true)).toEqual({
               success: true,
               data: { status: 'SENT' },
             });

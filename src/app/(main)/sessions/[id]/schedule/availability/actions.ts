@@ -6,6 +6,7 @@ import {
   canSubmitAvailabilityInCurrentPhase,
   getSchedulingPhases,
 } from '../../scheduleFlowGuards';
+import { AVAILABILITY_SAVE_FAILED_MESSAGE } from '../failureMessages';
 import {
   canSubmitAvailability,
   replaceAvailabilityTimeBlocks,
@@ -27,8 +28,8 @@ const logger = getAppLogger(['app', 'sessions', 'availability']);
 export const saveAvailabilityTimeBlocksAction = async (
   sessionId: string,
   data: SaveAvailabilityTimeBlocksValues,
+  isResend = false,
 ): Promise<Result<AvailabilityTimeBlockRow[], SaveFailure>> => {
-  const failureMessage = '時間を置いて再試行してください';
   try {
     const viewer = await getCurrentUserId();
     if (!viewer.success) return err(viewer.error);
@@ -41,7 +42,9 @@ export const saveAvailabilityTimeBlocksAction = async (
 
     const phasesResult = await getSchedulingPhases(sessionId);
     if (!phasesResult.success) {
-      return err(toActionFailure(phasesResult.error, failureMessage));
+      return err(
+        toActionFailure(phasesResult.error, AVAILABILITY_SAVE_FAILED_MESSAGE),
+      );
     }
     if (
       !canSubmitAvailabilityInCurrentPhase(
@@ -63,10 +66,13 @@ export const saveAvailabilityTimeBlocksAction = async (
       sessionId,
       userId,
       parsed.data,
+      isResend,
     );
     if (!result.success) {
       logger.error`スケジュール保存エラー: ${result.error}`;
-      return err(toActionFailure(result.error, failureMessage));
+      return err(
+        toActionFailure(result.error, AVAILABILITY_SAVE_FAILED_MESSAGE),
+      );
     }
 
     revalidateSession(sessionId);
@@ -76,6 +82,6 @@ export const saveAvailabilityTimeBlocksAction = async (
     return ok(result.data);
   } catch (e) {
     logger.error`スケジュールの保存に失敗しました: ${e}`;
-    return err({ message: failureMessage });
+    return err({ message: AVAILABILITY_SAVE_FAILED_MESSAGE });
   }
 };

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Eye, EyeSlash, PencilSimple } from '@phosphor-icons/react/ssr';
 
 import { RadioGroup } from './radio-group';
 
@@ -93,6 +94,37 @@ export const Segment: Story = {
     variant: 'segment',
     name: 'role',
   },
+};
+
+/** 幅いっぱいの帯を同じ幅に分け、名前の前に絵を置く。 */
+export const SegmentEqual: Story = {
+  name: '帯の切り替え・同じ幅',
+  args: {
+    'aria-label': '観戦者の権限',
+    items: [
+      {
+        label: '編集',
+        value: 'write',
+        leadingVisual: <PencilSimple size={14} />,
+      },
+      { label: '閲覧', value: 'read', leadingVisual: <Eye size={14} /> },
+      {
+        label: '非表示',
+        value: 'hidden',
+        leadingVisual: <EyeSlash size={14} />,
+      },
+    ],
+    defaultValue: 'read',
+    variant: 'segment',
+    itemWidth: 'equal',
+    name: 'access',
+  },
+};
+
+/** 指で押しやすい高さにする。 */
+export const SegmentEqualMedium: Story = {
+  name: '帯の切り替え・同じ幅・高い',
+  args: { ...SegmentEqual.args, size: 'md', name: 'access-md' },
 };
 
 /**

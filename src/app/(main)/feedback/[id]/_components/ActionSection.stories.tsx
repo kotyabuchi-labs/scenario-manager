@@ -1,6 +1,10 @@
 import { expect, mocked, within } from 'storybook/test';
 
-import { deleteFeedbackAction } from '../../actions';
+import {
+  deleteFeedbackAction,
+  deleteFeedbackAsModeratorAction,
+} from '../../actions';
+import { DELETE_FAILED_MESSAGE } from '../../messages';
 import { ActionSection } from './ActionSection';
 
 import { err } from '@/types/result';
@@ -51,6 +55,7 @@ const openDeleteDialog = async ({
 const authorNewArgs = {
   feedbackId: '01JFEEDBACK0001',
   isAuthor: true,
+  isModerator: false,
   status: 'NEW',
   feedback: {
     category: 'FEATURE',
@@ -82,7 +87,7 @@ export const DeleteError: Story = {
   args: authorNewArgs,
   beforeEach: () => {
     mocked(deleteFeedbackAction).mockResolvedValueOnce(
-      err(new Error('投稿を削除できませんでした')),
+      err({ message: DELETE_FAILED_MESSAGE }),
     );
   },
   play: async (context) => {
@@ -93,7 +98,7 @@ export const DeleteError: Story = {
     await context.userEvent.click(confirm);
 
     await expect(await content.findByRole('alert')).toHaveTextContent(
-      '投稿を削除できませんでした。時間をおいて再度お試しください',
+      '投稿を削除できませんでした',
     );
     await expect(input).toHaveValue('削除する');
   },
@@ -105,6 +110,7 @@ export const AuthorTriaged: Story = {
   args: {
     feedbackId: '01JFEEDBACK0002',
     isAuthor: true,
+    isModerator: false,
     status: 'TRIAGED',
     feedback: {
       category: 'BUG',
@@ -120,6 +126,7 @@ export const AuthorPlanned: Story = {
   args: {
     feedbackId: '01JFEEDBACK0003',
     isAuthor: true,
+    isModerator: false,
     status: 'PLANNED',
     feedback: {
       category: 'FEATURE',
@@ -135,6 +142,7 @@ export const NotAuthor: Story = {
   args: {
     feedbackId: '01JFEEDBACK0001',
     isAuthor: false,
+    isModerator: false,
     status: 'NEW',
     feedback: {
       category: 'FEATURE',
@@ -142,4 +150,74 @@ export const NotAuthor: Story = {
       description: '他人の投稿なので操作不可。',
     },
   },
+};
+
+const moderatorArgs = {
+  ...authorNewArgs,
+  isAuthor: false,
+  isModerator: true,
+  status: 'PLANNED',
+} satisfies NonNullable<Story['args']>;
+
+/** 運営 - どの状態でも削除できる */
+export const Moderator: Story = { name: '運営', args: moderatorArgs };
+
+export const ModeratorDeleteConfirmation: Story = {
+  name: '運営の削除の確認',
+  args: moderatorArgs,
+  play: async (context) => {
+    const { content } = await openDeleteDialog(context);
+    await expect(
+      content.getByRole('textbox', { name: /削除の理由/ }),
+    ).toBeVisible();
+  },
+};
+
+export const ModeratorReasonRequired: Story = {
+  name: '運営の削除・理由なし',
+  args: moderatorArgs,
+  play: async (context) => {
+    const { content, input, confirm } = await openDeleteDialog(context);
+
+    await context.userEvent.type(input, '削除する');
+    await context.userEvent.click(confirm);
+
+    await expect(
+      await content.findByText('削除の理由を入力してください'),
+    ).toBeVisible();
+    await expect(deleteFeedbackAsModeratorAction).not.toHaveBeenCalled();
+  },
+};
+
+/** 送り直しても応答が返らず、消えたかどうかが分からない - 入力を残し、もう一度実行できる */
+export const ModeratorDeleteUnconfirmed: Story = {
+  name: '運営の削除・結果が不明',
+  args: moderatorArgs,
+  beforeEach: () => {
+    mocked(deleteFeedbackAsModeratorAction).mockRejectedValue(
+      new Error('network'),
+    );
+  },
+  play: async (context) => {
+    const { content, input, confirm } = await openDeleteDialog(context);
+
+    await context.userEvent.type(
+      content.getByRole('textbox', { name: /削除の理由/ }),
+      '個人の連絡先が書かれていたため',
+    );
+    await context.userEvent.type(input, '削除する');
+    await context.userEvent.click(confirm);
+
+    await expect(
+      await content.findByRole('alert', {}, { timeout: 8000 }),
+    ).toHaveTextContent(
+      'サーバーに接続できず、投稿を削除できたか確認できませんでした',
+    );
+    await expect(confirm).toBeVisible();
+  },
+};
+export const ModeratorDeleteUnconfirmedMobile: Story = {
+  ...ModeratorDeleteUnconfirmed,
+  name: '運営の削除・結果が不明（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };

@@ -1,8 +1,8 @@
 import { OverwriteType, PermissionFlagsBits } from 'discord-api-types/v10';
-import { isNil, isNotNil } from 'ramda';
+import { isNotNil } from 'ramda';
 
 import type { Slots } from './slots';
-import type { ChannelAccess, Grant, StoredChannel } from './types';
+import type { Grant, GrantAccess, StoredChannel } from './types';
 
 /** 参加者がチャンネルでできること（テキスト・ボイス共通で付与する） */
 const WRITE_ALLOW =
@@ -53,7 +53,7 @@ type MemberOverwrite = {
 /** メンバー1人に付ける権限 */
 export const memberOverwrite = (
   kind: StoredChannel['kind'],
-  access: ChannelAccess,
+  access: GrantAccess,
 ): MemberOverwrite => {
   const { allow, deny } = access === 'write' ? WRITE : READ[kind];
   return {
@@ -79,42 +79,32 @@ export const toWriteGrants = (discordUserIds: string[]): Grant[] =>
 
 type ChannelRule = Pick<
   StoredChannel,
-  'audience' | 'read_only' | 'slot' | 'slots'
+  'player_access' | 'spectator_access' | 'target' | 'slots'
 >;
-
-/** 進行役のほかに、チャンネルを見られる人 */
-const listViewers = (
-  { audience, slot, slots: targets }: ChannelRule,
-  { players, spectators, slots }: SessionViewers,
-): string[] => {
-  switch (audience) {
-    case 'members':
-      return [...players, ...spectators];
-    case 'players':
-      return players;
-    case 'per_player':
-      return isNil(slot) ? [] : [slots[slot - 1]].filter(isNotNil);
-    case 'slots':
-      return targets.map((target) => slots[target - 1]).filter(isNotNil);
-  }
-};
 
 /** チャンネルを見せる人と、できることを決める */
 export const resolveGrants = (
-  channel: ChannelRule,
-  viewers: SessionViewers,
+  { player_access, spectator_access, target, slots: targets }: ChannelRule,
+  { keepers, players, spectators, slots }: SessionViewers,
 ): Grant[] => {
-  const { keepers } = viewers;
+  const targetPlayers =
+    target === 'all'
+      ? players
+      : targets.map((slot) => slots[slot - 1]).filter(isNotNil);
+  const grant = (
+    discordUserIds: string[],
+    access: StoredChannel['player_access'],
+  ): Grant[] =>
+    access === 'hidden'
+      ? []
+      : discordUserIds
+          .filter((id) => !keepers.includes(id))
+          .map((id) => ({ discord_user_id: id, access }));
+
   return [
     ...toWriteGrants(keepers),
-    ...listViewers(channel, viewers)
-      .filter((id) => !keepers.includes(id))
-      .map(
-        (id): Grant => ({
-          discord_user_id: id,
-          access: channel.read_only ? 'read' : 'write',
-        }),
-      ),
+    ...grant(targetPlayers, player_access),
+    ...grant(spectators, spectator_access),
   ];
 };
 

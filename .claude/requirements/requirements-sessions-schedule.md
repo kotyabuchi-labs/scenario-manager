@@ -1,7 +1,7 @@
 # 日程調整 要件定義書
 
 - 状態: 検討中
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （Discord の DM は、2026-12-31 に承認された画像の案のとおり。中身は 5.7）
 - 関連する計画: session-availability-confirmation-redesign（6a40b053）、session-reschedule（2b5e9b20）
 
 ## 1. 目的
@@ -443,6 +443,33 @@
   statement: 再調整中の提出画面で、前に提出した時間帯のうち過ぎたものは「終了」の札が付いて淡く表示される
 ```
 
+### 5.7 Discord の DM の中身
+
+届く人と時刻は 5.1・5.2・5.6 の criteria が持ち、ここでは中身だけを決める。どの DM も、用件とセッション名の本文1行、項目を並べた枠（Embed）、次にすることのボタンでできている。
+
+```criteria
+- id: sessions.schedule.dm.start-details
+  kind: behavior
+  status: active
+  statement: 開始を知らせる DM の枠には、日程の開始と終了、開いた時点から見た開始までの時間、シナリオ名、GM の名前が並び、枠の見出しと「セッションを見る」のボタンからセッション詳細が開く
+- id: sessions.schedule.dm.submit-details
+  kind: behavior
+  status: active
+  statement: 提出を促す DM の枠には、確定した参加者（観戦者を含む）のうち何人が提出済みか、シナリオ名、GM の名前が並び、枠の見出しからはセッション詳細が、「スケジュールを提出」のボタンからは提出画面が開く
+- id: sessions.schedule.dm.ready-details
+  kind: behavior
+  status: active
+  statement: スケジュールが揃ったことを知らせる DM の枠には、観戦者を除く確定した参加者の人数と全員が提出済みであること、シナリオ名、GM の名前が並び、枠の見出しからはセッション詳細が、「日程を確定」のボタンからは確定画面が開く
+- id: sessions.schedule.dm.unset
+  kind: behavior
+  status: active
+  statement: シナリオが決まっていないセッションの DM にはシナリオの項目が無く、GM が決まっていなければ GM に「未定」と表示される
+- id: sessions.schedule.dm.plain-names
+  kind: behavior
+  status: active
+  statement: セッション名・シナリオ名・GM の名前に Discord の装飾やリンクの記号が入っていても、DM では装飾もリンクもされず、入力したとおりの文字で表示される
+```
+
 ## 6. 業務ルールと不変条件
 
 ```criteria
@@ -470,6 +497,10 @@
   kind: invariant
   status: active
   statement: 再調整の開始では、日程の取り消し・フェーズの変更・参加者への通知の作成が、すべて成功するか、すべて起きないかのどちらかになる
+- id: sessions.schedule.rule.resend-settled
+  kind: invariant
+  status: active
+  statement: スケジュールの提出・日程の確定・日程の再調整の送り直しは、前に送ったものが済んでいれば成功が返り、時間帯と日程は変わらない
 - id: sessions.schedule.replace.atomic
   kind: invariant
   status: active
@@ -587,17 +618,37 @@
   kind: behavior
   status: active
   statement: 再調整の開始に失敗すると、確認は開いたまま、メッセージと選んだ日程を保ってエラーを表示し、日程は確定のまま表示される
+- id: sessions.schedule.error.answer-lost
+  kind: behavior
+  status: active
+  statement: スケジュールの保存・日程の確定・日程の再調整を送ったあとに通信が途切れてサーバーの応答を受け取れないと、画面は送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: sessions.schedule.error.no-answer
+  kind: behavior
+  status: active
+  statement: 上の操作を送り直しても応答を受け取れないと、入力を保ったまま「サーバーに接続できず、スケジュールを保存できたか確認できませんでした」のように、どの操作の結果が分からないかが表示され、もう一度送れる
 - id: sessions.schedule.error.conflict
   kind: behavior
   status: active
   statement: 確定または保存が、先にほかの画面で保存された内容とぶつかって受け付けられなかったときは、ほかで先に保存されたことと、開き直して最新の内容を確かめるよう促す文言が表示される
 - id: sessions.schedule.error.submit-db-message
   kind: behavior
-  status: active
+  status: retired
   statement: スケジュールの保存で、DB の読み書きに失敗したときは「スケジュールを保存できませんでした。時間を置いて再試行してください」が表示され、DB やサーバーの内部のエラー文は表示されない
-- id: sessions.schedule.error.confirm-db-message
+- id: sessions.schedule.error.submit-failed-message
   kind: behavior
   status: active
+  statement: スケジュールの保存で、DB の読み書きに失敗したときは「スケジュールを保存できませんでした」が表示され、DB やサーバーの内部のエラー文は表示されない
+- id: sessions.schedule.error.confirm-failure-message
+  kind: behavior
+  status: retired
+  statement: 日程の確定で、DB の読み書きに失敗したときは「日程を保存できませんでした。時間を置いて再試行してください」が理由として表示される
+- id: sessions.schedule.error.confirm-failed-message
+  kind: behavior
+  status: active
+  statement: 日程の確定で、DB の読み書きに失敗したときは「日程を確定できませんでした」が表示され、DB やサーバーの内部のエラー文は表示されない
+- id: sessions.schedule.error.confirm-db-message
+  kind: behavior
+  status: retired
   statement: 日程の確定で、セッションの状態を読めなかったときは「日程の状態を確認できませんでした。時間を置いて再試行してください」、保存できなかったときは「日程を保存できませんでした。時間を置いて再試行してください」が理由として表示される
 - id: sessions.schedule.error.viewer-check
   kind: behavior
@@ -609,8 +660,12 @@
   statement: ログイン済みの利用者がスケジュールの提出画面または日程の確定画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションを取得できませんでした」と再試行のボタンが表示される
 - id: sessions.schedule.error.viewer-reason
   kind: behavior
-  status: active
+  status: retired
   statement: スケジュールの保存または日程の確定が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、理由として「利用者を確認できませんでした。時間をおいて再度お試しください」が表示される
+- id: sessions.schedule.error.viewer-unconfirmed
+  kind: behavior
+  status: active
+  statement: スケジュールの保存または日程の確定が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、理由として「利用者を確認できませんでした」が表示される
 ```
 
 
@@ -666,6 +721,12 @@
   status: accepted
   decision: スケジュールの提出を促す Discord の DM（初回の調整と再調整）と、開始を知らせる DM（前日と1時間前）は、観戦者にも送る
   reason: 観戦者もスケジュールを出し、当日に見に来るので、届かないのはおかしい（2026-12-28 にユーザーが決めた）。それまでは Bot が観戦者を外していた
+- id: sessions.decision.schedule-dm-embed
+  status: accepted
+  decision: Discord の DM は、本文1行と Embed とリンクのボタンで作る
+  reason: 日時や提出状況を項目ごとに見分けられ、次にすることがボタンで分かる。本文を残すと、スマホの通知だけでもどのセッションの何の知らせかが分かる（2026-12-31 にユーザーが承認）
+  rejected:
+    - Components V2 で組み立てる: 本文と Embed を一緒に使えなくなる。項目を並べるだけなら Embed で足りる
 - id: sessions.decision.schedule-time-blocks
   status: accepted
   decision: スケジュールと日程は、日をまたいでよい開始と終了の時間帯で表し、30分単位で選ぶ
@@ -778,6 +839,12 @@
   status: accepted
   decision: 誰が・どの状態のセッションで提出・確定できるかは DB でも守る。時間帯の重なり・件数の上限・過ぎた時間帯は、提出と確定の操作（サーバー）で守る
   reason: 権限と状態は、画面を通らない書き込みでも崩れると他人の予定を壊す。重なり・件数・過ぎた時間帯は、崩れても本人の提出か自分が主催するセッションの表示が乱れるだけで、DB に複雑な検査を足す手間に見合わない
+- id: sessions.decision.schedule-confirm-single-call
+  status: accepted
+  decision: 日程の確定では、権限と状態を保存の前に読まず、保存する DB の関数の拒否から理由を選んで出す。過ぎた時間帯を含むときだけ、保存済みの日程を先に読み、断る場合は権限と状態の理由を優先する。状態を読めなかったときの専用の文言はやめ、保存できなかったときの文言にまとめる
+  reason: DB の関数が同じことを確かめているので、先に読むと待ち時間が延びるだけになる。状態を読めないことと保存できないことは、どちらももう一度操作するしかなく、分けて伝えても利用者の対処は変わらない
+  rejected:
+    - 先に読む問い合わせを並行にする: 待ち時間は減るが、同じ確認が2か所に残る
 - id: sessions.decision.schedule-ui-over-text
   status: accepted
   decision: 候補が無いときは提出した人数を、再調整中は札を、遊ばなかった日程は取り消し線と札を出し、説明文を置かない

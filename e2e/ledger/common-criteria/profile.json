@@ -88,7 +88,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -187,11 +187,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {

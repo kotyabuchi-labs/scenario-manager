@@ -31,7 +31,8 @@ import {
   SessionPhases,
 } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 import type { ReactNode } from 'react';
 import type { CancelApplicationDialogProps } from '@/app/(main)/sessions/[id]/_components/CancelApplicationDialog';
@@ -47,6 +48,7 @@ export type RecruitmentApplyCardProps = {
   participantStatus: Enums<'participant_status'> | null | undefined;
   onApply: (
     values: ParticipationRequestValues,
+    isResend: boolean,
   ) => Promise<Result<void, SaveFailure>>;
   onCancel: CancelApplicationDialogProps['onCancel'];
   /** カードと同じ承認待ちの状態を使って、周囲の本文も描画する。 */
@@ -76,6 +78,7 @@ export const RecruitmentApplyCard = ({
   const openAuthPrompt = useAuthPrompt();
   const submitButtonRef = useRef<HTMLButtonElement>(null);
   const nextFocus = useRef<FocusTarget | null>(null);
+  const unconfirmedKey = useRef<string | null>(null);
   const [isApplying, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   const [application, setApplication] = useState({
@@ -153,42 +156,48 @@ export const RecruitmentApplyCard = ({
     nextFocus.current = 'pendingHeading';
     startTransition(async () => {
       setOptimisticStatus(PENDING_STATUS);
-      try {
-        const application = { ...values, participantType: selectedType.value };
-        const result = await onApply(application);
-
-        if (!result.success && isLoginExpired(result.error)) {
-          // 案内のダイアログにフォーカスを渡す
-          nextFocus.current = null;
-          keepDraftForLogin(
-            APPLICATION_FAILED_MESSAGE,
-            application,
-            submitButtonRef,
-          );
-          return;
-        }
-        if (!result.success) {
-          handleApplyError(result.error.message);
-          return;
-        }
-
-        removeDraft();
-        startTransition(() => {
-          setApplication((current) => ({ ...current, status: PENDING_STATUS }));
-          reset();
-        });
+      const application = { ...values, participantType: selectedType.value };
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(application),
+        (isResend) => onApply(application, isResend),
+      );
+      if (isNil(result)) {
         markSessionListsDirty();
-      } catch {
-        handleApplyError(APPLICATION_FAILED_MESSAGE);
+        handleApplyError(unconfirmedMessage('参加を申請できた'));
+        return;
       }
+
+      if (!result.success && isLoginExpired(result.error)) {
+        // 案内のダイアログにフォーカスを渡す
+        nextFocus.current = null;
+        keepDraftForLogin(
+          APPLICATION_FAILED_MESSAGE,
+          application,
+          submitButtonRef,
+        );
+        return;
+      }
+      if (!result.success) {
+        handleApplyError(result.error.message);
+        return;
+      }
+
+      removeDraft();
+      startTransition(() => {
+        setApplication((current) => ({ ...current, status: PENDING_STATUS }));
+        reset();
+      });
+      markSessionListsDirty();
     });
   };
 
   const handleCancel: RecruitmentApplyCardProps['onCancel'] = async (
     id,
     values,
+    isResend,
   ) => {
-    const result = await onCancel(id, values);
+    const result = await onCancel(id, values, isResend);
     if (result.success) {
       if (sessionPhase === SessionPhases.RECRUITING.value) {
         nextFocus.current = 'formHeading';

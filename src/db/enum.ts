@@ -241,6 +241,11 @@ export const NotificationTypes = {
     label: 'キャラシ提出',
     category: 'session',
   },
+  VIDEO_REGISTERED: {
+    value: 'VIDEO_REGISTERED',
+    label: 'プレイ動画',
+    category: 'session',
+  },
   FEEDBACK_STATUS_CHANGED: {
     value: 'FEEDBACK_STATUS_CHANGED',
     label: 'フィードバック',
@@ -279,21 +284,6 @@ export const SessionVisibilities = {
   };
 };
 
-export const ScheduleAvailabilities = {
-  OK: {
-    value: 'OK',
-    label: '○',
-  },
-  MAYBE: {
-    value: 'MAYBE',
-    label: '△',
-  },
-  NG: {
-    value: 'NG',
-    label: '×',
-  },
-} as const;
-
 export const SessionLinkTypes = {
   DISCORD: {
     value: 'DISCORD',
@@ -306,20 +296,5 @@ export const SessionLinkTypes = {
   OTHER: {
     value: 'OTHER',
     label: 'その他',
-  },
-} as const;
-
-export const ScheduleCandidateStatuses = {
-  PENDING: {
-    value: 'PENDING',
-    label: '未確定',
-  },
-  CONFIRMED: {
-    value: 'CONFIRMED',
-    label: '確定',
-  },
-  CANCELLED: {
-    value: 'CANCELLED',
-    label: 'キャンセル',
   },
 } as const;

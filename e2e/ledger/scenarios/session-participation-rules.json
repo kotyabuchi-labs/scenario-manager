@@ -434,7 +434,8 @@
           "sessions.participation.rule.review-phase",
           "sessions.participation.rule.reject-not-recorded",
           "sessions.participation.rule.reject-allows-reapply",
-          "sessions.access.followers-only-apply-denied"
+          "sessions.access.followers-only-apply-denied",
+          "sessions.participation.rule.resend-settled"
         ]
       },
       {
@@ -618,7 +619,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "sessions.participation.rule.bulk-reject-phase",
-          "notifications.create.bulk-rejected"
+          "notifications.create.bulk-rejected",
+          "sessions.participation.rule.resend-settled"
         ]
       },
       {

@@ -56,8 +56,7 @@ export const Creator: Story = {
   args: { isCreator: true },
 };
 
-const errorMessage =
-  '辞退できませんでした。時間をおいてもう一度お試しください。';
+const errorMessage = '辞退できませんでした';
 
 /** 送信に失敗し、入力内容を残してエラーを表示する。 */
 export const SubmitFailed: Story = {

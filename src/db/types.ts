@@ -39,6 +39,32 @@ export type Database = {
   };
   public: {
     Tables: {
+      discord_channel_template_shares: {
+        Row: {
+          created_at: string;
+          share_id: string;
+          template_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          share_id: string;
+          template_id: string;
+        };
+        Update: {
+          created_at?: string;
+          share_id?: string;
+          template_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'discord_channel_template_shares_template_id_fkey';
+            columns: ['template_id'];
+            isOneToOne: true;
+            referencedRelation: 'discord_channel_templates';
+            referencedColumns: ['template_id'];
+          },
+        ];
+      };
       discord_channel_templates: {
         Row: {
           channels: Json;
@@ -158,6 +184,60 @@ export type Database = {
           {
             foreignKeyName: 'feedback_comments_user_id_fkey';
             columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      feedback_deletions: {
+        Row: {
+          author_id: string | null;
+          category: Database['public']['Enums']['feedback_category'];
+          deleted_at: string;
+          deleted_by: string | null;
+          deletion_id: string;
+          description: string;
+          feedback_id: string;
+          posted_at: string;
+          reason: string;
+          title: string;
+        };
+        Insert: {
+          author_id?: string | null;
+          category: Database['public']['Enums']['feedback_category'];
+          deleted_at?: string;
+          deleted_by?: string | null;
+          deletion_id?: string;
+          description: string;
+          feedback_id: string;
+          posted_at: string;
+          reason: string;
+          title: string;
+        };
+        Update: {
+          author_id?: string | null;
+          category?: Database['public']['Enums']['feedback_category'];
+          deleted_at?: string;
+          deleted_by?: string | null;
+          deletion_id?: string;
+          description?: string;
+          feedback_id?: string;
+          posted_at?: string;
+          reason?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feedback_deletions_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'feedback_deletions_deleted_by_fkey';
+            columns: ['deleted_by'];
             isOneToOne: false;
             referencedRelation: 'users';
             referencedColumns: ['user_id'];
@@ -822,6 +902,42 @@ export type Database = {
           },
         ];
       };
+      session_channel_templates: {
+        Row: {
+          created_at: string;
+          preset_id: string | null;
+          session_id: string;
+          template_id: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          preset_id?: string | null;
+          session_id: string;
+          template_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          preset_id?: string | null;
+          session_id?: string;
+          template_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'session_channel_templates_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: true;
+            referencedRelation: 'game_sessions';
+            referencedColumns: ['game_session_id'];
+          },
+          {
+            foreignKeyName: 'session_channel_templates_template_id_fkey';
+            columns: ['template_id'];
+            isOneToOne: false;
+            referencedRelation: 'discord_channel_templates';
+            referencedColumns: ['template_id'];
+          },
+        ];
+      };
       session_discord_channels: {
         Row: {
           category_id: string | null;
@@ -829,12 +945,15 @@ export type Database = {
           channels: Json;
           created_at: string;
           delete_after: string | null;
+          deletion_failed_at: string | null;
+          deletion_requested_at: string | null;
           guild_id: string;
           is_ready: boolean;
           last_synced_at: string | null;
           session_id: string;
           synced_members: Json;
           template_id: string;
+          template_name: string | null;
           updated_at: string;
         };
         Insert: {
@@ -843,12 +962,15 @@ export type Database = {
           channels?: Json;
           created_at?: string;
           delete_after?: string | null;
+          deletion_failed_at?: string | null;
+          deletion_requested_at?: string | null;
           guild_id: string;
           is_ready?: boolean;
           last_synced_at?: string | null;
           session_id: string;
           synced_members?: Json;
           template_id: string;
+          template_name?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -857,12 +979,15 @@ export type Database = {
           channels?: Json;
           created_at?: string;
           delete_after?: string | null;
+          deletion_failed_at?: string | null;
+          deletion_requested_at?: string | null;
           guild_id?: string;
           is_ready?: boolean;
           last_synced_at?: string | null;
           session_id?: string;
           synced_members?: Json;
           template_id?: string;
+          template_name?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -1240,6 +1365,7 @@ export type Database = {
           scenario_id: string;
           session_id: string;
           spoiler: boolean;
+          title: string;
           updated_at: string;
           video_link_id: string;
           video_url: string;
@@ -1250,6 +1376,7 @@ export type Database = {
           scenario_id: string;
           session_id: string;
           spoiler?: boolean;
+          title: string;
           updated_at?: string;
           video_link_id: string;
           video_url: string;
@@ -1260,6 +1387,7 @@ export type Database = {
           scenario_id?: string;
           session_id?: string;
           spoiler?: boolean;
+          title?: string;
           updated_at?: string;
           video_link_id?: string;
           video_url?: string;
@@ -1308,6 +1436,13 @@ export type Database = {
       answer_current_user_discord_dm: {
         Args: { p_enabled: boolean };
         Returns: boolean;
+      };
+      count_channel_template_sessions: {
+        Args: never;
+        Returns: {
+          session_count: number;
+          template_id: string;
+        }[];
       };
       count_feedbacks_by_category_and_status: {
         Args: never;
@@ -1370,6 +1505,7 @@ export type Database = {
       };
       create_session_transaction: {
         Args: {
+          p_channel_template?: string;
           p_creator_participant_type: Database['public']['Enums']['participant_type'];
           p_game_session_id: string;
           p_initial_availability_time_blocks: Json;
@@ -1398,6 +1534,10 @@ export type Database = {
       };
       current_app_user_id: { Args: never; Returns: string };
       current_user_session_ids: { Args: never; Returns: string[] };
+      delete_feedback_as_moderator: {
+        Args: { p_feedback_id: string; p_reason: string };
+        Returns: undefined;
+      };
       escape_like_pattern: { Args: { p_value: string }; Returns: string };
       get_current_user: {
         Args: never;
@@ -1432,6 +1572,19 @@ export type Database = {
           page_url: string;
         }[];
       };
+      get_session_channel_template: {
+        Args: { p_session_id: string };
+        Returns: {
+          channel_count: number;
+          created_template_name: string;
+          is_created: boolean;
+          is_deleting: boolean;
+          is_deletion_failed: boolean;
+          owner_name: string;
+          template: string;
+          template_name: string;
+        }[];
+      };
       get_session_invited_user_ids: {
         Args: { p_session_id: string };
         Returns: string[];
@@ -1451,6 +1604,14 @@ export type Database = {
           character_sheet_url: string;
           user_id: string;
           withdrawal_reason: string;
+        }[];
+      };
+      get_shared_channel_template: {
+        Args: { p_share_id: string };
+        Returns: {
+          channels: Json;
+          name: string;
+          owner_name: string;
         }[];
       };
       invite_to_session: {
@@ -1546,6 +1707,10 @@ export type Database = {
         Args: { p_session_id: string };
         Returns: string;
       };
+      request_session_channel_deletion: {
+        Args: { p_session_id: string };
+        Returns: undefined;
+      };
       requested_session_id: { Args: never; Returns: string };
       reschedule_session: {
         Args: {
@@ -1611,6 +1776,14 @@ export type Database = {
         Args: { p_enabled: boolean };
         Returns: undefined;
       };
+      set_session_channel_template: {
+        Args: { p_session_id: string; p_template: string };
+        Returns: undefined;
+      };
+      share_channel_template: {
+        Args: { p_template_id: string };
+        Returns: string;
+      };
       update_scenario: {
         Args: {
           p_author?: string;
@@ -1629,6 +1802,18 @@ export type Database = {
           p_tag_ids?: string[];
         };
         Returns: string;
+      };
+      write_session_channel_deletion: {
+        Args: {
+          p_category_id: string;
+          p_session_id: string;
+          p_user_id: string;
+        };
+        Returns: undefined;
+      };
+      write_session_channel_template: {
+        Args: { p_session_id: string; p_template: string; p_user_id: string };
+        Returns: undefined;
       };
     };
     Enums: {
@@ -1664,6 +1849,7 @@ export type Database = {
         | 'SCENARIO_DECIDED'
         | 'SESSION_CANCELLED'
         | 'CHARACTER_SHEET_REQUESTED'
+        | 'VIDEO_REGISTERED'
         | 'FEEDBACK_STATUS_CHANGED'
         | 'FEEDBACK_COMMENT';
       participant_status: 'PENDING' | 'CONFIRMED' | 'WITHDRAWN';
@@ -1846,6 +2032,7 @@ export const Constants = {
         'SCENARIO_DECIDED',
         'SESSION_CANCELLED',
         'CHARACTER_SHEET_REQUESTED',
+        'VIDEO_REGISTERED',
         'FEEDBACK_STATUS_CHANGED',
         'FEEDBACK_COMMENT',
       ],

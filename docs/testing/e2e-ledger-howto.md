@@ -86,7 +86,7 @@ caseの `fixture` は `fixtures.json` の id。そのfixtureが持つ actor だ�
 
 まず `pnpm e2e:ledger:update` で抽出結果を最新にする。
 
-page・Action・RPC などは `種類:ファイル#名前` の形（例: `action:src/app/(main)/feedback/actions.ts#toggleVoteAction`、`page:src/app/(main)/feedback/[id]/page.tsx`）。`test-results/ledger/inventory.json` の `nodes[].id` で確かめる。
+page・Action・RPC などは `種類:ファイル#名前` の形（例: `action:src/app/(main)/feedback/actions.ts#setVoteAction`、`page:src/app/(main)/feedback/[id]/page.tsx`）。`test-results/ledger/inventory.json` の `nodes[].id` で確かめる。
 
 画面の操作（`surface`）の ID はハッシュなので、操作を書いたファイルから引く。
 
@@ -203,7 +203,8 @@ pnpm e2e:ledger:check --base <比較元のSHA>
 | --- | --- |
 | app | `pnpm test:e2e:shared-seed:local --spec <spec>`。1構成だけなら `--project <名前>` を付ける。専用DBが要る（Dockerとローカルの Supabase CLI が必要）。先に `pnpm e2e:ledger:update` を流しておく |
 | storybook | `pnpm test:storybook <spec> --output <別フォルダー>` |
-| isolated・integration | 専用DBが要る。`pnpm e2e:verify:changed --base <比較元> --no-shadow` で変更に関係するcaseだけを流す（Dockerとローカルの Supabase CLI が必要） |
+| integration | 専用DBが要る。`pnpm test:integration:local` で全件を流す（数分。Dockerとローカルの Supabase CLI が必要） |
+| isolated | 手元に1本だけ流すコマンドが無い。`pnpm e2e:verify:changed` は台帳を変えると登録済みの全件に広がるので、PR の CI で確かめる |
 
 ## 手順2: 既にある app の test を直す・消す
 
@@ -238,7 +239,7 @@ app の test は、すべて case に tag で結ぶ。runner は登録目録（`
 - 対応する delta が無い理由は `UNUSED_POLICY_MIGRATION`、同じ delta の重複は `DUPLICATE_POLICY_MIGRATION` で止まる。
 - 理由を書いても、新しい不足を足すことは許されない。
 - `expectation` の文章から `deltaId` が計算されるので、同じ Batch の中で文章を書き足すたびに ID が変わる。理由の記録は、その Batch で文章を書き終えてから、締めの前に1回だけ書く。
-- 記録は比較元ごとなので、Batch ごとに書いた記録（比較元は各 Batch の開始時の HEAD）は、PR 全体を develop と比べると `UNRELATED_MIGRATION` になる。PR の前に、Branch で足した記録を外して `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` を流し、出てきた delta だけを、分岐点を `base` にした1件にまとめ直す（理由は各 Batch の記録から引き継ぐ）。
+- 比較元は PR の分岐点（`git merge-base origin/develop HEAD`）にする。Batch の開始時の HEAD などを比較元に書いた記録は、PR 全体を develop と比べると `UNRELATED_MIGRATION` になる。PR の前に、Branch で足した記録を外して `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` を流し、出てきた delta だけを、分岐点を `base` にした1件にまとめ直す（理由は各 Batch の記録から引き継ぐ）。
 
 ## 手順4: 画面を作り直したとき
 
@@ -455,4 +456,4 @@ it(
 
 ## コミット前の検査
 
-lefthook の `pnpm e2e:ledger:staged` は、ステージした台帳 JSON の形・ID・参照だけを見る。test との対応や不足の増減は見ないので、コミットの前に `pnpm e2e:ledger:check --base <比較元>` を通す。PR の前は `pnpm quality:changed --base <比較元>` で全体を確かめる。
+lefthook の `pnpm e2e:ledger:staged` は、ステージした台帳 JSON の形・ID・参照だけを見る。test との対応や不足の増減は見ないので、コミットの前に `pnpm e2e:ledger:check --base <比較元>` を通す。全体の検査は PR の CI に任せる。

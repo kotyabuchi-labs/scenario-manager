@@ -36,6 +36,8 @@ type DbOptions = {
   submittedByOthers?: readonly Slot[];
   /** 確定済みの日程 */
   confirmed?: readonly Slot[];
+  managerId?: string;
+  sessionPhase?: 'PREPARATION' | 'IN_PROGRESS';
   failing?: readonly TableName[];
 };
 
@@ -52,6 +54,8 @@ const createDb = ({
   submitted = [],
   submittedByOthers = [],
   confirmed = [],
+  managerId = HOST,
+  sessionPhase = 'PREPARATION',
   failing = [],
 }: DbOptions = {}) => {
   return {
@@ -61,8 +65,8 @@ const createDb = ({
           {
             game_session_id: SESSION_ID,
             created_by_id: HOST,
-            manager_ids: [HOST],
-            session_phase: 'PREPARATION',
+            manager_ids: [managerId],
+            session_phase: sessionPhase,
             schedule_phase: 'ADJUSTING',
           },
         ],
@@ -350,14 +354,13 @@ describe('スケジュールの提出と日程の確定で受け付けない時�
 
 describe('DB の失敗の伝え方', () => {
   it(
-    'スケジュールの保存で DB の読み書きに失敗したら、内部の文を出さず再試行を促す',
-    { meta: { criteria: ['sessions.schedule.error.submit-db-message'] } },
+    'スケジュールの保存で DB の読み書きに失敗したら、内部の文を出さず、できなかったことだけを返す',
+    { meta: { criteria: ['sessions.schedule.error.submit-failed-message'] } },
     async () => {
       const timeBlocks = [block(['12T19:00', '12T22:00'])];
-      // 画面はこの理由の前に「スケジュールを保存できませんでした。」を付ける
       const failure = {
         success: false,
-        error: { message: '時間を置いて再試行してください' },
+        error: { message: 'スケジュールを保存できませんでした' },
       };
 
       for (const table of [
@@ -380,29 +383,20 @@ describe('DB の失敗の伝え方', () => {
   );
 
   it(
-    '日程の確定で状態を読めないときと保存できないときは、それぞれの理由を出す',
-    { meta: { criteria: ['sessions.schedule.error.confirm-db-message'] } },
+    '日程の確定で DB の読み書きに失敗したら、内部の文を出さず、できなかったことだけを返す',
+    { meta: { criteria: ['sessions.schedule.error.confirm-failed-message'] } },
     async () => {
-      const timeBlocks = [block(['12T19:00', '12T22:00'])];
-      const saveFailure = {
+      const past: Slot = ['09T19:00', '09T22:00'];
+      const failure = {
         success: false,
         error: {
-          message: '日程を保存できませんでした。時間を置いて再試行してください',
+          message: '日程を確定できませんでした',
         },
       };
 
-      // 権限を確かめたあと、状態の読み取りだけが失敗する
-      mockDb({ failing: ['game_sessions'] }).mockResolvedValueOnce(createDb());
-      expect(await operations.confirm(timeBlocks)).toEqual({
-        success: false,
-        error: {
-          message:
-            '日程の状態を確認できませんでした。時間を置いて再試行してください',
-        },
-      });
-
-      mockDb({ failing: ['game_schedule_time_blocks'] });
-      expect(await operations.confirm(timeBlocks)).toEqual(saveFailure);
+      // 過ぎた時間帯を残すときだけ、保存済みの日程を読む
+      mockDb({ confirmed: [past], failing: ['game_schedule_time_blocks'] });
+      expect(await operations.confirm([block(past)])).toEqual(failure);
       expect(rpc).not.toHaveBeenCalled();
 
       mockDb();
@@ -410,7 +404,50 @@ describe('DB の失敗の伝え方', () => {
         data: null,
         error: { message: 'duplicate key value violates unique constraint' },
       });
-      expect(await operations.confirm(timeBlocks)).toEqual(saveFailure);
+      expect(
+        await operations.confirm([block(['12T19:00', '12T22:00'])]),
+      ).toEqual(failure);
     },
   );
+});
+
+describe('日程の確定の問い合わせ', () => {
+  const timeBlocks = [block(['12T19:00', '12T22:00'])];
+
+  it('これからの日程だけなら、保存の前に DB を読まない', async () => {
+    mockDb({ failing: ['game_sessions', 'game_schedule_time_blocks'] });
+    await expectSaved(operations.confirm, timeBlocks);
+  });
+
+  it('権限と状態の拒否は、保存の関数のエラーコードから理由を選ぶ', async () => {
+    for (const [code, message] of [
+      ['42501', 'この操作を行う権限がありません'],
+      ['22023', '準備中フェーズでのみ日程を確定できます'],
+    ] as const) {
+      rpc.mockResolvedValue({
+        data: null,
+        error: { code, message: 'internal detail' },
+      });
+      expect(await operations.confirm(timeBlocks)).toEqual({
+        success: false,
+        error: { message },
+      });
+    }
+  });
+
+  it('過ぎた時間帯を加えていても、権限と状態の理由を先に出す', async () => {
+    const past = [block(['09T19:00', '09T22:00'])];
+    mockDb({ managerId: 'id-player', sessionPhase: 'IN_PROGRESS' });
+    await expectRejected(
+      operations.confirm,
+      past,
+      'この操作を行う権限がありません',
+    );
+    mockDb({ sessionPhase: 'IN_PROGRESS' });
+    await expectRejected(
+      operations.confirm,
+      past,
+      '準備中フェーズでのみ日程を確定できます',
+    );
+  });
 });

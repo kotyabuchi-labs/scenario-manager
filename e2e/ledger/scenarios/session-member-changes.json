@@ -61,7 +61,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "sessions.participation.rule.remove-leaves",
-          "notifications.create.participant-removed"
+          "notifications.create.participant-removed",
+          "sessions.participation.rule.resend-settled"
         ]
       },
       {
@@ -661,7 +662,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "sessions.participation.rule.add-confirmed",
-          "notifications.create.participant-added#added-later"
+          "notifications.create.participant-added#added-later",
+          "sessions.participation.rule.resend-settled"
         ]
       },
       {

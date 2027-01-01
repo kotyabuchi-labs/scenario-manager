@@ -1,0 +1,53 @@
+[
+  {
+    "scenarioId": "session-basic-info-conflict-stories",
+    "title": "基本情報がほかの人の編集とぶつかったときの操作",
+    "cases": [
+      {
+        "caseId": "storybook-session-basic-info-conflict",
+        "title": "ほかの人が先に編集していたとき、確認してから入力を捨てて最新の内容を読み込める",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-detail-dialog-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:524d209325549d6c2b23c5098ba40ae9ca2499c65d43c125fb1c587dade0086d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:18d069cfc9486d169d0178ead8b79b44f00cee92a6e873d7cbe8ce0a40c566b8",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:a3a1b8af1655c0f54a73a554207276c89e39813c83b23a43b71dd68f3593dff2",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:a8dc6543ef31574a7d070e054689d9366579f6abaa5ee6cca72f61144862a825",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b262fc7b6f1b5e712fb4ee3f7edfe30a2ac46b285c646c933a7d21f88422fcdd",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      }
+    ]
+  }
+]

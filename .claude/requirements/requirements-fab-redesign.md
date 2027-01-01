@@ -68,13 +68,7 @@
 
 ### 2.3 シナリオ検索（クイック検索）
 
-- シナリオ名のインクリメンタルサーチ
-- 入力欄 + 結果リスト（最大5件）をモーダル/ポップオーバーで表示
-- 結果タップ → `/scenarios/[id]` へ遷移
-- 検索対象: `scenarios` テーブルの `title` カラム
-- デバウンス: 300ms
-- 0件時: 「見つかりませんでした」表示
-- 「すべての結果を見る」リンク → `/scenarios?q=検索語` へ遷移
+[requirements-scenarios-quick-search.md](requirements-scenarios-quick-search.md)
 
 ### 2.4 シェア機能
 
@@ -187,12 +181,7 @@ ScenarioFABにあった以下の機能はシナリオ詳細ページ内のUIに�
 
 ## 6. TRPG固有の考慮事項
 
-### 6.1 ネタバレ保護
-
-- クイック検索の結果にはシナリオのネタバレ情報を含めない
-- 表示項目: シナリオ名、システム名、サムネイル画像のみ
-
-### 6.2 コンテキスト依存性なし
+### 6.1 コンテキスト依存性なし
 
 - 全ページで同一メニュー（ページ固有項目なし）
 - シンプルさと一貫性を優先
@@ -208,8 +197,6 @@ ScenarioFABにあった以下の機能はシナリオ詳細ページ内のUIに�
 - [ ] 認証済みユーザーに5項目が表示される
 - [ ] メニュー外タップで閉じる
 - [ ] Escapeキーで閉じる
-- [ ] シナリオ検索: 文字入力で結果が表示される
-- [ ] シナリオ検索: 結果タップでシナリオ詳細に遷移する
 - [ ] シェア（デスクトップ）: URLがクリップボードにコピーされる
 - [ ] シナリオ登録: `/scenarios/new` に遷移する
 - [ ] セッション募集: `/sessions/new` に遷移する
@@ -235,8 +222,6 @@ ScenarioFABにあった以下の機能はシナリオ詳細ページ内のUIに�
 
 ### 7.5 異常系・エッジケース
 
-- [ ] シナリオ検索: 0件時に「見つかりませんでした」が表示される
-- [ ] シナリオ検索: 空文字列では検索が実行されない
 - [ ] シェア: Web Share API非対応時にフォールバックが動作する
 - [ ] メニュー展開中にページ遷移した場合、メニューが閉じる
 
@@ -258,21 +243,18 @@ ScenarioFABにあった以下の機能はシナリオ詳細ページ内のUIに�
 
 ### 8.2 Phase 2
 
-- クイック検索（インクリメンタルサーチ）
 - ScenarioFAB廃止 + ページ内UI移設
 
 ### 8.3 Nice to Have（後回し可）
 
 - アニメーションのスタガー演出
-- キーボードショートカット（Cmd+K で検索起動等）
 - メニュー項目の並び替え設定
 
 ---
 
 ## 9. 未決定事項
 
-- [ ] クイック検索のAPI設計（既存の検索adapter再利用 or 専用のlightweight API）
-- [ ] クイック検索モーダルのデザイン詳細（Cmd+Kパレット型 or 小さなポップオーバー型）
+なし
 
 ---
 
@@ -297,7 +279,6 @@ ScenarioFABにあった以下の機能はシナリオ詳細ページ内のUIに�
 | コンポーネント | ファイルパス（想定） |
 |--------------|-------------------|
 | SpeedDialFAB | `src/components/blocks/SpeedDialFAB/` |
-| QuickSearchModal | `src/components/blocks/QuickSearchModal/`（Phase 2） |
 
 ---
 
@@ -309,5 +290,3 @@ ScenarioFABにあった以下の機能はシナリオ詳細ページ内のUIに�
 | SpeedDialFAB (styles) | スタイル | `src/components/blocks/SpeedDialFAB/styles.ts` | MVP |
 | useSpeedDial | カスタムフック | `src/components/blocks/SpeedDialFAB/useSpeedDial.ts` | MVP |
 | BottomNav (変更) | コンポーネント | `src/components/blocks/BottomNav/BottomNav.tsx` | MVP |
-| QuickSearchModal | コンポーネント | `src/components/blocks/QuickSearchModal/QuickSearchModal.tsx` | Phase 2 |
-| searchScenariosQuick | adapter関数 | `src/app/(main)/scenarios/adapter.ts` | Phase 2 |

@@ -86,12 +86,13 @@ const register = (
   fixture: ScenarioSearchIntegrationFixture,
   actor: 'anonymous' | 'creator-only',
   values: Partial<ScenarioFormValues> = {},
+  scenarioId = ulid(),
 ) =>
   collectCreated(fixture, () =>
     withIntegrationRequest(
       fixture.actors[actor],
       fixture.journal.ownerTag,
-      () => createScenarioAction({ ...REQUIRED_ONLY, ...values }),
+      () => createScenarioAction(scenarioId, { ...REQUIRED_ONLY, ...values }),
     ),
   );
 
@@ -114,7 +115,10 @@ const SAVE_FAILED = {
 };
 const LIMIT_REACHED = {
   success: false,
-  error: { message: 'しばらく時間をおいてから再度お試しください' },
+  error: {
+    message:
+      'いまはこれ以上シナリオを登録できません。1時間たつと、また登録できます。',
+  },
 };
 
 /** 登録済みのシナリオの登録日時を、今から何分か前にそろえる。 */
@@ -166,10 +170,16 @@ describe.sequential('シナリオの登録', () => {
               scenario_tags: [],
             }),
           ]);
-          expect(minimal.result).toEqual({
-            success: true,
-            data: { scenarioId: minimal.created[0]?.scenario_id },
+          expect(minimal.result).toEqual({ success: true, data: undefined });
+
+          // 応答が届かずに同じ ID で送り直しても、成功を返し、2件目は作らない。
+          const beforeResend = await readScenarios();
+          const sentId = minimal.created[0]?.scenario_id ?? '';
+          expect(await register(fixture, 'creator-only', {}, sentId)).toEqual({
+            result: { success: true, data: undefined },
+            created: [],
           });
+          expect(await readScenarios()).toEqual(beforeResend);
 
           const tagIds = fixture.search.tags.map(({ tagId }) => tagId);
           expect(tagIds).toHaveLength(2);
@@ -323,6 +333,18 @@ describe.sequential('シナリオの登録', () => {
           expect(
             await register(fixture, 'creator-only', { name: '6件目' }),
           ).toEqual({ result: LIMIT_REACHED, created: [] });
+          // 上限の最後の1件を送り直したときは、登録済みなので成功にする。
+          expect(
+            await register(
+              fixture,
+              'creator-only',
+              { name: '4件目' },
+              fourth.created[0]?.scenario_id,
+            ),
+          ).toEqual({
+            result: { success: true, data: undefined },
+            created: [],
+          });
           completeIntegrationCheck(evidence, CREATE, 'validation');
 
           // 登録日時を古く書いて表に直接足しても、上限は変わらない。
@@ -608,7 +630,7 @@ describe.sequential('シナリオの登録', () => {
         context,
         [{ role: 'operator', actor: 'outsider' }],
         [REGISTERED, { name: 'タグの無いシナリオ' }],
-        async ({ actors, search }, evidence) => {
+        async ({ actors, search, journal }, evidence) => {
           const before = await readScenarios();
           const target = [...search.nameById].find(
             ([, name]) => name === 'タグの無いシナリオ',
@@ -635,6 +657,14 @@ describe.sequential('シナリオの登録', () => {
             });
             expect(error?.code).toBe('42501');
           }
+          // ほかの利用者のシナリオと ID が重なったら、成功にせず、重なったことを返す。
+          expect(
+            await withIntegrationRequest(
+              actors.outsider,
+              journal.ownerTag,
+              () => createScenarioAction(target, REQUIRED_ONLY),
+            ),
+          ).toMatchObject({ success: false, error: { isIdTaken: true } });
           expect(await readScenarios()).toEqual(before);
           completeIntegrationCheck(evidence, CREATE, 'rls');
           completeIntegrationCheck(evidence, CREATE_RPC, 'rls');

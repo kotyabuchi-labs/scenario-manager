@@ -19,7 +19,8 @@ import { Button } from '@/components/elements/button/button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
-import { isLoginExpired, UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 import type { SessionParticipantView } from '../../../interface';
 import type { UserSummary } from '../../../memberSearch/actions';
@@ -45,6 +46,7 @@ export const InviteDialog = ({
   const formId = useId();
   const { addMessage } = useSystemMessageActions();
   const [isOpen, setIsOpen] = useState(false);
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   const {
@@ -164,26 +166,29 @@ export const InviteDialog = ({
     setServerError(null);
 
     startTransition(async () => {
-      try {
-        const result = await inviteToSessionAction(sessionId, {
-          userIds: invitees.map(({ user_id }) => user_id),
-        });
-
-        if (!result.success && isLoginExpired(result.error)) {
-          keepDraftForLogin(INVITE_FAILED_MESSAGE, { users: invitees });
-          return;
-        }
-        if (!result.success) {
-          setServerError(result.error.message);
-          return;
-        }
-
-        removeDraft();
-        setIsOpen(false);
-        addMessage('success', `${result.data}人に招待を送りました`);
-      } catch {
-        setServerError(UNKNOWN_SAVE_OUTCOME);
+      const userIds = invitees.map(({ user_id }) => user_id);
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(userIds),
+        (isResend) => inviteToSessionAction(sessionId, { userIds }, isResend),
+      );
+      if (isNil(result)) {
+        setServerError(unconfirmedMessage('招待を送れた'));
+        return;
       }
+
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin(INVITE_FAILED_MESSAGE, { users: invitees });
+        return;
+      }
+      if (!result.success) {
+        setServerError(result.error.message);
+        return;
+      }
+
+      removeDraft();
+      setIsOpen(false);
+      addMessage('success', `${result.data}人に招待を送りました`);
     });
   };
 

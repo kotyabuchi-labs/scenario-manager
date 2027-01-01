@@ -49,14 +49,12 @@ describe('WorkspaceStickyBar', () => {
     rerender(
       <WorkspaceStickyBar
         {...args}
-        errorText="スケジュールを保存できませんでした。再度お試しください。"
+        errorText="スケジュールを保存できませんでした"
       />,
     );
 
     const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent(
-      'スケジュールを保存できませんでした。再度お試しください。',
-    );
+    expect(alert).toHaveTextContent('スケジュールを保存できませんでした');
     expect(alert.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByRole('status')).toBe(status);
     expect(status).toBeEmptyDOMElement();

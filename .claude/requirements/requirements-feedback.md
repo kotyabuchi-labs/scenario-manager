@@ -16,7 +16,7 @@
 |--------|-----------|-------------|
 | 未ログイン | なし（一覧と詳細ではログインを案内する） | 一覧・詳細を見る、送る、コメントする |
 | ログイン済み（MEMBER） | 一覧・詳細を見る、送る、コメントする、自分の投稿を編集する（新規・検討中のとき）・削除する（新規のとき） | 他人の投稿を編集・削除する、状態・優先度・運営メモを変える、運営のコメントを書く、運営メモ・優先度・送ったときのページの URL とブラウザの情報を見る |
-| 運営（MODERATOR） | MEMBER のすべて、状態・優先度・運営メモを変える、運営としてコメントする。今後: 投稿の削除・統合、管理の画面 | 他人の投稿の種類・題名・詳細を書き換える |
+| 運営（MODERATOR） | MEMBER のすべて、状態・優先度・運営メモを変える、運営としてコメントする、状態にかかわらずどの投稿も理由を書いて削除する、削除の記録を見る。今後: 投稿の統合、管理の画面 | 他人の投稿の種類・題名・詳細を書き換える |
 
 ```criteria
 - id: feedback.access.guest-list-login-required
@@ -37,8 +37,12 @@
   statement: 詳細の編集ボタンは、投稿者本人が状態が新規か検討中の自分の投稿を開いたときだけ表示される
 - id: feedback.access.delete-button-visibility
   kind: behavior
-  status: active
+  status: retired
   statement: 詳細の削除ボタンは、投稿者本人が状態が新規の自分の投稿を開いたときだけ表示される
+- id: feedback.access.delete-button-by-role
+  kind: behavior
+  status: active
+  statement: 詳細の削除ボタンは、投稿者本人が状態が新規の自分の投稿を開いたときと、運営が投稿を開いたとき（状態と投稿者を問わない）だけ表示される
 - id: feedback.access.admin-section-hidden
   kind: behavior
   status: active
@@ -68,6 +72,27 @@
       expectation: Server Action から書き換えようとすると拒否され、投稿は変わらない
     - id: direct
       expectation: DB を直接呼んで種類・題名・詳細のどれを書き換えようとしても拒否され、投稿は変わらない
+- id: feedback.access.delete-by-moderator-only
+  kind: authorization
+  status: active
+  statement: 運営でない利用者（投稿者を含む）が、理由を書いて削除する運営の操作を実行しようとすると、Server Action を通さずに DB を直接呼んだ場合も拒否され、投稿は残り、削除の記録も作られない
+  conditions:
+    - id: action
+      expectation: Server Action から実行しようとすると拒否され、投稿は残り、削除の記録も作られない
+    - id: direct
+      expectation: DB を直接呼んで実行しようとしても拒否され、投稿は残り、削除の記録も作られない
+- id: feedback.access.deletion-log-page-hidden
+  kind: behavior
+  status: active
+  statement: 運営以外の利用者には、一覧に「削除の記録」が表示されず、削除の記録のページを直接開いても、ページが見つからない表示になる
+- id: feedback.access.deletion-log-read
+  kind: authorization
+  status: active
+  statement: 運営でない利用者（投稿者と未ログインを含む）が DB を直接呼んで削除の記録を読もうとしても、1件も読めない
+- id: feedback.access.deletion-log-immutable
+  kind: authorization
+  status: active
+  statement: 利用者（運営を含む）が DB を直接呼んで削除の記録を足す・書き換える・消すことはできない
 - id: feedback.access.delete-author-only
   kind: authorization
   status: active
@@ -119,10 +144,11 @@
 - 一覧（`/feedback`）の絞り込み・検索・並び順・読み込み
 - 詳細（`/feedback/[id]`）の表示・対応の状況・統合の表示
 - コメント
-- 投稿者による編集と削除
+- 投稿者による編集と削除、運営による削除
+- 運営が削除した投稿の記録（`/feedback/deletions`）
 - 運営による状態・優先度・運営メモの変更と、運営としてのコメント
-- 投稿とコメントの回数の制限
-- 今後の運営の操作（運営による削除・統合・管理の画面・一括操作・通報）。criteria は planned
+- 投稿とコメントの回数の制限と、ほぼ同じ内容の連続投稿の防止
+- 今後の運営の操作（統合・管理の画面・一括操作・通報）。criteria は planned
 
 ### 範囲外
 
@@ -150,7 +176,8 @@
 1. 一覧で状態を絞り込み、詳細を開く
 2. 詳細の「管理者設定」で状態・優先度・運営メモを変えて保存する
 3. コメント欄から書くと、運営のコメント（「運営チーム」）になる
-4. 今後: 重複した投稿を統合する、不適切な投稿を削除する、管理の画面でまとめて扱う
+4. 不適切な投稿は、詳細の削除ボタンから理由を書いて削除する。理由と元の内容は、あとから「削除の記録」で確かめられる
+5. 今後: 重複した投稿を統合する、管理の画面でまとめて扱う
 
 ## 5. 機能要件
 
@@ -419,8 +446,45 @@
   statement: 確認のダイアログで削除を実行すると「フィードバックを削除しました」と表示されて一覧に移り、削除した投稿は一覧に表示されない
 - id: feedback.delete.by-moderator
   kind: behavior
-  status: planned
-  statement: 運営が詳細で投稿を削除すると、状態にかかわらずその投稿が削除され、一覧に表示されなくなる
+  status: active
+  statement: 運営が詳細の削除ボタンから、確認のダイアログで理由を書いて削除を実行すると、状態にかかわらずその投稿が削除されて一覧に移り、削除した投稿は一覧に表示されない
+- id: feedback.delete.moderator-reason-field
+  kind: behavior
+  status: retired
+  statement: 運営がほかの人の投稿か、状態が新規でない自分の投稿の削除ボタンを押すと、確認のダイアログに「削除の理由」の入力欄が「運営だけに公開」の印とともに表示される。投稿者が状態が新規の自分の投稿を削除するときは、運営でも表示されない
+- id: feedback.delete.moderator-reason-required-dialog
+  kind: behavior
+  status: active
+  statement: 運営がほかの人の投稿か、状態が新規でない自分の投稿の削除ボタンを押すと、確認のダイアログに「削除の理由」の入力欄と、入力した文字数と上限（「0 / 500」の形）が表示される。投稿者が状態が新規の自分の投稿を削除するときは、運営でも表示されない
+- id: feedback.delete.moderator-kept-data
+  kind: behavior
+  status: active
+  statement: 運営の削除の確認のダイアログに、「消える」が投票・コメント・スクリーンショット、「運営だけに1年間残る」がタイトル・詳細・投稿者・削除の理由であることが表示される
+```
+
+#### 削除の記録
+
+```criteria
+- id: feedback.deletion-log.entry
+  kind: behavior
+  status: active
+  statement: 運営が一覧を開くと「削除の記録」が表示され、押すと削除の記録のページに移る
+- id: feedback.deletion-log.contents
+  kind: behavior
+  status: active
+  statement: 運営が削除の記録のページを開くと、運営が理由を書いて削除した投稿が、削除の新しい順に、元の種類・題名・詳細・投稿者・投稿日時と、削除の理由・削除した人・削除した日時とともに表示される
+- id: feedback.deletion-log.header
+  kind: behavior
+  status: active
+  statement: 削除の記録のページには、読み込み中と取得できなかったときも、見出しの横に「運営だけに公開」と「1年間保存」、上に「一覧に戻る」が表示される
+- id: feedback.deletion-log.withdrawn-user
+  kind: behavior
+  status: active
+  statement: 削除の記録の投稿者か削除した人が退会しているとき、その名前の代わりに「退会した利用者」と表示される
+- id: feedback.deletion-log.empty
+  kind: behavior
+  status: active
+  statement: 削除の記録が1件も無いとき「削除の記録はありません」と表示される
 ```
 
 ### 5.8 運営の操作
@@ -483,6 +547,22 @@
   kind: invariant
   status: active
   statement: 投稿の削除が完了したとき、その投稿に添付されていた画像は、保存先からも削除されている（見えなくするだけにしない）
+- id: feedback.rule.moderator-delete-recorded
+  kind: invariant
+  status: active
+  statement: 運営が理由を書いて投稿を削除すると、投稿の削除と同時に、元の種類・題名・詳細・投稿者・投稿日時と、削除の理由・削除した人・削除した日時が記録される
+- id: feedback.rule.moderator-delete-not-bypassed
+  kind: invariant
+  status: active
+  statement: 運営は、理由を書いて削除する操作のほかに、ほかの人の投稿を削除できない（DB を直接呼んだ場合も拒否され、投稿は残る）
+- id: feedback.rule.deletion-log-retention
+  kind: invariant
+  status: active
+  statement: 削除の記録は、削除から1年を過ぎると自動で消え、1年以内の記録は残る
+- id: feedback.rule.deletion-log-survives-user
+  kind: invariant
+  status: active
+  statement: 投稿者か削除した人の利用者を削除しても、削除の記録は残り、その人への参照だけが外れる
 - id: feedback.rule.app-version-of-sender
   kind: invariant
   status: active
@@ -586,24 +666,40 @@
   statement: DB や通信の失敗で投稿を送れなかったとき、ダイアログは入力を保ったまま「送信に失敗しました。時間をおいてもう一度お試しください。」と表示し、もう一度送れる
 - id: feedback.error.post-failed-named
   kind: behavior
-  status: active
+  status: retired
   statement: DB や通信の失敗で投稿を送れなかったとき、ダイアログは入力を保ったまま「フィードバックを送信できませんでした。時間をおいてもう一度お試しください。」と表示し、もう一度送れる
+- id: feedback.error.post-failed-short
+  kind: behavior
+  status: active
+  statement: サーバーが失敗を返して投稿を送れなかったとき、ダイアログは入力を保ったまま「フィードバックを送れませんでした」と表示し、もう一度送れる
 - id: feedback.error.post-limit-on-open
   kind: behavior
-  status: active
+  status: retired
   statement: その日の上限に達した利用者が送るダイアログを開くと、フォームの代わりに「1日のフィードバック投稿上限（10件）に達しました。」「明日またお試しください。」と、一覧へのリンクが表示される
-- id: feedback.error.post-limit-on-submit
+- id: feedback.error.post-limit-open-until
   kind: behavior
   status: active
+  statement: その日の上限に達した利用者が送るダイアログを開くと、フォームの代わりに「フィードバックを送れるのは1日10件までです。」「明日また送れます。」と、一覧へのリンクが表示される
+- id: feedback.error.post-limit-on-submit
+  kind: behavior
+  status: retired
   statement: ダイアログを開いたあとに上限に達し、送るボタンを押して受け付けられなかったとき、入力を保ったまま「1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。」と表示される
+- id: feedback.error.post-limit-submit-until
+  kind: behavior
+  status: active
+  statement: ダイアログを開いたあとに上限に達し、送るボタンを押して受け付けられなかったとき、入力を保ったまま「フィードバックを送れるのは1日10件までです。明日また送れます。」と表示される
 - id: feedback.error.edit-failed
   kind: behavior
   status: retired
   statement: DB や通信の失敗で編集を保存できなかったとき、ダイアログは入力を保ったまま「更新に失敗しました。時間をおいてもう一度お試しください。」と表示し、もう一度保存できる
 - id: feedback.error.edit-failed-named
   kind: behavior
-  status: active
+  status: retired
   statement: DB や通信の失敗で編集を保存できなかったとき、ダイアログは入力を保ったまま「フィードバックを更新できませんでした。時間をおいてもう一度お試しください。」と表示し、もう一度保存できる
+- id: feedback.error.edit-failed-short
+  kind: behavior
+  status: active
+  statement: サーバーが失敗を返して編集を保存できなかったとき、ダイアログは入力を保ったまま「フィードバックを更新できませんでした」と表示し、もう一度保存できる
 - id: feedback.error.edit-status-changed
   kind: behavior
   status: active
@@ -614,43 +710,109 @@
   statement: 削除に失敗したとき、確認のダイアログに「削除に失敗しました。時間をおいて再度お試しください」と表示され、投稿は残る
 - id: feedback.error.delete-failed-named
   kind: behavior
-  status: active
+  status: retired
   statement: 削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした。時間をおいて再度お試しください」と表示され、投稿は残る
+- id: feedback.error.delete-failed-short
+  kind: behavior
+  status: active
+  statement: 削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした」と表示され、投稿は残る
+- id: feedback.error.delete-unconfirmed
+  kind: behavior
+  status: retired
+  statement: 投稿者または運営が削除を実行して応答が返らなかったとき、確認のダイアログに「結果を確認できませんでした。ページを再読み込みして確かめてください」と表示される
+- id: feedback.error.author-delete-unconfirmed
+  kind: behavior
+  status: retired
+  statement: 投稿者として削除を実行して応答が返らなかったとき、確認のダイアログに「結果を確認できませんでした。ページを再読み込みして確かめてください」と表示される
+- id: feedback.error.moderator-delete-unconfirmed
+  kind: behavior
+  status: retired
+  statement: 運営として削除を実行して応答が返らなかったとき、確認のダイアログに「投稿を削除できたか確認できませんでした」と表示され、「削除する」の代わりに「一覧を確かめる」が表示される。「一覧を確かめる」を押すと一覧に移る
+- id: feedback.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 投稿・編集・コメント・管理者設定の保存・削除で、通信が途切れてサーバーの応答を受け取れないと、送信中の表示のまま同じ操作を裏で送り直し、済んでいれば1回で成功したときと同じ表示になる
   conditions:
-    - id: server-failed
-      expectation: サーバーが DB の失敗を返したとき、確認のダイアログに理由が出て、投稿は残る
-    - id: no-response
-      expectation: 通信の失敗で応答が返らないとき、確認のダイアログに同じ理由が出る
+    - id: post
+      expectation: 投稿が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: edit
+      expectation: 編集が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: comment
+      expectation: コメントが済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: admin-save
+      expectation: 管理者設定の保存が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: author-delete
+      expectation: 投稿者の削除が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: moderator-delete
+      expectation: 運営の削除が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+- id: feedback.error.no-answer
+  kind: behavior
+  status: active
+  statement: 投稿・編集・コメント・管理者設定の保存・削除を送り直しても応答を受け取れないと、入力を保ったまま「サーバーに接続できず、（対象）を（操作）できたか確認できませんでした」と表示され、もう一度実行できる
+  conditions:
+    - id: post
+      expectation: 「サーバーに接続できず、フィードバックを送れたか確認できませんでした」と表示され、もう一度送れる
+    - id: edit
+      expectation: 「サーバーに接続できず、フィードバックを更新できたか確認できませんでした」と表示され、もう一度保存できる
+    - id: comment
+      expectation: 追加して見せたコメントが消え、「サーバーに接続できず、コメントを送れたか確認できませんでした」と表示され、もう一度送れる
+    - id: admin-save
+      expectation: 詳細の状態の表示が保存前に戻り、「サーバーに接続できず、管理者設定を保存できたか確認できませんでした」と表示され、選んだ値のままもう一度保存できる
+    - id: author-delete
+      expectation: 投稿者の確認のダイアログに「サーバーに接続できず、投稿を削除できたか確認できませんでした」と表示され、もう一度削除できる
+    - id: moderator-delete
+      expectation: 運営の確認のダイアログに「サーバーに接続できず、投稿を削除できたか確認できませんでした」と表示され、もう一度削除できる
+- id: feedback.error.resend-single
+  kind: behavior
+  status: active
+  statement: 応答を受け取れなかった投稿かコメントを、同じ内容のままもう一度送っても、1件だけが保存される
+  conditions:
+    - id: post
+      expectation: 結果が分からないままの投稿をもう一度送っても、投稿は1件だけ
+    - id: comment
+      expectation: 結果が分からないままのコメントをもう一度送っても、コメントは1件だけ
 - id: feedback.error.delete-image-failed
   kind: behavior
   status: active
   statement: 添付の画像を保存先から消せなかったとき、投稿の削除は失敗として扱われ、投稿は残って、もう一度削除できる
 - id: feedback.error.comment-failed
   kind: behavior
-  status: active
+  status: retired
   statement: DB や通信の失敗でコメントを送れなかったとき、追加して見せたコメントは消え、入力欄に書いた内容を保ったまま「コメントを送れませんでした。時間をおいてもう一度お試しください。」と表示される
   conditions:
     - id: server-failed
       expectation: サーバーが DB の失敗を返したとき、追加したコメントが消え、書いた内容が残り、理由が出る
     - id: no-response
       expectation: 通信の失敗で応答が返らないとき、追加したコメントが消え、書いた内容が残り、同じ理由が出る
-- id: feedback.error.comment-limit
+- id: feedback.error.comment-failed-short
   kind: behavior
   status: active
+  statement: サーバーが失敗を返してコメントを送れなかったとき、追加して見せたコメントは消え、入力欄に書いた内容を保ったまま「コメントを送れませんでした」と表示される
+- id: feedback.error.comment-limit
+  kind: behavior
+  status: retired
   statement: コメントの上限に達して受け付けられなかったとき、入力欄に書いた内容を保ったまま「コメントの投稿上限に達しました。しばらくお待ちください。」と表示される
+- id: feedback.error.comment-limit-until
+  kind: behavior
+  status: active
+  statement: コメントの上限に達して受け付けられなかったとき、入力欄に書いた内容を保ったまま「コメントを送れるのは1時間に20件までです。1時間たつと、また送れます。」と表示される
 - id: feedback.error.admin-save-failed
   kind: behavior
   status: retired
   statement: 運営の「管理者設定」の保存に失敗すると「保存に失敗しました」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
 - id: feedback.error.admin-save-failed-named
   kind: behavior
-  status: active
+  status: retired
   statement: 運営の「管理者設定」の保存にログインが切れていたこと以外の理由で失敗すると「管理者設定を保存できませんでした」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
   conditions:
     - id: server-failed
       expectation: サーバーが DB の失敗を返したとき、失敗と出て、値と詳細の状態の表示が保存前に戻る
     - id: no-response
       expectation: 通信の失敗で応答が返らないとき、失敗と出て、値と詳細の状態の表示が保存前に戻る
+- id: feedback.error.admin-save-refused
+  kind: behavior
+  status: active
+  statement: 運営の「管理者設定」の保存に、ログインが切れていたこと以外の理由でサーバーが失敗を返すと「管理者設定を保存できませんでした」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
 - id: feedback.error.list-fetch-failed
   kind: behavior
   status: retired
@@ -679,8 +841,24 @@
   statement: 認証または利用者情報の取得に失敗した利用者が一覧か詳細を開くと、ログインの案内は出ず、取得できなかった旨と「再試行」が表示され、「再試行」を押すと取得し直す
 - id: feedback.error.duplicate-post
   kind: behavior
-  status: planned
-  statement: 直前の自分の投稿と題名・詳細が同じ投稿を送って受け付けられなかったとき、入力を保ったまま、同じ内容を既に送っていることが表示される
+  status: active
+  statement: 直前の自分の投稿とほぼ同じ内容の投稿を送って受け付けられなかったとき、入力を保ったまま「直前の投稿とほぼ同じ内容です。」と、直前の投稿の題名が表示され、題名を押すとその投稿の詳細が新しいタブで開く
+- id: feedback.error.deletion-reason-required
+  kind: behavior
+  status: active
+  statement: 運営が理由を書かずに（空白だけを含む）削除を実行しようとすると「削除の理由を入力してください」と表示され、投稿は削除されない
+- id: feedback.error.moderator-delete-failed
+  kind: behavior
+  status: retired
+  statement: 運営の削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした。時間をおいて再度お試しください」と表示され、投稿と書いた理由は残る
+- id: feedback.error.moderator-delete-failed-short
+  kind: behavior
+  status: active
+  statement: 運営の削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした」と表示され、投稿と書いた理由は残って、もう一度「削除する」を押せる
+- id: feedback.error.deletion-log-load-failed
+  kind: behavior
+  status: active
+  statement: 削除の記録を取得できなかったとき、取得できなかった旨と「再試行」が表示され、「再試行」を押すと取得し直す
 ```
 
 
@@ -728,8 +906,27 @@
   statement: 上限の判定に使う件数を確かめられないとき、サーバーは投稿とコメントを受け付けない
 - id: feedback.limit.duplicate-post
   kind: constraint
-  status: planned
-  statement: 同じ利用者が、直前の自分の投稿と題名・詳細が同じ投稿を送ると、サーバーは受け付けない
+  status: active
+  statement: 利用者（運営を含む）が、24時間以内に送って残っている直前の自分の投稿と、題名と詳細をつないだ文が75%以上一致する投稿を送ると、サーバーは受け付けない
+  conditions:
+    - id: similar
+      expectation: 75%以上一致する投稿は、記号・空白・種類が違っていても受け付けられない
+    - id: different
+      expectation: 一致が75%に満たない投稿は受け付けられる
+    - id: window
+      expectation: 直前の投稿から24時間を過ぎていれば、同じ内容でも受け付けられる
+    - id: latest-only
+      expectation: 直前より前の自分の投稿や、ほかの利用者の投稿とは、同じ内容でも受け付けられる
+    - id: moderator
+      expectation: 運営が送っても、同じように受け付けられない
+    - id: direct
+      expectation: Server Action を通さずに DB を直接呼んだ場合も受け付けられない
+    - id: concurrent
+      expectation: 同じ内容を同時に2つ送ると、1つだけが受け付けられる
+- id: feedback.limit.deletion-reason-length
+  kind: constraint
+  status: active
+  statement: 削除の理由は、前後の空白を除いて1文字以上500文字以内で、外れる理由ではサーバーは削除を受け付けず、投稿は残る
 - id: feedback.a11y.result-count-announced
   kind: constraint
   status: active
@@ -810,9 +1007,23 @@
   status: accepted
   decision: 削除の確認では「削除する」と入力させる
   reason: 投票とコメントもすべて消え、元に戻せないため
+- id: feedback.decision.moderator-delete
+  status: accepted
+  decision: 運営は、状態にかかわらずどの投稿も、理由を書いて削除できる。ボタンは投稿者の削除と同じ題名の下に置き、「削除する」と入力する確認も同じにする。投稿者には通知しない。運営が、状態が新規の自分の投稿を削除するときは、投稿者として扱い、理由を求めない
+  reason: 不適切な投稿は、対応を進めたあとに見つかることもあるため。同じ操作は同じ場所と手順にそろえる（2026-12-31 ユーザーの承認）
+  rejected:
+    - 「管理者設定」の中に置く: 値を選んで保存する欄に、元に戻せない操作が混ざる
+    - 削除したことを投稿者に通知する: 通知から開ける投稿が残っておらず、荒らしへの反応にもなる
+- id: feedback.decision.deletion-log
+  status: accepted
+  decision: 運営の削除では、理由を必須にし、元の投稿の種類・題名・詳細・投稿者・投稿日時とともに1年間残して、運営だけが専用のページで見られるようにする。画像・投票・コメントは残さない。記録のページは件数で区切らず、残っているものをすべて並べる。記録は DB の関数の中で投稿の削除と同時に作り、運営にも投稿を直接消す権限と記録を書き換える権限を与えない
+  reason: なぜ削除されたかを、運営があとから確かめられるようにするため（2026-12-31 のユーザーの要望）。理由だけでは何を消したか分からないので、元の文面も残す。個人の情報を含みうるので、期限を決めて消す
+  rejected:
+    - 投稿に削除済みの印を付けて残す: 一覧・検索・件数・通知など、投稿を読むすべての場所で除く必要があり、漏れると消したはずの投稿が見える
+    - 期限なしで残す: 消した個人情報を持ち続けることになる
 - id: feedback.decision.admin-on-detail
   status: accepted
-  decision: 運営の操作（状態・優先度・運営メモ）は、詳細の「管理者設定」に置く。管理の画面は後で作る
+  decision: 運営の操作（状態・優先度・運営メモ）は、詳細の「管理者設定」に置く。管理の画面は後で作る。削除だけは feedback.decision.moderator-delete のとおり、投稿者と同じ場所に置く
   reason: 1件ずつ扱う今の件数では、詳細で足りるため
 - id: feedback.decision.rate-limit-db-count
   status: accepted
@@ -820,14 +1031,14 @@
   reason: Cloudflare の環境は処理ごとに状態を持てず、メモリで数えられないため
 - id: feedback.decision.limits-enforced-in-db
   status: accepted
-  decision: 投稿者による編集・削除の制限と、投稿・コメントの回数の上限は、Server Action に加えて DB でも守る。票数とコメント数は、運営も含めて利用者には書き換えさせない
+  decision: 投稿者による編集・削除の制限と、投稿・コメントの回数の上限、ほぼ同じ内容の連続投稿の防止は、DB で守る（編集・削除・回数は Server Action でも判定する）。票数とコメント数は、運営も含めて利用者には書き換えさせない
   reason: Server Action の判定は利用者に理由を伝えるためのもので、それだけでは DB を直接呼ぶ書き込みと同時の送信を防げないため
   rejected:
     - Server Action だけで守る: 上の理由
 - id: feedback.decision.rate-limit-calendar-day
   status: accepted
   decision: 投稿の上限は、日本時間の日付ごとに数える
-  reason: 上限の案内の「明日またお試しください」と、実際に送れるようになる時刻を一致させるため
+  reason: 上限の案内の「明日また送れます」と、実際に送れるようになる時刻を一致させるため
   rejected:
     - 直近24時間で数える: 「明日」の文言と合わず、いつ送れるようになるかが分からない
 - id: feedback.decision.rate-limit-fail-closed
@@ -842,12 +1053,20 @@
   reason: 開くときの確認は、書く前に知らせるための案内で、守るのは送るときの判定だから
 - id: feedback.decision.moderator-limit-exempt
   status: accepted
-  decision: 運営は、投稿とコメントのどちらの上限にもかからない
-  reason: 運営がまとめて回答や整理をするときに止まらないようにするため
+  decision: 運営は、投稿とコメントのどちらの上限にもかからない。ほぼ同じ内容の連続投稿は、運営も止める
+  reason: 運営がまとめて回答や整理をするときに止まらないようにするため。ほぼ同じ内容を続けて送る必要は運営にも無い
+- id: feedback.decision.duplicate-post-check
+  status: accepted
+  decision: 連続投稿は、24時間以内に送って残っている直前の自分の投稿1件と、題名と詳細をつないだ文を比べて判定する。全角と半角・大文字と小文字の違いをそろえ、記号と空白を除いてから、2文字ずつの並びがどれだけ重なるか（Dice 係数）を出し、75%以上なら止める。種類と画像の違いは見ない
+  reason: 少しだけ変えた文面の連投も止めるため（2026-12-31 のユーザーの要望）。試した例では、止めたい文面は77%以上、別の要望は68%以下だった。直前の投稿は、対応予定などに進むと編集できないので、編集を勧める文は書かず、投稿へのリンクを出す（2026-12-31 のユーザーの決定）
+  rejected:
+    - 完全に同じ文面だけを止める: 1文字変えれば続けて送れる
+    - pg_trgm の similarity を使う: 日本語の短い文では値が低く出て、止めたい文面と別の要望が分かれなかった
+    - 過去のすべての投稿と比べる: 直ったあとに再発した不具合を、同じ文面で知らせられなくなる
 - id: feedback.decision.error-message-policy
   status: accepted
-  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、それ以外（DB や通信の失敗）は「時間をおいてもう一度お試しください」の固定の文言にする。入力は保つ。投票・投稿・編集・コメント・管理者設定でログインが切れていたときは、文言の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）
-  reason: DB の生のエラー文は利用者に意味が無く、内部の情報を見せてしまうため
+  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、上限はいつまた送れるかを書く。それ以外（DB の失敗など）は、起きたことだけを「〜できませんでした」と書く。入力は保ち、次にすることは画面の状態（もう一度押せるボタン・「再試行」）で見せる。投票・投稿・編集・コメント・管理者設定でログインが切れていたときは、文言の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。応答が届かなかったときは、失敗とは言わず、アプリが裏で同じ操作を送り直して成否を確かめる。それでも応答が無いときだけ「〜できたか確認できませんでした」と書く
+  reason: DB の生のエラー文は利用者に意味が無く、内部の情報を見せてしまうため。「時間をおいてもう一度」は、いつ直るか分からないまま待たせるので使わない（2027-01-01 ユーザーの決定）。応答が届かないときに一覧へ戻って確かめてもらうのは、どれが自分の投稿か分かりづらく手間なので、アプリが確かめる（2027-01-01 ユーザーの決定）
   rejected:
     - サーバーが返した文をそのまま出す: DB の生のエラー文が出る
 - id: feedback.decision.db-read-scope
@@ -860,7 +1079,7 @@
 - id: feedback.decision.delete-images-first
   status: accepted
   decision: 投稿の削除では、先に添付の画像を保存先から消し、消せたときだけ投稿を消す
-  reason: 投稿を先に消すと、画像の削除に失敗したときに、どの投稿の画像か分からないファイルが残り続けるため。画像を消したあとで投稿の削除に失敗すると画像の無い投稿が残るが、もう一度削除できる。画像を消している間に運営が状態を変えたときだけは、投稿は画像の無いまま残り、削除できなくなる
+  reason: 投稿を先に消すと、画像の削除に失敗したときに、どの投稿の画像か分からないファイルが残り続けるため。画像を消したあとで投稿の削除に失敗すると画像の無い投稿が残るが、もう一度削除できる。画像を消している間に運営が状態を変えたときだけは、投稿は画像の無いまま残り、投稿者には削除できなくなる（運営は削除できる）
   rejected:
     - 投稿を先に消し、画像の削除の失敗は記録だけする: 利用者が消したつもりの画像が保存先に残る
 - id: feedback.decision.app-version-of-sender

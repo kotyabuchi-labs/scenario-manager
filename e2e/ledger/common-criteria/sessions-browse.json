@@ -27,7 +27,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -64,7 +64,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -143,11 +143,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
@@ -229,11 +229,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/select/select.tsx"
@@ -287,11 +287,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/switch/switch.tsx"
@@ -366,11 +366,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/UpcomingTab/UpcomingSessionGroup.tsx"
@@ -431,11 +431,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/icon-button/icon-button.tsx"
@@ -492,11 +492,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
@@ -574,11 +574,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
@@ -632,11 +632,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/icon-button/icon-button.tsx"
@@ -700,11 +700,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
@@ -768,11 +768,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
@@ -840,11 +840,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/icon-button/icon-button.tsx"
@@ -919,11 +919,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx"
@@ -977,11 +977,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/icon-button/icon-button.tsx"
@@ -1063,11 +1063,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarView.tsx"
@@ -1142,11 +1142,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -1203,11 +1203,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
@@ -1261,11 +1261,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/icon-button/icon-button.tsx"
@@ -1333,11 +1333,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/CalendarView/CalendarMonthSessions.tsx"
@@ -1391,11 +1391,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/icon-button/icon-button.tsx"
@@ -1449,11 +1449,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/icon-button/icon-button.tsx"
@@ -1507,11 +1507,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/toggle-group/toggle-group.tsx"
@@ -1565,11 +1565,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/components/elements/icon-button/icon-button.tsx"
@@ -1651,11 +1651,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/radio-group/radio-group.tsx"
@@ -1712,11 +1712,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
@@ -1780,11 +1780,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionLoadMore/SessionLoadMore.tsx"
@@ -1848,11 +1848,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SessionCompactList/SessionCompactGroup.tsx"
@@ -1913,11 +1913,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索条件の変更は保存更新を伴わない",
           "reference": "src/components/elements/radio-group/radio-group.tsx"

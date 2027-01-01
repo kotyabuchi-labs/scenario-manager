@@ -48,7 +48,10 @@ describe('logout', () => {
   it('ログアウトに失敗したら、目印を残したまま失敗を返し、移らない', async () => {
     signOut.mockResolvedValue({ error: new Error('接続できません') });
 
-    await expect(logout()).resolves.toEqual({ success: false, error: null });
+    await expect(logout()).resolves.toEqual({
+      success: false,
+      error: { message: 'ログアウトできませんでした' },
+    });
 
     expect(deleteCookie).not.toHaveBeenCalled();
     expect(redirect).not.toHaveBeenCalled();

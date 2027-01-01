@@ -1,11 +1,12 @@
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { feedbackViewerId } from '../__mocks__/feedbackMocks';
 import {
   createCommentAction,
-  toggleVoteAction,
+  setVoteAction,
   updateStatusAction,
 } from '../actions';
 
@@ -412,12 +413,12 @@ describe('閲覧者ごとの違い', () => {
   );
 
   it(
-    '編集は新規と検討中、削除は新規の、自分の投稿だけでできる',
+    '編集は新規と検討中の自分の投稿だけ、削除は新規の自分の投稿と、運営ならどの投稿でもできる',
     {
       meta: {
         criteria: [
           'feedback.access.edit-button-visibility',
-          'feedback.access.delete-button-visibility',
+          'feedback.access.delete-button-by-role',
         ],
       },
     },
@@ -435,11 +436,18 @@ describe('閲覧者ごとの違い', () => {
       const cases = [
         ...own.map(([status, shown]) => ({ post: { status, ...mine }, shown })),
         { post: { status: 'NEW' as const }, shown: none },
-        {
-          post: { status: 'NEW' as const },
-          viewer: MODERATOR,
-          shown: none,
-        },
+        ...own.flatMap(([status, { edit }]) => [
+          {
+            post: { status },
+            viewer: MODERATOR,
+            shown: { edit: false, delete: true },
+          },
+          {
+            post: { status, ...mine },
+            viewer: MODERATOR,
+            shown: { edit, delete: true },
+          },
+        ]),
       ];
       await forEachCase(cases, async ({ post, shown, ...options }) => {
         await openDetail(post, options);
@@ -851,7 +859,7 @@ describe('投票', () => {
 });
 
 describe('投票の失敗', () => {
-  const failed = '投票できませんでした。時間をおいてもう一度お試しください。';
+  const failed = '投票できませんでした';
 
   it(
     '失敗すると、一覧でも詳細でも票数と選択が押す前に戻り、画面のほかの部分は残る',
@@ -916,8 +924,8 @@ describe('投票の失敗', () => {
   );
 
   it(
-    'DB の失敗では、内部の事情を出さずに時間をおくよう知らせる',
-    { meta: { criteria: ['feedback.vote.error.toast-other#server-failed'] } },
+    'DB の失敗では、内部の事情を出さずに投票できなかったことを知らせる',
+    { meta: { criteria: ['feedback.vote.error.toast-failed'] } },
     async () => {
       await forEachCase(
         ['/feedback_votes', '/rpc/get_current_user'],
@@ -975,7 +983,7 @@ describe('投票のサーバーでの検証', () => {
       await release();
       await openDetail({}, { respond });
 
-      expect(await toggleVoteAction('abc')).toEqual({
+      expect(await setVoteAction('abc', true)).toEqual({
         success: false,
         error: { message: '無効なフィードバックIDです' },
       });
@@ -998,7 +1006,7 @@ describe('コメント', () => {
         const content = 'あ'.repeat(length);
 
         const result = await act(() =>
-          createCommentAction(createPost(1, '').feedbackId, content),
+          createCommentAction(createPost(1, '').feedbackId, content, ulid()),
         );
 
         expect(result.success).toBe(isAccepted);
@@ -1109,7 +1117,7 @@ describe('コメント', () => {
 
   it(
     '送れなかったら、加えたコメントを消し、書いた内容を戻して知らせる',
-    { meta: { criteria: ['feedback.error.comment-failed#server-failed'] } },
+    { meta: { criteria: ['feedback.error.comment-failed-short'] } },
     async () => {
       const { fail, respond } = holdWrites('/feedback_comments');
       const { user } = await openDetail({}, { respond });
@@ -1122,7 +1130,7 @@ describe('コメント', () => {
       await fail();
 
       expect(await region('コメント').findByRole('alert')).toHaveTextContent(
-        /^コメントを送れませんでした。時間をおいてもう一度お試しください。$/,
+        /^コメントを送れませんでした$/,
       );
       await waitFor(() => expect(comments()).toEqual([]));
       expect(commentInput()).toHaveValue('届かないコメント');
@@ -1132,7 +1140,7 @@ describe('コメント', () => {
 
   it(
     '利用者を確認できない障害でも、ログインを求めずに送れなかったと知らせる',
-    { meta: { criteria: ['feedback.error.comment-failed#server-failed'] } },
+    { meta: { criteria: ['feedback.error.comment-failed-short'] } },
     async () => {
       let isDown = false;
       const { user } = await openDetail(
@@ -1150,7 +1158,7 @@ describe('コメント', () => {
       await user.click(sendComment());
 
       expect(await region('コメント').findByRole('alert')).toHaveTextContent(
-        /^コメントを送れませんでした。時間をおいてもう一度お試しください。$/,
+        /^コメントを送れませんでした$/,
       );
       await waitFor(() => expect(comments()).toEqual([]));
       expect(commentInput()).toHaveValue('届かないコメント');
@@ -1261,7 +1269,7 @@ describe('コメント', () => {
 
   it(
     '上限に達していると、書いた内容を残して理由を出す',
-    { meta: { criteria: ['feedback.error.comment-limit'] } },
+    { meta: { criteria: ['feedback.error.comment-limit-until'] } },
     async () => {
       const justNow = new Date().toISOString();
       const written = Array.from({ length: 20 }, (_, index) =>
@@ -1276,7 +1284,7 @@ describe('コメント', () => {
       await user.click(sendComment());
 
       expect(await region('コメント').findByRole('alert')).toHaveTextContent(
-        'コメントの投稿上限に達しました。しばらくお待ちください。',
+        'コメントを送れるのは1時間に20件までです。1時間たつと、また送れます。',
       );
       expect(commentInput()).toHaveValue('21件目');
       await waitFor(() => expect(comments()).toHaveLength(20));
@@ -1370,7 +1378,7 @@ describe('自分の投稿の編集', () => {
 
   it(
     '保存に失敗すると、入力を残して知らせ、もう一度保存できる',
-    { meta: { criteria: ['feedback.error.edit-failed-named'] } },
+    { meta: { criteria: ['feedback.error.edit-failed-short'] } },
     async () => {
       const fail = failWrites('/feedbacks');
       let isDown = true;
@@ -1383,7 +1391,7 @@ describe('自分の投稿の編集', () => {
       await user.click(save);
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^フィードバックを更新できませんでした。時間をおいてもう一度お試しください。$/,
+        /^フィードバックを更新できませんでした$/,
       );
       expect(title).toHaveValue('開いた声を直す');
 
@@ -1472,7 +1480,9 @@ describe('自分の投稿の編集', () => {
         {
           respond: (request) =>
             isPlanned &&
-            new URL(request.url).searchParams.get('select') === 'user_id,status'
+            new URL(request.url).searchParams
+              .get('select')
+              ?.startsWith('user_id,status')
               ? Response.json([
                   { user_id: feedbackViewerId, status: 'PLANNED' },
                 ])
@@ -1566,9 +1576,7 @@ describe('自分の投稿の削除', () => {
 
   it(
     '失敗すると、確認のダイアログに理由を出し、投稿は残る',
-    {
-      meta: { criteria: ['feedback.error.delete-failed-named#server-failed'] },
-    },
+    { meta: { criteria: ['feedback.error.delete-failed-short'] } },
     async () => {
       const { user, dialog, input, run, reload } = await openDelete({
         respond: failWrites('/feedbacks'),
@@ -1578,10 +1586,199 @@ describe('自分の投稿の削除', () => {
       await user.click(run);
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        '投稿を削除できませんでした。時間をおいて再度お試しください',
+        '投稿を削除できませんでした',
       );
       await reload();
       expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
+    },
+  );
+});
+
+describe('運営による削除', () => {
+  const openDelete = async (
+    overrides: Parameters<typeof createPost>[2] = {},
+    options: Parameters<typeof setupFeedback>[0] = {},
+  ) => {
+    const post = createPost(1, '消す声', overrides);
+    const page = await setupFeedback({
+      url: hrefOf(post),
+      posts: [post, createPost(2, '残る声')],
+      viewer: MODERATOR,
+      ...options,
+    });
+    const button = deleteButton();
+    if (isNil(button)) throw new Error('削除ボタンがありません');
+    await page.user.click(button);
+    const dialog = within(
+      await screen.findByRole('alertdialog', {
+        name: 'フィードバックを削除しますか？',
+      }),
+    );
+    const reason = () => dialog.queryByRole('textbox', { name: /削除の理由/ });
+    return {
+      ...page,
+      dialog,
+      reason,
+      /** 理由を書き、「削除する」と入力して実行する */
+      run: async (text: string) => {
+        const field = reason();
+        if (isNil(field)) throw new Error('理由の欄がありません');
+        if (text !== '') await page.user.type(field, text);
+        await page.user.type(
+          dialog.getByRole('textbox', { name: /確認のため/ }),
+          '削除する',
+        );
+        await page.user.click(dialog.getByRole('button', { name: '削除する' }));
+      },
+    };
+  };
+
+  it(
+    '理由の欄と、消えるもの・残るものが出る。新規の自分の投稿を消すときは運営でも出ない',
+    {
+      meta: {
+        criteria: [
+          'feedback.delete.moderator-reason-required-dialog',
+          'feedback.delete.moderator-kept-data',
+        ],
+      },
+    },
+    async () => {
+      const cases = [
+        { post: { status: 'NEW' as const }, hasReason: true },
+        { post: { status: 'DONE' as const }, hasReason: true },
+        { post: { status: 'TRIAGED' as const, ...mine }, hasReason: true },
+        { post: { status: 'NEW' as const, ...mine }, hasReason: false },
+      ];
+      await forEachCase(cases, async ({ post, hasReason }) => {
+        const { user, dialog, reason } = await openDelete(post);
+        const field = reason();
+        expect(!isNil(field)).toBe(hasReason);
+        expect(
+          dialog
+            .queryAllByRole('term')
+            .map((term) => [
+              term.textContent,
+              term.nextElementSibling?.textContent,
+            ]),
+        ).toEqual(
+          hasReason
+            ? [
+                ['消える', '投票・コメント・スクリーンショット'],
+                ['運営だけに1年間残る', 'タイトル・詳細・投稿者・削除の理由'],
+              ]
+            : [],
+        );
+        if (isNil(field)) return;
+        expect(field).toHaveAccessibleDescription('0 / 500');
+        await user.type(field, '中傷のため');
+        expect(field).toHaveAccessibleDescription('5 / 500');
+      });
+    },
+  );
+
+  it(
+    '理由を書いて実行すると、どの状態でも、削除したことを伝えて一覧に移り、その投稿は一覧に出ない',
+    { meta: { criteria: ['feedback.delete.by-moderator'] } },
+    async () => {
+      await forEachCase(['NEW', 'DONE'] as const, async (status) => {
+        const { run } = await openDelete({ status });
+
+        await run('個人の連絡先が書かれていたため');
+
+        expect(
+          await screen.findByText('フィードバックを削除しました'),
+        ).toBeVisible();
+        await waitFor(() => expect(cardTitles()).toEqual(['残る声']));
+        expect(window.location.pathname).toBe('/feedback');
+      });
+    },
+  );
+
+  it(
+    '理由が空か空白だけだと、書くよう求めて削除しない',
+    { meta: { criteria: ['feedback.error.deletion-reason-required'] } },
+    async () => {
+      await forEachCase(['', '  {Enter} '], async (text) => {
+        const { dialog, reason, run, reload } = await openDelete();
+
+        await run(text);
+
+        expect(
+          await dialog.findByText('削除の理由を入力してください'),
+        ).toBeVisible();
+        expect(reason()).toHaveFocus();
+        expect(reason()).toHaveAccessibleDescription(
+          `${text.replace('{Enter}', '\n').length} / 500 削除の理由を入力してください`,
+        );
+        await reload();
+        expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
+      });
+    },
+  );
+
+  it(
+    '失敗すると、確認のダイアログに知らせ、書いた理由と投稿は残る',
+    {
+      meta: {
+        criteria: ['feedback.error.moderator-delete-failed-short'],
+        commonEvidence: ['feedback-moderator-delete-submit-failed'],
+      },
+    },
+    async () => {
+      const { dialog, reason, run, reload } = await openDelete(
+        {},
+        { respond: failWrites('/rpc/delete_feedback_as_moderator') },
+      );
+
+      await run('中傷のため');
+
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^投稿を削除できませんでした$/,
+      );
+      expect(reason()).toHaveValue('中傷のため');
+      expect(
+        dialog.getByRole('button', { name: '削除する' }),
+      ).not.toHaveAttribute('aria-disabled');
+      await reload();
+      expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
+    },
+  );
+
+  it(
+    '利用者を確認できなければ、削除できなかったことに続けて理由を知らせる',
+    { meta: { commonEvidence: ['feedback-moderator-delete-submit-viewer'] } },
+    async () => {
+      const answers = [
+        [
+          () => Response.json({ message: 'down' }, { status: 500 }),
+          '利用者を確認できませんでした',
+        ],
+        [
+          () => Response.json([]),
+          'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+        ],
+      ] as const;
+      await forEachCase(answers, async ([answer, reasonText]) => {
+        let isOpened = false;
+        const { dialog, reason, run } = await openDelete(
+          {},
+          {
+            respond: ({ url }) =>
+              isOpened && url.includes('/rpc/get_current_user')
+                ? answer()
+                : undefined,
+          },
+        );
+        isOpened = true;
+
+        await run('中傷のため');
+
+        expect(await dialog.findByRole('alert')).toHaveTextContent(
+          `投稿を削除できませんでした。${reasonText}`,
+        );
+        expect(reason()).toHaveValue('中傷のため');
+      });
     },
   );
 });
@@ -1730,7 +1927,7 @@ describe('運営の管理者設定', () => {
     '失敗すると「管理者設定を保存できませんでした」と出て、値と詳細の状態が保存前に戻る',
     {
       meta: {
-        criteria: ['feedback.error.admin-save-failed-named#server-failed'],
+        criteria: ['feedback.error.admin-save-refused'],
       },
     },
     async () => {

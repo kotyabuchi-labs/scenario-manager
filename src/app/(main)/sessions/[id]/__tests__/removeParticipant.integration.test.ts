@@ -132,6 +132,17 @@ describe.sequential('参加者を外す規則', () => {
                     'この利用者はもう参加していません。画面を読み込み直して確かめてください',
                 },
               });
+              // 応答が届かずに送り直したときは、済んだことを成功として返し、何も変えない
+              expect(
+                await as(variant, () =>
+                  removeParticipantAction(
+                    sessionId,
+                    targetId,
+                    { message },
+                    true,
+                  ),
+                ),
+              ).toEqual({ success: true, data: undefined });
               expect(
                 await callDirectly(
                   fixture,

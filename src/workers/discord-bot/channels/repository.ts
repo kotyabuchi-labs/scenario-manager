@@ -75,12 +75,15 @@ export const SESSION_COLUMNS =
 export const MEMBER_COLUMNS =
   'user_id, participant_type, approved_at, created_at, session_player_slots(slot)';
 
+type Tables = Database['public']['Tables'];
+type TemplateRow = Pick<
+  Tables['discord_channel_templates']['Row'],
+  'name' | 'channels'
+>;
+
 type RequesterRow = Pick<ChannelUserRow, 'discord_account_id'> & {
-  /** 指定したテンプレート。自分のものでなければ空 */
-  discord_channel_templates: Pick<
-    Database['public']['Tables']['discord_channel_templates']['Row'],
-    'channels'
-  >[];
+  /** 指定したテンプレート。指定していないか、自分のものでなければ空 */
+  discord_channel_templates: TemplateRow[];
 };
 
 /**
@@ -90,15 +93,16 @@ type RequesterRow = Pick<ChannelUserRow, 'discord_account_id'> & {
 export const fetchRequester = (
   env: DiscordBotEnv,
   userId: string,
-  templateId: string,
+  templateId: string | null,
 ) =>
   toSingle(
     toResult<RequesterRow>(
       createBotDbClient(env)
         .from('users')
-        .select('discord_account_id, discord_channel_templates(channels)')
+        .select('discord_account_id, discord_channel_templates(name, channels)')
         .eq('user_id', userId)
-        .eq('discord_channel_templates.template_id', templateId)
+        // 指定していなければ、どの行にも一致しない値にして空にする
+        .eq('discord_channel_templates.template_id', templateId ?? '')
         .limit(1),
     ),
   );
@@ -106,6 +110,13 @@ export const fetchRequester = (
 /** 作成するセッションと、確定した日程（日程の調整中なら前回の日程が残ることがある） */
 type CreationSessionRow = ChannelSessionRow & {
   game_schedule_time_blocks: { start_at: string }[];
+  /** セッションに選ばれている構成。標準なら null */
+  session_channel_templates:
+    | (Pick<
+        Tables['session_channel_templates']['Row'],
+        'preset_id' | 'template_id'
+      > & { discord_channel_templates: TemplateRow | null })
+    | null;
 };
 
 /** チャンネル作成に必要なセッション情報 */
@@ -114,7 +125,9 @@ export const fetchCreationSession = (env: DiscordBotEnv, sessionId: string) =>
     toResult<CreationSessionRow>(
       createBotDbClient(env)
         .from('game_sessions')
-        .select(`${SESSION_COLUMNS}, game_schedule_time_blocks(start_at)`)
+        .select(
+          `${SESSION_COLUMNS}, game_schedule_time_blocks(start_at), session_channel_templates(preset_id, template_id, discord_channel_templates(name, channels))`,
+        )
         .eq('game_session_id', sessionId)
         .limit(1),
     ),
@@ -143,35 +156,54 @@ export const fetchDiscordIds = (env: DiscordBotEnv, userIds: string[]) =>
       .limit(MAX_DETAIL_ROWS),
   );
 
-type LockOutcome = 'ACQUIRED' | 'ALREADY_EXISTS' | 'IN_PROGRESS' | 'NO_GUILD';
+type CreationLock = {
+  sessionId: string;
+  guildId: string;
+  templateId: string;
+  templateName: string;
+};
+
+type LockOutcome =
+  | { status: 'ACQUIRED' | 'DELETING' | 'IN_PROGRESS' | 'NO_GUILD' }
+  | { status: 'ALREADY_EXISTS'; record: SessionChannelsRow };
+
+/** 作り始めるときの記録。前の記録を取り直すときに、前の状態を残さない */
+const creatingRecord = (lock: CreationLock, now: Date) => ({
+  session_id: lock.sessionId,
+  guild_id: lock.guildId,
+  template_id: lock.templateId,
+  template_name: lock.templateName,
+  is_ready: false,
+  category_id: null,
+  category_name: null,
+  channels: [],
+  synced_members: {},
+  delete_after: null,
+  deletion_failed_at: null,
+  last_synced_at: null,
+  created_at: now.toISOString(),
+  updated_at: now.toISOString(),
+});
 
 /**
  * 作成中の記録を入れて二重作成を防ぐ。
- * 作成済みなら ALREADY_EXISTS、作成中なら IN_PROGRESS。古い作成中の記録は取り直す。
+ * 作成済みなら ALREADY_EXISTS、削除中なら DELETING、作成中なら IN_PROGRESS。古い作成中の記録は取り直す。
  */
 export const acquireCreationLock = async (
   env: DiscordBotEnv,
-  lock: { sessionId: string; guildId: string; templateId: string },
+  lock: CreationLock,
   now: Date,
 ): Promise<Result<LockOutcome>> => {
   try {
     const client = createBotDbClient(env);
-    const values = {
-      session_id: lock.sessionId,
-      guild_id: lock.guildId,
-      template_id: lock.templateId,
-      is_ready: false,
-      category_id: null,
-      category_name: null,
-      channels: [],
-      created_at: now.toISOString(),
-      updated_at: now.toISOString(),
-    };
+    const values = creatingRecord(lock, now);
     const inserted = await client
       .from('session_discord_channels')
       .insert(values);
-    if (isNil(inserted.error)) return ok('ACQUIRED');
-    if (inserted.error.code === FOREIGN_KEY_VIOLATION) return ok('NO_GUILD');
+    if (isNil(inserted.error)) return ok({ status: 'ACQUIRED' });
+    if (inserted.error.code === FOREIGN_KEY_VIOLATION) {
+      return ok({ status: 'NO_GUILD' });
+    }
     if (inserted.error.code !== UNIQUE_VIOLATION) {
       return err(new Error(inserted.error.message));
     }
@@ -181,15 +213,22 @@ export const acquireCreationLock = async (
         client
           .from('session_discord_channels')
           .select(
-            'session_id, is_ready, created_at, category_id, category_name',
+            'session_id, guild_id, is_ready, created_at, category_id, category_name, channels, deletion_requested_at',
           )
           .eq('session_id', lock.sessionId)
           .limit(1),
       ),
     );
     if (!existing.success) return existing;
-    if (isNil(existing.data) || existing.data.is_ready) {
-      return ok('ALREADY_EXISTS');
+    if (isNil(existing.data)) {
+      return err(new Error('作成の記録が、確かめる間に消えました'));
+    }
+    if (existing.data.is_ready) {
+      return ok(
+        isNil(existing.data.deletion_requested_at)
+          ? { status: 'ALREADY_EXISTS', record: existing.data }
+          : { status: 'DELETING' },
+      );
     }
     const staleBefore = fromEpochMs(now.getTime() - STALE_LOCK_MS);
     // カテゴリを作った（作ったかもしれない）記録は取り直さない（手掛かりを失って孤立するため）。
@@ -199,7 +238,7 @@ export const acquireCreationLock = async (
       !isNil(existing.data.category_id) ||
       !isNil(existing.data.category_name)
     ) {
-      return ok('IN_PROGRESS');
+      return ok({ status: 'IN_PROGRESS' });
     }
 
     // 条件付き更新で、同時に取り直そうとした別リクエストと競合しないようにする
@@ -215,10 +254,35 @@ export const acquireCreationLock = async (
         .select('session_id'),
     );
     if (!retaken.success) return retaken;
-    return ok(retaken.data.length > 0 ? 'ACQUIRED' : 'IN_PROGRESS');
+    return ok({
+      status: retaken.data.length > 0 ? 'ACQUIRED' : 'IN_PROGRESS',
+    });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('作成記録の保存で例外'));
   }
+};
+
+/**
+ * Discord で手ですべて消されていた作成済みの記録を、作成中に取り直す。取り直せたら true。
+ * 確かめる間に、ほかの人が取り直したか、削除を頼んでいたら、取り直さない
+ */
+export const retakeDeletedRecord = async (
+  env: DiscordBotEnv,
+  lock: CreationLock,
+  deletedCategoryId: string,
+  now: Date,
+): Promise<Result<boolean>> => {
+  const retaken = await toResult<{ session_id: string }>(
+    createBotDbClient(env)
+      .from('session_discord_channels')
+      .update(creatingRecord(lock, now))
+      .eq('session_id', lock.sessionId)
+      .eq('is_ready', true)
+      .eq('category_id', deletedCategoryId)
+      .is('deletion_requested_at', null)
+      .select('session_id'),
+  );
+  return retaken.success ? ok(retaken.data.length > 0) : retaken;
 };
 
 /**
@@ -304,4 +368,10 @@ export const releaseCreationLock = (env: DiscordBotEnv, sessionId: string) =>
       .eq('is_ready', false),
   );
 
-export type { CreationSessionRow, LockOutcome };
+export type {
+  CreationLock,
+  CreationSessionRow,
+  LockOutcome,
+  RequesterRow,
+  TemplateRow,
+};

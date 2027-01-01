@@ -3,13 +3,14 @@
 import { useOptimistic, useRef, useTransition } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { isNil } from 'ramda';
 
-import { toggleVoteAction } from '../actions';
+import { setVoteAction } from '../actions';
 import { feedbackListKey } from '../feedbackQueries';
 import {
   VOTE_CLOSED_MESSAGE,
   VOTE_FAILED_MESSAGE,
-  VOTE_FAILED_SUMMARY,
+  VOTE_UNCONFIRMED_MESSAGE,
 } from '../messages';
 
 import {
@@ -17,6 +18,7 @@ import {
   useAuthPrompt,
 } from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 /**
@@ -53,10 +55,16 @@ export const useVoteToggle = (
     startTransition(async () => {
       try {
         setOptimistic('toggle');
-        const result = await toggleVoteAction(feedbackId);
+        const result = await confirmRepeatableSave(() =>
+          setVoteAction(feedbackId, !initialHasVoted),
+        );
+        if (isNil(result)) {
+          addMessage('danger', VOTE_UNCONFIRMED_MESSAGE, operation);
+          return;
+        }
         if (!result.success && isLoginExpired(result.error)) {
           openAuthPrompt(
-            createLoginExpiredRequest(VOTE_FAILED_SUMMARY, {
+            createLoginExpiredRequest(VOTE_FAILED_MESSAGE, {
               isInputKept: false,
             }),
           );
@@ -70,8 +78,6 @@ export const useVoteToggle = (
         // 投票前に開始した検索結果を破棄してから、確定値を再取得する。
         await queryClient.cancelQueries({ queryKey: feedbackListKey });
         await queryClient.invalidateQueries({ queryKey: feedbackListKey });
-      } catch {
-        addMessage('danger', VOTE_FAILED_MESSAGE, operation);
       } finally {
         pendingRef.current = false;
       }

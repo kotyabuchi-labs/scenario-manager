@@ -8,7 +8,7 @@ import { css, cva } from '@/styled-system/css';
  * - list: 幅いっぱいの行を縦に並べる一覧（丸の印なし。絞り込みの分類など）。
  *   選択中はカードの面だけで示し（境界線なし）、ホバーは白を重ねて名前に下線を出す（モック scenario-list.mock.html の .cat を元にした）
  * - card: 選択肢の名前と説明を縦に並べる選択カード
- * - segment: 1つの帯の中に並べる切り替え（丸の印なし）
+ * - segment: 1つの帯の中に並べる切り替え（丸の印なし）。itemWidth: equal で帯を幅いっぱいにし、同じ幅に分ける
  * - option: 1つずつ離れたボタン形の選択肢（丸の印なし）。選択中は地の明るさと線で示す。
  *   横並びは同じ幅に分け、縦並びは名前と説明を左にそろえる
  */
@@ -31,7 +31,6 @@ export const radioGroup_items = cva({
       segment: {
         gap: '1',
         p: '1',
-        borderRadius: 'segment.sm',
         bg: 'bg.muted',
       },
       option: { gap: '2' },
@@ -44,8 +43,27 @@ export const radioGroup_items = cva({
       equal: {},
       hug: {},
     },
+    size: {
+      sm: {},
+      md: {},
+    },
   },
   compoundVariants: [
+    {
+      variant: 'segment',
+      size: 'sm',
+      css: { borderRadius: 'segment.sm' },
+    },
+    {
+      variant: 'segment',
+      size: 'md',
+      css: { borderRadius: 'segment.md' },
+    },
+    {
+      variant: 'segment',
+      itemWidth: 'equal',
+      css: { '& > label': { flex: '1', minW: '0', gap: '1.5', px: '1' } },
+    },
     {
       variant: 'card',
       orientation: 'horizontal',
@@ -77,7 +95,7 @@ export const radioGroup_items = cva({
       css: { flexDirection: 'column' },
     },
   ],
-  defaultVariants: { variant: 'chip', itemWidth: 'equal' },
+  defaultVariants: { variant: 'chip', itemWidth: 'equal', size: 'sm' },
 });
 
 export const radioGroup_item = cva({
@@ -171,9 +189,7 @@ export const radioGroup_item = cva({
       },
       segment: {
         justifyContent: 'center',
-        h: 'control.sm',
         px: '3.5',
-        borderRadius: 'control.sm',
         whiteSpace: 'nowrap',
         fontSize: 'xs',
         fontWeight: 'semibold',
@@ -208,8 +224,22 @@ export const radioGroup_item = cva({
       horizontal: {},
       vertical: {},
     },
+    size: {
+      sm: {},
+      md: {},
+    },
   },
   compoundVariants: [
+    {
+      variant: 'segment',
+      size: 'sm',
+      css: { h: 'control.sm', borderRadius: 'control.sm' },
+    },
+    {
+      variant: 'segment',
+      size: 'md',
+      css: { h: 'control.md', borderRadius: 'control.md' },
+    },
     {
       variant: 'option',
       orientation: 'horizontal',
@@ -227,7 +257,7 @@ export const radioGroup_item = cva({
       },
     },
   ],
-  defaultVariants: { variant: 'chip' },
+  defaultVariants: { variant: 'chip', size: 'sm' },
 });
 
 export const radioGroup_itemControl = cva({

@@ -9,6 +9,7 @@ import {
   cocTemplate,
   editingCoc,
   fullTemplates,
+  openedShareLink,
   templates,
 } from './__mocks__/templates';
 import { ChannelTemplates } from './_components/ChannelTemplates';
@@ -23,7 +24,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 const meta = {
   title: 'Pages/Settings/チャンネル構成',
   component: ChannelTemplates,
-  args: { templates, selection: editingCoc },
+  args: { templates, selection: editingCoc, shareLink: null },
   parameters: {
     layout: 'fullscreen',
     nextjs: {
@@ -48,6 +49,32 @@ const mobile = { viewport: { value: 'smartphone390', isRotated: false } };
 
 export const Default: Story = { name: '既定' };
 export const DefaultMobile: Story = { name: 'スマホ', globals: mobile };
+
+const sharedCoc = { ...cocTemplate, shareId: 'K7M2QX9R4TBN' };
+export const Shared: Story = {
+  name: '共有中',
+  args: {
+    templates: templates.map((template) =>
+      template.templateId === sharedCoc.templateId ? sharedCoc : template,
+    ),
+    selection: { status: 'saved', template: sharedCoc, sessionCount: 0 },
+  },
+};
+export const SharedMobile: Story = {
+  ...Shared,
+  name: '共有中（スマホ）',
+  globals: mobile,
+};
+
+export const OpenedShareLink: Story = {
+  name: '共有リンクを開いた',
+  args: { selection: { status: 'none' }, shareLink: openedShareLink },
+};
+export const OpenedShareLinkMobile: Story = {
+  ...OpenedShareLink,
+  name: '共有リンクを開いた（スマホ）',
+  globals: mobile,
+};
 
 export const NotSelected: Story = {
   name: '選ぶ前',
@@ -81,8 +108,10 @@ export const NewTemplate: Story = {
           {
             name: '一般',
             kind: 'text',
-            audience: 'players',
-            readOnly: false,
+            isPerPlayer: false,
+            playerAccess: 'write',
+            spectatorAccess: 'hidden',
+            target: 'all',
             slots: [],
           },
         ],

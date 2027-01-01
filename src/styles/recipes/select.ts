@@ -51,6 +51,11 @@ export const select = defineSlotRecipe({
         flexShrink: 0,
         color: 'icon.muted',
       },
+      '& [data-note]': {
+        flexShrink: 0,
+        fontSize: 'xs',
+        color: 'text.secondary',
+      },
     },
     valueText: {
       // prefix があっても値を左詰めで indicator を右端に保つ
@@ -64,7 +69,8 @@ export const select = defineSlotRecipe({
     indicator: {
       color: 'icon.muted',
       transition: 'transform {durations.fast} {easings.standardOut}',
-      '[data-state=open] &': {
+      // 開いているダイアログの中でも、開いたのがこの部品のときだけ回す
+      '[data-part=trigger][data-state=open] &': {
         transform: 'rotate(180deg)',
       },
     },
@@ -122,6 +128,18 @@ export const select = defineSlotRecipe({
         fontWeight: 'normal',
         color: 'text.secondary',
       },
+      // 名前と説明の2行
+      '& [data-lines]': {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.5',
+        minW: '0',
+      },
+      '& [data-description]': {
+        fontSize: 'xs',
+        fontWeight: 'normal',
+        color: 'text.secondary',
+      },
       // マルチセレクト: チェックアイコン表示切替
       '& [data-icon=unchecked]': {
         display: 'inline-flex',
@@ -150,17 +168,13 @@ export const select = defineSlotRecipe({
     itemIndicator: {
       color: 'primary.text',
     },
-    itemGroup: {
-      py: '1',
-    },
     itemGroupLabel: {
       px: '3',
-      py: '1',
+      pt: '2',
+      pb: '0.5',
       fontSize: 'xs',
       fontWeight: 'semibold',
       color: 'text.secondary',
-      textTransform: 'uppercase',
-      letterSpacing: 'wider',
     },
   },
   variants: {

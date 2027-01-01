@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 
@@ -13,6 +13,8 @@ import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { SessionPhases } from '@/db/enum';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 type ReopenRecruitingDialogProps = {
   sessionId: string;
@@ -23,9 +25,6 @@ type ReopenRecruitingDialogProps = {
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
 };
-
-const UNKNOWN_OUTCOME =
-  '結果を確認できませんでした。ページを再読み込みして、募集中になったか確かめてください';
 
 /** 準備中のセッションを募集中に戻す確認 */
 export const ReopenRecruitingDialog = ({
@@ -40,6 +39,7 @@ export const ReopenRecruitingDialog = ({
   const { addMessage } = useSystemMessageActions();
   // 閉じ終わってから編集を開く（閉じるときのフォーカスの戻りに負けないように）
   const [opensCapacity, setOpensCapacity] = useState(false);
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -48,24 +48,31 @@ export const ReopenRecruitingDialog = ({
     setError(null);
 
     startTransition(async () => {
-      try {
-        const result = await updateSessionPhaseAction(
-          sessionId,
-          SessionPhases.RECRUITING.value,
-          expectedUpdatedAt,
-        );
-        if (!result.success) {
-          setError(result.error.message);
-          return;
-        }
-
+      const result = await confirmSave(
+        unconfirmedKey,
+        'reopen-recruiting',
+        (isResend) =>
+          updateSessionPhaseAction(
+            sessionId,
+            SessionPhases.RECRUITING.value,
+            expectedUpdatedAt,
+            isResend,
+          ),
+      );
+      if (isNil(result)) {
         markSessionListsDirty();
-        onOpenChange({ open: false });
-        addMessage('success', '募集を再開しました');
-        router.refresh();
-      } catch {
-        setError(UNKNOWN_OUTCOME);
+        setError(unconfirmedMessage('募集を再開できた'));
+        return;
       }
+      if (!result.success) {
+        setError(result.error.message);
+        return;
+      }
+
+      markSessionListsDirty();
+      onOpenChange({ open: false });
+      addMessage('success', '募集を再開しました');
+      router.refresh();
     });
   };
 

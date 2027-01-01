@@ -42,6 +42,10 @@
       "reason": "所有fixtureと実利用者JWTで、投稿・コメント・状態の履歴・票を未ログインに見せず、運営メモと送ったときの情報を運営だけに返すことを検証する。"
     },
     {
+      "path": "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、運営による削除の保存・拒否・理由の長さと、削除の記録の読み書きの権限・期限・利用者の削除への耐性を検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts",
       "reason": "投票の Action を利用者JWTで呼び、票と票数の保存・拒否・削除の連鎖を専用DBで検証する。"
     },
@@ -82,6 +86,10 @@
       "reason": "検索用fixtureと利用者JWT・匿名で、レビューの投稿・編集・削除のActionとRPCの保存、プレイ済みとの同時保存、上限・未ログイン・他人のレビューの拒否を検証する。"
     },
     {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
+      "reason": "検索用fixtureと利用者JWT・匿名で、プレイ動画の登録・削除のActionの保存、登録できるセッション、同じ動画・対応外のURL・長さの拒否、関係者以外・未ログイン・他人の動画の拒否を検証する。"
+    },
+    {
       "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
       "reason": "検索用fixtureと利用者JWT・匿名で、シナリオ詳細のレビューと動画の並び順・役割・上限、ほかの利用者のレビューの書き込みの拒否、重複の拒否、削除の連鎖を検証する。"
     },
@@ -108,6 +116,14 @@
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/sessionManagers.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWTで、作成者と複数の GM のうち誰が主催者かと、外された作成者・2人目以降の GM ができる操作を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、セッションのチャンネル構成を主催者だけが読み書きできること、選べるのが自分のテンプレートだけであること、テンプレートの削除とチャンネルの作成のあとの構成を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名・サービスロールで、チャンネルの削除を主催者だけが頼めること、頼み直したときと、作成済みでない・作り直されたチャンネルの扱いを検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
@@ -262,8 +278,20 @@
       "reason": "所有fixtureと実利用者JWTで、利用者の公開しない列を本人以外が取得・絞り込み・埋め込みのどれでも読めず、本人専用のRPCが本人の行だけを返すことを検証する。"
     },
     {
+      "path": "src/workers/discord-bot/channels/__tests__/channelAccess.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、Botが作るチャンネルに、テンプレートで選んだとおりPLと観戦者それぞれの権限が付き、GMは全部に投稿でき、参加していない人には見えないことを検証する。Discord APIだけを偽物に置き換える。"
+    },
+    {
       "path": "src/workers/discord-bot/channels/__tests__/channelRecovery.integration.test.ts",
       "reason": "所有fixtureと専用DBで、Botのチャンネル作成が途中で失敗しても、その場か定期処理で片付くことを検証する。Discord APIだけを偽物に置き換える。"
+    },
+    {
+      "path": "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、Botが頼まれたセッションのチャンネルだけを消し、途中で失敗しても続きから消せること、手で消したあとに作り直せることを検証する。Discord APIだけを偽物に置き換える。"
+    },
+    {
+      "path": "src/workers/discord-bot/channels/__tests__/sessionTemplate.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、Botがテンプレートの指定の有無に応じて、選んだものかセッションに選ばれた構成で作ること、他人のテンプレートを指定できないことを検証する。Discord APIだけを偽物に置き換える。"
     },
     {
       "path": "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts",
@@ -272,6 +300,10 @@
     {
       "path": "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、チャンネル構成のテンプレートを本人だけが読み書きできること、内容の規則と1人20件の上限、2つの画面での保存、利用者の削除と作成済みのチャンネルへの影響の無さを検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/channel-templates/__tests__/channelTemplateShare.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、テンプレートの共有を作った本人だけが始めて止められること、IDを指定したときだけ内容が返ること、取り込んだ写しが元とつながらないことを検証する。"
     }
   ],
   "mockedFiles": [
@@ -314,6 +346,14 @@
     {
       "path": "src/app/(main)/feedback/[id]/feedbackDetail.test.tsx",
       "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、詳細の画面の表示と、投票・コメント・編集・削除・管理者設定の操作を検証する。"
+    },
+    {
+      "path": "src/app/(main)/feedback/[id]/feedbackResend.test.tsx",
+      "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、応答が届かないときの送り直しと、結果が分からないときの表示を検証する。"
+    },
+    {
+      "path": "src/app/(main)/(moderation)/feedback/deletions/feedbackDeletions.test.tsx",
+      "reason": "Supabase SDKの応答をメモリ上の削除の記録から返すfetchに差し替え、削除の記録のページの表示と、運営以外に見せないことを検証する。"
     },
     {
       "path": "src/app/(main)/feedback/__tests__/rateLimit.test.ts",
@@ -416,12 +456,20 @@
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに一括拒否の失敗を検証する。"
     },
     {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/videoActions.test.ts",
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにプレイ動画の保存の失敗を検証する。"
+    },
+    {
       "path": "src/app/(main)/scenarios/[id]/__tests__/reviewActions.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにレビューの保存の失敗を検証する。"
     },
     {
       "path": "src/app/(main)/users/[id]/follow/__tests__/actions.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにフォローの保存の失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/channelDeletionAdapter.test.ts",
+      "reason": "クライアントの生成を差し替え、実SDKの通信を決まった応答のfetchで受けて、削除の依頼の失敗と、チャンネルが既に無いときの扱いを検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/managerActionsFailure.test.ts",
@@ -433,7 +481,7 @@
     },
     {
       "path": "src/app/(main)/settings/channel-templates/__tests__/templateActions.test.ts",
-      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにチャンネル構成のテンプレートの保存・削除の失敗を検証する。"
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにチャンネル構成のテンプレートの保存・削除・共有・取り込みの失敗を検証する。"
     },
     {
       "path": "src/app/(main)/feedback/__tests__/adapter.test.ts",

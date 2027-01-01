@@ -13,12 +13,6 @@ export type Result<T, E = Error> =
 // ヘルパー関数
 export const ok = <T>(data: T): Result<T, never> => ({ success: true, data })
 export const err = <E = Error>(error: E): Result<never, E> => ({ success: false, error })
-
-// 型ガード
-export const isOk = <T, E>(result: Result<T, E>): result is { success: true; data: T } =>
-  result.success
-export const isErr = <T, E>(result: Result<T, E>): result is { success: false; error: E } =>
-  !result.success
 ```
 
 ## 使用例

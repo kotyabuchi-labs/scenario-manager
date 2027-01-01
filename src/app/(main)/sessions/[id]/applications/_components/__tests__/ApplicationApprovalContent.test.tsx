@@ -206,6 +206,7 @@ describe('ApplicationApprovalContent', () => {
       SESSION_ID,
       pendingAlice.userId,
       pendingAlice.participantType,
+      false,
     );
     expect(getSeatMeter()).toHaveAttribute('aria-valuenow', '3');
     expect(getApplicationList().getByText('0件')).toBeVisible();
@@ -290,6 +291,7 @@ describe('ApplicationApprovalContent', () => {
     expect(rejectApplicationAction).toHaveBeenCalledWith(
       SESSION_ID,
       pendingAlice.userId,
+      false,
     );
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
     expect(

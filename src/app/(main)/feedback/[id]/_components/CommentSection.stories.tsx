@@ -94,3 +94,24 @@ export const SendFailed: Story = {
     await expect(input).toHaveValue('応援しています');
   },
 };
+
+export const SendUnconfirmed: Story = {
+  name: '送信の結果が分からない',
+  beforeEach: () => {
+    mocked(createCommentAction).mockRejectedValue(
+      new TypeError('Failed to fetch'),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox', { name: 'コメント' });
+    await userEvent.type(input, '応援しています');
+    await userEvent.click(canvas.getByRole('button', { name: 'コメントする' }));
+    // 裏で送り直してから知らせる
+    await expect(
+      await canvas.findByRole('alert', {}, { timeout: 10_000 }),
+    ).toHaveTextContent(
+      'サーバーに接続できず、コメントを送れたか確認できませんでした',
+    );
+    await expect(input).toHaveValue('応援しています');
+  },
+};

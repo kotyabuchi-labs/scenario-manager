@@ -137,6 +137,10 @@
   kind: invariant
   status: active
   statement: 完了か中止のセッションの番号は、DB を直接呼んだ場合も変えられない
+- id: sessions.pc-numbers.rule.resend-settled
+  kind: invariant
+  status: active
+  statement: 番号の保存の送り直しは、前に送ったものが済んでいれば成功が返り、番号は変わらない
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -156,6 +160,14 @@
   kind: behavior
   status: active
   statement: 別の進行役が先に番号を変えていて保存が受け付けられないと、いま保存されている番号が表示され、先に変えられたことが表示される
+- id: sessions.pc-numbers.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 番号の保存を送ったあとに通信が途切れてサーバーの応答を受け取れないと、選んだ番号の表示のまま同じ保存を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: sessions.pc-numbers.error.no-answer
+  kind: behavior
+  status: active
+  statement: 番号の保存を送り直しても応答を受け取れないと、最後に保存した番号の表示に戻り、「サーバーに接続できず、PC番号を保存できたか確認できませんでした」と表示される
 ```
 
 ## 8. 非機能要件

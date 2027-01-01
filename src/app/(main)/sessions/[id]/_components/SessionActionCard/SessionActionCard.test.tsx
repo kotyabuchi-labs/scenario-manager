@@ -113,6 +113,7 @@ describe('SessionActionCard', () => {
     expect(cancelApplicationAction).toHaveBeenCalledWith(
       mockSession.gameSessionId,
       {},
+      false,
     );
   });
 

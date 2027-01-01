@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { pauseMockActions } from './pauseMockActions';
+import { finishMockActions, pauseMockActions } from './pauseMockActions';
 
 import type { Page } from '@playwright/test';
 
@@ -163,7 +163,7 @@ test(
       await pauseMockActions(page);
       await favorite.click();
       await expect(favorite).toBeDisabled();
-      await page.clock.resume();
+      await finishMockActions(page);
       await expect(errorNotice).toBeVisible();
       await expect(favorite).toHaveAttribute('aria-pressed', 'false');
       await expect(favorite).toBeEnabled();

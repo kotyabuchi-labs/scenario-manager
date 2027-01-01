@@ -425,12 +425,16 @@ describe('スケジュールの提出画面', () => {
       expect(
         await actionBar().findByRole('button', { name: '保存中...' }),
       ).toBeDisabled();
-      expect(saveAction).toHaveBeenCalledExactlyOnceWith(sessionId, {
-        timeBlocks: [
-          { startAt: toUtc('12-12T13:00'), endAt: toUtc('12-12T16:00') },
-        ],
-        lastSavedAt: null,
-      });
+      expect(saveAction).toHaveBeenCalledExactlyOnceWith(
+        sessionId,
+        {
+          timeBlocks: [
+            { startAt: toUtc('12-12T13:00'), endAt: toUtc('12-12T16:00') },
+          ],
+          lastSavedAt: null,
+        },
+        false,
+      );
 
       response.resolve(ok([SAVED_ROW]));
       expect(
@@ -445,11 +449,56 @@ describe('スケジュールの提出画面', () => {
       // 続けて保存するときは、いまの保存を最後の保存として送る
       await user.click(saveButton());
       await waitFor(() =>
-        expect(saveAction).toHaveBeenLastCalledWith(sessionId, {
-          timeBlocks: [],
-          lastSavedAt: SAVED_ROW.updatedAt,
-        }),
+        expect(saveAction).toHaveBeenLastCalledWith(
+          sessionId,
+          {
+            timeBlocks: [],
+            lastSavedAt: SAVED_ROW.updatedAt,
+          },
+          false,
+        ),
       );
+    },
+  );
+
+  it(
+    '応答が途切れると裏で送り直して保存したことを伝え、それでも届かなければ、確認できなかったことを伝えて時間帯を残す',
+    {
+      meta: {
+        criteria: [
+          'sessions.schedule.error.answer-lost',
+          'sessions.schedule.error.no-answer',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const lost = new TypeError('Failed to fetch');
+      saveAction.mockRejectedValueOnce(lost).mockResolvedValue(ok([SAVED_ROW]));
+      await open();
+      fill('12-12T13:00', '12-12T16:00');
+      await user.click(day(/^スケジュールを追加$/));
+      await user.click(saveButton());
+      expect(
+        await actionBar().findByText('スケジュールを保存しました。'),
+      ).toBeVisible();
+      const [first = [], second = []]: unknown[][] = saveAction.mock.calls;
+      expect(second).toEqual([...first.slice(0, -1), true]);
+      expect(screen.queryByText(/ませんでした/)).toBeNull();
+
+      await waitFor(() => expect(saveButton()).toBeDisabled());
+      fill('12-13T13:00', '12-13T16:00');
+      await user.click(day(/^スケジュールを追加$/));
+      const added = mine();
+      saveAction.mockRejectedValue(lost);
+      await user.click(saveButton());
+      expect(
+        await actionBar().findByText(
+          'サーバーに接続できず、スケジュールを保存できたか確認できませんでした',
+        ),
+      ).toBeVisible();
+      expect(mine()).toEqual(added);
+      await waitFor(() => expect(saveButton()).toBeEnabled());
     },
   );
 

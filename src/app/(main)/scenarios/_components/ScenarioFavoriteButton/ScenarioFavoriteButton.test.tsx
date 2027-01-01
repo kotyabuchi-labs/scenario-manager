@@ -14,7 +14,6 @@ import { AuthPromptContext } from '@/components/blocks/AuthPrompt/authPromptCont
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { getAppLogger } from '@/lib/logger';
-import { UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
 import { ok, type Result } from '@/types/result';
 
 import type { InfiniteData } from '@tanstack/react-query';
@@ -194,12 +193,18 @@ describe('ScenarioFavoriteButton', () => {
   });
 
   it(
-    '応答を受け取れないと、押下状態を戻し、読み込み直して確かめる案内を出す',
-    { meta: { criteria: ['scenarios.browse.favorite.card-toggle#remove'] } },
+    '送り直しても応答を受け取れないと、押下状態を戻し、保存できたか確認できなかったことを出す',
+    {
+      meta: {
+        criteria: [
+          'scenarios.browse.favorite.card-toggle#remove',
+          'scenarios.detail.error.preference-no-answer',
+        ],
+      },
+    },
     async () => {
-      const request = Promise.withResolvers<Result<void, SaveFailure>>();
-      vi.mocked(setFavoriteForCurrentUserAction).mockReturnValueOnce(
-        request.promise,
+      vi.mocked(setFavoriteForCurrentUserAction).mockRejectedValue(
+        new Error('fetch failed'),
       );
       const { user } = setup(true);
       const button = screen.getByRole('button', {
@@ -208,16 +213,18 @@ describe('ScenarioFavoriteButton', () => {
       });
 
       await user.click(button);
-      expect(button).toHaveAttribute('aria-pressed', 'false');
-      await act(async () => request.reject(new Error('fetch failed')));
 
-      expect(await screen.findByText(UNKNOWN_SAVE_OUTCOME)).toBeVisible();
-      expect(setFavoriteForCurrentUserAction).toHaveBeenCalledExactlyOnceWith(
-        scenarioId,
-        false,
-      );
+      expect(
+        await screen.findByText(
+          'サーバーに接続できず、お気に入りを保存できたか確認できませんでした',
+        ),
+      ).toBeVisible();
+      for (const call of vi.mocked(setFavoriteForCurrentUserAction).mock.calls)
+        expect(call).toEqual([scenarioId, false]);
       expect(button).toHaveAccessibleName(buttonName);
-      expect(button).toHaveAttribute('aria-pressed', 'true');
+      await waitFor(() =>
+        expect(button).toHaveAttribute('aria-pressed', 'true'),
+      );
     },
   );
 

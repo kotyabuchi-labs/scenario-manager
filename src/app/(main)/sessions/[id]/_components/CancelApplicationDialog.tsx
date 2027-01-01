@@ -1,9 +1,12 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
+import { isNil } from 'ramda';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
+import { confirmSave } from '@/lib/confirmSave';
+import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 import type { ActionFailure } from '@/lib/actionFailure';
 import type { Result } from '@/types/result';
@@ -16,6 +19,7 @@ export type CancelApplicationDialogProps = {
   onCancel: (
     sessionId: string,
     values: CancelApplicationValues,
+    isResend: boolean,
   ) => Promise<Result<void, ActionFailure>>;
 };
 
@@ -25,6 +29,7 @@ export const CancelApplicationDialog = ({
   onOpenChange,
   onCancel,
 }: CancelApplicationDialogProps) => {
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -33,7 +38,16 @@ export const CancelApplicationDialog = ({
 
     setError(null);
     startTransition(async () => {
-      const result = await onCancel(sessionId, {});
+      const result = await confirmSave(
+        unconfirmedKey,
+        'cancel-application',
+        (isResend) => onCancel(sessionId, {}, isResend),
+      );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setError(unconfirmedMessage('参加申請を取り消せた'));
+        return;
+      }
       if (!result.success) {
         setError(result.error.message);
         return;

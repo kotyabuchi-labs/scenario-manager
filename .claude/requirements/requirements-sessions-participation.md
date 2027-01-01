@@ -632,6 +632,10 @@
   kind: invariant
   status: active
   statement: 完了か中止のセッションに参加者を加える操作は「今の状態ではこの操作はできません」のエラーになり、参加者は増えない
+- id: sessions.participation.rule.resend-settled
+  kind: invariant
+  status: active
+  statement: 参加申請・申請の取り消し・承認・拒否・一括拒否・辞退・参加者を外す・参加者を加える操作の送り直しは、前に送ったものが済んでいれば成功が返り、参加の状態は変わらない
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -715,6 +719,14 @@
   kind: behavior
   status: active
   statement: 参加者を加える操作が失敗すると、ダイアログは開いたまま、選んだ利用者と枠を保ってエラーを表示する
+- id: sessions.participation.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 参加申請・申請の取り消し・承認・拒否・一括拒否・辞退・参加者を外す・参加者を加える操作を送ったあとに通信が途切れてサーバーの応答を受け取れないと、画面は応答を待つ表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: sessions.participation.error.no-answer
+  kind: behavior
+  status: active
+  statement: 上の操作を送り直しても応答を受け取れないと、失敗したときと同じく入力や一覧の表示を戻したうえで「サーバーに接続できず、参加を申請できたか確認できませんでした」のように、どの操作の結果が分からないかが表示され、もう一度操作できる
 - id: sessions.participation.error.add-search
   kind: behavior
   status: active
@@ -729,8 +741,12 @@
   statement: ログイン済みの利用者が参加申請の管理画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションを取得できませんでした」と再試行のボタンが表示される
 - id: sessions.participation.error.viewer-reason
   kind: behavior
-  status: active
+  status: retired
   statement: 参加申請・申請の取り消し・承認・拒否・一括拒否・辞退が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、エラーとして「利用者を確認できませんでした。時間をおいて再度お試しください」が表示される
+- id: sessions.participation.error.viewer-unconfirmed
+  kind: behavior
+  status: active
+  statement: 参加申請・申請の取り消し・承認・拒否・一括拒否・辞退が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、エラーとして「利用者を確認できませんでした」が表示される
 ```
 
 

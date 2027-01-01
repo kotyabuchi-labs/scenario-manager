@@ -75,12 +75,13 @@ const slotTools = (fixture: ScenarioSearchIntegrationFixture, name = NAME) => {
       );
     },
     expected: toArgument,
-    save: (actor: Actor, base: Slots, slots: Slots) =>
+    save: (actor: Actor, base: Slots, slots: Slots, isResend = false) =>
       as(actor, () =>
-        savePlayerSlotsAction(sessionId, {
-          base: entries(base),
-          slots: entries(slots),
-        }),
+        savePlayerSlotsAction(
+          sessionId,
+          { base: entries(base), slots: entries(slots) },
+          isResend,
+        ),
       ),
     /** 画面を通さずに、本人の JWT で DB の関数を直接呼ぶ。 */
     saveDirectly: (actor: Actor, base: Slots, slots: Slots) =>
@@ -142,6 +143,14 @@ describe.sequential('プレイヤーの PC 番号の保存', () => {
             expect(vi.mocked(revalidatePath).mock.calls).toEqual(
               sessionRevalidationCalls(sessionId),
             );
+            expect(await shownTo(variant)).toEqual(expected(chosen));
+            // 応答が届かずに送り直したときは、済んでいれば成功にし、違う番号なら断る
+            expect(await save(variant, {}, chosen, true)).toMatchObject({
+              success: true,
+            });
+            expect(
+              await save(variant, {}, { 'confirmed-player': 3 }, true),
+            ).toMatchObject({ success: false });
             expect(await shownTo(variant)).toEqual(expected(chosen));
 
             expect(

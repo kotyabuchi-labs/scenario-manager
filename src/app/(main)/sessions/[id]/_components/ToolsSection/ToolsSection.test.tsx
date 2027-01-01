@@ -164,6 +164,7 @@ describe('ToolsSection', () => {
     expect(upsertLinkAction).toHaveBeenCalledWith(
       link.sessionId,
       expect.objectContaining({ linkType: 'DISCORD', url }),
+      expect.any(String),
     );
     const alert = await dialog.findByRole('alert');
     expect(alert).toHaveTextContent(message);

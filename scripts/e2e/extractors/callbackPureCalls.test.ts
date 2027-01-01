@@ -28,6 +28,12 @@ declare var Date: DateConstructor;
 interface FormData { set(name: string, value: string): void }
 declare var FormData: { new (): FormData };
 interface Math { round(value: number): number }
+interface Promise<T> {}
+interface PromiseConstructor {
+  new (executor: (resolve: () => void) => void): Promise<void>;
+  race(values: unknown[]): Promise<void>;
+}
+declare var Promise: PromiseConstructor;
 declare var Math: Math;
 interface URL { pathname: string }
 declare var URL: { prototype: URL; new (url: string, base?: string): URL };
@@ -116,6 +122,9 @@ declare abstract class R2Bucket {
   put(key: string, value: string): void;
   get(key: string): object;
   delete(key: string): void;
+}
+declare module 'cloudflare:workers' {
+  export abstract class WorkerEntrypoint { ctx: object }
 }`,
   'node_modules/@opennextjs/cloudflare/index.d.ts': `
 export function getCloudflareContext(): { env: { BUCKET: R2Bucket } };`,
@@ -129,6 +138,34 @@ export class NextResponse extends Response { cookies: ResponseCookies }`,
 type OnNavigateEventHandler = (event: { preventDefault: () => void }) => void;
 export interface LinkProps { onNavigate: OnNavigateEventHandler }`,
 };
+
+type ServiceResolutionOptions = {
+  bot?: string;
+  receiver?: string;
+  argument?: string;
+};
+
+/** 別の Worker のクラスを結び付けて呼ぶコードの解析結果 */
+const serviceResolution = ({
+  bot = `import { WorkerEntrypoint } from 'cloudflare:workers';
+export class Service extends WorkerEntrypoint { start(id: unknown) {} }`,
+  receiver = 'bot',
+  argument = `'id'`,
+}: ServiceResolutionOptions = {}) =>
+  resolutionOf(
+    `
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { isNil } from 'ramda';
+import type { Service } from './bot';
+type Env = { BUCKET: R2Bucket; BOT?: Service };
+const handler = async (supplied: Service) => {
+  const bot = (getCloudflareContext().env as Env).BOT;
+  if (isNil(bot)) throw 'missing';
+  await ${receiver}.start(${argument});
+};
+const observed = [handler];`,
+    { ...externalLibrary, 'src/bot.ts': bot },
+  );
 
 const mergedFetchLibrary = {
   ...externalLibrary,
@@ -405,6 +442,27 @@ const observed = [handler];`,
     });
   });
 
+  it('結び付けた別のWorkerの呼出をlocalとして扱う', () => {
+    expect(serviceResolution()).toEqual({ kind: 'local' });
+  });
+
+  it.each([
+    [
+      'WorkerEntrypointを継がないクラス',
+      { bot: `export class Service { start(id: string) {} }` },
+    ],
+    [
+      '自作のWorkerEntrypointを継ぐクラス',
+      {
+        bot: `class WorkerEntrypoint {} export class Service extends WorkerEntrypoint { start(id: string) {} }`,
+      },
+    ],
+    ['envから取っていない値', { receiver: 'supplied' }],
+    ['関数を渡す呼出', { argument: '() => {}' }],
+  ])('%sは未解決に残す', (_case, options) => {
+    expect(serviceResolution(options)).toMatchObject({ kind: 'unresolved' });
+  });
+
   it.each([
     ['引数のバケット', '', 'supplied'],
     [
@@ -564,6 +622,19 @@ const handler = (items: string[]) => {
 };
 const observed = [handler];`);
     expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
+  });
+
+  it('待つだけのPromiseは到達先のない処理として通し、渡したその場の関数の中の操作はたどる', () => {
+    const wait = (body: string) =>
+      resolutionOf(`
+import { save } from './actions';
+const handler = () => { void Promise.race([new Promise((resolve) => { ${body} })]); };
+const observed = [handler];`);
+    expect(wait('setTimeout(() => resolve(), 10)')).toEqual({ kind: 'local' });
+    expect(wait('save(); resolve();')).toEqual({
+      kind: 'resolved',
+      targetIds: [SAVE],
+    });
   });
 
   it('名前で渡した関数は、呼び先で何が走るか分からないので確定しない', () => {

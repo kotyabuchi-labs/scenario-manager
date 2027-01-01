@@ -202,7 +202,7 @@ describe('提出画面と確定画面の取得の失敗', () => {
     refresh.mockImplementation(() => view.refresh({ viewerId }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      /^権限を確認できませんでした。時間をおいて再度お試しください再試行$/,
+      /^権限を確認できませんでした再試行$/,
     );
     expect(submitForm() ?? confirmForm()).toBeNull();
 
@@ -322,13 +322,17 @@ describe('提出画面と確定画面に共通の表示と操作', () => {
         await user.click(
           actionBar().getByRole('button', { name: '提出を保存' }),
         );
-        expect(saveAction).toHaveBeenLastCalledWith(sessionId, {
-          timeBlocks: [
-            { startAt: toUtc('12-12T08:00'), endAt: toUtc('12-12T10:00') },
-            { startAt: toUtc('12-13T00:00'), endAt: toUtc('12-13T02:00') },
-          ],
-          lastSavedAt: SUBMITTED_AT,
-        });
+        expect(saveAction).toHaveBeenLastCalledWith(
+          sessionId,
+          {
+            timeBlocks: [
+              { startAt: toUtc('12-12T08:00'), endAt: toUtc('12-12T10:00') },
+              { startAt: toUtc('12-13T00:00'), endAt: toUtc('12-13T02:00') },
+            ],
+            lastSavedAt: SUBMITTED_AT,
+          },
+          false,
+        );
 
         await openSchedulePage('confirm', {
           submissions: [

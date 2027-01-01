@@ -130,29 +130,57 @@ describe('buildChannelLayout', () => {
     expect(summary('PC3')).toEqual({ viewers: [BOT, GM], granted: [GM] });
   });
 
-  it('特定のPCと閲覧だけの設定を、記録に残す', () => {
+  it('対象のPCと、PL・観戦者それぞれの権限を、記録に残す', () => {
     const { channels } = buildChannelLayout(
       input({
         templateChannels: [
           {
             name: '秘匿',
             kind: 'text',
-            audience: 'slots',
-            readOnly: true,
+            isPerPlayer: false,
+            playerAccess: 'read',
+            spectatorAccess: 'hidden',
+            target: 'slots',
             slots: [2, 4],
           },
+          {
+            name: 'HO',
+            kind: 'text',
+            isPerPlayer: true,
+            playerAccess: 'write',
+            spectatorAccess: 'read',
+            // 「PLの数だけ作る」の前に選んでいた対象は、使わない
+            target: 'slots',
+            slots: [2],
+          },
         ],
+        playerSlotCount: 1,
       }),
     );
     expect(channels.map((c) => c.stored)).toEqual([
       {
         name: '秘匿',
         kind: 'text',
-        audience: 'slots',
-        read_only: true,
+        player_access: 'read',
+        spectator_access: 'hidden',
+        target: 'slots',
         slot: null,
         slots: [2, 4],
         granted: grantsOf({ [GM]: 'write', [PL2]: 'read' }),
+      },
+      {
+        name: 'HO1',
+        kind: 'text',
+        player_access: 'write',
+        spectator_access: 'read',
+        target: 'slots',
+        slot: 1,
+        slots: [1],
+        granted: grantsOf({
+          [GM]: 'write',
+          [PL1]: 'write',
+          [SPECTATOR]: 'read',
+        }),
       },
     ]);
   });

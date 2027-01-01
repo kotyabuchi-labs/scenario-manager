@@ -119,7 +119,7 @@ export const RateLimited: Story = {
     const dialog = within(await getDialog(canvasElement));
     await waitFor(() =>
       expect(dialog.getByRole('status')).toHaveTextContent(
-        '1日のフィードバック投稿上限（10件）に達しました。',
+        'フィードバックを送れるのは1日10件までです。',
       ),
     );
     await waitFor(() =>
@@ -146,7 +146,7 @@ export const Submitting: Story = {
     mocked(createFeedbackAction).mockImplementationOnce(
       () => submission.promise,
     );
-    return () => submission.resolve(ok({ feedbackId: 'storybook-feedback' }));
+    return () => submission.resolve(ok(undefined));
   },
   play: async (context) => {
     await attachScreenshot(context);
@@ -166,8 +166,7 @@ export const SubmitError: Story = {
   beforeEach: () => {
     mocked(createFeedbackAction).mockResolvedValueOnce(
       err({
-        message:
-          'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
+        message: 'フィードバックを送れませんでした',
       }),
     );
   },
@@ -175,7 +174,26 @@ export const SubmitError: Story = {
     await submitFeedback(context);
     const dialog = within(await getDialog(context.canvasElement));
     await expect(await dialog.findByRole('alert')).toHaveTextContent(
-      'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
+      'フィードバックを送れませんでした',
+    );
+  },
+};
+
+export const SubmitUnconfirmed: Story = {
+  name: '送信の結果が分からない',
+  beforeEach: () => {
+    mocked(createFeedbackAction).mockRejectedValue(
+      new TypeError('Failed to fetch'),
+    );
+  },
+  play: async (context) => {
+    await submitFeedback(context);
+    const dialog = within(await getDialog(context.canvasElement));
+    // 裏で送り直してから知らせる
+    await expect(
+      await dialog.findByRole('alert', {}, { timeout: 10_000 }),
+    ).toHaveTextContent(
+      'サーバーに接続できず、フィードバックを送れたか確認できませんでした',
     );
   },
 };
@@ -186,7 +204,7 @@ export const LimitReachedOnSubmit: Story = {
     mocked(createFeedbackAction).mockResolvedValueOnce(
       err({
         message:
-          '1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。',
+          'フィードバックを送れるのは1日10件までです。明日また送れます。',
       }),
     );
   },
@@ -194,9 +212,37 @@ export const LimitReachedOnSubmit: Story = {
     await submitFeedback(context);
     const dialog = within(await getDialog(context.canvasElement));
     await expect(await dialog.findByRole('alert')).toHaveTextContent(
-      '1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。',
+      'フィードバックを送れるのは1日10件までです。明日また送れます。',
     );
   },
+};
+
+export const DuplicatePost: Story = {
+  name: '直前の投稿とほぼ同じ',
+  beforeEach: () => {
+    mocked(createFeedbackAction).mockResolvedValueOnce(
+      err({
+        message: '直前の投稿とほぼ同じ内容です。',
+        previousPost: {
+          feedbackId: '01KDTB0000000000000000000A',
+          title: '募集一覧でシステムを2つ選ぶと、1件も出なくなる',
+        },
+      }),
+    );
+  },
+  play: async (context) => {
+    await submitFeedback(context);
+    const dialog = within(await getDialog(context.canvasElement));
+    await expect(await dialog.findByRole('alert')).toHaveTextContent(
+      '直前の投稿とほぼ同じ内容です。',
+    );
+  },
+};
+
+export const DuplicatePostMobile: Story = {
+  ...DuplicatePost,
+  name: '直前の投稿とほぼ同じ（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 
 export const LoginExpired: Story = {

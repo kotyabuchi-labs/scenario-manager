@@ -36,6 +36,7 @@ export const playConditions = css({
   md: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
 });
 
+/** @internal Story だけで使う */
 export const previewStoryFrame = css({
   md: { maxW: 'sidePanelWidth', mx: 'auto' },
 });

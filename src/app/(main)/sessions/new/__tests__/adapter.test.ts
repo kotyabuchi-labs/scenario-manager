@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -8,7 +9,7 @@ vi.mock('@/lib/supabase/server', async () => {
   };
 });
 
-import { createSession } from '../adapter';
+import { createSession as create } from '../adapter';
 
 import {
   cleanupScenarios,
@@ -20,6 +21,8 @@ import {
   createTestUser,
 } from '@/__tests__/helpers/fixtures';
 import { getTestClient } from '@/__tests__/helpers/testClient';
+import { camelCaseKeys } from '@/lib/supabase/transform';
+import { ok } from '@/types/result';
 
 import type { CreateSessionInput } from '../schema';
 
@@ -35,6 +38,22 @@ import type { CreateSessionInput } from '../schema';
  *
  * 注意: これらはデータベースに接続する統合テストです。
  */
+
+/** 作成して、保存された行を返す */
+const createSession = async (input: CreateSessionInput, userId: string) => {
+  const gameSessionId = ulid();
+  const result = await create(gameSessionId, input, userId);
+  if (!result.success) return result;
+  const { data, error } = await getTestClient()
+    .from('game_sessions')
+    .select(
+      'session_name, session_phase, scenario_id, scheduled_at, recruited_player_count, visibility',
+    )
+    .eq('game_session_id', gameSessionId)
+    .maybeSingle();
+  if (isNil(data)) throw error ?? new Error('セッションがありません');
+  return ok({ gameSessionId, ...camelCaseKeys(data) });
+};
 
 describe('Session Management Adapter', () => {
   let testUserId: string;
@@ -138,6 +157,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'specify',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -183,6 +203,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -209,6 +230,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -231,6 +253,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -254,6 +277,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -276,6 +300,7 @@ describe('Session Management Adapter', () => {
         isBeginnerFriendly: false,
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);
@@ -298,6 +323,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
       const nonExistentUserId = 'non-existent-user-id';
 
@@ -320,6 +346,7 @@ describe('Session Management Adapter', () => {
         visibility: 'PUBLIC',
         scheduleType: 'later',
         creatorParticipantType: 'KEEPER',
+        channelTemplateId: 'standard',
       };
 
       const result = await createSession(input, testUserId);

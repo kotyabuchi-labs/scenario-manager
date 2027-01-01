@@ -316,6 +316,11 @@ export const NOTIFICATION_CASES: Readonly<
     ...FEEDBACK_SESSION,
     feedback: null,
   },
+  'feedback-create-duplicate': {
+    operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
   'feedback-create-deny': {
     operators: { anonymous: 'anonymous' },
     ...FEEDBACK_SESSION,
@@ -514,6 +519,50 @@ export const NOTIFICATION_CASES: Readonly<
   },
   'feedback-delete-image-failed': {
     operators: { 'creator-only': 'creator-only' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-moderator-delete': {
+    operators: { moderator: 'moderator' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-moderator-delete-deny': {
+    operators: {
+      anonymous: 'anonymous',
+      'creator-only': 'creator-only',
+      outsider: 'outsider',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-moderator-delete-direct': {
+    operators: { moderator: 'moderator' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-moderator-delete-reason': {
+    operators: { moderator: 'moderator' },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-deletion-log-access': {
+    operators: {
+      anonymous: 'anonymous',
+      'creator-only': 'creator-only',
+      outsider: 'outsider',
+      moderator: 'moderator',
+    },
+    ...FEEDBACK_SESSION,
+    feedback: { vote: false, officialComment: false },
+  },
+  'feedback-deletion-log-retention': {
+    operators: { moderator: 'moderator' },
+    ...FEEDBACK_SESSION,
+    feedback: null,
+  },
+  'feedback-deletion-log-user-removed': {
+    operators: { moderator: 'moderator' },
     ...FEEDBACK_SESSION,
     feedback: null,
   },
@@ -942,6 +991,22 @@ export const NOTIFICATION_CASES: Readonly<
   },
   // Discord Bot の通知とチャンネル作成。Bot は GM のセッションを、管理用の接続で読み書きする
   'discord-channel-recovery': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-channel-access': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-channel-session-template': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-channel-deletion-follow-up': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-channel-requested-deletion': {
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },

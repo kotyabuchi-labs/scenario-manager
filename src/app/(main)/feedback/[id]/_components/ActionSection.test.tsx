@@ -1,26 +1,33 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { authorFeedback } from '../../__mocks__/feedbackMocks';
-import { deleteFeedbackAction } from '../../actions';
+import {
+  deleteFeedbackAction,
+  deleteFeedbackAsModeratorAction,
+} from '../../actions';
 import { ActionSection } from './ActionSection';
 
-import { createForEachCase } from '@/__tests__/helpers/forEachCase';
-import { err } from '@/types/result';
-
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('../../actions', () => ({ deleteFeedbackAction: vi.fn() }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('../../actions', () => ({
+  deleteFeedbackAction: vi.fn(),
+  deleteFeedbackAsModeratorAction: vi.fn(),
+}));
 vi.mock('@/components/blocks/FeedbackModal', () => ({
   FeedbackModal: () => null,
 }));
 
-const openDeleteDialog = async () => {
+const openDeleteDialog = async (
+  viewer = { isAuthor: true, isModerator: false },
+) => {
   const user = userEvent.setup();
   render(
     <ActionSection
       feedbackId={authorFeedback.feedbackId}
-      isAuthor
+      {...viewer}
       status="NEW"
       feedback={authorFeedback}
     />,
@@ -65,6 +72,7 @@ describe('作者の操作', () => {
       <ActionSection
         feedbackId={authorFeedback.feedbackId}
         isAuthor={isAuthor}
+        isModerator={false}
         status={status}
         feedback={authorFeedback}
       />,
@@ -88,6 +96,9 @@ describe('作者の操作', () => {
     expect(dialog).toHaveAccessibleDescription(
       `「${authorFeedback.title}」を削除します。`,
     );
+    expect(within(dialog).getByRole('textbox')).toHaveAccessibleDescription(
+      'この操作は取り消せません。 関連する投票・コメントもすべて削除されます。',
+    );
     expect(
       content.getByText('関連する投票・コメントもすべて削除されます。'),
     ).toBeVisible();
@@ -104,37 +115,56 @@ describe('作者の操作', () => {
     expect(confirm).not.toHaveAttribute('aria-disabled');
   });
 
-  it(
-    '削除に失敗しても応答が返らなくても、帯を表示し、ダイアログと確認の入力を保持する',
-    { meta: { criteria: ['feedback.error.delete-failed-named#no-response'] } },
-    async () => {
-      await createForEachCase({
-        setUp: () => vi.clearAllMocks(),
-        tearDown: () => undefined,
-      })(['server-failed', 'no-response'] as const, async (failure) => {
-        const action = vi.mocked(deleteFeedbackAction);
-        if (failure === 'no-response') {
-          action.mockRejectedValueOnce(new Error('network'));
-        } else {
-          action.mockResolvedValueOnce(err(new Error('削除に失敗しました')));
-        }
-        const { user, dialog, content, input, confirm } =
-          await openDeleteDialog();
+  /** 削除を実行し、応答が返るまで重ねて押したあと、応答を失敗させる */
+  const loseResponse = async (isModerator: boolean) => {
+    const action = isModerator
+      ? vi.mocked(deleteFeedbackAsModeratorAction)
+      : vi.mocked(deleteFeedbackAction);
+    const response = Promise.withResolvers<never>();
+    action.mockReturnValue(response.promise);
+    const opened = await openDeleteDialog({
+      isAuthor: !isModerator,
+      isModerator,
+    });
+    const { user, content, input, confirm } = opened;
+    const reason = content.queryByRole('textbox', { name: /削除の理由/ });
+    if (!isNil(reason)) await user.type(reason, '中傷のため');
+    await user.type(input, '削除する');
 
-        await user.type(input, '削除する');
-        await user.click(confirm);
+    await user.click(confirm);
+    await waitFor(() => expect(action).toHaveBeenCalledOnce());
+    await user.click(confirm);
+    await user.type(input, '{Enter}');
+    response.reject(new Error('network'));
 
-        const alert = await content.findByRole('alert');
-        expect(alert).toHaveTextContent(
-          '投稿を削除できませんでした。時間をおいて再度お試しください',
-        );
-        expect(alert.nextElementSibling).toContainElement(confirm);
-        expect(dialog).toBeVisible();
-        expect(input).toHaveValue('削除する');
-        expect(deleteFeedbackAction).toHaveBeenCalledExactlyOnceWith(
-          authorFeedback.feedbackId,
-        );
-      });
-    },
-  );
+    return { ...opened, reason, alert: await content.findByRole('alert') };
+  };
+
+  it.each([
+    { isModerator: false, sent: [] },
+    { isModerator: true, sent: ['中傷のため'] },
+  ])('削除の応答が返るまで重ねて送らず、送り直しても返らなければ、入力を残してもう一度実行できる（運営=$isModerator）', async ({
+    isModerator,
+    sent,
+  }) => {
+    const { alert, input, confirm, reason } = await loseResponse(isModerator);
+
+    expect(alert).toHaveTextContent(
+      /^サーバーに接続できず、投稿を削除できたか確認できませんでした$/,
+    );
+    expect(alert.nextElementSibling).toContainElement(confirm);
+    expect(input).toHaveValue('削除する');
+    if (isModerator) expect(reason).toHaveValue('中傷のため');
+    await waitFor(() => expect(confirm).not.toHaveAttribute('aria-disabled'));
+    const action = isModerator
+      ? deleteFeedbackAsModeratorAction
+      : deleteFeedbackAction;
+    expect(vi.mocked(action).mock.calls).toEqual(
+      [false, true, true].map((isResend) => [
+        authorFeedback.feedbackId,
+        ...sent,
+        isResend,
+      ]),
+    );
+  });
 });

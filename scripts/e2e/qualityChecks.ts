@@ -17,6 +17,19 @@ import type { E2eToolsScope } from './e2eToolsScope';
 const CHECKS = [
   ['check:ci', '@biomejs/biome/bin/biome', ['check'], 'biome check'],
   [
+    'check:deps',
+    'dependency-cruiser/bin/dependency-cruiser.mjs',
+    ['src', '--ignore-known'],
+    'depcruise src --ignore-known',
+  ],
+  ['check:unused', 'knip/bin/knip.js', [], 'knip'],
+  [
+    'check:unused-prod',
+    'knip/bin/knip.js',
+    ['--production'],
+    'knip --production',
+  ],
+  [
     'typecheck',
     'tsrs/bin/tsrs',
     ['--noEmit'],
@@ -49,7 +62,7 @@ type QualityCheckStatus = 'running' | 'passed' | 'failed';
 export const QUALITY_CHECK_NAMES = CHECKS.map(([name]) => name);
 
 /**
- * readonly lint・型・純粋testをshellなしで順に実行する。
+ * readonly lint・依存の向き・未使用コード・型・純粋testをshellなしで順に実行する。
  * `checks` で一部だけ流す場合も、全検査のpackage scriptが固定コマンドであることは照合する。
  * e2e-tools を related に絞った場合は、レポートで照合した実行ファイルを返す。
  */

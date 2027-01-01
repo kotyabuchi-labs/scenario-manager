@@ -6,8 +6,8 @@ import { ok } from '@/types/result';
 import type * as Actions from '../actions';
 
 export const updateScenarioAction = fn<typeof Actions.updateScenarioAction>(
-  async (scenarioId) => {
+  async () => {
     await waitForMockAction();
-    return ok({ scenarioId });
+    return ok(undefined);
   },
 );

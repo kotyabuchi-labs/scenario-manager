@@ -2,6 +2,7 @@ import {
   type RefObject,
   useEffect,
   useEffectEvent,
+  useRef,
   useState,
   useTransition,
 } from 'react';
@@ -17,7 +18,7 @@ import {
 import {
   REVIEW_DELETE_ERROR_MESSAGE,
   REVIEW_DELETE_UNKNOWN_MESSAGE,
-  REVIEW_SAVE_FAILED_SUMMARY,
+  REVIEW_SAVE_ERROR_MESSAGE,
   REVIEW_SAVE_UNKNOWN_MESSAGE,
 } from '@/app/(main)/scenarios/[id]/messages';
 import {
@@ -33,15 +34,12 @@ import {
 import { useAuth } from '@/context';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
-import {
-  isLoginExpired,
-  type SaveFailure,
-  saveFailureMessage,
-} from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, saveFailureMessage } from '@/lib/saveFailureMessage';
+import { sendNewRow } from '@/lib/sendNewRow';
 
 import type { ReviewWithUser } from '@/app/(main)/scenarios/[id]/interface';
 import type { ReviewChange } from '@/app/(main)/scenarios/[id]/reviewChange';
-import type { Result } from '@/types/result';
 
 type OwnReviewOptions = {
   /** フォームの送信のボタン */
@@ -84,17 +82,6 @@ const EMPTY_VALUES: ReviewFormValues = {
   spoilerComment: null,
 };
 
-/** 保存の結果。応答が届かず、保存されたか分からないときは null */
-const settle = async (
-  save: Promise<Result<void, SaveFailure>>,
-): Promise<Result<void, SaveFailure> | null> => {
-  try {
-    return await save;
-  } catch {
-    return null;
-  }
-};
-
 /** 自分のレビューの投稿・編集・削除。押した直後に表示へ反映し、失敗したら元に戻す。 */
 export const useOwnReview = ({
   submitRef,
@@ -114,20 +101,32 @@ export const useOwnReview = ({
   const queryClient = useQueryClient();
   const openAuthPrompt = useAuthPrompt();
   const { addMessage, clearOperation } = useSystemMessageActions();
+  /** 送ったが、結果の分からないままの操作 */
+  const unconfirmedKey = useRef<string | null>(null);
   const deleteOperation = `review-delete:${scenarioId}`;
   const [isPending, startTransition] = useTransition();
   const [dialog, setDialog] = useState<OwnReviewDialog | null>(null);
   const [error, setError] = useState<string | null>(null);
-  /** フォームの対象と最初の内容。formKey を変えると、フォームを作り直す */
-  const [form, setForm] = useState<ReviewDraft & { formKey: number }>({
+  /**
+   * フォームの対象と最初の内容。formKey を変えると、フォームを作り直す。
+   * newReviewId は新しく投稿するレビューの ID。同じフォームから何度送っても、1件だけ投稿されるようにする。
+   */
+  const [form, setForm] = useState<
+    ReviewDraft & { formKey: number; newReviewId: string }
+  >(() => ({
     formKey: 0,
+    newReviewId: ulid(),
     userReviewId: null,
     values: EMPTY_VALUES,
-  });
+  }));
   /** この画面で投稿か削除をしたあとの、投稿済みか */
   const [savedHasOwn, setSavedHasOwn] = useState<boolean | null>(null);
   const openForm = (next: ReviewDraft) => {
-    setForm(({ formKey }) => ({ ...next, formKey: formKey + 1 }));
+    setForm(({ formKey }) => ({
+      ...next,
+      formKey: formKey + 1,
+      newReviewId: ulid(),
+    }));
     setError(null);
     setDialog({ type: 'form' });
   };
@@ -147,7 +146,7 @@ export const useOwnReview = ({
         openAuthPrompt({ message: 'レビューを書くにはログインが必要です。' });
         break;
       case 'save':
-        keepDraftForLogin(REVIEW_SAVE_FAILED_SUMMARY, request.draft, submitRef);
+        keepDraftForLogin(REVIEW_SAVE_ERROR_MESSAGE, request.draft, submitRef);
         break;
       case 'delete':
         openAuthPrompt(
@@ -198,7 +197,7 @@ export const useOwnReview = ({
   const save = (values: ReviewFormValues, isPlayedMarked: boolean) => {
     if (isPending || isNil(currentUserId)) return;
     const isEditing = !isNil(form.userReviewId);
-    const userReviewId = form.userReviewId ?? ulid();
+    const userReviewId = form.userReviewId ?? form.newReviewId;
     const change = createChange(userReviewId, values, currentUserId);
     setError(null);
     // ダイアログのフォームは閉じると外れるので、失敗して開き直したときに戻す内容を残す
@@ -207,18 +206,21 @@ export const useOwnReview = ({
     startTransition(async () => {
       previewChange(change);
       if (isPlayedMarked) onMarkPlayed();
-      const target = { scenarioId, userReviewId };
-      const result = await settle(
-        isEditing
-          ? updateReviewAction(target, values)
-          : createReviewAction(
-              { ...target, sessionId },
-              values,
-              isPlayedMarked,
-            ),
-      );
+      const { id, result } = await sendNewRow(userReviewId, (sentId) => {
+        const target = { scenarioId, userReviewId: sentId };
+        return confirmSave(unconfirmedKey, sentId, () =>
+          isEditing
+            ? updateReviewAction(target, values)
+            : createReviewAction(
+                { ...target, sessionId },
+                values,
+                isPlayedMarked,
+              ),
+        );
+      });
+      setForm((current) => ({ ...current, newReviewId: id }));
       if (result?.success) {
-        saveChange(change);
+        saveChange(createChange(id, values, currentUserId));
         setSavedHasOwn(true);
         removeDraft();
         void queryClient.invalidateQueries({ queryKey: scenarioListKeys.all });
@@ -246,16 +248,20 @@ export const useOwnReview = ({
     const change: ReviewChange = { type: 'delete', userId: currentUserId };
     clearOperation(deleteOperation);
     // 削除したあとに書くフォームへ、前の内容を残さない
-    setForm(({ formKey }) => ({
+    setForm(({ formKey, newReviewId }) => ({
       formKey: formKey + 1,
+      newReviewId,
       userReviewId: null,
       values: EMPTY_VALUES,
     }));
     setDialog(null);
     startTransition(async () => {
       previewChange(change);
-      const result = await settle(
-        deleteReviewAction({ scenarioId, userReviewId }),
+      const result = await confirmSave(
+        unconfirmedKey,
+        `delete:${userReviewId}`,
+        (isResend) =>
+          deleteReviewAction({ scenarioId, userReviewId }, isResend),
       );
       if (result?.success) {
         saveChange(change);

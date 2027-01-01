@@ -1,6 +1,10 @@
 import { pageStoryUser } from '../../../../../../.storybook/components/PageStoryFrame';
 import { createScenarioSystem } from '../../__mocks__/sessionMocks';
 import {
+  mockCreatedTemplate,
+  mockSelectableTemplate,
+} from '../__mocks__/channelTemplateMocks';
+import {
   cancelledSession,
   completedSession,
   emptySession,
@@ -87,6 +91,7 @@ export const Default: Story = {
     today: '2026-03-17',
     session: storySession,
     timeline: mockTimeline,
+    channelTemplate: mockSelectableTemplate,
     userRole: 'manager',
     canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
@@ -146,6 +151,7 @@ export const Empty: Story = {
     today: '2026-03-17',
     session: emptySession,
     timeline: [],
+    channelTemplate: mockSelectableTemplate,
     userRole: 'manager',
     canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
@@ -180,6 +186,7 @@ export const Preparation: Story = {
       confirmedEvent('2026-11-20T10:00:00Z', '日程を12月6日（日）20:00に確定'),
       ...mockTimeline,
     ],
+    channelTemplate: mockSelectableTemplate,
     userRole: 'manager',
     canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
@@ -213,6 +220,7 @@ export const MultipleDates: Story = {
       confirmedEvent('2026-11-02T10:00:00Z', '日程を11月8日（日）20:00に確定'),
       ...mockTimeline,
     ],
+    channelTemplate: mockSelectableTemplate,
     userRole: 'manager',
     canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
@@ -235,6 +243,7 @@ export const InProgress: Story = {
       confirmedEvent('2026-03-10T10:00:00Z', '日程を3月20日（金）23:00に確定'),
       ...mockTimeline,
     ],
+    channelTemplate: mockCreatedTemplate,
     userRole: 'manager',
     canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',
@@ -262,6 +271,7 @@ export const Completed: Story = {
       confirmedEvent('2026-03-10T10:00:00Z', '日程を3月20日（金）23:00に確定'),
       ...mockTimeline,
     ],
+    channelTemplate: mockCreatedTemplate,
     userRole: 'manager',
     canAssignPlayerSlots: true,
     currentUserId: '01HKEEPER00000000000000001',

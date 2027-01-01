@@ -2,7 +2,7 @@ import { MOCK_ACTION_DELAY_MS } from '@storybook-mocks/actionDelay';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { logout } from '../../../(auth)/logout/__mocks__/actions';
-import { toggleVoteAction } from '../__mocks__/actions';
+import { setVoteAction } from '../__mocks__/actions';
 
 describe('Storybook の Server Action モック', () => {
   afterEach(() => {
@@ -13,7 +13,7 @@ describe('Storybook の Server Action モック', () => {
     vi.useFakeTimers();
     const onVoteComplete = vi.fn();
     const onLogoutComplete = vi.fn();
-    const vote = toggleVoteAction('01ARZ3NDEKTSV4RRFFQ69G5FAV').then(
+    const vote = setVoteAction('01ARZ3NDEKTSV4RRFFQ69G5FAV', true).then(
       onVoteComplete,
     );
     const signOut = logout().then(onLogoutComplete);
@@ -26,7 +26,7 @@ describe('Storybook の Server Action モック', () => {
     await Promise.all([vote, signOut]);
     expect(onVoteComplete).toHaveBeenCalledWith({
       success: true,
-      data: { hasVoted: true },
+      data: undefined,
     });
     expect(onLogoutComplete).toHaveBeenCalledWith({
       success: true,

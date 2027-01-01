@@ -16,7 +16,7 @@ import type { CurrentAppUser } from '@/db/helpers';
 import type { ScenarioUpdateInput } from '../../interface';
 import type { ScenarioSaveFailure } from '../../scenarioSaveCheck';
 
-type UpdateScenarioResult = Result<{ scenarioId: string }, ScenarioSaveFailure>;
+type UpdateScenarioResult = Result<void, ScenarioSaveFailure>;
 
 /** 権限・入力・重複を確かめて保存する。権限は、保存する DB の関数でも確かめる。 */
 const update = async (
@@ -33,6 +33,7 @@ const update = async (
     return err({ message: 'この操作を行う権限がありません' });
 
   const checked = await checkScenarioInput(
+    scenarioId,
     input,
     SCENARIO_UPDATE_FAILED_MESSAGE,
     current.data,
@@ -49,7 +50,7 @@ const update = async (
   await deleteUnusedScenarioImage(updated.data.previousImageUrl);
   revalidatePath('/scenarios');
   revalidatePath(`/scenarios/${scenarioId}`);
-  return ok({ scenarioId });
+  return ok(undefined);
 };
 
 /**

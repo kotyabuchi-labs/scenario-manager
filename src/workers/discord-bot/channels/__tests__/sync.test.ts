@@ -11,14 +11,15 @@ const CHANNELS: StoredChannel[] = [
     granted: grantsOf({ gm: 'write', pl1: 'write' }),
   }),
   storedChannel('pc1', {
-    audience: 'per_player',
+    target: 'slots',
     slot: 1,
+    slots: [1],
     granted: grantsOf({ gm: 'write', pl1: 'write' }),
   }),
   storedChannel('handout', {
-    audience: 'slots',
+    target: 'slots',
     slots: [2],
-    read_only: true,
+    player_access: 'read',
     granted: grantsOf({ gm: 'write' }),
   }),
 ];
@@ -97,7 +98,7 @@ describe('planChannelSync', () => {
   it('できることが変わった人には、付け直す', () => {
     const channels = [
       storedChannel('handout', {
-        read_only: true,
+        player_access: 'read',
         granted: grantsOf({ pl1: 'write' }),
       }),
     ];

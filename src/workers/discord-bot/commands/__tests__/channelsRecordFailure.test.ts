@@ -83,6 +83,7 @@ describe('/channels の作成結果の返信', () => {
           max_participant_count: 5,
           remaining_seat_count: 2,
           game_schedule_time_blocks: [],
+          session_channel_templates: null,
         }),
       );
       vi.mocked(fetchConfirmedMembers).mockResolvedValue(ok([]));
@@ -91,7 +92,9 @@ describe('/channels の作成結果の返信', () => {
         ok({ guildName: 'TRPG 鯖', canManageChannels: true }),
       );
       vi.mocked(fetchGuildMemberIds).mockResolvedValue(ok(new Set()));
-      vi.mocked(acquireCreationLock).mockResolvedValue(ok('ACQUIRED'));
+      vi.mocked(acquireCreationLock).mockResolvedValue(
+        ok({ status: 'ACQUIRED' }),
+      );
       vi.mocked(recordCategory).mockResolvedValue(ok(undefined));
       vi.mocked(recordCategoryName).mockResolvedValue(ok(undefined));
       vi.mocked(releaseCreationLock).mockResolvedValue(ok(undefined));
@@ -119,7 +122,7 @@ describe('/channels の作成結果の返信', () => {
       await run();
       expect(replies).toHaveLength(2);
       expect(replies.at(-1)).toBe(
-        'Discord またはサーバーと通信できませんでした。時間をおいてもう一度お試しください。',
+        'Discord またはサーバーと通信できず、チャンネルを作成できませんでした。',
       );
       vi.unstubAllGlobals();
     },

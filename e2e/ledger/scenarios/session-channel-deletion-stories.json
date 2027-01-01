@@ -1,0 +1,64 @@
+[
+  {
+    "scenarioId": "session-channel-deletion-stories",
+    "title": "チャンネルの削除の確認の操作",
+    "cases": [
+      {
+        "caseId": "storybook-session-channel-delete",
+        "title": "チャンネルの削除を確認からキーボードだけで行え、失敗も完了も読み上げられる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-channel-template-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:d26e7584432f4df7fecd838aa2662eb94ca9de240c43b38cc935d12d00e7fd29",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:f22760e9267890c9d92b7e4d7cb8178530b9342c8d664554cc187140d1a2dae4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e8b48d70db83174649f0eaff55a003e3f1fede9511d7c6b71acebad7b5820aca",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c2be7955a3e173770a5709fc9f6689dd3b3d75dcc13ed1846d217be19e49426e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3a705c2cac1e096deae8c6af65b7ee178d00677bf37a2ab9876162e3364b658d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ed2bc5644eacbf8a8a7fc3e3b05e87549959f8f6cda206154390c5b5ae74d968",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:65d5c6a997cc6f984b5e05a9baefc572789a9cbdd16ec9c47e7ec6f9b960baea",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "satisfies": ["sessions.channel-delete.a11y.dialog"]
+      }
+    ]
+  }
+]

@@ -1,7 +1,10 @@
-/** ログインの案内に続ける文 */
-export const POST_FAILED_SUMMARY = 'フィードバックを送れませんでした';
-export const EDIT_FAILED_SUMMARY = 'フィードバックを更新できませんでした';
-export const POST_FAILED_MESSAGE =
-  'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。';
-export const EDIT_FAILED_MESSAGE =
-  'フィードバックを更新できませんでした。時間をおいてもう一度お試しください。';
+import { unconfirmedMessage } from '@/lib/saveFailureMessage';
+
+export const POST_FAILED_MESSAGE = 'フィードバックを送れませんでした';
+export const POST_UNCONFIRMED_MESSAGE = unconfirmedMessage(
+  'フィードバックを送れた',
+);
+export const EDIT_FAILED_MESSAGE = 'フィードバックを更新できませんでした';
+export const EDIT_UNCONFIRMED_MESSAGE = unconfirmedMessage(
+  'フィードバックを更新できた',
+);

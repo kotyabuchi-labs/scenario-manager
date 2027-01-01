@@ -6,7 +6,7 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "createScenarioAction。隔離DBの利用者JWTで登録すると、必須の3つだけでも、任意の項目とタグをすべて入れても、入力どおりのシナリオの行が1件増え、登録者は操作した利用者になり、作った行のIDを返す。登録者の利用者を削除すると、登録したシナリオは登録者だけが空になり、ほかの列は変わらない。",
+        "expectation": "createScenarioAction。隔離DBの利用者JWTで登録すると、必須の3つだけでも、任意の項目とタグをすべて入れても、入力どおりのシナリオの行が1件増え、登録者は操作した利用者になり、行のIDは画面が送ったものになる。同じIDで送り直しても、成功を返して行を増やさない。登録者の利用者を削除すると、登録したシナリオは登録者だけが空になり、ほかの列は変わらない。",
         "basis": [
           "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
           "src/app/(main)/scenarios/new/actions.ts",
@@ -54,7 +54,7 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "createScenarioAction。同じシステムの同じ名前と、同じ配布URLのシナリオがあれば、それぞれの理由と既にあるシナリオのIDを返して拒否し、行を増やさない。配布URLは末尾の / の有無を区別しない。名前が同じでもシステムが違えば登録する。 直近1時間に登録したシナリオが5件あれば「しばらく時間をおいてから再度お試しください」で拒否し、作れなかった操作と1時間より前の登録は数えない。運営は5件あっても登録できる。 登録に失敗すると、そのためにアップロードした画像を保存先から消し、ほかのシナリオが使っている画像は残す。",
+        "expectation": "createScenarioAction。同じシステムの同じ名前と、同じ配布URLのシナリオがあれば、それぞれの理由と既にあるシナリオのIDを返して拒否し、行を増やさない。配布URLは末尾の / の有無を区別しない。名前が同じでもシステムが違えば登録する。 直近1時間に登録したシナリオが5件あれば「いまはこれ以上シナリオを登録できません。1時間たつと、また登録できます。」で拒否し、作れなかった操作と1時間より前の登録は数えない。運営は5件あっても登録できる。 登録に失敗すると、そのためにアップロードした画像を保存先から消し、ほかのシナリオが使っている画像は残す。 上限に達したあとでも、登録済みのシナリオを同じIDで送り直したときは成功を返し、行を増やさない。",
         "basis": [
           "src/app/(main)/scenarios/new/__tests__/createScenario.integration.test.ts",
           "src/app/(main)/scenarios/new/actions.ts",
@@ -79,7 +79,7 @@
       {
         "aspect": "rls",
         "layers": ["integration"],
-        "expectation": "Actionが書く scenarios と scenario_tags は、ほかの利用者のJWTと匿名で表を直接呼んでも、他人や登録者なしのシナリオの追加と、他人のシナリオへのタグの追加を 42501 で拒否し、行は変わらない。 登録者本人が表に直接足しても、直近1時間に5件あれば PT429 で拒否する。",
+        "expectation": "Actionが書く scenarios と scenario_tags は、ほかの利用者のJWTと匿名で表を直接呼んでも、他人や登録者なしのシナリオの追加と、他人のシナリオへのタグの追加を 42501 で拒否し、行は変わらない。 登録者本人が表に直接足しても、直近1時間に5件あれば PT429 で拒否する。 ほかの利用者のシナリオと同じIDの登録は、IDの重なりとして拒否し、その行を変えない。",
         "basis": [
           ".claude/requirements/requirements-scenarios-new.md",
           "supabase/migrations/0028_enable_rls_on_public_tables.sql",

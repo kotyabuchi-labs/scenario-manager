@@ -153,6 +153,7 @@
 - セッション一覧と2ペインの切り替え（セッション一覧の要件定義書）
 - 終わったセッションの履歴の詳細（セッション履歴の要件定義書）
 - PC（HO）番号の割り当て（[requirements-sessions-pc-numbers.md](requirements-sessions-pc-numbers.md)）
+- Discord のチャンネルの構成（[requirements-sessions-channel-template.md](requirements-sessions-channel-template.md)）
 
 ## 4. 利用者の流れ
 
@@ -348,6 +349,10 @@
   kind: behavior
   status: active
   statement: リンクを追加・変更・削除したあとに参加者がセッション詳細を開くと、変えたあとのリンクが表示される
+- id: sessions.detail.links.resend-single
+  kind: behavior
+  status: active
+  statement: リンクの追加の結果が分からないまま、入力を変えずにもう一度「追加」を押すと同じ追加の送り直しになり、入力を変えて押すと新しい追加になる
 ```
 
 ### 5.6 GMメモ
@@ -536,6 +541,14 @@
   kind: invariant
   status: active
   statement: 基本情報の保存・フェーズの変更・完了は、画面を開いたあとにほかでセッションが更新されていると受け付けられず、セッションは変わらない
+- id: sessions.detail.rule.resend-settled
+  kind: invariant
+  status: active
+  statement: 基本情報の保存・フェーズの変更・完了・取り消し・キャラシの登録を促す通知の送り直しは、前に送ったものが済んでいれば成功が返り、セッションは二重に変わらない。前に送ったものが済んでいなければ、ほかで更新されたセッションへの送り直しは受け付けられない
+- id: sessions.detail.rule.link-resend-single
+  kind: invariant
+  status: active
+  statement: 同じ ID のリンクの追加を何度送っても、リンクは1件だけで、成功が返る。同じ ID のリンクがほかのセッションのものなら、そのリンクは変わらず、ID の重なりとして拒否される
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -623,8 +636,28 @@
   statement: リンクの削除が失敗すると、確認のダイアログにエラーが表示され、リンクは欄に戻る
 - id: sessions.detail.error.stale-message
   kind: behavior
-  status: active
+  status: retired
   statement: 基本情報の保存・フェーズの変更・完了が、ほかでセッションが更新されていたために受け付けられなかったときは、「ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください」が表示される
+- id: sessions.detail.error.phase-conflict
+  kind: behavior
+  status: active
+  statement: フェーズの変更・完了が、ほかでセッションが更新されていたために受け付けられなかったときは、「ほかの画面でセッションが更新されました。ページを再読み込みしてから、もう一度お試しください」が表示される
+- id: sessions.detail.error.info-conflict
+  kind: behavior
+  status: active
+  statement: 基本情報の保存が、ほかでセッションが更新されていたために受け付けられなかったときは、入力を保ったまま「ほかの人が先に編集したため、基本情報を保存できませんでした」が表示され、「保存」の代わりに「最新の内容を読み込む」が表示される
+- id: sessions.detail.error.info-conflict-reload
+  kind: behavior
+  status: active
+  statement: 「最新の内容を読み込む」を押すと「変更を保存せずに読み込みますか？」の確認が開き、「キャンセル」なら入力が残り、「読み込む」なら編集が閉じて最新の内容が表示される
+- id: sessions.detail.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 基本情報・GMメモ・リンク・キャラシの URL の保存、リンクの削除、フェーズの変更、完了、取り消し、キャラシの登録を促す操作を送ったあとに通信が途切れてサーバーの応答を受け取れないと、画面は送信中の表示のまま同じ操作を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: sessions.detail.error.no-answer
+  kind: behavior
+  status: active
+  statement: 上の操作を送り直しても応答を受け取れないと、入力を保ったまま「サーバーに接続できず、基本情報を保存できたか確認できませんでした」のように、どの操作の結果が分からないかが表示され、もう一度送れる
 - id: sessions.detail.error.transition-message
   kind: behavior
   status: active
@@ -639,8 +672,12 @@
   statement: 募集の再開が失敗すると、確認は開いたままエラーを表示し、フェーズは準備中のまま表示される
 - id: sessions.detail.error.viewer-reason
   kind: behavior
-  status: active
+  status: retired
   statement: セッション詳細での保存・変更の操作が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、エラーとして「利用者を確認できませんでした。時間をおいて再度お試しください」が表示される
+- id: sessions.detail.error.viewer-unconfirmed
+  kind: behavior
+  status: active
+  statement: セッション詳細での保存・変更の操作が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、エラーとして「利用者を確認できませんでした」が表示される
 ```
 
 ## 8. 非機能要件
@@ -695,6 +732,10 @@
   status: accepted
   decision: 基本情報の保存・フェーズの変更・完了は、画面を開いたときの更新日時と比べ、ほかで更新されていれば失敗させる
   reason: 作成者と GM の2人が同時に編集しうる。後から保存した側が気づかずに上書きするのを防ぐ
+- id: sessions.decision.detail-info-conflict
+  status: accepted
+  decision: 基本情報の保存がほかの人の編集とぶつかったときは、「保存」を「最新の内容を読み込む」に替え、確認のあとに編集を閉じて最新の内容を表示する
+  reason: 版が古いままでは、もう一度「保存」を押しても必ず断られる。入力は書き写せるように、読み込むまで残す（2027-01-01 のモックの承認に含まれる）
 - id: sessions.decision.detail-reopen
   status: accepted
   decision: 準備中のセッションは、主催者が募集中に戻せる。参加者・申請・日程はそのまま残す。通知は送らない

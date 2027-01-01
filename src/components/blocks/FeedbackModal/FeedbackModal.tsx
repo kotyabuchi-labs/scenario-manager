@@ -27,13 +27,15 @@ import {
   PaperPlaneTilt,
 } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
-import { isNil } from 'ramda';
+import { equals, isNil } from 'ramda';
+import { ulid } from 'ulid';
 
 import {
   checkRateLimitAction,
   createFeedbackAction,
   updateFeedbackAction,
 } from './actions';
+import { DuplicatePostAlert } from './DuplicatePostAlert';
 import { ElementField } from './ElementField';
 import { ElementPicker } from './elementPicker/ElementPicker';
 import {
@@ -44,9 +46,9 @@ import {
 import { toFeedbackFormData } from './feedbackFormData';
 import {
   EDIT_FAILED_MESSAGE,
-  EDIT_FAILED_SUMMARY,
+  EDIT_UNCONFIRMED_MESSAGE,
   POST_FAILED_MESSAGE,
-  POST_FAILED_SUMMARY,
+  POST_UNCONFIRMED_MESSAGE,
 } from './messages';
 import { ScreenshotField } from './ScreenshotField';
 import { type FeedbackFormValues, feedbackFormSchema } from './schema';
@@ -62,9 +64,12 @@ import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { FeedbackCategories } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
+import { confirmRepeatableSave, confirmSave } from '@/lib/confirmSave';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { sendNewRow } from '@/lib/sendNewRow';
 
 import type { ReactNode } from 'react';
+import type { DuplicatePost } from '@/app/(main)/feedback/adapter';
 import type { DescribedElement } from './elementPicker/describeElement';
 
 const CATEGORY_FIELDS = {
@@ -98,6 +103,12 @@ const DEFAULT_VALUES: FeedbackFormValues = {
   description: '',
 };
 
+/** 内容が同じ投稿か。equals はファイルの中身の違いを見分けないので、画像は同じファイルかで比べる */
+const isSamePost = (first: FeedbackFormValues, second: FeedbackFormValues) =>
+  equals(first, second) &&
+  first.screenshot === second.screenshot &&
+  first.element?.image === second.element?.image;
+
 type EditTarget = Pick<
   FeedbackFormValues,
   'category' | 'title' | 'description'
@@ -128,7 +139,15 @@ export const FeedbackModal = ({
   const descriptionId = `${formId}-description`;
   const publicationNoticeId = `${formId}-publication`;
   const [isPending, startTransition] = useTransition();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | DuplicatePost | null>(
+    null,
+  );
+  /** 送れたかどうかが分からない投稿。同じ内容を送り直すときは同じ ID を使い、二重に投稿しない */
+  const unconfirmedPost = useRef<{
+    id: string;
+    data: FeedbackFormValues;
+  } | null>(null);
+  const unconfirmedEdit = useRef<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   /** 送ったあとに開ける、投稿の ID */
   const [postedId, setPostedId] = useState<string | null>(null);
@@ -237,38 +256,58 @@ export const FeedbackModal = ({
     setValue('screenshot', file, { shouldValidate: true });
   };
 
+  const post = async (data: FeedbackFormValues) => {
+    const unconfirmed = unconfirmedPost.current;
+    const firstId =
+      !isNil(unconfirmed) && isSamePost(unconfirmed.data, data)
+        ? unconfirmed.id
+        : ulid();
+    const { id, result } = await sendNewRow(firstId, (feedbackId) =>
+      confirmRepeatableSave(() =>
+        createFeedbackAction(
+          toFeedbackFormData(data),
+          data.element ?? null,
+          feedbackId,
+        ),
+      ),
+    );
+    unconfirmedPost.current = result?.success ? null : { id, data };
+    if (result?.success) setPostedId(id);
+    return result;
+  };
+
   const onSubmit = (data: FeedbackFormValues) => {
     // 送信中に Enter でもう一度送られても、二重に投稿しない
     if (isPending || isPreparingImage) return;
     setServerError(null);
-    const failureMessage = isEditMode
-      ? EDIT_FAILED_MESSAGE
-      : POST_FAILED_MESSAGE;
 
     startTransition(async () => {
-      try {
-        const result = isEditMode
-          ? await updateFeedbackAction(editTarget.feedbackId, data)
-          : await createFeedbackAction(
-              toFeedbackFormData(data),
-              data.element ?? null,
-            );
+      const result = isEditMode
+        ? await confirmSave(
+            unconfirmedEdit,
+            JSON.stringify([editTarget.feedbackId, data]),
+            (isResend) =>
+              updateFeedbackAction(editTarget.feedbackId, data, isResend),
+          )
+        : await post(data);
 
-        if (!result.success && isLoginExpired(result.error)) {
-          keepDraftForLogin(
-            isEditMode ? EDIT_FAILED_SUMMARY : POST_FAILED_SUMMARY,
-            createFeedbackDraft(data),
-          );
-          return;
-        }
-        if (!result.success) {
-          setServerError(result.error.message);
-          return;
-        }
-        if (typeof result.data === 'object')
-          setPostedId(result.data.feedbackId);
-      } catch {
-        setServerError(failureMessage);
+      if (isNil(result)) {
+        setServerError(
+          isEditMode ? EDIT_UNCONFIRMED_MESSAGE : POST_UNCONFIRMED_MESSAGE,
+        );
+        return;
+      }
+      if (!result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin(
+          isEditMode ? EDIT_FAILED_MESSAGE : POST_FAILED_MESSAGE,
+          createFeedbackDraft(data),
+        );
+        return;
+      }
+      if (!result.success) {
+        setServerError(
+          'previousPost' in result.error ? result.error : result.error.message,
+        );
         return;
       }
 
@@ -397,7 +436,17 @@ export const FeedbackModal = ({
       }
       finalFocus={getFinalFocus}
       closeButtonRef={closeButtonRef}
-      alert={showStatus ? null : serverError}
+      alert={
+        showStatus || isNil(serverError) ? null : typeof serverError ===
+          'string' ? (
+          serverError
+        ) : (
+          <DuplicatePostAlert
+            message={serverError.message}
+            previousPost={serverError.previousPost}
+          />
+        )
+      }
       mobileSheet
     >
       <output className={statusClassName}>
@@ -420,9 +469,9 @@ export const FeedbackModal = ({
               <Clock size={26} />
             </span>
             <strong className={styles.rateLimitTitle}>
-              1日のフィードバック投稿上限（10件）に達しました。
+              フィードバックを送れるのは1日10件までです。
             </strong>
-            <span>明日またお試しください。</span>
+            <span>明日また送れます。</span>
             {feedbackLink}
           </>
         ) : null}

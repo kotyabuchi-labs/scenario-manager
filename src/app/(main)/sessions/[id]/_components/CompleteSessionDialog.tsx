@@ -8,7 +8,6 @@ import {
   Calendar,
   Check,
   CheckCircle,
-  LockSimple,
 } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
@@ -16,17 +15,18 @@ import { ENDED_SESSION_SECTION_IDS } from '../../history/[id]/sections';
 import { completeSessionAction } from '../actions';
 import { type CompleteSessionValues, completeSessionSchema } from '../schema';
 import { parseCompleteSessionDraft } from '../sessionFormDrafts';
+import { ManagerOnlyBadge } from './ManagerOnlyBadge';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
-import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
 import { LinkButton } from '@/components/elements/link-button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 import { systemColorStyle } from '@/lib/systemColor';
 
 import type { SessionDetailView } from '../../interface';
@@ -59,6 +59,7 @@ export const CompleteSessionDialog = ({
   const noteErrorId = `${noteId}-error`;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isComplete, setIsComplete] = useState(false);
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -102,11 +103,17 @@ export const CompleteSessionDialog = ({
     setServerError(null);
 
     startTransition(async () => {
-      const result = await completeSessionAction(
-        sessionId,
-        expectedUpdatedAt,
-        data,
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(data),
+        (isResend) =>
+          completeSessionAction(sessionId, expectedUpdatedAt, data, isResend),
       );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setServerError(unconfirmedMessage('セッションを完了にできた'));
+        return;
+      }
 
       if (!result.success && isLoginExpired(result.error)) {
         keepDraftForLogin('セッションを完了にできませんでした', data);
@@ -228,13 +235,7 @@ export const CompleteSessionDialog = ({
             <label htmlFor={noteId} className={styles.dialog_label}>
               GMメモ
             </label>
-            <Badge
-              size="xs"
-              variant="muted"
-              icon={<LockSimple size={12} aria-hidden="true" />}
-            >
-              主催者だけに表示
-            </Badge>
+            <ManagerOnlyBadge />
           </div>
           <Textarea
             id={noteId}

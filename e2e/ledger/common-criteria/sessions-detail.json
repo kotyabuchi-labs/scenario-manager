@@ -681,7 +681,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -756,11 +756,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -880,11 +880,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -958,11 +958,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -1022,11 +1022,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -1091,11 +1091,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/elements/input/input.tsx"
@@ -1170,11 +1170,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/elements/select/select.tsx"
@@ -1301,11 +1301,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -1391,11 +1391,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得条件・表示の切替で永続化の更新を行わない",
           "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx"
@@ -1469,11 +1469,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -1530,11 +1530,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -1636,11 +1636,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -1698,11 +1698,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
@@ -1773,11 +1773,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -1828,11 +1828,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
@@ -2032,11 +2032,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2097,11 +2097,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2207,11 +2207,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2289,11 +2289,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2427,11 +2427,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2489,11 +2489,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
@@ -2547,11 +2547,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
@@ -2632,11 +2632,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2717,11 +2717,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2785,11 +2785,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -2882,11 +2882,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal.tsx"
@@ -2940,11 +2940,11 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/elements/input/input.tsx"
@@ -3072,11 +3072,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "search-failed",
-            "expectation": "検索の内部の失敗では、内部の文言を出さず、検索できなかったことと時間をおいて再試行する案内だけを出す",
+            "expectation": "検索の内部の失敗では、内部の文言を出さず、検索できなかったことだけを出す",
             "evidence": [
               {
                 "unit": "session-detail-scenario-search-retry"
@@ -3086,7 +3086,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "検索し直すだけの操作で、保存・更新をしない",
           "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
@@ -3159,11 +3159,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": []
       },
       {
@@ -4593,7 +4593,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
@@ -4607,11 +4607,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して参加者を確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "session-remove-participant-unknown"
@@ -4724,7 +4724,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
@@ -4738,11 +4738,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して募集中になったかを確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "session-reopen-unknown"
@@ -4841,14 +4841,14 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
           "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
           "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
@@ -4972,11 +4972,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "search-failed",
-            "expectation": "応答を受け取れないときも、内部の文言を出さず、検索できなかったことと時間をおいて試す案内だけを出す",
+            "expectation": "応答を受け取れないときも、内部の文言を出さず、検索できなかったことだけを出す",
             "evidence": [
               {
                 "unit": "session-add-participant-search"
@@ -4986,7 +4986,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/elements/input/input.tsx"
@@ -5110,7 +5110,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
@@ -5124,11 +5124,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して参加者を確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "session-add-participant-unknown"
@@ -5241,11 +5241,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "search-failed",
-            "expectation": "応答を受け取れないときも、内部の文言を出さず、検索できなかったことと時間をおいて試す案内だけを出す",
+            "expectation": "応答を受け取れないときも、内部の文言を出さず、検索できなかったことだけを出す",
             "evidence": [
               {
                 "unit": "session-add-participant-search-retry"
@@ -5255,7 +5255,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
@@ -5386,7 +5386,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
@@ -5400,11 +5400,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして日程を確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "session-reschedule-unknown"
@@ -5510,14 +5510,14 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
           "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
         }
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "横の案内には主催者の操作を出さないので、この入口からは確認を開けない。同じ部品は進行状況の欄の入口で検証する",
           "reference": "src/app/(main)/sessions/[id]/_components/SessionActionCard/SessionActionCard.tsx"
@@ -6167,7 +6167,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "failed",
@@ -6181,7 +6181,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/useInviteCandidates.ts"
@@ -6298,7 +6298,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "failed",
@@ -6312,7 +6312,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/[id]/_components/InviteCard/useInviteCandidates.ts"
@@ -6429,7 +6429,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "failed",
@@ -6443,7 +6443,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/components/elements/input/input.tsx"
@@ -6560,7 +6560,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "failed",
@@ -6574,7 +6574,7 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "notApplicable": {
           "reason": "取得中心の操作に保存・更新の副作用はない",
           "reference": "src/app/(main)/sessions/_components/SearchFailure/SearchFailure.tsx"
@@ -6677,7 +6677,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
@@ -6691,11 +6691,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを読み込み直して確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "session-invite-unknown"
@@ -6804,7 +6804,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
@@ -6818,11 +6818,11 @@
         ]
       },
       {
-        "id": "common.error.unknown-outcome-ui",
+        "id": "common.error.answer-lost-ui",
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
                 "unit": "session-player-slots-unknown"
@@ -6880,6 +6880,34 @@
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx"
+    }
+  },
+  {
+    "target": "surface:524d209325549d6c2b23c5098ba40ae9ca2499c65d43c125fb1c587dade0086d",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx"
+    }
+  },
+  {
+    "target": "surface:18d069cfc9486d169d0178ead8b79b44f00cee92a6e873d7cbe8ce0a40c566b8",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:a3a1b8af1655c0f54a73a554207276c89e39813c83b23a43b71dd68f3593dff2",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx"
+    }
+  },
+  {
+    "target": "surface:a8dc6543ef31574a7d070e054689d9366579f6abaa5ee6cca72f61144862a825",
+    "exempt": {
+      "reason": "編集を閉じてページを読み直すだけで、更新は送らない。読み直しの失敗はページの入口が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.tsx"
     }
   }
 ]

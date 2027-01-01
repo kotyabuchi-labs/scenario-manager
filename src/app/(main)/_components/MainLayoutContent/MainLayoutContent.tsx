@@ -12,6 +12,7 @@ import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { BottomNav } from '@/components/blocks/BottomNav';
 import { GlobalHeader } from '@/components/blocks/GlobalHeader';
 import { RefetchNotificationsOnNavigation } from '@/components/blocks/NotificationBell';
+import { ScenarioQuickSearchProvider } from '@/components/blocks/ScenarioQuickSearch';
 import { SideMenu } from '@/components/blocks/SideMenu';
 import { SpeedDialFAB } from '@/components/blocks/SpeedDialFAB';
 
@@ -41,18 +42,20 @@ export const MainLayoutContent = ({
     <AuthPopupListener />
     <StaleFormDraftCleaner />
     <AuthPromptProvider>
-      <SideMenu />
-      <div className={styles.mainLayout_column}>
-        <GlobalHeader />
-        <DesktopHeader />
-        <main className={styles.mainLayout_content}>{children}</main>
-      </div>
-      <BottomNav />
-      <SpeedDialFAB isAuthenticated={isAuthenticated} />
-      <SignupModalWrapper />
-      {!isNil(discordDmPrompt) && (
-        <DiscordDmPrompt key={discordDmPrompt.userId} {...discordDmPrompt} />
-      )}
+      <ScenarioQuickSearchProvider>
+        <SideMenu />
+        <div className={styles.mainLayout_column}>
+          <GlobalHeader />
+          <DesktopHeader />
+          <main className={styles.mainLayout_content}>{children}</main>
+        </div>
+        <BottomNav />
+        <SpeedDialFAB isAuthenticated={isAuthenticated} />
+        <SignupModalWrapper />
+        {!isNil(discordDmPrompt) && (
+          <DiscordDmPrompt key={discordDmPrompt.userId} {...discordDmPrompt} />
+        )}
+      </ScenarioQuickSearchProvider>
     </AuthPromptProvider>
   </div>
 );

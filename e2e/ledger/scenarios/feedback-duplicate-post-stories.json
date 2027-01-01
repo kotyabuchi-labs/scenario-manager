@@ -1,0 +1,40 @@
+[
+  {
+    "scenarioId": "feedback-duplicate-post-stories",
+    "title": "連投を止めたときの直前の投稿へのリンク",
+    "cases": [
+      {
+        "caseId": "storybook-feedback-duplicate-post",
+        "title": "直前の投稿とほぼ同じで送れなかったとき、直前の投稿を新しいタブで開ける",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:bf43fedecc5d46ff48565684c6b962cc7e94da5bf881bedc13252cf20d79040e",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

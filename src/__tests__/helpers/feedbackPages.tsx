@@ -12,6 +12,8 @@ import { handleNavigation } from './nextServerMocks';
 import { createQueryTestWrapper, createTestQueryClient } from './queryClient';
 
 import { MainLayoutContent } from '@/app/(main)/_components/MainLayoutContent/MainLayoutContent';
+import FeedbackDeletionsError from '@/app/(main)/(moderation)/feedback/deletions/error';
+import FeedbackDeletionsPage from '@/app/(main)/(moderation)/feedback/deletions/page';
 import {
   exampleFeedback,
   feedbackViewerId,
@@ -101,6 +103,14 @@ export const setupFeedback = async ({
     const { pathname, search } = window.location;
     const [, section, id] = pathname.split('/');
     if (section !== 'feedback') return null;
+    if (id === 'deletions') {
+      return FeedbackDeletionsPage().catch((error: unknown) => {
+        unstable_rethrow(error);
+        return (
+          <FeedbackDeletionsError error={error} retry={() => void refresh()} />
+        );
+      });
+    }
     const list = await FeedbackBrowseRoute();
     const detail = isNil(id)
       ? null

@@ -297,7 +297,11 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.detail.rule.resend-settled",
+          "sessions.detail.rule.link-resend-single"
+        ]
       },
       {
         "caseId": "session-detail-complete",
@@ -344,7 +348,8 @@
             ]
           }
         ],
-        "testBindings": ["main"]
+        "testBindings": ["main"],
+        "satisfies": ["sessions.detail.rule.resend-settled"]
       },
       {
         "caseId": "session-detail-seats",
@@ -489,7 +494,10 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": ["sessions.detail.rule.stale-update"]
+        "satisfies": [
+          "sessions.detail.rule.stale-update",
+          "sessions.detail.rule.resend-settled"
+        ]
       },
       {
         "caseId": "session-cancel-ended",

@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useState, useTransition } from 'react';
+import { useContext, useRef, useState, useTransition } from 'react';
 import {
   Calendar,
   CheckCircle,
@@ -40,7 +40,9 @@ import { LinkButton } from '@/components/elements/link-button';
 import { Menu } from '@/components/elements/menu/menu';
 import { ParticipantStatuses, SchedulePhases, SessionPhases } from '@/db/enum';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { confirmSave } from '@/lib/confirmSave';
 import { formatDateJst } from '@/lib/formatters';
+import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 import {
   formatSessionSchedule,
   getFirstSessionSchedule,
@@ -115,6 +117,7 @@ export const SessionActions = ({
   const [openDialog, setOpenDialog] = useState<NonNullable<
     SessionActionDescriptor['dialog']
   > | null>(null);
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPhaseUpdatePending, startPhaseUpdateTransition] = useTransition();
   const [closeRecruitingError, setCloseRecruitingError] = useState<
     string | null
@@ -164,12 +167,23 @@ export const SessionActions = ({
     setCloseRecruitingError(null);
 
     startPhaseUpdateTransition(async () => {
-      const result = await updateSessionPhaseAction(
-        session.gameSessionId,
-        SessionPhases.PREPARATION.value,
-        session.updatedAt,
+      const result = await confirmSave(
+        unconfirmedKey,
+        'close-recruiting',
+        (isResend) =>
+          updateSessionPhaseAction(
+            session.gameSessionId,
+            SessionPhases.PREPARATION.value,
+            session.updatedAt,
+            isResend,
+          ),
       );
 
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setCloseRecruitingError(unconfirmedMessage('募集を締め切れた'));
+        return;
+      }
       if (!result.success) {
         setCloseRecruitingError(result.error.message);
         return;

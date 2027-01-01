@@ -1,0 +1,96 @@
+[
+  {
+    "scenarioId": "scenario-quick-search-stories",
+    "title": "シナリオのクイック検索の操作",
+    "cases": [
+      {
+        "caseId": "storybook-scenario-quick-search-keyboard",
+        "title": "キーボードだけで検索を開き、選んで詳細へ移れる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-quick-search-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "keyboard-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "module:src/components/blocks/ScenarioQuickSearch/ScenarioQuickSearchProvider.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "satisfies": [
+          "scenarios.quick-search.a11y.keyboard-select",
+          "scenarios.quick-search.result.open-detail"
+        ]
+      },
+      {
+        "caseId": "storybook-scenario-quick-search-leave",
+        "title": "保存していない変更があるときは、移る前に確認が出て、取りやめると残る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-quick-search-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "leave-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "module:src/components/blocks/ScenarioQuickSearch/ScenarioQuickSearchProvider.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "satisfies": ["scenarios.quick-search.result.unsaved-changes"]
+      },
+      {
+        "caseId": "storybook-scenario-quick-search-menu",
+        "title": "メニューから開き、閉じるとメニューのボタンに戻る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "scenario-quick-search-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "menu-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "menu-390",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "module:src/components/blocks/ScenarioQuickSearch/ScenarioQuickSearchProvider.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "satisfies": ["scenarios.quick-search.a11y.return-focus"]
+      }
+    ]
+  }
+]

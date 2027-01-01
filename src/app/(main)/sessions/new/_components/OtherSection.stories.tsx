@@ -1,5 +1,6 @@
 import { FormProvider, useForm } from 'react-hook-form';
 
+import { mockOwnTemplates } from '../../__mocks__/ownTemplates';
 import { OtherSection } from './OtherSection';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -13,6 +14,7 @@ type OtherSectionStoryProps = ComponentProps<typeof OtherSection> & {
 const meta = {
   title: 'Pages/Sessions/作成/Components/OtherSection',
   component: OtherSection,
+  args: { ownTemplates: mockOwnTemplates },
   render: function Render({ defaultValues, ...args }) {
     const form = useForm<SessionFormInput>({
       defaultValues: { scheduleCandidates: [], ...defaultValues },

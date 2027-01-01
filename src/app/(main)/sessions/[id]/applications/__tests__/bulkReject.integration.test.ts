@@ -161,6 +161,12 @@ describe.sequential('承認待ちの申請の一括拒否の規則', () => {
                   '承認待ちの申請はもうありません。画面を読み込み直して確かめてください',
               },
             });
+            // 応答が届かずに送り直したときは、残っていなくても成功にする
+            expect(
+              await as(variant, () =>
+                rejectAllApplicationsAction(sessionId, { reason: '' }, true),
+              ),
+            ).toEqual({ success: true, data: 0 });
             const again = await callDirectly(fixture, variant, sessionId, '');
             expect(again).toMatchObject({ data: 0, error: null });
             for (const actor of APPLICANTS)

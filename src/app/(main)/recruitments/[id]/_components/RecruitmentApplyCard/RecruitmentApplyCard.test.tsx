@@ -99,10 +99,13 @@ describe('募集詳細の参加申請カード', () => {
       screen.getByRole('button', { name: '観戦者として申請する' }),
     );
 
-    expect(props.onApply).toHaveBeenCalledExactlyOnceWith({
-      participantType: 'SPECTATOR',
-      applicationMessage: '観戦を希望します',
-    });
+    expect(props.onApply).toHaveBeenCalledExactlyOnceWith(
+      {
+        participantType: 'SPECTATOR',
+        applicationMessage: '観戦を希望します',
+      },
+      false,
+    );
   });
 
   it('送信直後に承認待ちの見出しへフォーカスを移し、成功後に一覧を無効化する', async () => {
@@ -168,6 +171,47 @@ describe('募集詳細の参加申請カード', () => {
     expect(markSessionListsDirty).not.toHaveBeenCalled();
   });
 
+  it(
+    '応答が途切れると裏で送り直して申請を済ませ、それでも届かなければ、確認できなかったことを伝えて入力を残す',
+    {
+      meta: {
+        criteria: [
+          'sessions.participation.error.answer-lost',
+          'sessions.participation.error.no-answer',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      const lost = new TypeError('Failed to fetch');
+      const props = createProps();
+      const apply = { name: 'プレイヤーとして申請する' };
+      const pending = { name: '参加申請の承認をお待ちください' };
+      props.onApply.mockRejectedValueOnce(lost);
+      const view = render(<RecruitmentApplyCard {...props} />);
+      await user.click(screen.getByRole('button', apply));
+      await waitFor(() => expect(markSessionListsDirty).toHaveBeenCalledOnce());
+      expect(screen.getByRole('heading', pending)).toBeVisible();
+      expect(screen.queryByRole('alert')).toBeNull();
+      const [first = [], second = []]: unknown[][] = props.onApply.mock.calls;
+      expect(second).toEqual([...first.slice(0, -1), true]);
+      view.unmount();
+
+      props.onApply.mockRejectedValue(lost);
+      render(<RecruitmentApplyCard {...props} />);
+      const message = screen.getByRole('textbox', { name: /GMへのメッセージ/ });
+      await user.type(message, '楽しみです');
+      await user.click(screen.getByRole('button', apply));
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'サーバーに接続できず、参加を申請できたか確認できませんでした',
+      );
+      expect(
+        screen.getByRole('textbox', { name: /GMへのメッセージ/ }),
+      ).toHaveValue('楽しみです');
+      expect(screen.queryByRole('heading', pending)).toBeNull();
+    },
+  );
+
   it('募集を締め切っているときは申請フォームを表示しない', () => {
     render(
       <RecruitmentApplyCard {...createProps()} sessionPhase="PREPARATION" />,
@@ -222,7 +266,11 @@ describe('募集詳細の参加申請カード', () => {
       within(dialog).getByRole('button', { name: '申請を取り消す' }),
     );
 
-    expect(props.onCancel).toHaveBeenCalledExactlyOnceWith(props.sessionId, {});
+    expect(props.onCancel).toHaveBeenCalledExactlyOnceWith(
+      props.sessionId,
+      {},
+      false,
+    );
     expect(
       await screen.findByRole('heading', { name: '参加を申請する' }),
     ).toHaveFocus();

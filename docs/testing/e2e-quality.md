@@ -4,6 +4,8 @@
 
 ## ローカルでの実行
 
+ふだんの開発では手元で流さず、PR の CI に任せる（`.claude/rules/plan-mode.md` の「全体の品質ゲートは CI に任せる」）。CI の失敗を手元で再現するときなどに使う。
+
 編集とPanda生成を終えてから実行する。比較元は開始時にcommit SHAへ固定される。
 
 ```sh
@@ -12,7 +14,7 @@ pnpm quality:changed --base <base-ref> --all
 pnpm quality:changed --base <base-ref> --no-shadow
 ```
 
-処理順は `check:ci` → `typecheck` → `test:unit` → `test:e2e-tools` → M1全体静的検査 → 変更選択とrunner実行 → unique成果物の独立照合。`check:ci` は書き換えず、整形は事前に `pnpm check` で行う。品質前段の各段階と実行終了時に入力・Git snapshotの不変性を確認する。
+処理順は `check:ci` → `check:deps` → `check:unused` → `check:unused-prod` → `typecheck` → `test:unit` → `test:e2e-tools` → M1全体静的検査 → 変更選択とrunner実行 → unique成果物の独立照合。`check:ci` は書き換えず、整形は事前に `pnpm check` で行う。品質前段の各段階と実行終了時に入力・Git snapshotの不変性を確認する。
 
 `test:e2e-tools` は、固定した Git snapshot から全件か `vitest related` に絞るかを決める（`scripts/e2e/e2eToolsScope.ts`）。差分のすべての path が `src/`・`docs/` の下なら、`src/` の変更（sources）、PandaCSS の生成物 `styled-system/` の版管理外の実入力（runtimeInputs）、`src/` や `docs/` を読むと宣言したテスト（`scripts/e2e/e2eToolsSourceReaders.ts` の `SOURCE_READING_TESTS`）を related に渡し、import でたどれるテストと宣言したテストを流す。宣言の一覧は、リポジトリのルートを参照するテストを静的に拾う検査（`e2eToolsSourceReaders.test.ts`）で漏れを止める。related のあとは JSON レポートで、1件以上を実行したこと、宣言したテストをすべて実行したこと、`scripts/e2e` のテストだけを実行したことを確かめ、外れたら `test:e2e-tools` の段を失敗にする。全件にする理由のコードは次のとおり。
 
@@ -37,7 +39,7 @@ pnpm quality:changed --base <base-ref> --no-shadow
 
 `pnpm e2e:ledger:staged` はGit index stage 0の台帳JSONだけを読み、schema・ID・参照を検査する。working treeの未stage修正で不正なindexを救済しない。競合・symlink・検査中のindex変更を拒否する。
 
-通常の `git add <paths>` → `git commit` を使う。別の `GIT_INDEX_FILE` を使うpath限定commitは `ALTERNATE_INDEX_UNSUPPORTED` で失敗する。このhookはtestの実登録・型・sourceとの対応を保証しない。PR前とCIの全体ゲートが必要である。
+通常の `git add <paths>` → `git commit` を使う。別の `GIT_INDEX_FILE` を使うpath限定commitは `ALTERNATE_INDEX_UNSUPPORTED` で失敗する。このhookはtestの実登録・型・sourceとの対応を保証しない。それは CI の全体ゲートで確かめる。
 
 ## CIの判定
 
@@ -65,18 +67,20 @@ PRの固定smokeは、静的比較元（イベントのbase）の目録にある
 
 同じPRに新しいpushが来ると、古い実行を止める（`concurrency`）。止めた実行では最終ゲートも飛ばし、次の実行をすぐ始める。PR以外の実行は互いに止めず、手で止めたときも最終ゲートが合否を出す。
 
-developのキュー（`static-only`）では、`quality` は `check:ci`・`typecheck`・`test:e2e-tools` だけを流し（道具のテストは台帳とcaseの表を照合していて、別々に変えたPRの組み合わせで落ちうるため）、`fixtures`・E2Eの各jobは飛ばす。最終ゲートは、この方針のときだけ `fixtures` のskippedを正常とし、分割計画のshardがすべて空であることを確かめる。方針はイベントの種類から決まり、食い違う方針の計画は拒否する。
+developのキュー（`static-only`）では、`quality` は `test:unit` 以外の検査だけを流し（道具のテストは台帳とcaseの表を照合していて、別々に変えたPRの組み合わせで落ちうるため）、`fixtures`・E2Eの各jobは飛ばす。最終ゲートは、この方針のときだけ `fixtures` のskippedを正常とし、分割計画のshardがすべて空であることを確かめる。方針はイベントの種類から決まり、食い違う方針の計画は拒否する。
 
 実行は次のjobに分ける。
 
 1. `planner`: M1、全登録収集、変更選択、閉包、分割manifestの作成。
-2. `quality`: readonly lint・型・`test:unit`・`test:e2e-tools` をplannerと並行して3つのrunnerで実行（短いlintと型は1つのjobにまとめ、lintが落ちても型まで流す）。検査の一覧は `QUALITY_CHECK_NAMES` と一致させ、テストで照合する。
+2. `quality`: readonly lint・依存の向き（`check:deps`）・未使用コード（`check:unused`・`check:unused-prod`）・型・`test:unit`・`test:e2e-tools` をplannerを待たずに3つのrunnerで実行（短いlintから型までは1つのjobにまとめ、前が落ちても残りを流す）。`typecheck-build` のあとに始まる。検査の一覧は `QUALITY_CHECK_NAMES` と一致させ、テストで照合する。
 3. `fixtures`: Windowsでイベント・抽出・変更選択・分割契約の検査を、Linuxで表面台帳の歴史再生を実行。
 4. `e2e-integration`・`e2e-isolated`・`e2e-storybook`: manifestの非app必須登録をprofileごとに独立したrunnerで実行。
 5. `e2e-shared-seed-desktop`・`e2e-shared-seed-mobile`: app必須登録をPC/SPごとに分け、専用local DBで実行。guest/authは各runner内で従来の順に流す。選択は全appまたは空のまま、実行先だけを分ける。PRでは空になるので、plannerの出力でjobごと飛ばす。このskippedは正常で、最終ゲートが台帳から作り直した計画と照合する。
 6. `e2e-aggregate`: 全job結果と各成果物を独立に再照合する必須check。
 
-lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、E2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` も4検査を流すが、`test:e2e-tools` は差分で絞ることがある（上の「ローカルでの実行」）。CI は常に全件で、手元で絞った分の取りこぼしを拾う。
+このほかに `typecheck-build`（Production typecheck）が、本番用のビルド（`next build`）と同じ TypeScript で、テストも含めて型を検査する（`pnpm typecheck:build`）。`quality` の `typecheck`（tsrs）は、本番用のビルドで落ちる書き方を通すことがあるため。`planner` と並行して始まり、落ちたら `quality`・`fixtures`・E2Eの各jobを始めずに、最終ゲートを失敗にする。キューと全件でも同じ。
+
+lint・型・unit・toolsはE2Eの計画に使わないため、plannerから外して並行させ、E2E jobの開始を早めている。これらは `scripts/e2e/qualityCheckCli.ts` から、`pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で実行し、全検査のpackage scriptが固定コマンドであることも照合する。品質ゲート自身のtestにはCIの変数で動きが変わるものがあるため、package scriptを直接呼ばない。ローカルの `pnpm quality:changed` も同じ検査を流すが、`test:e2e-tools` は差分で絞ることがある（上の「ローカルでの実行」）。CI は常に全件で、手元で絞った分の取りこぼしを拾う。
 
 各workerも全登録を再収集し、head・workflow run/attempt・入力・全plan・全collectionがplannerと一致したときだけ起動する。集約は台帳から作り直した計画で空のshardを判定し、空のshardはjobのskipとartifactの不在だけを、空でないshardは成功とartifactを求める。workerも空のshardを起動されたら実行せずに失敗する。集約は一つでも欠落したshard、計画と合わないskip、別attempt、別verification IDの混在、requiredの失敗、資源の未回収を拒否する。
 

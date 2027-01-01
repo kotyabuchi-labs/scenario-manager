@@ -29,7 +29,14 @@ type ChannelUserRow = Pick<
 >;
 type SessionChannelsRow = Pick<
   Tables['session_discord_channels']['Row'],
-  'session_id' | 'is_ready' | 'created_at' | 'category_id' | 'category_name'
+  | 'session_id'
+  | 'guild_id'
+  | 'is_ready'
+  | 'created_at'
+  | 'category_id'
+  | 'category_name'
+  | 'channels'
+  | 'deletion_requested_at'
 >;
 
 /** 定期メンテナンスで扱う作成記録 */
@@ -43,6 +50,7 @@ type ChannelRecordRow = Pick<
   | 'synced_members'
   | 'delete_after'
   | 'created_at'
+  | 'deletion_requested_at'
 >;
 /** 複数セッション分をまとめて取得するときの参加者 */
 type SessionParticipantRow = ChannelParticipantRow &
@@ -75,6 +83,7 @@ type ManageableGuild = { guildId: string; guildName: string };
 type CreatedSessionChannels = {
   guildId: string;
   categoryId: string;
+  templateName: string;
   /** 最初のテキストチャンネルへのリンク（カテゴリ自体はリンクできない） */
   channelUrl: string;
   /** 作成した PC 別チャンネルの数（上限で切り詰めた場合は募集人数より少ない） */
@@ -84,10 +93,10 @@ type CreatedSessionChannels = {
 };
 
 export type {
-  ChannelAccess,
   ChannelState,
   CreateSessionChannelsInput,
   Grant,
+  GrantAccess,
   StoredChannel,
   SyncState,
 } from './schema';

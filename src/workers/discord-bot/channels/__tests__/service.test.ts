@@ -86,6 +86,7 @@ const session = (
   max_participant_count: 5,
   remaining_seat_count: 1,
   game_schedule_time_blocks: [],
+  session_channel_templates: null,
   ...overrides,
 });
 
@@ -136,7 +137,7 @@ const resetMocks = () => {
   creationRecord = null;
   vi.mocked(acquireCreationLock).mockImplementation(async () => {
     creationRecord = { isReady: false, categoryId: null, categoryName: null };
-    return ok('ACQUIRED');
+    return ok({ status: 'ACQUIRED' });
   });
   vi.mocked(recordCategory).mockImplementation(async (_env, _id, id) => {
     if (creationRecord) {
@@ -224,6 +225,7 @@ describe('createSessionChannels', () => {
         guildId: GUILD,
         categoryId: '500000000000000001',
         channelUrl: `https://discord.com/channels/${GUILD}/500000000000000002`,
+        templateName: 'シンプル',
         playerChannelCount: 2,
         skippedMemberCount: 0,
       }),
@@ -289,15 +291,6 @@ describe('createSessionChannels', () => {
     expect(createGuildChannel).not.toHaveBeenCalled();
   });
 
-  it('作成済みなら作らない', async () => {
-    vi.mocked(acquireCreationLock).mockResolvedValue(ok('ALREADY_EXISTS'));
-    const result = await createSessionChannels(env, request(), now);
-    expect(result).toEqual(
-      err(expect.objectContaining({ code: 'ALREADY_EXISTS' })),
-    );
-    expect(createGuildChannel).not.toHaveBeenCalled();
-  });
-
   it('不正なテンプレートは受け付けない', async () => {
     const result = await createSessionChannels(
       env,
@@ -320,7 +313,7 @@ describe('createSessionChannels', () => {
         discord_account_id: '300000000000000002',
         discord_channel_templates: isNil(channels)
           ? []
-          : [{ channels: channels as Json }],
+          : [{ name: '自分の構成', channels: channels as Json }],
       }),
     );
     return createSessionChannels(
@@ -345,22 +338,28 @@ describe('createSessionChannels', () => {
         {
           name: '雑談',
           kind: 'voice',
-          audience: 'members',
-          readOnly: false,
+          isPerPlayer: false,
+          playerAccess: 'write',
+          spectatorAccess: 'write',
+          target: 'all',
           slots: [],
         },
         {
           name: 'HO',
           kind: 'text',
-          audience: 'per_player',
-          readOnly: true,
+          isPerPlayer: true,
+          playerAccess: 'read',
+          spectatorAccess: 'hidden',
+          target: 'all',
           slots: [],
         },
         {
           name: '一般',
           kind: 'text',
-          audience: 'players',
-          readOnly: false,
+          isPerPlayer: false,
+          playerAccess: 'write',
+          spectatorAccess: 'hidden',
+          target: 'all',
           slots: [],
         },
       ]);
@@ -397,7 +396,7 @@ describe('createSessionChannels', () => {
       success: false,
       error: {
         code: 'TEMPLATE_INVALID',
-        message: expect.stringContaining('保存し直して'),
+        message: expect.stringContaining('保存し直すか'),
       },
     });
     expect(acquireCreationLock).not.toHaveBeenCalled();

@@ -1,8 +1,16 @@
 import { composeStories } from '@storybook/react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { PropsWithChildren } from 'react';
 import type { AuthContextType } from '@/context/auth-context';
 
 const mockPathname = vi.fn(() => '/scenarios');
@@ -30,11 +38,26 @@ vi.mock('@/hooks/useDiscordAuth', () => ({
 
 vi.mock('../FeedbackModal', () => ({ FeedbackModal: () => null }));
 
+import { quickSearchRows } from '../../../../.storybook/mocks/scenarioQuickSearch';
 import * as stories from './BottomNav.stories';
+
+import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
+import { makeQueryClient } from '@/lib/queryClient';
 
 const { Default } = composeStories(stories);
 
+const QueryWrapper = ({ children }: PropsWithChildren) => (
+  <QueryClientProvider client={makeQueryClient({ retry: false })}>
+    {children}
+  </QueryClientProvider>
+);
+
 describe('BottomNav', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   beforeEach(() => {
     mockPathname.mockReturnValue('/scenarios');
     mockPush.mockClear();
@@ -191,4 +214,69 @@ describe('BottomNav', () => {
       scroll(originalY);
     }
   });
+
+  it(
+    '「シナリオ検索」を押すと、画面を移らずにクイック検索が開き、閉じるとメニューのボタンにフォーカスが戻る',
+    {
+      meta: {
+        criteria: [
+          'scenarios.quick-search.open.menu#mobile',
+          'scenarios.quick-search.a11y.return-focus',
+        ],
+      },
+    },
+    async () => {
+      mockVisibleClientRects();
+      const user = userEvent.setup();
+      render(<Default />, { wrapper: QueryWrapper });
+      const toggle = screen.getByRole('button', { name: 'メニューを開く' });
+
+      await user.click(toggle);
+      await user.click(screen.getByRole('button', { name: 'シナリオ検索' }));
+
+      expect(
+        await screen.findByRole('dialog', { name: 'シナリオを検索' }),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole('region', { name: 'クイック操作' }),
+      ).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(
+          screen.getByRole('combobox', { name: 'シナリオ名' }),
+        ).toHaveFocus(),
+      );
+
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(toggle).toHaveFocus());
+      expect(mockPush).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '未ログインでも、ログインを求められずにクイック検索で見つかる',
+    { meta: { criteria: ['scenarios.quick-search.access.guest'] } },
+    async () => {
+      vi.stubGlobal('fetch', async () =>
+        Response.json({
+          scenarios: quickSearchRows.slice(0, 1),
+          totalCount: 1,
+        }),
+      );
+      const user = userEvent.setup();
+      render(<Default />, { wrapper: QueryWrapper });
+      await user.click(screen.getByRole('button', { name: 'メニューを開く' }));
+      await user.click(screen.getByRole('button', { name: 'シナリオ検索' }));
+      await user.type(
+        await screen.findByRole('combobox', { name: 'シナリオ名' }),
+        '深海',
+      );
+
+      expect(
+        await screen.findByRole('option', { name: /深海より還る声/ }),
+      ).toBeVisible();
+      expect(
+        screen.queryByText('ログインが必要です', { exact: false }),
+      ).toBeNull();
+    },
+  );
 });

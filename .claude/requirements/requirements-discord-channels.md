@@ -14,9 +14,9 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 
 | チャンネルの権限 | 進行役 | 対象の PL | 対象でない PL | 観戦者 |
 |--------|------|------|------|------|
-| 全員が投稿 | 投稿できる | 投稿できる | — | 投稿できる |
-| 特定のPLが閲覧 | 投稿できる | 見るだけ | 見えない | 見えない |
-| 特定のPLが投稿 | 投稿できる | 投稿できる | 見えない | 見えない |
+| PL が「編集」 | 投稿できる | 投稿できる | 見えない | 観戦者の権限による |
+| PL が「閲覧」 | 投稿できる | 見るだけ | 見えない | 観戦者の権限による |
+| PL が「非表示」 | 投稿できる | 見えない | 見えない | 観戦者の権限による |
 
 ```criteria
 - id: discord.channels.access.template-own-only
@@ -30,20 +30,31 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 - id: discord.channels.access.everyone
   kind: authorization
   status: active
-  statement: 「全員が投稿」チャンネルでは、進行役・確定した PL・確定した観戦者に、閲覧と投稿（ボイスは接続と発言）が許可される
+  statement: PL全員と観戦者が「編集」のチャンネルでは、進行役・確定した PL・確定した観戦者に、閲覧と投稿（ボイスは接続と発言）が許可される
 - id: discord.channels.access.write
   kind: authorization
   status: active
-  statement: 「特定のPLが投稿」チャンネルでは、進行役と対象の PL にだけ閲覧と投稿（ボイスは接続と発言）が許可され、対象でない PL と観戦者には許可されない
+  statement: PL が「編集」、観戦者が「非表示」のチャンネルでは、進行役と対象の PL にだけ閲覧と投稿（ボイスは接続と発言）が許可され、対象でない PL と観戦者には許可されない
 - id: discord.channels.access.read
   kind: authorization
   status: active
-  statement: 「特定のPLが閲覧」チャンネルでは、対象の PL に閲覧だけが許可され、投稿できるのは進行役だけになる
+  statement: PL が「閲覧」、観戦者が「非表示」のチャンネルでは、対象の PL に閲覧だけが許可され、投稿できるのは進行役だけになる
   conditions:
     - id: text
       expectation: テキストチャンネルでは、対象の PL の投稿・スレッドの作成・スレッドでの投稿が拒否される
     - id: voice
       expectation: ボイスチャンネルでは、対象の PL は入れるが、発言・画面の配信・チャンネル内のチャットへの投稿が拒否される
+- id: discord.channels.access.by-role
+  kind: authorization
+  status: active
+  statement: PL と観戦者の権限は互いに影響せず、進行役はどの組み合わせでも投稿できる
+  conditions:
+    - id: spectators-read
+      expectation: 観戦者が「閲覧」のチャンネルでは、PL が「編集」でも、観戦者には閲覧だけが許可され、投稿は拒否される
+    - id: spectators-only
+      expectation: PL が「非表示」、観戦者が「編集」か「閲覧」のチャンネルは、PL には見えない
+    - id: keepers-only
+      expectation: PL と観戦者の両方が「非表示」のチャンネルは、進行役だけに見える
 - id: discord.channels.access.playing-creator
   kind: authorization
   status: active
@@ -66,7 +77,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 
 ## 4. 利用者の流れ
 
-1. 進行役が Discord で `/channels` を実行し、セッションとテンプレートを選ぶ
+1. 進行役が Discord で `/channels` を実行し、セッションを選ぶ。テンプレートを省くと、セッションに選ばれている構成になる
 2. テンプレートどおりのチャンネルが、見てよい人の権限付きで作られる
 3. 参加者・GM・PC 番号が変わると、定期の処理で権限が付け替わる
 
@@ -79,7 +90,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
   statement: 「/channels」のテンプレートの欄には、既定の3種と、実行した人の自分のテンプレートが候補として出て、入力した文字で名前を絞り込める
 - id: discord.channels.select.default
   kind: behavior
-  status: active
+  status: retired
   statement: テンプレートを選ばずに「/channels」を実行すると、標準の構成で作られる
 - id: discord.channels.select.unavailable
   kind: behavior
@@ -129,7 +140,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 - id: discord.channels.delete.notice-channel
   kind: invariant
   status: active
-  statement: 削除のお知らせは、PL全員が見られる最初のテキストチャンネルに、無ければ最初のテキストチャンネルに書かれる
+  statement: 削除のお知らせは、残っているチャンネルの中で、PL全員が見られる最初のテキストチャンネルに、無ければ最初のテキストチャンネルに書かれる
 - id: discord.channels.rule.existing-records
   kind: invariant
   status: active
@@ -147,8 +158,12 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
   statement: 閲覧だけのチャンネルを作るのに要る権限が Bot に無くて作成に失敗すると、スレッドの作成と投稿を含む、Bot に付ける権限の名前が返信に表示される
 - id: discord.channels.error.template-load
   kind: behavior
+  status: retired
+  statement: 選んだテンプレートを読み込めずに作成できなかったとき、標準の構成で代わりに作らず、時間をおいて試すことを促す返信が届く
+- id: discord.channels.error.template-load-reply
+  kind: behavior
   status: active
-  statement: テンプレートを読み込めずに作成できなかったとき、標準の構成で代わりに作らず、時間をおいて試すことを促す返信が届く
+  statement: 選んだテンプレートを読み込めずに作成できなかったとき、標準の構成で代わりに作らず、チャンネルを作成できなかったことを知らせる返信が届く
 ```
 
 ## 8. 非機能要件
@@ -163,6 +178,10 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
 ## 9. 決定事項
 
 ```decisions
+- id: discord.decision.channels-session-template
+  status: accepted
+  decision: テンプレートを選ばずに実行したときは、標準ではなくセッションに選ばれている構成を使う（sessions.channel-template.rule.used-by-default）
+  reason: 準備の画面で決めた構成を、Discord で選び直さずに使えるようにする（2026-12-31 の要望）
 - id: discord.decision.channels-number-map
   status: accepted
   decision: 番号と PL の対応をセッションに1つだけ作り、すべてのチャンネルがそれを見る
@@ -176,9 +195,14 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
   decision: 作成したときの構成をセッションの記録に写し、その後の同期と削除は記録だけを見る
   reason: テンプレートを直したり消したりしても、作成済みのチャンネルに影響させない（Issue 40）
 - id: discord.decision.channels-spectators
-  status: accepted
+  status: superseded
+  supersededBy: discord.decision.channels-access-by-role
   decision: 観戦者が見られるのは「全員」のチャンネルだけにし、観戦者だけ閲覧のみにする権限は作らない
   reason: 要望が無く、あとから足せる（Issue 40、2026-12-25 の決定）
+- id: discord.decision.channels-access-by-role
+  status: accepted
+  decision: PL と観戦者の権限を別々に持ち、それぞれ投稿・閲覧・非表示のどれにもできる。進行役はいつも投稿できる
+  reason: テンプレートの画面で PL と観戦者を別々に選べるようにした（ユーザー指示 2027-01-01、profile.decision.channel-templates-access-by-role）
 - id: discord.decision.channels-resume
   status: accepted
   decision: 同期と削除は、1回の処理でできるところまで進め、残りを次の処理で続ける

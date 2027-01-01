@@ -16,6 +16,7 @@
 - [CI とマージ](#ci-とマージ)
 - [ディレクトリ構成](#ディレクトリ構成)
 - [ドキュメント](#ドキュメント)
+- [脆弱性の報告](#脆弱性の報告)
 - [権利表記](#権利表記)
 
 ## できること
@@ -114,10 +115,11 @@ pnpm storybook      # http://localhost:6006
 | `pnpm check` | Biome の lint と整形（ファイルを書き換える） |
 | `pnpm check:ci` | Biome の検査（書き換えない） |
 | `pnpm typecheck` | 型検査 |
+| `pnpm typecheck:build` | 本番用のビルドと同じ TypeScript での型検査（CI が流す。CI で落ちたときの再現用） |
 | `pnpm test:unit` | DB を使わない unit・DOM・component テスト（unit と DOM は UTC と日本時間の両方） |
 | `pnpm test:e2e-tools` | 台帳や自動抽出など、検査ツール自身のテスト |
 | `pnpm test:integration:local` | 専用のローカル Supabase で pgTAP と integration テストを流す |
-| `pnpm quality:changed --base <ref>` | 変更に合わせて lint・型・テスト・台帳の検査をまとめて流す |
+| `pnpm quality:changed --base <ref>` | 全体の品質ゲート。手元では流さず、PR の CI に任せる |
 | `pnpm requirements:check` | 要件定義書の criteria の書式を検査する |
 | `pnpm storybook` | Storybook（port 6006） |
 | `pnpm build:cloudflare` / `pnpm preview` | OpenNext でビルドし、Workers の環境で確かめる |
@@ -125,7 +127,7 @@ pnpm storybook      # http://localhost:6006
 
 ## テストと品質検査
 
-変更を `pnpm check` で整形してから、`check:ci` → `typecheck` → `test:unit` → `test:e2e-tools` の順に確かめます。`pnpm quality:changed --base <ref>` は、この4つに加えて、変更に関係するテストと台帳の検査をまとめて流します。
+手元では、`pnpm check` で整形し、`pnpm typecheck` と、変えたところのテストを流します。全体の検査（lint・依存の向き・未使用コード・型・unit・道具のテスト・台帳・変更に関係する E2E）は PR の CI が流すので、同じものをまとめて流す `pnpm quality:changed --base <ref>` は手元では流しません。PR の CI が流さない検査は [plan-mode.md](.claude/rules/plan-mode.md) の「手元に残す検査」にあります。
 
 - **unit テスト**（`pnpm test:unit`）: DB を使わない。`pnpm vitest` も同じ設定を使う。DB に依存するテストは [`scripts/e2e/db-test-files.json`](scripts/e2e/db-test-files.json) に登録して integration に分ける。通常の検査から実際の DB クライアントを使うと、テストは明示的に失敗する。
 - **integration テスト**: 専用のローカル Supabase（Docker と Supabase CLI）で流す。既存のクラウドや開発用の DB は使わない。手順は [専用E2E環境](docs/testing/e2e-environment.md) にある。
@@ -184,6 +186,10 @@ Discord Bot だけをやり直す・出し直すときは、[Deploy Discord Bot]
 | [docs/testing/](docs/testing) | E2E 台帳・品質ゲート・テスト環境 |
 | [docs/requirements-migration.md](docs/requirements-migration.md) | 要件定義書の新形式化の進め方 |
 | [docs/readme/](docs/readme) | この README の図の作り方 |
+
+## 脆弱性の報告
+
+弱点を見つけたときは、公開の Issue に書かず、[SECURITY.md](SECURITY.md) の手順で非公開で知らせてください。
 
 ## 権利表記
 

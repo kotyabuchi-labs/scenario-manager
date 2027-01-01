@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toggleVoteAction } from './feedback/actions';
+import { setVoteAction } from './feedback/actions';
 import { useVoteToggle } from './feedback/hooks/useVoteToggle';
 import { groupedNotifications } from './notifications/__mocks__/notificationMocks';
 import { useNotificationRead } from './notifications/_components/NotificationsContent/useNotificationRead';
@@ -70,6 +70,7 @@ const Preference = () => {
     onToggle,
     onSaved: vi.fn(),
     errorMessage: '失敗しました',
+    unknownMessage: '確認できませんでした',
     isLoggedIn: true,
     loginMessage: '',
   });
@@ -118,7 +119,7 @@ const operations = [
     ),
     action: vi.mocked(setFollowAction),
   },
-  { name: '投票', ui: <Vote />, action: vi.mocked(toggleVoteAction) },
+  { name: '投票', ui: <Vote />, action: vi.mocked(setVoteAction) },
   { name: 'ログアウト', ui: <Logout />, action: vi.mocked(logout) },
   {
     name: '通知を既読にする',
@@ -170,7 +171,7 @@ const renderNotices = (ui: ReactNode) => {
 
 const savedActions = {
   onSetFavorite: vi.fn(),
-  onTogglePlayed: vi.fn(),
+  onSetPlayed: vi.fn(),
 };
 const Scenario = ({ scenarioId }: { scenarioId: string }) => (
   <ScenarioDetailActions
@@ -187,7 +188,7 @@ const targetedOperations = [
   {
     ui: [<Vote key="1" />, <Vote key="2" feedbackId="feedback-2" />],
     name: '操作する',
-    action: vi.mocked(toggleVoteAction),
+    action: vi.mocked(setVoteAction),
   },
   {
     ui: [
@@ -203,7 +204,7 @@ const targetedOperations = [
       <Scenario key="2" scenarioId="scenario-2" />,
     ],
     name: 'プレイ済み',
-    action: savedActions.onTogglePlayed,
+    action: savedActions.onSetPlayed,
   },
   {
     ui: ['user-1', 'user-2'].map((userId) => (
@@ -382,7 +383,7 @@ describe('ログインが切れていたときのボタンの操作', () => {
     {
       summary: '投票できませんでした',
       ui: <Vote />,
-      action: vi.mocked(toggleVoteAction),
+      action: vi.mocked(setVoteAction),
     },
     {
       summary: '通知を既読にできませんでした',

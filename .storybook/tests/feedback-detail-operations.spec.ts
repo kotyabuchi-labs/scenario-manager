@@ -6,6 +6,7 @@ import {
   mockFeedbackDetail,
 } from '../../src/app/(main)/feedback/__mocks__/feedbackDetailMocks';
 import { authorFeedback } from '../../src/app/(main)/feedback/__mocks__/feedbackMocks';
+import { finishMockActions, pauseMockActions } from './pauseMockActions';
 
 import type { Locator, Page } from '@playwright/test';
 
@@ -332,12 +333,15 @@ test(
       exact: true,
     });
     await comment.fill('夜のセッションで助かります');
+    // Story では、送ったコメントは送信中だけ一覧に出る
+    await pauseMockActions(page);
     await detail
       .getByRole('button', { name: 'コメントする', exact: true })
       .click();
     await expect(
       detail.getByText('夜のセッションで助かります', { exact: true }),
     ).toBeVisible();
+    await finishMockActions(page);
     await expect(comment).toHaveValue('', { timeout: 15_000 });
   },
 );
@@ -380,8 +384,10 @@ for (const { variant, viewport } of [
             await page.evaluate(() => document.documentElement.scrollWidth),
           ).toBeLessThanOrEqual(viewport.width);
 
+          await pauseMockActions(page);
           await retry.click();
           await expect(detail.getByText('読み込んでいます')).toBeVisible();
+          await finishMockActions(page);
           await expect(status).toBeVisible();
 
           await retry.click();

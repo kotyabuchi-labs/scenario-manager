@@ -50,6 +50,7 @@ describe('SessionActions', () => {
       mockSession.gameSessionId,
       'PREPARATION',
       mockSession.updatedAt,
+      false,
     );
   });
 });

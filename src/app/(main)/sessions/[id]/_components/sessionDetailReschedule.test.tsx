@@ -36,6 +36,9 @@ vi.mock('../../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../adapter')>()),
   getAllSystems: vi.fn(),
 }));
+vi.mock('../channelTemplateViewModel', () => ({
+  loadChannelTemplateView: vi.fn(),
+}));
 vi.mock('../schedule/availability/adapter', () => ({
   hasUserAvailabilitySubmission: vi.fn(),
 }));
@@ -233,6 +236,7 @@ describe('日程の再調整', () => {
             keptTimeBlockIds: [playedBlock.gameScheduleTimeBlockId],
             message: '',
           },
+          false,
         ),
       );
     },
@@ -258,6 +262,7 @@ describe('日程の再調整', () => {
       expect(rescheduleSessionAction).toHaveBeenCalledExactlyOnceWith(
         mockSession.gameSessionId,
         { keptTimeBlockIds: [], message: '体調不良のため' },
+        false,
       );
 
       await detail.refresh({
@@ -291,7 +296,7 @@ describe('日程の再調整', () => {
         .mockResolvedValueOnce(
           err({ message: '日程の再調整を始められませんでした' }),
         )
-        .mockRejectedValueOnce(new Error('応答が返らない'));
+        .mockRejectedValue(new Error('応答が返らない'));
       await openSessionDetail({
         viewerId: gm.userId,
         session: createDetail(started),
@@ -302,7 +307,7 @@ describe('日程の再調整', () => {
 
       for (const reason of [
         '日程の再調整を始められませんでした',
-        '結果を確認できませんでした。ページを再読み込みして、日程を確かめてください',
+        'サーバーに接続できず、日程の再調整を始められたか確認できませんでした',
       ]) {
         await submit(user, dialog);
         await waitFor(() =>

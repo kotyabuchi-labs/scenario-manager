@@ -48,9 +48,7 @@ describe('SessionFormContainer', () => {
       const queryClient = getQueryClient();
       const existing = createSession('前からあるセッション');
       const created = createSession('霧の館への招待');
-      vi.mocked(createSessionAction).mockResolvedValue(
-        ok({ gameSessionId: created.gameSessionId }),
-      );
+      vi.mocked(createSessionAction).mockResolvedValue(ok(undefined));
 
       setupSessionsBrowse({ queryClient, sessions: [existing] });
       await screen.findByText(existing.sessionName);
@@ -59,6 +57,7 @@ describe('SessionFormContainer', () => {
 
       render(
         <SessionFormContainer
+          ownTemplates={[]}
           systems={[]}
           currentUserId="viewer"
           creatorName="はるか"
@@ -76,9 +75,12 @@ describe('SessionFormContainer', () => {
         screen.getByRole('button', { name: /セッションを作成/ }),
       );
       await waitFor(() =>
-        expect(push).toHaveBeenCalledWith(`/sessions/${created.gameSessionId}`),
+        expect(push).toHaveBeenCalledWith(
+          expect.stringMatching(/^\/sessions\/[0-9A-Z]{26}$/),
+        ),
       );
       expect(createSessionAction).toHaveBeenCalledWith(
+        expect.any(String),
         expect.objectContaining({ sessionName: created.sessionName }),
       );
       cleanup();

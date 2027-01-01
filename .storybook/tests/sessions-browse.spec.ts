@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { pauseMockActions } from './pauseMockActions';
+import { finishMockActions, pauseMockActions } from './pauseMockActions';
 
 import type { Locator, Page } from '@playwright/test';
 
@@ -436,13 +436,13 @@ test(
       await expect(calendarAlert).toBeVisible();
       await pauseMockActions(page);
       await scheduled.getByRole('button', { name: '再試行' }).click();
-      // 取得の状態は setTimeout(0) を挟んで画面に届く。モックの待ち（0.8 秒）が終わらない分だけ時計を進める
+      // 取得の状態は setTimeout(0) を挟んで画面に届く。モックの待ちが終わらない分だけ時計を進める
       await page.clock.runFor(100);
       // 取り直している間は失敗の表示を残してボタンを「再取得中...」にし、2回目の失敗で「再試行」に戻る
       await expect(
         calendarAlert.getByRole('button', { name: /再取得中/ }),
       ).toBeVisible();
-      await page.clock.resume();
+      await finishMockActions(page);
       await expect(
         calendarAlert.getByRole('button', { name: '再試行' }),
       ).toBeVisible();

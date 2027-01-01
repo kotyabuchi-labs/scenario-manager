@@ -1,4 +1,5 @@
 import type {
+  RegistrableSession,
   ReviewPage,
   ReviewWithUser,
   ScenarioDetail,
@@ -161,6 +162,24 @@ export const sessionFixtures: SessionWithKeeper[] = [
   },
 ];
 
+export const registrableSessionFixtures: RegistrableSession[] = [
+  {
+    gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FB2',
+    sessionName: '深海卓 第2回',
+    schedule: {
+      date: '2026-11-16',
+      startTime: '21:00',
+      endTime: null,
+      endDate: null,
+    },
+  },
+  {
+    gameSessionId: '01ARZ3NDEKTSV4RRFFQ69G5FB1',
+    sessionName: '深海卓 第1回',
+    schedule: null,
+  },
+];
+
 export const videoFixture: VideoLinkWithSession = {
   videoLinkId: 'v1',
   scenarioId: 'scn_01',
@@ -169,6 +188,7 @@ export const videoFixture: VideoLinkWithSession = {
   createdAt: '2026-06-02T12:00:00Z',
   updatedAt: '2026-06-02T12:00:00Z',
   videoUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
+  title: '【CoC】深海より還る声 前編',
   spoiler: true,
   session: { gameSessionId: 'gs_01' },
   user: { userId: 'u1', userName: 'haruka', nickname: 'はるか' },

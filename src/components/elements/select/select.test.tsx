@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -33,6 +33,20 @@ describe('Select', () => {
       h: `control.${size}`,
       borderRadius: `control.${size}`,
     });
+  });
+
+  it('閉じた欄に、選択中の値と補足を並べて出す', () => {
+    render(
+      <Select
+        items={mockItems}
+        value={['apple']}
+        valueNote="10月19日（月）"
+        aria-label="果物"
+      />,
+    );
+    const trigger = screen.getByRole('combobox', { name: '果物' });
+    expect(within(trigger).getByText('りんご')).toBeVisible();
+    expect(within(trigger).getByText('10月19日（月）')).toBeVisible();
   });
 
   it('field のトリガーは、マウスで選んだ後に戻ってきたフォーカスでは地とリングを変えない', () => {
@@ -132,6 +146,38 @@ describe('Select', () => {
 
     const trigger = screen.getByRole('combobox');
     expect(trigger).toBeInTheDocument();
+  });
+
+  it('見出しごとに選択肢をまとめ、2行目に説明を出す', async () => {
+    const user = userEvent.setup();
+    render(
+      <Select
+        items={[
+          {
+            label: 'りんご',
+            value: 'apple',
+            group: '国産',
+            description: '青森',
+          },
+          { label: 'みかん', value: 'orange', group: '国産' },
+          { label: 'バナナ', value: 'banana', group: '輸入' },
+        ]}
+        value={['apple']}
+      />,
+    );
+    const trigger = screen.getByRole('combobox');
+    expect(trigger).toHaveTextContent(/^りんご$/);
+    await user.click(trigger);
+
+    const domestic = await screen.findByRole('group', { name: '国産' });
+    expect(
+      within(domestic)
+        .getAllByRole('option')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['りんご青森', 'みかん']);
+    expect(
+      within(screen.getByRole('group', { name: '輸入' })).getByRole('option'),
+    ).toHaveTextContent('バナナ');
   });
 
   describe('選択済みアイテム', () => {
@@ -325,8 +371,10 @@ describe('Select', () => {
       const trigger = screen.getByRole('combobox');
       await user.click(trigger);
 
+      // 一覧にフォーカスが移る前のキー操作は、一覧に届かない
+      const listbox = await screen.findByRole('listbox');
       await waitFor(() => {
-        expect(screen.getByRole('listbox')).toBeInTheDocument();
+        expect(listbox).toHaveFocus();
       });
 
       await user.keyboard('{ArrowDown}');

@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
 import {
@@ -85,9 +86,13 @@ describe.sequential('セッション詳細の操作の権限', () => {
                   sessionName: '変えた名前',
                 }),
               memo: () => updateMemoAction(sessionId, '変えたメモ'),
-              addLink: () => upsertLinkAction(sessionId, LINK),
+              addLink: () => upsertLinkAction(sessionId, LINK, ulid()),
               editLink: () =>
-                upsertLinkAction(sessionId, { ...LINK, linkId: link.link_id }),
+                upsertLinkAction(
+                  sessionId,
+                  { ...LINK, linkId: link.link_id },
+                  null,
+                ),
               deleteLink: () => deleteLinkAction(link.link_id, sessionId),
               complete: () => completeSessionAction(sessionId, updatedAt, {}),
             };

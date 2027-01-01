@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { pauseMockActions } from './pauseMockActions';
+
 test(
   'GMはPC番号をキーボードで選べ、重なった番号は両方の欄のエラーで分かる',
   {
@@ -53,7 +55,13 @@ test(
 
     await test.step('もう片方を選び直すと、エラーが消えて2人とも入れ替わる', async () => {
       await kuro.click();
-      await page.getByRole('option', { name: 'PC2', exact: true }).click();
+      const option = page.getByRole('option', { name: 'PC2', exact: true });
+      await expect(option).toBeVisible();
+      // Story では、入れ替わった番号は保存中だけ出る
+      await pauseMockActions(page);
+      await option.click();
+      // 欄を閉じてフォーカスを戻す処理はタイマーで動く。モックの待ちが終わらない分だけ時計を進める
+      await page.clock.runFor(100);
       await expect(page.getByText('重なっています')).toHaveCount(0);
       await expect(kuro).toHaveText('PC2');
       await expect(amemiya).toHaveText('PC1');

@@ -52,6 +52,9 @@ vi.mock('../../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../adapter')>()),
   getAllSystems: vi.fn(),
 }));
+vi.mock('../channelTemplateViewModel', () => ({
+  loadChannelTemplateView: vi.fn(),
+}));
 vi.mock('../schedule/availability/adapter', () => ({
   hasUserAvailabilitySubmission: vi.fn(),
 }));
@@ -286,10 +289,14 @@ describe('参加申請', () => {
       await press(user, dialog, '申請を送る');
 
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
-      expect(applyToSessionAction).toHaveBeenCalledExactlyOnceWith(id, {
-        participantType: 'SPECTATOR',
-        applicationMessage: 'よろしく',
-      });
+      expect(applyToSessionAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        {
+          participantType: 'SPECTATOR',
+          applicationMessage: 'よろしく',
+        },
+        false,
+      );
       expect(
         region('承認待ち').getByRole('button', { name: '申請取り消し' }),
       ).toBeVisible();
@@ -406,7 +413,11 @@ describe('申請の取り消し', () => {
       await press(user, dialog, '申請を取り消す');
 
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
-      expect(cancelApplicationAction).toHaveBeenCalledExactlyOnceWith(id, {});
+      expect(cancelApplicationAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        {},
+        false,
+      );
       expect(screen.queryByRole('region', { name: '承認待ち' })).toBeNull();
       expect(applyButton()).toBeEnabled();
     },
@@ -603,9 +614,13 @@ describe('辞退', () => {
       vi.mocked(withdrawFromSessionAction).mockResolvedValue(ok(undefined));
       await press(user, dialog, '辞退する');
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
-      expect(withdrawFromSessionAction).toHaveBeenCalledExactlyOnceWith(id, {
-        reason: '都合がつかなくなった',
-      });
+      expect(withdrawFromSessionAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        {
+          reason: '都合がつかなくなった',
+        },
+        false,
+      );
 
       // ほかにも GM がいれば、抜けても GM はいなくならない
       await openAs(gm.userId, {
@@ -649,9 +664,13 @@ describe('辞退', () => {
       await press(user, dialog, '辞退する');
 
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
-      expect(withdrawFromSessionAction).toHaveBeenCalledExactlyOnceWith(id, {
-        reason: '都合がつかなくなった',
-      });
+      expect(withdrawFromSessionAction).toHaveBeenCalledExactlyOnceWith(
+        id,
+        {
+          reason: '都合がつかなくなった',
+        },
+        false,
+      );
       expect(region('参加者').queryByText('プレイヤーの人')).toBeNull();
       expect(region('参加者').getByText('GMの人')).toBeVisible();
     },

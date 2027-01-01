@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import { NextRequest } from 'next/server';
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { feedbackViewerId } from './__mocks__/feedbackMocks';
@@ -467,7 +468,7 @@ describe('フィードバックを送る', () => {
 
   it(
     '送れなかったときは、入力を残して知らせ、もう一度送れる',
-    { meta: { criteria: ['feedback.error.post-failed-named'] } },
+    { meta: { criteria: ['feedback.error.post-failed-short'] } },
     async () => {
       let isDown = true;
       const { user, dialog, title, description, submit, reload } =
@@ -483,7 +484,7 @@ describe('フィードバックを送る', () => {
       await user.click(submit());
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^フィードバックを送信できませんでした。時間をおいてもう一度お試しください。$/,
+        /^フィードバックを送れませんでした$/,
       );
       expect(title()).toHaveValue('送り直す声');
       expect(description()).toHaveValue('残る本文');
@@ -498,8 +499,47 @@ describe('フィードバックを送る', () => {
   );
 
   it(
+    '直前の投稿とほぼ同じ内容で断られたときは、入力を残して、直前の投稿を新しいタブで開けるようにする',
+    { meta: { criteria: ['feedback.error.duplicate-post'] } },
+    async () => {
+      const previousId = ulid();
+      const { user, dialog, title, description, submit } = await openDialog({
+        respond: ({ method }) =>
+          method === 'POST'
+            ? Response.json(
+                {
+                  code: 'PT409',
+                  message: '重複',
+                  details: JSON.stringify({
+                    feedbackId: previousId,
+                    title: '前に送った声',
+                  }),
+                  hint: null,
+                },
+                { status: 409 },
+              )
+            : undefined,
+      });
+      await user.type(title(), '同じ声');
+      await user.type(description(), '同じ本文');
+
+      await user.click(submit());
+
+      const alert = await dialog.findByRole('alert');
+      expect(alert).toHaveTextContent(
+        /^直前の投稿とほぼ同じ内容です。前に送った声 （新しいタブで開く）$/,
+      );
+      const previousPost = within(alert).getByRole('link');
+      expect(previousPost).toHaveAttribute('href', `/feedback/${previousId}`);
+      expect(previousPost).toHaveAttribute('target', '_blank');
+      expect(title()).toHaveValue('同じ声');
+      expect(description()).toHaveValue('同じ本文');
+    },
+  );
+
+  it(
     '1日の上限に達していると、フォームの代わりにその旨と一覧へのリンクを出す',
-    { meta: { criteria: ['feedback.error.post-limit-on-open'] } },
+    { meta: { criteria: ['feedback.error.post-limit-open-until'] } },
     async () => {
       const today = new Date().toISOString();
       const { dialog } = await openDialog({
@@ -512,11 +552,9 @@ describe('フィードバックを送る', () => {
       });
 
       expect(
-        await dialog.findByText(
-          '1日のフィードバック投稿上限（10件）に達しました。',
-        ),
+        await dialog.findByText('フィードバックを送れるのは1日10件までです。'),
       ).toBeVisible();
-      expect(dialog.getByText('明日またお試しください。')).toBeVisible();
+      expect(dialog.getByText('明日また送れます。')).toBeVisible();
       expect(
         dialog.getByRole('link', { name: 'みんなのフィードバックを見る' }),
       ).toHaveAttribute('href', '/feedback');
@@ -641,7 +679,7 @@ describe('サーバーでの検証', () => {
     }
     let isAccepted: boolean | undefined;
     await act(async () => {
-      isAccepted = (await createFeedbackAction(formData, null)).success;
+      isAccepted = (await createFeedbackAction(formData, null, ulid())).success;
     });
     await reload();
     await screen.findByText(isAccepted ? '1件' : '0件', {

@@ -46,6 +46,9 @@ vi.mock('../../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../adapter')>()),
   getAllSystems: vi.fn(),
 }));
+vi.mock('../channelTemplateViewModel', () => ({
+  loadChannelTemplateView: vi.fn(),
+}));
 vi.mock('../schedule/availability/adapter', () => ({
   hasUserAvailabilitySubmission: vi.fn(),
 }));
@@ -61,8 +64,7 @@ const LINK_ONLY = {
   visibility: 'LINK_ONLY',
 } as const;
 const FAILED = '招待を送れませんでした';
-const UNAVAILABLE =
-  '。利用者を確認できませんでした。時間をおいて再度お試しください';
+const UNAVAILABLE = '。利用者を確認できませんでした';
 const UNREGISTERED =
   '。プロフィールが未登録です。登録してから、もう一度お試しください';
 const toSummary = (userId: string, nickname: string): UserSummary => ({
@@ -231,6 +233,7 @@ describe('招待を送る', () => {
     expect(inviteToSessionAction).toHaveBeenCalledExactlyOnceWith(
       mockSession.gameSessionId,
       { userIds: [CREATOR_ID] },
+      false,
     );
   });
 
@@ -397,6 +400,7 @@ describe('招待を送る', () => {
       expect(inviteToSessionAction).toHaveBeenCalledExactlyOnceWith(
         mockSession.gameSessionId,
         { userIds: [friend.user_id, regular.user_id] },
+        false,
       );
       expect(
         within(dialog).getByRole('button', { name: 'キャンセル' }),
@@ -451,7 +455,7 @@ describe('招待を送る', () => {
       await user.click(await option(dialog, /友だちの人/));
       await press(user, dialog, '1人に送る');
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-        '結果を確認できませんでした。ページを再読み込みして確かめてください',
+        'サーバーに接続できず、招待を送れたか確認できませんでした',
       );
       expect(document.body).not.toHaveTextContent('Failed to fetch');
       expect(await option(dialog, /友だちの人/)).toBeChecked();
@@ -526,7 +530,7 @@ describe('招待を送る', () => {
             vi
               .mocked(searchUsersAction)
               .mockRejectedValueOnce(new Error('offline')),
-          detail: '。時間をおいて再度お試しください',
+          detail: '',
         },
         ...[UNAVAILABLE, UNREGISTERED].map((detail) => ({
           failOnce: () =>

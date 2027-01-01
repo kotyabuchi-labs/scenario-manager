@@ -43,6 +43,9 @@ vi.mock('../../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../adapter')>()),
   getAllSystems: vi.fn(),
 }));
+vi.mock('../channelTemplateViewModel', () => ({
+  loadChannelTemplateView: vi.fn(),
+}));
 vi.mock('../schedule/availability/adapter', () => ({
   hasUserAvailabilitySubmission: vi.fn(),
 }));
@@ -209,6 +212,7 @@ describe('参加者を外す', () => {
         mockSession.gameSessionId,
         player.userId,
         { message: '連絡が取れなかったため' },
+        false,
       );
       expect(
         within(dialog).getByRole('button', { name: 'キャンセル' }),
@@ -350,7 +354,7 @@ describe('参加者を外す', () => {
       await user.type(messageField(dialog, 'プレイヤーの人'), 'ごめんなさい');
       await press(user, dialog, '外す');
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-        '結果を確認できませんでした。ページを再読み込みして、参加者を確かめてください',
+        'サーバーに接続できず、参加者を外せたか確認できませんでした',
       );
       expect(document.body).not.toHaveTextContent('Failed to fetch');
       expect(messageField(dialog, 'プレイヤーの人')).toHaveValue(
@@ -591,6 +595,7 @@ describe('参加者を追加する', () => {
       expect(addParticipantAction).toHaveBeenCalledExactlyOnceWith(
         mockSession.gameSessionId,
         { userId: newcomer.user_id, participantType: 'SPECTATOR' },
+        false,
       );
       expect(
         within(dialog).getByRole('button', { name: 'キャンセル' }),
@@ -703,7 +708,7 @@ describe('参加者を追加する', () => {
       await selectNewcomer(user, dialog);
       await press(user, dialog, '参加を確定');
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-        '結果を確認できませんでした。ページを再読み込みして、参加者を確かめてください',
+        'サーバーに接続できず、参加者を追加できたか確認できませんでした',
       );
       expect(document.body).not.toHaveTextContent('Failed to fetch');
       expect(
@@ -725,24 +730,23 @@ describe('参加者を追加する', () => {
     },
     async () => {
       const user = userEvent.setup();
-      const unavailable =
-        '利用者を確認できませんでした。時間をおいて再度お試しください';
+      const unavailable = '。利用者を確認できませんでした';
       const unregistered =
-        'プロフィールが未登録です。登録してから、もう一度お試しください';
+        '。プロフィールが未登録です。登録してから、もう一度お試しください';
       for (const { failOnce, detail } of [
         {
           failOnce: () =>
             vi
               .mocked(searchUsersAction)
               .mockRejectedValueOnce(new Error('offline')),
-          detail: '時間をおいて再度お試しください',
+          detail: '',
         },
         ...[unavailable, unregistered].map((detail) => ({
           failOnce: () =>
             vi
               .mocked(searchUsersAction)
               .mockResolvedValueOnce(
-                err({ message: `利用者を検索できませんでした。${detail}` }),
+                err({ message: `利用者を検索できませんでした${detail}` }),
               ),
           detail,
         })),
@@ -754,7 +758,7 @@ describe('参加者を追加する', () => {
         const alert = await within(dialog).findByRole('alert');
         expect(searchField(dialog).closest('form')).toContainElement(alert);
         expect(alert).toHaveTextContent(
-          `利用者を検索できませんでした。${detail}再試行`,
+          `利用者を検索できませんでした${detail}再試行`,
         );
         expect(alert).not.toHaveTextContent('offline');
         expect(

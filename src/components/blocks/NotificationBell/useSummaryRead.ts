@@ -8,6 +8,7 @@ import {
 } from '@/app/(main)/notifications/actions';
 import {
   READ_ERROR_MESSAGE,
+  READ_UNCONFIRMED_MESSAGE,
   readOperation,
 } from '@/app/(main)/notifications/messages';
 import { notificationKeys } from '@/app/(main)/notifications/notificationQueries';
@@ -16,6 +17,7 @@ import {
   useAuthPrompt,
 } from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
 import {
   isLoginExpired,
   type SaveFailure,
@@ -44,7 +46,7 @@ export const useSummaryRead = () => {
   const markRead = (
     operation: string,
     toRead: (summary: NotificationSummary) => NotificationSummary,
-    save: () => Promise<Result<unknown, SaveFailure>>,
+    save: () => Promise<Result<void, SaveFailure>>,
   ) => {
     const previous = queryClient.getQueryData<NotificationSummary>(
       notificationKeys.summary,
@@ -58,10 +60,12 @@ export const useSummaryRead = () => {
     queryClient.setQueryData(notificationKeys.summary, next);
     clearOperation(operation);
     startTransition(async () => {
-      const result = await save();
-      if (!result.success) {
+      const result = await confirmRepeatableSave(save);
+      if (!result?.success) {
         queryClient.setQueryData(notificationKeys.summary, previous);
-        if (isLoginExpired(result.error))
+        if (isNil(result))
+          addMessage('danger', READ_UNCONFIRMED_MESSAGE, operation);
+        else if (isLoginExpired(result.error))
           openAuthPrompt(
             createLoginExpiredRequest(READ_ERROR_MESSAGE, {
               isInputKept: false,

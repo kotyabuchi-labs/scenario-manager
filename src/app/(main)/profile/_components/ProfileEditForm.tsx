@@ -11,7 +11,12 @@ import { PROFILE_SAVE_FAILED_MESSAGE, profileFormSchema } from './schema';
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { FormFooter } from '@/components/blocks/FormFooter';
 import { useFormDraft } from '@/hooks/useFormDraft';
-import { isLoginExpired, saveFailureMessage } from '@/lib/saveFailureMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
+import {
+  isLoginExpired,
+  saveFailureMessage,
+  unconfirmedMessage,
+} from '@/lib/saveFailureMessage';
 import { settings_editor, settings_sections } from '@/styles/settingsPage';
 
 import type { ComponentProps } from 'react';
@@ -80,36 +85,31 @@ export const ProfileEditForm = () => {
     void handleSubmit((values) => {
       startTransition(async () => {
         setFeedback(null);
-        try {
-          const result = await updateProfile(values);
-          if (result.success) {
-            removeDraft();
-            reset(values);
-            setFeedback({ success: true });
-          } else if (isLoginExpired(result.error)) {
-            keepDraftForLogin('プロフィールを更新できませんでした', values);
-          } else if (!('reason' in result.error) && result.error.field) {
-            setError(
-              result.error.field,
-              { message: result.error.message },
-              { shouldFocus: true },
-            );
-          } else {
-            setFeedback({
-              success: false,
-              message:
-                'reason' in result.error
-                  ? saveFailureMessage(
-                      PROFILE_SAVE_FAILED_MESSAGE,
-                      result.error,
-                    )
-                  : result.error.message,
-            });
-          }
-        } catch {
+        const result = await confirmRepeatableSave(() => updateProfile(values));
+        if (isNil(result)) {
           setFeedback({
             success: false,
-            message: PROFILE_SAVE_FAILED_MESSAGE,
+            message: unconfirmedMessage('プロフィールを更新できた'),
+          });
+        } else if (result.success) {
+          removeDraft();
+          reset(values);
+          setFeedback({ success: true });
+        } else if (isLoginExpired(result.error)) {
+          keepDraftForLogin('プロフィールを更新できませんでした', values);
+        } else if (!('reason' in result.error) && result.error.field) {
+          setError(
+            result.error.field,
+            { message: result.error.message },
+            { shouldFocus: true },
+          );
+        } else {
+          setFeedback({
+            success: false,
+            message:
+              'reason' in result.error
+                ? saveFailureMessage(PROFILE_SAVE_FAILED_MESSAGE, result.error)
+                : result.error.message,
           });
         }
       });

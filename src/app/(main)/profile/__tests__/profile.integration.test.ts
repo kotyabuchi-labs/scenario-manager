@@ -18,6 +18,7 @@ import {
   registerUser,
 } from '@/components/blocks/SignupModal/actions';
 import { getOwnProfile } from '@/lib/ownProfile';
+import { err } from '@/types/result';
 
 import type { TestContext } from 'vitest';
 import type {
@@ -429,8 +430,11 @@ describe.sequential('初回の登録', () => {
         const before = await readUsers();
 
         expect(
-          (await asUser(fixture, 'anonymous', () => registerUser(input())))
-            .success,
+          (
+            await asUser(fixture, 'anonymous', () =>
+              registerUser(input(), false),
+            )
+          ).success,
         ).toBe(false);
         const direct = await fixture.actors.anonymous.client.rpc(
           'register_current_user',
@@ -467,16 +471,14 @@ describe.sequential('初回の登録', () => {
           const before = await readUsers();
           const [other] = before;
           if (isNil(other)) throw new Error('ほかの利用者がいません');
-          expect(await registerUser(input(other.user_name))).toEqual({
-            success: false,
-            field: 'userName',
-            error: TAKEN,
-          });
+          expect(await registerUser(input(other.user_name), false)).toEqual(
+            err({ field: 'userName', message: TAKEN }),
+          );
           expect(await readUsers()).toEqual(before);
 
           const first = input();
-          const result = await registerUser(first);
-          if (!result.success) throw new Error(result.error);
+          const result = await registerUser(first, false);
+          if (!result.success) throw new Error(result.error.message);
 
           expect(await openUserPage(first.userName)).toMatchObject({
             userName: first.userName,
@@ -491,11 +493,17 @@ describe.sequential('初回の登録', () => {
             ),
           ).toEqual([
             expect.objectContaining({
-              user_id: result.userId,
+              user_id: result.data,
               role: 'MEMBER',
             }),
           ]);
-          expect((await registerUser(input())).success).toBe(false);
+          expect((await registerUser(input(), false)).success).toBe(false);
+          // 応答が途切れたあとの送り直しは、同じ内容の登録が済んでいれば成功にする
+          expect(await registerUser(first, true)).toEqual(result);
+          expect(
+            (await registerUser({ ...first, nickname: '別の名前' }, true))
+              .success,
+          ).toBe(false);
           expect(await readUsers()).toEqual(registered);
         });
         completeIntegrationCheck(evidence, REGISTER, 'persist');
@@ -531,8 +539,11 @@ describe.sequential('初回の登録', () => {
 
             // 使われているユーザーIDでは、回答だけが残ることもない
             expect(
-              await registerUser({ ...values, userName: other.user_name }),
-            ).toEqual({ success: false, field: 'userName', error: TAKEN });
+              await registerUser(
+                { ...values, userName: other.user_name },
+                false,
+              ),
+            ).toEqual(err({ field: 'userName', message: TAKEN }));
             // 回答の無い登録では、プロフィールだけが残ることもない
             const unanswered = await client.rpc('register_current_user', {
               p_user_id: ulid(),
@@ -544,11 +555,11 @@ describe.sequential('初回の登録', () => {
             expect(unanswered.error?.code).toBe('23502');
             expect(await readUsers()).toEqual(before);
 
-            const result = await registerUser(values);
-            if (!result.success) throw new Error(result.error);
+            const result = await registerUser(values, false);
+            if (!result.success) throw new Error(result.error.message);
             expect(
               (await readUsers()).find(
-                ({ user_id }) => user_id === result.userId,
+                ({ user_id }) => user_id === result.data,
               ),
             ).toMatchObject({
               user_name: values.userName,
@@ -590,14 +601,17 @@ describe.sequential('初回の登録', () => {
               ...invalid,
             };
             expect(
-              await registerUser({
-                userName: user_name,
-                nickname,
-                bio: bio ?? '',
-                favoriteScenarios: favorite_scenarios ?? '',
-                discordDmEnabled: false,
-              }),
-            ).toEqual({ success: false, error: expect.any(String) });
+              await registerUser(
+                {
+                  userName: user_name,
+                  nickname,
+                  bio: bio ?? '',
+                  favoriteScenarios: favorite_scenarios ?? '',
+                  discordDmEnabled: false,
+                },
+                false,
+              ),
+            ).toEqual(err({ message: expect.any(String) }));
             const direct = await client.rpc('register_current_user', {
               p_user_id: ulid(),
               p_user_name: user_name,

@@ -83,6 +83,7 @@ const mockDetail = (viewer: Viewer) => {
       systems: [],
       hasAvailabilitySubmission: false,
       canAssignPlayerSlots: false,
+      channelTemplate: undefined,
     }),
   );
 };
@@ -180,8 +181,12 @@ describe('募集詳細のルート', () => {
 
     const props = vi.mocked(RecruitmentDetailContent).mock.lastCall?.[0];
     const values = { participantType: 'PLAYER' } as const;
-    await props?.onApply(values);
-    expect(applyToSessionAction).toHaveBeenCalledExactlyOnceWith(id, values);
+    await props?.onApply(values, false);
+    expect(applyToSessionAction).toHaveBeenCalledExactlyOnceWith(
+      id,
+      values,
+      false,
+    );
     expect(props?.onCancel).toBe(cancelApplicationAction);
   });
 });

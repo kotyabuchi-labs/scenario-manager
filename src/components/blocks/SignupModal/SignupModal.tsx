@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { registerUser } from './actions';
 import { SignupBasicForm } from './SignupBasicForm';
@@ -13,17 +14,15 @@ import { SignupDetailsFooter } from './SignupDetailsFooter';
 import { SignupDetailsForm } from './SignupDetailsForm';
 import { SignupNotificationFooter } from './SignupNotificationFooter';
 import { SignupSteps } from './SignupSteps';
-import {
-  REGISTRATION_FAILED_MESSAGE,
-  signupFormSchema,
-  signupStep2Schema,
-} from './schema';
+import { signupFormSchema, signupStep2Schema } from './schema';
 import * as styles from './styles';
 
 import { DiscordDmExplanation } from '@/components/blocks/DiscordDmConsent';
 import { PolicyNote } from '@/components/blocks/PolicyNote';
 import { Button } from '@/components/elements/button/button';
 import { Modal } from '@/components/elements/modal';
+import { confirmSave } from '@/lib/confirmSave';
+import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 import type { AuthUser } from '@/context';
 import type {
@@ -81,6 +80,7 @@ export const SignupModal = ({
   );
   const [answer, setAnswer] = useState<boolean | null>(null);
   const [isSubmitting, startTransition] = useTransition();
+  const unconfirmedKey = useRef<string | null>(null);
   const previousStep = useRef(step);
   const notificationHeadingRef = useRef<HTMLHeadingElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
@@ -134,31 +134,37 @@ export const SignupModal = ({
     setAnswer(discordDmEnabled);
 
     startTransition(async () => {
-      try {
-        const result = await registerUser({
-          ...step1Form.getValues(),
-          ...step2Form.getValues(),
-          discordDmEnabled,
-        });
-        if (!result.success) {
-          if (result.field === 'userName') {
-            setStep(1);
-            step1Form.setError('userName', { message: result.error });
-          } else {
-            setServerError(result.error);
-          }
-          return;
-        }
-        setAnnouncement('登録が完了しました！');
-        setRegisteredUser({
-          userId: result.userId,
-          userName: step1Form.getValues('userName'),
-          nickname: step1Form.getValues('nickname'),
-        });
-        setStep(4);
-      } catch {
-        setServerError(REGISTRATION_FAILED_MESSAGE);
+      const input = {
+        ...step1Form.getValues(),
+        ...step2Form.getValues(),
+        discordDmEnabled,
+      };
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(input),
+        (isResend) => registerUser(input, isResend),
+      );
+      if (isNil(result)) {
+        setServerError(unconfirmedMessage('ユーザー登録を完了できた'));
+        return;
       }
+      if (!result.success) {
+        const { field, message } = result.error;
+        if (field === 'userName') {
+          setStep(1);
+          step1Form.setError('userName', { message });
+        } else {
+          setServerError(message);
+        }
+        return;
+      }
+      setAnnouncement('登録が完了しました！');
+      setRegisteredUser({
+        userId: result.data,
+        userName: input.userName,
+        nickname: input.nickname,
+      });
+      setStep(4);
     });
   };
 

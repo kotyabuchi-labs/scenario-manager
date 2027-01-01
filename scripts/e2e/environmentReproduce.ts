@@ -22,7 +22,7 @@ import type {
 } from './environmentSchema';
 
 const RECEIPT = 'test-results/quality/environment-reproduction.json';
-const SERVICES = ['db', 'rest', 'kong', 'storage', 'auth'] as const;
+const SERVICES = ['db', 'rest', 'kong', 'auth'] as const;
 type EnvironmentProof = {
   report: Awaited<ReturnType<typeof probeEnvironment>>;
   manifest: EnvironmentManifest;

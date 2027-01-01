@@ -5,6 +5,7 @@ export const POSTS_PER_DAY = 10;
 /** 直近1時間に書けるコメントの数 */
 export const COMMENTS_PER_HOUR = 20;
 
-export const POST_LIMIT_MESSAGE = `1日のフィードバック投稿上限（${POSTS_PER_DAY}件）に達しました。明日またお試しください。`;
-export const COMMENT_LIMIT_MESSAGE =
-  'コメントの投稿上限に達しました。しばらくお待ちください。';
+export const POST_LIMIT_MESSAGE = `フィードバックを送れるのは1日${POSTS_PER_DAY}件までです。明日また送れます。`;
+export const COMMENT_LIMIT_MESSAGE = `コメントを送れるのは1時間に${COMMENTS_PER_HOUR}件までです。1時間たつと、また送れます。`;
+/** 直前の投稿とほぼ同じ内容の投稿を、DB のトリガーが断ったとき */
+export const DUPLICATE_POST_MESSAGE = '直前の投稿とほぼ同じ内容です。';

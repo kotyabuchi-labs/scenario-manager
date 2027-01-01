@@ -11,6 +11,7 @@ import {
   SCENARIO_CREATE_FAILED_MESSAGE,
 } from '../saveFailedMessages';
 import { ScenarioForm } from './_components/ScenarioForm';
+import { CREATE_FORM_TEXTS } from './_components/scenarioFormTexts';
 import { createScenarioAction } from './actions';
 import ErrorPage from './error';
 
@@ -141,6 +142,32 @@ export const Failed: Story = {
     // メッセージは上から滑り込むので、表示し終わるまで待つ
     await waitFor(() => expect(message).toBeVisible());
   },
+};
+
+export const Unconfirmed: Story = {
+  ...Filled,
+  name: '登録の結果が分からない',
+  beforeEach: () => {
+    mocked(createScenarioAction).mockImplementation(() =>
+      Promise.reject(new TypeError('Failed to fetch')),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '登録する' }));
+    // 裏で送り直してから知らせる
+    const message = await canvas.findByText(
+      CREATE_FORM_TEXTS.unknownOutcome,
+      {},
+      { timeout: 10_000 },
+    );
+    await waitFor(() => expect(message).toBeVisible());
+  },
+};
+
+export const MobileUnconfirmed: Story = {
+  ...Unconfirmed,
+  name: '登録の結果が分からない（スマホ）',
+  globals: mobile,
 };
 
 const saveDuplicate: NonNullable<Story['play']> = async ({

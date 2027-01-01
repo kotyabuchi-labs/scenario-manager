@@ -1,3 +1,5 @@
+import { ButtonStyle, ComponentType } from 'discord-api-types/v10';
+import { isNil } from 'ramda';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -10,6 +12,7 @@ import type {
   AvailabilityRow,
   DmKind,
   GuildRow,
+  NotificationJob,
   ParticipantRow,
   ScenarioRow,
   SessionRow,
@@ -41,6 +44,8 @@ const session = (overrides: Partial<SessionRow> = {}): SessionRow => ({
   schedule_phase: 'CONFIRMED',
   manager_ids: ['u-gm'],
   rescheduled_at: null,
+  scenario: { name: '深海の図書館' },
+  keeper: { nickname: 'みなと' },
   ...overrides,
 });
 
@@ -61,6 +66,24 @@ const dmUser = (userId: string, discordAccountId: string): UserRow => ({
   discord_dm_enabled: true,
   notification_opt_outs: [],
 });
+
+type Message = NotificationJob['message'];
+
+/** 枠（Embed）に並ぶ項目を、名前から中身を引ける形にする */
+const fieldsOf = ({ embeds }: Message) =>
+  Object.fromEntries(
+    embeds?.[0]?.fields?.map(({ name, value }) => [name, value]) ?? [],
+  );
+
+/** リンクのボタンの並び */
+const linkButton = (label: string, url: string) => [
+  {
+    type: ComponentType.ActionRow,
+    components: [
+      { type: ComponentType.Button, style: ButtonStyle.Link, label, url },
+    ],
+  },
+];
 
 const users: UserRow[] = [
   {
@@ -154,6 +177,7 @@ describe('planUpcomingSessionNotifications', () => {
     game_schedule_time_block_id: 'b1',
     session_id: 'gs1',
     start_at: startAt,
+    end_at: new Date(Date.parse(startAt) + 3 * 60 * 60 * 1000).toISOString(),
   });
   const base = {
     now,
@@ -202,8 +226,8 @@ describe('planUpcomingSessionNotifications', () => {
           recipients.map((discordUserId) => ({ kind: 'dm', discordUserId })),
         );
         for (const { message } of jobs) {
-          expect(message.content).toContain(startsAt);
-          expect(message.content).toContain(`${APP}/sessions/gs1`);
+          expect(fieldsOf(message).日時).toContain(startsAt);
+          expect(message.embeds?.[0]?.url).toBe(`${APP}/sessions/gs1`);
         }
       }
       expect(hour[0]?.message.content).toContain('まもなく');
@@ -314,7 +338,7 @@ describe('planScheduleReminders', () => {
       ]);
       for (const { message } of jobs)
         expect(message.content).toContain(
-          'スケジュールがまだ提出されていません',
+          '「卓A」のスケジュールがまだ提出されていません',
         );
       // 20時台のほかの時刻には送らない
       expect(remind(new Date(at20Jst.getTime() - 60 * 60 * 1000))).toEqual([]);
@@ -449,7 +473,6 @@ describe('planScheduleReminders', () => {
       key: 'confirm_reminder:gs1:u-gm:2026-12-09',
       target: { kind: 'dm', discordUserId: 'd-gm' },
     });
-    expect(jobs[0]?.message.content).toContain('日程を確定');
   });
 
   describe('再調整中', () => {
@@ -596,4 +619,161 @@ describe('planScheduleReminders', () => {
       }),
     ).toEqual([]);
   });
+});
+
+describe('DM の中身', () => {
+  const now = new Date('2026-12-19T01:00:00Z');
+  const START = '2026-12-19T11:00:00Z'; // 12/19(土) 20:00 JST
+  const startMessage = (
+    overrides: Partial<SessionRow> = {},
+    endAt = '2026-12-19T14:30:00Z',
+  ) => {
+    const [job] = planUpcomingSessionNotifications({
+      now,
+      blocks: [
+        {
+          game_schedule_time_block_id: 'b1',
+          session_id: 'gs1',
+          start_at: START,
+          end_at: endAt,
+        },
+      ],
+      sessions: [session(overrides)],
+      participants: [member('u-pl1')],
+      users,
+      appBaseUrl: APP,
+    });
+    if (isNil(job)) throw new Error('DM がありません');
+    return job.message;
+  };
+  /** 観戦者1人を含む4人の卓で、submitters が提出したときの DM */
+  const reminders = (submitters: string[]) =>
+    planScheduleReminders({
+      now: new Date('2026-12-09T11:05:00Z'),
+      sessions: [session({ schedule_phase: 'ADJUSTING' })],
+      participants: [
+        member('u-gm', { participant_type: 'KEEPER' }),
+        member('u-pl1'),
+        member('u-pl2'),
+        member('u-spectator', { participant_type: 'SPECTATOR' }),
+      ],
+      availabilities: submitters.map((user_id) => ({
+        session_id: 'gs1',
+        user_id,
+        end_at: '2026-12-20T09:00:00Z',
+      })),
+      users,
+      appBaseUrl: APP,
+    }).map(({ message }) => message);
+
+  it(
+    '開始の知らせには、日程・残り時間・シナリオ・GM と、セッション詳細へのボタンが付く',
+    { meta: { criteria: ['sessions.schedule.dm.start-details'] } },
+    () => {
+      const message = startMessage();
+      expect(message.content).toBe('「卓A」の開始が近づいています。');
+      expect(message.embeds?.[0]).toMatchObject({
+        title: '卓A',
+        url: `${APP}/sessions/gs1`,
+      });
+      expect(fieldsOf(message)).toEqual({
+        日時: `12/19(土) 20:00〜23:30 <t:${Date.parse(START) / 1000}:R>`,
+        シナリオ: '深海の図書館',
+        GM: 'みなと',
+      });
+      expect(message.components).toEqual(
+        linkButton('セッションを見る', `${APP}/sessions/gs1`),
+      );
+      expect(message.allowed_mentions).toEqual({ parse: [] });
+    },
+  );
+
+  it('終了が0時なら 24:00、日をまたぐなら終了の日付も出す', () => {
+    expect(fieldsOf(startMessage({}, '2026-12-19T15:00:00Z')).日時).toMatch(
+      /^12\/19\(土\) 20:00〜24:00 </,
+    );
+    expect(fieldsOf(startMessage({}, '2026-12-19T17:00:00Z')).日時).toMatch(
+      /^12\/19\(土\) 20:00〜12\/20\(日\) 02:00 </,
+    );
+    // 2日後の0時は、当日の24:00ではない
+    expect(fieldsOf(startMessage({}, '2026-12-20T15:00:00Z')).日時).toMatch(
+      /^12\/19\(土\) 20:00〜12\/21\(月\) 00:00 </,
+    );
+  });
+
+  it(
+    '提出の催促には、観戦者を含む提出の人数・シナリオ・GM と、提出画面へのボタンが付く',
+    { meta: { criteria: ['sessions.schedule.dm.submit-details'] } },
+    () => {
+      // 参加を取り消した人などの提出は、人数に数えない
+      const [message] = reminders(['u-gm', 'u-pl1', 'u-spectator', 'u-left']);
+      if (isNil(message)) throw new Error('DM がありません');
+      expect(message.embeds?.[0]).toMatchObject({
+        title: '卓A',
+        url: `${APP}/sessions/gs1`,
+      });
+      expect(fieldsOf(message)).toEqual({
+        提出状況: '4人中3人が提出済み',
+        シナリオ: '深海の図書館',
+        GM: 'みなと',
+      });
+      expect(message.components).toEqual(
+        linkButton(
+          'スケジュールを提出',
+          `${APP}/sessions/gs1/schedule/availability`,
+        ),
+      );
+    },
+  );
+
+  it(
+    '揃った知らせには、観戦者を除く人数・シナリオ・GM と、確定画面へのボタンが付く',
+    { meta: { criteria: ['sessions.schedule.dm.ready-details'] } },
+    () => {
+      const [message] = reminders(['u-gm', 'u-pl1', 'u-pl2']);
+      if (isNil(message)) throw new Error('DM がありません');
+      expect(message.content).toBe('「卓A」の全員のスケジュールが揃いました。');
+      expect(message.embeds?.[0]).toMatchObject({
+        title: '卓A',
+        url: `${APP}/sessions/gs1`,
+      });
+      expect(fieldsOf(message)).toEqual({
+        提出状況: '3人全員が提出済み',
+        シナリオ: '深海の図書館',
+        GM: 'みなと',
+      });
+      expect(message.components).toEqual(
+        linkButton('日程を確定', `${APP}/sessions/gs1/schedule/confirm`),
+      );
+    },
+  );
+
+  it(
+    'シナリオが無ければ項目を出さず、GM がいなければ「未定」と出す',
+    { meta: { criteria: ['sessions.schedule.dm.unset'] } },
+    () => {
+      const fields = fieldsOf(startMessage({ scenario: null, keeper: null }));
+      expect(fields).not.toHaveProperty('シナリオ');
+      expect(fields).toHaveProperty('GM', '未定');
+    },
+  );
+
+  it(
+    '名前に入った装飾やリンクの記号は、文字のまま表示されるようにする',
+    { meta: { criteria: ['sessions.schedule.dm.plain-names'] } },
+    () => {
+      const message = startMessage({
+        session_name: '**卓** [A](https://evil.example)',
+        scenario: { name: '# 夜_の_館' },
+        keeper: { nickname: '~~みなと~~ <@1>' },
+      });
+      const name = '\\*\\*卓\\*\\* \\[A\\]\\(https\\://evil.example\\)';
+      expect(message.content).toBe(`「${name}」の開始が近づいています。`);
+      expect(message.embeds?.[0]?.title).toBe(name);
+      expect(fieldsOf(message)).toMatchObject({
+        シナリオ: '\\# 夜\\_の\\_館',
+        GM: '\\~\\~みなと\\~\\~ \\<@1\\>',
+      });
+    },
+  );
 });

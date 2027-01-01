@@ -116,8 +116,8 @@ develop のルールセットはマージキューを必須にしている（Mer
 
 | いつ | 流すもの |
 |------|---------|
-| develop への PR | lint・型・unit・道具のテスト・台帳と、変更に直接関係するテスト |
-| develop のマージキュー | 台帳・lint・型・道具のテストだけ（「develop の先端＋PR」の組み合わせを確かめる） |
+| develop への PR | lint・依存の向き・未使用コード・型・unit・道具のテスト・台帳と、変更に直接関係するテスト |
+| develop のマージキュー | 台帳・lint・依存の向き・未使用コード・型・道具のテストだけ（「develop の先端＋PR」の組み合わせを確かめる） |
 | 6時間ごと（変更があるときだけ） | develop の全件。落ちたら Issue「全件テスト失敗」に出る |
 | main への PR | `Release gate`（出すコミットで全件が通った証拠・main とのマージ結果・本番用のビルド） |
 
@@ -140,6 +140,14 @@ lefthook の pre-push（`scripts/pre-push-check.mjs`）は、`src`・`e2e`・`sc
 - 開いている Issue が無ければ、番号と足す行をユーザーに示し、承認を得てから作る（ラベルは付けない）。番号は最後に出したバージョンから、機能の追加があれば真ん中を、急ぎの修正だけなら最後を上げる
 - hotfix を develop に戻す PR の分は、本番に適用済みなので足さない
 - GitHub に書き込めない、または develop に入るのを見届けられないセッションは、足す行をそのままユーザーに伝える
+
+### 脆弱性の修正 PR（Dependabot）
+脆弱性のあるライブラリの更新は、Dependabot が本番用と開発用の2組にまとめて develop に PR を出す（`.github/dependabot.yml`）。
+
+- 自動ではマージしない。変更の履歴と lockfile の差分を読み、CI が通ったらキューに入れる
+- 本番のビルドは develop への PR の CI では流れない。Next.js・OpenNext・wrangler とその依存が変わるときは、手元で `pnpm build:cloudflare` を流す
+- 大きな版上げが混ざる・CI が落ちるときは、別のブランチで1つずつ上げる。develop に入ると、Dependabot の PR は自動で閉じる
+- 上流が版を固定していて上げられないものは PR にならず、警告だけが残る。上流の更新を待ち、`overrides` で差し替えるのは、アプリから実際に影響を受けるときだけにする
 
 ### PR を作ったら構成図を判断する
 PR の Artifacts タブのうち、画面の見比べ（Visual Diff）は CI（`pr-visual-diff.yml`）が push のたびに自動で付ける。構成図（Architecture）は自動では付かないので、PR を作ったら（`/build-feature` の流れでも、バグ修正や単発の PR でも）、データの流れ・層の分け方・3ファイル以上のつながり・CI や開発用の道具の流れが変わるかを確かめ、変わるなら `/pr-artifact` で付ける。変わらなければ付けない。

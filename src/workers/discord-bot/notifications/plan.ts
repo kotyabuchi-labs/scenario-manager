@@ -1,11 +1,20 @@
 import { isNil } from 'ramda';
 
-import { DAY_MS, EMBED_TITLE_MAX_LENGTH, HOUR_MS } from './constants';
-import { toJstDateKey, toJstDisplay, toJstHour, truncate } from './format';
+import {
+  DAY_MS,
+  EMBED_TITLE_MAX_LENGTH,
+  HOUR_MS,
+  NO_MENTIONS,
+} from './constants';
+import {
+  confirmReminderMessage,
+  startNoticeMessage,
+  submitReminderMessage,
+} from './dmMessage';
+import { toJstDateKey, toJstHour, truncate } from './format';
 
 import { parseTimestamp } from '@/lib/dateTime';
 
-import type { RESTPostAPIChannelMessageJSONBody } from 'discord-api-types/v10';
 import type {
   AvailabilityRow,
   DmKind,
@@ -37,18 +46,6 @@ const MEMBER_TYPES: ReadonlyArray<ParticipantRow['participant_type']> = [
   'KEEPER',
   'PLAYER',
 ];
-
-/** メンションで誰かを呼び出さないよう、すべて無効にする */
-const NO_MENTIONS: Pick<RESTPostAPIChannelMessageJSONBody, 'allowed_mentions'> =
-  { allowed_mentions: { parse: [] } };
-
-const textMessage = (content: string): RESTPostAPIChannelMessageJSONBody => ({
-  content,
-  ...NO_MENTIONS,
-});
-
-/** URL を <> で囲み、Discord のリンクプレビュー展開を抑止する */
-const linkLine = (url: string) => `<${url}>`;
 
 const isActiveSession = (session: SessionRow) =>
   !INACTIVE_SESSION_PHASES.includes(session.session_phase);
@@ -161,19 +158,10 @@ export const planUpcomingSessionNotifications = ({
       !isActiveSession(session)
     )
       return [];
-    const startAt = parseTimestamp(block.start_at);
-    const remaining = startAt.getTime() - now.getTime();
+    const remaining = parseTimestamp(block.start_at).getTime() - now.getTime();
     if (remaining <= 0 || remaining > DAY_MS) return [];
     const kind = remaining <= HOUR_MS ? 'hour' : 'day';
-    const headline =
-      kind === 'hour'
-        ? `まもなくセッション「${session.session_name}」が始まります。`
-        : `セッション「${session.session_name}」の開始が近づいています。`;
-    const content = [
-      headline,
-      `開始: ${toJstDisplay(startAt)}`,
-      linkLine(`${appBaseUrl}/sessions/${session.game_session_id}`),
-    ].join('\n');
+    const message = startNoticeMessage({ kind, session, block, appBaseUrl });
 
     return confirmedParticipants(participants, session.game_session_id).flatMap(
       (member) => {
@@ -187,7 +175,7 @@ export const planUpcomingSessionNotifications = ({
           {
             key: `session_upcoming:${block.game_schedule_time_block_id}:${kind}:${member.user_id}`,
             target: { kind: 'dm', discordUserId },
-            message: textMessage(content),
+            message,
           },
         ];
       },
@@ -234,11 +222,12 @@ export const planScheduleReminders = ({
     );
     const missing = confirmed.filter((p) => !submitted.has(p.user_id));
 
-    const submitContent = [
-      `セッション「${session.session_name}」のスケジュールがまだ提出されていません。`,
-      'スケジュール調整に参加してください。',
-      linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/availability`),
-    ].join('\n');
+    const submitMessage = submitReminderMessage({
+      session,
+      submittedCount: confirmed.length - missing.length,
+      totalCount: confirmed.length,
+      appBaseUrl,
+    });
     const submitReminders = missing.flatMap(
       ({ user_id }): NotificationJob[] => {
         const discordUserId = dmRecipientOf(
@@ -251,19 +240,19 @@ export const planScheduleReminders = ({
           {
             key: `availability_reminder:${sessionId}:${user_id}:${dateKey}`,
             target: { kind: 'dm', discordUserId },
-            message: textMessage(submitContent),
+            message: submitMessage,
           },
         ];
       },
     );
-    if (!confirmed.some(isMember) || missing.some(isMember))
-      return submitReminders;
+    const memberCount = confirmed.filter(isMember).length;
+    if (memberCount === 0 || missing.some(isMember)) return submitReminders;
 
-    const confirmContent = [
-      `セッション「${session.session_name}」は全員のスケジュールが揃いました。`,
-      '日程を確定してください。',
-      linkLine(`${appBaseUrl}/sessions/${sessionId}/schedule/confirm`),
-    ].join('\n');
+    const confirmMessage = confirmReminderMessage({
+      session,
+      memberCount,
+      appBaseUrl,
+    });
     const confirmReminders = session.manager_ids.flatMap(
       (managerId): NotificationJob[] => {
         const discordUserId = dmRecipientOf(
@@ -276,7 +265,7 @@ export const planScheduleReminders = ({
           {
             key: `confirm_reminder:${sessionId}:${managerId}:${dateKey}`,
             target: { kind: 'dm', discordUserId },
-            message: textMessage(confirmContent),
+            message: confirmMessage,
           },
         ];
       },

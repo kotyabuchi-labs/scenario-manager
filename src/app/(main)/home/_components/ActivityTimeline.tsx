@@ -2,12 +2,12 @@ import { useId } from 'react';
 import { Check, Stack, Star, UserPlus } from '@phosphor-icons/react/ssr';
 
 import * as styles from '../styles';
-import { SectionLoadError } from './SectionLoadError';
 
 import {
   BrowsePanel,
   BrowsePanelHeader,
 } from '@/components/blocks/BrowsePanel';
+import { SectionLoadError } from '@/components/blocks/SectionLoadError';
 import { Tabs } from '@/components/elements/tabs';
 import { formatRelativeTime } from '@/lib/formatters';
 

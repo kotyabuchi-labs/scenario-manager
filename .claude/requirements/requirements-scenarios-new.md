@@ -248,6 +248,10 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   kind: invariant
   status: active
   statement: 登録者の利用者を削除しても、その利用者が登録したシナリオは残り、登録者が無い状態になる
+- id: scenarios.new.rule.resend-single
+  kind: invariant
+  status: active
+  statement: 同じ ID の登録を何度送っても、登録の回数の上限に達したあとでも、シナリオは1件だけで、成功が返る。同じ ID のシナリオがほかの利用者のものなら、そのシナリオは変わらず、ID の重なりとして拒否される
 - id: scenarios.new.rule.unique-name
   kind: invariant
   status: planned
@@ -359,6 +363,14 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   kind: behavior
   status: active
   statement: DB の失敗でシナリオを保存できなかったとき、入力を保ったまま「シナリオを登録できませんでした」と表示され、もう一度「登録する」を押せる
+- id: scenarios.new.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 登録を送ったあとに通信が途切れてサーバーの応答を受け取れないと、画面は「登録中...」のまま同じ登録を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: scenarios.new.error.no-answer
+  kind: behavior
+  status: active
+  statement: 登録を送り直しても応答を受け取れないと、入力を保ったまま「サーバーに接続できず、シナリオを登録できたか確認できませんでした」と表示される。入力を変えずにもう一度「登録する」を押すと同じ登録の送り直しになり、入力を変えると新しい登録になる
 - id: scenarios.new.error.upload-failed
   kind: behavior
   status: retired
@@ -389,8 +401,12 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   statement: 既にある配布URLと末尾の「/」の有無だけが違う配布URLで登録する操作を実行すると、同じ配布URLとしてサーバーは受け付けず、シナリオは作られない
 - id: scenarios.new.error.limit-reached
   kind: behavior
-  status: active
+  status: retired
   statement: 登録の回数の上限に達して受け付けられなかったとき、入力を保ったまま「しばらく時間をおいてから再度お試しください」と表示され、上限の数値と残りの回数は表示されない
+- id: scenarios.new.error.limit-reached-until
+  kind: behavior
+  status: active
+  statement: 登録の回数の上限に達して受け付けられなかったとき、入力を保ったまま「いまはこれ以上シナリオを登録できません。1時間たつと、また登録できます。」と表示され、上限の件数と残りの回数は表示されない
 - id: scenarios.new.error.load-failed
   kind: behavior
   status: retired
@@ -504,9 +520,14 @@ GM や PL が、遊んだ・持っている・これから遊ぶシナリオを�
   decision: 下書きの状態は設けず、登録したシナリオはすぐに一覧と詳細に並ぶ
   reason: 入力の項目が少なく、一度に登録できるため
 - id: scenarios.decision.new-limit-message
-  status: accepted
+  status: superseded
+  supersededBy: scenarios.decision.new-limit-message-until
   decision: 回数の上限に達したときは、上限の数値や残りの回数を画面に出さない
   reason: 上限ぎりぎりまで登録を繰り返す荒らしに手がかりを与えないため
+- id: scenarios.decision.new-limit-message-until
+  status: accepted
+  decision: 回数の上限に達したときは、いつまた登録できるか（1時間）だけを出し、上限の件数や残りの回数は画面に出さない
+  reason: いつ直るかが分からないと、利用者が待てばよいのか判断できないため（2027-01-01 ユーザー判断）。件数を出さないのは、上限ぎりぎりまで登録を繰り返す荒らしに手がかりを与えないため
 - id: scenarios.decision.new-guest-login-prompt
   status: accepted
   decision: 未ログインで登録の画面を開いたら、その画面にとどまってログインを案内し、ログインしたら同じ画面に戻す

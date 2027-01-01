@@ -1,0 +1,132 @@
+[
+  {
+    "target": "surface:524d209325549d6c2b23c5098ba40ae9ca2499c65d43c125fb1c587dade0086d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの基本情報のStoryで、ほかの人が先に編集していて保存できなかったあと、「最新の内容を読み込む」を押すと、変更を保存せずに読み込むかの確認が開く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
+          ".storybook/tests/session-basic-info-conflict.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:18d069cfc9486d169d0178ead8b79b44f00cee92a6e873d7cbe8ce0a40c566b8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの基本情報のStoryで、確認の「キャンセル」を押すと、確認が閉じて編集のままになり、「最新の内容を読み込む」にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
+          ".storybook/tests/session-basic-info-conflict.spec.ts",
+          "src/components/elements/modal/ModalDismissButton.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a3a1b8af1655c0f54a73a554207276c89e39813c83b23a43b71dd68f3593dff2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの基本情報のStoryで、確認をEscapeで閉じると、編集のままになり、「最新の内容を読み込む」にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
+          ".storybook/tests/session-basic-info-conflict.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a8dc6543ef31574a7d070e054689d9366579f6abaa5ee6cca72f61144862a825",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの基本情報のStoryで、確認の「読み込む」を押すと、確認と編集が閉じ、「基本情報を編集」が出る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
+          ".storybook/tests/session-basic-info-conflict.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b262fc7b6f1b5e712fb4ee3f7edfe30a2ac46b285c646c933a7d21f88422fcdd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの基本情報のStoryで、確認を閉じきったあと、もう一度同じ確認を開ける。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoSection.stories.tsx",
+          ".storybook/tests/session-basic-info-conflict.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/BasicInfoSection/BasicInfoEditForm.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

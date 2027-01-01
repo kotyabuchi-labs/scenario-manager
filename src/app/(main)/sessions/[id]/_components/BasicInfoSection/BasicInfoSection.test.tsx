@@ -8,6 +8,10 @@ import { BasicInfoSection } from './BasicInfoSection';
 
 import { err, ok } from '@/types/result';
 
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../actions', () => ({ updateBasicInfoAction: vi.fn() }));
 vi.mock('@/app/(main)/sessions/listQueries', () => ({
@@ -104,6 +108,7 @@ describe('基本情報の公開範囲', () => {
         mockSession.gameSessionId,
         mockSession.updatedAt,
         expect.objectContaining({ visibility: after }),
+        false,
       ),
     );
   });
@@ -151,6 +156,7 @@ describe('基本情報の公開範囲', () => {
           mockSession.gameSessionId,
           mockSession.updatedAt,
           expect.objectContaining({ maxParticipantCount: 0 }),
+          false,
         ),
       );
     },

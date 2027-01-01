@@ -33,3 +33,19 @@ export const adminSectionSchema = z.object({
 });
 
 export type AdminSectionFormValues = z.infer<typeof adminSectionSchema>;
+
+// 長さを変えるときは、DB の CHECK（feedback_deletions_reason_check）も同じ値にする
+export const DELETION_REASON_MAX_LENGTH = 500;
+
+export const deletionReasonSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(1, '削除の理由を入力してください')
+    .max(
+      DELETION_REASON_MAX_LENGTH,
+      `削除の理由は${DELETION_REASON_MAX_LENGTH}文字以内です`,
+    ),
+});
+
+export type DeletionReasonFormValues = z.infer<typeof deletionReasonSchema>;

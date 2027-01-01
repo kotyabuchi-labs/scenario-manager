@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 
 import { searchScenariosForSessionAction } from '../actions';
 import {
-  SCENARIO_SEARCH_FAILED,
+  SCENARIO_SEARCH_FAILED_MESSAGE,
   SMART_FILTER_FAILED_MESSAGE,
 } from '../searchFailedMessages';
 
@@ -123,7 +123,7 @@ describe.sequential('セッションに使うシナリオの検索の利用者JW
             await searchAs(fixture, 'anonymous', { scenarioName: '館' }),
           ).toEqual(
             err({
-              message: `${SCENARIO_SEARCH_FAILED}。ログインが必要です`,
+              message: `${SCENARIO_SEARCH_FAILED_MESSAGE}。ログインが必要です`,
             }),
           );
           completeIntegrationCheck(evidence, ACTION, 'authorization');

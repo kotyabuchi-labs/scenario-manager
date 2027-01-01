@@ -6,8 +6,7 @@ import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
 import { updateStatusAction } from '../../actions';
 import { FeedbackDetail } from './FeedbackDetail';
 
-import { createForEachCase } from '@/__tests__/helpers/forEachCase';
-import { err, ok } from '@/types/result';
+import { ok } from '@/types/result';
 
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../actions', () => ({ updateStatusAction: vi.fn() }));
@@ -237,52 +236,4 @@ describe('フィードバック詳細の管理者設定', () => {
     expect(getCurrentStep()).toHaveTextContent('対応中');
     expect(note).toHaveValue('次のメモ');
   });
-
-  it(
-    '保存に失敗しても応答が返らなくても、通知し、表示とフォームを保存前に戻す',
-    {
-      meta: {
-        criteria: ['feedback.error.admin-save-failed-named#no-response'],
-      },
-    },
-    async () => {
-      await createForEachCase({
-        setUp: () => undefined,
-        tearDown: () => undefined,
-      })(['server-failed', 'no-response'] as const, async (failure) => {
-        const user = userEvent.setup();
-        const action = vi.mocked(updateStatusAction);
-        if (failure === 'no-response') {
-          action.mockRejectedValueOnce(new Error('network'));
-        } else {
-          action.mockResolvedValueOnce(err({ message: '更新に失敗' }));
-        }
-        render(detail(true, feedback));
-        const admin = within(getAdminSection());
-        const note = admin.getByRole('textbox', { name: '運営メモ（非公開）' });
-
-        await user.click(admin.getByRole('radio', { name: /^対応中$/ }));
-        await user.click(admin.getByRole('radio', { name: /^緊急$/ }));
-        await user.clear(note);
-        await user.type(note, '保存に失敗するメモ');
-        await user.click(admin.getByRole('button', { name: /^保存$/ }));
-
-        expect(
-          await admin.findByText('管理者設定を保存できませんでした'),
-        ).toHaveAttribute('aria-live', 'polite');
-        expect(admin.queryByText('保存しました')).not.toBeInTheDocument();
-        await waitFor(() =>
-          expect(getCurrentStep()).toHaveTextContent('対応予定'),
-        );
-        expect(
-          admin.getByRole('radio', { name: /^対応予定$/ }),
-        ).toHaveAttribute('aria-checked', 'true');
-        expect(admin.getByRole('radio', { name: /^未設定$/ })).toHaveAttribute(
-          'aria-checked',
-          'true',
-        );
-        expect(note).toHaveValue('確認済み');
-      });
-    },
-  );
 });

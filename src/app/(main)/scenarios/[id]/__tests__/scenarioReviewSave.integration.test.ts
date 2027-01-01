@@ -37,8 +37,7 @@ const SAVED = { success: true, data: undefined };
 const SAVE_FAILED = {
   success: false,
   error: {
-    message:
-      'レビューを保存できませんでした。時間をおいてもう一度お試しください。',
+    message: 'レビューを保存できませんでした',
   },
 };
 const DELETE_FAILED = {
@@ -263,7 +262,9 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
               userReviewId: target.userReviewId,
               spoilerComment: '1行目\n2行目',
             });
-            expect(await run(() => deleteReviewAction(target))).toEqual(SAVED);
+            expect(await run(() => deleteReviewAction(target, false))).toEqual(
+              SAVED,
+            );
           }
 
           // どの項目も空のまま投稿できる。
@@ -293,6 +294,91 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
           completeIntegrationCheck(evidence, CREATE, 'persist');
           completeIntegrationCheck(evidence, CREATE, 'authorization');
           completeIntegrationCheck(evidence, RPC, 'persist');
+        },
+      );
+    },
+  );
+
+  test(
+    '同じ ID の投稿を送り直しても1件のままで、送った内容になる。ほかの人の行の ID では、その行を変えない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-review-resend',
+          variant: 'confirmed-player',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'confirmed-player' }],
+        SEEDS,
+        async (fixture, evidence) => {
+          const { playerId, unposted, run, recordReview } = await openSeeds(
+            fixture,
+            'confirmed-player',
+          );
+          const before = await readSaved(unposted);
+          const [others] = before.reviews;
+          if (isNil(others)) throw new Error('ほかの人のレビューがありません');
+          expect(
+            await run(() =>
+              createReviewAction(
+                { scenarioId: unposted, userReviewId: others.user_review_id },
+                { rating: 1 },
+                true,
+              ),
+            ),
+          ).toEqual({
+            success: false,
+            error: {
+              message: 'レビューを保存できませんでした',
+              isIdTaken: true,
+            },
+          });
+          expect(await readSaved(unposted)).toEqual(before);
+
+          const target = { scenarioId: unposted, userReviewId: ulid() };
+          const record = await recordReview(target.userReviewId, unposted);
+          const send = (openComment: string, isPlayedMarked: boolean) =>
+            run(() =>
+              createReviewAction(
+                target,
+                { rating: 2, openComment },
+                isPlayedMarked,
+              ),
+            );
+          expect(await send('最初の感想', false)).toEqual(SAVED);
+          await record();
+          expect(await send('最初の感想', false)).toEqual(SAVED);
+          expect(await send('直して送った感想', true)).toEqual(SAVED);
+          const saved = await readSaved(unposted);
+          expect(saved.reviews).toHaveLength(before.reviews.length + 1);
+          expect(saved.reviews).toEqual(
+            expect.arrayContaining([
+              ...before.reviews,
+              expect.objectContaining({
+                user_review_id: target.userReviewId,
+                user_id: playerId,
+                open_comment: '直して送った感想',
+              }),
+            ]),
+          );
+          expect(saved.preferences).toEqual([
+            { user_id: playerId, is_like: true, is_played: true },
+          ]);
+
+          // 削除の送り直しは、もう無くても成功になる。
+          for (const isResend of [false, true]) {
+            expect(
+              await run(() => deleteReviewAction(target, isResend)),
+            ).toEqual(SAVED);
+          }
+          expect((await readSaved(unposted)).reviews).toEqual(before.reviews);
+          completeIntegrationCheck(evidence, CREATE, 'persist');
+          completeIntegrationCheck(evidence, DELETE, 'persist');
         },
       );
     },
@@ -336,7 +422,10 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
             error: { message: 'このシナリオのレビューは投稿済みです' },
           });
           expect(await readSaved(posted.scenarioId)).toEqual(before);
-          expect(revalidatePath).not.toHaveBeenCalled();
+          // 送った人の画面の一覧が古いので、読み直させる
+          expect(revalidatePath).toHaveBeenCalledWith(
+            `/scenarios/${posted.scenarioId}`,
+          );
           completeIntegrationCheck(evidence, CREATE, 'atomicity');
           completeIntegrationCheck(evidence, RPC, 'atomicity');
         },
@@ -441,7 +530,9 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
               expect(error?.code).toBe('42501');
             }
             expect(await readSaved(unposted)).toEqual(saved);
-            expect(await run(() => deleteReviewAction(target))).toEqual(SAVED);
+            expect(await run(() => deleteReviewAction(target, false))).toEqual(
+              SAVED,
+            );
           }
           completeIntegrationCheck(evidence, CREATE, 'authorization');
           completeIntegrationCheck(evidence, RPC, 'authorization');
@@ -499,7 +590,9 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
             },
           ]);
 
-          expect(await run(() => deleteReviewAction(posted))).toEqual(SAVED);
+          expect(await run(() => deleteReviewAction(posted, false))).toEqual(
+            SAVED,
+          );
           expect(await ownReviews()).toEqual([]);
           expect(await open()).toMatchObject({ hasOwnReview: false });
           expect((await readSaved(posted.scenarioId)).reviews).toEqual(others);
@@ -515,7 +608,7 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
           expect(
             await run(() => updateReviewAction(posted, { rating: 5 })),
           ).toEqual(SAVE_FAILED);
-          expect(await run(() => deleteReviewAction(posted))).toEqual(
+          expect(await run(() => deleteReviewAction(posted, false))).toEqual(
             DELETE_FAILED,
           );
           for (const action of [UPDATE, DELETE]) {
@@ -644,7 +737,7 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
                 true,
               ),
             () => updateReviewAction(posted, { rating: 3 }),
-            () => deleteReviewAction(posted),
+            () => deleteReviewAction(posted, false),
           ])
             expect(await run(action)).toEqual(LOGIN_REQUIRED);
           const { error } = await client.rpc('create_review', {
@@ -686,11 +779,14 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
           expect(
             await run(() => updateReviewAction(posted, { rating: 1 })),
           ).toEqual(SAVE_FAILED);
-          expect(await run(() => deleteReviewAction(posted))).toEqual(
+          expect(await run(() => deleteReviewAction(posted, false))).toEqual(
             DELETE_FAILED,
           );
           expect(await readSaved(posted.scenarioId)).toEqual(before);
-          expect(revalidatePath).not.toHaveBeenCalled();
+          // 送った人の画面の一覧が古いので、読み直させる
+          expect(revalidatePath).toHaveBeenCalledWith(
+            `/scenarios/${posted.scenarioId}`,
+          );
 
           const outsiderId = fixture.actors.outsider.identity.appUserId;
           const resource = {

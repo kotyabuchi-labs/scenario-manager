@@ -5,8 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addParticipantAction,
   removeParticipantAction,
+  requestChannelDeletionAction,
   rescheduleSessionAction,
   savePlayerSlotsAction,
+  updateSessionChannelTemplateAction,
 } from '../actions';
 import {
   getInviteCandidatesAction,
@@ -14,6 +16,7 @@ import {
 } from '../invite/actions';
 
 import { getCurrentUserId } from '@/lib/currentUser';
+import { startChannelDeletion } from '@/lib/discordBot';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok } from '@/types/result';
 
@@ -28,6 +31,7 @@ const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/currentUser', () => ({ getCurrentUserId: vi.fn() }));
+vi.mock('@/lib/discordBot', () => ({ startChannelDeletion: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
 vi.mock('@/lib/logger', () => ({
   getAppLogger: () => ({
@@ -122,12 +126,34 @@ const slots = {
   unreadable: null,
 };
 
+const channelTemplate = {
+  run: () => updateSessionChannelTemplateAction(SESSION_ID, 'simple'),
+  rpc: '/rpc/set_session_channel_template',
+  done: null,
+  failed: err({ message: 'チャンネル構成を変更できませんでした' }),
+  log: 'チャンネル構成の変更のエラー',
+  unreadable: null,
+};
+
+const channelDeletion = {
+  run: () => requestChannelDeletionAction(SESSION_ID),
+  rpc: '/rpc/request_session_channel_deletion',
+  done: null,
+  failed: err({
+    message: 'チャンネルを削除できませんでした',
+  }),
+  log: `チャンネルの削除の依頼のエラー（sessionId: ${SESSION_ID}）`,
+  unreadable: null,
+};
+
 type Operation =
   | typeof add
   | typeof remove
   | typeof reschedule
   | typeof invite
-  | typeof slots;
+  | typeof slots
+  | typeof channelTemplate
+  | typeof channelDeletion;
 
 const expectViewerReason = async ({ run, done }: Operation) => {
   for (const reason of [
@@ -181,6 +207,30 @@ const expectWriteFailure = async ({
     expect(revalidatePath).not.toHaveBeenCalled();
     expect(logError).toHaveBeenCalledExactlyOnceWith(`${log}: Error: ${cause}`);
   }
+};
+
+/** 開いているあいだに変わっていたときの SQLSTATE ごとに案内を分け、いまの内容を画面に届ける */
+const expectReasons = async (
+  { run, failed }: Operation,
+  codes: readonly string[],
+) => {
+  const messages: string[] = [];
+  for (const code of codes) {
+    vi.mocked(revalidatePath).mockClear();
+    connect({
+      session: failure,
+      rpc: () => Response.json({ code, message: CAUSE }, { status: 400 }),
+    });
+    const result = await run();
+    if (result.success) throw new Error('保存できたことになっています');
+    messages.push(result.error.message);
+    expect(revalidatePath).toHaveBeenCalled();
+  }
+  expect(new Set(messages).size).toBe(codes.length);
+  expect(messages.join()).not.toContain(CAUSE);
+  expect(messages.map((message) => err({ message }))).not.toContainEqual(
+    failed,
+  );
 };
 
 beforeEach(() => {
@@ -293,24 +343,87 @@ describe('PC 番号を保存できないとき', () => {
   it(
     '開いているあいだに変わっていた理由ごとに案内を分け、いまの番号を画面に届ける',
     { meta: { commonEvidence: ['session-player-slots-reason'] } },
+    () => expectReasons(slots, ['42501', 'PT409', '22023']),
+  );
+});
+
+describe('チャンネル構成を変更できないとき', () => {
+  it(
+    '利用者を確認できない理由をそのまま返し、DB の関数を呼ばない',
+    { meta: { commonEvidence: ['session-channel-template-viewer'] } },
+    () => expectViewerReason(channelTemplate),
+  );
+
+  it(
+    'DB の関数の失敗を成功にせず、内部の文言を出さずに原因を記録する',
+    {
+      meta: {
+        commonEvidence: [
+          'session-channel-template-write-failure',
+          'set-session-channel-template-rpc-failure',
+        ],
+      },
+    },
+    () => expectWriteFailure(channelTemplate),
+  );
+
+  it(
+    '開いているあいだに変わっていた理由ごとに案内を分け、いまの構成を画面に届ける',
+    { meta: { commonEvidence: ['session-channel-template-reason'] } },
+    () => expectReasons(channelTemplate, ['42501', 'PT404', 'PT409']),
+  );
+
+  it('テンプレートの ID でない値は、DB の関数を呼ばずに断る', async () => {
+    const paths = connect({
+      session: failure,
+      rpc: () => Response.json(null),
+    });
+    for (const templateId of ['', 'unknown', `${SESSION_ID}0`])
+      expect(
+        await updateSessionChannelTemplateAction(SESSION_ID, templateId),
+      ).toEqual(channelTemplate.failed);
+    expect(paths).toEqual([]);
+  });
+});
+
+describe('チャンネルの削除を頼めないとき', () => {
+  beforeEach(() => {
+    vi.mocked(startChannelDeletion).mockClear();
+  });
+
+  it(
+    '利用者を確認できない理由をそのまま返し、DB の関数も Bot も呼ばない',
+    { meta: { commonEvidence: ['session-channel-deletion-viewer'] } },
     async () => {
-      const messages: string[] = [];
-      for (const code of ['42501', 'PT409', '22023']) {
-        vi.mocked(revalidatePath).mockClear();
-        connect({
-          session: failure,
-          rpc: () => Response.json({ code, message: CAUSE }, { status: 400 }),
-        });
-        const result = await slots.run();
-        if (result.success) throw new Error('保存できたことになっています');
-        messages.push(result.error.message);
-        expect(revalidatePath).toHaveBeenCalled();
-      }
-      expect(new Set(messages).size).toBe(3);
-      expect(messages.join()).not.toContain(CAUSE);
-      expect(messages).not.toContain('PC番号を保存できませんでした');
+      await expectViewerReason(channelDeletion);
+      expect(startChannelDeletion).not.toHaveBeenCalled();
     },
   );
+
+  it(
+    'DB の関数の失敗を成功にせず、Bot を呼ばず、内部の文言を出さずに原因を記録する',
+    { meta: { commonEvidence: ['session-channel-deletion-write-failure'] } },
+    async () => {
+      await expectWriteFailure(channelDeletion);
+      expect(startChannelDeletion).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '開いているあいだに主催者でなくなっていたら、権限が無いことを伝え、Bot を呼ばない',
+    { meta: { commonEvidence: ['session-channel-deletion-reason'] } },
+    async () => {
+      await expectReasons(channelDeletion, ['42501']);
+      expect(startChannelDeletion).not.toHaveBeenCalled();
+    },
+  );
+
+  it('頼めたら、すぐに Bot に始めさせ、いまの状態を画面に届ける', async () => {
+    connect({ session: failure, rpc: () => Response.json(null) });
+    expect(await channelDeletion.run()).toEqual(ok(undefined));
+    expect(startChannelDeletion).toHaveBeenCalledExactlyOnceWith(SESSION_ID);
+    expect(revalidatePath).toHaveBeenCalled();
+  });
 });
 
 describe('招待を送れないとき', () => {

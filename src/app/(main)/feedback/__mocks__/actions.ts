@@ -1,22 +1,19 @@
 import { waitForMockAction } from '@storybook-mocks/actionDelay';
 import { fn } from 'storybook/test';
-import { ulid } from 'ulid';
 
 import { ok } from '@/types/result';
 
 import type * as Actions from '../actions';
 
-export const toggleVoteAction = fn<typeof Actions.toggleVoteAction>(
-  async () => {
-    await waitForMockAction();
-    return ok({ hasVoted: true });
-  },
-);
+export const setVoteAction = fn<typeof Actions.setVoteAction>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});
 
 export const createCommentAction = fn<typeof Actions.createCommentAction>(
   async () => {
     await waitForMockAction();
-    return ok({ commentId: ulid() });
+    return ok(undefined);
   },
 );
 
@@ -33,3 +30,10 @@ export const deleteFeedbackAction = fn<typeof Actions.deleteFeedbackAction>(
     return ok(undefined);
   },
 );
+
+export const deleteFeedbackAsModeratorAction = fn<
+  typeof Actions.deleteFeedbackAsModeratorAction
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});

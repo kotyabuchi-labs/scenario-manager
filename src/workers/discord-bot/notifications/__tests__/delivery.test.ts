@@ -110,6 +110,7 @@ beforeEach(() => {
         game_schedule_time_block_id: 'b1',
         session_id: 'soon',
         start_at: '2026-12-09T11:30:00Z',
+        end_at: '2026-12-09T14:00:00Z',
       },
     ]),
   );
@@ -122,6 +123,8 @@ beforeEach(() => {
         schedule_phase: 'CONFIRMED',
         manager_ids: ['u-creator'],
         rescheduled_at: null,
+        scenario: null,
+        keeper: null,
       },
     ]),
   );
@@ -134,6 +137,8 @@ beforeEach(() => {
         schedule_phase: 'ADJUSTING',
         manager_ids: ['u-creator'],
         rescheduled_at: null,
+        scenario: null,
+        keeper: null,
       },
     ]),
   );

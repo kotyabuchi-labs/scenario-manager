@@ -19,6 +19,7 @@ export const historySidePanel_divider = css({
   w: 'full',
 });
 
+/** @internal Story だけで使う */
 export const historySidePanel_storyFrame = css({
   maxW: 'sidePanelWidth',
   mx: 'auto',

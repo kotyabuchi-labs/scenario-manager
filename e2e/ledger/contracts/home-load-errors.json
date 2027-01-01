@@ -1,6 +1,6 @@
 [
   {
-    "target": "surface:911a9fe726727d496fc1c006caf3f7cf191d274742d36e5430ced337951b871f",
+    "target": "surface:d1076be378ce4f06a16b07cddcbfb1126a355cb309f6148acb736f552c363c00",
     "classification": "support",
     "requirements": [
       {
@@ -9,7 +9,7 @@
         "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「最近の動き」の区画に「最近の動きを取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/ActivityTimeline.tsx",
-          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/components/blocks/SectionLoadError/SectionLoadError.tsx",
           "src/app/(main)/home/_components/Dashboard.stories.tsx",
           ".storybook/tests/home-load-errors.spec.ts"
         ],
@@ -34,7 +34,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:3e0c581360c9a7d553b18de2ace3e38fb2cb5a9d8c424c07dda72207fe5f0bd8",
+    "target": "surface:7d15bdd0a768dd6ec03ce54ff689e39cb6088bc1e55e9020666951c8c8bbf4e9",
     "classification": "support",
     "requirements": [
       {
@@ -43,7 +43,7 @@
         "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「新着おすすめシナリオ」の区画に「新着おすすめシナリオを取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/NewScenarios.tsx",
-          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/components/blocks/SectionLoadError/SectionLoadError.tsx",
           "src/app/(main)/home/_components/Dashboard.stories.tsx",
           ".storybook/tests/home-load-errors.spec.ts"
         ],
@@ -68,7 +68,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:f85f9fea23ce03784009cfdd9f0a38202e9e71bdb7a69664bded9bd80c982e33",
+    "target": "surface:a1e3dc3f795fa41095eea0c3c26e0ef29e437eed2146f796c388c976eaf549f5",
     "classification": "support",
     "requirements": [
       {
@@ -77,7 +77,7 @@
         "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「ホームを表示できませんでした」の区画に「利用者情報を取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/HomeUnavailable.tsx",
-          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/components/blocks/SectionLoadError/SectionLoadError.tsx",
           "src/app/(main)/home/_components/Dashboard.stories.tsx",
           ".storybook/tests/home-load-errors.spec.ts"
         ],
@@ -102,7 +102,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:5648306d87419b6240f622047ad5527df9e2c46f25582e6029e48bc44cdfd4a2",
+    "target": "surface:7f634742c3cf201d2c63cfa91e2fee6c7cbe4546056fcf04d256f79d21f63197",
     "classification": "support",
     "requirements": [
       {
@@ -111,7 +111,7 @@
         "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「セッションカレンダー」の区画に「開催日程を取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/HomeCalendar.tsx",
-          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/components/blocks/SectionLoadError/SectionLoadError.tsx",
           "src/app/(main)/home/_components/Dashboard.stories.tsx",
           ".storybook/tests/home-load-errors.spec.ts"
         ],
@@ -136,7 +136,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:d614dadc9207947b7e3a0b89813688d4d39eb447635749daf22eb347bb146b74",
+    "target": "surface:c6d78e3ee0b9a3e60398b2b3fe2ac2232527041974be0bb668cb1027d42b22a1",
     "classification": "support",
     "requirements": [
       {
@@ -145,7 +145,7 @@
         "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「返事・提出待ち」の区画に「返事や提出が必要な卓を取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/TodoSection/TodoSection.tsx",
-          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/components/blocks/SectionLoadError/SectionLoadError.tsx",
           "src/app/(main)/home/_components/Dashboard.stories.tsx",
           ".storybook/tests/home-load-errors.spec.ts"
         ],
@@ -170,7 +170,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:5034235623d36e3fd6e5030f5032db6068dafc56f3ca40357aa080232cf1ff10",
+    "target": "surface:27bfb25765724fcb7b87b194a882b7fd32137c2f262e5729751c9b1be61f57ec",
     "classification": "support",
     "requirements": [
       {
@@ -179,7 +179,7 @@
         "expectation": "1920pxと390pxのStorybookで、取得に失敗したホームの「予定されているセッション」の区画に「日程を取得できませんでした」と「再試行」が出る。「再試行」を押すと「読み込んでいます」に変わり、もう一度失敗すると同じ文に戻る。もう一度押して取り直せると、ホームの表示に変わり、「再試行」が消える。",
         "basis": [
           "src/app/(main)/home/_components/UpcomingSessions.tsx",
-          "src/app/(main)/home/_components/SectionLoadError.tsx",
+          "src/components/blocks/SectionLoadError/SectionLoadError.tsx",
           "src/app/(main)/home/_components/Dashboard.stories.tsx",
           ".storybook/tests/home-load-errors.spec.ts"
         ],

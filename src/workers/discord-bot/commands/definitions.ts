@@ -13,6 +13,8 @@ export const SETUP_OPTION_REMINDER = 'reminder';
 export const CHANNELS_COMMAND_NAME = 'channels';
 export const CHANNELS_OPTION_SESSION = 'session';
 export const CHANNELS_OPTION_TEMPLATE = 'template';
+export const CHANNELS_DELETE_COMMAND_NAME = 'channels-delete';
+export const CHANNELS_DELETE_OPTION_SESSION = 'session';
 
 /**
  * グローバルに登録するスラッシュコマンド一覧。変えると、Bot を出したあとの定期処理が登録し直す（registration.ts）
@@ -60,11 +62,29 @@ export const COMMAND_DEFINITIONS: RESTPutAPIApplicationCommandsJSONBody = [
       },
       {
         name: CHANNELS_OPTION_TEMPLATE,
-        description: 'チャンネル構成（名前で検索。既定: 標準）',
+        description:
+          'チャンネル構成（名前で検索。省くとセッションで選んだ構成、無ければ標準）',
         type: ApplicationCommandOptionType.String,
         // 自分のテンプレートも候補に出すため、選択肢は実行時に返す
         autocomplete: true,
         required: false,
+      },
+    ],
+  },
+  {
+    name: CHANNELS_DELETE_COMMAND_NAME,
+    type: ApplicationCommandType.ChatInput,
+    description:
+      'このサーバーに作成したセッション用のチャンネルを削除します（GM・作成者のみ）',
+    // 「チャンネルの管理」権限が無い主催者も消せるので、表示を絞らない（主催者かは実行時に確認する）
+    contexts: [InteractionContextType.Guild],
+    options: [
+      {
+        name: CHANNELS_DELETE_OPTION_SESSION,
+        description: 'チャンネルを削除するセッション（名前で検索）',
+        type: ApplicationCommandOptionType.String,
+        autocomplete: true,
+        required: true,
       },
     ],
   },

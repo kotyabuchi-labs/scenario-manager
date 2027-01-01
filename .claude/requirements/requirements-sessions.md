@@ -228,6 +228,10 @@
   kind: invariant
   status: active
   statement: 招待する利用者を2文字以上で検索すると、ユーザーIDか表示名の一部が一致する利用者だけが返る
+- id: sessions.invite.resend-settled
+  kind: invariant
+  status: active
+  statement: 招待の送り直しは、前に送ったものが済んでいれば成功が返り、通知は1人に1通だけ届く
 ```
 
 ## 7. 入力の検証とエラー時の振る舞い
@@ -259,6 +263,14 @@
   kind: behavior
   status: active
   statement: 招待を送る操作に失敗すると、ダイアログは開いたまま、選んだ利用者を保ってエラーが表示される
+- id: sessions.invite.answer-lost
+  kind: behavior
+  status: active
+  statement: 招待を送ったあとに通信が途切れてサーバーの応答を受け取れないと、ダイアログは送信中の表示のまま同じ招待を裏で送り直し、届いた応答のとおりに成功か失敗を表示する
+- id: sessions.invite.no-answer
+  kind: behavior
+  status: active
+  statement: 招待を送り直しても応答を受け取れないと、選んだ利用者を保ったまま「サーバーに接続できず、招待を送れたか確認できませんでした」と表示され、もう一度送れる
 - id: sessions.invite.limit
   kind: constraint
   status: active

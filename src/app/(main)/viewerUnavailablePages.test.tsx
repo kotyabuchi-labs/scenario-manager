@@ -29,6 +29,9 @@ vi.mock('./scenarios/adapter', () => ({
   getAllSystems: async () => ({ success: true, data: [] }),
   getAllTags: async () => ({ success: true, data: [] }),
 }));
+vi.mock('./settings/channel-templates/adapter', () => ({
+  getOwnChannelTemplates: async () => ({ success: true, data: [] }),
+}));
 vi.mock('@/db/currentUser');
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
@@ -36,7 +39,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
 }));
 vi.mock('@/lib/logger', () => ({ getAppLogger: () => ({ error: logError }) }));
 
-const FAILURE = '利用者を確認できませんでした。時間をおいて再度お試しください';
+const FAILURE = '利用者を確認できませんでした';
 
 const signedIn = { data: { user: { id: 'auth-1' } }, error: null };
 const registered = { data: { user_id: 'user-1' }, error: null };

@@ -67,9 +67,13 @@ const answerAs = (
   kind: keyof Fixture['actors'],
   viewer: NotificationUser,
   enabled: boolean,
+  isResend = false,
 ) =>
   withIntegrationRequest(fixture.actors[kind], fixture.journal.ownerTag, () =>
-    answerDiscordDm({ viewerId: appUserId(fixture, viewer), enabled }),
+    answerDiscordDm(
+      { viewerId: appUserId(fixture, viewer), enabled },
+      isResend,
+    ),
   );
 
 /** 操作の間だけ、本人の行をほかの認証の利用者のものにして、登録の無いログインを作る。 */
@@ -174,7 +178,7 @@ describe.sequential('DM通知の確認への回答の利用者JWT境界', () => 
                 Array.from({ length: 10 }, (_, i) => i % 2 === 0).map(
                   async (enabled) => ({
                     enabled,
-                    result: await answerDiscordDm({ viewerId, enabled }),
+                    result: await answerDiscordDm({ viewerId, enabled }, false),
                   }),
                 ),
               ),
@@ -203,6 +207,17 @@ describe.sequential('DM通知の確認への回答の利用者JWT境界', () => 
             });
             expect(direct).toMatchObject({ data: false, error: null });
           }
+          // 応答が途切れたあとの送り直しは、同じ回答が済んでいれば成功にする
+          for (const isSame of [true, false])
+            expect(
+              await answerAs(
+                fixture,
+                'creator-only',
+                'creator-only',
+                isSame === winner.enabled,
+                true,
+              ),
+            ).toEqual(isSame ? SAVED : refused('already-answered'));
           expect(await readUsers(fixture)).toEqual(saved);
           completeIntegrationCheck(evidence, ACTION, 'atomicity');
           completeIntegrationCheck(evidence, RPC, 'atomicity');
@@ -319,7 +334,7 @@ describe.sequential('DM通知の確認への回答の利用者JWT境界', () => 
             journal.ownerTag,
             () =>
               withoutRegistration(fixture, 'creator-only', async () => [
-                await answerDiscordDm({ viewerId, enabled: true }),
+                await answerDiscordDm({ viewerId, enabled: true }, false),
                 await actors['creator-only'].client.rpc(
                   'answer_current_user_discord_dm',
                   { p_enabled: true },
@@ -466,7 +481,7 @@ describe.sequential('DM通知の確認への回答の利用者JWT境界', () => 
             fixture.journal.ownerTag,
             () =>
               withOutage('/auth/v1/user', () =>
-                answerDiscordDm({ viewerId, enabled: true }),
+                answerDiscordDm({ viewerId, enabled: true }, false),
               ),
           );
 
@@ -502,7 +517,7 @@ describe.sequential('DM通知の確認への回答の利用者JWT境界', () => 
             fixture.journal.ownerTag,
             () =>
               withOutage('/rpc/get_current_user', () =>
-                answerDiscordDm({ viewerId, enabled: true }),
+                answerDiscordDm({ viewerId, enabled: true }, false),
               ),
           );
 

@@ -28,7 +28,7 @@ import type { getScenarioDetailSections } from '../../sections';
 import type { ScenarioDetailViewModel } from '../../viewModel';
 
 type ScenarioDetailPanelProps = ScenarioDetailViewModel &
-  Pick<ScenarioDetailActionsProps, 'onSetFavorite' | 'onTogglePlayed'> & {
+  Pick<ScenarioDetailActionsProps, 'onSetFavorite' | 'onSetPlayed'> & {
     sections: ReturnType<typeof getScenarioDetailSections>;
   };
 
@@ -45,10 +45,11 @@ export const ScenarioDetailPanel = ({
   isFavorite,
   isPlayed: savedIsPlayed,
   hasOwnReview,
+  registrableSessions,
   isLoggedIn,
   canEdit,
   onSetFavorite,
-  onTogglePlayed,
+  onSetPlayed,
   now,
 }: ScenarioDetailPanelProps) => {
   const { scenarioId, description, tags } = scenario;
@@ -102,7 +103,7 @@ export const ScenarioDetailPanel = ({
                 getDistributionSource(scenario.distributeUrl)?.url ?? null
               }
               onSetFavorite={onSetFavorite}
-              onTogglePlayed={onTogglePlayed}
+              onSetPlayed={onSetPlayed}
             />
           }
         />
@@ -181,7 +182,15 @@ export const ScenarioDetailPanel = ({
         </section>
 
         <section id={ids.videos} aria-labelledby={videosHeadingId}>
-          <VideoSection headingId={videosHeadingId} videos={videos} />
+          <VideoSection
+            key={scenarioId}
+            headingId={videosHeadingId}
+            videos={videos}
+            {...(currentUserId ? { currentUserId } : {})}
+            scenarioId={scenarioId}
+            scenarioName={scenario.name}
+            registrableSessions={registrableSessions}
+          />
         </section>
       </article>
 

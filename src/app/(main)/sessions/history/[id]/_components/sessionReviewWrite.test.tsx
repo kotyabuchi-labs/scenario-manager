@@ -73,10 +73,9 @@ const unplayed: EndedSessionView = {
   ...completed,
   ownReview: { ...completed.ownReview, isPlayed: false },
 };
-const SAVE_ERROR =
-  'レビューを保存できませんでした。時間をおいてもう一度お試しください。';
+const SAVE_ERROR = 'レビューを保存できませんでした';
 const SAVE_UNKNOWN =
-  'レビューを保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みして確かめてください。';
+  'サーバーに接続できず、レビューを保存できたか確認できませんでした';
 const VIEWER_FAILURES: SaveFailure[] = [
   { reason: 'unavailable', message: '利用者を確認できませんでした' },
   { reason: 'unregistered', message: 'プロフィールの登録をお願いします' },
@@ -116,7 +115,10 @@ const hold = <Args extends unknown[]>(
       act(async () => response.resolve(err(error))),
     /** 応答を受け取れないまま、通信が切れる */
     disconnect: () =>
-      act(async () => response.reject(new TypeError('network error'))),
+      act(async () => {
+        vi.mocked(action).mockRejectedValue(new TypeError('network error'));
+        response.reject(new TypeError('network error'));
+      }),
   };
 };
 
@@ -435,10 +437,13 @@ describe('過去のセッションからのレビュー', () => {
       await confirmDelete(user);
       expect(section().queryByRole('article')).toBeNull();
       expectEmptyForm();
-      expect(deleteReviewAction).toHaveBeenCalledExactlyOnceWith({
-        scenarioId: playedScenario.scenarioId,
-        userReviewId: ownReviewFixture.userReviewId,
-      });
+      expect(deleteReviewAction).toHaveBeenCalledExactlyOnceWith(
+        {
+          scenarioId: playedScenario.scenarioId,
+          userReviewId: ownReviewFixture.userReviewId,
+        },
+        false,
+      );
       await response.succeed();
       expectEmptyForm();
       expect(button('投稿する')).toBeVisible();
@@ -588,7 +593,7 @@ describe('過去のセッションからのレビュー', () => {
   );
 
   it(
-    '応答を受け取れなかったときは、保存できたか確認できないことと確かめ方を、内容を保った入力欄で知らせる',
+    '裏で送り直しても応答を受け取れなかったときは、保存できたか確認できないことを、内容を保った入力欄で知らせる',
     {
       meta: {
         commonEvidence: [
@@ -659,13 +664,13 @@ describe('過去のセッションからのレビュー', () => {
         ['fail', 'レビューを削除できませんでした'],
         [
           'disconnect',
-          'レビューを削除できたか確認できませんでした。ページを再読み込みして確かめてください',
+          'サーバーに接続できず、レビューを削除できたか確認できませんでした',
         ],
       ] as const) {
         const response = hold(deleteReviewAction);
         await confirmDelete(user);
         expect(section().queryByRole('article')).toBeNull();
-        expect(screen.queryByText(/^レビューを削除でき/)).toBeNull();
+        expect(screen.queryByText(/レビューを削除でき/)).toBeNull();
         await response[outcome]();
         await waitFor(() => expect(ownReview()).toBeVisible());
         expect(
@@ -674,7 +679,7 @@ describe('過去のセッションからのレビュー', () => {
         const notice = await screen.findByText(message);
         expect(notice).toBeVisible();
         expect(notice.closest('[aria-live="polite"]')).not.toBeNull();
-        expect(screen.getAllByText(/^レビューを削除でき/)).toHaveLength(1);
+        expect(screen.getAllByText(/レビューを削除でき/)).toHaveLength(1);
       }
     },
   );

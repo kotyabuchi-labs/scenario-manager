@@ -42,10 +42,7 @@ describe('SignupModal', () => {
     vi.mocked(checkUserNameAvailability).mockReset();
     vi.mocked(checkUserNameAvailability).mockResolvedValue(ok(true));
     vi.mocked(registerUser).mockReset();
-    vi.mocked(registerUser).mockResolvedValue({
-      success: true,
-      userId: 'user-123',
-    });
+    vi.mocked(registerUser).mockResolvedValue(ok('user-123'));
   });
 
   afterEach(() => {
@@ -403,11 +400,9 @@ describe('SignupModal', () => {
             .mockRejectedValueOnce(new Error('TypeError: Failed to fetch')),
       ]) {
         fail();
-        vi.mocked(registerUser).mockResolvedValueOnce({
-          success: false,
-          error: TAKEN,
-          field: 'userName',
-        });
+        vi.mocked(registerUser).mockResolvedValueOnce(
+          err({ message: TAKEN, field: 'userName' }),
+        );
         const { unmount } = render(<Step1Default />);
         await user.click(screen.getByLabelText(/ユーザーID/));
         await user.tab();
@@ -436,10 +431,9 @@ describe('SignupModal', () => {
     { meta: { criteria: ['profile.a11y.signup-announced'] } },
     async () => {
       const user = userEvent.setup();
-      vi.mocked(registerUser).mockResolvedValueOnce({
-        success: false,
-        error: 'ユーザー登録を完了できませんでした',
-      });
+      vi.mocked(registerUser).mockResolvedValueOnce(
+        err({ message: 'ユーザー登録を完了できませんでした' }),
+      );
       render(<Step2Default />);
       const announced = screen.getByRole('status');
       expect(announced).toBeEmptyDOMElement();
@@ -551,13 +545,16 @@ describe('SignupModal', () => {
       await user.click(await screen.findByRole('button', { name: '受け取る' }));
 
       const start = await screen.findByRole('button', { name: 'はじめる' });
-      expect(registerUser).toHaveBeenCalledExactlyOnceWith({
-        userName: 'taro_trpg',
-        nickname: '太郎',
-        bio: 'TRPGが大好きです。CoC7版をメインに遊んでいます。',
-        favoriteScenarios: '狂気山脈、悪霊の家',
-        discordDmEnabled: true,
-      });
+      expect(registerUser).toHaveBeenCalledExactlyOnceWith(
+        {
+          userName: 'taro_trpg',
+          nickname: '太郎',
+          bio: 'TRPGが大好きです。CoC7版をメインに遊んでいます。',
+          favoriteScenarios: '狂気山脈、悪霊の家',
+          discordDmEnabled: true,
+        },
+        false,
+      );
       const dialog = screen.getByRole('dialog');
       expect(
         within(dialog).getAllByText('登録が完了しました！').at(-1),
@@ -580,6 +577,7 @@ describe('SignupModal', () => {
       );
       expect(registerUser).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ discordDmEnabled: false }),
+        false,
       );
     },
   );
@@ -613,7 +611,7 @@ describe('SignupModal', () => {
         await user.click(otherButton);
         expect(registerUser).toHaveBeenCalledOnce();
 
-        submission.resolve({ success: true, userId: 'user-123' });
+        submission.resolve(ok('user-123'));
         await screen.findByRole('button', { name: 'はじめる' });
         unmount();
       }
@@ -622,24 +620,33 @@ describe('SignupModal', () => {
 
   it(
     '登録に失敗すると通知の手順に留まって警告し、入力を保ったまま選び直せる',
-    { meta: { criteria: ['profile.signup.failed'] } },
+    {
+      meta: {
+        criteria: ['profile.signup.failed', 'profile.signup.no-answer'],
+      },
+    },
     async () => {
       const user = userEvent.setup();
       vi.mocked(registerUser)
-        .mockResolvedValueOnce({
-          success: false,
-          error: 'ユーザー登録を完了できませんでした',
-        })
+        .mockResolvedValueOnce(
+          err({ message: 'ユーザー登録を完了できませんでした' }),
+        )
+        .mockRejectedValueOnce(new Error('network error'))
+        .mockRejectedValueOnce(new Error('network error'))
         .mockRejectedValueOnce(new Error('network error'));
       render(<Step2Filled />);
 
       await user.click(screen.getByRole('button', { name: '次へ' }));
 
-      for (const answer of ['受け取る', '受け取らない']) {
+      for (const [answer, notice] of [
+        ['受け取る', 'ユーザー登録を完了できませんでした'],
+        [
+          '受け取らない',
+          'サーバーに接続できず、ユーザー登録を完了できたか確認できませんでした',
+        ],
+      ] as const) {
         await user.click(await screen.findByRole('button', { name: answer }));
-        expect(await screen.findByRole('alert')).toHaveTextContent(
-          'ユーザー登録を完了できませんでした',
-        );
+        expect(await screen.findByRole('alert')).toHaveTextContent(notice);
         expect(screen.getByRole('heading', { name: QUESTION })).toBeVisible();
       }
 
@@ -650,23 +657,44 @@ describe('SignupModal', () => {
       await user.keyboard('{Enter}');
 
       await screen.findByRole('button', { name: 'はじめる' });
-      expect(registerUser).toHaveBeenCalledTimes(3);
-      expect(registerUser).toHaveBeenLastCalledWith({
-        userName: 'taro_trpg',
-        nickname: '太郎',
-        bio: 'TRPGが大好きです。CoC7版をメインに遊んでいます。',
-        favoriteScenarios: '狂気山脈、悪霊の家',
-        discordDmEnabled: false,
-      });
+      // 結果の分からない登録と同じ内容なので、1回目から送り直しとして送る
+      expect(registerUser).toHaveBeenCalledTimes(5);
+      expect(registerUser).toHaveBeenLastCalledWith(
+        {
+          userName: 'taro_trpg',
+          nickname: '太郎',
+          bio: 'TRPGが大好きです。CoC7版をメインに遊んでいます。',
+          favoriteScenarios: '狂気山脈、悪霊の家',
+          discordDmEnabled: false,
+        },
+        true,
+      );
+    },
+  );
+
+  it(
+    '応答が途切れたら、同じ内容を裏で送り直し、登録できれば完了に進む',
+    { meta: { criteria: ['profile.signup.answer-lost'] } },
+    async () => {
+      const user = userEvent.setup();
+      vi.mocked(registerUser).mockRejectedValueOnce(new Error('network error'));
+      render(<Step2Filled />);
+      await user.click(screen.getByRole('button', { name: '次へ' }));
+      await user.click(await screen.findByRole('button', { name: '受け取る' }));
+
+      await screen.findByRole('button', { name: 'はじめる' });
+      const [first, resent] = vi.mocked(registerUser).mock.calls;
+      expect(resent).toEqual([first?.[0], true]);
+      expect(first?.[1]).toBe(false);
+      expect(registerUser).toHaveBeenCalledTimes(2);
     },
   );
 
   it('登録に失敗したあと「戻る」で追加情報に戻ると、警告が消える', async () => {
     const user = userEvent.setup();
-    vi.mocked(registerUser).mockResolvedValueOnce({
-      success: false,
-      error: 'ユーザー登録を完了できませんでした',
-    });
+    vi.mocked(registerUser).mockResolvedValueOnce(
+      err({ message: 'ユーザー登録を完了できませんでした' }),
+    );
     render(<Step3Default />);
 
     await user.click(screen.getByRole('button', { name: '受け取る' }));
@@ -707,11 +735,9 @@ describe('SignupModal', () => {
     async () => {
       const user = userEvent.setup();
       const message = 'このユーザーIDは既に使用されています';
-      vi.mocked(registerUser).mockResolvedValueOnce({
-        success: false,
-        error: message,
-        field: 'userName',
-      });
+      vi.mocked(registerUser).mockResolvedValueOnce(
+        err({ message: message, field: 'userName' }),
+      );
       render(<Step1Default />);
 
       await user.click(screen.getByRole('button', { name: '次へ' }));

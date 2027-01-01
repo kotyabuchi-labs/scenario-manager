@@ -62,14 +62,23 @@ const changeSettings = async (page: Page, settings: () => Locator) => {
     ).toBeChecked();
   });
 
-  await test.step('権限を閲覧だけにし、対象を特定のPCに絞る', async () => {
-    await settings().getByText('特定のPLが閲覧', { exact: true }).click();
+  await test.step('PLの権限を閲覧にし、対象を特定のPCに絞る', async () => {
+    await settings()
+      .getByRole('radiogroup', { name: 'PLの権限' })
+      .getByText('閲覧', { exact: true })
+      .click();
     await settings().getByText('特定のPC', { exact: true }).click();
     await button(settings(), 'PC2').click();
     await expect(button(settings(), 'PC2')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+  });
+
+  await test.step('観戦者の権限を閲覧にする', async () => {
+    const access = settings().getByRole('radiogroup', { name: '観戦者の権限' });
+    await access.getByText('閲覧', { exact: true }).click();
+    await expect(access.getByRole('radio', { name: '閲覧' })).toBeChecked();
   });
 
   return row;
@@ -152,8 +161,11 @@ test(
     });
 
     await test.step('権限の名前が1行に収まる', async () => {
-      for (const label of ['全員が投稿', '特定のPLが閲覧', '特定のPLが投稿']) {
-        const text = settings.getByText(label, { exact: true });
+      const access = settings.getByRole('radiogroup', {
+        name: '観戦者の権限',
+      });
+      for (const label of ['編集', '閲覧', '非表示']) {
+        const text = access.getByText(label, { exact: true });
         await expect(text).toBeVisible();
         expect(
           await text.evaluate((element) => {
@@ -199,10 +211,10 @@ test(
       const side = page.getByRole('dialog', { name: /」の設定$/ });
       const row = await changeSettings(page, () => side);
       await expect(row).toContainText('作戦会議');
-      await expect(row).toContainText('PC2');
-      await expect(row).toContainText('閲覧のみ');
+      await expect(row).toContainText('PC2 閲覧');
+      await expect(row).toContainText('観戦者 閲覧');
       await expect(preview(page).getByRole('listitem').first()).toContainText(
-        'GM・PC2のPL（閲覧のみ）',
+        'PC2 閲覧',
       );
       await side.getByText('PLの数だけ作る', { exact: true }).click();
       await expect(row).toContainText('作戦会議1, 作戦会議2 …');
@@ -421,6 +433,145 @@ test(
       'data-moved-to',
       listPath,
     );
+  },
+);
+
+test(
+  '共有をオンにすると出るリンクと ID をコピーでき、オフにして確認で確定すると消える',
+  {
+    tag: [
+      '@case:storybook-channel-templates-share',
+      '@variant:share-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openStory(page, 'default');
+    const open = button(page, '共有');
+    const dialog = page.getByRole('dialog', {
+      name: 'テンプレートを共有',
+      exact: true,
+    });
+    const field = (name: string) =>
+      dialog.getByRole('textbox', { name, exact: true });
+    const toggle = dialog.getByText('リンクか ID を知っている人に共有', {
+      exact: true,
+    });
+
+    await open.click();
+    await expect(field('リンク')).toHaveCount(0);
+    await toggle.click();
+    await expect(field('リンク')).toHaveValue(
+      /\/settings\/channel-templates\?share=K7M2-QX9R-4TBN$/,
+    );
+    await expect(field('ID')).toHaveValue('K7M2-QX9R-4TBN');
+
+    for (const name of ['リンク', 'ID']) {
+      // 欄の端の余白を押しても、欄にフォーカスが移る
+      const { x, y, height } = await boxOf(field(name));
+      await page.mouse.click(x - 6, y + height / 2);
+      await expect(field(name)).toBeFocused();
+    }
+    const copyLink = button(dialog, 'リンクをコピー');
+    const copyId = button(dialog, 'IDをコピー');
+    const copied = (name: string) =>
+      dialog.getByText(`${name}をコピーしました`, { exact: true });
+    const readCopied = () =>
+      page.evaluate(() => navigator.clipboard.readText());
+    await copyLink.click();
+    await expect(copied('リンク')).toHaveCount(1);
+    expect(await readCopied()).toBe(await field('リンク').inputValue());
+    await copyId.click();
+    await expect(copied('ID')).toHaveCount(1);
+    await expect(copied('リンク')).toHaveCount(0);
+    expect(await readCopied()).toBe('K7M2-QX9R-4TBN');
+
+    const confirm = page.getByRole('alertdialog', {
+      name: '渡したリンクと ID を無効にしますか？',
+      exact: true,
+    });
+    const switchInput = dialog.getByRole('switch');
+    for (const close of [
+      () => page.keyboard.press('Escape'),
+      () => button(confirm, 'キャンセル').click(),
+    ]) {
+      await toggle.click();
+      await expect(confirm).toBeVisible();
+      await close();
+      await expect(confirm).toHaveCount(0);
+      await expect(switchInput).toBeChecked();
+      await expect(switchInput).toBeFocused();
+    }
+    await toggle.click();
+    await button(confirm, '無効にする').click();
+    await expect(confirm).toHaveCount(0);
+    await expect(field('リンク')).toHaveCount(0);
+    // 保存が終わるまでは閉じられない
+    await expect(button(dialog, '閉じる')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+  },
+);
+
+test(
+  'ID を入れて内容を見て追加すると、追加したテンプレートの編集へ移る',
+  {
+    tag: [
+      '@case:storybook-channel-templates-import',
+      '@variant:import-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await openStory(page, 'moving');
+    const open = button(page, 'リンク・ID から取り込む');
+    const dialog = page.getByRole('dialog', {
+      name: 'テンプレートを取り込む',
+      exact: true,
+    });
+    const field = dialog.getByRole('textbox', {
+      name: 'リンクか ID',
+      exact: true,
+    });
+    const error = dialog.getByRole('alert');
+
+    for (const close of [
+      () => page.keyboard.press('Escape'),
+      () => button(dialog, 'キャンセル').click(),
+    ]) {
+      await open.click();
+      await expect(field).toHaveValue('');
+      await field.fill('ID ではない文字');
+      await close();
+      await expect(dialog).toHaveCount(0);
+      await expect(open).toBeFocused();
+    }
+
+    await open.click();
+    await field.fill('ID ではない文字');
+    await button(dialog, '内容を見る').click();
+    await expect(error).toBeVisible();
+    await field.fill('k7m2qx9r4tbn');
+    await expect(field).toHaveValue('k7m2qx9r4tbn');
+    await expect(error).toHaveCount(0);
+
+    await button(dialog, '内容を見る').click();
+    await expect(
+      dialog.getByRole('heading', { name: 'いつもの CoC 卓', exact: true }),
+    ).toBeFocused();
+    await expect(dialog.getByText('ミナのテンプレート')).toBeVisible();
+    await expect(
+      dialog.getByRole('list', { name: 'チャンネル' }).getByRole('listitem'),
+    ).toHaveCount(8);
+
+    await button(dialog, '自分のテンプレートに追加').click();
+    await expect(page.getByTestId('move-tracker')).toHaveAttribute(
+      'data-moved-to',
+      /^\/settings\/channel-templates\?template=[0-9A-Z]{26}$/,
+    );
+    await expect(dialog).toHaveCount(0);
   },
 );
 

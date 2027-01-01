@@ -337,6 +337,17 @@ describe('Feedback Adapter', () => {
     });
   });
 
+  it('削除する投稿を読めなかったときは、見つからないとは返さず、何も消さない', async () => {
+    const fetch = mockDbFetch().mockResolvedValueOnce(
+      Response.json({ message: '読み取りの障害' }, { status: 400 }),
+    );
+
+    expect(await deleteFeedback('post', 'viewer')).toEqual(
+      err(new Error('読み取りの障害')),
+    );
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it('存在しない投稿は、詳細を無しとして返し、削除と編集は理由を返して何も書き込まない', async () => {
     const fetch = mockDbFetch().mockImplementation(async () =>
       Response.json([]),
@@ -349,11 +360,16 @@ describe('Feedback Adapter', () => {
       error: notFound,
     });
     expect(
-      await updateFeedback('missing', 'viewer', {
-        category: 'BUG',
-        title: '題名',
-        description: '本文',
-      }),
+      await updateFeedback(
+        'missing',
+        'viewer',
+        {
+          category: 'BUG',
+          title: '題名',
+          description: '本文',
+        },
+        false,
+      ),
     ).toMatchObject({ success: false, error: notFound });
     expect(fetch.mock.calls.map(([, request]) => request?.method)).toEqual([
       'GET',

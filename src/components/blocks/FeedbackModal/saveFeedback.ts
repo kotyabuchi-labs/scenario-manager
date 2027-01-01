@@ -1,10 +1,17 @@
 import { isNil } from 'ramda';
-import { ulid } from 'ulid';
 
 import { POST_FAILED_MESSAGE } from './messages';
 
-import { createFeedback, isFeedbackSaved } from '@/app/(main)/feedback/adapter';
-import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
+import {
+  createFeedback,
+  type DuplicatePost,
+  getSavedFeedback,
+} from '@/app/(main)/feedback/adapter';
+import {
+  type ActionFailure,
+  idTakenError,
+  toActionFailure,
+} from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { putElementImage } from '@/lib/storage/feedbackElementImages';
 import { deleteFeedbackImages } from '@/lib/storage/feedbackImages';
@@ -20,9 +27,21 @@ type ElementColumns = Omit<
   'feedback_id'
 >;
 
-export type CreateFeedbackResult = { feedbackId: string };
+type NewFeedback = FeedbackFormValues &
+  FeedbackContext & { feedbackId: string; userId: string };
 
 const logger = getAppLogger(['app', 'feedback']);
+
+/** その ID の投稿が、もうあるか。本人の投稿なら、応答が途切れて送り直されたもの */
+export const findSavedPost = async (feedbackId: string, userId: string) => {
+  const saved = await getSavedFeedback(feedbackId);
+  if (!saved.success) return saved;
+  if (isNil(saved.data)) return ok(null);
+  return ok({
+    isOwn: saved.data.user_id === userId,
+    screenshotKey: saved.data.screenshot_url,
+  });
+};
 
 /**
  * 画像を置いてから、投稿と要素を保存する。
@@ -37,10 +56,9 @@ export const saveFeedback = async ({
   pageUrl,
   browserInfo,
   appVersion,
-}: FeedbackFormValues & FeedbackContext): Promise<
-  Result<CreateFeedbackResult, ActionFailure>
-> => {
-  const feedbackId = ulid();
+  feedbackId,
+  userId,
+}: NewFeedback): Promise<Result<void, ActionFailure | DuplicatePost>> => {
   const args: CreateFeedbackArgs = {
     p_feedback_id: feedbackId,
     p_category: category,
@@ -82,16 +100,33 @@ export const saveFeedback = async ({
   }
 
   const created = await createFeedback(args);
-  if (created.success) return ok({ feedbackId });
+  if (created.success) return ok(undefined);
 
-  logger.error`フィードバックを保存できませんでした（feedbackId: ${feedbackId}）: ${created.error}`;
+  const isDuplicate = 'previousPost' in created.error;
+  // 投稿の題名をログに残さないよう、断った理由だけを書く
+  logger.error`フィードバックを保存できませんでした（feedbackId: ${feedbackId}）: ${isDuplicate ? created.error.message : created.error}`;
   // 保存できたのに応答だけが途切れることがある。画像を消す前に、投稿の有無を確かめる
-  const saved = await isFeedbackSaved(feedbackId);
-  if (saved.success && saved.data) return ok({ feedbackId });
+  const saved = await findSavedPost(feedbackId, userId);
+  if (saved.success && !isNil(saved.data)) {
+    // 要素の画像のキーは投稿の ID から決まり、保存されている投稿のものなので消さない。
+    // スクリーンショットは、その投稿が使っていなければ、こちらで置いた余りなので消す
+    if (
+      !isNil(args.p_screenshot_url) &&
+      args.p_screenshot_url !== saved.data.screenshotKey
+    )
+      await deleteFeedbackImages([args.p_screenshot_url]);
+    return saved.data.isOwn
+      ? ok(undefined)
+      : err(toActionFailure(idTakenError(), POST_FAILED_MESSAGE));
+  }
   if (saved.success) {
     await deleteFeedbackImages(imageKeys);
   } else {
     logger.error`投稿の有無を確かめられないため、画像を残しました（${imageKeys}）: ${saved.error}`;
   }
-  return err(toActionFailure(created.error, POST_FAILED_MESSAGE));
+  return err(
+    'previousPost' in created.error
+      ? created.error
+      : toActionFailure(created.error, POST_FAILED_MESSAGE),
+  );
 };

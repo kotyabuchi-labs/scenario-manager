@@ -69,20 +69,33 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-  # lint・型・unit testはE2Eの計画に使わないため、plannerと並行して流してE2E jobの開始を早める。
+  # 本番用のビルド（next build）と同じ TypeScript で、テストも含めて型を検査する。
+  # quality の typecheck（tsrs）が通す書き方でも、本番用のビルドでは落ちることがあるため。
+  # plannerと並行して流し、落ちたら後ろのテスト（quality・fixtures・E2E）を始めない。
+  typecheck-build:
+    name: Production typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *setup
+      - run: pnpm typecheck:build
+
+  # lint・依存の向き・未使用コード・型・unit testはE2Eの計画に使わないため、plannerを待たずに流してE2E jobの開始を早める。
   # 最終ゲートがこのjobの成功を要求する。各検査は `pnpm quality:changed` と同じ固定コマンド・環境（CIの変数を渡さない）で流し、
   # 全検査のpackage scriptが固定コマンドであることも照合する。
   quality:
     name: Quality (${{ matrix.checks }})
+    needs: typecheck-build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         # 数十秒で終わる検査は、準備の時間と runner の枠を節約するため1つの job にまとめる。
-        # キューは lint・型と道具のテストだけ流し、残りは PR の CI と6時間ごとの全件に任せる。
+        # キューは lint・依存の向き・未使用コード・型と道具のテストだけ流し、残りは PR の CI と6時間ごとの全件に任せる。
         # 道具のテストは台帳の件数を直書きしていて、別々に件数を変えた PR を続けて入れると、組み合わせで落ちるため。
-        checks: ${{ fromJSON(github.event_name == 'merge_group' && '["check:ci typecheck", "test:e2e-tools"]' || '["check:ci typecheck", "test:unit:1", "test:unit:2", "test:e2e-tools"]') }}
+        checks: ${{ fromJSON(github.event_name == 'merge_group' && '["check:ci check:deps check:unused check:unused-prod typecheck", "test:e2e-tools"]' || '["check:ci check:deps check:unused check:unused-prod typecheck", "test:unit:1", "test:unit:2", "test:e2e-tools"]') }}
     steps:
       - *checkout
       - *setup
@@ -100,6 +113,7 @@ jobs:
   fixtures:
     # Linux の検査は quality の test:e2e-tools が全件を流すので、ここは Windows だけ。
     name: E2E policy fixtures (Windows)
+    needs: typecheck-build
     runs-on: windows-latest
     timeout-minutes: 15
     # キューでは流さない。最終ゲートは、このときだけ skipped を正常とする。
@@ -137,7 +151,7 @@ jobs:
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: planner
+    needs: [planner, typecheck-build]
     if: needs.planner.outputs.integration == 'true'
     steps:
       - *checkout
@@ -194,7 +208,7 @@ jobs:
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: planner
+    needs: [planner, typecheck-build]
     if: needs.planner.outputs.integration_2 == 'true'
     steps:
       - *checkout
@@ -233,7 +247,7 @@ jobs:
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: planner
+    needs: [planner, typecheck-build]
     if: needs.planner.outputs.integration_3 == 'true'
     steps:
       - *checkout
@@ -272,7 +286,7 @@ jobs:
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: planner
+    needs: [planner, typecheck-build]
     if: needs.planner.outputs.isolated == 'true'
     steps:
       - *checkout
@@ -313,7 +327,7 @@ jobs:
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: planner
+    needs: [planner, typecheck-build]
     if: needs.planner.outputs.isolated_2 == 'true'
     steps:
       - *checkout
@@ -353,7 +367,7 @@ jobs:
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: planner
+    needs: [planner, typecheck-build]
     if: needs.planner.outputs.storybook == 'true'
     steps:
       - *checkout
@@ -390,7 +404,7 @@ jobs:
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: planner
+    needs: [planner, typecheck-build]
     if: needs.planner.outputs.storybook_2 == 'true'
     steps:
       - *checkout
@@ -427,7 +441,7 @@ jobs:
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: planner
+    needs: [planner, typecheck-build]
     if: needs.planner.outputs.shared_seed_desktop == 'true'
     steps:
       - *checkout
@@ -467,7 +481,7 @@ jobs:
     # Playwright 1.57の対応する24.04に固定し、各runnerに専用ownerを持たせる。
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    needs: planner
+    needs: [planner, typecheck-build]
     if: needs.planner.outputs.shared_seed_mobile == 'true'
     steps:
       - *checkout
@@ -509,7 +523,7 @@ jobs:
     if: ${{ !cancelled() || github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [planner, quality, fixtures, e2e-integration, e2e-integration-2, e2e-integration-3, e2e-isolated, e2e-isolated-2, e2e-storybook, e2e-storybook-2, e2e-shared-seed-desktop, e2e-shared-seed-mobile]
+    needs: [planner, typecheck-build, quality, fixtures, e2e-integration, e2e-integration-2, e2e-integration-3, e2e-isolated, e2e-isolated-2, e2e-storybook, e2e-storybook-2, e2e-shared-seed-desktop, e2e-shared-seed-mobile]
     steps:
       - *checkout
       - *setup
@@ -570,6 +584,7 @@ jobs:
         env:
           E2E_LEDGER_REBASELINE_APPROVAL: ${{ vars.E2E_LEDGER_REBASELINE_APPROVAL }}
           CI_PLANNER_RESULT: ${{ needs.planner.result }}
+          CI_TYPECHECK_BUILD_RESULT: ${{ needs.typecheck-build.result }}
           CI_INTEGRATION_RESULT: ${{ needs.e2e-integration.result }}
           CI_INTEGRATION_2_RESULT: ${{ needs.e2e-integration-2.result }}
           CI_INTEGRATION_3_RESULT: ${{ needs.e2e-integration-3.result }}

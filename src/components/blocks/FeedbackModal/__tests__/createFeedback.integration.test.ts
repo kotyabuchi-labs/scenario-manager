@@ -9,6 +9,7 @@ import { toFeedbackFormData } from '../feedbackFormData';
 import {
   readElementsAsModerator,
   readOwnPosts,
+  uniquePostText,
 } from '@/__tests__/helpers/feedbackPosts';
 import { imageFile } from '@/__tests__/helpers/imageFile';
 import {
@@ -73,9 +74,11 @@ const send = (
   { actors, journal }: NotificationIntegrationFixture,
   formData: FormData,
   element: FeedbackElement | null = null,
+  author: 'creator-only' | 'moderator' = 'creator-only',
+  feedbackId = ulid(),
 ) =>
-  withIntegrationRequest(actors['creator-only'], journal.ownerTag, () =>
-    createFeedbackAction(formData, element),
+  withIntegrationRequest(actors[author], journal.ownerTag, () =>
+    createFeedbackAction(formData, element, feedbackId),
   );
 
 /** 投稿・要素・画像のどれも保存されていないことを確かめる。 */
@@ -173,16 +176,27 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
           ).toMatchObject({ success: false });
           await expectNothingSaved(fixture);
 
-          const result = await send(
-            fixture,
-            formDataOf({ screenshot }),
-            element,
-          );
-          expect(result.success).toBe(true);
-          const post = await savedPost(fixture);
-          expect(result).toMatchObject({
-            data: { feedbackId: post.feedback_id },
+          const feedbackId = ulid();
+          const sendAs = (author: 'creator-only' | 'moderator') =>
+            send(
+              fixture,
+              formDataOf({ screenshot }),
+              element,
+              author,
+              feedbackId,
+            );
+          expect((await sendAs('creator-only')).success).toBe(true);
+          const images = storedObjects();
+          // 応答が途切れて同じ ID で送り直しても、似た投稿として断られず、投稿も画像も増えない
+          expect((await sendAs('creator-only')).success).toBe(true);
+          // ほかの利用者の投稿と ID が重なったら、その投稿の画像を上書きせず、振り直せるように知らせる
+          expect(await sendAs('moderator')).toMatchObject({
+            success: false,
+            error: { isIdTaken: true },
           });
+          expect(storedObjects()).toEqual(images);
+          const post = await savedPost(fixture);
+          expect(post.feedback_id).toBe(feedbackId);
           expect(post).toMatchObject({
             category: 'BUG',
             title: '申請のボタンが押せない',
@@ -217,6 +231,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             },
           ]);
           expect(vi.mocked(revalidatePath).mock.calls).toEqual([
+            ['/feedback', 'layout'],
             ['/feedback', 'layout'],
           ]);
           completeIntegrationCheck(evidence, TARGET, 'persist');
@@ -433,6 +448,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
               createFeedbackAction(
                 formDataOf(),
                 elementOf({ image: imageFile('image/png') }),
+                ulid(),
               ),
           );
           expect(result).toMatchObject({
@@ -594,7 +610,8 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
           const buildPost = (userId: string) => ({
             feedback_id: ulid(),
             user_id: userId,
-            ...POST,
+            category: 'FEATURE' as const,
+            ...uniquePostText(),
           });
           const insert = ({ client, identity }: typeof creator, count = 1) =>
             client
@@ -649,6 +666,199 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             expect(error).toBeNull();
           }
           completeIntegrationCheck(evidence, TARGET, 'rls');
+        },
+      );
+    },
+  );
+
+  test(
+    '24時間以内の直前の自分の投稿と、題名と詳細が75%以上一致する投稿は受け付けない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'feedback-create-duplicate',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withNotificationIntegrationFixture(
+        context,
+        OPERATOR,
+        async (fixture, evidence) => {
+          const admin = createIntegrationAdminClient();
+          const {
+            'creator-only': creator,
+            moderator,
+            outsider,
+          } = fixture.actors;
+          const authors = [creator, moderator, outsider].map(
+            ({ identity }) => identity.appUserId,
+          );
+          const clear = async () => {
+            const { error } = await admin
+              .from('feedbacks')
+              .delete()
+              .in('user_id', authors);
+            expect(error).toBeNull();
+          };
+          /** 作った時刻と投稿者を決めて、検査を通さずに投稿を置く。 */
+          const seed = async (
+            { identity }: typeof creator,
+            post: { title: string; description: string },
+            hoursAgo: number,
+          ) => {
+            const { error } = await admin.from('feedbacks').insert({
+              feedback_id: ulid(),
+              user_id: identity.appUserId,
+              category: 'FEATURE',
+              ...post,
+              created_at: new Date(
+                Date.now() - hoursAgo * 60 * 60 * 1000,
+              ).toISOString(),
+            });
+            expect(error).toBeNull();
+          };
+          const insert = (
+            { client, identity }: typeof creator,
+            post: { title: string; description: string },
+          ) =>
+            client.from('feedbacks').insert({
+              feedback_id: ulid(),
+              user_id: identity.appUserId,
+              category: 'FEATURE',
+              ...post,
+            });
+          const first = {
+            title: '検索の条件を保存したい',
+            description: 'よく使う条件を、次に開いたときも使いたいです。',
+          };
+          const similar = {
+            title: '【要望】検索の条件を保存したい！',
+            description: 'よく使う 条件を 次に開いた時も使いたいです',
+          };
+          const different = {
+            title: '検索の結果を並べ替えたい',
+            description: '新しい順のほかに、プレイ時間の短い順でも見たいです。',
+          };
+          /** 直前の投稿として、その人のいちばん新しい投稿を返す */
+          const rejectedBy = async (author: typeof creator) => {
+            const { data } = await admin
+              .from('feedbacks')
+              .select('feedback_id, title')
+              .eq('user_id', author.identity.appUserId)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .single();
+            return {
+              success: false,
+              error: {
+                message: '直前の投稿とほぼ同じ内容です。',
+                previousPost: {
+                  feedbackId: data?.feedback_id,
+                  title: data?.title,
+                },
+              },
+            };
+          };
+          const accepted = { success: true };
+
+          try {
+            // 少し変えた文面は、種類を変えても受け付けない。画像も残さない
+            expect(await send(fixture, formDataOf(first))).toMatchObject(
+              accepted,
+            );
+            expect(
+              await send(
+                fixture,
+                formDataOf({
+                  ...similar,
+                  category: 'OTHER',
+                  screenshot: imageFile('image/png'),
+                }),
+              ),
+            ).toEqual(await rejectedBy(creator));
+            expect(storedObjects()).toEqual([]);
+            expect((await insert(creator, similar)).error?.code).toBe('PT409');
+            expect(await readOwnPosts(creator)).toHaveLength(1);
+
+            // 別の要望は受け付け、直前でなくなった投稿とは比べない
+            expect(await send(fixture, formDataOf(different))).toMatchObject(
+              accepted,
+            );
+            expect(await send(fixture, formDataOf(first))).toMatchObject(
+              accepted,
+            );
+            expect(await readOwnPosts(creator)).toHaveLength(3);
+            await clear();
+
+            // ほかの利用者の投稿とは比べない。運営も自分の直前の投稿とは比べる
+            await seed(outsider, first, 0);
+            expect(
+              await send(fixture, formDataOf(first), null, 'moderator'),
+            ).toMatchObject(accepted);
+            expect(
+              await send(fixture, formDataOf(similar), null, 'moderator'),
+            ).toEqual(await rejectedBy(moderator));
+            expect(await readOwnPosts(moderator)).toHaveLength(1);
+            await clear();
+
+            // 24時間の前と後
+            await seed(creator, first, 23.9);
+            expect(await send(fixture, formDataOf(first))).toEqual(
+              await rejectedBy(creator),
+            );
+            await clear();
+            await seed(creator, first, 24.1);
+            expect(await send(fixture, formDataOf(first))).toMatchObject(
+              accepted,
+            );
+            await clear();
+
+            const together = await Promise.all([
+              insert(creator, first),
+              insert(creator, first),
+            ]);
+            expect(
+              together.map(({ error }) => error?.code ?? 'saved').toSorted(),
+            ).toEqual(['PT409', 'saved']);
+            expect(await readOwnPosts(creator)).toHaveLength(1);
+            await clear();
+
+            // まとめて送っても、ID の順によらず、1つ前に送った投稿と比べる
+            const [firstId, similarId, differentId] = [
+              ulid(1),
+              ulid(2),
+              ulid(3),
+            ];
+            const batch = await creator.client.from('feedbacks').insert(
+              [
+                { feedback_id: differentId, ...different },
+                { feedback_id: firstId, ...first },
+                { feedback_id: similarId, ...similar },
+              ].map((post) => ({
+                ...post,
+                user_id: creator.identity.appUserId,
+                category: 'FEATURE' as const,
+              })),
+            );
+            expect(batch.error?.code).toBe('PT409');
+            expect(await readOwnPosts(creator)).toEqual([]);
+
+            // 記号だけの文でも、同じ文なら止め、違う文なら通す
+            const symbols = { title: '！！', description: '……' };
+            expect((await insert(creator, symbols)).error).toBeNull();
+            expect((await insert(creator, symbols)).error?.code).toBe('PT409');
+            expect(
+              (await insert(creator, { title: '？？', description: '〜〜' }))
+                .error,
+            ).toBeNull();
+          } finally {
+            await clear();
+          }
+          completeIntegrationCheck(evidence, TARGET, 'rls');
+          completeIntegrationCheck(evidence, TARGET, 'validation');
         },
       );
     },

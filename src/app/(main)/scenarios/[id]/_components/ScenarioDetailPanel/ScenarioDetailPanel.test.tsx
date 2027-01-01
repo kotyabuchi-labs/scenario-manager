@@ -34,6 +34,10 @@ import { TwoPaneStateContext } from '@/components/blocks/TwoPaneLayout';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { ok } from '@/types/result';
 
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock('../../actions');
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 
@@ -61,9 +65,10 @@ const defaultProps: ScenarioDetailPanelProps = {
   isFavorite: false,
   isPlayed: false,
   hasOwnReview: false,
+  registrableSessions: [],
   now: '2026-12-01T00:00:00.000Z',
   onSetFavorite: async () => ok(undefined),
-  onTogglePlayed: async () => ok(undefined),
+  onSetPlayed: async () => ok(undefined),
   sessions: [],
   videos: [],
   reviewPage: reviewPageOf([]),
@@ -253,7 +258,7 @@ describe('ScenarioDetailPanel', () => {
     );
     expect(
       screen.getByRole('link', {
-        name: 'YouTube動画を開く（はるかの投稿、1件目）',
+        name: '【CoC】深海より還る声 前編を開く（はるかの登録、1件目）',
       }),
     ).toHaveAttribute('href', videoFixture.videoUrl);
     expect(
@@ -286,7 +291,8 @@ describe('ScenarioDetailPanel', () => {
   it('ネタバレ動画のサムネイルを個別に表示し、一括スイッチで隠せる', async () => {
     const user = userEvent.setup();
     render(<ScenarioDetailPanel {...defaultProps} videos={[videoFixture]} />);
-    const thumbnailLabel = 'YouTube動画を開く（はるかの投稿、1件目）';
+    const thumbnailLabel =
+      '【CoC】深海より還る声 前編を開く（はるかの登録、1件目）';
     expect(
       screen.queryByRole('link', { name: thumbnailLabel }),
     ).not.toBeInTheDocument();
@@ -294,7 +300,7 @@ describe('ScenarioDetailPanel', () => {
     expect(toggle).not.toBeChecked();
     await user.click(
       screen.getByRole('button', {
-        name: 'ネタバレ表示（はるかの投稿、1件目）',
+        name: 'ネタバレ表示（はるかの登録、1件目）',
       }),
     );
     expect(screen.getByRole('link', { name: thumbnailLabel })).toHaveAttribute(

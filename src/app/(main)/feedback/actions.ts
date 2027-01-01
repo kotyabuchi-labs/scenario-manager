@@ -1,9 +1,11 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { isNil } from 'ramda';
 
 import {
   adminSectionSchema,
+  deletionReasonSchema,
   feedbackPrioritySchema,
   feedbackStatusSchema,
 } from './[id]/schema';
@@ -11,7 +13,10 @@ import {
   checkCommentRateLimit,
   createFeedbackComment,
   deleteFeedback,
-  toggleFeedbackVote,
+  deleteFeedbackAsModerator,
+  getCommentAuthorId,
+  getSavedFeedback,
+  setFeedbackVote,
   updateFeedbackStatus,
 } from './adapter';
 import { getFeedbackViewer, toViewerFailure } from './getFeedbackViewer';
@@ -19,6 +24,7 @@ import { COMMENT_LIMIT_MESSAGE } from './limits';
 import {
   ADMIN_SAVE_FAILED_MESSAGE,
   COMMENT_FAILED_MESSAGE,
+  DELETE_FAILED_MESSAGE,
   VOTE_FAILED_MESSAGE,
 } from './messages';
 
@@ -33,11 +39,12 @@ import type { SaveFailure } from '@/lib/saveFailureMessage';
 const logger = getAppLogger(['app', 'feedback']);
 
 /**
- * 投票をトグルする
+ * 投票しているかどうかを、送られた状態にする。応答が途切れて送り直しても、投票が裏返らない
  */
-export const toggleVoteAction = async (
+export const setVoteAction = async (
   feedbackId: string,
-): Promise<Result<{ hasVoted: boolean }, SaveFailure>> => {
+  hasVoted: boolean,
+): Promise<Result<void, SaveFailure>> => {
   if (!isValidUlid(feedbackId)) {
     return err({ message: '無効なフィードバックIDです' });
   }
@@ -47,27 +54,32 @@ export const toggleVoteAction = async (
     return err(toViewerFailure(viewer.error, VOTE_FAILED_MESSAGE));
   }
 
-  const result = await toggleFeedbackVote(feedbackId, viewer.data);
+  const result = await setFeedbackVote(feedbackId, viewer.data, hasVoted);
 
   if (!result.success) {
-    logger.error`投票トグル失敗: ${result.error}`;
+    logger.error`投票失敗: ${result.error}`;
     return err(toActionFailure(result.error, VOTE_FAILED_MESSAGE));
   }
 
   revalidatePath('/feedback');
   revalidatePath(`/feedback/${feedbackId}`);
-  return ok({ hasVoted: result.data });
+  return ok(undefined);
 };
 
 /**
- * コメントを作成する
+ * コメントを作成する。
+ * 応答が届かずに送り直しても増えないよう、ID は画面で採番する。
  */
 export const createCommentAction = async (
   feedbackId: string,
   content: string,
-): Promise<Result<{ commentId: string }, SaveFailure>> => {
+  commentId: string,
+): Promise<Result<void, SaveFailure>> => {
   if (!isValidUlid(feedbackId)) {
     return err({ message: '無効なフィードバックIDです' });
+  }
+  if (!isValidUlid(commentId)) {
+    return err({ message: '無効なコメントIDです' });
   }
 
   const viewer = await getFeedbackViewer();
@@ -94,11 +106,22 @@ export const createCommentAction = async (
       return err({ message: COMMENT_FAILED_MESSAGE });
     }
     if (rateLimitResult.data.isLimited) {
-      return err({ message: COMMENT_LIMIT_MESSAGE });
+      // 途切れた1回目で上限に達したのなら、もう書けている
+      const author = await getCommentAuthorId(commentId);
+      if (!author.success) {
+        logger.error`コメントの有無を確認できませんでした: ${author.error}`;
+        return err({ message: COMMENT_FAILED_MESSAGE });
+      }
+      if (author.data !== userId) {
+        return err({ message: COMMENT_LIMIT_MESSAGE });
+      }
+      revalidatePath(`/feedback/${feedbackId}`);
+      return ok(undefined);
     }
   }
 
   const result = await createFeedbackComment(
+    commentId,
     feedbackId,
     userId,
     trimmed,
@@ -111,7 +134,7 @@ export const createCommentAction = async (
   }
 
   revalidatePath(`/feedback/${feedbackId}`);
-  return ok({ commentId: result.data.commentId });
+  return ok(undefined);
 };
 
 /**
@@ -170,24 +193,66 @@ export const updateStatusAction = async (
   return ok(undefined);
 };
 
+/** 応答が届かずに送り直した削除のうち、もう投稿が無く、前の削除が済んでいるもの */
+const isAlreadyDeleted = async (feedbackId: string, isResend: boolean) => {
+  if (!isResend) return false;
+  const saved = await getSavedFeedback(feedbackId);
+  return saved.success && isNil(saved.data);
+};
+
 /**
- * フィードバックを削除する（投稿者本人 & ステータス NEW のみ）
+ * フィードバックを削除する（投稿者本人 & ステータス NEW のみ）。
+ * 応答が届かずに送り直したとき（isResend）は、もう無ければ前の削除が済んでいるので成功とする。
  */
 export const deleteFeedbackAction = async (
   feedbackId: string,
-): Promise<Result<void>> => {
+  isResend: boolean,
+): Promise<Result<void, SaveFailure>> => {
   if (!isValidUlid(feedbackId)) {
-    return err(new Error('無効なフィードバックIDです'));
+    return err({ message: '無効なフィードバックIDです' });
   }
 
   const viewer = await getCurrentUserId();
-  if (!viewer.success) return err(new Error(viewer.error.message));
+  if (!viewer.success) return viewer;
 
   const result = await deleteFeedback(feedbackId, viewer.data);
 
-  if (!result.success) {
-    logger.error`フィードバック削除失敗: ${result.error}`;
-    return err(result.error);
+  if (!result.success && !(await isAlreadyDeleted(feedbackId, isResend))) {
+    logger.error`フィードバック削除失敗（feedbackId: ${feedbackId}）: ${result.error}`;
+    return err(toActionFailure(result.error, DELETE_FAILED_MESSAGE));
+  }
+
+  revalidatePath('/feedback');
+  return ok(undefined);
+};
+
+/**
+ * 運営がフィードバックを理由とともに削除する（状態と投稿者を問わない）。
+ * 送り直したとき（isResend）の扱いは deleteFeedbackAction と同じ。
+ */
+export const deleteFeedbackAsModeratorAction = async (
+  feedbackId: string,
+  reason: string,
+  isResend: boolean,
+): Promise<Result<void, SaveFailure>> => {
+  if (!isValidUlid(feedbackId)) {
+    return err({ message: '無効なフィードバックIDです' });
+  }
+
+  const viewer = await getFeedbackViewer();
+  if (!viewer.success) return viewer;
+  if (!viewer.data.isModerator) return err({ message: '管理者権限が必要です' });
+
+  const parsed = deletionReasonSchema.safeParse({ reason });
+  if (!parsed.success) return err({ message: '削除の理由が正しくありません' });
+
+  const result = await deleteFeedbackAsModerator(
+    feedbackId,
+    parsed.data.reason,
+  );
+  if (!result.success && !(await isAlreadyDeleted(feedbackId, isResend))) {
+    logger.error`運営によるフィードバック削除失敗（feedbackId: ${feedbackId}）: ${result.error}`;
+    return err(toActionFailure(result.error, DELETE_FAILED_MESSAGE));
   }
 
   revalidatePath('/feedback');

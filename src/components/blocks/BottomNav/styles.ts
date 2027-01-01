@@ -12,13 +12,14 @@ export const navWrapper = css({
   gap: '2',
   // 文字を入力している間（キーボードが開いている間）は、下へ滑らせながら消す。
   // キーボードの上に高さを縮める端末（interactive-widget=resizes-content）では、入力欄とキーボードの間に挟まるため。
+  // ダイアログの中の入力欄では消さない。幕の後ろにあって挟まらず、消すと、閉じたときに丸いボタンへフォーカスを戻せない。
   // 戻すときは少し待ってから出す。入力欄から下のボタンを押した瞬間にナビが戻ると、指を離す位置がナビに変わり、ボタンが押されない
   transitionProperty: '[opacity, transform, visibility]',
   transitionDuration: 'normal',
   transitionTimingFunction: 'standardOut',
   transitionDelay: 'fast',
   // biome-ignore lint/plugin: 枠ではなく、文字を入力している間かどうかの判定に使う
-  'body:has(:is(input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file], [readonly]), textarea:not([readonly]), [contenteditable=true]):focus) &':
+  'body:has(:is(input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file], [readonly]), textarea:not([readonly]), [contenteditable=true]):focus:not([aria-modal=true] *)) &':
     {
       visibility: 'hidden',
       // biome-ignore lint/plugin: 隠すときは透明にする（不透明度のトークンは中間の段しか無い）

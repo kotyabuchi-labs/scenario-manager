@@ -1,9 +1,10 @@
 import { ArrowLeft, CaretRight, Plus } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { isNil } from 'ramda';
 
 import { TEMPLATE_LIMIT_MESSAGE } from '../messages';
 import { newTemplateHref, savedTemplateHref } from '../searchParams';
-import { summarizeTemplate } from './channelLabels';
+import { ImportTemplate } from './ImportTemplate';
 import * as styles from './styles';
 
 import { Badge } from '@/components/elements/badge';
@@ -13,14 +14,17 @@ import {
   channelTemplatePresetIdSchema,
 } from '@/lib/channelTemplates/presets';
 import { MAX_TEMPLATES_PER_USER } from '@/lib/channelTemplates/schema';
+import { summarizeTemplate } from '@/lib/channelTemplates/templateChoices';
 
 import type { Ref } from 'react';
-import type { SavedChannelTemplate } from '../interface';
+import type { OpenedShareLink, SavedChannelTemplate } from '../interface';
 
 type TemplateListProps = {
   templates: SavedChannelTemplate[];
   /** 編集の欄に出しているテンプレート */
   currentId: string | undefined;
+  shareLink: OpenedShareLink | null;
+  onImported: (templateId: string) => void;
   headingRef?: Ref<HTMLHeadingElement>;
 };
 
@@ -28,6 +32,8 @@ type TemplateListProps = {
 export const TemplateList = ({
   templates,
   currentId,
+  shareLink,
+  onImported,
   headingRef,
 }: TemplateListProps) => {
   const isLimitReached = templates.length >= MAX_TEMPLATES_PER_USER;
@@ -71,6 +77,11 @@ export const TemplateList = ({
                       {summarizeTemplate(template)}
                     </span>
                   </span>
+                  {isNil(template.shareId) ? null : (
+                    <Badge size="xs" variant="success">
+                      共有中
+                    </Badge>
+                  )}
                   <span className={styles.list_itemArrow}>
                     <CaretRight size={16} aria-hidden="true" />
                   </span>
@@ -83,22 +94,28 @@ export const TemplateList = ({
         <p className={styles.list_empty}>自分のテンプレートはまだありません</p>
       )}
 
-      {isLimitReached ? (
-        <p className={`${styles.list_limit} ${styles.list_new}`}>
-          {TEMPLATE_LIMIT_MESSAGE}
-        </p>
-      ) : (
-        <LinkButton
-          href={newTemplateHref('blank')}
-          className={`${styles.list_new} ${styles.touchButton}`}
-          size="sm"
-          variant="subtle"
-          status="secondary"
-        >
-          <Plus aria-hidden="true" />
-          新しいテンプレートを作る
-        </LinkButton>
-      )}
+      <div className={styles.list_new}>
+        {isLimitReached ? (
+          <p className={styles.list_limit}>{TEMPLATE_LIMIT_MESSAGE}</p>
+        ) : (
+          <LinkButton
+            href={newTemplateHref('blank')}
+            className={styles.touchButton}
+            size="sm"
+            variant="subtle"
+            status="secondary"
+          >
+            <Plus aria-hidden="true" />
+            新しいテンプレートを作る
+          </LinkButton>
+        )}
+        <ImportTemplate
+          key={shareLink?.input}
+          shareLink={shareLink}
+          isLimitReached={isLimitReached}
+          onImported={onImported}
+        />
+      </div>
 
       <h2 id="preset-templates" className={styles.list_groupTitle}>
         既定のテンプレート

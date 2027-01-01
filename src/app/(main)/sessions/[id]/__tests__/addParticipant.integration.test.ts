@@ -119,7 +119,7 @@ describe.sequential('参加者を直接加える規則', () => {
               { type: 'PLAYER', seats: 1 },
               { type: 'SPECTATOR', seats: 0 },
             ] as const) {
-              const { sessionId, read } = sessionReader(fixture, type);
+              const { sessionId, read, as } = sessionReader(fixture, type);
               const initial = await read();
               vi.mocked(revalidatePath).mockClear();
               expect(
@@ -129,7 +129,8 @@ describe.sequential('参加者を直接加える規則', () => {
                 sessionRevalidationCalls(sessionId),
               );
 
-              const { session, participants } = await read();
+              const added = await read();
+              const { session, participants } = added;
               expect(session).toEqual({
                 ...initial.session,
                 remaining_seat_count:
@@ -148,6 +149,17 @@ describe.sequential('参加者を直接加える規則', () => {
                   approved_at: expect.any(String),
                 }),
               ]);
+              // 応答が届かずに送り直したときは、済んだことを成功として返し、何も変えない
+              expect(
+                await as(variant, () =>
+                  addParticipantAction(
+                    sessionId,
+                    { userId, participantType: type },
+                    true,
+                  ),
+                ),
+              ).toEqual({ success: true, data: undefined });
+              expect(await read()).toEqual(added);
               expect(await noticesOf(fixture, type, 'outsider')).toEqual([
                 expect.objectContaining({ type: 'PARTICIPANT_ADDED' }),
               ]);

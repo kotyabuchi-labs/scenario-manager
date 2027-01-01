@@ -61,10 +61,7 @@ describe('新規登録と登録済みの人への DM 通知の確認', () => {
     mockVisibleClientRects();
     vi.mocked(registerUser).mockReset();
     vi.mocked(answerDiscordDm).mockReset();
-    vi.mocked(registerUser).mockResolvedValue({
-      success: true,
-      userId: 'user-1',
-    });
+    vi.mocked(registerUser).mockResolvedValue(ok('user-1'));
     vi.mocked(answerDiscordDm).mockResolvedValue(ok(undefined));
   });
 
@@ -144,10 +141,7 @@ describe('新規登録と登録済みの人への DM 通知の確認', () => {
     '回答を保存できなかったことを、読み上げられる警告で知らせる',
     { meta: { criteria: ['auth.a11y.dm-error'] } },
     async () => {
-      vi.mocked(registerUser).mockResolvedValue({
-        success: false,
-        error: '保存の失敗',
-      });
+      vi.mocked(registerUser).mockResolvedValue(err({ message: '保存の失敗' }));
       vi.mocked(answerDiscordDm).mockResolvedValue(
         err({ reason: 'failed', message: '保存の失敗' }),
       );

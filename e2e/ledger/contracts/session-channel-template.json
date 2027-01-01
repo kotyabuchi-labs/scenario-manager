@@ -1,0 +1,492 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#updateSessionChannelTemplateAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "主催者（作成者と GM）が選んだ構成が残り、標準に戻すこともできる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "Cookie から解決した主催者だけが変えられる。匿名はログイン要求、参加者と部外者は権限なしで拒否し、構成は変わらない。ほかの人のテンプレートは、主催者でも選べない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "消えたテンプレートと、チャンネルを作成済みのセッションの変更は、理由を示して拒否し、構成は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:set_session_channel_template",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "主催者の JWT で構成が置き換わり、標準を選ぶと行が消える。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "主催者の JWT だけが実行できる。匿名・参加者・部外者は 42501、ほかの人のテンプレートは消えたものと同じ PT404 になる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "構成の表は、主催者でも直接の読み書きが権限エラーになり、主催者かを確かめない内側の関数も呼べない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "自分のテンプレートに無い ID は PT404、チャンネルを作成済みなら PT409 になり、構成は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "atomicity",
+        "reason": "書き換えるのはセッションにつき1行だけで、途中の状態が残らない",
+        "reference": "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+      }
+    ]
+  },
+  {
+    "target": "rpc:get_session_channel_template",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "主催者には選ばれている構成の名前と、自分のものでなければ作った人の名前が1行で返る。テンプレートが消えると標準が返り、参加者と部外者には0行が返る。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと 42501 で拒否される。テンプレートの中身は、主催者にも返らない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:count_channel_template_sessions",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "自分のテンプレートごとに、選んでいるセッションの数が返る。終了・中止したセッションと、チャンネルを作成済みのセッションは数えない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "ほかの人のテンプレートの件数は、同じセッションの主催者にも返らない。未ログインで呼ぶと 42501 で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-template.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

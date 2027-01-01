@@ -1,6 +1,9 @@
 export const INVALID_SESSION_ID_MESSAGE = '無効なセッションIDです';
-/** 保存できなかったときの文。応答が返らないときは画面側でも使う。 */
+/** 保存できなかったときの文 */
 export const BASIC_INFO_FAILED_MESSAGE = '基本情報を保存できませんでした';
+/** 編集しているあいだに、ほかの人が先に保存していたとき */
+export const BASIC_INFO_CONFLICT_MESSAGE =
+  'ほかの人が先に編集したため、基本情報を保存できませんでした';
 export const MEMO_FAILED_MESSAGE = 'GMメモを保存できませんでした';
 export const CHARACTER_SHEET_FAILED_MESSAGE = 'キャラシを保存できませんでした';
 export const ADD_PARTICIPANT_FAILED_MESSAGE = '参加者を追加できませんでした';
@@ -15,6 +18,15 @@ export const PLAYER_SLOTS_CONFLICT_MESSAGE =
 /** 開いているあいだに、セッションが終わったか、プレイヤーが参加をやめたとき */
 export const PLAYER_SLOTS_DENIED_MESSAGE =
   'セッションの状態か参加者が変わったため、PC番号を保存できませんでした';
+export const CHANNEL_TEMPLATE_FAILED_MESSAGE =
+  'チャンネル構成を変更できませんでした';
+/** 開いているあいだに、Discord でチャンネルが作られたとき */
+export const CHANNELS_CREATED_MESSAGE =
+  'チャンネルが作成済みのため、構成を変更できません';
+export const CHANNELS_NOT_DELETED_MESSAGE = 'チャンネルを削除できませんでした';
+/** 頼み直しても返事が届かず、頼めたか分からないとき */
+export const CHANNEL_DELETION_UNCONFIRMED_MESSAGE =
+  'サーバーに接続できず、チャンネルを削除できたか確認できませんでした';
 export const RESCHEDULE_FAILED_MESSAGE = '日程の再調整を始められませんでした';
 export const APPLICATION_FAILED_MESSAGE = '参加を申請できませんでした';
 

@@ -1,18 +1,26 @@
 import { isNil, isNotNil, sum } from 'ramda';
 
 import { REVIEW_PAGE_SIZE } from './interface';
-import { REVIEW_ALREADY_POSTED_MESSAGE } from './messages';
+import {
+  REVIEW_ALREADY_POSTED_MESSAGE,
+  VIDEO_ALREADY_REGISTERED_MESSAGE,
+} from './messages';
 
-import { ParticipantStatuses } from '@/db/enum';
-import { userFacingError } from '@/lib/actionFailure';
+import { ParticipantStatuses, SessionPhases } from '@/db/enum';
+import { isUniqueViolation } from '@/db/helpers';
+import { idTakenError, userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { getReviewRole } from '@/lib/reviewRole';
-import { toSessionSchedule } from '@/lib/sessionSchedule';
+import {
+  compareSessionSchedules,
+  getFirstSessionSchedule,
+} from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
+  RegistrableSession,
   ReviewCursor,
   ReviewPage,
   ReviewSortOption,
@@ -20,14 +28,18 @@ import type {
   SessionWithKeeper,
   UserPreference,
   UserReview,
+  VideoLink,
   VideoLinkWithSession,
 } from './interface';
-import type { ReviewFormValues } from './schema';
+import type { ReviewFormValues, VideoFormValues } from './schema';
 
 const logger = getAppLogger(['app', 'scenarios']);
 
+type CreateVideoInput = VideoFormValues &
+  Pick<VideoLink, 'videoLinkId' | 'scenarioId' | 'createdById'>;
+
 type CreateReviewInput = ReviewFormValues &
-  Pick<UserReview, 'userReviewId' | 'scenarioId'> & {
+  Pick<UserReview, 'userReviewId' | 'scenarioId' | 'userId'> & {
     sessionId?: string | undefined;
     isPlayedMarked: boolean;
   };
@@ -269,11 +281,10 @@ export const getScenarioSessions = async (
               ).length
             : Math.max(0, maxCount - session.remaining_seat_count),
         maxParticipantCount: maxCount === 0 ? null : maxCount,
-        schedule:
-          toSessionSchedule(
-            [],
-            session.schedule_date ?? session.scheduled_at,
-          )[0] ?? null,
+        schedule: getFirstSessionSchedule(
+          [],
+          session.schedule_date ?? session.scheduled_at,
+        ),
       };
     });
 
@@ -311,6 +322,48 @@ export const getScenarioVideoLinks = async (
         (v) =>
           camelCaseKeys(v as Record<string, unknown>) as VideoLinkWithSession,
       ),
+    );
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/** 利用者が主催者・GM・確定した参加者（観戦者を含む）だった、このシナリオの完了したセッションを、開催日の新しい順に取得する。 */
+export const getRegistrableSessions = async (
+  scenarioId: string,
+  userId: string,
+): Promise<Result<RegistrableSession[]>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('game_sessions')
+      .select(
+        'game_session_id, session_name, schedule_date, scheduled_at, viewer:session_participants(user_id)',
+      )
+      .eq('scenario_id', scenarioId)
+      .eq('session_phase', SessionPhases.COMPLETED.value)
+      .eq('viewer.user_id', userId)
+      .eq('viewer.participant_status', ParticipantStatuses.CONFIRMED.value)
+      .or(`manager_ids.cs.{${userId}},viewer.not.is.null`)
+      .order('game_session_id', { ascending: false });
+    if (!isNil(error)) return err(new Error(error.message));
+
+    return ok(
+      (data ?? [])
+        .map((session) => ({
+          gameSessionId: session.game_session_id,
+          sessionName: session.session_name,
+          schedule: getFirstSessionSchedule(
+            [],
+            session.schedule_date ?? session.scheduled_at,
+          ),
+        }))
+        .sort((left, right) => {
+          // 開催日の分からないセッションは最後に並べる
+          if (isNil(left.schedule) || isNil(right.schedule))
+            return Number(isNil(left.schedule)) - Number(isNil(right.schedule));
+          return compareSessionSchedules(right.schedule, left.schedule);
+        }),
     );
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -381,14 +434,12 @@ export const getUserScenarioPreference = async (
   }
 };
 
-/**
- * 指定されたお気に入り状態を保存する。
- */
-export const setFavorite = async (
+/** お気に入りかプレイ済みを、指定された状態で保存する。ほかの記録は変えない。 */
+const savePreference = async (
   scenarioId: string,
   userId: string,
-  isFavorite: boolean,
-): Promise<Result<boolean>> => {
+  preference: { is_like: boolean } | { is_played: boolean },
+): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
 
@@ -398,86 +449,55 @@ export const setFavorite = async (
         {
           scenario_id: scenarioId,
           user_id: userId,
-          is_like: isFavorite,
+          is_like: false,
           is_played: false,
           is_watched: false,
           can_keeper: false,
           had_scenario: false,
+          ...preference,
         },
         { onConflict: 'scenario_id,user_id', ignoreDuplicates: true },
       )
       .select('scenario_id');
 
     if (insertError) return err(new Error(insertError.message));
-    if (inserted?.length) return ok(isFavorite);
+    if (inserted?.length) return ok(undefined);
 
-    // 既存レコードでは他の設定を保持するため、お気に入りだけを更新する。
+    // 既存レコードでは他の設定を保持するため、指定された項目だけを更新する。
     const { error } = await supabase
       .from('user_scenario_preferences')
-      .update({ is_like: isFavorite })
+      .update(preference)
       .eq('scenario_id', scenarioId)
       .eq('user_id', userId);
 
-    return error ? err(new Error(error.message)) : ok(isFavorite);
+    return error ? err(new Error(error.message)) : ok(undefined);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };
 
 /**
- * プレイ済み状態をトグルする
+ * 指定されたお気に入り状態を保存する。
  */
-export const togglePlayed = async (
+export const setFavorite = (
   scenarioId: string,
   userId: string,
-): Promise<Result<boolean>> => {
-  try {
-    const supabase = await createDbClient();
+  isFavorite: boolean,
+) => savePreference(scenarioId, userId, { is_like: isFavorite });
 
-    const { data: existing, error: readError } = await supabase
-      .from('user_scenario_preferences')
-      .select('is_played')
-      .eq('scenario_id', scenarioId)
-      .eq('user_id', userId)
-      .maybeSingle();
+/** プレイ済み状態を保存する。 */
+export const setPlayed = (
+  scenarioId: string,
+  userId: string,
+  isPlayed: boolean,
+) => savePreference(scenarioId, userId, { is_played: isPlayed });
 
-    if (readError) {
-      return err(new Error(readError.message));
-    }
-
-    if (isNil(existing)) {
-      const { error } = await supabase
-        .from('user_scenario_preferences')
-        .insert({
-          scenario_id: scenarioId,
-          user_id: userId,
-          is_like: false,
-          is_played: true,
-          is_watched: false,
-          can_keeper: false,
-          had_scenario: false,
-        });
-      return error ? err(new Error(error.message)) : ok(true);
-    }
-
-    const newValue = !existing.is_played;
-    const { error } = await supabase
-      .from('user_scenario_preferences')
-      .update({ is_played: newValue })
-      .eq('scenario_id', scenarioId)
-      .eq('user_id', userId);
-
-    return error ? err(new Error(error.message)) : ok(newValue);
-  } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
-  }
-};
-
-/** 投稿済みの利用者がもう一度投稿したときに、Postgres が返すコード */
-const UNIQUE_VIOLATION = '23505';
-
-/** 操作した利用者のレビューを投稿する。isPlayedMarked なら、プレイ済みも1つの処理で保存する。 */
+/**
+ * 操作した利用者のレビューを投稿する。isPlayedMarked なら、プレイ済みも1つの処理で保存する。
+ * 同じ ID のレビューが既に本人のものとしてあれば、応答が届かずに送り直したものなので、その内容に合わせる。
+ */
 export const createReview = async ({
+  userId,
   userReviewId,
   scenarioId,
   sessionId,
@@ -498,11 +518,34 @@ export const createReview = async ({
       ...(isNil(spoilerComment) ? {} : { p_spoiler_comment: spoilerComment }),
     });
     if (isNil(error)) return ok(undefined);
-    return err(
-      error.code === UNIQUE_VIOLATION
-        ? userFacingError(REVIEW_ALREADY_POSTED_MESSAGE)
-        : new Error(error.message),
+    const isIdTaken = isUniqueViolation(error, 'user_reviews_pkey');
+    const isAlreadyPosted = isUniqueViolation(
+      error,
+      'user_reviews_scenario_id_user_id_unique',
     );
+    if (!isIdTaken && !isAlreadyPosted) return err(new Error(error.message));
+
+    const { data: sent, error: sentError } = await supabase
+      .from('user_reviews')
+      .update({
+        rating,
+        open_comment: openComment,
+        spoiler_comment: spoilerComment,
+      })
+      .eq('user_review_id', userReviewId)
+      .eq('scenario_id', scenarioId)
+      .eq('user_id', userId)
+      .select('user_review_id');
+    if (!isNil(sentError)) return err(new Error(sentError.message));
+    if (!sent?.length) {
+      return err(
+        isIdTaken
+          ? idTakenError()
+          : userFacingError(REVIEW_ALREADY_POSTED_MESSAGE),
+      );
+    }
+    if (!isPlayedMarked) return ok(undefined);
+    return await savePreference(scenarioId, userId, { is_played: true });
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
   }
@@ -566,6 +609,76 @@ export const deleteReview = async (
       return err(new Error(error.message));
     }
 
+    return ok((data ?? []).length > 0);
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/** プレイ動画を登録する。登録できる人とセッションは、RLS が確かめる。 */
+export const createVideo = async ({
+  videoLinkId,
+  scenarioId,
+  sessionId,
+  createdById,
+  videoUrl,
+  title,
+  spoiler,
+}: CreateVideoInput): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { error } = await supabase.from('video_links').insert({
+      video_link_id: videoLinkId,
+      scenario_id: scenarioId,
+      session_id: sessionId,
+      created_by_id: createdById,
+      video_url: videoUrl,
+      title,
+      spoiler,
+    });
+    if (isNil(error)) return ok(undefined);
+    const isIdTaken = isUniqueViolation(error, 'video_links_pkey');
+    const isAlreadyRegistered = isUniqueViolation(
+      error,
+      'video_links_video_url_unique',
+    );
+    if (!isIdTaken && !isAlreadyRegistered) {
+      return err(new Error(error.message));
+    }
+
+    const { data: sent, error: sentError } = await supabase
+      .from('video_links')
+      .select('video_link_id')
+      .eq('video_link_id', videoLinkId)
+      .eq('scenario_id', scenarioId)
+      .eq('created_by_id', createdById)
+      .maybeSingle();
+    if (!isNil(sentError)) return err(new Error(sentError.message));
+    if (!isNil(sent)) return ok(undefined);
+    return err(
+      isIdTaken
+        ? idTakenError()
+        : userFacingError(VIDEO_ALREADY_REGISTERED_MESSAGE),
+    );
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/** 利用者が登録した動画を削除し、削除したかを返す。 */
+export const deleteVideo = async (
+  videoLinkId: string,
+  userId: string,
+): Promise<Result<boolean>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('video_links')
+      .delete()
+      .eq('video_link_id', videoLinkId)
+      .eq('created_by_id', userId)
+      .select('video_link_id');
+    if (!isNil(error)) return err(new Error(error.message));
     return ok((data ?? []).length > 0);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));

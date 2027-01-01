@@ -47,6 +47,9 @@ vi.mock('../../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../adapter')>()),
   getAllSystems: vi.fn(),
 }));
+vi.mock('../channelTemplateViewModel', () => ({
+  loadChannelTemplateView: vi.fn(),
+}));
 vi.mock('../schedule/availability/adapter', () => ({
   hasUserAvailabilitySubmission: vi.fn(),
 }));
@@ -59,7 +62,7 @@ vi.mock('@/app/(main)/sessions/new/actions', () => ({
 // ダイアログを何度も開いて入力するため、並列実行の負荷で既定の 5 秒を超えることがある。
 vi.setConfig({ testTimeout: 15_000 });
 
-const FAILED = '保存できませんでした。時間をおいて再度お試しください';
+const FAILED = '保存できませんでした';
 const failed = () => err({ message: FAILED });
 const id = mockSession.gameSessionId;
 
@@ -153,6 +156,7 @@ describe('基本情報の編集', () => {
         id,
         mockSession.updatedAt,
         expect.objectContaining(changed),
+        false,
       );
 
       await detail.refresh(changed);
@@ -294,9 +298,9 @@ describe('基本情報の編集', () => {
     async () => {
       const user = userEvent.setup();
       for (const reason of [
-        '時間をおいて再度お試しください',
-        '利用者を確認できませんでした。時間をおいて再度お試しください',
-        'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+        '',
+        '。利用者を確認できませんでした',
+        '。はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
       ]) {
         vi.mocked(searchScenariosForSessionAction)
           .mockReset()
@@ -311,7 +315,7 @@ describe('基本情報の編集', () => {
         expect(await search.findByRole('radio', candidate)).toBeVisible();
 
         vi.mocked(searchScenariosForSessionAction).mockResolvedValueOnce(
-          err({ message: `シナリオを検索できませんでした。${reason}` }),
+          err({ message: `シナリオを検索できませんでした${reason}` }),
         );
         const nameInput = search.getByRole('searchbox', {
           name: 'シナリオ名で検索',
@@ -324,7 +328,7 @@ describe('基本情報の編集', () => {
           { timeout: 5_000 },
         );
         expect(alert).toHaveTextContent(
-          `シナリオを検索できませんでした。${reason}再試行`,
+          `シナリオを検索できませんでした${reason}再試行`,
         );
         expect(search.queryByRole('radio')).toBeNull();
         expect(search.queryByText(/見つかりません/)).toBeNull();
@@ -593,13 +597,14 @@ describe('会場・ツールのリンクの編集', () => {
           expect(upsertLinkAction).toHaveBeenLastCalledWith(
             id,
             expect.objectContaining({ linkType: value, url, label }),
+            expect.any(String),
           ),
         );
         expect(linkNames()).toEqual(['本番の部屋', label || type]);
 
         const added = { ...link, linkId: 'new', linkType: value, url, label };
         await detail.refresh({ links: [link, added] });
-        await save.respond(ok(added));
+        await save.respond(ok(undefined));
         await waitFor(() => expect(dialog).not.toBeInTheDocument());
         expect(linkNames()).toEqual(['本番の部屋', label || type]);
       }
@@ -623,10 +628,14 @@ describe('会場・ツールのリンクの編集', () => {
       await fill(user, dialog, saved);
       await user.click(within(dialog).getByRole('button', { name: '更新' }));
       await waitFor(() =>
-        expect(upsertLinkAction).toHaveBeenCalledExactlyOnceWith(id, {
-          linkId: link.linkId,
-          ...saved,
-        }),
+        expect(upsertLinkAction).toHaveBeenCalledExactlyOnceWith(
+          id,
+          {
+            linkId: link.linkId,
+            ...saved,
+          },
+          null,
+        ),
       );
       expect(linkNames()).toEqual(['予備の部屋']);
       expect(
@@ -635,7 +644,7 @@ describe('会場・ツールのリンクの編集', () => {
       expect(tools().getByText('その他 ・ example.com')).toBeInTheDocument();
 
       await detail.refresh({ links: [{ ...link, ...saved }] });
-      await save.respond(ok({ ...link, ...saved }));
+      await save.respond(ok(undefined));
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
       expect(linkNames()).toEqual(['予備の部屋']);
     },

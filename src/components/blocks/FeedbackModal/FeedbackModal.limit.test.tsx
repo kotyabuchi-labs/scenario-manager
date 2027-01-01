@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ulid } from 'ulid';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createFeedbackAction } from './actions';
@@ -29,7 +30,7 @@ const postElsewhere = (title: string) => {
   formData.set('category', FeedbackCategories.BUG.value);
   formData.set('title', title);
   formData.set('description', '本文');
-  return createFeedbackAction(formData, null);
+  return createFeedbackAction(formData, null, ulid());
 };
 
 const openDialog = async () => {
@@ -57,7 +58,7 @@ describe('ダイアログを開いたあとの投稿の上限', () => {
 
   it(
     '開いたあとに上限に達すると、入力を保ったまま理由を表示する',
-    { meta: { criteria: ['feedback.error.post-limit-on-submit'] } },
+    { meta: { criteria: ['feedback.error.post-limit-submit-until'] } },
     async () => {
       seedFeedbackDb({ posts: [], viewer: VIEWER });
       const user = userEvent.setup();
@@ -72,7 +73,7 @@ describe('ダイアログを開いたあとの投稿の上限', () => {
 
       expect(
         await dialog.findByText(
-          '1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。',
+          'フィードバックを送れるのは1日10件までです。明日また送れます。',
         ),
       ).toBeVisible();
       expect(title).toHaveValue('11件目の題名');

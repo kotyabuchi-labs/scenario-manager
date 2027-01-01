@@ -4,6 +4,7 @@ import { useId, useMemo, useRef } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { WarningCircle } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import { createConfirmDialogSchema } from './schema';
 import * as styles from './styles';
@@ -30,12 +31,21 @@ type ConfirmDialogBaseProps = {
   children?: ReactNode;
   mobileSheet?: boolean;
   onExitComplete?: () => void;
+  /** children に先に書いてもらう欄があるとき、開いた直後にそこへ移す */
+  initialFocus?: () => HTMLElement | null;
+  /** 閉じたあとにフォーカスを移す要素。渡さなければ、開く前にフォーカスがあった要素に戻す */
+  finalFocus?: () => HTMLElement | null;
 };
 
 type ConfirmDialogProps = ConfirmDialogBaseProps &
   (
     | { tone: 'positive' | 'negative' }
-    | { tone: 'critical'; warning: ReactNode; confirmText: string }
+    | {
+        tone: 'critical';
+        /** 取り消せないことに加えて伝えること。無ければ書かない */
+        warning?: ReactNode;
+        confirmText: string;
+      }
   );
 
 /** 操作の確認。critical では指定の言葉が入力されるまで実行できない。 */
@@ -54,12 +64,15 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
     children,
     mobileSheet = false,
     onExitComplete,
+    initialFocus,
+    finalFocus,
     tone,
   } = props;
 
   const formId = useId();
   const inputId = `${formId}-typed`;
   const labelId = `${formId}-label`;
+  const warningId = `${formId}-warning`;
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const isCritical = tone === 'critical';
@@ -96,6 +109,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
       onOpenChange={onOpenChange}
       dismissible={!isPending}
       onExitComplete={handleExitComplete}
+      {...(isNil(finalFocus) ? {} : { finalFocus })}
       title={title}
       description={description}
       alert={error}
@@ -103,6 +117,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
       showCloseButton={false}
       closeOnInteractOutside={false}
       initialFocus={() => {
+        if (!isNil(initialFocus)) return initialFocus();
         if (isCritical) return inputRef.current;
         return isPending ? null : cancelRef.current;
       }}
@@ -132,7 +147,11 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
       }
     >
       {isCritical ? (
-        <div className={styles.confirmDialog_warning} role="note">
+        <div
+          id={warningId}
+          className={styles.confirmDialog_warning}
+          role="note"
+        >
           <WarningCircle
             size={16}
             className={styles.confirmDialog_warningIcon}
@@ -140,7 +159,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
           />
           <div className={styles.confirmDialog_warningBody}>
             <strong>この操作は取り消せません。</strong>
-            <div>{props.warning}</div>
+            {isNil(props.warning) ? null : <div>{props.warning}</div>}
           </div>
         </div>
       ) : null}
@@ -165,6 +184,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
               field.ref(node);
             }}
             id={inputId}
+            aria-describedby={warningId}
             type="text"
             autoComplete="off"
             placeholder={confirmText}

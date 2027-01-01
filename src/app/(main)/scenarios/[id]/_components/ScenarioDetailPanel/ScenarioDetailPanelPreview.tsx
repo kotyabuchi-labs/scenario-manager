@@ -5,6 +5,7 @@ import { tags } from '../../../_components/ScenarioListPanel/fixtures';
 import { pickNextSession, sortRelatedSessions } from '../../relatedSessions';
 import { getScenarioDetailSections } from '../../sections';
 import {
+  registrableSessionFixtures,
   reviewFixtures,
   reviewPageOf,
   scenarioFixture,
@@ -56,6 +57,7 @@ export const detailStoryArgs = {
       videoLinkId: 'v2',
       scenarioId: scenario.scenarioId,
       videoUrl: 'https://www.nicovideo.jp/watch/sm9',
+      title: '【CoC】深海より還る声 後編',
       spoiler: false,
       user: { userId: 'u3', userName: 'ren', nickname: 'レン' },
     },
@@ -67,12 +69,12 @@ export const detailStoryArgs = {
   isFavorite: false,
   isPlayed: false,
   hasOwnReview: false,
+  registrableSessions: registrableSessionFixtures,
   onSetFavorite: async (): ReturnType<
     ScenarioDetailPanelProps['onSetFavorite']
   > => ok(undefined),
-  onTogglePlayed: async (): ReturnType<
-    ScenarioDetailPanelProps['onTogglePlayed']
-  > => ok(undefined),
+  onSetPlayed: async (): ReturnType<ScenarioDetailPanelProps['onSetPlayed']> =>
+    ok(undefined),
 } satisfies ScenarioDetailPanelProps;
 
 export const detailStoryVariants = {
@@ -92,7 +94,7 @@ export const detailStoryVariants = {
         ),
     },
   },
-  loggedOut: { isLoggedIn: false },
+  loggedOut: { isLoggedIn: false, registrableSessions: [] },
   editable: { canEdit: true },
   /** シナリオのほかは、どれも読み込めなかった状態 */
   loadFailed: {
@@ -135,10 +137,10 @@ export const ScenarioDetailPanelPreview = (args: ScenarioDetailPanelProps) => {
         if (result.success) setFavoriteOverride(nextValue);
         return result;
       }}
-      onTogglePlayed={async () => {
-        const result = await args.onTogglePlayed();
-        if (result.success) setPlayedOverride(!isPlayed);
-        return result;
+      onSetPlayed={async (nextValue) => {
+        // プレイ済みの失敗は ScenarioDetailActions の Story で見せるので、ここでは常に成功させる
+        setPlayedOverride(nextValue);
+        return ok(undefined);
       }}
     />
   );

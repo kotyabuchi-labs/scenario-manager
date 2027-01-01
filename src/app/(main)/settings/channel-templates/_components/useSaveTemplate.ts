@@ -1,27 +1,25 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
-import { isNil } from 'ramda';
+import { equals, isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { z } from 'zod';
 
 import { saveChannelTemplateAction } from '../actions';
+import { TEMPLATE_SAVE_FAILED_MESSAGE } from '../messages';
+import { describeFailure } from './describeFailure';
 
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { channelTemplateSchema } from '@/lib/channelTemplates/schema';
-import {
-  isLoginExpired,
-  saveFailureMessage,
-  UNKNOWN_SAVE_OUTCOME,
-} from '@/lib/saveFailureMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
+import { sendNewRow } from '@/lib/sendNewRow';
 
 import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
 import type { SavedChannelTemplate, TemplateSource } from '../interface';
 import type { TemplateTarget } from '../schema';
-
-const SAVE_FAILED_SUMMARY = 'テンプレートを保存できませんでした';
 
 type SaveFeedback =
   | { status: 'saved' }
@@ -55,6 +53,8 @@ export const useSaveTemplate = (
         { templateId: ulid(), updatedAt: null }
       : { templateId: editing.templateId, updatedAt: editing.updatedAt },
   );
+  /** 送ったのに結果が分からなかった内容。保存できていたら、次の保存はその続きとして扱う */
+  const unconfirmed = useRef<ChannelTemplate[]>([]);
   const { keepDraftForLogin, removeDraft } = useFormDraft({
     name: `channel-template:${typeof editing === 'string' ? editing : editing.templateId}`,
     parse: parseDraft,
@@ -69,41 +69,56 @@ export const useSaveTemplate = (
     reset(values, { keepDefaultValues: true, keepSubmitCount: true });
     startTransition(async () => {
       setFeedback(null);
-      try {
-        const result = await saveChannelTemplateAction(target, values);
-        if (result.success) {
-          removeDraft();
-          // 保存を待つ間に続けて直した内容は、未保存の変更として残す。変更の有無は、2回目の reset が比べ直す
-          reset(values, { keepValues: true });
-          reset((current) => current, { keepDefaultValues: true });
-          setTarget({
-            templateId: target.templateId,
-            updatedAt: result.data.updatedAt,
-          });
-          setFeedback({ status: 'saved' });
-          if (isNil(target.updatedAt)) onCreated(target.templateId);
-        } else if (isLoginExpired(result.error)) {
-          keepDraftForLogin(SAVE_FAILED_SUMMARY, {
-            template: values,
-            updatedAt: target.updatedAt,
-          });
-        } else if (result.error.latest !== undefined) {
-          setFeedback({
-            status: 'conflict',
-            message: result.error.message,
-            latest: result.error.latest,
-          });
-        } else {
-          setFeedback({
-            status: 'failed',
-            message:
-              'reason' in result.error
-                ? saveFailureMessage(SAVE_FAILED_SUMMARY, result.error)
-                : result.error.message,
-          });
-        }
-      } catch {
-        setFeedback({ status: 'failed', message: UNKNOWN_SAVE_OUTCOME });
+      const send = (sent: TemplateTarget) =>
+        confirmRepeatableSave(() => saveChannelTemplateAction(sent, values));
+      const { id: templateId, result } = await sendNewRow(
+        target.templateId,
+        async (id) => {
+          const answer = await send({ ...target, templateId: id });
+          const latest =
+            isNil(answer) || answer.success ? null : answer.error.latest;
+          const isOwnSave =
+            !isNil(latest) &&
+            unconfirmed.current.some((sent) =>
+              equals(sent, { name: latest.name, channels: latest.channels }),
+            );
+          return isOwnSave
+            ? send({ templateId: id, updatedAt: latest.updatedAt })
+            : answer;
+        },
+      );
+      setTarget((current) => ({ ...current, templateId }));
+      if (isNil(result)) {
+        unconfirmed.current.push(values);
+        setFeedback({
+          status: 'failed',
+          message: unconfirmedMessage('テンプレートを保存できた'),
+        });
+      } else if (result.success) {
+        removeDraft();
+        unconfirmed.current = [];
+        // 保存を待つ間に続けて直した内容は、未保存の変更として残す。変更の有無は、2回目の reset が比べ直す
+        reset(values, { keepValues: true });
+        reset((current) => current, { keepDefaultValues: true });
+        setTarget({ templateId, updatedAt: result.data.updatedAt });
+        setFeedback({ status: 'saved' });
+        if (isNil(target.updatedAt)) onCreated(templateId);
+      } else if (isLoginExpired(result.error)) {
+        keepDraftForLogin(TEMPLATE_SAVE_FAILED_MESSAGE, {
+          template: values,
+          updatedAt: target.updatedAt,
+        });
+      } else if (result.error.latest !== undefined) {
+        setFeedback({
+          status: 'conflict',
+          message: result.error.message,
+          latest: result.error.latest,
+        });
+      } else {
+        setFeedback({
+          status: 'failed',
+          message: describeFailure(TEMPLATE_SAVE_FAILED_MESSAGE, result.error),
+        });
       }
     });
   };

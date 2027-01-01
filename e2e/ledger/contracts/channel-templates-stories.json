@@ -25,7 +25,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:d7e26b86d4caec09f373393170de1747a049cb2aa1a249a592e02538652a5645",
+    "target": "surface:89b667d90c08aed8be98414d856f83a58213b8065bb87e9e92496c36147f3444",
     "classification": "support",
     "requirements": [
       {
@@ -225,13 +225,13 @@
     "notApplicable": []
   },
   {
-    "target": "surface:2f1871ef84c82f4a9aab980028a81ca5e50be6ece0803f53c0325d71ef31b4a3",
+    "target": "surface:43d262089fb8a566179ae3327e728684b0c69e6e4557e35a660e065b87f3102e",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxの編集のStoryで、権限の「特定のPLが閲覧」を押すと、並びに「閲覧のみ」が出る。",
+        "expectation": "1920pxの編集のStoryで、PLの権限の「閲覧」を押すと、並びのPLの札が「閲覧」になる。",
         "basis": [
           "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
           ".storybook/tests/channel-templates.spec.ts"
@@ -250,7 +250,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:d6ca7250d9bc28e6dbdebf29d7e50d811373c8df466f1918e55477f7894d5f04",
+    "target": "surface:981fe7d3d48cf965b0914ac66a4b8738dc43b0dc029da876e4fc7d40329ab4d1",
     "classification": "support",
     "requirements": [
       {
@@ -275,13 +275,38 @@
     "notApplicable": []
   },
   {
-    "target": "surface:5a083023c8b3696923347e97b7f1d95b75c5f56fafc06bfe164ce6464cbde658",
+    "target": "surface:fd9cece7f48d8b260c0f9bead27eb48b27a1a13ec556cba2d46ad0943efe7e26",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
         "expectation": "1920pxの編集のStoryで、PC2を選ぶと、並びと見本の対象がPC2になる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "edit-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:92850b1ea8f66551fb776874387b547dd5afa0347ec532b7b132d84982ed26b4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、観戦者の権限の「閲覧」を押すと、並びの観戦者の札が「閲覧」になる。",
         "basis": [
           "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
           ".storybook/tests/channel-templates.spec.ts"
@@ -650,13 +675,13 @@
     "notApplicable": []
   },
   {
-    "target": "surface:480a401c13f756a8f19a195ef95fc5145122104c631f7bd6d7627ba2432dfd78",
+    "target": "surface:1e36aca763e2bb29a572dd3a0233c7c905466f01371c31c4ea32eff87425e159",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "390pxの設定のシートで、権限の「特定のPLが閲覧」を押すと、対象のPLを選べる。",
+        "expectation": "390pxの設定のシートで、PLの権限の「閲覧」を押すと、その下で対象のPLを選べる。",
         "basis": [
           "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
           ".storybook/tests/channel-templates.spec.ts"
@@ -675,7 +700,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:a8a777aaedaec4dfca9049869282dc460ccd2edb1ce5c62eabceebaa38c23f10",
+    "target": "surface:e9034cdc7a09e677009616b21526c02a249b8953a46239ed358822f7bbcf19b5",
     "classification": "support",
     "requirements": [
       {
@@ -700,13 +725,38 @@
     "notApplicable": []
   },
   {
-    "target": "surface:5d48a0e8aebbe3e5b722cfbdaea8b0390bc4b0dd86eba1b81bb3d71d07d68596",
+    "target": "surface:78b728d79ff7b01f760e3d467ccbcb7b4e6f98e6c3bd20919b3bfc8f39c5d91b",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
         "expectation": "390pxの設定のシートで、PC2を押すと、PC2が選ばれる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "sheet-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fcca2b9a0ecdff9fb1d9b5e90abe91c7c20453380b2c0b2d2999ab8e2ba61f48",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの設定のシートで、観戦者の権限の「閲覧」を押すと、閲覧が選ばれる。",
         "basis": [
           "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
           ".storybook/tests/channel-templates.spec.ts"
@@ -800,7 +850,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:8da6e02f542ef48cdf78d0609358777a600976a745836c8b48da61d8e254f8a7",
+    "target": "surface:c9a3645c38668c52358391415f3154e09f74bfad80815227e8ad89b7e8017af0",
     "classification": "support",
     "requirements": [
       {
@@ -1092,6 +1142,481 @@
             "project": "",
             "runtime": "storybook",
             "variant": "entry-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c54800512eebcda6846df0eb4a3047fd51583c69d94623fad069543a7d7719a4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの編集のStoryで、「共有」を押すと、共有のダイアログが開く。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1f34035fb39f3cdfbe453e1b84cebcb7e2bf632630657899560b2d38361c0c02",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログは、Escで閉じる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e0b0a4a7068210b3ea6209a8f163d83ca77b3419beafd54579343df44d2f947f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログを閉じると、画面から消え、「共有」のボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e2d8f234b31a4460ed7e490e620ed17f190a5ce9ec6741bfaffa0e587fe948b3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログで「リンクか ID を知っている人に共有」をオンにすると、リンクと ID が出て、オフにして確認で確定すると消える。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:23372b071cf45ded2d2b42713b78e5c675a4da3184d98aa5454a2a1eed86be28",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログで、リンクと ID をそれぞれコピーでき、コピーした印は最後にコピーした方だけに付く。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b10931fca2a3da5cd81910e9a41c43cee0a70fcfa3f16ef08b3957134b926e61",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログで、リンクと ID をそれぞれコピーでき、コピーした印は最後にコピーした方だけに付く。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:29deb3f0bc9acf58cb2cccd4cb3dd0a5a16e8ae25aa09cf0d6b1dbdd8a9c3d7a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログで、リンクの欄の端の余白を押しても、リンクの欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:51f3aad2840e21a2c3e1465115b2724b1412d83d82480a5d6cb528ffa5146ddd",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有のダイアログで、ID の欄の端の余白を押しても、ID の欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:301fd8ddece6ba22098856ca0237d41994fb17b105b1ffd1e5b23fc7e17e66d3",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有を止める確認で「無効にする」を押すと、確認が閉じ、リンクと ID が消える。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:aa6e83a220bd2dc0f3511c6a735fe7f888715450420293cbc915b43e968b9656",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有を止める確認で Escape を押すと、確認だけが閉じ、スイッチはオンのままフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e60e474250823e6ff22e85e607ca1bd69fbc97bd6863238a202d6975b72511b8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有を止める確認で「キャンセル」を押すと、確認だけが閉じ、スイッチはオンのままフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:bcb526629f7cd51aaf01663654adccd9e895a7a50e2b064c4e09496a67c79ea4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの共有を止める確認を閉じたあと、もう一度オフにすると、失敗の表示の無い確認がまた開く。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "share-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a8c791de323bb52db4c068eb654ef8a246ed21ab59c4e329c31e37d0b01cf874",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの一覧で「リンク・ID から取り込む」を押すと、入力の空いた取り込みのダイアログが開く。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "import-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ffaf5f6d9acb2b35f810349fd5f883ec1f31e08399188a59957c56f1fdadd0d4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの取り込みのダイアログは、Escで閉じる。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "import-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4bbc4313b06a4a0a9da43dab3a40c1a87a19c87ad7478529213a8dc1eab960ba",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの取り込みのダイアログを閉じて開き直すと、入力は空に戻っている。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "import-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:de4a0c49d57c83bcf987a098fd6b81ef050a9d18fef1b6959775997a85a46d0f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの取り込みのダイアログは、「キャンセル」で閉じ、開いたボタンにフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "import-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b933d6dd0ad0ec833c5a3d05e899ece9d201ab4fd45a3784aea8bcedb6e7760e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの取り込みのダイアログで ID を打ち込むと、欄にそのまま入り、形の違うエラーが消える。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "import-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d3f91dbd5f1a956cbd14139c20c14d6e3b7938a312665fbc334f44dff3c174f6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの取り込みのダイアログで「内容を見る」を押すと、テンプレートの名前・作った人・チャンネルが出る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "import-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7b0a55eab7042132090a314328b7a9e786ee90fd16d0cf48e99aa692ec78c96e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの取り込みのダイアログで「自分のテンプレートに追加」を押すと、追加したテンプレートの編集のURLへ移る。",
+        "basis": [
+          "src/app/(main)/settings/channel-templates/ChannelTemplatesPage.stories.tsx",
+          ".storybook/tests/channel-templates.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "import-1920",
             "actorBindings": []
           }
         ]

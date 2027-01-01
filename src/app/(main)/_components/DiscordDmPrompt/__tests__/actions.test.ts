@@ -54,7 +54,7 @@ describe('answerDiscordDm', () => {
 
   it('保存できたら、共通レイアウトから下を取り直す', async () => {
     for (const enabled of [true, false]) {
-      expect(await answerDiscordDm({ ...ANSWER, enabled })).toEqual({
+      expect(await answerDiscordDm({ ...ANSWER, enabled }, false)).toEqual({
         success: true,
         data: undefined,
       });
@@ -71,7 +71,7 @@ describe('answerDiscordDm', () => {
     async () => {
       save.mockResolvedValue({ data: false, error: null });
 
-      expect(await answerDiscordDm(ANSWER)).toEqual({
+      expect(await answerDiscordDm(ANSWER, false)).toEqual({
         success: false,
         error: {
           reason: 'already-answered',
@@ -92,7 +92,7 @@ describe('answerDiscordDm', () => {
         error: new AuthSessionMissingError(),
       });
 
-      expect(await answerDiscordDm(ANSWER)).toEqual({
+      expect(await answerDiscordDm(ANSWER, false)).toEqual({
         success: false,
         error: { reason: 'viewer-changed', message: 'ログインが必要です' },
       });
@@ -106,7 +106,7 @@ describe('answerDiscordDm', () => {
     async () => {
       lookup.mockResolvedValue({ data: null, error: null });
 
-      expect(await answerDiscordDm(ANSWER)).toEqual({
+      expect(await answerDiscordDm(ANSWER, false)).toEqual({
         success: false,
         error: {
           reason: 'viewer-changed',
@@ -121,7 +121,7 @@ describe('answerDiscordDm', () => {
   it('確認を表示したときと違う利用者なら、保存しない', async () => {
     lookup.mockResolvedValue({ data: { user_id: 'user-2' }, error: null });
 
-    expect(await answerDiscordDm(ANSWER)).toEqual({
+    expect(await answerDiscordDm(ANSWER, false)).toEqual({
       success: false,
       error: {
         reason: 'viewer-changed',
@@ -135,7 +135,7 @@ describe('answerDiscordDm', () => {
     for (const code of ['42501', 'P0002']) {
       save.mockResolvedValue({ data: null, error: { message: 'db', code } });
 
-      expect(await answerDiscordDm(ANSWER), code).toEqual({
+      expect(await answerDiscordDm(ANSWER, false), code).toEqual({
         success: false,
         error: {
           reason: 'viewer-changed',
@@ -156,12 +156,11 @@ describe('answerDiscordDm', () => {
         error: new AuthRetryableFetchError('fetch failed', 0),
       });
 
-      expect(await answerDiscordDm(ANSWER)).toEqual({
+      expect(await answerDiscordDm(ANSWER, false)).toEqual({
         success: false,
         error: {
           reason: 'failed',
-          message:
-            '利用者を確認できませんでした。時間をおいて再度お試しください',
+          message: '利用者を確認できませんでした',
         },
       });
       expectNotSaved();
@@ -174,12 +173,11 @@ describe('answerDiscordDm', () => {
     async () => {
       lookup.mockResolvedValue({ data: null, error: DB_ERROR });
 
-      expect(await answerDiscordDm(ANSWER)).toEqual({
+      expect(await answerDiscordDm(ANSWER, false)).toEqual({
         success: false,
         error: {
           reason: 'failed',
-          message:
-            '利用者を確認できませんでした。時間をおいて再度お試しください',
+          message: '利用者を確認できませんでした',
         },
       });
       expectNotSaved();
@@ -187,20 +185,20 @@ describe('answerDiscordDm', () => {
   );
 
   it(
-    '保存に失敗したら成功とせず、内部のエラー文を含まない文で再試行を促す',
+    '保存に失敗したら成功とせず、内部のエラー文を含まない文を返す',
     { meta: { commonEvidence: ['discord-dm-answer-save-failure'] } },
     async () => {
       const failure = {
         success: false,
         error: {
           reason: 'failed',
-          message: '回答を保存できませんでした。もう一度お試しください',
+          message: '回答を保存できませんでした',
         },
       };
       save.mockResolvedValue({ data: null, error: DB_ERROR });
-      expect(await answerDiscordDm(ANSWER)).toEqual(failure);
+      expect(await answerDiscordDm(ANSWER, false)).toEqual(failure);
       save.mockRejectedValue(new TypeError('fetch failed'));
-      expect(await answerDiscordDm(ANSWER)).toEqual(failure);
+      expect(await answerDiscordDm(ANSWER, false)).toEqual(failure);
       expect(revalidatePath).not.toHaveBeenCalled();
     },
   );
@@ -211,7 +209,7 @@ describe('answerDiscordDm', () => {
     async () => {
       save.mockResolvedValue({ data: null, error: DB_ERROR });
 
-      await answerDiscordDm(ANSWER);
+      await answerDiscordDm(ANSWER, false);
 
       expect(logError).toHaveBeenCalledTimes(1);
       const [text, cause] = logError.mock.calls[0] ?? [];
@@ -229,5 +227,39 @@ describe('answerDiscordDm', () => {
       error: { reason: 'failed' },
     });
     expectNotSaved();
+  });
+
+  describe('応答が途切れたあとの送り直し', () => {
+    beforeEach(() => {
+      save.mockResolvedValue({ data: false, error: null });
+    });
+
+    it('同じ回答が済んでいれば成功にし、違う回答や読めないときは回答済みとして断る', async () => {
+      const viewer = { data: { user_id: 'user-1' }, error: null };
+      for (const [found, isSettled] of [
+        [{ data: { discord_dm_enabled: true }, error: null }, true],
+        [{ data: { discord_dm_enabled: false }, error: null }, false],
+        [{ data: null, error: DB_ERROR }, false],
+      ] as const) {
+        lookup.mockResolvedValueOnce(viewer).mockResolvedValueOnce(found);
+        const result = await answerDiscordDm(ANSWER, true);
+        expect(result).toEqual(
+          isSettled
+            ? { success: true, data: undefined }
+            : {
+                success: false,
+                error: expect.objectContaining({ reason: 'already-answered' }),
+              },
+        );
+      }
+    });
+
+    it('送り直しでなければ、同じ回答でも回答済みとして断る', async () => {
+      const result = await answerDiscordDm(ANSWER, false);
+      expect(result).toMatchObject({
+        success: false,
+        error: { reason: 'already-answered' },
+      });
+    });
   });
 });

@@ -73,6 +73,25 @@ describe.sequential('日程確定Actionの利用者JWT境界', () => {
               ...sessionRevalidationCalls(sessionId),
               [`/sessions/${sessionId}/schedule/confirm`],
             ]);
+            // 応答が届かずに送り直したときは、確定済みの日程を返し、何も変えない
+            expect(
+              await withIntegrationRequest(
+                fixture.actors[variant],
+                fixture.journal.ownerTag,
+                () =>
+                  confirmScheduleTimeBlocksAction(
+                    sessionId,
+                    { timeBlocks: blocks, lastSavedAt: null },
+                    true,
+                  ),
+              ),
+            ).toMatchObject({
+              success: true,
+              data: result.data.map(({ gameScheduleTimeBlockId }) => ({
+                gameScheduleTimeBlockId,
+              })),
+            });
+            expect(await fixture.snapshot()).toEqual(saved);
             completeIntegrationCheck(evidence, TARGET, 'persist');
             completeIntegrationCheck(evidence, TARGET, 'authorization');
           },

@@ -10,7 +10,10 @@ import {
   revokeMemberPermission,
   sendChannelMessage,
 } from '../../discordApi';
-import { CHANNEL_MAINTENANCE_CRON } from '../../schedules';
+import {
+  CHANNEL_MAINTENANCE_CRON,
+  REQUESTED_DELETION_CRON,
+} from '../../schedules';
 import { memberOverwrite } from '../access';
 import { MAX_SUBREQUESTS } from '../budget';
 import { DELETE_GRACE_MS } from '../deletion';
@@ -78,8 +81,9 @@ const PL_DISCORD = '300000000000000002';
 const CHANNELS: StoredChannel[] = [
   storedChannel('general', { granted: grantsOf({ [GM_DISCORD]: 'write' }) }),
   storedChannel('pc1', {
-    audience: 'per_player',
+    target: 'slots',
     slot: 1,
+    slots: [1],
     granted: grantsOf({ [GM_DISCORD]: 'write' }),
   }),
 ];
@@ -95,6 +99,7 @@ const record = (
   synced_members: { keepers: [GM_DISCORD], slots: slotsOf({}) },
   delete_after: null,
   created_at: '2026-12-01T00:00:00Z',
+  deletion_requested_at: null,
   ...overrides,
 });
 
@@ -120,6 +125,10 @@ const confirmedPlayer: SessionParticipantRow = {
   created_at: '2026-12-01T00:00:00Z',
   session_player_slots: null,
 };
+
+/** サーバーに残っているチャンネル */
+const listed = (ids: string[]) =>
+  ids.map((id) => ({ id, name: id, parentId: null, lastMessageId: null }));
 
 const notFound = (code: number) =>
   new DiscordApiError(404, JSON.stringify({ code, message: 'Unknown' }));
@@ -176,7 +185,7 @@ describe('runChannelMaintenance: 同期', () => {
     );
     expect(updateRecord).toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       expect.objectContaining({
         state: {
           channels: CHANNELS.map((channel) => ({
@@ -204,7 +213,7 @@ describe('runChannelMaintenance: 同期', () => {
     expect(renameChannel).toHaveBeenCalledWith(env, 'cat', '[12/19]卓A');
     expect(updateRecord).toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       expect.objectContaining({ categoryName: '[12/19]卓A' }),
       now,
     );
@@ -216,7 +225,7 @@ describe('runChannelMaintenance: 同期', () => {
     await runChannelMaintenance(env, now);
     expect(updateRecord).toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       expect.objectContaining({
         state: {
           channels: CHANNELS,
@@ -245,7 +254,7 @@ describe('runChannelMaintenance: 同期', () => {
         record({
           channels: CHANNELS.map((channel) =>
             channel.channel_id === 'general'
-              ? { ...channel, audience: 'members' }
+              ? { ...channel, spectator_access: 'write' as const }
               : channel,
           ),
         }),
@@ -273,7 +282,7 @@ describe('runChannelMaintenance: 同期', () => {
     ]);
     expect(updateRecord).toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       expect.objectContaining({
         state: expect.objectContaining({
           channels: [
@@ -312,7 +321,7 @@ describe('runChannelMaintenance: 同期', () => {
     await runChannelMaintenance(env, now);
     expect(updateRecord).toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       expect.objectContaining({
         state: expect.objectContaining({
           channels: CHANNELS.map((channel) =>
@@ -427,7 +436,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     );
     expect(updateRecord).toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       { deleteAfter: new Date(now.getTime() + DELETE_GRACE_MS) },
       now,
     );
@@ -446,7 +455,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     expect(sendChannelMessage).toHaveBeenCalledTimes(1);
     expect(updateRecord).not.toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       expect.objectContaining({ deleteAfter: expect.any(Date) }),
       expect.anything(),
     );
@@ -468,7 +477,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     expect(sendChannelMessage).toHaveBeenCalledTimes(2);
     expect(updateRecord).toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       { deleteAfter: new Date(retriedAt.getTime() + DELETE_GRACE_MS) },
       retriedAt,
     );
@@ -476,8 +485,10 @@ describe('runChannelMaintenance: 終了後の削除', () => {
   });
 
   it('削除の予告は、PL 全員が見られるテキストチャンネルを優先して書く', async () => {
-    const pc = storedChannel('pc1', { audience: 'per_player', slot: 1 });
+    const pc = storedChannel('pc1', { target: 'slots', slots: [1] });
+    const keeperOnly = storedChannel('gm', { player_access: 'hidden' });
     const cases = [
+      { channels: [keeperOnly, storedChannel('general')], target: 'general' },
       { channels: [pc, storedChannel('general')], target: 'general' },
       { channels: [pc], target: 'pc1' },
     ];
@@ -507,16 +518,90 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     vi.mocked(fetchChannelSessions).mockResolvedValue(
       ok([session({ session_phase: 'CANCELLED' })]),
     );
+    vi.mocked(listGuildChannels).mockResolvedValue(ok(listed(['voice'])));
     const summary = await runChannelMaintenance(env, now);
     expect(sendChannelMessage).not.toHaveBeenCalled();
     expect(updateRecord).not.toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       expect.objectContaining({ deleteAfter: expect.any(Date) }),
       expect.anything(),
     );
     expect(summary.deletionScheduled).toBe(0);
     expect(touchRecords).toHaveBeenCalledWith(env, [SESSION], now);
+  });
+
+  it(
+    '手ですべて消したあとに終了・中止すると、記録を消して作成済みの扱いをやめる',
+    {
+      meta: { criteria: ['sessions.channel-delete.rule.closed-after-manual'] },
+    },
+    async () => {
+      const voiceOnly = [storedChannel('voice', { kind: 'voice' })];
+      for (const [phase, channels] of [
+        ['COMPLETED', CHANNELS],
+        ['CANCELLED', CHANNELS],
+        // お知らせを書くテキストチャンネルが無い構成
+        ['COMPLETED', voiceOnly],
+      ] as const) {
+        vi.mocked(deleteReadyRecord).mockClear();
+        vi.mocked(fetchReadyRecords).mockResolvedValue(
+          ok([record({ channels: [...channels] })]),
+        );
+        vi.mocked(fetchChannelSessions).mockResolvedValue(
+          ok([session({ session_phase: phase })]),
+        );
+        vi.mocked(sendChannelMessage).mockResolvedValue(err(notFound(10003)));
+        vi.mocked(listGuildChannels).mockResolvedValue(
+          ok(listed(['unrelated'])),
+        );
+        const summary = await runChannelMaintenance(env, now);
+        expect(deleteReadyRecord).toHaveBeenCalledOnce();
+        expect(summary.deleted).toBe(1);
+      }
+    },
+  );
+
+  it('お知らせを書くチャンネルだけが消されていれば、記録から外し、次の回に残りのチャンネルへ書く', async () => {
+    let saved = record();
+    vi.mocked(fetchReadyRecords).mockImplementation(async () => ok([saved]));
+    vi.mocked(updateRecord).mockImplementation(async (_env, _id, patch) => {
+      if (patch.state !== undefined) {
+        saved = { ...saved, channels: patch.state.channels };
+      }
+      return ok(undefined);
+    });
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    vi.mocked(sendChannelMessage).mockImplementation(async (_env, id) =>
+      id === 'general' ? err(notFound(10003)) : ok(undefined),
+    );
+    vi.mocked(listGuildChannels).mockResolvedValue(ok(listed(['cat', 'pc1'])));
+    await runChannelMaintenance(env, now);
+    expect(deleteReadyRecord).not.toHaveBeenCalled();
+    expect(saved.channels).toEqual([CHANNELS[1]]);
+
+    const summary = await runChannelMaintenance(env, now);
+    expect(sendChannelMessage).toHaveBeenLastCalledWith(
+      env,
+      'pc1',
+      expect.anything(),
+    );
+    expect(summary.deletionScheduled).toBe(1);
+  });
+
+  it('残っているかを確かめられなければ、記録を消さない', async () => {
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    vi.mocked(sendChannelMessage).mockResolvedValue(err(notFound(10003)));
+    vi.mocked(listGuildChannels).mockResolvedValue(
+      err(new DiscordApiError(500, '')),
+    );
+    const summary = await runChannelMaintenance(env, now);
+    expect(deleteReadyRecord).not.toHaveBeenCalled();
+    expect(summary.failed).toBe(1);
   });
 
   it('削除予定を過ぎたら子チャンネル → カテゴリの順に消して記録も消す', async () => {
@@ -532,7 +617,10 @@ describe('runChannelMaintenance: 終了後の削除', () => {
       'pc1',
       'cat',
     ]);
-    expect(deleteReadyRecord).toHaveBeenCalledWith(env, SESSION);
+    expect(deleteReadyRecord).toHaveBeenCalledWith(
+      env,
+      expect.objectContaining({ session_id: SESSION, category_id: 'cat' }),
+    );
     expect(summary.deleted).toBe(1);
   });
 
@@ -554,7 +642,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     expect(deleteReadyRecord).not.toHaveBeenCalled();
     expect(updateRecord).toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       {
         state: {
           channels: [CHANNELS[1]],
@@ -600,7 +688,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
   it('このカテゴリのボイスチャンネルに人がいれば削除を延ばす', async () => {
     const voice = storedChannel('vc', {
       kind: 'voice',
-      audience: 'members',
+      spectator_access: 'write',
       granted: grantsOf({ [GM_DISCORD]: 'write' }),
     });
     vi.mocked(fetchReadyRecords).mockResolvedValue(
@@ -627,7 +715,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
   it('別のボイスチャンネルにいるだけなら削除する', async () => {
     const voice = storedChannel('vc', {
       kind: 'voice',
-      audience: 'members',
+      spectator_access: 'write',
       granted: grantsOf({ [GM_DISCORD]: 'write' }),
     });
     vi.mocked(fetchReadyRecords).mockResolvedValue(
@@ -665,7 +753,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
     await runChannelMaintenance(env, now);
     expect(updateRecord).toHaveBeenCalledWith(
       env,
-      SESSION,
+      expect.objectContaining({ session_id: SESSION }),
       expect.objectContaining({ deleteAfter: null }),
       now,
     );
@@ -767,7 +855,7 @@ describe('runChannelMaintenance: 1回に収まらない量', () => {
     Array.from({ length: 25 }, (_, index) =>
       storedChannel(`ch${index}`, {
         kind: index === 0 ? 'text' : 'voice',
-        audience: 'members',
+        spectator_access: 'write',
         granted: [keeper, ...members].map((id) => ({
           discord_user_id: id,
           access: 'write',
@@ -925,11 +1013,12 @@ describe('runChannelMaintenance: テンプレートの編集機能を出す前�
 });
 
 describe('Cron 設定', () => {
-  it('チャンネル定期処理の Cron が wrangler.jsonc に登録されている', () => {
+  it('チャンネルの定期処理と、頼まれた削除の Cron が wrangler.jsonc に登録されている', () => {
     const config = readFileSync(
       new URL('../../wrangler.jsonc', import.meta.url),
       'utf8',
     );
     expect(config).toContain(`"${CHANNEL_MAINTENANCE_CRON}"`);
+    expect(config).toContain(`"${REQUESTED_DELETION_CRON}"`);
   });
 });

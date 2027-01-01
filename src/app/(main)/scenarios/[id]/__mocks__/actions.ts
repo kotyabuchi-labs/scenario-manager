@@ -12,8 +12,8 @@ export const setFavoriteForCurrentUserAction = fn<
   return ok(undefined);
 });
 
-export const togglePlayedForCurrentUserAction = fn<
-  typeof Actions.togglePlayedForCurrentUserAction
+export const setPlayedForCurrentUserAction = fn<
+  typeof Actions.setPlayedForCurrentUserAction
 >(async () => {
   await waitForMockAction();
   return ok(undefined);
@@ -34,6 +34,20 @@ export const updateReviewAction = fn<typeof Actions.updateReviewAction>(
 );
 
 export const deleteReviewAction = fn<typeof Actions.deleteReviewAction>(
+  async () => {
+    await waitForMockAction();
+    return ok(undefined);
+  },
+);
+
+export const createVideoAction = fn<typeof Actions.createVideoAction>(
+  async () => {
+    await waitForMockAction();
+    return ok(undefined);
+  },
+);
+
+export const deleteVideoAction = fn<typeof Actions.deleteVideoAction>(
   async () => {
     await waitForMockAction();
     return ok(undefined);

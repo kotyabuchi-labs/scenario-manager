@@ -2,6 +2,16 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
 import {
+  isSessionManager,
+  PARTICIPANT_ERROR_MESSAGES,
+} from '../../../participantAdapter';
+import { PERMISSION_DENIED_CODE } from '../../../rpcErrorCodes';
+import {
+  canConfirmScheduleInCurrentPhase,
+  getSchedulingPhases,
+} from '../../scheduleFlowGuards';
+import { findResentTimeBlocks } from '../resentTimeBlocks';
+import {
   findLastSavedAt,
   SCHEDULE_CONFLICT_CODE,
   SCHEDULE_CONFLICT_MESSAGE,
@@ -35,13 +45,35 @@ import type { ConfirmScheduleTimeBlocksValues } from './schema';
 
 const logger = getAppLogger(['app', 'sessions', 'schedule', 'confirm']);
 
+/** 準備中でないセッションの日程を確定しようとしたときに、保存の RPC が返すエラーコード。 */
+const CONFIRM_PHASE_DENIED_CODE = '22023';
+
+const CONFIRM_PHASE_DENIED_MESSAGE = '準備中フェーズでのみ日程を確定できます';
+
+/** 保存の RPC を呼ばずに断るとき、RPC と同じ順で、権限と状態の理由があればそれを返す。 */
+const findConfirmDenial = async (
+  sessionId: string,
+  userId: string,
+): Promise<string | null> => {
+  if (!(await isSessionManager(sessionId, userId))) {
+    return PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION;
+  }
+  const phases = await getSchedulingPhases(sessionId);
+  if (!phases.success) throw phases.error;
+  return canConfirmScheduleInCurrentPhase(phases.data.sessionPhase)
+    ? null
+    : CONFIRM_PHASE_DENIED_MESSAGE;
+};
+
 /**
- * 確定日程を全置換する（RPC でアトミック実行、再編集可）
+ * 確定日程を全置換する（RPC でアトミック実行、再編集可）。
+ * 権限と状態は RPC が確かめるので、呼ぶ側では先に読まない
  */
 export const replaceConfirmedScheduleTimeBlocks = async (
   sessionId: string,
   actorUserId: string,
   { timeBlocks, lastSavedAt }: ConfirmScheduleTimeBlocksValues,
+  isResend = false,
 ): Promise<Result<ConfirmedScheduleTimeBlockRow[]>> => {
   try {
     const earliestTimeBlock = sortTimeBlocksByStart(timeBlocks)[0];
@@ -51,24 +83,30 @@ export const replaceConfirmedScheduleTimeBlocks = async (
 
     const supabase = await createDbClient();
 
-    const { data: saved, error: savedError } = await supabase
-      .from('game_schedule_time_blocks')
-      .select('start_at, end_at, updated_at')
-      .eq('session_id', sessionId);
-    if (savedError) {
-      logger.error`確定日程の取得エラー: ${savedError.message}`;
-      return err(new Error(savedError.message));
-    }
-    const savedTimeBlocks = camelCaseRows(saved);
-    if (hasNewPastTimeBlock(timeBlocks, savedTimeBlocks)) {
-      // 残していた過ぎた時間帯を、ほかの画面が外していたら、開き直しを案内する
-      return err(
-        userFacingError(
-          findLastSavedAt(savedTimeBlocks) === lastSavedAt
-            ? PAST_TIME_BLOCK_MESSAGE
-            : SCHEDULE_CONFLICT_MESSAGE,
-        ),
-      );
+    // 過ぎた時間帯が無ければ、保存済みの日程と比べるものが無い
+    const hasPastTimeBlock = hasNewPastTimeBlock(timeBlocks, []);
+    if (hasPastTimeBlock) {
+      const { data: saved, error: savedError } = await supabase
+        .from('game_schedule_time_blocks')
+        .select('start_at, end_at, updated_at')
+        .eq('session_id', sessionId);
+      if (savedError) {
+        logger.error`確定日程の取得エラー: ${savedError.message}`;
+        return err(new Error(savedError.message));
+      }
+      const savedTimeBlocks = camelCaseRows(saved);
+      if (hasNewPastTimeBlock(timeBlocks, savedTimeBlocks)) {
+        const denial = await findConfirmDenial(sessionId, actorUserId);
+        if (!isNil(denial)) return err(userFacingError(denial));
+        // 残していた過ぎた時間帯を、ほかの画面が外していたら、開き直しを案内する
+        return err(
+          userFacingError(
+            findLastSavedAt(savedTimeBlocks) === lastSavedAt
+              ? PAST_TIME_BLOCK_MESSAGE
+              : SCHEDULE_CONFLICT_MESSAGE,
+          ),
+        );
+      }
     }
 
     const scheduleTimeBlocks = timeBlocks.map((timeBlock, index) => ({
@@ -89,8 +127,28 @@ export const replaceConfirmedScheduleTimeBlocks = async (
       },
     );
 
+    if (error?.code === SCHEDULE_CONFLICT_CODE && isResend) {
+      // 送り直しで、保存済みの時間帯が送った内容と同じなら、前に送ったものが済んでいる
+      const resent = await findResentTimeBlocks(
+        supabase
+          .from('game_schedule_time_blocks')
+          .select('*')
+          .eq('session_id', sessionId)
+          .order('start_at', { ascending: true }),
+        timeBlocks,
+      );
+      if (!isNil(resent)) return ok(camelCaseRows(resent));
+    }
     if (error?.code === SCHEDULE_CONFLICT_CODE) {
       return err(userFacingError(SCHEDULE_CONFLICT_MESSAGE));
+    }
+    if (error?.code === PERMISSION_DENIED_CODE) {
+      // 実行権の付け忘れなども同じコードになるので、DB の文を残す
+      logger.warn`日程の確定が権限で拒否されました: ${error.message}`;
+      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
+    }
+    if (error?.code === CONFIRM_PHASE_DENIED_CODE) {
+      return err(userFacingError(CONFIRM_PHASE_DENIED_MESSAGE));
     }
     if (error) {
       logger.error`確定日程置換RPCエラー: ${error.message}`;

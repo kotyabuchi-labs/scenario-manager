@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createFeedback,
   deleteFeedback,
+  getSavedFeedback,
   hasElementImage,
-  isFeedbackSaved,
 } from '../adapter';
 
 import { getAppLogger } from '@/lib/logger';
@@ -68,14 +68,14 @@ describe('createFeedback', () => {
   });
 });
 
-describe('isFeedbackSaved', () => {
+describe('getSavedFeedback', () => {
   it.each([
-    [{ feedback_id: 'test-feedback-id' }, true],
-    [null, false],
-  ])('投稿の有無を返す (%o)', async (row, expected) => {
+    { user_id: 'author', screenshot_url: null },
+    null,
+  ])('投稿者とスクリーンショットを返し、投稿が無ければ null を返す (%o)', async (row) => {
     fetchMock.mockResolvedValueOnce(Response.json(isNil(row) ? [] : [row]));
 
-    expect(await isFeedbackSaved('test-feedback-id')).toEqual(ok(expected));
+    expect(await getSavedFeedback('test-feedback-id')).toEqual(ok(row));
   });
 
   it('照会に失敗したら、無いとは答えずに失敗を返す', async () => {
@@ -83,7 +83,7 @@ describe('isFeedbackSaved', () => {
       Response.json({ message: '照会エラー' }, { status: 500 }),
     );
 
-    expect(await isFeedbackSaved('test-feedback-id')).toEqual(
+    expect(await getSavedFeedback('test-feedback-id')).toEqual(
       err(new Error('照会エラー')),
     );
   });

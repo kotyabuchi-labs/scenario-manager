@@ -235,7 +235,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "profile.signup.persists",
-          "profile.account.one-per-login"
+          "profile.account.one-per-login",
+          "profile.signup.resend-single"
         ]
       },
       {

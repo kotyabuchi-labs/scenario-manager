@@ -15,5 +15,5 @@ export const checkUserNameAvailability = fn<
 
 export const registerUser = fn<typeof Actions.registerUser>(async () => {
   await waitForMockAction();
-  return { success: true, userId: ulid() };
+  return ok(ulid());
 });

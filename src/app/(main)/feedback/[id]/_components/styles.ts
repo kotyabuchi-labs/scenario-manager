@@ -269,3 +269,17 @@ export const actionSection = css({
   flexWrap: 'wrap',
   gap: '2',
 });
+
+export const deletionWarning = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+  color: 'text.body',
+  '& dd': { mt: '1' },
+});
+
+export const deletionReasonCount = css({
+  alignSelf: 'end',
+  fontSize: 'xs',
+  color: 'text.secondary',
+});

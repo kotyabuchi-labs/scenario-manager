@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { Switch as ArkSwitch } from '@ark-ui/react/switch';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
@@ -16,7 +18,8 @@ export type SwitchProps = {
   defaultChecked?: boolean;
 
   /**
-   * チェック状態が変更された時のコールバック
+   * チェック状態が変更された時のコールバック。
+   * checked を渡すときは、切り替えないなら親が何かを描き直すか、readOnly で押せなくする
    */
   onCheckedChange?: (details: { checked: boolean }) => void;
 
@@ -95,6 +98,16 @@ export const Switch = ({
   role,
   inputId,
 }: SwitchProps) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // 押しても親が checked を変えず、先に確認を出すなどしたときは、Ark が入力欄を戻さず、
+  // 読み上げと次に押したときの向きが見た目とずれる。親が描き直すたびに、親の値にそろえる
+  useEffect(() => {
+    if (!isNil(checked) && !isNil(inputRef.current)) {
+      inputRef.current.checked = checked;
+    }
+  });
+
   return (
     <ArkSwitch.Root
       checked={checked}
@@ -115,6 +128,7 @@ export const Switch = ({
         </ArkSwitch.Label>
       )}
       <ArkSwitch.HiddenInput
+        ref={inputRef}
         role={role}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}

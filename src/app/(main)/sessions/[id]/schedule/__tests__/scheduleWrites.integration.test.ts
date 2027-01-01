@@ -276,6 +276,23 @@ describe.sequential('スケジュールの提出の規則', () => {
                 [`/sessions/${sessionId}/schedule/availability`],
                 [`/sessions/${sessionId}/schedule/confirm`],
               ]);
+              // 応答が届かずに送り直したときは、済んだことを成功として返し、何も変えない
+              expect(
+                await as(variant, () =>
+                  saveAvailabilityTimeBlocksAction(
+                    sessionId,
+                    { timeBlocks, lastSavedAt },
+                    true,
+                  ),
+                ),
+              ).toMatchObject({ success: true });
+              expect(
+                rangesOf(
+                  (await read()).availability.filter(
+                    ({ user_id }) => user_id === userId,
+                  ),
+                ),
+              ).toEqual(timeBlocks);
             }
             completeIntegrationCheck(evidence, SUBMIT, 'persist');
             completeIntegrationCheck(evidence, SUBMIT, 'authorization');
@@ -741,8 +758,8 @@ describe.sequential('日程の確定の規則', () => {
                 'replace_confirmed_schedule_time_blocks',
                 scheduleRpcArguments(sessionId, claimed, [CHANGED]),
               );
-              if (isAnonymous) expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
-              else expect(error?.message).toBe(reason);
+              expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+              if (!isAnonymous) expect(error?.message).toBe(reason);
             }
             await expectScheduleWritesDenied(fixture, variant, sessionId);
             expect(await read()).toEqual(initial);

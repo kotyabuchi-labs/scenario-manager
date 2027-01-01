@@ -3,6 +3,11 @@ import { z } from 'zod';
 import { sessionVisibilitySchema } from '../sessionVisibilitySchema';
 
 import { SessionVisibilities } from '@/db/enum';
+import {
+  channelTemplateIdSchema,
+  DEFAULT_TEMPLATE_ID,
+} from '@/lib/channelTemplates/presets';
+import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 /**
  * セッション募集フォームのバリデーションスキーマ
@@ -26,6 +31,11 @@ export const SESSION_DESCRIPTION_MAX_LENGTH = 500;
 
 /** 文言の正本は requirements-sessions-new.md の sessions.new.error.save */
 export const SESSION_CREATE_FAILED_MESSAGE = 'セッションを作成できませんでした';
+
+/** 文言の正本は requirements-sessions-new.md の sessions.new.error.no-answer */
+export const SESSION_CREATE_UNKNOWN_MESSAGE = unconfirmedMessage(
+  'セッションを作成できた',
+);
 
 export const sessionFormSchema = z.object({
   // セッション名（必須）
@@ -120,6 +130,9 @@ export const sessionFormSchema = z.object({
       }),
     )
     .default([]),
+
+  // Discord のチャンネル構成
+  channelTemplateId: channelTemplateIdSchema.default(DEFAULT_TEMPLATE_ID),
 
   // 日程選択方式（UIのみ。「後で調整」選択時は scheduledAt を null にする）
   scheduleType: z.enum(['later', 'specify']).default('later'),

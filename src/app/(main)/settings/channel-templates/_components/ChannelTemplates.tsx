@@ -15,21 +15,28 @@ import { EmptyState } from '@/components/blocks/EmptyState';
 import { LinkButton } from '@/components/elements/link-button';
 import { settings_grid, settings_shell } from '@/styles/settingsPage';
 
-import type { SavedChannelTemplate, TemplateSelection } from '../interface';
+import type {
+  OpenedShareLink,
+  SavedChannelTemplate,
+  TemplateSelection,
+} from '../interface';
 
 type ChannelTemplatesProps = {
   templates: SavedChannelTemplate[];
   selection: TemplateSelection;
+  shareLink: OpenedShareLink | null;
 };
 
 /** 左にテンプレートの一覧、右に選んだテンプレートの編集を出す。狭い幅では片方ずつ出す。 */
 export const ChannelTemplates = ({
   templates,
   selection,
+  shareLink,
 }: ChannelTemplatesProps) => {
   const router = useRouter();
   const { editorKey, keepEditorFor } = useEditorKey(selection);
   const [isDeleted, setIsDeleted] = useState(false);
+  const [importedId, setImportedId] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isListOnly = selection.status === 'none';
 
@@ -63,6 +70,8 @@ export const ChannelTemplates = ({
                   ? selection.template.templateId
                   : undefined
               }
+              shareLink={shareLink}
+              onImported={(templateId) => setImportedId(templateId)}
               headingRef={headingRef}
             />
           </BrowsePanel>
@@ -83,6 +92,13 @@ export const ChannelTemplates = ({
                 selection.status === 'saved'
                   ? selection.template
                   : selection.draft
+              }
+              sessionCount={
+                selection.status === 'saved' ? selection.sessionCount : 0
+              }
+              isTitleFocused={
+                selection.status === 'saved' &&
+                selection.template.templateId === importedId
               }
               onCreated={handleCreated}
               onDeleted={handleDeleted}

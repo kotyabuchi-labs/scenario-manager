@@ -12,12 +12,8 @@ export const DISCORD_DM_ANSWER_FAILURE_MESSAGES = {
   'already-answered':
     '別の画面ですでに回答済みのため、保存しませんでした。いまの設定は、アプリ設定の「Discord DM通知」で確認・変更できます',
   'viewer-changed': 'ログインの状態が変わったため、保存しませんでした',
-  failed: '回答を保存できませんでした。もう一度お試しください',
+  failed: '回答を保存できませんでした',
 } as const;
-
-/** 応答が届かず、保存できたかどうかが分からないときの文。 */
-export const DISCORD_DM_ANSWER_UNCONFIRMED_MESSAGE =
-  '回答を保存できたか確認できませんでした。もう一度試しても直らないときは、ページを再読み込みしてください';
 
 /**
  * 回答を保存できなかった理由。画面の動きが理由ごとに変わる。

@@ -85,15 +85,22 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
         [{ role: 'operator', actor: 'creator-only' }],
         async (fixture, evidence) => {
           expect(await snapshot(fixture)).toHaveLength(1);
-          const result = await withIntegrationRequest(
-            fixture.actors['creator-only'],
-            fixture.journal.ownerTag,
-            () => deleteFeedbackAction(feedbackIdOf(fixture)),
-          );
-          expect(result.success).toBe(true);
+          const remove = (isResend: boolean) =>
+            withIntegrationRequest(
+              fixture.actors['creator-only'],
+              fixture.journal.ownerTag,
+              () => deleteFeedbackAction(feedbackIdOf(fixture), isResend),
+            );
+          expect((await remove(false)).success).toBe(true);
 
           expect(await snapshot(fixture)).toEqual([]);
-          expect(vi.mocked(revalidatePath).mock.calls).toEqual([['/feedback']]);
+          // 応答が途切れて送り直した削除は、前の削除が済んでいれば成功にする
+          expect((await remove(true)).success).toBe(true);
+          expect((await remove(false)).success).toBe(false);
+          expect(vi.mocked(revalidatePath).mock.calls).toEqual([
+            ['/feedback'],
+            ['/feedback'],
+          ]);
           completeIntegrationCheck(evidence, TARGET, 'persist');
           completeIntegrationCheck(evidence, TARGET, 'authorization');
         },
@@ -120,7 +127,7 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
             const result = await withIntegrationRequest(
               fixture.actors[kind],
               fixture.journal.ownerTag,
-              () => deleteFeedbackAction(feedbackIdOf(fixture)),
+              () => deleteFeedbackAction(feedbackIdOf(fixture), false),
             );
             expect(result).toMatchObject({
               success: false,
@@ -168,7 +175,7 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
           const result = await withIntegrationRequest(
             actors['creator-only'],
             journal.ownerTag,
-            () => deleteFeedbackAction(deleted.feedbackId),
+            () => deleteFeedbackAction(deleted.feedbackId, false),
           );
 
           expect(result.success).toBe(true);
@@ -222,7 +229,7 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
             withIntegrationRequest(
               actors['creator-only'],
               journal.ownerTag,
-              () => deleteFeedbackAction(feedbackId),
+              () => deleteFeedbackAction(feedbackId, false),
             );
 
           failNextBucketOperation('delete');
@@ -266,7 +273,7 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
           const result = await withIntegrationRequest(
             fixture.actors['creator-only'],
             fixture.journal.ownerTag,
-            () => deleteFeedbackAction('not-a-ulid'),
+            () => deleteFeedbackAction('not-a-ulid', false),
           );
           expect(result).toMatchObject({
             success: false,
@@ -315,7 +322,7 @@ describe.sequential('フィードバックの削除Actionの利用者JWT境界',
           const result = await withIntegrationRequest(
             actors['creator-only'],
             journal.ownerTag,
-            () => deleteFeedbackAction(feedbackId),
+            () => deleteFeedbackAction(feedbackId, false),
           );
           expect(result.success).toBe(true);
 

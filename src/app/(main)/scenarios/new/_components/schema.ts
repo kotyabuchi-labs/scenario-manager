@@ -18,6 +18,7 @@ const ALLOWED_IMAGE_TYPES = [
   'image/gif',
 ] as const;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+export const SCENARIO_NAME_MAX_LENGTH = 100;
 export const SCENARIO_DESCRIPTION_MAX_LENGTH = 2000;
 
 // 画像ファイルのZodスキーマ
@@ -62,7 +63,10 @@ export const scenarioFormSchema = z
       .string()
       .trim()
       .min(1, 'シナリオ名は必須です')
-      .max(100, 'シナリオ名は100文字以内で入力してください'),
+      .max(
+        SCENARIO_NAME_MAX_LENGTH,
+        `シナリオ名は${SCENARIO_NAME_MAX_LENGTH}文字以内で入力してください`,
+      ),
     scenarioSystemId: z.string().min(1, 'システムを選択してください'),
     handoutType: z.enum(
       [

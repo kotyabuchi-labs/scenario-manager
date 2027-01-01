@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useId, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { Controller, useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MagnifyingGlass, Trash } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
-import { BASIC_INFO_FAILED_MESSAGE } from '../../messages';
+import { BASIC_INFO_CONFLICT_MESSAGE } from '../../messages';
 import {
   type SessionBasicInfoValues,
   sessionBasicInfoSchema,
@@ -16,6 +16,7 @@ import { useFocusOnSaveError } from '../useFocusOnSaveError';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { ScenarioSearchModal } from '@/app/(main)/sessions/new/_components/ScenarioSelectSection/ScenarioSearchModal';
+import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { SessionVisibilityField } from '@/components/blocks/SessionVisibilityField';
 import { Button } from '@/components/elements/button/button';
 import { FieldError } from '@/components/elements/field-error/field-error';
@@ -24,7 +25,8 @@ import { Input } from '@/components/elements/input';
 import { NumberInput } from '@/components/elements/number-input';
 import { Switch } from '@/components/elements/switch';
 import { Textarea } from '@/components/elements/textarea/textarea';
-import { isLoginExpired } from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 import type { RefObject } from 'react';
 import type { ScenarioSummary } from '@/app/(main)/sessions/new/interface';
@@ -46,6 +48,9 @@ type BasicInfoEditFormProps = {
   ) => void;
   onSaved: () => void;
   onCancel: () => void;
+  /** ほかの人が先に編集していたとき、入力を捨てて最新の内容を読み込む */
+  onReload: () => void;
+  isReloading: boolean;
   onOptimisticUpdate: (
     data: SessionBasicInfoValues,
     scenarioName: string,
@@ -71,6 +76,8 @@ export const BasicInfoEditForm = ({
   onLoginExpired,
   onSaved,
   onCancel,
+  onReload,
+  isReloading,
   onOptimisticUpdate,
   scenario,
   systems,
@@ -78,9 +85,12 @@ export const BasicInfoEditForm = ({
 }: BasicInfoEditFormProps) => {
   const capacityInputId = useId();
   const capacityErrorId = `${capacityInputId}-error`;
+  const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   const saveButtonRef = useFocusOnSaveError(isPending, serverError);
+  const isConflicted = serverError === BASIC_INFO_CONFLICT_MESSAGE;
+  const [isReloadDialogOpen, setIsReloadDialogOpen] = useState(false);
   const [isScenarioModalOpen, setIsScenarioModalOpen] = useState(false);
   /** 表示用のシナリオ名（RHF外で管理。名前はフォーム値ではない） */
   const [displayScenarioName, setDisplayScenarioName] = useState(
@@ -139,29 +149,34 @@ export const BasicInfoEditForm = ({
 
     startTransition(async () => {
       onOptimisticUpdate(data, displayScenarioName);
-      try {
-        const result = await onUpdate(sessionId, expectedUpdatedAt, data);
-        if (result.success) {
-          markSessionListsDirty();
-          onSaved();
-          return;
-        }
-        if (isLoginExpired(result.error)) {
-          onLoginExpired(
-            {
-              values: data,
-              scenarioName: displayScenarioName,
-              updatedAt: expectedUpdatedAt,
-            },
-            saveButtonRef,
-          );
-          return;
-        }
+      const result = await confirmSave(
+        unconfirmedKey,
+        JSON.stringify(data),
+        (isResend) => onUpdate(sessionId, expectedUpdatedAt, data, isResend),
+      );
+      if (isNil(result)) {
+        markSessionListsDirty();
+        setServerError(unconfirmedMessage('基本情報を保存できた'));
+      } else if (result.success) {
+        markSessionListsDirty();
+        onSaved();
+        return;
+      } else if (isLoginExpired(result.error)) {
+        onLoginExpired(
+          {
+            values: data,
+            scenarioName: displayScenarioName,
+            updatedAt: expectedUpdatedAt,
+          },
+          saveButtonRef,
+        );
+        return;
+      } else {
         setServerError(result.error.message);
-      } catch {
-        setServerError(BASIC_INFO_FAILED_MESSAGE);
+        if (result.error.message !== BASIC_INFO_CONFLICT_MESSAGE) {
+          resetField('visibility', { defaultValue: initialValues.visibility });
+        }
       }
-      resetField('visibility', { defaultValue: initialValues.visibility });
     });
   };
 
@@ -319,10 +334,32 @@ export const BasicInfoEditForm = ({
         >
           キャンセル
         </Button>
-        <Button ref={saveButtonRef} type="submit" variant="solid" size="md">
-          保存
-        </Button>
+        {isConflicted ? (
+          <Button
+            ref={saveButtonRef}
+            type="button"
+            variant="subtle"
+            status="secondary"
+            size="md"
+            onClick={() => setIsReloadDialogOpen(true)}
+          >
+            最新の内容を読み込む
+          </Button>
+        ) : (
+          <Button ref={saveButtonRef} type="submit" variant="solid" size="md">
+            保存
+          </Button>
+        )}
       </div>
+      <ConfirmDialog
+        tone="negative"
+        open={isReloadDialogOpen}
+        onOpenChange={({ open }) => setIsReloadDialogOpen(open)}
+        title="変更を保存せずに読み込みますか？"
+        confirmLabel="読み込む"
+        onConfirm={onReload}
+        pending={isReloading}
+      />
       {/* シナリオ検索モーダル */}
       {canEditScenario && (
         <ScenarioSearchModal
