@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { isNil } from 'ramda';
 
 import { answerDiscordDm } from './actions';
 import {
   DISCORD_DM_ANSWER_FAILURE_MESSAGES,
-  DISCORD_DM_ANSWER_UNCONFIRMED_MESSAGE,
   type DiscordDmAnswerFailure,
 } from './schema';
 
@@ -15,6 +15,8 @@ import {
   DiscordDmExplanation,
 } from '@/components/blocks/DiscordDmConsent';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
+import { confirmSave } from '@/lib/confirmSave';
+import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 type DiscordDmPromptProps = {
   /**
@@ -38,6 +40,7 @@ export const DiscordDmPrompt = ({
   const [answer, setAnswer] = useState<boolean | null>(null);
   const [failure, setFailure] = useState<DiscordDmAnswerFailure | null>(null);
   const [isPending, startTransition] = useTransition();
+  const unconfirmedKey = useRef<string | null>(null);
   // もう答えられないので、質問の代わりに理由と「閉じる」を出す
   const isUnanswerable =
     failure?.reason === 'viewer-changed' ||
@@ -65,28 +68,31 @@ export const DiscordDmPrompt = ({
     setAnswer(enabled);
 
     startTransition(async () => {
-      try {
-        const result = await answerDiscordDm({ viewerId: userId, enabled });
-        if (result.success) {
-          setIsClosed(true);
-          return;
-        }
-        // 未ログインなどの文は全操作で共通で、保存しなかったことが伝わらない
-        setFailure(
-          result.error.reason === 'viewer-changed'
-            ? {
-                reason: 'viewer-changed',
-                message: DISCORD_DM_ANSWER_FAILURE_MESSAGES['viewer-changed'],
-              }
-            : result.error,
-        );
-      } catch {
-        // 応答が届かないだけで、保存は済んでいることがある。もう一度送れば回答済みと分かる
+      const result = await confirmSave(
+        unconfirmedKey,
+        String(enabled),
+        (isResend) => answerDiscordDm({ viewerId: userId, enabled }, isResend),
+      );
+      if (isNil(result)) {
         setFailure({
           reason: 'failed',
-          message: DISCORD_DM_ANSWER_UNCONFIRMED_MESSAGE,
+          message: unconfirmedMessage('回答を保存できた'),
         });
+        return;
       }
+      if (result.success) {
+        setIsClosed(true);
+        return;
+      }
+      // 未ログインなどの文は全操作で共通で、保存しなかったことが伝わらない
+      setFailure(
+        result.error.reason === 'viewer-changed'
+          ? {
+              reason: 'viewer-changed',
+              message: DISCORD_DM_ANSWER_FAILURE_MESSAGES['viewer-changed'],
+            }
+          : result.error,
+      );
     });
   };
 

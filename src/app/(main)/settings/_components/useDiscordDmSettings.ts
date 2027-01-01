@@ -1,16 +1,16 @@
 'use client';
 
 import { useOptimistic, useState, useTransition } from 'react';
-import { omit } from 'ramda';
+import { isNil, omit } from 'ramda';
 
 import { updateDiscordDmKind, updateDiscordDmPreference } from '../actions';
 import { DISCORD_DM_SAVE_FAILED_MESSAGE } from './schema';
 
+import { confirmRepeatableSave } from '@/lib/confirmSave';
 import {
   saveFailureMessage,
-  UNKNOWN_SAVE_OUTCOME,
+  unconfirmedMessage,
 } from '@/lib/saveFailureMessage';
-import { err } from '@/types/result';
 
 import type { SettingsViewModel } from '../viewModel';
 import type { DiscordDmKind } from './schema';
@@ -23,7 +23,6 @@ type DiscordDmSettings = Pick<
 type SwitchTarget = 'all' | DiscordDmKind;
 type EnabledTargets = Record<SwitchTarget, boolean>;
 type Change = { target: SwitchTarget; enabled: boolean };
-type SaveResult = Awaited<ReturnType<typeof updateDiscordDmPreference>>;
 
 const toEnabledTargets = ({
   discordDmEnabled,
@@ -70,26 +69,21 @@ export const useDiscordDmSettings = ({
     setFailures((current) => omit([target], current));
     startTransition(async () => {
       showChange({ target, enabled: next });
-      let result: SaveResult;
-      try {
-        result =
-          target === 'all'
-            ? await updateDiscordDmPreference(next)
-            : await updateDiscordDmKind({ kind: target, enabled: next });
-      } catch {
-        result = err({ message: UNKNOWN_SAVE_OUTCOME });
-      }
+      const result = await confirmRepeatableSave(() =>
+        target === 'all'
+          ? updateDiscordDmPreference(next)
+          : updateDiscordDmKind({ kind: target, enabled: next }),
+      );
 
       startTransition(() => {
-        if (result.success) {
+        if (result?.success) {
           setSaved((current) => ({ ...current, [target]: next }));
           setIsSaved(true);
           return;
         }
-        const message =
-          'reason' in result.error
-            ? saveFailureMessage(DISCORD_DM_SAVE_FAILED_MESSAGE, result.error)
-            : result.error.message;
+        const message = isNil(result)
+          ? unconfirmedMessage('通知の設定を保存できた')
+          : saveFailureMessage(DISCORD_DM_SAVE_FAILED_MESSAGE, result.error);
         setFailures((current) => ({ ...current, [target]: message }));
       });
     });

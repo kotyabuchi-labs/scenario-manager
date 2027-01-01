@@ -10,6 +10,7 @@ const {
   findUser,
   getUser,
   rpc,
+  lookup,
   logError,
   syncDiscordAvatar,
   deleteAvatar,
@@ -18,6 +19,7 @@ const {
   findUser: vi.fn(),
   getUser: vi.fn(),
   rpc: vi.fn(),
+  lookup: vi.fn(),
   logError: vi.fn(),
   syncDiscordAvatar: vi.fn(),
   deleteAvatar: vi.fn(),
@@ -94,7 +96,13 @@ describe('checkUserNameAvailability', () => {
 describe('registerUser', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    createClient.mockResolvedValue({ auth: { getUser }, rpc });
+    createClient.mockResolvedValue({
+      auth: { getUser },
+      rpc: (name: string, args?: unknown) =>
+        name === 'get_current_user'
+          ? { select: () => ({ maybeSingle: lookup }) }
+          : rpc(name, args),
+    });
     getUser.mockResolvedValue({ data: { user: { id: 'auth-user-123' } } });
     rpc.mockResolvedValue({ error: null });
     syncDiscordAvatar.mockResolvedValue({ success: true, data: null });
@@ -119,11 +127,11 @@ describe('registerUser', () => {
         data: COPIED_AVATAR,
       });
 
-      const result = await registerUser(basicProfile);
+      const result = await registerUser(basicProfile, false);
 
       expect(result.success).toBe(true);
       expect(syncDiscordAvatar).toHaveBeenCalledWith({
-        userId: result.success ? result.userId : '',
+        userId: result.success ? result.data : '',
         discordAvatarUrl: DISCORD_AVATAR_URL,
         currentImage: null,
       });
@@ -142,11 +150,11 @@ describe('registerUser', () => {
           error: new Error('fetch failed'),
         });
 
-        const result = await registerUser(basicProfile);
+        const result = await registerUser(basicProfile, false);
 
-        expect(result).toEqual({ success: true, userId: expect.any(String) });
+        expect(result).toEqual({ success: true, data: expect.any(String) });
         expect(rpc).toHaveBeenCalledExactlyOnceWith(RPC, {
-          p_user_id: result.success ? result.userId : '',
+          p_user_id: result.success ? result.data : '',
           p_user_name: 'taro_trpg',
           p_nickname: '太郎',
           p_dm_enabled: true,
@@ -161,7 +169,7 @@ describe('registerUser', () => {
       });
       rpc.mockResolvedValue({ error: { code: '42501', message: 'denied' } });
 
-      const result = await registerUser(basicProfile);
+      const result = await registerUser(basicProfile, false);
 
       expect(result.success).toBe(false);
       expect(deleteAvatar).toHaveBeenCalledExactlyOnceWith(
@@ -172,15 +180,18 @@ describe('registerUser', () => {
   });
 
   it('任意項目が空なら、値を送らずに登録する', async () => {
-    const result = await registerUser({
-      ...basicProfile,
-      bio: '',
-      favoriteScenarios: '',
-    });
+    const result = await registerUser(
+      {
+        ...basicProfile,
+        bio: '',
+        favoriteScenarios: '',
+      },
+      false,
+    );
 
-    expect(result).toEqual({ success: true, userId: expect.any(String) });
+    expect(result).toEqual({ success: true, data: expect.any(String) });
     expect(rpc).toHaveBeenCalledExactlyOnceWith(RPC, {
-      p_user_id: result.success ? result.userId : '',
+      p_user_id: result.success ? result.data : '',
       p_user_name: 'taro_trpg',
       p_nickname: '太郎',
       p_dm_enabled: true,
@@ -188,12 +199,15 @@ describe('registerUser', () => {
   });
 
   it('任意項目と、受け取らない回答も登録できる', async () => {
-    const result = await registerUser({
-      ...basicProfile,
-      bio: '自己紹介テキスト',
-      favoriteScenarios: '好きなシナリオ',
-      discordDmEnabled: false,
-    });
+    const result = await registerUser(
+      {
+        ...basicProfile,
+        bio: '自己紹介テキスト',
+        favoriteScenarios: '好きなシナリオ',
+        discordDmEnabled: false,
+      },
+      false,
+    );
 
     expect(result.success).toBe(true);
     expect(rpc).toHaveBeenCalledExactlyOnceWith(
@@ -210,11 +224,14 @@ describe('registerUser', () => {
     const { discordDmEnabled: _, ...withoutAnswer } = basicProfile;
 
     // Server Action は型の外から呼べるので、実行時に欠けている場合を確かめる
-    const result = await registerUser(withoutAnswer as typeof basicProfile);
+    const result = await registerUser(
+      withoutAnswer as typeof basicProfile,
+      false,
+    );
 
     expect(result).toEqual({
       success: false,
-      error: 'DM通知を受け取るかどうかを選んでください',
+      error: { message: 'DM通知を受け取るかどうかを選んでください' },
     });
     expect(rpc).not.toHaveBeenCalled();
   });
@@ -232,9 +249,9 @@ describe('registerUser', () => {
       message: `自己紹介は${PROFILE_TEXT_MAX_LENGTH}文字以内で入力してください`,
     },
   ])('入力が無効なら最初のエラーを返す（%#）', async ({ input, message }) => {
-    expect(await registerUser(input)).toEqual({
+    expect(await registerUser(input, false)).toEqual({
       success: false,
-      error: message,
+      error: { message: message },
     });
     expect(createClient).not.toHaveBeenCalled();
   });
@@ -248,10 +265,12 @@ describe('registerUser', () => {
       },
     });
 
-    expect(await registerUser(basicProfile)).toEqual({
+    expect(await registerUser(basicProfile, false)).toEqual({
       success: false,
-      error: 'このユーザーIDは既に使用されています',
-      field: 'userName',
+      error: {
+        message: 'このユーザーIDは既に使用されています',
+        field: 'userName',
+      },
     });
   });
 
@@ -263,20 +282,69 @@ describe('registerUser', () => {
     };
     rpc.mockResolvedValue({ error });
 
-    expect(await registerUser(basicProfile)).toEqual({
+    expect(await registerUser(basicProfile, false)).toEqual({
       success: false,
-      error: 'ユーザー登録を完了できませんでした',
+      error: { message: 'ユーザー登録を完了できませんでした' },
     });
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
+  });
+
+  describe('応答が途切れたあとの送り直し', () => {
+    const REGISTERED = {
+      user_id: 'user-1',
+      user_name: 'taro_trpg',
+      nickname: '太郎',
+      bio: null,
+      favorite_scenarios: null,
+      discord_dm_enabled: true,
+    };
+    const failure = {
+      success: false,
+      error: { message: 'ユーザー登録を完了できませんでした' },
+    };
+    beforeEach(() => {
+      rpc.mockResolvedValue({
+        error: {
+          code: '23505',
+          message:
+            'duplicate key value violates unique constraint "users_auth_user_id_unique"',
+        },
+      });
+      lookup.mockResolvedValue({ data: REGISTERED, error: null });
+    });
+
+    it('同じ内容の登録が済んでいれば、その利用者で成功にする', async () => {
+      expect(await registerUser(basicProfile, true)).toEqual({
+        success: true,
+        data: 'user-1',
+      });
+    });
+
+    it('送り直しでなければ、済んでいる登録でも失敗にする', async () => {
+      expect(await registerUser(basicProfile, false)).toEqual(failure);
+      expect(lookup).not.toHaveBeenCalled();
+    });
+
+    it('内容の違う登録や、登録を読めないときは失敗にする', async () => {
+      for (const found of [
+        { data: { ...REGISTERED, discord_dm_enabled: false }, error: null },
+        { data: { ...REGISTERED, bio: '別の自己紹介' }, error: null },
+        { data: null, error: null },
+        { data: null, error: { code: '57014', message: 'timeout' } },
+      ]) {
+        lookup.mockResolvedValue(found);
+        expect(await registerUser(basicProfile, true)).toEqual(failure);
+      }
+    });
   });
 
   it('その他のDBエラーは記録し、利用者には固定文を返す', async () => {
     const error = { code: '42501', message: 'permission denied for users' };
     rpc.mockResolvedValue({ error });
 
-    expect(await registerUser(basicProfile)).toEqual({
+    expect(await registerUser(basicProfile, false)).toEqual({
       success: false,
-      error: 'ユーザー登録を完了できませんでした',
+      error: { message: 'ユーザー登録を完了できませんでした' },
     });
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
   });
@@ -287,9 +355,11 @@ describe('registerUser', () => {
       error: new AuthSessionMissingError(),
     });
 
-    expect(await registerUser(basicProfile)).toEqual({
+    expect(await registerUser(basicProfile, false)).toEqual({
       success: false,
-      error: 'ユーザー登録を完了できませんでした。ログインが必要です',
+      error: {
+        message: 'ユーザー登録を完了できませんでした。ログインが必要です',
+      },
     });
     expect(rpc).not.toHaveBeenCalled();
   });
@@ -298,9 +368,9 @@ describe('registerUser', () => {
     const error = new Error('fetch failed');
     getUser.mockResolvedValue({ data: { user: null }, error });
 
-    expect(await registerUser(basicProfile)).toEqual({
+    expect(await registerUser(basicProfile, false)).toEqual({
       success: false,
-      error: 'ユーザー登録を完了できませんでした',
+      error: { message: 'ユーザー登録を完了できませんでした' },
     });
     expect(rpc).not.toHaveBeenCalled();
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
@@ -310,9 +380,9 @@ describe('registerUser', () => {
     const error = new Error('internal connection error');
     createClient.mockRejectedValue(error);
 
-    expect(await registerUser(basicProfile)).toEqual({
+    expect(await registerUser(basicProfile, false)).toEqual({
       success: false,
-      error: 'ユーザー登録を完了できませんでした',
+      error: { message: 'ユーザー登録を完了できませんでした' },
     });
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
   });

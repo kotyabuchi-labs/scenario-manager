@@ -1,4 +1,5 @@
 import { useOptimistic, useState, useTransition } from 'react';
+import { isNil } from 'ramda';
 
 import {
   markAllNotificationsReadAction,
@@ -7,6 +8,7 @@ import {
 
 import {
   READ_ERROR_MESSAGE,
+  READ_UNCONFIRMED_MESSAGE,
   readOperation,
 } from '@/app/(main)/notifications/messages';
 import {
@@ -14,6 +16,7 @@ import {
   useAuthPrompt,
 } from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
 import {
   isLoginExpired,
   type SaveFailure,
@@ -60,7 +63,11 @@ export const useNotificationRead = (notifications: NotificationItem[]) => {
     clearOperation(operation);
     startTransition(async () => {
       markOptimistic(new Set(ids));
-      const result = await save();
+      const result = await confirmRepeatableSave(save);
+      if (isNil(result)) {
+        addMessage('danger', READ_UNCONFIRMED_MESSAGE, operation);
+        return;
+      }
       if (!result.success && isLoginExpired(result.error)) {
         openAuthPrompt(
           createLoginExpiredRequest(READ_ERROR_MESSAGE, { isInputKept: false }),

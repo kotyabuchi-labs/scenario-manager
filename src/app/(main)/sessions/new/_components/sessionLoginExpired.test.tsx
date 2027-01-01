@@ -36,7 +36,10 @@ vi.mock('../actions');
 vi.mock('../../memberSearch/actions');
 vi.mock('@/app/(auth)/logout/actions');
 vi.mock('@/context', () => ({ useAuth }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push }),
+  unstable_rethrow: vi.fn(),
+}));
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 
 vi.setConfig({ testTimeout: 60_000 });

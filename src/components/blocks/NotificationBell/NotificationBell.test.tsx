@@ -20,7 +20,7 @@ import { notificationExamples } from '@/app/(main)/notifications/__mocks__/notif
 import { markAllNotificationsReadAction } from '@/app/(main)/notifications/actions';
 import { notificationKeys } from '@/app/(main)/notifications/notificationQueries';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
-import { err } from '@/types/result';
+import { err, ok } from '@/types/result';
 
 import type { NotificationSummary } from '@/app/(main)/notifications/interface';
 
@@ -300,6 +300,52 @@ describe('通知を確認できないとき', () => {
       ).toBeInTheDocument();
       expect(
         await screen.findByRole('button', { name: REFRESH_FAILED }),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it(
+    '既読の保存の応答が途切れたら送り直し、済んでいれば既読の表示のままで、応答が無いままなら未読に戻して知らせる',
+    {
+      meta: {
+        criteria: [
+          'notifications.read.answer-lost#bell',
+          'notifications.read.no-answer#bell',
+        ],
+      },
+    },
+    async () => {
+      const unconfirmed =
+        'サーバーに接続できず、通知を既読にできたか確認できませんでした';
+      fetchSummary.mockResolvedValueOnce(Response.json(THREE_UNREAD));
+      renderBells().show();
+      const { user, panel } = await openPanel('通知（未読 3件）');
+      const readAll = () =>
+        user.click(
+          within(panel).getByRole('button', { name: 'すべて既読にする' }),
+        );
+      const save = vi.mocked(markAllNotificationsReadAction).mockReset();
+
+      fetchSummary.mockImplementation(async () => Response.json(THREE_UNREAD));
+      save.mockRejectedValue(new Error('Failed to fetch'));
+      await readAll();
+      expect(await screen.findByText(unconfirmed)).toBeInTheDocument();
+      expect(await within(panel).findByText('未読 3件')).toBeInTheDocument();
+
+      fetchSummary.mockImplementation(async () =>
+        Response.json({ unreadCount: 0, latest: [] }),
+      );
+      save
+        .mockReset()
+        .mockRejectedValueOnce(new Error('Failed to fetch'))
+        .mockResolvedValue(ok(undefined));
+      await readAll();
+      await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+      await waitFor(() =>
+        expect(screen.queryByText(unconfirmed)).not.toBeInTheDocument(),
+      );
+      expect(
+        await screen.findByRole('button', { name: '通知' }),
       ).toBeInTheDocument();
     },
   );

@@ -255,10 +255,10 @@ describe('登録済みの利用者へのDM通知の確認', () => {
 
     await accept();
     await waitFor(() => expect(prompt()).toBeNull());
-    expect(answerDiscordDm).toHaveBeenCalledExactlyOnceWith({
-      viewerId: 'user-1',
-      enabled: true,
-    });
+    expect(answerDiscordDm).toHaveBeenCalledExactlyOnceWith(
+      { viewerId: 'user-1', enabled: true },
+      false,
+    );
 
     serverRow.mockResolvedValue(registered(null, 'user-2'));
     rerender(await MainLayout({ children: null }));

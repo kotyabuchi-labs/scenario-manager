@@ -666,6 +666,24 @@ GM（募集したセッションの作成者）:
   kind: behavior
   status: active
   statement: 既読にする操作が、利用者を確認できなかったために失敗すると、既読にできなかったことに続けて、その理由（requirements-auth-viewer.md の 7 の文言）が表示される
+- id: notifications.read.answer-lost
+  kind: behavior
+  status: active
+  statement: 既読にする操作で、通信が途切れてサーバーの応答を受け取れないと、既読の表示のまま同じ操作を裏で送り直し、成功の応答が届けば既読の表示を続け、失敗の応答が届けば失敗を表示する
+  conditions:
+    - id: page
+      expectation: 通知の画面で既読にする操作の応答が途切れると、裏で送り直し、済んでいれば既読の表示を続ける
+    - id: bell
+      expectation: ベルのパネルで既読にする操作の応答が途切れると、裏で送り直し、済んでいれば既読の表示を続ける
+- id: notifications.read.no-answer
+  kind: behavior
+  status: active
+  statement: 既読にする操作を送り直しても応答を受け取れないと、未読の表示に戻り、画面の上部に「サーバーに接続できず、通知を既読にできたか確認できませんでした」と表示さる
+  conditions:
+    - id: page
+      expectation: 通知の画面で送り直しても応答が無いと、未読の表示に戻り、確認できなかったことを知らせる
+    - id: bell
+      expectation: ベルのパネルで送り直しても応答が無いと、未読の表示に戻り、確認できなかったことを知らせる
 ```
 
 ## 8. 非機能要件

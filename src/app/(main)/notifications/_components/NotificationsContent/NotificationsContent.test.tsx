@@ -369,6 +369,43 @@ describe('すべて既読にする', () => {
   });
 
   it(
+    '応答が途切れても、送り直して保存できれば、既読の表示のまま何も知らせない',
+    { meta: { criteria: ['notifications.read.answer-lost#page'] } },
+    async () => {
+      vi.mocked(markAllNotificationsReadAction)
+        .mockReset()
+        .mockRejectedValueOnce(new Error('Failed to fetch'))
+        .mockResolvedValue(ok(undefined));
+      const user = renderAt('?view=all');
+      await user.click(markAll());
+      await waitFor(() =>
+        expect(markAllNotificationsReadAction).toHaveBeenCalledTimes(2),
+      );
+      expect(markAll()).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.queryByText(/既読にでき/)).toBeNull();
+      expect(screen.queryByText('未読 2件')).toBeNull();
+    },
+  );
+
+  it(
+    '送り直しても応答が無ければ、未読の表示に戻し、確認できなかったことを知らせる',
+    { meta: { criteria: ['notifications.read.no-answer#page'] } },
+    async () => {
+      vi.mocked(markAllNotificationsReadAction).mockRejectedValue(
+        new Error('Failed to fetch'),
+      );
+      const user = renderAt('?view=all');
+      await user.click(markAll());
+      expect(
+        await screen.findByText(
+          'サーバーに接続できず、通知を既読にできたか確認できませんでした',
+        ),
+      ).toBeInTheDocument();
+      expect(await screen.findByText('未読 2件')).toBeInTheDocument();
+    },
+  );
+
+  it(
     '利用者を確認できずに失敗すると、既読にできなかったことに続けて理由を出す',
     { meta: { criteria: ['notifications.read.error-unconfirmed'] } },
     async () => {
