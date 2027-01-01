@@ -387,6 +387,8 @@ export const speedDial_menu = cva({
         // biome-ignore lint/plugin: 下部ナビのメニューが所定の位置に着いたときに文字を完全に表示する。
         opacity: '[1]',
         visibility: 'visible',
+        // 開くときは待たずに見える状態にする。遷移の始まりは隠れた扱いで、項目にフォーカスを移せない
+        transitionProperty: '[opacity,transform]',
         pointerEvents: 'auto',
         transform: '[translateY(0)]',
       },
