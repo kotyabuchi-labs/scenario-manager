@@ -86,7 +86,7 @@ caseの `fixture` は `fixtures.json` の id。そのfixtureが持つ actor だ�
 
 まず `pnpm e2e:ledger:update` で抽出結果を最新にする。
 
-page・Action・RPC などは `種類:ファイル#名前` の形（例: `action:src/app/(main)/feedback/actions.ts#toggleVoteAction`、`page:src/app/(main)/feedback/[id]/page.tsx`）。`test-results/ledger/inventory.json` の `nodes[].id` で確かめる。
+page・Action・RPC などは `種類:ファイル#名前` の形（例: `action:src/app/(main)/feedback/actions.ts#setVoteAction`、`page:src/app/(main)/feedback/[id]/page.tsx`）。`test-results/ledger/inventory.json` の `nodes[].id` で確かめる。
 
 画面の操作（`surface`）の ID はハッシュなので、操作を書いたファイルから引く。
 
