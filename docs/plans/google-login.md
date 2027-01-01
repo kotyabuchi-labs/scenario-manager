@@ -51,8 +51,8 @@
 
 ### Review Checkpoint: Batch 1
 
-- [ ] 手元の検査（区切りでまとめる。区切り: Batch 3）
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] 手元の検査（区切りでまとめる。区切り: Batch 3）
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 2: ログイン方法を選ぶ
 
@@ -79,8 +79,8 @@
 
 ### Review Checkpoint: Batch 2
 
-- [ ] 手元の検査（区切りでまとめる。区切り: Batch 3）
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] 手元の検査（区切りでまとめる。区切り: Batch 3）
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 3: 登録
 
@@ -100,8 +100,8 @@
 
 ### Review Checkpoint: Batch 3
 
-- [ ] 手元の検査
-- [ ] `/review-diff`（PR A の全体）→ 指摘修正 → コミット → push して PR の CI が通過（区切り）
+- [x] 手元の検査
+- [x] `/review-diff`（PR A の全体）→ 指摘修正 → コミット → push して PR の CI が通過（区切り）
 
 ## Batch 4: 連携
 
