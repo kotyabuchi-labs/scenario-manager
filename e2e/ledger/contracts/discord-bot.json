@@ -52,10 +52,11 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "専用DBと偽のDiscordで、GMが作成者のテンプレートのIDを自分で指定すると、セッションの構成に選ばれているかどうかによらず、テンプレートが見つからないことが返り、チャンネルも作成の記録も作られない。",
+        "expectation": "専用DBと偽のDiscordで、GMが作成者のテンプレートのIDを自分で指定すると、セッションの構成に選ばれているかどうかによらず、テンプレートが見つからないことが返り、チャンネルも作成の記録も作られない。作られるチャンネルには、PLと観戦者それぞれに選んだ権限だけが付き、GMは全部に投稿でき、参加していない人には見えない。",
         "basis": [
           ".claude/requirements/requirements-discord-channels.md",
-          "src/workers/discord-bot/channels/__tests__/sessionTemplate.integration.test.ts"
+          "src/workers/discord-bot/channels/__tests__/sessionTemplate.integration.test.ts",
+          "src/workers/discord-bot/channels/__tests__/channelAccess.integration.test.ts"
         ],
         "executions": [
           {

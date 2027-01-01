@@ -154,6 +154,9 @@ const selectedRow = () =>
     ?.querySelector('[data-user-value]')?.textContent;
 const settings = (name: string) =>
   within(screen.getByRole('dialog', { name: `「${name}」の設定` }));
+/** 設定の欄の、その人の権限の行 */
+const accessOf = (panel: ReturnType<typeof settings>, role: string) =>
+  within(panel.getByRole('radiogroup', { name: `${role}の権限` }));
 const preview = () =>
   within(screen.getByRole('list', { name: /のときに作られるチャンネル$/ }))
     .getAllByRole('listitem')
@@ -466,9 +469,7 @@ describe('作成と複製', () => {
         screen.getByRole('heading', { name: '新しいテンプレート' }),
       ).toBeInTheDocument();
       expect(templateName()).toHaveValue('');
-      expect(rows().map((row) => row.textContent)).toEqual([
-        '一般PL全員閲覧・投稿',
-      ]);
+      expect(rows().map((row) => row.textContent)).toEqual(['一般PL全員 編集']);
       expect(status()).toHaveTextContent(DIRTY);
       expect(ownList().getAllByRole('link')).toHaveLength(2);
       expect(
@@ -605,14 +606,12 @@ describe('チャンネルの編集', () => {
   const openCoc = () => open(templateUrl(cocTemplate));
 
   it(
-    '足したチャンネルは、PL全員が閲覧・投稿できるものとして最後に加わり、設定の欄に選ばれる',
+    '足したチャンネルは、PL全員が編集でき観戦者には見えないものとして最後に加わり、設定の欄に選ばれる',
     { meta: { criteria: ['profile.channel-templates.edit.add'] } },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
       await user.click(button('テキストチャンネルを足す'));
-      expect(rows().at(-1)).toHaveTextContent(
-        '新しいチャンネルPL全員閲覧・投稿',
-      );
+      expect(rows().at(-1)).toHaveTextContent(/^新しいチャンネルPL全員 編集$/);
       expect(selectedRow()).toBe('新しいチャンネル');
       expect(
         settings('新しいチャンネル').getByRole('radio', { name: 'テキスト' }),
@@ -625,7 +624,7 @@ describe('チャンネルの編集', () => {
         '新しいチャンネル',
         '新しいボイス',
       ]);
-      expect(rows().at(-1)).toHaveTextContent('PL全員閲覧・投稿');
+      expect(rows().at(-1)).toHaveTextContent(/^新しいボイスPL全員 編集$/);
       expect(
         settings('新しいボイス').getByRole('radio', { name: 'ボイス' }),
       ).toBeChecked();
@@ -734,9 +733,10 @@ describe('チャンネルの編集', () => {
         shared.getByRole('switch', { name: 'PLの数だけ作る' }),
       ).not.toBeChecked();
       expect(
-        shared.getByRole('radio', {
-          name: '特定のPLが閲覧',
-        }),
+        accessOf(shared, 'PL').getByRole('radio', { name: '閲覧' }),
+      ).toBeChecked();
+      expect(
+        accessOf(shared, '観戦者').getByRole('radio', { name: '非表示' }),
       ).toBeChecked();
       expect(shared.getByRole('radio', { name: 'PL全員' })).toBeChecked();
 
@@ -747,14 +747,14 @@ describe('チャンネルの編集', () => {
       );
       const renamed = settings('Shared Info');
       await user.click(renamed.getByText('ボイス'));
-      await user.click(renamed.getByText('特定のPLが投稿'));
-      expect(rows()[1]).toHaveTextContent('Shared InfoPL全員閲覧・投稿');
+      await user.click(accessOf(renamed, 'PL').getByText('編集'));
+      expect(rows()[1]).toHaveTextContent('Shared InfoPL全員 編集');
       expect(
         within(rows()[1] as HTMLElement).getByRole('img', {
           name: 'ボイスチャンネル',
         }),
       ).toBeInTheDocument();
-      expect(preview()).toContain('Shared InfoGM・PL全員');
+      expect(preview()).toContain('Shared InfoPL全員 編集');
     },
   );
 
@@ -786,32 +786,61 @@ describe('チャンネルの編集', () => {
   );
 
   it(
-    '権限の選択肢ごとに、GM・対象のPL・観戦者ができることを示す',
-    { meta: { criteria: ['profile.channel-templates.edit.access-table'] } },
+    '権限は PL と観戦者のそれぞれで3つから選べ、並びには見られる人とできることが出る',
+    {
+      meta: {
+        criteria: [
+          'profile.channel-templates.edit.access-by-role',
+          'profile.channel-templates.edit.access-pills',
+        ],
+      },
+    },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
       await user.click(selectRow('一般'));
-      const access = within(
-        settings('一般').getByRole('radiogroup', { name: '権限' }),
-      );
-      for (const [name, summary] of [
-        ['全員が投稿', 'GM: 投稿可、対象のPL: 投稿可、観戦者: 投稿可'],
-        ['特定のPLが閲覧', 'GM: 投稿可、対象のPL: 閲覧のみ、観戦者: 非表示'],
-        ['特定のPLが投稿', 'GM: 投稿可、対象のPL: 投稿可、観戦者: 非表示'],
-      ] as const) {
-        expect(access.getByRole('radio', { name })).toHaveAccessibleDescription(
-          summary,
-        );
+      const general = settings('一般');
+      const players = accessOf(general, 'PL');
+      const spectators = accessOf(general, '観戦者');
+      for (const role of [players, spectators]) {
+        expect(role.getAllByRole('radio')).toHaveLength(3);
+        for (const name of ['編集', '閲覧', '非表示']) {
+          expect(role.getByRole('radio', { name })).toBeEnabled();
+        }
       }
+
+      await user.click(spectators.getByText('閲覧'));
+      expect(rows()[0]).toHaveTextContent(/^一般PL全員 編集観戦者 閲覧$/);
+      await user.click(players.getByText('閲覧'));
+      await user.click(spectators.getByText('編集'));
+      expect(rows()[0]).toHaveTextContent(/^一般PL全員 閲覧観戦者 編集$/);
+      await user.click(players.getByText('非表示'));
+      expect(rows()[0]).toHaveTextContent(/^一般観戦者 編集$/);
+      expect(spectators.getByRole('radio', { name: '編集' })).toBeChecked();
     },
   );
 
   it(
-    '権限は3つから選べ、「全員」以外では対象の PL を選べる。「特定のPC」では PC1〜PC8 を複数選べる',
+    'PL と観戦者の両方を非表示にすると、権限の欄と並びに「GMのみ」と出る',
+    { meta: { criteria: ['profile.channel-templates.edit.keeper-only'] } },
+    async () => {
+      const { user } = await open(templateUrl(mysteryTemplate));
+      await user.click(selectRow('一般'));
+      const access = within(
+        settings('一般').getByRole('group', { name: '権限' }),
+      );
+      expect(access.queryByText('GMのみ')).toBeNull();
+      await user.click(accessOf(settings('一般'), 'PL').getByText('非表示'));
+      expect(access.getByText('GMのみ')).toBeInTheDocument();
+      expect(rows()[0]).toHaveTextContent(/^一般GMのみ$/);
+    },
+  );
+
+  it(
+    'PL に見せる間は対象を選べ、「特定のPC」では PC1〜PC8 を複数選べる。非表示から戻すと、選んでいた対象に戻る',
     {
       meta: {
         criteria: [
-          'profile.channel-templates.edit.access-choices',
+          'profile.channel-templates.edit.target',
           'profile.channel-templates.edit.pick-pcs',
         ],
       },
@@ -820,21 +849,8 @@ describe('チャンネルの編集', () => {
       const { user } = await open(templateUrl(mysteryTemplate));
       await user.click(selectRow('一般'));
       const general = settings('一般');
-      const access = within(general.getByRole('radiogroup', { name: '権限' }));
-      expect(
-        access
-          .getAllByRole('radio')
-          .map((radio) => radio.getAttribute('aria-label')),
-      ).toEqual(['全員が投稿', '特定のPLが閲覧', '特定のPLが投稿']);
-
-      await user.click(access.getByText('全員が投稿'));
-      expect(rows()[0]).toHaveTextContent(/^一般全員$/);
-      expect(
-        general.queryByRole('radiogroup', { name: '対象のPL' }),
-      ).toBeNull();
-
-      await user.click(access.getByText('特定のPLが閲覧'));
-      expect(rows()[0]).toHaveTextContent('一般PL全員閲覧のみ');
+      const targetField = () =>
+        general.queryByRole('radiogroup', { name: '対象のPL' });
       const target = within(
         general.getByRole('radiogroup', { name: '対象のPL' }),
       );
@@ -858,44 +874,50 @@ describe('チャンネルの編集', () => {
         'aria-pressed',
         'true',
       );
-      expect(rows()[0]).toHaveTextContent('一般PC1・PC3閲覧のみ');
-      await user.click(pcs.getByRole('button', { name: 'PC3' }));
-      expect(rows()[0]).toHaveTextContent('一般PC1閲覧のみ');
+      expect(rows()[0]).toHaveTextContent('一般PC1・PC3 編集');
+
+      await user.click(accessOf(general, 'PL').getByText('非表示'));
+      expect(targetField()).toBeNull();
+      await user.click(accessOf(general, 'PL').getByText('閲覧'));
+      expect(targetField()).toBeInTheDocument();
+      expect(rows()[0]).toHaveTextContent('一般PC1・PC3 閲覧');
     },
   );
 
   it(
-    '「PLの数だけ作る」では対象が担当の PL に決まり、権限は2つから選べる',
+    '「PLの数だけ作る」の間は行が「担当のPL」になって対象が消え、観戦者とそれぞれに選べる。外すと元の対象に戻る',
     {
-      meta: { criteria: ['profile.channel-templates.edit.per-player-access'] },
+      meta: { criteria: ['profile.channel-templates.edit.per-player-roles'] },
     },
     async () => {
       const { user } = await open(templateUrl(mysteryTemplate));
       await user.click(selectRow('一般'));
       const general = settings('一般');
-      await user.click(general.getByText('全員が投稿'));
+      await user.click(general.getByText('特定のPC'));
+      await user.click(general.getByRole('button', { name: 'PC2' }));
       const perPlayer = general.getByRole('switch', {
         name: 'PLの数だけ作る',
       });
       await user.click(perPlayer);
 
       expect(rows()[0]).toHaveTextContent(
-        '一般1, 一般2 …PLの数だけ担当のPL閲覧・投稿',
+        /^一般1, 一般2 …PLの数だけ担当のPL 編集$/,
       );
       expect(
         general.queryByRole('radiogroup', { name: '対象のPL' }),
       ).toBeNull();
       expect(
-        within(general.getByRole('radiogroup', { name: '権限' }))
-          .getAllByRole('radio')
-          .map((radio) => radio.getAttribute('aria-label')),
-      ).toEqual(['特定のPLが閲覧', '特定のPLが投稿']);
-      await user.click(general.getByText('特定のPLが閲覧'));
-      expect(rows()[0]).toHaveTextContent('担当のPL閲覧のみ');
+        general.queryByRole('radiogroup', { name: 'PLの権限' }),
+      ).toBeNull();
+      for (const role of ['担当のPL', '観戦者']) {
+        expect(accessOf(general, role).getAllByRole('radio')).toHaveLength(3);
+      }
+      await user.click(accessOf(general, '担当のPL').getByText('閲覧'));
+      await user.click(accessOf(general, '観戦者').getByText('編集'));
+      expect(rows()[0]).toHaveTextContent('担当のPL 閲覧観戦者 編集');
 
-      // 外すと、対象は PL 全員に戻る
       await user.click(perPlayer);
-      expect(rows()[0]).toHaveTextContent('一般PL全員閲覧のみ');
+      expect(rows()[0]).toHaveTextContent(/^一般PC2 閲覧観戦者 編集$/);
     },
   );
 
@@ -905,16 +927,16 @@ describe('チャンネルの編集', () => {
     async () => {
       const { user } = await openCoc();
       const two = [
-        '一般GM・PL全員',
-        '共通情報GM・PL全員（閲覧のみ）',
-        'pc1GM・PC1のPL',
-        'pc2GM・PC2のPL',
-        'ho1GM・PC1のPL（閲覧のみ）',
-        'ho2GM・PC2のPL（閲覧のみ）',
-        '観戦全員（観戦者も投稿可）',
-        '全体会議全員（観戦者も投稿可）',
-        '密談 PC1・PC2GM・PC1・PC2のPL',
-        '密談場所1GM・PL全員',
+        '一般PL全員 編集',
+        '共通情報PL全員 閲覧',
+        'pc1PC1 編集',
+        'pc2PC2 編集',
+        'ho1PC1 閲覧',
+        'ho2PC2 閲覧',
+        '観戦PL全員 編集観戦者 編集',
+        '全体会議PL全員 編集観戦者 編集',
+        '密談 PC1・PC2PC1・PC2 編集',
+        '密談場所1PL全員 編集',
       ];
       expect(playerCount()).toHaveValue('2');
       expect(preview()).toEqual(two);
@@ -926,14 +948,14 @@ describe('チャンネルの編集', () => {
 
       await setText(user, playerCount(), '1');
       expect(preview()).toEqual([
-        '一般GM・PL全員',
-        '共通情報GM・PL全員（閲覧のみ）',
-        'pc1GM・PC1のPL',
-        'ho1GM・PC1のPL（閲覧のみ）',
-        '観戦全員（観戦者も投稿可）',
-        '全体会議全員（観戦者も投稿可）',
-        '密談 PC1・PC2GM・PC1のPL',
-        '密談場所1GM・PL全員',
+        '一般PL全員 編集',
+        '共通情報PL全員 閲覧',
+        'pc1PC1 編集',
+        'ho1PC1 閲覧',
+        '観戦PL全員 編集観戦者 編集',
+        '全体会議PL全員 編集観戦者 編集',
+        '密談 PC1・PC2PC1 編集PC2 該当なし',
+        '密談場所1PL全員 編集',
       ]);
 
       // テキストの名前は Discord での形にする
@@ -943,7 +965,7 @@ describe('チャンネルの編集', () => {
         settings('一般').getByRole('textbox', { name: /^名前/ }),
         'Main Room',
       );
-      expect(preview()[0]).toBe('main-roomGM・PL全員');
+      expect(preview()[0]).toBe('main-roomPL全員 編集');
     },
   );
 
@@ -1618,7 +1640,7 @@ describe('入力の検証と保存の失敗', () => {
       );
       await expectBlocked(FIX);
       await user.click(selectRow('全体会議'));
-      expect(rows()[0]).toHaveTextContent('名前なしPL全員閲覧・投稿要修正');
+      expect(rows()[0]).toHaveTextContent('名前なしPL全員 編集要修正');
       expect(rows()[1]).not.toHaveTextContent('要修正');
       await expectBlocked(FIX);
 
@@ -1628,7 +1650,7 @@ describe('入力の検証と保存の失敗', () => {
       expect(
         settings('一般').getByText('対象のPCを1つ以上選んでください'),
       ).toBeInTheDocument();
-      expect(rows()[0]).toHaveTextContent('PC未選択閲覧・投稿要修正');
+      expect(rows()[0]).toHaveTextContent('PC未選択 編集要修正');
       await expectBlocked(FIX);
       await user.click(selectRow('一般'));
       await user.click(settings('一般').getByText('PL全員'));

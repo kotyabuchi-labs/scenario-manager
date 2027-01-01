@@ -81,8 +81,9 @@ const PL_DISCORD = '300000000000000002';
 const CHANNELS: StoredChannel[] = [
   storedChannel('general', { granted: grantsOf({ [GM_DISCORD]: 'write' }) }),
   storedChannel('pc1', {
-    audience: 'per_player',
+    target: 'slots',
     slot: 1,
+    slots: [1],
     granted: grantsOf({ [GM_DISCORD]: 'write' }),
   }),
 ];
@@ -253,7 +254,7 @@ describe('runChannelMaintenance: 同期', () => {
         record({
           channels: CHANNELS.map((channel) =>
             channel.channel_id === 'general'
-              ? { ...channel, audience: 'members' }
+              ? { ...channel, spectator_access: 'write' as const }
               : channel,
           ),
         }),
@@ -484,8 +485,10 @@ describe('runChannelMaintenance: 終了後の削除', () => {
   });
 
   it('削除の予告は、PL 全員が見られるテキストチャンネルを優先して書く', async () => {
-    const pc = storedChannel('pc1', { audience: 'per_player', slot: 1 });
+    const pc = storedChannel('pc1', { target: 'slots', slots: [1] });
+    const keeperOnly = storedChannel('gm', { player_access: 'hidden' });
     const cases = [
+      { channels: [keeperOnly, storedChannel('general')], target: 'general' },
       { channels: [pc, storedChannel('general')], target: 'general' },
       { channels: [pc], target: 'pc1' },
     ];
@@ -685,7 +688,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
   it('このカテゴリのボイスチャンネルに人がいれば削除を延ばす', async () => {
     const voice = storedChannel('vc', {
       kind: 'voice',
-      audience: 'members',
+      spectator_access: 'write',
       granted: grantsOf({ [GM_DISCORD]: 'write' }),
     });
     vi.mocked(fetchReadyRecords).mockResolvedValue(
@@ -712,7 +715,7 @@ describe('runChannelMaintenance: 終了後の削除', () => {
   it('別のボイスチャンネルにいるだけなら削除する', async () => {
     const voice = storedChannel('vc', {
       kind: 'voice',
-      audience: 'members',
+      spectator_access: 'write',
       granted: grantsOf({ [GM_DISCORD]: 'write' }),
     });
     vi.mocked(fetchReadyRecords).mockResolvedValue(
@@ -852,7 +855,7 @@ describe('runChannelMaintenance: 1回に収まらない量', () => {
     Array.from({ length: 25 }, (_, index) =>
       storedChannel(`ch${index}`, {
         kind: index === 0 ? 'text' : 'voice',
-        audience: 'members',
+        spectator_access: 'write',
         granted: [keeper, ...members].map((id) => ({
           discord_user_id: id,
           access: 'write',

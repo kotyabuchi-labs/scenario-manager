@@ -18,11 +18,24 @@ type BotRequest = {
 /** fail: 相手に届かず 500 が返る。lose-response: 相手は処理を終えたが応答が届かない */
 type BotRequestFault = 'fail' | 'lose-response';
 
-type GuildChannel = { id: string; name: string; parent_id: string | null };
+type GuildChannel = {
+  id: string;
+  name: string;
+  parent_id: string | null;
+  /** 作るときに付けられた権限。付けずに作ったチャンネルには無い */
+  permission_overwrites?: z.infer<typeof overwriteSchema>[] | undefined;
+};
+
+const overwriteSchema = z.object({
+  id: z.string(),
+  allow: z.string().default('0'),
+  deny: z.string().default('0'),
+});
 
 const createChannelSchema = z.object({
   name: z.string(),
   parent_id: z.string().nullable().default(null),
+  permission_overwrites: z.array(overwriteSchema).optional(),
 });
 const openDmSchema = z.object({ recipient_id: z.string() });
 const commandReplySchema = z.object({
@@ -88,12 +101,11 @@ export const installDiscordBotNetwork = (options: {
       });
     }
     if (method === 'POST' && resource === 'guilds' && child === 'channels') {
-      const { name, parent_id } = createChannelSchema.parse(JSON.parse(body));
+      const created = createChannelSchema.parse(JSON.parse(body));
       sequence += 1;
       const channel = {
         id: toSnowflake(options.now, sequence),
-        name,
-        parent_id,
+        ...created,
       };
       channels.set(channel.id, channel);
       return json(channel);

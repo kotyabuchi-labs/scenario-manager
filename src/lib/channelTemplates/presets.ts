@@ -27,40 +27,36 @@ export type ChannelTemplatePresetId = z.infer<
 /** 選んでいないときに使う構成 */
 export const DEFAULT_TEMPLATE_ID: ChannelTemplatePresetId = 'standard';
 
+/** 足したばかりのチャンネル。PL 全員が投稿でき、観戦者には見えない */
+export const NEW_CHANNEL: Omit<TemplateChannel, 'name'> = {
+  kind: 'text',
+  isPerPlayer: false,
+  playerAccess: 'write',
+  spectatorAccess: 'hidden',
+  target: 'all',
+  slots: [],
+};
+
 type ChannelTemplatePreset = ChannelTemplate & {
   /** 含まれるチャンネルの説明 */
   summary: string;
 };
 
-type PresetChannel = Pick<TemplateChannel, 'name' | 'kind' | 'audience'>;
+const channel = (
+  name: string,
+  overrides: Partial<TemplateChannel> = {},
+): TemplateChannel => ({ ...NEW_CHANNEL, name, ...overrides });
 
-/** 既定のテンプレートは、どのチャンネルも、見られる人の全員が投稿できる */
-const writable = (channels: PresetChannel[]): TemplateChannel[] =>
-  channels.map((channel) => ({ ...channel, readOnly: false, slots: [] }));
-
-const GENERAL: PresetChannel = {
-  name: '一般',
-  kind: 'text',
-  audience: 'players',
-};
-const SHARED_INFO: PresetChannel = {
-  name: '共通情報',
-  kind: 'text',
-  audience: 'players',
-};
-const PER_PLAYER: PresetChannel = {
-  name: 'PC',
-  kind: 'text',
-  audience: 'per_player',
-};
-const MEETING: PresetChannel = {
-  name: '全体会議',
+const GENERAL = channel('一般');
+const SHARED_INFO = channel('共通情報');
+const PER_PLAYER = channel('PC', { isPerPlayer: true });
+const MEETING = channel('全体会議', {
   kind: 'voice',
-  audience: 'members',
-};
+  spectatorAccess: 'write',
+});
 
 /** 新しいテンプレートに最初から入れておくチャンネル */
-export const BLANK_CHANNELS = writable([GENERAL]);
+export const BLANK_CHANNELS = [GENERAL];
 
 export const CHANNEL_TEMPLATE_PRESETS: Record<
   ChannelTemplatePresetId,
@@ -70,24 +66,24 @@ export const CHANNEL_TEMPLATE_PRESETS: Record<
   standard: {
     name: '標準',
     summary: '一般・共通情報・PC別・観戦・解説・VC2つ',
-    channels: writable([
+    channels: [
       GENERAL,
       SHARED_INFO,
       PER_PLAYER,
-      { name: '観戦', kind: 'text', audience: 'members' },
-      { name: '解説', kind: 'text', audience: 'members' },
+      channel('観戦', { spectatorAccess: 'write' }),
+      channel('解説', { spectatorAccess: 'write' }),
       MEETING,
-      { name: '密談場所1', kind: 'voice', audience: 'players' },
-    ]),
+      channel('密談場所1', { kind: 'voice' }),
+    ],
   },
   simple: {
     name: 'シンプル',
     summary: '一般・PC別・VC1つ',
-    channels: writable([GENERAL, PER_PLAYER, MEETING]),
+    channels: [GENERAL, PER_PLAYER, MEETING],
   },
   text_only: {
     name: 'テキストのみ',
     summary: '一般・共通情報・PC別',
-    channels: writable([GENERAL, SHARED_INFO, PER_PLAYER]),
+    channels: [GENERAL, SHARED_INFO, PER_PLAYER],
   },
 };

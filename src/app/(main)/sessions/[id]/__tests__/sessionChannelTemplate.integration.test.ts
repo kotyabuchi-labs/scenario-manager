@@ -68,8 +68,10 @@ const templateTools = (fixture: ScenarioSearchIntegrationFixture) => {
           {
             name: '秘密の構成',
             kind: 'text',
-            audience: 'players',
-            readOnly: false,
+            isPerPlayer: false,
+            playerAccess: 'write',
+            spectatorAccess: 'hidden',
+            target: 'all',
             slots: [],
           },
         ],

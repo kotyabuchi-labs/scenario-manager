@@ -17,7 +17,14 @@ const accessOf = (channel: Parameters<typeof resolveGrants>[0]) =>
       grant.access,
     ]),
   );
-const channel = { read_only: false, slot: null, slots: [] };
+type Rule = Parameters<typeof resolveGrants>[0];
+const rule = (overrides: Partial<Rule>): Rule => ({
+  player_access: 'hidden',
+  spectator_access: 'hidden',
+  target: 'all',
+  slots: [],
+  ...overrides,
+});
 
 /** 権限の名前の一覧 */
 const namesOf = (bits: string) =>
@@ -27,51 +34,39 @@ const namesOf = (bits: string) =>
     .sort();
 
 describe('resolveGrants', () => {
-  it('全員のチャンネルは、進行役・PL・観戦者が投稿できる', () => {
-    expect(accessOf({ ...channel, audience: 'members' })).toEqual({
+  it('PL と観戦者に、それぞれに選んだ権限を付け、非表示の人には付けない', () => {
+    const players = { pl1: 'write', pl2: 'write', pl3: 'write' };
+    expect(accessOf(rule({ player_access: 'write' }))).toEqual({
       gm: 'write',
-      pl1: 'write',
-      pl2: 'write',
-      pl3: 'write',
+      ...players,
+    });
+    expect(
+      accessOf(rule({ player_access: 'write', spectator_access: 'read' })),
+    ).toEqual({ gm: 'write', ...players, watcher: 'read' });
+    expect(accessOf(rule({ spectator_access: 'write' }))).toEqual({
+      gm: 'write',
       watcher: 'write',
     });
+    expect(accessOf(rule({}))).toEqual({ gm: 'write' });
   });
 
-  it('PL全員のチャンネルには、観戦者を入れない', () => {
-    expect(accessOf({ ...channel, audience: 'players' })).toEqual({
-      gm: 'write',
-      pl1: 'write',
-      pl2: 'write',
-      pl3: 'write',
-    });
-  });
-
-  it('番号のチャンネルは、その番号の担当だけが見られる', () => {
-    const access = (slot: number) =>
-      accessOf({ ...channel, audience: 'per_player', slot });
-    expect(access(1)).toEqual({ gm: 'write', pl1: 'write' });
-    expect(access(2)).toEqual({ gm: 'write' });
-  });
-
-  it('特定のPCのチャンネルは、選んだ番号の担当だけが見られ、担当のいない番号は無視する', () => {
+  it('番号で絞ったチャンネルは、選んだ番号の担当だけが見られ、担当のいない番号は無視する', () => {
     expect(
-      accessOf({ ...channel, audience: 'slots', slots: [2, 3, 8] }),
-    ).toEqual({ gm: 'write', pl3: 'write' });
-  });
-
-  it('進行役がプレイヤーを兼ねていても、付ける権限は1つにする', () => {
-    expect(
-      resolveGrants(
-        { ...channel, audience: 'per_player', slot: 1, read_only: true },
-        { keepers: ['gm'], players: [], spectators: [], slots: ['gm'] },
+      accessOf(
+        rule({ player_access: 'read', target: 'slots', slots: [2, 3, 8] }),
       ),
-    ).toEqual([{ discord_user_id: 'gm', access: 'write' }]);
+    ).toEqual({ gm: 'write', pl3: 'read' });
   });
 
-  it('閲覧だけのチャンネルでも、進行役は投稿できる', () => {
+  it('進行役がプレイヤーや観戦者を兼ねていても、付ける権限は1つにする', () => {
     expect(
-      accessOf({ ...channel, audience: 'slots', slots: [1], read_only: true }),
-    ).toEqual({ gm: 'write', pl1: 'read' });
+      resolveGrants(rule({ player_access: 'read', spectator_access: 'read' }), {
+        keepers: ['gm'],
+        players: ['gm'],
+        spectators: ['gm'],
+        slots: [],
+      }),
+    ).toEqual([{ discord_user_id: 'gm', access: 'write' }]);
   });
 });
 

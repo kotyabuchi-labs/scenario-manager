@@ -93,10 +93,10 @@ type CreatedSessionChannels = {
 };
 
 export type {
-  ChannelAccess,
   ChannelState,
   CreateSessionChannelsInput,
   Grant,
+  GrantAccess,
   StoredChannel,
   SyncState,
 } from './schema';

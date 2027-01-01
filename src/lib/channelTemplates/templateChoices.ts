@@ -28,9 +28,7 @@ type TemplateChoice = {
 export const summarizeTemplate = ({
   channels,
 }: Pick<ChannelTemplate, 'channels'>) => {
-  const hasPerPlayer = channels.some(
-    ({ audience }) => audience === 'per_player',
-  );
+  const hasPerPlayer = channels.some(({ isPerPlayer }) => isPerPlayer);
   return `${channels.length}種類・PL別${hasPerPlayer ? 'あり' : 'なし'}`;
 };
 

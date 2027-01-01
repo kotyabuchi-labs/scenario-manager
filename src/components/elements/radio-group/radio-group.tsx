@@ -31,7 +31,7 @@ type RadioGroupItem = {
    * 行の右端に出す件数（list で使う）。見た目は数だけ、読み上げは「{value}{unit}」
    */
   count?: { value: number; unit: string };
-  /** list の行頭に置く装飾。 */
+  /** 名前の前に置く装飾（list・segment で使う）。 */
   leadingVisual?: ReactNode;
 };
 
@@ -59,10 +59,15 @@ type RadioGroupProps = {
    */
   variant?: RadioGroupVariant;
   /**
-   * 横に並べた option の幅。equal: 同じ幅に分ける / hug: 文字の幅に合わせる
-   * @default 'equal'
+   * 横に並べた option・segment の幅。equal: 同じ幅に分けて端まで並べる / hug: 文字の幅に合わせる。
+   * 既定は option が equal、segment が hug
    */
   itemWidth?: 'equal' | 'hug';
+  /**
+   * segment の項目の高さ
+   * @default 'sm'
+   */
+  size?: 'sm' | 'md';
 } & Omit<RadioGroupRootProps, 'value' | 'onValueChange'>;
 
 /**
@@ -92,10 +97,12 @@ export const RadioGroup = ({
   defaultValue,
   orientation = 'horizontal',
   variant = 'chip',
-  itemWidth = 'equal',
+  itemWidth = variant === 'segment' ? 'hug' : 'equal',
+  size = 'sm',
   ...rest
 }: RadioGroupProps) => {
   const isList = variant === 'list';
+  const isPlain = variant !== 'list' && variant !== 'segment';
   const descriptionId = useId();
   return (
     <ArkRadioGroup.Root
@@ -109,7 +116,7 @@ export const RadioGroup = ({
       {...rest}
     >
       <div
-        className={`${styles.radioGroup_items({ variant, orientation, itemWidth })} ${isList ? host : ''}`}
+        className={`${styles.radioGroup_items({ variant, orientation, itemWidth, size })} ${isList ? host : ''}`}
       >
         {isList && <SelectionIndicator />}
         {items.map((item) => (
@@ -119,12 +126,12 @@ export const RadioGroup = ({
             disabled={item.disabled}
             onClickCapture={item.onClickCapture}
             // list は行のホバーで名前に下線を出す（group）
-            className={`${styles.radioGroup_item({ variant, orientation })}${isList ? ' group' : ''}`}
+            className={`${styles.radioGroup_item({ variant, orientation, size })}${isList ? ' group' : ''}`}
           >
             <ArkRadioGroup.ItemControl
               className={styles.radioGroup_itemControl({ variant })}
             />
-            {isList && !isNil(item.leadingVisual) && (
+            {!isPlain && !isNil(item.leadingVisual) && (
               <span aria-hidden="true">{item.leadingVisual}</span>
             )}
             <ArkRadioGroup.ItemText

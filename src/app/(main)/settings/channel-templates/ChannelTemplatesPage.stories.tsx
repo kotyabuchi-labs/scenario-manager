@@ -108,8 +108,10 @@ export const NewTemplate: Story = {
           {
             name: '一般',
             kind: 'text',
-            audience: 'players',
-            readOnly: false,
+            isPerPlayer: false,
+            playerAccess: 'write',
+            spectatorAccess: 'hidden',
+            target: 'all',
             slots: [],
           },
         ],

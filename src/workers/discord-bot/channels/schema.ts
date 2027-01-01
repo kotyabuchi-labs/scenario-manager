@@ -2,6 +2,7 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { channelTemplatePresetIdSchema } from '@/lib/channelTemplates/presets';
+import { channelAccessSchema } from '@/lib/channelTemplates/schema';
 import { MAX_PLAYER_SLOTS } from '@/lib/playerSlots';
 
 /** ULID（26文字） */
@@ -27,13 +28,13 @@ export type CreateSessionChannelsInput = z.infer<
   typeof createSessionChannelsInputSchema
 >;
 
-/** チャンネルでできること。read は閲覧だけで、投稿できない */
-const channelAccessSchema = z.enum(['write', 'read']);
+/** 権限を付けた人ができること。read は閲覧だけで、投稿できない */
+const grantAccessSchema = z.enum(['write', 'read']);
 
 /** チャンネルに付けた、1人分の権限 */
 const grantSchema = z.object({
   discord_user_id: z.string(),
-  access: channelAccessSchema,
+  access: grantAccessSchema,
 });
 
 /** session_discord_channels.channels に保存する1件 */
@@ -41,12 +42,13 @@ const storedChannelSchema = z.object({
   channel_id: z.string(),
   name: z.string(),
   kind: z.enum(['text', 'voice']),
-  audience: z.enum(['players', 'members', 'per_player', 'slots']),
-  /** 進行役のほかは閲覧だけにする */
-  read_only: z.boolean(),
-  /** per_player の番号 */
+  player_access: channelAccessSchema,
+  spectator_access: channelAccessSchema,
+  /** player_access の対象。all はプレイヤー全員、slots は番号の担当だけ */
+  target: z.enum(['all', 'slots']),
+  /** プレイヤーの番号ごとに作ったチャンネルの番号 */
   slot: z.number().int().positive().nullable(),
-  /** slots で対象にする番号 */
+  /** target が slots のときの番号 */
   slots: z.array(z.number().int().positive()),
   /** いま権限を付けている人 */
   granted: z.array(grantSchema),
@@ -70,7 +72,7 @@ const syncStateSchema = z.object({
   slots: z.array(z.string().nullable()),
 });
 
-export type ChannelAccess = z.infer<typeof channelAccessSchema>;
+export type GrantAccess = z.infer<typeof grantAccessSchema>;
 export type Grant = z.infer<typeof grantSchema>;
 export type StoredChannel = z.infer<typeof storedChannelSchema>;
 export type SyncState = z.infer<typeof syncStateSchema>;
@@ -112,22 +114,29 @@ const fromEarlier = (
   { channels, synced }: EarlierChannelState,
   users: LinkedUser[],
 ): ChannelState => ({
-  channels: channels.map(({ assigned_discord_user_id, ...channel }) => {
-    const players =
-      channel.audience === 'per_player'
-        ? synced.players.filter((id) => id === assigned_discord_user_id)
-        : synced.players;
-    const spectators = channel.audience === 'members' ? synced.spectators : [];
-    return {
-      ...channel,
-      read_only: false,
-      slots: [],
-      granted: [...synced.keepers, ...players, ...spectators].map((id) => ({
-        discord_user_id: id,
-        access: 'write',
-      })),
-    };
-  }),
+  channels: channels.map(
+    ({ assigned_discord_user_id, audience, ...channel }) => {
+      const players =
+        audience === 'per_player'
+          ? synced.players.filter((id) => id === assigned_discord_user_id)
+          : synced.players;
+      const spectators = audience === 'members' ? synced.spectators : [];
+      return {
+        ...channel,
+        player_access: 'write',
+        spectator_access: audience === 'members' ? 'write' : 'hidden',
+        target: audience === 'per_player' ? 'slots' : 'all',
+        slots:
+          audience === 'per_player' && !isNil(channel.slot)
+            ? [channel.slot]
+            : [],
+        granted: [...synced.keepers, ...players, ...spectators].map((id) => ({
+          discord_user_id: id,
+          access: 'write',
+        })),
+      };
+    },
+  ),
   synced: {
     keepers: synced.keepers,
     slots: Array.from({ length: MAX_PLAYER_SLOTS }, (_, index) => {

@@ -8,15 +8,19 @@ import type { ChannelTemplate, TemplateChannel } from '../schema';
 const text = (name: string): TemplateChannel => ({
   name,
   kind: 'text',
-  audience: 'players',
-  readOnly: false,
+  isPerPlayer: false,
+  playerAccess: 'write',
+  spectatorAccess: 'hidden',
+  target: 'all',
   slots: [],
 });
 const perPlayer = (name: string): TemplateChannel => ({
   name,
   kind: 'voice',
-  audience: 'per_player',
-  readOnly: true,
+  isPerPlayer: true,
+  playerAccess: 'read',
+  spectatorAccess: 'hidden',
+  target: 'all',
   slots: [],
 });
 const isValid = (input: Partial<ChannelTemplate>) =>
@@ -53,19 +57,27 @@ describe('channelTemplateSchema', () => {
 
   it('特定のPCは、1〜8の番号を1つ以上選ぶ', () => {
     const secret = (slots: number[]): TemplateChannel[] => [
-      { name: '密談', kind: 'text', audience: 'slots', readOnly: false, slots },
+      { ...text('密談'), target: 'slots', slots },
     ];
     expect(isValid({ channels: secret([1, 8]) })).toBe(true);
     expect(isValid({ channels: secret([]) })).toBe(false);
     expect(isValid({ channels: secret([9]) })).toBe(false);
   });
 
-  it('観戦者も入るチャンネルは、閲覧だけにできない', () => {
-    const everyone = (readOnly: boolean): TemplateChannel[] => [
-      { ...text('雑談'), audience: 'members', readOnly },
-    ];
-    expect(isValid({ channels: everyone(false) })).toBe(true);
-    expect(isValid({ channels: everyone(true) })).toBe(false);
+  it('対象のPCを使わない間は、番号を選んでいなくても受け付ける', () => {
+    expect(
+      isValid({
+        channels: [
+          {
+            ...text('GM用'),
+            target: 'slots',
+            slots: [],
+            playerAccess: 'hidden',
+          },
+          { ...perPlayer('PC'), target: 'slots', slots: [] },
+        ],
+      }),
+    ).toBe(true);
   });
 
   it('1〜20種類で、プレイヤーが8人のときに25個まで', () => {
