@@ -3,8 +3,16 @@ import type { Database } from '@/db/types';
 
 type Tables = Database['public']['Tables'];
 
+type OptOutKind = Database['public']['Enums']['notification_opt_out_kind'];
+
 /** 本人が受け取るかを選べる DM の種類 */
-type DmKind = Database['public']['Enums']['notification_opt_out_kind'];
+type DmKind = Extract<
+  OptOutKind,
+  | 'SESSION_DAY_BEFORE'
+  | 'SESSION_HOUR_BEFORE'
+  | 'SCHEDULE_NOT_SUBMITTED'
+  | 'DATE_NOT_CONFIRMED'
+>;
 
 type GuildRow = Pick<
   Tables['discord_guilds']['Row'],
@@ -44,7 +52,7 @@ type UserRow = Pick<
   'user_id' | 'discord_account_id' | 'discord_dm_enabled'
 > & {
   /** 本人が Discord の DM で受け取らないと決めた種類 */
-  notification_opt_outs: { kind: DmKind }[];
+  notification_opt_outs: { kind: OptOutKind }[];
 };
 
 /** 通知の宛先 */

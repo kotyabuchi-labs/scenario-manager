@@ -1,5 +1,7 @@
 import { isNil } from 'ramda';
 
+import { DISCORD_DM_KINDS } from './_components/schema';
+
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
@@ -38,7 +40,8 @@ export const getDiscordDmOptOuts = async (
       .eq('user_id', userId)
       .eq('channel', CHANNEL);
     if (!isNil(error) || isNil(data)) throw error;
-    return ok(data.map(({ kind }) => kind));
+    const optOuts = new Set<string>(data.map(({ kind }) => kind));
+    return ok(DISCORD_DM_KINDS.filter((kind) => optOuts.has(kind)));
   } catch (error) {
     logger.error`Discord DM通知の種類の設定の取得に失敗しました（userId: ${userId}）: ${error}`;
     return err(new Error('通知の設定を取得できませんでした'));

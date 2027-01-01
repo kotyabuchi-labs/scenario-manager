@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Enums } from '@/db/types';
 
 /** 本人が受け取るかを選べる Discord DM通知の種類 */
-const DISCORD_DM_KINDS = [
+export const DISCORD_DM_KINDS = [
   'SESSION_DAY_BEFORE',
   'SESSION_HOUR_BEFORE',
   'SCHEDULE_NOT_SUBMITTED',

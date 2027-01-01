@@ -35,7 +35,7 @@
 | 届け先の表 | `push_subscriptions`（endpoint は一意、鍵2つ、user_id）。利用者のロールには表の権限を一切付けず、本人専用の RPC（登録・削除・確認）だけを通す | endpoint を知っていると送信先として使えるので、本人にも読ませない。別の利用者が同じ endpoint で登録したら、古い行を消して新しい行を作る。前の人あての未送信が新しい人に渡らない（`settings.push.one-owner`） |
 | ブラウザと届け先の結び付け | 登録した行の ID を HttpOnly の Cookie（400日。アプリ設定を開くたびに延ばす）に入れる。オンにするときは、古い Cookie の行があれば消す。アプリ設定を開いて、ブラウザに登録があるのにサーバーではオフなら、ブラウザの登録を取り消す | 設定を開いたとき、サーバーの描画の時点でオンかどうかが分かる。既存の `discordLoginMarker` と同じ形。Cookie だけが消えても、表示と実際の受け取りが食い違ったままにならない |
 | ログアウトで止める | Action がサインアウトの前に Cookie の行を消す。未ログインになっていた・行がもう無いときはそのまま続け、通信や DB の失敗だけを「ログアウトできませんでした」にする。画面からのログアウトでは、成功のあとにブラウザの登録も取り消す | 行を消せば `/logout` を直接開いたときも止まる。ログインが切れていて行を消せないときは、ブラウザの登録の取り消しで止まる |
-| ログアウトの範囲 | 【ユーザーの確認待ち】`signOut` を `scope: 'local'` にし、ログアウトするのは使っているブラウザだけにする | 今は既定の `global` で、PC でログアウトするとスマホも一緒にログアウトする。スマホで通知を受け取る人には、PC のログアウトで通知の先が開けなくなる |
+| ログアウトの範囲 | `signOut` を `scope: 'local'` にし、ログアウトするのは使っているブラウザだけにする | 今は既定の `global` で、PC でログアウトするとスマホも一緒にログアウトする。スマホで通知を受け取る人には、PC のログアウトで通知の先が開けなくなる（ユーザー決定 2027-01-01） |
 | スイッチがオンの条件 | 「DB に本人の行がある」「ブラウザの許可がある」「ブラウザに登録がある」の全部 | どれか1つが欠けても届かないため |
 | endpoint の検査 | https で2048文字以内、1人20台まで（超えたら古いものから消す）。送信時は転送先を追わない | 登録する値は利用者が自由に書ける。配信サーバーのホストの一覧で絞ると、ブラウザが新しいホストに変えたときに使えなくなる。1人あたりの数を絞れば悪用の余地は小さい |
 | トリガーの失敗 | `enqueue_push_deliveries` は `SECURITY DEFINER`・`SET search_path = ''`・`REVOKE EXECUTE` にし、中の失敗は `WARNING` にして元の操作を通す | 例外をそのまま出すと、参加の承認や日程の確定ごと取り消される。プッシュ通知の不具合で本来の操作を止めない |
@@ -65,7 +65,7 @@
 
 ### Step 1-1. enum の値を足す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `supabase/migrations/<番号>_add_web_push_kinds.sql`
@@ -73,13 +73,13 @@
 
 ### Step 1-2. 届け先と送る予定の表・関数・トリガー
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備。守りの確認は Step 3-1・5-1・5-3 の統合テスト）
 - 対象ファイル: `supabase/migrations/<番号>_add_push_notifications.sql`
 - 変更内容:
   - `push_subscriptions`: `subscription_id` uuid、`user_id`（users の削除で連鎖）、`endpoint` 一意、`p256dh`、`auth`、`created_at`。RLS 有効、利用者のロールの権限なし
-  - `push_deliveries`: `delivery_id` uuid、`user_id`（連鎖）、`subscription_id`（削除で NULL）、`event_key`、`notification_id`（連鎖。リマインダーは NULL）、`payload` jsonb（リマインダーの題・本文・先。出来事は NULL）、`expires_at`、`claimed_at`、`created_at`。`(subscription_id, event_key)` 一意。`notification_id` か `payload` のどちらか一方だけを持つ CHECK。RLS 有効、権限は service_role だけ
+  - `push_deliveries`: `delivery_id` uuid、`user_id`（連鎖）、`subscription_id`（削除で NULL）、`event_key`、`notification_id`（連鎖。リマインダーは NULL）、`payload` jsonb（リマインダーの題・本文・先。出来事は NULL）、`expires_at`、`available_at`（この時刻から送ってよい。一時的な失敗のあと先へ延ばす。延ばさないと、同じ実行の中で取り直し続け、ほかの通知が送れない）、`claimed_at`、`created_at`。`(subscription_id, event_key)` 一意。`notification_id` か `payload` のどちらか一方だけを持つ CHECK。RLS 有効、権限は service_role だけ
   - 本人専用の RPC: `save_push_subscription(p_endpoint, p_p256dh, p_auth)`（同じ人の同じ endpoint は鍵だけ更新、別の人の行は消して作り直す、20台まで）、`delete_push_subscription(p_subscription_id)`、`has_push_subscription(p_subscription_id)`
   - `push_kind_of(notification_type)`: 通知の型 → 種類
   - トリガー `enqueue_push_deliveries`（`notifications` の AFTER INSERT）: 受け手の届け先のうち、その種類を断っていないものに行を足す
@@ -88,7 +88,7 @@
 
 ### Step 1-3. 型と照合の期待値
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `src/db/types.ts`、`scripts/e2e/environmentCatalogExpected.ts`、`e2e/fixtures/fixtureCleanupRelations.ts`、`scripts/e2e/fixtureCleanupRelations.test.ts`、`src/app/(main)/settings/adapter.ts`、`src/workers/discord-bot/notifications/{types,repository}.ts`
@@ -96,9 +96,9 @@
 
 ### Review Checkpoint: Batch 1
 
-- [ ] `pnpm check`・`pnpm typecheck`・直した `scripts/e2e/` のテストが通過、`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)`。区切りでまとめる（区切り: Batch 3）
-- [ ] `/review-diff` 実行・指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] `pnpm check`・`pnpm typecheck`・直した `scripts/e2e/` のテストが通過、`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)`。区切りでまとめる（区切り: Batch 3）
+- [x] `/review-diff` 実行・指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 2: 「プッシュ通知」の欄とブラウザの状態
 
