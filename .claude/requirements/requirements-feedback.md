@@ -202,8 +202,12 @@
   statement: 送るダイアログに「現在のページURLやブラウザの情報が自動で送信されます」と表示される
 - id: feedback.post.disclosure
   kind: behavior
-  status: active
+  status: retired
   statement: 送るダイアログに、「全体に公開」がタイトル・詳細・スクリーンショット、「運営だけに公開」がページのURL・ブラウザ・選んだ要素であることが表示される
+- id: feedback.post.disclosure-surroundings
+  kind: behavior
+  status: active
+  statement: 送るダイアログに、「全体に公開」がタイトル・詳細・スクリーンショット、「運営だけに公開」がページのURL・ブラウザ・選んだ要素と周りの画面であることが表示される
 - id: feedback.post.success
   kind: behavior
   status: retired

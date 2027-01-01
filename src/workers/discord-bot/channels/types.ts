@@ -25,7 +25,7 @@ type ChannelParticipantRow = Pick<
 };
 type ChannelUserRow = Pick<
   Tables['users']['Row'],
-  'user_id' | 'discord_account_id'
+  'user_id' | 'discord_account_id' | 'nickname'
 >;
 type SessionChannelsRow = Pick<
   Tables['session_discord_channels']['Row'],
@@ -79,6 +79,14 @@ type ChannelError = { code: ChannelErrorCode; message: string };
 /** 作成先候補のサーバー */
 type ManageableGuild = { guildId: string; guildName: string };
 
+/** まだチャンネルに入れない人の名前 */
+type PendingMembers = {
+  notInGuild: string[];
+  notLinked: string[];
+  /** 1回の処理で呼べる回数に収まらず、サーバーに参加しているかを確かめていない人 */
+  unchecked: string[];
+};
+
 /** チャンネル作成の結果 */
 type CreatedSessionChannels = {
   guildId: string;
@@ -88,9 +96,18 @@ type CreatedSessionChannels = {
   channelUrl: string;
   /** 作成した PC 別チャンネルの数（上限で切り詰めた場合は募集人数より少ない） */
   playerChannelCount: number;
-  /** Discord 未連携・サーバー未参加などで権限を付けられなかった参加者の数 */
-  skippedMemberCount: number;
+  pendingMembers: PendingMembers;
 };
+
+/** 作成できたか、入れない人がいて（または多くて1回で作れず）、作らずに確認を待つか */
+type ChannelCreation =
+  | { status: 'CREATED'; created: CreatedSessionChannels }
+  | {
+      status: 'UNCONFIRMED';
+      sessionName: string;
+      scheduleDate: string | null;
+      pendingMembers: PendingMembers;
+    };
 
 export type {
   ChannelState,
@@ -101,10 +118,12 @@ export type {
   SyncState,
 } from './schema';
 export type {
+  ChannelCreation,
   ChannelError,
   ChannelErrorCode,
   CreatedSessionChannels,
   ManageableGuild,
+  PendingMembers,
   ChannelParticipantRow,
   ChannelRecordRow,
   ChannelSessionRow,

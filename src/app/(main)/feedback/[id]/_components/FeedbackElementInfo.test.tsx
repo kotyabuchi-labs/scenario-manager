@@ -19,7 +19,7 @@ import type { FeedbackElementDetail } from '../../interface';
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('../../actions', () => ({ updateStatusAction: vi.fn() }));
 
-const IMAGE_ALT = '選ばれた要素の見た目';
+const IMAGE_ALT = '選ばれた要素とその周りの見た目';
 const IMAGE_MISSING = '見た目の画像を表示できません';
 
 const renderElement = (element: Partial<FeedbackElementDetail> = {}) => {
@@ -59,6 +59,28 @@ describe('選ばれた要素', () => {
     );
     expect(info.queryByText(IMAGE_MISSING)).not.toBeInTheDocument();
   });
+
+  it(
+    '画像と「拡大」から、その画像だけを新しいタブで開ける。画像が無ければ「拡大」を出さない',
+    { meta: { criteria: ['feedback.element.admin.image-open'] } },
+    () => {
+      const info = renderElement();
+      for (const name of [/^拡大/, `${IMAGE_ALT}（新しいタブで開く）`]) {
+        const link = info.getByRole('link', { name });
+        expect(link).toHaveAttribute('href', mockFeedbackElement.imageUrl);
+        expect(link).toHaveAttribute('target', '_blank');
+      }
+      document.body.replaceChildren();
+
+      const withoutImage = renderElement({ imageUrl: null });
+      expect(withoutImage.queryByRole('link')).not.toBeInTheDocument();
+      document.body.replaceChildren();
+
+      const broken = renderElement();
+      fireEvent.error(broken.getByRole('img', { name: IMAGE_ALT }));
+      expect(broken.queryByRole('link')).not.toBeInTheDocument();
+    },
+  );
 
   it('要素の無い投稿では、欄を出さない', () => {
     render(
