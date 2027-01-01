@@ -64,7 +64,7 @@ const VIEWER_FAILURES = [
 /** 承認待ちのカードを描き、取り消しの確認を開く。 */
 const openCancelDialog = async (
   user: ReturnType<typeof userEvent.setup>,
-  props: ReturnType<typeof createProps>,
+  props: Omit<RecruitmentApplyCardFrameProps, 'participantStatus'>,
 ) => {
   render(<RecruitmentApplyCardFrame {...props} participantStatus="PENDING" />);
   await user.click(screen.getByRole('button', { name: '申請を取り消す' }));
@@ -248,6 +248,21 @@ describe('募集詳細の参加申請カード', () => {
       expect(screen.queryByRole('heading', pending)).toBeNull();
     },
   );
+
+  it('締め切り後に申請を取り消すと、締め切りの見出しへフォーカスを移す', async () => {
+    const props = { ...createProps(), sessionPhase: 'PREPARATION' as const };
+    const user = userEvent.setup();
+    const dialog = await openCancelDialog(user, props);
+    await user.click(
+      within(dialog).getByRole('button', { name: '申請を取り消す' }),
+    );
+
+    const heading = await screen.findByRole('heading', {
+      name: '募集を締め切りました',
+    });
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    expect(heading).toHaveFocus();
+  });
 
   it('募集を締め切っているときは申請フォームを表示しない', () => {
     render(
