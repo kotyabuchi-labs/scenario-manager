@@ -20,9 +20,13 @@ const INSUFFICIENT_PRIVILEGE = '42501';
 const SHARE_ID = /^[0-9A-HJKMNP-TV-Z]{12}$/;
 
 const failed = (message: string) => ({ success: false, error: { message } });
-const NOT_FOUND = failed(
-  'テンプレートが見つかりません。ID を確かめてください。',
-);
+const NOT_FOUND = {
+  success: false,
+  error: {
+    message: 'テンプレートが見つかりません。ID を確かめてください。',
+    isNotFound: true,
+  },
+};
 const LOGIN_REQUIRED = {
   success: false,
   error: { reason: 'unauthenticated', message: 'ログインが必要です' },
