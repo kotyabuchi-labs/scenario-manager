@@ -19,7 +19,7 @@ const mockUser: AuthUser = {
 const withAuth =
   (user: AuthUser | null): Decorator =>
   (Story) => (
-    <AuthProvider initialUser={user} initialDiscordMeta={null}>
+    <AuthProvider initialUser={user} initialSignupAccount={null}>
       <Story />
     </AuthProvider>
   );

@@ -2,9 +2,9 @@
 
 ## Context
 
-ログイン方法に Google を足し、あとから Discord・Google のもう一方を連携できるようにする。Discord の連携が前提でなくなるので、アプリ設定・Bot・セッションの参加者の表示も「未連携」を扱えるようにする。
+ログイン方法に Google を足し、あとから Discord・Google のもう一方を連携できるようにする。Discord の連携が前提でなくなるので、アプリ設定・Bot・セッションのチャンネル構成の表示も「未連携」を扱えるようにする。
 
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （`LoginGoogle`・`AppSettingsGoogle`・`LoginGoogleMobile`・`DialogsAccount`・`AppSettings`・`SessionDiscordUnlinked`）。2027-01-01 20:46 JST に承認。`SessionDiscordUnlinked` と「前回」の札だけは、このあと見せて確認を待っている。
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （`LoginGoogle`・`AppSettingsGoogle`・`LoginGoogleMobile`・`DialogsAccount`・`AppSettings`・`SessionDiscordUnlinked`）。2027-01-01 20:46 JST に承認。`SessionDiscordUnlinked` と「前回」の札は 21:27 JST に承認
 
 ## 決定事項
 
@@ -12,7 +12,7 @@
 |------|------|------|
 | PR の分け方 | 3本に分ける（A: Batch 1〜3、B: Batch 4〜5、C: Batch 6）。本番には3本と Supabase・Google の設定がそろってから出す | 1本では差分が大きく、レビューと CI の原因追いが難しい |
 | 認証の入口 | `useDiscordAuth` を `useLogin` に置き換え、`login(provider, returnTo)` にする。ヘッダー・クイック操作・ランディングは認証を直接始めず、ログインの案内を開く | 方法を選ぶ所を1か所にする |
-| 別ウィンドウの見分け | `window.name` をやめ、始めるときに書く Cookie `auth-flow`（番号・別ウィンドウか・目的・方法。期限10分）で決める。コールバックが読んで消す | COOP でつながりが切れても動く。`redirectTo` に印を付けると Supabase の許可の設定に左右される |
+| 別ウィンドウの見分け | `window.name` をやめ、始めるときに書く Cookie `auth-flow`（番号・別ウィンドウか・目的・方法。期限は付けず、ブラウザーを閉じると消える）で決める。コールバックが読んで消す | COOP でつながりが切れても動く。`redirectTo` に印を付けると Supabase の許可の設定に左右される |
 | 閉じたことの検知 | `popup.closed` の見張りは残すが、閉じたと見えても戻り先は忘れない。遅れて届いた成功は、番号が自分のものなら受け取る | COOP で `closed` が早く true になっても、ログインの結果を失わない |
 | Discord の名前・画像 | `user_metadata` でなく、Discord の identity の `identity_data` から読む | `user_metadata` は最後に使った方法の値で上書きされる |
 | Discord の番号の保存 | RPC `sync_current_user_discord_account()` が本人の identity から `users.discord_account_id` を書く。コールバックで、登録済みの人の認証のたびに呼ぶ | 連携でも、同じメールによる自動の連携でもそろう。値を呼び出し側から渡さないので他人の番号を入れられない |
@@ -20,12 +20,12 @@
 | 別の方法でログイン | RPC `discard_current_unregistered_account()` が、`public.users` に行の無い本人の `auth.users` を消す。Server Action がサインアウトまで行う | 仮の記録がアカウントを占有し、あとから連携できなくなるのを防ぐ |
 | 消すことと登録の競合 | `public.users.auth_user_id` には `auth.users` への外部キーが無い。消す側は本人の `auth.users` の行を `FOR UPDATE`、登録する側は `FOR KEY SHARE` で押さえ、行が無ければ登録を拒否する | 別のタブで消したあと、期限の残る JWT で登録すると、ログインできない利用者の行が残る |
 | 前回の方法 | `localStorage` に、コールバックの画面がログイン成功のときに書く | サーバーに持つ理由が無い |
-| 参加者の未連携 | RPC `get_unlinked_session_participants(p_session_id)` が、GM・主催者にだけ利用者の ID を返す。本人の分は本人の行から分かる | `discord_account_id` はほかの人から読めない列のままにする |
+| 参加者の未連携 | RPC `get_unlinked_session_participants(p_session_id)` が、GM・主催者にだけ利用者の ID を返す | `discord_account_id` はほかの人から読めない列のままにする |
 
 ## 前提条件
 
 - 要件定義書: `.claude/requirements/requirements-auth-providers.md`。意味の変わる既存の約束（`auth.login.landing`・`auth.login.header`・`auth.login.prompt-dismiss`・`auth.dm.change-later` など）は、変える Step で retired と新しい ID に置き換える
-- 台帳と fixture: RPC 3つと Server Action 1つが新しい入口。RPC・Action の契約は Batch 1 と 3 で書く。統合テストの利用者は通知の fixture を使い、identity は専用のローカル DB に直接足す。足りなければ Batch 1 で fixture を広げる
+- 台帳と fixture: RPC 3つと Server Action 1つが新しい入口。RPC・Action の契約は Batch 1 と 3 で書く。統合テストの利用者は通知の fixture を使い、通知の fixture の利用者は Discord の identity を持たないので、未連携の側を確かめる。Discord の identity がある側は pgTAP（`supabase/tests/login_providers.test.sql`）で確かめる
 - リモートの DB への適用: この計画では適用せず、リリースのときに `/release` で適用する。関数の追加と、同じ引数での置き換えだけなので、今の本番のコードは適用後も動く（今の本番の利用者は全員 Discord の identity を持ち、`register_current_user` の結果は変わらない）
 - 本番の設定（ユーザーの作業、リリースの前）: Google Cloud の OAuth クライアント、Supabase の Google の有効化、manual linking の有効化
 - CI の区切り: Batch 3（PR A）、Batch 5（PR B）、Batch 6（PR C）
@@ -36,7 +36,7 @@
 
 ### Step 1-1. マイグレーション
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備。Step 1-2 で確かめる）
 - 対象ファイル: `supabase/migrations/<日時>_link_login_providers.sql`（上の RPC 2つと `register_current_user` の置き換え）、`supabase/config.toml`（`enable_manual_linking = true`）、`src/db/types.ts`、`scripts/e2e/environmentCatalogExpected.ts`
@@ -44,7 +44,7 @@
 
 ### Step 1-2. DB の守り
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.providers.discord-id-source`, `auth.providers.discord-id-sync`, `auth.providers.one-user-per-account`, `auth.providers.access-own-only`, `auth.providers.access-restart-own-unregistered`, `auth.providers.restart-frees-account`, `auth.providers.dm-off-unlinked`
 - 対象ファイル: `supabase/tests/login_providers.test.sql`、`src/app/(main)/profile/__tests__/`（統合テスト）、`e2e/ledger/contracts/`・`scenarios/`
@@ -58,14 +58,14 @@
 
 ### Step 2-1. 認証の開始とコールバック
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.providers.login-google`, `auth.providers.login-progress-name`, `auth.providers.login-same-user`, `auth.providers.avatar-google-login`, `auth.providers.verified-email-same-user`
 - 対象ファイル: `src/lib/authFlow.ts`（新規）、`src/lib/loginProvider.ts`（新規）、`src/lib/authResult.ts`、`src/hooks/useLogin.ts`（`useDiscordAuth.ts` を置き換え）、`src/store/loginPopup.ts`、`src/app/(auth)/auth/callback/route.ts`、`src/lib/supabase/discordAuth.ts`、`MainLayoutContent/`（`AuthPopupListener`・`useLoginPopup`・`LoginProgressDialog`）、`e2e/ledger/impact-rules.json`（フックのパス）、`src/lib/supabase/__mocks__/client.ts`
 
 ### Step 2-2. ログインの案内と入口
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.providers.login-choices`, `auth.providers.login-header-opens-choices`, `auth.providers.login-landing-opens-choices`, `auth.providers.login-close`, `auth.providers.login-button-names`
 - 対象ファイル: `src/components/blocks/AuthPrompt/`（`LoginChoices` を足す）、`src/components/elements/GoogleIcon/`、`DesktopHeader.tsx`、`GlobalHeader/index.tsx`、`SpeedDialPanel.tsx`、`src/app/_components/landing/`、`requirements-auth.md`
@@ -73,7 +73,7 @@
 
 ### Step 2-3. 前回の札
 
-- [ ] 完了（モックの確認のあと）
+- [ ] 完了
 
 - 満たす criteria: `auth.providers.login-last-used`, `auth.providers.login-last-used-none`
 
@@ -86,14 +86,14 @@
 
 ### Step 3-1. Google での登録
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.providers.signup-two-steps`, `auth.providers.signup-google-blank`, `auth.providers.signup-current-account`, `auth.providers.avatar-initial`, `auth.providers.dm-no-prompt-unlinked`
 - 対象ファイル: `src/context/auth-context.tsx`、`src/app/(main)/layout.tsx`、`SignupModalWrapper.tsx`、`src/components/blocks/SignupModal/`
 
 ### Step 3-2. 別の方法でログイン
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.providers.signup-restart`, `auth.providers.restart-failed`
 - 対象ファイル: `SignupModal/actions.ts` と `__mocks__/actions.ts`、`SignupAccountRow.tsx`
@@ -131,6 +131,7 @@
 - [ ] 完了
 
 - 満たす criteria: `auth.providers.bot-unlinked`
+- 参加者の「権限を付けられなかった参加者」の行は触らない（`/channels` で作る前の確認の機能が名前の表示に置き換える）。直すのは、実行した本人が未連携のときの文だけ
 - 対象ファイル: `src/workers/discord-bot/commands/`、`src/workers/discord-bot/channels/service.ts`、`src/app/**/privacy/`・`terms/`（改定日はリリースの日に直す）、`requirements-privacy.md`・`requirements-terms.md`・`requirements-discord*.md`
 
 ### Review Checkpoint: Batch 5
@@ -138,14 +139,14 @@
 - [ ] 手元の検査
 - [ ] `/review-diff`（PR B の全体）→ 指摘修正 → コミット → push して PR の CI が通過（区切り）
 
-## Batch 6: セッションの参加者（モックの確認のあと）
+## Batch 6: チャンネル構成を選ぶところの注意
 
 ### Step 6-1. 未連携の表示
 
 - [ ] 完了
 
-- 満たす criteria: `auth.providers.access-unlinked-participants`, `auth.providers.session-unlinked-manager`, `auth.providers.session-unlinked-self`, `auth.providers.session-unlinked-others`, `auth.providers.session-unlinked-finished`, `auth.providers.session-link`
-- 対象ファイル: マイグレーション（`get_unlinked_session_participants`）、`src/app/(main)/sessions/[id]/`（adapter・viewModel・`ParticipantsSection/`）
+- 満たす criteria: `auth.providers.access-unlinked-participants`, `auth.providers.session-unlinked-notice`, `auth.providers.session-unlinked-none`
+- 対象ファイル: マイグレーション（`get_unlinked_session_participants`）、`src/app/(main)/sessions/[id]/`（adapter・viewModel・`_components/ChannelTemplateSection/`）
 
 ### Review Checkpoint: Batch 6
 

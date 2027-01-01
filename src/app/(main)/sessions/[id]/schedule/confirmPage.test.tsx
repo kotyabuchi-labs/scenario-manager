@@ -601,7 +601,7 @@ describe('日程の確定画面の操作', () => {
       expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       // ログインの画面へ移るのを、保存していない変更の確認で止めない
       expect(closeTab()).toBe(true);
-      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await user.click(screen.getByRole('button', { name: '閉じる' }));
       await waitFor(() => expect(selected()).toEqual(added));
       await waitFor(() => expect(confirmButton()).toHaveFocus());
 
@@ -617,7 +617,7 @@ describe('日程の確定画面の操作', () => {
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
       );
       await user.click(confirmButton());
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await user.click(await screen.findByRole('button', { name: '閉じる' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(confirmButton()).toHaveFocus());
       confirmAction.mockResolvedValueOnce(ok([CONFIRMED_ROW]));

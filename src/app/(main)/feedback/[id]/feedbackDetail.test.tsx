@@ -1189,7 +1189,7 @@ describe('コメント', () => {
         'ログインが切れたため、コメントを送れませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
       expect(screen.queryByText('ログインが必要です')).toBeNull();
-      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await user.click(screen.getByRole('button', { name: '閉じる' }));
       await waitFor(() =>
         expect(commentInput()).toHaveValue('切れる前のコメント'),
       );
@@ -1206,7 +1206,7 @@ describe('コメント', () => {
       // もう一度切れても、同じ画面のままログインし直して送れれば、残した入力は消える
       const logInOnSamePage = expireSession();
       await user.click(sendComment());
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await user.click(await screen.findByRole('button', { name: '閉じる' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       logInOnSamePage();
       await waitFor(() =>
@@ -1429,7 +1429,7 @@ describe('自分の投稿の編集', () => {
       );
       expect(prompt).toBeVisible();
       expect(screen.queryByText(/ログインが必要です/)).toBeNull();
-      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await user.click(screen.getByRole('button', { name: '閉じる' }));
       await waitFor(() => expect(prompt).not.toBeInTheDocument());
       expect(title).toBeVisible();
       expect(title).toHaveValue('開いた声を直す');
@@ -1454,7 +1454,7 @@ describe('自分の投稿の編集', () => {
       const update = dialog.getByRole('button', { name: '更新する' });
       const logInOnSamePage = expireSession();
       await user.click(update);
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await user.click(await screen.findByRole('button', { name: '閉じる' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       logInOnSamePage();
       await waitFor(() => expect(update).toHaveFocus());
@@ -1968,7 +1968,7 @@ describe('運営の管理者設定', () => {
         'ログインが切れたため、管理者設定を保存できませんでした。入力した内容は残っています。',
       );
       expect(screen.queryByText(/ログインが必要です/)).toBeNull();
-      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await user.click(screen.getByRole('button', { name: '閉じる' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       await waitFor(() => expect(saveButton()).toHaveFocus());
       expect(note()).toHaveValue('前のメモの続き');
@@ -1986,7 +1986,7 @@ describe('運営の管理者設定', () => {
       // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
       const logInOnSamePage = expireSession();
       await user.click(saveButton());
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await user.click(await screen.findByRole('button', { name: '閉じる' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       logInOnSamePage();
       await waitFor(() => expect(saveButton()).toHaveFocus());

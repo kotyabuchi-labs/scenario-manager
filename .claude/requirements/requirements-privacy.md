@@ -79,7 +79,7 @@
 - id: privacy.entry.login-prompt
   kind: behavior
   status: active
-  statement: 「ログイン / 新規登録」の案内を開くと、「Discordで続ける」を押す前に「プライバシーポリシー」のリンクが見え、押すと新しいタブでプライバシーポリシーのページが開く
+  statement: 「ログイン / 新規登録」の案内を開くと、ログイン方法を選ぶ前に「プライバシーポリシー」のリンクが見え、押すと新しいタブでプライバシーポリシーのページが開く
 - id: privacy.entry.signup
   kind: behavior
   status: active

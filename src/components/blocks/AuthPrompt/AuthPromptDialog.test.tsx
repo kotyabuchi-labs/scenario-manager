@@ -17,7 +17,7 @@ const TestDialog = () => {
       open={open}
       request={{ message: MESSAGE }}
       onClose={() => setOpen(false)}
-      onContinue={vi.fn()}
+      onSelect={vi.fn()}
     />
   );
 };
@@ -29,34 +29,67 @@ describe('AuthPromptDialog', () => {
     vi.restoreAllMocks();
   });
 
-  it('開くと「Discordで続ける」にフォーカスが付き、認証を開始できる', async () => {
-    const onContinue = vi.fn();
-    const user = userEvent.setup();
-    render(
-      <AuthPromptDialog
-        open
-        request={{ message: MESSAGE }}
-        onClose={vi.fn()}
-        onContinue={onContinue}
-      />,
-    );
+  it(
+    '「Discordで続ける」「Googleで続ける」を、この順に同じ大きさで並べる',
+    { meta: { criteria: ['auth.providers.login-choices'] } },
+    () => {
+      render(<TestDialog />);
 
-    const continueButton = screen.getByRole('button', {
-      name: 'Discordで続ける',
-    });
-    await waitFor(() => expect(continueButton).toHaveFocus());
-    expect(continueButton).toHaveAccessibleDescription(
-      /続けると、利用規約.*に同意したものとみなされます/,
-    );
-    await user.click(continueButton);
-    expect(onContinue).toHaveBeenCalledTimes(1);
+      const choices = screen.getAllByRole('button', { name: /続ける$/ });
+      expect(choices.map(({ textContent }) => textContent)).toEqual([
+        'Discordで続ける',
+        'Googleで続ける',
+      ]);
+      const [discord, google] = choices;
+      expect(discord?.className).toBe(google?.className);
+    },
+  );
+
+  it(
+    '方法のボタンは表示と同じ名前を持ち、キーボードだけで選べる',
+    { meta: { criteria: ['auth.providers.login-button-names'] } },
+    async () => {
+      const onSelect = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <AuthPromptDialog
+          open
+          request={{}}
+          onClose={vi.fn()}
+          onSelect={onSelect}
+        />,
+      );
+
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: 'Discordで続ける' }),
+        ).toHaveFocus(),
+      );
+      await user.keyboard('{Enter}');
+      await user.tab();
+      expect(
+        screen.getByRole('button', { name: 'Googleで続ける' }),
+      ).toHaveFocus();
+      await user.keyboard('{Enter}');
+
+      expect(onSelect.mock.calls).toEqual([['discord'], ['google']]);
+    },
+  );
+
+  it('続けるボタンには、規約への同意の文を説明として結び付ける', () => {
+    render(<TestDialog />);
+
+    for (const choice of screen.getAllByRole('button', { name: /続ける$/ }))
+      expect(choice).toHaveAccessibleDescription(
+        /続けると、利用規約.*に同意したものとみなされます/,
+      );
   });
 
-  it('「あとで」を押すとダイアログを閉じる', async () => {
+  it('×を押すとダイアログを閉じる', async () => {
     const user = userEvent.setup();
     render(<TestDialog />);
 
-    await user.click(screen.getByRole('button', { name: 'あとで' }));
+    await user.click(screen.getByRole('button', { name: '閉じる' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 

@@ -7,11 +7,12 @@ import { AuthPromptContext } from './authPromptContext';
 import { findSubmitButton } from './findSubmitButton';
 
 import { useAuth } from '@/context';
-import { useDiscordAuth } from '@/hooks/useDiscordAuth';
+import { useLogin } from '@/hooks/useLogin';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import { VIEWER_UNAVAILABLE_MESSAGE } from '@/lib/authError';
 
 import type { PropsWithChildren } from 'react';
+import type { LoginProvider } from '@/lib/loginProvider';
 import type { AuthPromptRequest } from './authPromptContext';
 
 const VIEWER_CHECK_OPERATION = 'viewer-check';
@@ -22,7 +23,7 @@ export const AuthPromptProvider = ({ children }: PropsWithChildren) => {
   const [request, setRequest] = useState<AuthPromptRequest | null>(null);
   const { isAuthenticated, isNewUser, isUnavailable } = useAuth();
   const { addMessage, clearOperation } = useSystemMessageActions();
-  const { login } = useDiscordAuth();
+  const { login } = useLogin();
 
   useEffect(() => {
     if (isAuthenticated || isNewUser) setIsOpen(false);
@@ -60,21 +61,22 @@ export const AuthPromptProvider = ({ children }: PropsWithChildren) => {
   const isLoginNeeded =
     request?.isLoginExpired === true || (!isAuthenticated && !isNewUser);
 
-  const handleContinue = () => {
+  const handleSelect = (provider: LoginProvider) => {
     // 開いたままだと、失敗の知らせが案内の後ろに隠れる
     setIsOpen(false);
-    login(request?.returnTo);
+    login(provider, request?.returnTo);
   };
 
   return (
-    <AuthPromptContext value={openAuthPrompt}>
+    // 台帳の抽出器は <Context value> の中身を追えないので、Provider で書く
+    <AuthPromptContext.Provider value={openAuthPrompt}>
       {children}
       <AuthPromptDialog
         open={isOpen && isLoginNeeded}
         request={request}
         onClose={() => setIsOpen(false)}
-        onContinue={handleContinue}
+        onSelect={handleSelect}
       />
-    </AuthPromptContext>
+    </AuthPromptContext.Provider>
   );
 };

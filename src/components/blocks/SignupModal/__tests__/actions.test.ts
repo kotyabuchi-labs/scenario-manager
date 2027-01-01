@@ -1,14 +1,21 @@
 import { AuthSessionMissingError } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checkUserNameAvailability, registerUser } from '../actions';
+import {
+  checkUserNameAvailability,
+  leaveSignup,
+  registerUser,
+} from '../actions';
 
+import { DISCORD_LOGIN_MARKER_NAME } from '@/lib/discordLoginMarker';
 import { PROFILE_TEXT_MAX_LENGTH } from '@/lib/profileFields';
 
 const {
   createClient,
   findUser,
   getUser,
+  signOut,
+  deleteCookie,
   rpc,
   lookup,
   logError,
@@ -18,6 +25,8 @@ const {
   createClient: vi.fn(),
   findUser: vi.fn(),
   getUser: vi.fn(),
+  signOut: vi.fn(),
+  deleteCookie: vi.fn(),
   rpc: vi.fn(),
   lookup: vi.fn(),
   logError: vi.fn(),
@@ -25,6 +34,9 @@ const {
   deleteAvatar: vi.fn(),
 }));
 
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ delete: deleteCookie }),
+}));
 vi.mock('@/lib/supabase/server', () => ({
   createClient,
   createDbClient: async () => ({
@@ -115,7 +127,16 @@ describe('registerUser', () => {
         data: {
           user: {
             id: 'auth-user-123',
-            user_metadata: { avatar_url: DISCORD_AVATAR_URL },
+            user_metadata: {
+              avatar_url: 'https://lh3.googleusercontent.com/a/photo',
+            },
+            identities: [
+              {
+                provider: 'discord',
+                id: '1',
+                identity_data: { avatar_url: DISCORD_AVATAR_URL },
+              },
+            ],
           },
         },
       });
@@ -386,4 +407,56 @@ describe('registerUser', () => {
     });
     expect(logError).toHaveBeenCalledWith(expect.any(Array), error);
   });
+});
+
+describe('leaveSignup', () => {
+  const DISCARD = 'discard_current_unregistered_account';
+  const failure = {
+    success: false,
+    error: { message: 'ログイン方法を選び直せませんでした' },
+  };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    createClient.mockResolvedValue({ auth: { signOut }, rpc });
+    rpc.mockResolvedValue({ error: null });
+    signOut.mockResolvedValue({ error: null });
+  });
+
+  it('認証の記録を消してから、ログインしていない状態に戻す', async () => {
+    expect(await leaveSignup()).toEqual({ success: true, data: undefined });
+    expect(rpc).toHaveBeenCalledExactlyOnceWith(DISCARD);
+    expect(rpc).toHaveBeenCalledBefore(signOut);
+    expect(deleteCookie).toHaveBeenCalledExactlyOnceWith(
+      DISCORD_LOGIN_MARKER_NAME,
+    );
+  });
+
+  it(
+    '認証の記録を消せなければ、ログアウトせずに失敗にし、理由はログだけに残す',
+    { meta: { commonEvidence: ['signup-leave-discard-failure'] } },
+    async () => {
+      const error = { code: '57014', message: 'timeout' };
+      rpc.mockResolvedValue({ error });
+
+      expect(await leaveSignup()).toEqual(failure);
+      expect(signOut).not.toHaveBeenCalled();
+      expect(logError).toHaveBeenCalledExactlyOnceWith(
+        expect.any(Array),
+        error,
+      );
+    },
+  );
+
+  it(
+    'ログアウトだけできなかったときも失敗にし、もう一度呼べば続きから片付く',
+    { meta: { commonEvidence: ['signup-leave-sign-out-failure'] } },
+    async () => {
+      signOut.mockResolvedValueOnce({ error: new Error('fetch failed') });
+
+      expect(await leaveSignup()).toEqual(failure);
+      expect(deleteCookie).not.toHaveBeenCalled();
+      expect(await leaveSignup()).toEqual({ success: true, data: undefined });
+    },
+  );
 });

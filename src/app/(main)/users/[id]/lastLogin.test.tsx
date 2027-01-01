@@ -19,6 +19,9 @@ vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => ({ refresh: vi.fn() }),
 }));
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ get: () => undefined, delete: () => {} }),
+}));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: createClientMock,
   createDbClient: createClientMock,

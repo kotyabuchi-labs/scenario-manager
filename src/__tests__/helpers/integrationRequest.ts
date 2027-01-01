@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { assertActorIdentity } from '../../../e2e/fixtures/authState';
 import { ISOLATED_BASE_URL } from '../../../e2e/isolatedRuntime';
 
@@ -16,7 +18,14 @@ export const integrationCookies = () => {
   if (current === null)
     throw new Error('integration requestが選択されていません');
   return {
+    get: (name: string) => {
+      const value = current.get(name);
+      return isNil(value) ? undefined : { name, value };
+    },
     getAll: () => [...current].map(([name, value]) => ({ name, value })),
+    delete: (name: string) => {
+      current.delete(name);
+    },
     set: (name: string, value: string, options?: { maxAge?: number }) => {
       if (options?.maxAge === 0) current.delete(name);
       else current.set(name, value);

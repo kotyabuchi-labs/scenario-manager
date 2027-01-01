@@ -82,7 +82,7 @@ const copyToBucket = async (
 
 type SyncDiscordAvatarInput = {
   userId: string;
-  /** Supabase Auth の `user_metadata.avatar_url`（ログインのたびに Discord から取り直される） */
+  /** 連携している Discord の identity の画像（Discord でログインのたびに Discord から取り直される） */
   discordAvatarUrl: string | null;
   /** いまの `users.image`（新規登録では null） */
   currentImage: string | null;

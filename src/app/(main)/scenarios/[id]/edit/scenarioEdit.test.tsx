@@ -722,7 +722,7 @@ describe('保存できないとき', () => {
         ),
       ).toBeVisible();
       expect(screen.queryByText('ログインが必要です')).toBeNull();
-      await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
+      await user.click(within(dialog).getByRole('button', { name: '閉じる' }));
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
       expect(textbox('シナリオ名')).toHaveValue('間違えた名前の直し');
 
@@ -741,7 +741,7 @@ describe('保存できないとき', () => {
       // もう一度切れても、同じ画面のままログインし直して保存できれば、残した入力は消える
       failViewerOnce('unauthenticated');
       await user.type(textbox('シナリオ名'), '{Enter}');
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await user.click(await screen.findByRole('button', { name: '閉じる' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       // 入力欄から送信しても、戻り先は送信のボタンになる

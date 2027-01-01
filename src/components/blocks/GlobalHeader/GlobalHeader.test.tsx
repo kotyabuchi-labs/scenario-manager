@@ -30,7 +30,7 @@ vi.mock('next/navigation', () => ({
 // useAuth をモック（デフォルト: 未ログイン状態）
 const mockUseAuth = vi.fn<() => AuthContextType>(() => ({
   user: null,
-  discordMeta: null,
+  signupAccount: null,
   isLoading: false,
   isAuthenticated: false,
   isNewUser: false,
@@ -41,13 +41,6 @@ const mockUseAuth = vi.fn<() => AuthContextType>(() => ({
 
 vi.mock('@/context', () => ({
   useAuth: () => mockUseAuth(),
-}));
-
-// useDiscordAuth をモック
-vi.mock('@/hooks/useDiscordAuth', () => ({
-  useDiscordAuth: () => ({
-    login: vi.fn(),
-  }),
 }));
 
 // ログイン中はベルが通知の要約を読むので、QueryClient でくるむ。unreadCount を渡すと取得済みの値を入れる
@@ -72,7 +65,7 @@ const loggedIn: AuthContextType = {
     avatar: null,
     role: 'MEMBER',
   },
-  discordMeta: null,
+  signupAccount: null,
   isLoading: false,
   isAuthenticated: true,
   isNewUser: false,
@@ -206,7 +199,7 @@ describe('GlobalHeader', () => {
           avatar: null,
           role: 'MEMBER',
         },
-        discordMeta: null,
+        signupAccount: null,
         isLoading: false,
         isAuthenticated: true,
         isNewUser: false,
@@ -310,7 +303,7 @@ describe('GlobalHeader', () => {
             avatar: null,
             role: 'MEMBER',
           },
-          discordMeta: null,
+          signupAccount: null,
           isLoading: false,
           isAuthenticated: true,
           isNewUser: false,

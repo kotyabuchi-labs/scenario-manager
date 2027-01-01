@@ -609,7 +609,7 @@ describe('プレイ動画の登録', () => {
       const expiredAgain = hold(createVideoAction);
       await press(user, '登録する');
       await expiredAgain.fail(EXPIRED);
-      await press(user, 'あとで');
+      await press(user, '閉じる');
       expect(window.localStorage.length).toBeGreaterThan(0);
       await expectFilled();
       const retry = hold(createVideoAction);

@@ -35,7 +35,7 @@ import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { userFacingError } from '@/lib/actionFailure';
-import { AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
+import { AUTH_FLOW_ID_KEY, AUTH_RETURN_TO_KEY } from '@/lib/authReturnTo';
 import { err, ok, type Result } from '@/types/result';
 
 import type { PropsWithChildren } from 'react';
@@ -225,6 +225,11 @@ describe('ログインの案内', () => {
         type: 'success',
         redirectTo: '/home',
         isNewUser: false,
+        flow: {
+          id: window.sessionStorage.getItem(AUTH_FLOW_ID_KEY),
+          provider: 'discord',
+          isPopup: true,
+        },
       });
       channel.close();
       await waitFor(() =>
@@ -829,7 +834,7 @@ describe('登録のときのログイン切れ', () => {
       const dialog = await screen.findByRole('dialog');
       expect(within(dialog).getByText(EXPIRED)).toBeVisible();
       expect(screen.queryByText('ログインが必要です')).toBeNull();
-      await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
+      await user.click(within(dialog).getByRole('button', { name: '閉じる' }));
       await waitFor(() => expect(dialog).not.toBeInTheDocument());
       expectInput();
 
@@ -841,7 +846,7 @@ describe('登録のときのログイン切れ', () => {
       // もう一度切れても、同じ画面のままログインし直して登録できれば、残した入力は消える
       expireOnce();
       await user.type(textbox('シナリオ名'), '{Enter}');
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await user.click(await screen.findByRole('button', { name: '閉じる' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       // 入力欄から送信しても、戻り先は送信のボタンになる

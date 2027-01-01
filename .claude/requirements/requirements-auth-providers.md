@@ -1,7 +1,7 @@
 # 認証（ログイン方法） 要件定義書
 
 - 状態: 確定
-- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （`LoginGoogle`・`AppSettingsGoogle`・`LoginGoogleMobile`・`SessionDiscordUnlinked`・`SessionDiscordUnlinkedMobile`。ログインの案内と設定の行は `DialogsAccount`・`HomeGuest`・`AppSettings`・`FailureNotices` も同じ形に直した）
+- 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （`LoginGoogle`・`AppSettingsGoogle`・`LoginGoogleMobile`・`SessionDiscordUnlinked`。ログインの案内と設定の行は `DialogsAccount`・`HomeGuest`・`AppSettings`・`FailureNotices` も同じ形に直した）
 - 関連する計画: [google-login](../../docs/plans/google-login.md)
 
 ## 1. 目的
@@ -19,11 +19,11 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 ```criteria
 - id: auth.providers.access-own-only
   kind: authorization
-  status: planned
+  status: active
   statement: ログイン中の利用者が他人のログイン方法やDiscordとのつながりを画面を通さずに変更しようとしても拒否され、他人のつながりは変わらない
 - id: auth.providers.access-restart-own-unregistered
   kind: authorization
-  status: planned
+  status: active
   statement: 別の方法でログインし直すときに消えるのは、登録を終えていない本人の認証の記録だけで、登録済みの利用者や未ログインの呼び出しでは拒否され、何も消えない
 - id: auth.providers.access-unlinked-participants
   kind: authorization
@@ -60,31 +60,31 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 ```criteria
 - id: auth.providers.login-choices
   kind: behavior
-  status: planned
+  status: active
   statement: ログインの案内には「Discordで続ける」と「Googleで続ける」が、この順に同じ大きさで表示される
 - id: auth.providers.login-header-opens-choices
   kind: behavior
-  status: planned
+  status: active
   statement: 未ログインの利用者がヘッダーかクイック操作の「ログイン」を押すと、ログインの案内が開く
 - id: auth.providers.login-landing-opens-choices
   kind: behavior
-  status: planned
+  status: active
   statement: 未ログインの利用者がランディングの「ログイン」か「はじめる」を押すと、ログインの案内が開く
 - id: auth.providers.login-google
   kind: behavior
-  status: planned
+  status: active
   statement: ログインの案内で「Googleで続ける」を押すと、Google認証が始まる
 - id: auth.providers.login-close
   kind: behavior
-  status: planned
+  status: active
   statement: ログインの案内は右上の×かEscapeで閉じ、元の画面を利用できる
 - id: auth.providers.login-progress-name
   kind: behavior
-  status: planned
+  status: active
   statement: PCで認証の別ウィンドウを開いている間の表示には、選んだログイン方法の名前が表示される
 - id: auth.providers.login-same-user
   kind: behavior
-  status: planned
+  status: active
   statement: DiscordとGoogleの両方を連携した利用者がどちらでログインしても、同じ利用者としてログインする
 ```
 
@@ -104,19 +104,19 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 ```criteria
 - id: auth.providers.signup-two-steps
   kind: behavior
-  status: planned
+  status: active
   statement: Googleで初めてログインした人のプロフィール設定は「基本情報」「追加情報」の2手順で、DM通知の手順は表示されない
 - id: auth.providers.signup-google-blank
   kind: behavior
-  status: planned
+  status: active
   statement: Googleで初めてログインした人の基本情報では、ユーザーIDと表示名の欄が空で、Googleの名前や画像は表示されない
 - id: auth.providers.signup-current-account
   kind: behavior
-  status: planned
+  status: active
   statement: 基本情報の手順に、いま使っているログイン方法のマークとアカウント名（DiscordはDiscordのユーザー名、Googleはメールアドレス）が表示される
 - id: auth.providers.signup-restart
   kind: behavior
-  status: planned
+  status: active
   statement: 基本情報の手順で「別の方法でログイン」を押すと、ログインしていない状態に戻り、ログインの案内が開く
 ```
 
@@ -167,7 +167,7 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
   statement: DM通知について未回答の利用者がDiscordの連携に成功すると、DM通知の確認ダイアログが開く
 - id: auth.providers.dm-no-prompt-unlinked
   kind: behavior
-  status: planned
+  status: active
   statement: Discordを連携していない利用者がログインしても、DM通知の確認ダイアログは開かない
 ```
 
@@ -176,7 +176,7 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 ```criteria
 - id: auth.providers.avatar-initial
   kind: behavior
-  status: planned
+  status: active
   statement: Discordを連携していない利用者のプロフィール画像には表示名の頭文字が表示され、Discordのマークは重ならない
 - id: auth.providers.avatar-after-link
   kind: behavior
@@ -184,7 +184,7 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
   statement: Discordのアイコンを持つ利用者がDiscordを連携すると、プロフィール画像がDiscordのアイコンに変わる
 - id: auth.providers.avatar-google-login
   kind: behavior
-  status: planned
+  status: active
   statement: 両方を連携した利用者がGoogleでログインしても、表示名とプロフィール画像は変わらない
 ```
 
@@ -197,31 +197,19 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
   statement: Discordを連携していない人がBotのコマンドを使うと、本人だけに見える返事で「シナプレ管理くんのアカウントと連携していません。」と、アプリ設定を開くボタンが表示される
 ```
 
-### 5.6 セッションの参加者
+### 5.6 セッションのチャンネル構成
 
-セッションのDiscordのチャンネルには、Discordを連携していない参加者が入れない。GM・主催者と本人が気づけるようにする。連携したあとの権限は、Botの定期の同期で付く。
+セッションのDiscordのチャンネルには、Discordを連携していない参加者が入れない。チャンネル構成を選ぶときに、主催者（GMを含む。[requirements-sessions-participation.md](requirements-sessions-participation.md) の ## 2）が気づけるようにする。連携したあとの権限は、Botの定期の同期で付く。
 
 ```criteria
-- id: auth.providers.session-unlinked-manager
+- id: auth.providers.session-unlinked-notice
   kind: behavior
   status: planned
-  statement: 開催前か進行中のセッションの詳細をGMか主催者が開くと、Discordを連携していない参加者のカードに「Discord未連携」と表示される
-- id: auth.providers.session-unlinked-self
+  statement: 開催前か進行中のセッションの詳細を主催者が開くと、「チャンネル構成」のカードに、Discordを連携していない参加者の名前が「Discord未連携でチャンネルに入れない参加者」として表示される。チャンネルを作ったあとも、その参加者が連携するまで表示される
+- id: auth.providers.session-unlinked-none
   kind: behavior
   status: planned
-  statement: Discordを連携していない参加者が、参加している開催前か進行中のセッションの詳細を開くと、自分のカードに「Discord未連携」と「連携」が表示される
-- id: auth.providers.session-unlinked-others
-  kind: behavior
-  status: planned
-  statement: GMでも主催者でもない人のセッションの詳細には、ほかの参加者がDiscordを連携していないことは表示されない
-- id: auth.providers.session-unlinked-finished
-  kind: behavior
-  status: planned
-  statement: 完了か中止のセッションの詳細には「Discord未連携」は表示されない
-- id: auth.providers.session-link
-  kind: behavior
-  status: planned
-  statement: セッションの詳細の自分のカードで「連携」を押してDiscordの連携に成功すると、同じセッションの詳細に戻り、「Discord未連携」が消える
+  statement: 参加者の全員がDiscordを連携しているとき、チャンネルを削除している間、完了か中止のセッションでは、「Discord未連携でチャンネルに入れない参加者」は表示されない
 ```
 
 ## 6. 業務ルールと不変条件
@@ -229,27 +217,27 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 ```criteria
 - id: auth.providers.one-user-per-account
   kind: invariant
-  status: planned
+  status: active
   statement: 1つのDiscordアカウントまたはGoogleアカウントは、同時に1人の利用者にだけつながる
 - id: auth.providers.verified-email-same-user
   kind: invariant
-  status: planned
+  status: active
   statement: 確認済みのメールアドレスが同じDiscordアカウントとGoogleアカウントでログインすると、2人目の利用者は作られず、先に登録した利用者に連携される
 - id: auth.providers.discord-id-source
   kind: invariant
-  status: planned
+  status: active
   statement: Discordに連携していない利用者には、Discordの利用者の番号が保存されない
 - id: auth.providers.discord-id-sync
   kind: invariant
-  status: planned
+  status: active
   statement: Discordを連携すると、BotとDM通知がその利用者を見つけるためのDiscordの番号が、連携したDiscordアカウントのものとして保存される
 - id: auth.providers.dm-off-unlinked
   kind: invariant
-  status: planned
+  status: active
   statement: Discordを連携していない利用者は、DM通知の送信の対象にならない
 - id: auth.providers.restart-frees-account
   kind: invariant
-  status: planned
+  status: active
   statement: 登録を終えずに「別の方法でログイン」を押すと、使っていたアカウントはどの利用者にもつながっていない状態に戻り、あとから登録済みの利用者に連携できる
 ```
 
@@ -261,14 +249,14 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 - id: auth.providers.link-conflict
   kind: behavior
   status: planned
-  statement: 別の利用者につながっているアカウントを連携しようとすると、押したボタンのある節（アプリ設定かセッションの詳細の参加者）に「Discordを連携できませんでした。このDiscordアカウントは、別の登録で使われています。」と表示され、どちらの利用者のつながりも変わらない（Googleのときは名前が「Google」になる）
+  statement: 別の利用者につながっているアカウントを連携しようとすると、押したボタンのある節に「Discordを連携できませんでした。このDiscordアカウントは、別の登録で使われています。」と表示され、どちらの利用者のつながりも変わらない（Googleのときは名前が「Google」になる）
 - id: auth.providers.link-failed
   kind: behavior
   status: planned
-  statement: ほかの理由で連携に失敗すると、押したボタンのある節（アプリ設定かセッションの詳細の参加者）に「Discordを連携できませんでした。」と表示される（Googleのときは名前が「Google」になる）
+  statement: ほかの理由で連携に失敗すると、押したボタンのある節に「Discordを連携できませんでした。」と表示される（Googleのときは名前が「Google」になる）
 - id: auth.providers.restart-failed
   kind: behavior
-  status: planned
+  status: active
   statement: 「別の方法でログイン」の処理に失敗すると、プロフィール設定のダイアログに失敗したことが表示され、入力した内容は残る
 ```
 
@@ -278,7 +266,7 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 - id: auth.providers.link-focus
   kind: constraint
   status: planned
-  statement: 連携に成功して「連携」が消えたあと、フォーカスは画面の先頭に戻らず、Discordの連携では「DM通知」のスイッチか開いたダイアログに、Googleの連携ではログイン方法の行に、セッションの詳細では「参加者」の見出しに移る
+  statement: 連携に成功して「連携」が消えたあと、フォーカスは画面の先頭に戻らず、Discordの連携では「DM通知」のスイッチか開いたダイアログに、Googleの連携ではログイン方法の行に移る
 - id: auth.providers.dm-unlinked-reason
   kind: constraint
   status: planned
@@ -289,7 +277,7 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
   statement: 連携に失敗したことが支援技術に読み上げられる
 - id: auth.providers.login-button-names
   kind: constraint
-  status: planned
+  status: active
   statement: 「Discordで続ける」と「Googleで続ける」は表示と同じアクセシブル名を持ち（「前回」は補足として伝わる）、キーボードだけで選べる
 ```
 
@@ -316,7 +304,7 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
   reason: 先にログインしている本人だと分かっているときだけつなげば、他人のアカウントを取り込む事故を防げる
 - id: auth.decision.providers-no-unlink
   status: accepted
-  decision: 連携の解除は今回は作らない
+  decision: 連携の解除は今回は作らない。利用者が認証基盤のAPIを直接呼んで解除しても、保存済みのDiscordの番号は残る
   reason: 最後の1つを外すとログインできなくなるなど、別に決めることが多い。求められてから考える
 - id: auth.decision.providers-google-no-import
   status: accepted
@@ -328,14 +316,15 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
   reason: 方法を忘れて別の方法で登録すると、同じ人の利用者が2人できるため（ユーザーの決定 2027-01-01）
 - id: auth.decision.providers-session-unlinked
   status: accepted
-  decision: セッションの詳細の参加者のカードに、GM・主催者には全員分、本人には自分の分の「Discord未連携」を出し、本人のカードから連携を始められるようにする
-  reason: 連携していない参加者がチャンネルに入れない理由に、GMと本人が気づけるようにするため（ユーザーの決定 2027-01-01）
+  decision: Discordを連携していない参加者は、セッションの詳細でチャンネル構成を選ぶところに、主催者への注意として出す
+  reason: 連携していないと困るのはチャンネルを使うときなので、構成を選ぶときに気づければ足りる（ユーザーの決定 2027-01-01）
   rejected:
+    - 参加者のカードに出す: チャンネルを使わないときにも目に入り、何に困るのかが伝わらない
     - ほかの参加者にも出す: 知っても対応できず、本人の登録の状態を広げるだけになる
     - 完了・中止したセッションにも出す: チャンネルを使い終えていて、連携を促す理由が無い
 - id: auth.decision.providers-popup-result
   status: accepted
-  decision: 認証を始めたときに、別ウィンドウかどうか・目的（ログインか連携か）・ログイン方法・始めた画面を見分ける番号を短い期限のCookieに残し、戻ってきたときはそれで結果の渡し方を決める
+  decision: 認証を始めたときに、別ウィンドウかどうか・目的（ログインか連携か）・ログイン方法・始めた画面を見分ける番号をブラウザーを閉じるまでのCookieに残し、戻ってきたときはそれで結果の渡し方を決める
   reason: 認証先のページが元のウィンドウとのつながりを切ると、ウィンドウの名前で見分ける今の方法が使えなくなる。URLに印を付ける方法は、認証基盤の戻り先の許可の設定に左右される
 ```
 

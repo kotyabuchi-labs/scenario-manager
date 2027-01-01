@@ -32,7 +32,11 @@ export const LandingHeader = ({ isAuthenticated }: LandingHeaderProps) => (
         </Link>
       </nav>
       <div className={styles.header_action}>
-        <AuthAction isAuthenticated={isAuthenticated} size="md" />
+        <AuthAction
+          isAuthenticated={isAuthenticated}
+          label="ログイン"
+          size="md"
+        />
       </div>
     </div>
   </header>

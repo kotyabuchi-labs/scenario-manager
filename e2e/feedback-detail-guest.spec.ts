@@ -20,7 +20,7 @@ test(
       exact: true,
     });
     const dismiss = prompt.getByRole('button', {
-      name: 'あとで',
+      name: '閉じる',
       exact: true,
     });
     const detail = page.getByRole('region', {

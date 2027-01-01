@@ -8,11 +8,11 @@ import { selectCurrentUser } from '@/db/helpers';
 import { isAuthUnavailable } from '@/lib/authError';
 import { DISCORD_LOGIN_MARKER_NAME } from '@/lib/discordLoginMarker';
 import { getAppLogger } from '@/lib/logger';
-import { getDiscordMeta } from '@/lib/supabase/discordAuth';
 import { createClient } from '@/lib/supabase/server';
+import { getSignupAccount } from '@/lib/supabase/signupAccount';
 
 import type { PropsWithChildren } from 'react';
-import type { AuthUser, DiscordMeta } from '@/context';
+import type { AuthUser, SignupAccount } from '@/context';
 
 const logger = getAppLogger(['app', 'auth']);
 
@@ -24,7 +24,7 @@ export default async function MainLayout({ children }: PropsWithChildren) {
   } = await supabase.auth.getUser();
 
   let initialUser: AuthUser | null = null;
-  let initialDiscordMeta: DiscordMeta | null = null;
+  let initialSignupAccount: SignupAccount | null = null;
   let needsDiscordDmAnswer = false;
   let isUserUnavailable = false;
 
@@ -51,6 +51,8 @@ export default async function MainLayout({ children }: PropsWithChildren) {
       };
       const cookieStore = await cookies();
       needsDiscordDmAnswer =
+        // 連携していない人には送れないので、連携してから尋ねる
+        !isNil(dbUser.discord_account_id) &&
         isNil(dbUser.discord_dm_answered_at) &&
         cookieStore.get(DISCORD_LOGIN_MARKER_NAME)?.value === authUser.id;
     } else if (!isNil(error)) {
@@ -58,14 +60,14 @@ export default async function MainLayout({ children }: PropsWithChildren) {
       isUserUnavailable = true;
       logger.error`利用者情報の取得に失敗しました: ${error}`;
     } else {
-      initialDiscordMeta = getDiscordMeta(authUser);
+      initialSignupAccount = getSignupAccount(authUser);
     }
   }
 
   return (
     <AuthProvider
       initialUser={initialUser}
-      initialDiscordMeta={initialDiscordMeta}
+      initialSignupAccount={initialSignupAccount}
       initialIsUnavailable={isUserUnavailable}
     >
       <MainLayoutContent

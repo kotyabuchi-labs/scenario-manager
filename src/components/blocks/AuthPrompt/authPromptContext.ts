@@ -5,7 +5,8 @@ import { createContext, useContext } from 'react';
 import type { RefObject } from 'react';
 
 type AuthPromptRequest = {
-  message: string;
+  /** ログインが要る理由。「ログイン」を押して開くときは渡さない */
+  message?: string;
   returnTo?: string;
   /** 画面を開いたあとにログインが切れた。画面はログイン中のつもりなので、ログイン中でも案内を開く */
   isLoginExpired?: boolean;

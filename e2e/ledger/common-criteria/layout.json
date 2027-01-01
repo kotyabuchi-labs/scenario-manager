@@ -159,101 +159,164 @@
     ]
   },
   {
-    "target": "surface:06c722c1bbef59dbba09a6bfb6e7030be59ec9451ea778994b1b6067c7b3f1c8",
+    "target": "surface:d838b887afbc3bb394a329a5966914ce90261655cfc8f12dccd3bdbc6d9846cf",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/AuthAction.tsx"
     }
   },
   {
-    "target": "surface:1b06e5fbe5a0b5bd6d772d637f2d9d25652e3107b0c2ee7f8868535efd704a65",
+    "target": "surface:05f40c258b3b83ed3d57193f9ffd8a202131d123e0f999ca65a643a67a47866f",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingFooter.tsx"
     }
   },
   {
-    "target": "surface:29b7000bc16101ed3a43b48df8716f3827f7ef5a57e3120d7bc9d50d8bbf0149",
+    "target": "surface:1a7cf8d7a476dc49ce0c5f140df977ebb04ef066b59982fb6a93a5a059c1064c",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/AuthAction.tsx"
     }
   },
   {
-    "target": "surface:2bde6a0029eb486cc22c09ee009153f336ca20f26cd85d9b3a3e62a9fb751749",
+    "target": "surface:76ed7b427256c9849278793e38aa47037e0973d5d144d38246aa7fa55621399d",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingHero.tsx"
     }
   },
   {
-    "target": "surface:4e0a412b799ab992e261357a96acccc3a112464d596a6979d3b3b5e5052466cc",
+    "target": "surface:6fe959b6fae1a286810008bc483e27b9e24d613b989e23bcf15b1ecd14c003b7",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingHeader.tsx"
     }
   },
   {
-    "target": "surface:7f1846b33623e93994788730e2f5b9a8755526b098fff4a0992135586b9d521c",
+    "target": "surface:f926ef9e7082c9a32f5b6c88f16a052fe449865a44d7637a9456bd2ff9c2487c",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingHeader.tsx"
     }
   },
   {
-    "target": "surface:926c522c8de7d7463f3ea4f030064b696e8785e829911b4df2317e0cfa5ace31",
+    "target": "surface:7870c2bff72f4970f8794214367c534a692759d2c1a8383fd5e2f9a8b05f5944",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingFooter.tsx"
     }
   },
   {
-    "target": "surface:9fde5c8a413720742f0a09860b02327436a069a4d7e457f35e0d285023085560",
+    "target": "surface:67a807f365147850f3a8ffa2a76229324c031bd01e7cb1d3b214822e1b0cd225",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingHeader.tsx"
     }
   },
   {
-    "target": "surface:a8bd6f4fc3f20a77c954bfbe07d7758de1db3e03df882c9e3e992ed0f1a4b7e4",
+    "target": "surface:0857c87e00d0a101778ca1b70eb40656e812a66970fd4e4c6a593c5ca94a75a1",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingHeader.tsx"
     }
   },
   {
-    "target": "surface:bdffda11c0b3957f90eeda34a6f0aef8dbc640d2dedd0ef5bd3b1cd239244b01",
+    "target": "surface:63fde82d6625ff025f8df60f09bd787dca5db2214c196d25866ba103394d6df1",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingHeader.tsx"
     }
   },
   {
-    "target": "surface:c522142964b9dd43be174566c54074ab8514a2bf97cbe3e78cf7af6d305cb578",
+    "target": "surface:129a8190efdc49d8f825b59fa3a8cd1ad2d700b075980c7b9ce6cc23baaf6cd1",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/AuthAction.tsx"
     }
   },
   {
-    "target": "surface:ea2c5a816842222e2d6d770c1b5b83bdf89cb5d8548de4f7a03b8f45eb38c8cf",
+    "target": "surface:db56cd5f067d4902828521a6cd4f711dc49b7203d9eb81618b2ff08a189f8680",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingFooter.tsx"
     }
   },
   {
-    "target": "surface:b043ee4619f6f7357043bfa87976d93c83a727a01035c02f94496efc565b6d61",
+    "target": "surface:6d2733d30dda518949cb05f143f9494ce46eaa678a504cc5fbfd5abe915c7526",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingFooter.tsx"
     }
   },
   {
-    "target": "surface:f28aec63e6862499b53a1194be30c6f7f238c2c53987067b1ce4e93ecab87b72",
+    "target": "surface:76a7e34716d3f2b73a412d002dd58d83d4375b4fd1c5f1d64caf3cc6109f5e24",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/_components/landing/LandingFooter.tsx"
+    }
+  },
+  {
+    "target": "surface:08b3a43e6e5169402f5abc6725be3d3a922cb5e412b8e32b07ee9dfadc039e4f",
+    "exempt": {
+      "reason": "ログインの案内を開くだけで、通信しない",
+      "reference": "src/app/_components/landing/AuthAction.tsx"
+    }
+  },
+  {
+    "target": "surface:98b6c9a319cfbc50ac10cb93c6770341b2a9975d021c53a0d1f2d6fa508f662a",
+    "exempt": {
+      "reason": "ログインの案内を開くだけで、通信しない",
+      "reference": "src/app/_components/landing/AuthAction.tsx"
+    }
+  },
+  {
+    "target": "surface:4164e271d1a55758aa0f305db2c4de737d281f95ae070ca55aae01b7cefaac84",
+    "exempt": {
+      "reason": "ログインの案内を開くだけで、通信しない",
+      "reference": "src/app/_components/landing/AuthAction.tsx"
+    }
+  },
+  {
+    "target": "surface:2190d24b925ec67f797ab79584d2280f10aaf4e5183989c14a544fb75a04ef9f",
+    "exempt": {
+      "reason": "ログインの案内を閉じるだけで、通信しない",
+      "reference": "src/components/blocks/AuthPrompt/AuthPromptDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:78a8d4866e54f6d89997c009abb55501a2aab09035bc27c9e1f39b59f5703dd1",
+    "exempt": {
+      "reason": "ログインの案内を閉じるだけで、通信しない",
+      "reference": "src/components/blocks/AuthPrompt/AuthPromptDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:3a88b0baa9fc1b3f8ce567c08c7bbc8f3972f0c3102abdaccdebdc4a323f2fd9",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/PolicyNote/PolicyNote.tsx"
+    }
+  },
+  {
+    "target": "surface:0e1787f66f80259e5c239031e300b2eb64d54cfeb27d191f61aedf2e60ba651d",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/PolicyNote/PolicyNote.tsx"
+    }
+  },
+  {
+    "target": "surface:ce760f7826f4dea5ac02d515e08cc26ac82815cdc8ca131d741f4ccda30facac",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/PolicyNote/PolicyNote.tsx"
+    }
+  },
+  {
+    "target": "surface:36937d7a4d829dd2dbad0ef3ae55e60dc8a06c7d045e1b590dfcc71645339951",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/PolicyNote/PolicyNote.tsx"
     }
   }
 ]

@@ -323,7 +323,7 @@ describe('募集詳細の参加申請カード', () => {
         'ログインが切れたため、参加を申請できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
       expect(screen.queryByText(/ログインが必要です/)).toBeNull();
-      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await user.click(screen.getByRole('button', { name: '閉じる' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       expect(message()).toHaveValue('よろしくお願いします');
       expect(screen.queryByRole('alert')).toBeNull();
@@ -345,7 +345,7 @@ describe('募集詳細の参加申請カード', () => {
       expect(second).toEqual(first);
 
       // もう一度切れても、同じ画面のままログインし直して申請できれば、残した入力は消える
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await user.click(await screen.findByRole('button', { name: '閉じる' }));
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       await apply();

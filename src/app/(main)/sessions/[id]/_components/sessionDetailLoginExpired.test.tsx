@@ -109,7 +109,7 @@ const failByLoginExpired = async ({
     `ログインが切れたため、${summary}。入力した内容は残っています。ログインしてから、もう一度お試しください。`,
   );
   expect(prompt).toBeVisible();
-  await user.click(button('あとで'));
+  await user.click(button('閉じる'));
   await waitFor(() => expect(prompt).not.toBeInTheDocument());
   return { user, save };
 };

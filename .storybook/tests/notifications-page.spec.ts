@@ -129,7 +129,7 @@ for (const { variant, viewport } of devices) {
         // 開いた直後に案内のダイアログが自動で開くので、閉じてから画面を確かめる
         await expect(dialog).toContainText('通知を見るにはログインが必要です');
         await dialog
-          .getByRole('button', { name: 'あとで', exact: true })
+          .getByRole('button', { name: '閉じる', exact: true })
           .click();
         await expect(dialog).toBeHidden();
         await expect(
@@ -146,7 +146,7 @@ for (const { variant, viewport } of devices) {
           .click();
         await expect(dialog).toBeVisible();
         await dialog
-          .getByRole('button', { name: 'あとで', exact: true })
+          .getByRole('button', { name: '閉じる', exact: true })
           .click();
         await expect(dialog).toBeHidden();
       });

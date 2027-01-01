@@ -41,7 +41,7 @@ class SignalBoundary extends Component<
 
 const loggedOutAuth: AuthContextType = {
   user: null,
-  discordMeta: null,
+  signupAccount: null,
   isLoading: false,
   isAuthenticated: false,
   isNewUser: false,
@@ -68,9 +68,9 @@ vi.mock('@/context', () => ({
   useAuth: () => mockUseAuth(),
 }));
 
-const mockLogin = vi.fn();
-vi.mock('@/hooks/useDiscordAuth', () => ({
-  useDiscordAuth: () => ({ login: mockLogin }),
+const openAuthPrompt = vi.fn();
+vi.mock('@/components/blocks/AuthPrompt', () => ({
+  useAuthPrompt: () => openAuthPrompt,
 }));
 
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
@@ -93,7 +93,7 @@ describe('DesktopHeader', () => {
   beforeEach(() => {
     mockPathname.mockReturnValue('/scenarios');
     mockUseAuth.mockReturnValue(loggedOutAuth);
-    mockLogin.mockClear();
+    openAuthPrompt.mockClear();
     vi.mocked(checkRateLimitAction).mockResolvedValue(
       ok({ isLimited: false, remaining: 10 }),
     );
@@ -255,11 +255,11 @@ describe('DesktopHeader', () => {
       },
     );
 
-    it('ログインボタンを出し、押すとログインを始める', async () => {
+    it('ログインボタンを出し、押すとログインの案内を開く', async () => {
       const user = userEvent.setup();
       renderHeader(<DesktopHeader />);
       await user.click(screen.getByRole('button', { name: 'ログイン' }));
-      expect(mockLogin).toHaveBeenCalledTimes(1);
+      expect(openAuthPrompt).toHaveBeenCalledExactlyOnceWith({});
       expect(
         screen.queryByRole('button', { name: /ユーザーメニュー/ }),
       ).not.toBeInTheDocument();

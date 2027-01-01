@@ -26,8 +26,12 @@ const {
 } = vi.hoisted(() => ({
   authUser: {
     id: 'auth-1',
-    identities: [],
-    user_metadata: {} as Record<string, unknown>,
+    /** Discord のつながりに入っている情報 */
+    identities: [] as {
+      provider: string;
+      id: string;
+      identity_data: Record<string, unknown>;
+    }[],
   },
   getUser: vi.fn(),
   /** 端末にある、Discord でログインした目印の Cookie の値。 */
@@ -102,7 +106,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   mockVisibleClientRects();
   listeners.length = 0;
-  authUser.user_metadata = {};
+  authUser.identities = [{ provider: 'discord', id: '100', identity_data: {} }];
   loginMarker.value = undefined;
   getUser.mockResolvedValue({ data: { user: authUser }, error: null });
 });
@@ -151,11 +155,17 @@ describe('初回の登録のダイアログ', () => {
     'ユーザーIDの欄に Discord のユーザー名、表示名の欄に Discord の表示名が入っている',
     { meta: { criteria: ['profile.signup.defaults'] } },
     async () => {
-      authUser.user_metadata = {
-        full_name: 'Akane.trpg_1',
-        name: 'akane.trpg_1#0',
-        custom_claims: { global_name: 'あかね（卓募集中）' },
-      };
+      authUser.identities = [
+        {
+          provider: 'discord',
+          id: '100',
+          identity_data: {
+            full_name: 'Akane.trpg_1',
+            name: 'akane.trpg_1#0',
+            custom_claims: { global_name: 'あかね（卓募集中）' },
+          },
+        },
+      ];
       const expectDefaults = async () => {
         const dialog = within(await screen.findByRole('dialog'));
         expect(
@@ -226,6 +236,19 @@ describe('登録済みの利用者へのDM通知の確認', () => {
 
     loginMarker.value = 'auth-2';
     await openPage();
+    expect(prompt()).toBeNull();
+  });
+
+  it('Discord を連携していない利用者には、目印があっても出さない', async () => {
+    loginMarker.value = authUser.id;
+    const { data, error } = registered();
+    serverRow.mockResolvedValue({
+      data: { ...data, discord_account_id: null },
+      error,
+    });
+
+    await openPage();
+
     expect(prompt()).toBeNull();
   });
 

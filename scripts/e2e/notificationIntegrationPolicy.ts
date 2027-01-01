@@ -989,6 +989,18 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { outsider: 'outsider' },
     ...USER_ROW_SESSION,
   },
+  'signup-leave-frees-account': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-leave-registered-deny': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'signup-leave-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
   // Discord Bot の通知とチャンネル作成。Bot は GM のセッションを、管理用の接続で読み書きする
   'discord-channel-recovery': {
     operators: { 'keeper-only': 'keeper-only' },
@@ -1023,6 +1035,10 @@ export const NOTIFICATION_CASES: Readonly<
     ...USER_ROW_SESSION,
   },
   'discord-dm-kind-opt-out': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-dm-unlinked': {
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },

@@ -1,0 +1,61 @@
+[
+  {
+    "scenarioId": "login-provider-choice",
+    "title": "ログインの案内でログイン方法を選ぶ",
+    "cases": [
+      {
+        "caseId": "guest-login-provider-choice",
+        "title": "ログインの案内から、選んだログイン方法の認可へ進む",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "legacy-guest-seed",
+        "roles": ["visitor"],
+        "satisfies": ["auth.providers.login-google"],
+        "checks": [
+          {
+            "target": "surface:d3e3ecc30e5571b5a448a981682c96654173d1e926c2531f8a57f1f5d566c406",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:97f5ff729255700237d3ae99d90aa6ed69e8ac8fbf56359c935728d7ab72e940",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:6b0163e9b5ff743ce6878b631183ecba4b21b0f702c0f6522e022f8e7bcde9c6",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "guest",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

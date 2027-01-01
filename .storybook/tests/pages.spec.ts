@@ -494,7 +494,7 @@ test(
     await openPageStory(page, 'pages-feedback-一覧--guest');
     // 未ログインの一覧は開いた時点でログインの案内を出すので、閉じてから共有ナビを見る。
     const prompt = page.getByRole('dialog', { name: 'ログイン / 新規登録' });
-    await prompt.getByRole('button', { name: 'あとで', exact: true }).click();
+    await prompt.getByRole('button', { name: '閉じる', exact: true }).click();
     await expect(prompt).toBeHidden();
     const menu = page.getByRole('complementary', {
       name: 'メインナビゲーション',

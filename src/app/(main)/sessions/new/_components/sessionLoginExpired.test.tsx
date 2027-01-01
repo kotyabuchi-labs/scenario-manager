@@ -128,7 +128,7 @@ it(
     ).toBeVisible();
     expect(screen.queryByText('ログインが必要です')).toBeNull();
 
-    await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
+    await user.click(within(dialog).getByRole('button', { name: '閉じる' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(title()).toHaveValue(filledSessionValues.sessionName);
   },
@@ -142,7 +142,7 @@ it('セッション名の欄で Enter を押して送信しても、案内を閉
   openPage(FILLED);
   await user.type(title(), '{Enter}');
 
-  await user.click(await screen.findByRole('button', { name: 'あとで' }));
+  await user.click(await screen.findByRole('button', { name: '閉じる' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await waitFor(() => expect(submit()).toHaveFocus());
 });
@@ -216,7 +216,7 @@ it(
   { meta: { criteria: ['common.login-expired.discard#session-new'] } },
   async () => {
     const { user, page, dialog } = await failByLoginExpired();
-    await user.click(within(dialog).getByRole('button', { name: 'あとで' }));
+    await user.click(within(dialog).getByRole('button', { name: '閉じる' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     vi.mocked(createSessionAction).mockResolvedValueOnce(ok(undefined));
     await user.click(submit());

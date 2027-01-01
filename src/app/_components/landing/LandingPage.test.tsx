@@ -1,15 +1,14 @@
 import { composeStories } from '@storybook/react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as stories from './LandingPage.stories';
 
-const mockLogin = vi.fn();
-vi.mock('@/hooks/useDiscordAuth', () => ({
-  useDiscordAuth: () => ({ login: mockLogin }),
-}));
-
+vi.mock(
+  '@/lib/supabase/client',
+  () => import('@/lib/supabase/__mocks__/client'),
+);
 vi.mock('../../(main)/_components/MainLayoutContent/AuthPopupListener', () => ({
   AuthPopupListener: () => null,
 }));
@@ -17,13 +16,14 @@ vi.mock('../../(main)/_components/MainLayoutContent/AuthPopupListener', () => ({
 const { Guest, LoggedIn } = composeStories(stories);
 
 describe('LandingPage', () => {
-  it('未ログイン時は各ログイン操作からDiscordで認証を始める', async () => {
+  it('未ログイン時は「ログイン」と「はじめる」から、ログインの案内を開ける', async () => {
     const user = userEvent.setup();
     render(<Guest />);
 
-    const loginButtons = screen.getAllByRole('button', {
-      name: 'Discordでログイン',
-    });
+    const loginButtons = [
+      screen.getByRole('button', { name: 'ログイン' }),
+      ...screen.getAllByRole('button', { name: 'はじめる' }),
+    ];
     expect(loginButtons).toHaveLength(3);
     expect(screen.queryAllByRole('link', { name: 'ホームへ' })).toHaveLength(0);
     expect(
@@ -33,8 +33,12 @@ describe('LandingPage', () => {
     for (const button of loginButtons) {
       expect(button).toBeVisible();
       await user.click(button);
+      const prompt = await screen.findByRole('dialog', {
+        name: 'ログイン / 新規登録',
+      });
+      await user.click(within(prompt).getByRole('button', { name: '閉じる' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     }
-    expect(mockLogin).toHaveBeenCalledTimes(3);
   });
 
   it('ログイン中は各ログイン操作がホームへのリンクに替わる', () => {
@@ -47,7 +51,7 @@ describe('LandingPage', () => {
       expect(link).toHaveAttribute('href', '/home');
     }
     expect(
-      screen.queryAllByRole('button', { name: 'Discordでログイン' }),
+      screen.queryAllByRole('button', { name: /^(ログイン|はじめる)$/ }),
     ).toHaveLength(0);
     expect(
       screen.queryByText('シナリオの検索と閲覧はログインなしで使えます'),

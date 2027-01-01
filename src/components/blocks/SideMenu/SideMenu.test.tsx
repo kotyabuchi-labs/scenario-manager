@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
 
 const loggedOutAuth: AuthContextType = {
   user: null,
-  discordMeta: null,
+  signupAccount: null,
   isLoading: false,
   isAuthenticated: false,
   isNewUser: false,
