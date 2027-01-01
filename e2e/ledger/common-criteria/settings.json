@@ -1519,7 +1519,14 @@
           {
             "id": "disconnected",
             "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
-            "evidence": []
+            "evidence": [
+              {
+                "unit": "channel-templates-delete-failure"
+              },
+              {
+                "unit": "channel-templates-resend-own"
+              }
+            ]
           }
         ]
       },
@@ -2636,7 +2643,14 @@
           {
             "id": "disconnected",
             "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
-            "evidence": []
+            "evidence": [
+              {
+                "unit": "channel-templates-save-failure"
+              },
+              {
+                "unit": "channel-templates-resend-own"
+              }
+            ]
           }
         ]
       },
@@ -3034,7 +3048,14 @@
           {
             "id": "disconnected",
             "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
-            "evidence": []
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              },
+              {
+                "unit": "channel-templates-resend-share"
+              }
+            ]
           }
         ]
       },
@@ -3161,7 +3182,14 @@
           {
             "id": "disconnected",
             "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
-            "evidence": []
+            "evidence": [
+              {
+                "unit": "channel-templates-share-stop-failure"
+              },
+              {
+                "unit": "channel-templates-resend-share"
+              }
+            ]
           }
         ]
       },
@@ -3358,7 +3386,14 @@
           {
             "id": "disconnected",
             "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
-            "evidence": []
+            "evidence": [
+              {
+                "unit": "channel-templates-import-screen-failure"
+              },
+              {
+                "unit": "channel-templates-resend-share"
+              }
+            ]
           }
         ]
       },

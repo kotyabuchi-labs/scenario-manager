@@ -13,7 +13,8 @@ import {
   CHANNEL_TEMPLATE_PRESETS,
   DEFAULT_TEMPLATE_ID,
 } from '@/lib/channelTemplates/presets';
-import { isLoginExpired, UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 /** 使っているセッションがあれば、「標準」に変わることを示す。件数が分からなければ、件数だけを省く */
 const describeDeletion = (sessionCount: number | null) => {
@@ -52,20 +53,18 @@ export const DeleteTemplateDialog = ({
     if (isPending) return;
     setError(null);
     startTransition(async () => {
-      try {
-        const result = await deleteChannelTemplateAction(templateId);
-        if (result.success) {
-          onDeleted();
-        } else if (isLoginExpired(result.error)) {
-          onOpenChange({ open: false });
-          showLoginExpired(TEMPLATE_DELETE_FAILED_MESSAGE);
-        } else {
-          setError(
-            describeFailure(TEMPLATE_DELETE_FAILED_MESSAGE, result.error),
-          );
-        }
-      } catch {
-        setError(UNKNOWN_SAVE_OUTCOME);
+      const result = await confirmRepeatableSave(() =>
+        deleteChannelTemplateAction(templateId),
+      );
+      if (isNil(result)) {
+        setError(unconfirmedMessage('テンプレートを削除できた'));
+      } else if (result.success) {
+        onDeleted();
+      } else if (isLoginExpired(result.error)) {
+        onOpenChange({ open: false });
+        showLoginExpired(TEMPLATE_DELETE_FAILED_MESSAGE);
+      } else {
+        setError(describeFailure(TEMPLATE_DELETE_FAILED_MESSAGE, result.error));
       }
     });
   };

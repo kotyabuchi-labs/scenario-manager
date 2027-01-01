@@ -13,7 +13,9 @@ import {
 import { describeFailure } from './describeFailure';
 
 import { useLoginExpiredPrompt } from '@/components/blocks/AuthPrompt';
-import { isLoginExpired, UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
+import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
+import { sendNewRow } from '@/lib/sendNewRow';
 
 import type {
   OpenedShareLink,
@@ -62,6 +64,10 @@ export const useImportTemplate = ({
       ? null
       : shareLink.result.error,
   );
+  /** 結果が分からないままの追加。閉じて同じものを開き直しても、2つにならないようにする */
+  const unconfirmed = useRef<Pick<OpenedTemplate, 'input' | 'copyId'> | null>(
+    null,
+  );
   const isKept = useRef(false);
   const { showLoginExpired } = useLoginExpiredPrompt();
 
@@ -83,7 +89,11 @@ export const useImportTemplate = ({
       try {
         const result = await previewSharedTemplateAction(input);
         if (result.success) {
-          setOpened({ input, template: result.data, copyId: ulid() });
+          const copyId =
+            unconfirmed.current?.input === input
+              ? unconfirmed.current.copyId
+              : ulid();
+          setOpened({ input, template: result.data, copyId });
         } else {
           showFailure(SHARED_TEMPLATE_READ_FAILED_MESSAGE, result.error);
         }
@@ -97,18 +107,21 @@ export const useImportTemplate = ({
     if (isPending || isNil(opened)) return;
     setFailure(null);
     startTransition(async () => {
-      try {
-        const result = await importSharedTemplateAction(
-          opened.input,
-          opened.copyId,
-        );
-        if (result.success) {
-          onImported(opened.copyId);
-        } else {
-          showFailure(TEMPLATE_IMPORT_FAILED_MESSAGE, result.error);
-        }
-      } catch {
-        setFailure({ message: UNKNOWN_SAVE_OUTCOME });
+      const { id: copyId, result } = await sendNewRow(opened.copyId, (id) =>
+        confirmRepeatableSave(() =>
+          importSharedTemplateAction(opened.input, id),
+        ),
+      );
+      // 待つ間に閉じていたら、開き直さない
+      setOpened((current) => (isNil(current) ? null : { ...current, copyId }));
+      if (isNil(result)) {
+        unconfirmed.current = { input: opened.input, copyId };
+        setFailure({ message: unconfirmedMessage('テンプレートを追加できた') });
+      } else if (result.success) {
+        unconfirmed.current = null;
+        onImported(copyId);
+      } else {
+        showFailure(TEMPLATE_IMPORT_FAILED_MESSAGE, result.error);
       }
     });
   };

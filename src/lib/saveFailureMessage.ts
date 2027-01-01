@@ -16,10 +16,6 @@ export const saveFailureMessage = (summary: string, failure: SaveFailure) =>
 export const unconfirmedMessage = (done: string) =>
   `サーバーに接続できず、${done}か確認できませんでした`;
 
-/** 送ったあとに通信が途切れ、保存できたかどうかが分からないときの文。 */
-export const UNKNOWN_SAVE_OUTCOME =
-  '結果を確認できませんでした。ページを再読み込みして確かめてください';
-
 /** ログインしていないか、開いている間にログインが切れたための失敗か。 */
 export const isLoginExpired = (failure: SaveFailure) =>
   'reason' in failure && failure.reason === 'unauthenticated';

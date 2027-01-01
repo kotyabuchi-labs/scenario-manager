@@ -8,6 +8,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { equals } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { appSettingsArgs } from '../__mocks__/settings';
@@ -34,6 +35,11 @@ import {
 import ErrorPage from './error';
 import ChannelTemplatesPage from './page';
 
+import {
+  ATTEMPTS,
+  loseAnswers,
+  neverReach,
+} from '@/__tests__/helpers/lostAnswer';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { getCurrentUserId } from '@/lib/currentUser';
@@ -174,6 +180,9 @@ const DIRTY = '未保存';
 const SAVED = '保存しました。次に作るチャンネルから使われます';
 const SAVED_AT = '2026-12-28T03:00:00+00:00';
 
+/** 失敗の文は処理の終わりより先に出ることがあるので、もう一度押せるまで待つ */
+const idle = (target: HTMLElement) =>
+  waitFor(() => expect(target).not.toHaveAttribute('aria-disabled', 'true'));
 const setText = async (
   user: ReturnType<typeof userEvent.setup>,
   field: HTMLElement,
@@ -1207,7 +1216,10 @@ describe('削除', () => {
     '削除に失敗すると、理由が出て一覧に残り、もう一度削除できる',
     {
       meta: {
-        criteria: ['profile.channel-templates.error.delete-failed'],
+        criteria: [
+          'profile.channel-templates.error.delete-failed',
+          'profile.channel-templates.error.no-answer#delete',
+        ],
         commonEvidence: ['channel-templates-delete-failure'],
       },
     },
@@ -1254,17 +1266,16 @@ describe('削除', () => {
         ).toBeInTheDocument();
       }
 
-      // 通信が途切れたら、消えたかどうかを確かめる方法を伝える
-      vi.mocked(deleteChannelTemplateAction).mockRejectedValueOnce(
-        new Error('Failed to fetch'),
-      );
+      // 送り直しても返事が無ければ、消えたかどうかを言い切らない
+      neverReach(deleteChannelTemplateAction);
       await user.click(confirm);
       expect(
         await screen.findByText(
-          '結果を確認できませんでした。ページを再読み込みして確かめてください',
+          'サーバーに接続できず、テンプレートを削除できたか確認できませんでした',
         ),
       ).toBeInTheDocument();
       expect(screen.queryByText(/Failed to fetch/)).toBeNull();
+      await idle(confirm);
 
       // ログインが切れていたら、ログインの案内に替える
       vi.mocked(deleteChannelTemplateAction).mockResolvedValueOnce(
@@ -1442,7 +1453,10 @@ describe('共有', () => {
     '共有の開始に失敗すると、スイッチはオフに戻り、理由が出る',
     {
       meta: {
-        criteria: ['profile.channel-templates-share.error.publish-failed'],
+        criteria: [
+          'profile.channel-templates-share.error.publish-failed',
+          'profile.channel-templates-share.error.no-answer#publish',
+        ],
         commonEvidence: ['channel-templates-share-screen-failure'],
       },
     },
@@ -1484,13 +1498,11 @@ describe('共有', () => {
         await waitFor(() => expect(toggle).not.toBeChecked());
       }
 
-      vi.mocked(setTemplateSharedAction).mockRejectedValueOnce(
-        new Error('Failed to fetch'),
-      );
+      neverReach(setTemplateSharedAction);
       await submit();
       expect(
         await screen.findByText(
-          '結果を確認できませんでした。ページを再読み込みして確かめてください',
+          'サーバーに接続できず、テンプレートを共有できたか確認できませんでした',
         ),
       ).toBeInTheDocument();
       await waitFor(() => expect(toggle).not.toBeChecked());
@@ -1509,7 +1521,10 @@ describe('共有', () => {
     '共有の停止に失敗すると、確認は開いたままで共有は続き、理由が出る',
     {
       meta: {
-        criteria: ['profile.channel-templates-share.error.publish-failed'],
+        criteria: [
+          'profile.channel-templates-share.error.publish-failed',
+          'profile.channel-templates-share.error.no-answer#stop',
+        ],
         commonEvidence: ['channel-templates-share-stop-failure'],
       },
     },
@@ -1556,13 +1571,11 @@ describe('共有', () => {
         await waitFor(() => expect(toggle).toBeChecked());
       }
 
-      vi.mocked(setTemplateSharedAction).mockRejectedValueOnce(
-        new Error('Failed to fetch'),
-      );
+      neverReach(setTemplateSharedAction);
       await submit();
       expect(
         await screen.findByText(
-          '結果を確認できませんでした。ページを再読み込みして確かめてください',
+          'サーバーに接続できず、共有を止められたか確認できませんでした',
         ),
       ).toBeInTheDocument();
       await waitFor(() => expect(toggle).toBeChecked());
@@ -1657,6 +1670,7 @@ describe('入力の検証と保存の失敗', () => {
       meta: {
         criteria: [
           'profile.channel-templates.error.save-failed',
+          'profile.channel-templates.error.no-answer#save',
           'profile.channel-templates.a11y.status-announced',
         ],
         commonEvidence: ['channel-templates-save-failure'],
@@ -1669,7 +1683,7 @@ describe('入力の検証と保存の失敗', () => {
         await user.click(save());
         await waitFor(() => expect(status()).toHaveTextContent(message));
         expect(templateName()).toHaveValue('新しい卓');
-        expect(save()).toHaveAttribute('aria-disabled', 'false');
+        await idle(save());
       };
       const FAILED = 'テンプレートを保存できませんでした';
       vi.mocked(saveChannelTemplateAction).mockResolvedValueOnce(
@@ -1686,11 +1700,9 @@ describe('入力の検証と保存の失敗', () => {
         );
       }
 
-      vi.mocked(saveChannelTemplateAction).mockRejectedValueOnce(
-        new Error('Failed to fetch'),
-      );
+      neverReach(saveChannelTemplateAction);
       await expectFailure(
-        '結果を確認できませんでした。ページを再読み込みして確かめてください',
+        'サーバーに接続できず、テンプレートを保存できたか確認できませんでした',
       );
       expect(status()).not.toHaveTextContent('Failed to fetch');
 
@@ -2095,7 +2107,10 @@ describe('共有されたテンプレートの取り込み', () => {
     '追加に失敗すると、内容を保ったまま失敗が出て、もう一度追加できる',
     {
       meta: {
-        criteria: ['profile.channel-templates-share.error.import-failed'],
+        criteria: [
+          'profile.channel-templates-share.error.import-failed',
+          'profile.channel-templates-share.error.no-answer#import',
+        ],
         commonEvidence: ['channel-templates-import-screen-failure'],
       },
     },
@@ -2136,12 +2151,10 @@ describe('共有されたテンプレートの取り込み', () => {
         );
       }
 
-      vi.mocked(importSharedTemplateAction).mockRejectedValueOnce(
-        new Error('Failed to fetch'),
-      );
+      neverReach(importSharedTemplateAction);
       await add();
       await expectFailure(
-        '結果を確認できませんでした。ページを再読み込みして確かめてください',
+        'サーバーに接続できず、テンプレートを追加できたか確認できませんでした',
       );
       expect(screen.queryByText(/Failed to fetch/)).toBeNull();
       expect(visited).toEqual([]);
@@ -2155,7 +2168,7 @@ describe('共有されたテンプレートの取り込み', () => {
       const ids = vi
         .mocked(importSharedTemplateAction)
         .mock.calls.map(([, templateId]) => templateId);
-      expect(ids).toHaveLength(5);
+      expect(ids).toHaveLength(4 + ATTEMPTS);
       expect(new Set(ids).size).toBe(1);
     },
   );
@@ -2275,4 +2288,227 @@ describe('共有されたテンプレートの取り込み', () => {
     await user.click(button('キャンセル'));
     expect(location.search).toBe('');
   });
+});
+
+describe('返事が届かないとき', () => {
+  /** サーバーでの処理は済ませ、1回目の応答だけを落とす */
+  const loseFirst = <Args extends unknown[], Answer>(
+    action: (...args: Args) => Promise<Answer>,
+    run?: (...args: Args) => Promise<Answer>,
+  ) => {
+    vi.mocked(action).mockClear();
+    if (run) vi.mocked(action).mockImplementation(run);
+    loseAnswers(action, 1);
+  };
+  const expectNoFailure = () =>
+    expect(screen.queryByText(/できませんでした/)).toBeNull();
+
+  it(
+    'テンプレートの保存と削除は、裏で送り直して、いつもの成功の表示になる',
+    {
+      meta: {
+        commonEvidence: ['channel-templates-resend-own'],
+        criteria: [
+          'profile.channel-templates.error.answer-lost#save',
+          'profile.channel-templates.error.answer-lost#delete',
+        ],
+      },
+    },
+    async () => {
+      const saving = await open(templateUrl(mysteryTemplate));
+      await setText(saving.user, templateName(), '新しい卓');
+      loseFirst(saveChannelTemplateAction);
+      await saving.user.click(save());
+      await waitFor(() => expect(status()).toHaveTextContent(SAVED));
+      expect(saveChannelTemplateAction).toHaveBeenCalledTimes(2);
+      expectNoFailure();
+      cleanup();
+
+      const deleting = await open(templateUrl(cocTemplate));
+      await deleting.user.click(button('このテンプレートを削除'));
+      loseFirst(deleteChannelTemplateAction);
+      await deleting.user.click(
+        await screen.findByRole('button', { name: '削除する' }),
+      );
+      await waitFor(() => expect(deleting.visited).toEqual([PATH]));
+      expect(deleteChannelTemplateAction).toHaveBeenCalledTimes(2);
+      expectNoFailure();
+    },
+  );
+
+  it(
+    '共有の開始・停止と、共有されたテンプレートの追加は、裏で送り直して、いつもの成功の表示になる',
+    {
+      meta: {
+        commonEvidence: ['channel-templates-resend-share'],
+        criteria: [
+          'profile.channel-templates-share.error.answer-lost#publish',
+          'profile.channel-templates-share.error.answer-lost#stop',
+          'profile.channel-templates-share.error.answer-lost#import',
+        ],
+      },
+    },
+    async () => {
+      const setShared: typeof setTemplateSharedAction = async (_, isShared) =>
+        ok({ shareId: isShared ? 'K7M2QX9R4TBN' : null });
+      stored = [{ ...cocTemplate, shareId: null }];
+      const sharing = await open(templateUrl(cocTemplate));
+      await sharing.user.click(button('共有'));
+      const toggle = await screen.findByRole('switch');
+      loseFirst(setTemplateSharedAction, setShared);
+      await sharing.user.click(toggle);
+      expect(await screen.findByDisplayValue('K7M2-QX9R-4TBN')).toBeVisible();
+      expect(setTemplateSharedAction).toHaveBeenCalledTimes(2);
+      expectNoFailure();
+
+      loseFirst(setTemplateSharedAction, setShared);
+      await sharing.user.click(toggle);
+      await sharing.user.click(
+        await screen.findByRole('button', { name: '無効にする' }),
+      );
+      await waitFor(() => expect(toggle).not.toBeChecked());
+      expect(screen.queryByDisplayValue('K7M2-QX9R-4TBN')).toBeNull();
+      expect(setTemplateSharedAction).toHaveBeenCalledTimes(2);
+      expectNoFailure();
+      cleanup();
+
+      vi.mocked(getSharedChannelTemplate).mockResolvedValue(ok(sharedTemplate));
+      const importing = await open(`${PATH}?share=K7M2QX9R4TBN`);
+      loseFirst(importSharedTemplateAction, async () => ok(undefined));
+      await importing.user.click(
+        await screen.findByRole('button', { name: '自分のテンプレートに追加' }),
+      );
+      await waitFor(() => expect(importing.visited).toHaveLength(1));
+      const ids = vi
+        .mocked(importSharedTemplateAction)
+        .mock.calls.map(([, id]) => id);
+      expect(ids).toHaveLength(2);
+      expect(new Set(ids).size).toBe(1);
+      expectNoFailure();
+    },
+  );
+
+  it('新しいテンプレートの ID がほかの行と重なったら、ID を振り直して保存と追加をやり直し、画面には出さない', async () => {
+    const taken = { message: '保存できませんでした', isIdTaken: true as const };
+    const saving = await open(`${PATH}?from=blank`);
+    await setText(saving.user, templateName(), '新しい卓');
+    vi.mocked(saveChannelTemplateAction).mockResolvedValueOnce(err(taken));
+    await saving.user.click(save());
+    await waitFor(() => expect(saving.visited).toHaveLength(1));
+    const savedIds = vi
+      .mocked(saveChannelTemplateAction)
+      .mock.calls.map(([{ templateId }]) => templateId);
+    expect(new Set(savedIds).size).toBe(2);
+    expect(saving.visited[0]).toContain(savedIds[1]);
+    expectNoFailure();
+    cleanup();
+
+    vi.mocked(getSharedChannelTemplate).mockResolvedValue(ok(sharedTemplate));
+    const importing = await open(`${PATH}?share=K7M2QX9R4TBN`);
+    vi.mocked(importSharedTemplateAction)
+      .mockResolvedValueOnce(err(taken))
+      .mockResolvedValueOnce(ok(undefined));
+    await importing.user.click(
+      await screen.findByRole('button', { name: '自分のテンプレートに追加' }),
+    );
+    await waitFor(() => expect(importing.visited).toHaveLength(1));
+    const copyIds = vi
+      .mocked(importSharedTemplateAction)
+      .mock.calls.map(([, id]) => id);
+    expect(new Set(copyIds).size).toBe(2);
+    expect(importing.visited[0]).toContain(copyIds[1]);
+    expectNoFailure();
+  });
+
+  it('ID を振り直したあとに返事が届かなければ、もう一度押したときも振り直した ID で送る', async () => {
+    const taken = { message: '保存できませんでした', isIdTaken: true as const };
+    const saving = await open(`${PATH}?from=blank`);
+    await setText(saving.user, templateName(), '新しい卓');
+    vi.mocked(saveChannelTemplateAction).mockResolvedValueOnce(err(taken));
+    neverReach(saveChannelTemplateAction);
+    await saving.user.click(save());
+    await waitFor(() => expect(status()).toHaveTextContent(/確認できません/));
+    await idle(save());
+    await saving.user.click(save());
+    await waitFor(() => expect(saving.visited).toHaveLength(1));
+    const savedIds = vi
+      .mocked(saveChannelTemplateAction)
+      .mock.calls.map(([{ templateId }]) => templateId);
+    expect(savedIds).toHaveLength(ATTEMPTS + 2);
+    expect(new Set(savedIds.slice(1)).size).toBe(1);
+    expect(savedIds[0]).not.toBe(savedIds[1]);
+    cleanup();
+
+    vi.mocked(getSharedChannelTemplate).mockResolvedValue(ok(sharedTemplate));
+    const importing = await open(`${PATH}?share=K7M2QX9R4TBN`);
+    const add = async () => {
+      const target = await screen.findByRole('button', {
+        name: '自分のテンプレートに追加',
+      });
+      await idle(target);
+      await importing.user.click(target);
+    };
+    vi.mocked(importSharedTemplateAction).mockResolvedValueOnce(err(taken));
+    neverReach(importSharedTemplateAction);
+    await add();
+    await screen.findByText(/確認できませんでした/);
+    vi.mocked(importSharedTemplateAction).mockResolvedValueOnce(ok(undefined));
+    await add();
+    await waitFor(() => expect(importing.visited).toHaveLength(1));
+    const copyIds = vi
+      .mocked(importSharedTemplateAction)
+      .mock.calls.map(([, id]) => id);
+    expect(copyIds).toHaveLength(ATTEMPTS + 2);
+    expect(new Set(copyIds.slice(1)).size).toBe(1);
+    expect(copyIds[0]).not.toBe(copyIds[1]);
+  });
+
+  it(
+    '保存できていたのに結果が分からなかったあと、直してもう一度保存すると、食い違いにせず直した内容を保存する',
+    { meta: { criteria: ['profile.channel-templates.error.resend-edited'] } },
+    async () => {
+      // 実際と同じく、読み込んだ版と違えば断り、内容まで同じなら成功にする
+      let version = 0;
+      vi.mocked(saveChannelTemplateAction).mockImplementation(
+        async ({ templateId, updatedAt }, values) => {
+          const latest = stored.find((item) => item.templateId === templateId);
+          if (latest && latest.updatedAt !== updatedAt) {
+            const { name, channels } = latest;
+            return equals({ name, channels }, values)
+              ? ok({ updatedAt: latest.updatedAt })
+              : err({ message: '別の画面で変更されました', latest });
+          }
+          version += 1;
+          const saved = {
+            ...values,
+            templateId,
+            updatedAt: `2027-01-01T00:00:0${version}+00:00`,
+            shareId: null,
+          };
+          stored = [
+            saved,
+            ...stored.filter((item) => item.templateId !== templateId),
+          ];
+          return ok({ updatedAt: saved.updatedAt });
+        },
+      );
+      for (const url of [templateUrl(mysteryTemplate), `${PATH}?from=blank`]) {
+        const { user } = await open(url);
+        await setText(user, templateName(), '1回目');
+        loseAnswers(saveChannelTemplateAction, ATTEMPTS);
+        await user.click(save());
+        await waitFor(() =>
+          expect(status()).toHaveTextContent(/確認できません/),
+        );
+        await idle(save());
+
+        await setText(user, templateName(), '2回目');
+        await user.click(save());
+        await waitFor(() => expect(status()).toHaveTextContent(SAVED));
+        expect(stored.map(({ name }) => name)).toContain('2回目');
+        expect(stored.map(({ name }) => name)).not.toContain('1回目');
+        cleanup();
+      }
+    },
+  );
 });

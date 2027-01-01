@@ -8,9 +8,9 @@ import type { Result } from '@/types/result';
  * 画面で決めた ID で、新しい行を送る。ほかの行と ID が重なって断られたら、振り直して1回だけ送り直す。
  * 最後に送った ID を、結果と一緒に返す。
  */
-export const sendNewRow = async <Failure extends SaveFailure>(
+export const sendNewRow = async <Failure extends SaveFailure, Saved = void>(
   firstId: string,
-  send: (id: string) => Promise<Result<void, Failure> | null>,
+  send: (id: string) => Promise<Result<Saved, Failure> | null>,
 ) => {
   let id = firstId;
   let hasRenumbered = false;

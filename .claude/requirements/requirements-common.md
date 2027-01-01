@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: なし
-- 関連する計画: common-criteria-shared-test-evidence（fc7555b6）
+- 関連する計画: common-criteria-shared-test-evidence（fc7555b6）、resend-in-background（dafbdf5a）
 
 ## 1. 目的
 

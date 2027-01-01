@@ -21,6 +21,12 @@ import {
 } from '@/__tests__/helpers/feedbackPages';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import {
+  ATTEMPTS,
+  LOST,
+  loseAnswers,
+  neverReach,
+} from '@/__tests__/helpers/lostAnswer';
+import {
   createFeedbackAction,
   updateFeedbackAction,
 } from '@/components/blocks/FeedbackModal/actions';
@@ -93,28 +99,6 @@ type ActionName = keyof typeof ACTIONS;
 /** 引数の違うアクションを、応答の落とし方だけをまとめて扱う */
 const actionOf = (name: ActionName) =>
   vi.mocked(ACTIONS[name] as (...args: unknown[]) => Promise<unknown>);
-
-const LOST = new Error('network');
-/** サーバーでの処理は済ませ、応答だけを `times` 回落とす */
-const loseAnswers = (name: ActionName, times: number) => {
-  const action = actionOf(name);
-  const run = action.getMockImplementation();
-  if (isNil(run)) throw new Error(`アクションがありません: ${name}`);
-  for (let count = 0; count < times; count += 1) {
-    action.mockImplementationOnce(async (...args) => {
-      await run(...args);
-      throw LOST;
-    });
-  }
-};
-/** サーバーに届かないまま、`times` 回失敗する */
-const neverReach = (name: ActionName, times: number) => {
-  for (let count = 0; count < times; count += 1) {
-    actionOf(name).mockRejectedValueOnce(LOST);
-  }
-};
-/** 1回の操作で送る回数（1回目と、裏の送り直し2回） */
-const ATTEMPTS = 3;
 
 const setUp = () => undefined;
 const tearDown = () => {
@@ -379,7 +363,7 @@ describe('応答が届かないとき', () => {
     async () => {
       await forEachCase(OPERATIONS, async (operation) => {
         const { user } = await prepare(operation);
-        loseAnswers(operation.name, 1);
+        loseAnswers(actionOf(operation.name), 1);
 
         await user.click(operation.submit());
 
@@ -410,7 +394,7 @@ describe('応答が届かないとき', () => {
     async () => {
       await forEachCase(OPERATIONS, async (operation) => {
         const { user } = await prepare(operation);
-        neverReach(operation.name, ATTEMPTS);
+        neverReach(actionOf(operation.name), ATTEMPTS);
 
         await user.click(operation.submit());
 
@@ -443,7 +427,7 @@ describe('応答が届かないとき', () => {
     async () => {
       await forEachCase([post, comment], async (operation) => {
         const { user } = await prepare(operation);
-        loseAnswers(operation.name, ATTEMPTS);
+        loseAnswers(actionOf(operation.name), ATTEMPTS);
 
         await user.click(operation.submit());
         expect(await unconfirmed(operation.done)).toBeVisible();
@@ -462,7 +446,7 @@ describe('応答が届かないとき', () => {
     const deletions = OPERATIONS.filter(({ name }) => name.endsWith('Delete'));
     await forEachCase(deletions, async (operation) => {
       const { user } = await prepare(operation);
-      loseAnswers(operation.name, ATTEMPTS);
+      loseAnswers(actionOf(operation.name), ATTEMPTS);
 
       await user.click(operation.submit());
       expect(await unconfirmed(operation.done)).toBeVisible();
@@ -491,7 +475,7 @@ describe('済んだあとに、もう一度は受け付けられない状態に�
       })),
     });
     await comment.prepare(user);
-    loseAnswers('comment', 1);
+    loseAnswers(actionOf('comment'), 1);
 
     await user.click(comment.submit());
 
@@ -569,7 +553,7 @@ describe('投票の応答が届かないとき', () => {
       await forEachCase([false, true], async (hasVoted) => {
         const { user, reload } = await open({ hasVoted, voteCount: 3 });
         const after = hasVoted ? '2' : '4';
-        loseAnswers('vote', 1);
+        loseAnswers(actionOf('vote'), 1);
 
         await user.click(voteButton());
 
@@ -591,7 +575,7 @@ describe('投票の応答が届かないとき', () => {
     { meta: { criteria: ['feedback.vote.error.no-answer'] } },
     async () => {
       const { user } = await open({ voteCount: 3 });
-      neverReach('vote', ATTEMPTS);
+      neverReach(actionOf('vote'), ATTEMPTS);
 
       await user.click(voteButton());
 

@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （ChannelTemplates・ChannelTemplatesMobile・DialogsChannelTemplates、入口は Profile）
-- 関連する計画: なし
+- 関連する計画: resend-in-background（dafbdf5a）
 
 ## 1. 目的
 
@@ -353,6 +353,28 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
   kind: behavior
   status: active
   statement: 削除に失敗すると、テンプレートは一覧に残り、失敗したことが表示され、もう一度削除できる
+- id: profile.channel-templates.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 操作を送ったあとに通信が途切れて応答を受け取れないと、待っている間の表示のまま同じ操作を裏で送り直し、済んでいればいつもの成功の表示になる
+  conditions:
+    - id: save
+      expectation: テンプレートの保存が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: delete
+      expectation: テンプレートの削除が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+- id: profile.channel-templates.error.no-answer
+  kind: behavior
+  status: active
+  statement: 送り直しても応答を受け取れないと、「サーバーに接続できず、（操作）できたか確認できませんでした」と表示され、もう一度実行できる
+  conditions:
+    - id: save
+      expectation: 編集の内容を保ったまま「サーバーに接続できず、テンプレートを保存できたか確認できませんでした」と表示され、もう一度保存できる
+    - id: delete
+      expectation: 確認のダイアログに「サーバーに接続できず、テンプレートを削除できたか確認できませんでした」と表示され、もう一度削除できる
+- id: profile.channel-templates.error.resend-edited
+  kind: behavior
+  status: active
+  statement: 保存の応答を受け取れないまま内容を直してもう一度保存すると、前の保存が済んでいても、別の画面の変更との食い違いにはならず、直した内容が保存される
 ```
 
 ## 8. 非機能要件
