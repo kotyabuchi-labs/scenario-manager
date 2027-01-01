@@ -73,7 +73,7 @@
 
 ### Step 2-3. 前回の札
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.providers.login-last-used`, `auth.providers.login-last-used-none`
 

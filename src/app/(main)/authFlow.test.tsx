@@ -40,11 +40,11 @@ import {
   AUTH_RETURN_TO_KEY,
   AUTH_STARTED_AT_KEY,
 } from '@/lib/authReturnTo';
+import { LOGIN_PROVIDER_NAMES, type LoginProvider } from '@/lib/loginProvider';
 import { ok } from '@/types/result';
 
 import type { ReactElement } from 'react';
 import type { Database } from '@/db/types';
-import type { LoginProvider } from '@/lib/loginProvider';
 
 /**
  * ログインの入口から、認証のコールバック・戻り先・初回の登録までを、画面の外枠ごとつなげて確かめる。
@@ -399,6 +399,7 @@ const returnFromAuth = async (query = 'code=code') => {
     }),
     location: { replace: vi.fn<(url: string) => void>() },
     sessionStorage: window.sessionStorage,
+    localStorage: window.localStorage,
   };
   // 別ウィンドウの結果は遅れて届くので、同じチャンネルで受け取るまで待つ
   const channel = new BroadcastChannel('auth');
@@ -526,6 +527,7 @@ beforeEach(() => {
   cookieJar.clear();
   expireBrowserCookie(AUTH_FLOW_COOKIE_NAME);
   window.sessionStorage.clear();
+  window.localStorage.clear();
   for (const start of [signInWithOAuth, linkIdentity])
     start.mockResolvedValue({ data: { url: AUTHORIZE_URL }, error: null });
   vi.spyOn(window, 'open').mockImplementation(() => {
@@ -1140,6 +1142,73 @@ describe('認証を始めた画面への戻り', () => {
           cleanup();
         }
       }
+    },
+  );
+
+  /** ログインの案内を開き、「前回」が付いたログイン方法のボタンの名前を返す */
+  const lastUsedChoices = async () => {
+    server.isSignedIn = false;
+    cleanup();
+    const user = await openPage(START);
+    const [header] = headers();
+    if (isNil(header)) throw new Error('ヘッダーがありません');
+    await user.click(within(header).getByRole('button', { name: 'ログイン' }));
+    const prompt = await screen.findByRole('dialog', {
+      name: 'ログイン / 新規登録',
+    });
+    return within(prompt)
+      .getAllByRole('button', { name: /続ける$/ })
+      .filter((choice) => within(choice).queryByText('前回'))
+      .map((choice) => choice.getAttribute('aria-label') ?? choice.textContent);
+  };
+  const authenticateWith = async (
+    provider: LoginProvider,
+    width: number,
+    query?: string,
+  ) => {
+    server.isSignedIn = false;
+    cleanup();
+    vi.stubGlobal('innerWidth', width);
+    signInWithOAuth.mockClear();
+    const user = await openAuthPrompt(START);
+    await user.click(
+      screen.getByRole('button', {
+        name: `${LOGIN_PROVIDER_NAMES[provider]}で続ける`,
+      }),
+    );
+    await waitFor(() => expect(signInWithOAuth).toHaveBeenCalledOnce());
+    await returnFromAuth(query);
+  };
+
+  it(
+    '最後にログインに成功した方法のボタンにだけ、「前回」と表示する',
+    { meta: { criteria: ['auth.providers.login-last-used'] } },
+    async () => {
+      register();
+      for (const width of [PC_WIDTH, PHONE_WIDTH]) {
+        await authenticateWith('google', width);
+        expect(await lastUsedChoices()).toEqual(['Googleで続ける前回']);
+        await authenticateWith('discord', width);
+        expect(await lastUsedChoices()).toEqual(['Discordで続ける前回']);
+        // 取り消しや失敗では変わらない
+        await authenticateWith('google', width, CANCELED);
+        await authenticateWith('google', width, 'error=server_error');
+        expect(await lastUsedChoices()).toEqual(['Discordで続ける前回']);
+      }
+      // 名前はボタンの表示のまま、「前回」は補足で伝わる
+      expect(
+        screen.getByRole('button', { name: 'Discordで続ける' }),
+      ).toHaveAccessibleDescription(/前回$/);
+    },
+  );
+
+  it(
+    'ログインに成功したことがなければ、「前回」と表示しない',
+    { meta: { criteria: ['auth.providers.login-last-used-none'] } },
+    async () => {
+      expect(await lastUsedChoices()).toEqual([]);
+      await authenticateWith('google', PC_WIDTH, CANCELED);
+      expect(await lastUsedChoices()).toEqual([]);
     },
   );
 

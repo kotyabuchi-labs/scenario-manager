@@ -91,11 +91,11 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 ```criteria
 - id: auth.providers.login-last-used
   kind: behavior
-  status: planned
+  status: active
   statement: 前にログインに成功したことのあるブラウザーでログインの案内を開くと、最後に使ったログイン方法のボタンにだけ「前回」と表示される
 - id: auth.providers.login-last-used-none
   kind: behavior
-  status: planned
+  status: active
   statement: ログインに成功したことのないブラウザーでは、ログインの案内のどちらのボタンにも「前回」は表示されない
 ```
 
