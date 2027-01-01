@@ -4490,6 +4490,16 @@
           "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.error.register-unconfirmed"
         }
       ]
+    },
+    {
+      "base": "b900c0946c012ad03d8b25c5c748c6b605cd22f0",
+      "policy": [
+        {
+          "deltaId": "f6f3c83b1a9f6220e336cbbc250af2cc14aeb1ca1b5d64fe1e3ab4cdb64a6281",
+          "reason": "一部が残ったときに「作成済み」へ戻す約束をやめ、残った数の札と「残りを削除」を出す約束（error.remaining）に置き換えた。同じ失敗を同じコンポーネントのテストで確かめる",
+          "reference": ".claude/requirements/requirements-sessions-channel-delete.md の sessions.decision.channel-delete-remaining"
+        }
+      ]
     }
   ]
 }

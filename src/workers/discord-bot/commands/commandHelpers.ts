@@ -18,14 +18,13 @@ import type { SessionChoiceRow } from './channelsRepository';
 
 const logger = getAppLogger(['app', 'discord-bot']);
 /** オートコンプリートの候補名の上限（Discord の仕様） */
-const CHOICE_NAME_MAX_LENGTH = 100;
+export const CHOICE_NAME_MAX_LENGTH = 100;
 const NOT_LINKED_CHOICE_NAME =
   'Discord アカウントが未連携です（アプリに Discord でログインしてください）';
 const NOT_LINKED_CHOICE_VALUE = 'not-linked';
 
 export const NOT_LINKED_MESSAGE =
   'シナプレ管理くんに Discord でログインしてから実行してください（アカウントが連携されていません）。';
-export const UNAVAILABLE_MESSAGE = 'サーバーと通信できませんでした。';
 export const GUILD_ONLY_MESSAGE =
   'このコマンドはサーバー内で実行してください。';
 export const SESSION_REQUIRED_MESSAGE = 'セッションを指定してください。';
@@ -57,11 +56,12 @@ export const toChoices = (choices: Choice[]): APIInteractionResponse => ({
   },
 });
 
-/** 実行者のセッションの候補。どのセッションを出すかは fetchSessions が決める */
-export const findSessionChoices = async (
+/** 実行者のセッションの候補。どのセッションを出すかは fetchSessions が、見せる名前は toName が決める */
+export const findSessionChoices = async <Session extends SessionChoiceRow>(
   env: DiscordBotEnv,
   discordUserId: string,
-  fetchSessions: (appUserId: string) => Promise<Result<SessionChoiceRow[]>>,
+  fetchSessions: (appUserId: string) => Promise<Result<Session[]>>,
+  toName: (session: Session) => string = ({ session_name }) => session_name,
 ): Promise<Choice[]> => {
   const appUserId = await fetchAppUserIdByDiscordId(env, discordUserId);
   if (!appUserId.success) return [];
@@ -75,7 +75,7 @@ export const findSessionChoices = async (
     return [];
   }
   return sessions.data.map((s) => ({
-    name: s.session_name,
+    name: toName(s),
     value: s.game_session_id,
   }));
 };

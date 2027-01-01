@@ -24,6 +24,19 @@ const jstDisplayFormatter = new Intl.DateTimeFormat('ja-JP', {
   minute: '2-digit',
 });
 
+const jstMonthDayFormatter = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: JST_TIME_ZONE,
+  month: 'long',
+  day: 'numeric',
+});
+
+const jstLongDateFormatter = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: JST_TIME_ZONE,
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
 const jstTimeFormatter = new Intl.DateTimeFormat('ja-JP', {
   timeZone: JST_TIME_ZONE,
   hour: '2-digit',
@@ -33,6 +46,15 @@ const jstTimeFormatter = new Intl.DateTimeFormat('ja-JP', {
 /** 日本時間の日付（YYYY-MM-DD）。1日1回のリマインドのキーに使う */
 export const toJstDateKey = (date: Date): string =>
   jstDateFormatter.format(date);
+
+/** 日本時間の日付（例: 12月5日）。今年でなければ年も付ける */
+export const toJstShortDate = (date: Date, now: Date): string => {
+  const isThisYear =
+    toJstDateKey(date).slice(0, 4) === toJstDateKey(now).slice(0, 4);
+  return (isThisYear ? jstMonthDayFormatter : jstLongDateFormatter).format(
+    date,
+  );
+};
 
 /** 日本時間の時（0-23） */
 export const toJstHour = (date: Date): number =>
