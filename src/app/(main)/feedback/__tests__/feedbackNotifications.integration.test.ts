@@ -1,3 +1,4 @@
+import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
 import {
@@ -119,10 +120,12 @@ describe.sequential('フィードバックの通知', () => {
         [{ role: 'operator', actor: 'moderator' }],
         async (fixture, evidence) => {
           const feedbackId = feedbackIdOf(fixture);
+          const commentId = ulid();
           const result = await withIntegrationRequest(
             fixture.actors.moderator,
             fixture.journal.ownerTag,
-            () => createCommentAction(feedbackId, '対応を始めました'),
+            () =>
+              createCommentAction(feedbackId, '対応を始めました', commentId),
           );
           if (!result.success)
             throw new Error('公式のコメントが拒否されました');
@@ -135,7 +138,7 @@ describe.sequential('フィードバックの通知', () => {
                 type: 'FEEDBACK_COMMENT',
                 session_id: null,
                 feedback_id: feedbackId,
-                comment_id: result.data.commentId,
+                comment_id: commentId,
                 feedback_status: null,
                 is_read: false,
               }),
@@ -167,7 +170,12 @@ describe.sequential('フィードバックの通知', () => {
           const result = await withIntegrationRequest(
             fixture.actors.outsider,
             fixture.journal.ownerTag,
-            () => createCommentAction(feedbackIdOf(fixture), '私も欲しいです'),
+            () =>
+              createCommentAction(
+                feedbackIdOf(fixture),
+                '私も欲しいです',
+                ulid(),
+              ),
           );
           expect(result.success).toBe(true);
 
@@ -208,7 +216,7 @@ describe.sequential('フィードバックの通知', () => {
           const commented = await withIntegrationRequest(
             fixture.actors.moderator,
             fixture.journal.ownerTag,
-            () => createCommentAction(feedbackId, '対応を始めました'),
+            () => createCommentAction(feedbackId, '対応を始めました', ulid()),
           );
           expect(commented.success).toBe(true);
           const notices = await readNotifications(
@@ -223,7 +231,7 @@ describe.sequential('フィードバックの通知', () => {
           const result = await withIntegrationRequest(
             fixture.actors['creator-only'],
             fixture.journal.ownerTag,
-            () => deleteFeedbackAction(feedbackId),
+            () => deleteFeedbackAction(feedbackId, false),
           );
           expect(result.success).toBe(true);
 

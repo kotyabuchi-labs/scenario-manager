@@ -5,7 +5,7 @@ import { isNil } from 'ramda';
 import { useSystemMessageActions } from './useSystemMessage';
 
 import { logout } from '@/app/(auth)/logout/actions';
-import { confirmSave } from '@/lib/confirmSave';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
 import { clearFormDrafts } from '@/lib/formDraft';
 import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 import { ok } from '@/types/result';
@@ -37,7 +37,7 @@ export const useLogout = () => {
     clearFormDrafts();
     startTransition(async () => {
       // 済んでいるログアウトを送り直しても、同じようにトップへ移る
-      const result = await confirmSave({ current: null }, '', sendLogout);
+      const result = await confirmRepeatableSave(sendLogout);
       if (result?.success) {
         unstable_rethrow(result.data);
         return;

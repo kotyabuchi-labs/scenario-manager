@@ -53,7 +53,7 @@ const removeAs = (
   reason: string,
 ) =>
   withIntegrationRequest(actors[kind], journal.ownerTag, () =>
-    deleteFeedbackAsModeratorAction(feedbackId, reason),
+    deleteFeedbackAsModeratorAction(feedbackId, reason, false),
   );
 
 /** 残った記録を見落とさないよう、RLS を通さずに読む。 */

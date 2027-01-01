@@ -38,9 +38,9 @@ it('障害で利用者を確認できなければ、ログインを求めず、�
   expect(await updateStatusAction(FEEDBACK_ID, 'DONE')).toEqual(
     err({ reason: 'unavailable', message: '管理者設定を保存できませんでした' }),
   );
-  expect(await deleteFeedbackAction(FEEDBACK_ID)).toEqual(UNAVAILABLE);
+  expect(await deleteFeedbackAction(FEEDBACK_ID, false)).toEqual(UNAVAILABLE);
   expect(
-    await deleteFeedbackAsModeratorAction(FEEDBACK_ID, '中傷のため'),
+    await deleteFeedbackAsModeratorAction(FEEDBACK_ID, '中傷のため', false),
   ).toEqual(UNAVAILABLE);
   expect(updateFeedbackStatus).not.toHaveBeenCalled();
   expect(deleteFeedback).not.toHaveBeenCalled();

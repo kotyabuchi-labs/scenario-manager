@@ -67,3 +67,25 @@ export const SaveFailed: Story = {
     );
   },
 };
+
+export const SaveUnconfirmed: Story = {
+  name: '保存の結果が分からない',
+  beforeEach: () => {
+    mocked(updateStatusAction).mockRejectedValue(
+      new TypeError('Failed to fetch'),
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: /^対応中$/ }));
+    await userEvent.click(canvas.getByRole('button', { name: /^保存$/ }));
+    // 裏で送り直してから知らせる
+    await canvas.findByText(
+      'サーバーに接続できず、管理者設定を保存できたか確認できませんでした',
+      {},
+      { timeout: 10_000 },
+    );
+    await expect(
+      canvas.getByRole('radio', { name: /^対応中$/ }),
+    ).toHaveAttribute('aria-checked', 'true');
+  },
+};

@@ -7,7 +7,10 @@ import { LockSimple } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import { updateStatusAction } from '../../actions';
-import { ADMIN_SAVE_FAILED_MESSAGE } from '../../messages';
+import {
+  ADMIN_SAVE_FAILED_MESSAGE,
+  ADMIN_SAVE_UNCONFIRMED_MESSAGE,
+} from '../../messages';
 import { ADMIN_NOTE_MAX_LENGTH, adminSectionSchema } from '../schema';
 import { FeedbackContextInfo } from './FeedbackContextInfo';
 import { FeedbackElementInfo } from './FeedbackElementInfo';
@@ -21,6 +24,7 @@ import { Textarea } from '@/components/elements/textarea/textarea';
 import { ToggleGroup } from '@/components/elements/toggle-group';
 import { FeedbackPriorities, FeedbackStatuses } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
+import { confirmRepeatableSave } from '@/lib/confirmSave';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
 
 import type { FeedbackDetail } from '../../interface';
@@ -35,6 +39,7 @@ const statusItems = Object.values(FeedbackStatuses).map(({ value, label }) => ({
 const SAVE_RESULT_MESSAGES = {
   success: '保存しました',
   error: ADMIN_SAVE_FAILED_MESSAGE,
+  unconfirmed: ADMIN_SAVE_UNCONFIRMED_MESSAGE,
 };
 
 const UNSET_PRIORITY = 'unset';
@@ -107,31 +112,32 @@ export const AdminSection = ({
     setSaveResult(null);
     startTransition(async () => {
       onOptimisticSave(values);
-      let didSave: boolean;
-      try {
-        const result = await updateStatusAction(
+      const result = await confirmRepeatableSave(() =>
+        updateStatusAction(
           feedback.feedbackId,
           values.status,
           values.priority,
           values.adminNote,
-        );
-        if (!result.success && isLoginExpired(result.error)) {
-          keepDraftForLogin('管理者設定を保存できませんでした', values);
-          isSavingRef.current = false;
-          return;
-        }
-        didSave = result.success;
-      } catch {
-        didSave = false;
+        ),
+      );
+      if (!isNil(result) && !result.success && isLoginExpired(result.error)) {
+        keepDraftForLogin(ADMIN_SAVE_FAILED_MESSAGE, values);
+        isSavingRef.current = false;
+        return;
       }
       startTransition(() => {
-        if (didSave) {
+        if (isNil(result)) {
+          // 選んだ値を残し、そのままもう一度保存できるようにする
+          setSaveResult('unconfirmed');
+          return;
+        }
+        if (result.success) {
           reset(values, { keepValues: true });
           removeDraft();
         } else {
           reset();
         }
-        setSaveResult(didSave ? 'success' : 'error');
+        setSaveResult(result.success ? 'success' : 'error');
       });
       isSavingRef.current = false;
     });
@@ -214,7 +220,7 @@ export const AdminSection = ({
             <div
               aria-live="polite"
               className={styles.adminSection_result({
-                isError: saveResult === 'error',
+                isError: saveResult !== 'success',
               })}
             >
               {isNil(saveResult) ? null : SAVE_RESULT_MESSAGES[saveResult]}

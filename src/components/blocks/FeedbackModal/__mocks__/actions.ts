@@ -1,15 +1,14 @@
 import { waitForMockAction } from '@storybook-mocks/actionDelay';
 import { fn } from 'storybook/test';
-import { ulid } from 'ulid';
 
 import { ok } from '@/types/result';
 
 import type * as Actions from '../actions';
 
 export const createFeedbackAction = fn<typeof Actions.createFeedbackAction>(
-  async (_formData) => {
+  async () => {
     await waitForMockAction();
-    return ok({ feedbackId: ulid() });
+    return ok(undefined);
   },
 );
 

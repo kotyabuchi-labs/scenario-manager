@@ -468,7 +468,7 @@ describe('フィードバックを送る', () => {
 
   it(
     '送れなかったときは、入力を残して知らせ、もう一度送れる',
-    { meta: { criteria: ['feedback.error.post-failed-named'] } },
+    { meta: { criteria: ['feedback.error.post-failed-short'] } },
     async () => {
       let isDown = true;
       const { user, dialog, title, description, submit, reload } =
@@ -484,7 +484,7 @@ describe('フィードバックを送る', () => {
       await user.click(submit());
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^フィードバックを送信できませんでした。時間をおいてもう一度お試しください。$/,
+        /^フィードバックを送れませんでした$/,
       );
       expect(title()).toHaveValue('送り直す声');
       expect(description()).toHaveValue('残る本文');
@@ -539,7 +539,7 @@ describe('フィードバックを送る', () => {
 
   it(
     '1日の上限に達していると、フォームの代わりにその旨と一覧へのリンクを出す',
-    { meta: { criteria: ['feedback.error.post-limit-on-open'] } },
+    { meta: { criteria: ['feedback.error.post-limit-open-until'] } },
     async () => {
       const today = new Date().toISOString();
       const { dialog } = await openDialog({
@@ -552,11 +552,9 @@ describe('フィードバックを送る', () => {
       });
 
       expect(
-        await dialog.findByText(
-          '1日のフィードバック投稿上限（10件）に達しました。',
-        ),
+        await dialog.findByText('フィードバックを送れるのは1日10件までです。'),
       ).toBeVisible();
-      expect(dialog.getByText('明日またお試しください。')).toBeVisible();
+      expect(dialog.getByText('明日また送れます。')).toBeVisible();
       expect(
         dialog.getByRole('link', { name: 'みんなのフィードバックを見る' }),
       ).toHaveAttribute('href', '/feedback');
@@ -681,7 +679,7 @@ describe('サーバーでの検証', () => {
     }
     let isAccepted: boolean | undefined;
     await act(async () => {
-      isAccepted = (await createFeedbackAction(formData, null)).success;
+      isAccepted = (await createFeedbackAction(formData, null, ulid())).success;
     });
     await reload();
     await screen.findByText(isAccepted ? '1件' : '0件', {

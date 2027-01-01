@@ -23,10 +23,8 @@ type ConfirmDialogBaseProps = {
   /** 見出しだけでは分からない結果。無ければ書かない */
   description?: ReactNode;
   confirmLabel: string;
-  cancelLabel?: '戻る' | 'キャンセル' | '閉じる';
+  cancelLabel?: '戻る' | 'キャンセル';
   confirmIcon?: ReactNode;
-  /** 実行できたか分からないとき。もう一度実行させず、確定のボタンを、結果を確かめる操作にする（入力済みの言葉はそのまま残す） */
-  unconfirmed?: boolean;
   onConfirm: () => void;
   pending?: boolean;
   error?: string | null;
@@ -60,7 +58,6 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
     confirmLabel,
     cancelLabel = 'キャンセル',
     confirmIcon,
-    unconfirmed: isUnconfirmed = false,
     onConfirm,
     pending: isPending = false,
     error = null,
@@ -136,7 +133,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
           <Button
             type={isCritical ? 'submit' : 'button'}
             form={isCritical ? formId : undefined}
-            status={tone === 'positive' || isUnconfirmed ? 'primary' : 'danger'}
+            status={tone === 'positive' ? 'primary' : 'danger'}
             size="md"
             prefix={confirmIcon}
             loading={isPending}
@@ -191,7 +188,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
             type="text"
             autoComplete="off"
             placeholder={confirmText}
-            readOnly={isPending || isUnconfirmed}
+            readOnly={isPending}
           />
         </form>
       ) : null}

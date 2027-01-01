@@ -98,7 +98,7 @@ export const DeleteError: Story = {
     await context.userEvent.click(confirm);
 
     await expect(await content.findByRole('alert')).toHaveTextContent(
-      '投稿を削除できませんでした。時間をおいて再度お試しください',
+      '投稿を削除できませんでした',
     );
     await expect(input).toHaveValue('削除する');
   },
@@ -189,12 +189,12 @@ export const ModeratorReasonRequired: Story = {
   },
 };
 
-/** 応答が返らず、消えたかどうかが分からない - もう一度は実行させず、一覧で確かめてもらう */
+/** 送り直しても応答が返らず、消えたかどうかが分からない - 入力を残し、もう一度実行できる */
 export const ModeratorDeleteUnconfirmed: Story = {
   name: '運営の削除・結果が不明',
   args: moderatorArgs,
   beforeEach: () => {
-    mocked(deleteFeedbackAsModeratorAction).mockRejectedValueOnce(
+    mocked(deleteFeedbackAsModeratorAction).mockRejectedValue(
       new Error('network'),
     );
   },
@@ -208,12 +208,12 @@ export const ModeratorDeleteUnconfirmed: Story = {
     await context.userEvent.type(input, '削除する');
     await context.userEvent.click(confirm);
 
-    await expect(await content.findByRole('alert')).toHaveTextContent(
-      '投稿を削除できたか確認できませんでした',
-    );
     await expect(
-      content.getByRole('button', { name: '一覧を確かめる' }),
-    ).toBeVisible();
+      await content.findByRole('alert', {}, { timeout: 8000 }),
+    ).toHaveTextContent(
+      'サーバーに接続できず、投稿を削除できたか確認できませんでした',
+    );
+    await expect(confirm).toBeVisible();
   },
 };
 export const ModeratorDeleteUnconfirmedMobile: Story = {

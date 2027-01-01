@@ -134,9 +134,7 @@ describe('FeedbackModal', () => {
     vi.mocked(checkRateLimitAction).mockResolvedValue(
       ok({ isLimited: false, remaining: 10 }),
     );
-    vi.mocked(createFeedbackAction).mockResolvedValue(
-      ok({ feedbackId: 'test-feedback' }),
-    );
+    vi.mocked(createFeedbackAction).mockResolvedValue(ok(undefined));
   });
 
   afterEach(() => {
@@ -413,11 +411,11 @@ describe('FeedbackModal', () => {
     // 上限の案内に切り替わると、添付欄（読み上げ用の status を持つ）は消える
     await waitFor(() =>
       expect(dialog.getByRole('status')).toHaveTextContent(
-        '1日のフィードバック投稿上限（10件）に達しました。',
+        'フィードバックを送れるのは1日10件までです。',
       ),
     );
     const status = dialog.getByRole('status');
-    expect(status).toHaveTextContent('明日またお試しください。');
+    expect(status).toHaveTextContent('明日また送れます。');
     expect(
       within(status).getByRole('link', {
         name: 'みんなのフィードバックを見る',
@@ -502,7 +500,7 @@ describe('FeedbackModal', () => {
     );
     expect(dialog.getByRole('link', { name: '投稿を見る' })).toHaveAttribute(
       'href',
-      '/feedback/test-feedback',
+      `/feedback/${vi.mocked(createFeedbackAction).mock.lastCall?.[2]}`,
     );
     expect(completion).not.toHaveTextContent('通知');
     expect(onSuccess).toHaveBeenCalledTimes(1);
@@ -539,7 +537,9 @@ describe('FeedbackModal', () => {
 
     await user.click(await dialog.findByRole('link', { name: '投稿を見る' }));
 
-    expect(follow).toHaveBeenCalledWith('/feedback/test-feedback');
+    expect(follow).toHaveBeenCalledWith(
+      `/feedback/${vi.mocked(createFeedbackAction).mock.lastCall?.[2]}`,
+    );
     expect(onOpenChange).toHaveBeenLastCalledWith({ open: false });
   });
 
@@ -571,69 +571,6 @@ describe('FeedbackModal', () => {
     expect(formData?.get('screenshot')).toBe(resized);
     expect(dialog.queryByRole('img')).not.toBeInTheDocument();
   });
-
-  it(
-    'サーバーと通信できずに送れなかったときも、入力を残して知らせる',
-    { meta: { criteria: ['feedback.error.post-failed-named'] } },
-    async () => {
-      vi.mocked(createFeedbackAction).mockRejectedValueOnce(
-        new TypeError('Failed to fetch'),
-      );
-      const user = userEvent.setup();
-      const dialog = await renderDialog();
-      const title = dialog.getByRole('textbox', { name: /^タイトル/ });
-      await user.type(title, '届かない声');
-      await user.type(dialog.getByRole('textbox', { name: /^詳細/ }), '本文');
-
-      await user.click(dialog.getByRole('button', { name: '送信する' }));
-
-      expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^フィードバックを送信できませんでした。時間をおいてもう一度お試しください。$/,
-      );
-      expect(title).toHaveValue('届かない声');
-      expect(
-        await dialog.findByRole('button', { name: '送信する' }),
-      ).toBeEnabled();
-    },
-  );
-
-  it(
-    'サーバーと通信できずに編集を保存できなかったときも、入力を残して知らせる',
-    { meta: { criteria: ['feedback.error.edit-failed-named'] } },
-    async () => {
-      vi.mocked(updateFeedbackAction).mockRejectedValueOnce(
-        new TypeError('Failed to fetch'),
-      );
-      const user = userEvent.setup();
-      render(
-        <FeedbackModal
-          open
-          onOpenChange={vi.fn()}
-          editTarget={{
-            feedbackId: 'feedback-id',
-            category: FeedbackCategories.BUG.value,
-            title: '元の題名',
-            description: '元の本文',
-          }}
-        />,
-      );
-      const dialog = within(
-        await screen.findByRole('dialog', { name: 'フィードバックを編集' }),
-      );
-      const title = dialog.getByRole('textbox', { name: /^タイトル/ });
-      await user.type(title, 'を直す');
-
-      await user.click(dialog.getByRole('button', { name: '更新する' }));
-
-      expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^フィードバックを更新できませんでした。時間をおいてもう一度お試しください。$/,
-      );
-      expect(title).toHaveValue('元の題名を直す');
-      expect(
-        await dialog.findByRole('button', { name: '更新する' }),
-      ).toBeEnabled();
-    },
-  );
 
   it('送信失敗時に入力を保持して再送信できる', async () => {
     vi.mocked(createFeedbackAction).mockResolvedValueOnce(

@@ -1,3 +1,4 @@
+import { ulid } from 'ulid';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { exampleFeedback, feedbackViewerId } from '../__mocks__/feedbackMocks';
@@ -44,10 +45,10 @@ const post = (title: string) => {
   formData.set('category', FeedbackCategories.BUG.value);
   formData.set('title', title);
   formData.set('description', '本文');
-  return createFeedbackAction(formData, null);
+  return createFeedbackAction(formData, null, ulid());
 };
 const comment = (content: string) =>
-  createCommentAction(TARGET.feedbackId, content);
+  createCommentAction(TARGET.feedbackId, content, ulid());
 
 /** 件数の分だけ順に送り、すべて受け付けられることを確かめる */
 const sendAll = async (
@@ -70,11 +71,11 @@ const countMine = async (table: 'feedbacks' | 'feedback_comments') => {
 };
 
 const POST_LIMIT = err({
-  message:
-    '1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。',
+  message: 'フィードバックを送れるのは1日10件までです。明日また送れます。',
 });
 const COMMENT_LIMIT = err({
-  message: 'コメントの投稿上限に達しました。しばらくお待ちください。',
+  message:
+    'コメントを送れるのは1時間に20件までです。1時間たつと、また送れます。',
 });
 
 describe('投稿とコメントの回数の制限と、DB が断ったときの理由', () => {
@@ -169,14 +170,12 @@ describe('投稿とコメントの回数の制限と、DB が断ったときの�
 
         expect(await post('数えられない投稿')).toEqual(
           err({
-            message:
-              'フィードバックを送信できませんでした。時間をおいてもう一度お試しください。',
+            message: 'フィードバックを送れませんでした',
           }),
         );
         expect(await comment('数えられないコメント')).toEqual(
           err({
-            message:
-              'コメントを送れませんでした。時間をおいてもう一度お試しください。',
+            message: 'コメントを送れませんでした',
           }),
         );
         expect(await countMine('feedbacks')).toBe(0);
@@ -214,11 +213,15 @@ describe('投稿とコメントの回数の制限と、DB が断ったときの�
     });
 
     expect(
-      await updateFeedbackAction(TARGET.feedbackId, {
-        category: FeedbackCategories.BUG.value,
-        title: '書き直した題名',
-        description: '書き直した詳細',
-      }),
+      await updateFeedbackAction(
+        TARGET.feedbackId,
+        {
+          category: FeedbackCategories.BUG.value,
+          title: '書き直した題名',
+          description: '書き直した詳細',
+        },
+        false,
+      ),
     ).toEqual(
       err({ message: '受付中または検討中のフィードバックのみ編集できます' }),
     );

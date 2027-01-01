@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useMemo, useRef, useState, useTransition } from 'react';
 import { PencilSimple, Trash } from '@phosphor-icons/react/ssr';
 import { useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
@@ -10,7 +10,7 @@ import {
   deleteFeedbackAsModeratorAction,
 } from '../../actions';
 import {
-  DELETE_FAILED_SUMMARY,
+  DELETE_FAILED_MESSAGE,
   DELETE_UNCONFIRMED_MESSAGE,
 } from '../../messages';
 import { DELETE_DIALOG } from './deleteDialog';
@@ -21,10 +21,8 @@ import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
 import { FeedbackModal } from '@/components/blocks/FeedbackModal';
 import { Button } from '@/components/elements/button/button';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
-import {
-  saveFailureMessage,
-  UNKNOWN_SAVE_OUTCOME,
-} from '@/lib/saveFailureMessage';
+import { confirmSave } from '@/lib/confirmSave';
+import { saveFailureMessage } from '@/lib/saveFailureMessage';
 
 import type { FeedbackFormValues } from '@/components/blocks/FeedbackModal/schema';
 
@@ -51,8 +49,7 @@ export const ActionSection = ({
   const [isPending, startTransition] = useTransition();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  /** 運営の削除で応答が返らず、消えたかどうかが分からない */
-  const [isDeleteUnconfirmed, setIsDeleteUnconfirmed] = useState(false);
+  const unconfirmedDelete = useRef<string | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const { addMessage } = useSystemMessageActions();
 
@@ -77,23 +74,24 @@ export const ActionSection = ({
     if (isPending) return;
     setDeleteError(null);
     startTransition(async () => {
-      try {
-        const result = isNil(reason)
-          ? await deleteFeedbackAction(feedbackId)
-          : await deleteFeedbackAsModeratorAction(feedbackId, reason);
-        if (!result.success) {
-          setDeleteError(
-            'reason' in result.error
-              ? saveFailureMessage(DELETE_FAILED_SUMMARY, result.error)
-              : result.error.message,
-          );
-          return;
-        }
-      } catch {
+      const result = await confirmSave(
+        unconfirmedDelete,
+        feedbackId,
+        (isResend) =>
+          isNil(reason)
+            ? deleteFeedbackAction(feedbackId, isResend)
+            : deleteFeedbackAsModeratorAction(feedbackId, reason, isResend),
+      );
+      if (isNil(result)) {
+        setDeleteError(DELETE_UNCONFIRMED_MESSAGE);
+        return;
+      }
+      if (!result.success) {
         setDeleteError(
-          isNil(reason) ? UNKNOWN_SAVE_OUTCOME : DELETE_UNCONFIRMED_MESSAGE,
+          'reason' in result.error
+            ? saveFailureMessage(DELETE_FAILED_MESSAGE, result.error)
+            : result.error.message,
         );
-        setIsDeleteUnconfirmed(!isNil(reason));
         return;
       }
 
@@ -131,7 +129,6 @@ export const ActionSection = ({
             size="sm"
             onClick={() => {
               setDeleteError(null);
-              setIsDeleteUnconfirmed(false);
               setIsDeleteModalOpen(true);
             }}
             aria-label="このフィードバックを削除"
@@ -162,7 +159,6 @@ export const ActionSection = ({
               onConfirm={handleDelete}
               pending={isPending}
               error={deleteError}
-              unconfirmed={isDeleteUnconfirmed}
             />
           )}
         </>

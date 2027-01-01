@@ -1,11 +1,12 @@
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { feedbackViewerId } from '../__mocks__/feedbackMocks';
 import {
   createCommentAction,
-  toggleVoteAction,
+  setVoteAction,
   updateStatusAction,
 } from '../actions';
 
@@ -858,7 +859,7 @@ describe('投票', () => {
 });
 
 describe('投票の失敗', () => {
-  const failed = '投票できませんでした。時間をおいてもう一度お試しください。';
+  const failed = '投票できませんでした';
 
   it(
     '失敗すると、一覧でも詳細でも票数と選択が押す前に戻り、画面のほかの部分は残る',
@@ -923,8 +924,8 @@ describe('投票の失敗', () => {
   );
 
   it(
-    'DB の失敗では、内部の事情を出さずに時間をおくよう知らせる',
-    { meta: { criteria: ['feedback.vote.error.toast-other#server-failed'] } },
+    'DB の失敗では、内部の事情を出さずに投票できなかったことを知らせる',
+    { meta: { criteria: ['feedback.vote.error.toast-failed'] } },
     async () => {
       await forEachCase(
         ['/feedback_votes', '/rpc/get_current_user'],
@@ -982,7 +983,7 @@ describe('投票のサーバーでの検証', () => {
       await release();
       await openDetail({}, { respond });
 
-      expect(await toggleVoteAction('abc')).toEqual({
+      expect(await setVoteAction('abc', true)).toEqual({
         success: false,
         error: { message: '無効なフィードバックIDです' },
       });
@@ -1005,7 +1006,7 @@ describe('コメント', () => {
         const content = 'あ'.repeat(length);
 
         const result = await act(() =>
-          createCommentAction(createPost(1, '').feedbackId, content),
+          createCommentAction(createPost(1, '').feedbackId, content, ulid()),
         );
 
         expect(result.success).toBe(isAccepted);
@@ -1116,7 +1117,7 @@ describe('コメント', () => {
 
   it(
     '送れなかったら、加えたコメントを消し、書いた内容を戻して知らせる',
-    { meta: { criteria: ['feedback.error.comment-failed#server-failed'] } },
+    { meta: { criteria: ['feedback.error.comment-failed-short'] } },
     async () => {
       const { fail, respond } = holdWrites('/feedback_comments');
       const { user } = await openDetail({}, { respond });
@@ -1129,7 +1130,7 @@ describe('コメント', () => {
       await fail();
 
       expect(await region('コメント').findByRole('alert')).toHaveTextContent(
-        /^コメントを送れませんでした。時間をおいてもう一度お試しください。$/,
+        /^コメントを送れませんでした$/,
       );
       await waitFor(() => expect(comments()).toEqual([]));
       expect(commentInput()).toHaveValue('届かないコメント');
@@ -1139,7 +1140,7 @@ describe('コメント', () => {
 
   it(
     '利用者を確認できない障害でも、ログインを求めずに送れなかったと知らせる',
-    { meta: { criteria: ['feedback.error.comment-failed#server-failed'] } },
+    { meta: { criteria: ['feedback.error.comment-failed-short'] } },
     async () => {
       let isDown = false;
       const { user } = await openDetail(
@@ -1157,7 +1158,7 @@ describe('コメント', () => {
       await user.click(sendComment());
 
       expect(await region('コメント').findByRole('alert')).toHaveTextContent(
-        /^コメントを送れませんでした。時間をおいてもう一度お試しください。$/,
+        /^コメントを送れませんでした$/,
       );
       await waitFor(() => expect(comments()).toEqual([]));
       expect(commentInput()).toHaveValue('届かないコメント');
@@ -1268,7 +1269,7 @@ describe('コメント', () => {
 
   it(
     '上限に達していると、書いた内容を残して理由を出す',
-    { meta: { criteria: ['feedback.error.comment-limit'] } },
+    { meta: { criteria: ['feedback.error.comment-limit-until'] } },
     async () => {
       const justNow = new Date().toISOString();
       const written = Array.from({ length: 20 }, (_, index) =>
@@ -1283,7 +1284,7 @@ describe('コメント', () => {
       await user.click(sendComment());
 
       expect(await region('コメント').findByRole('alert')).toHaveTextContent(
-        'コメントの投稿上限に達しました。しばらくお待ちください。',
+        'コメントを送れるのは1時間に20件までです。1時間たつと、また送れます。',
       );
       expect(commentInput()).toHaveValue('21件目');
       await waitFor(() => expect(comments()).toHaveLength(20));
@@ -1377,7 +1378,7 @@ describe('自分の投稿の編集', () => {
 
   it(
     '保存に失敗すると、入力を残して知らせ、もう一度保存できる',
-    { meta: { criteria: ['feedback.error.edit-failed-named'] } },
+    { meta: { criteria: ['feedback.error.edit-failed-short'] } },
     async () => {
       const fail = failWrites('/feedbacks');
       let isDown = true;
@@ -1390,7 +1391,7 @@ describe('自分の投稿の編集', () => {
       await user.click(save);
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        /^フィードバックを更新できませんでした。時間をおいてもう一度お試しください。$/,
+        /^フィードバックを更新できませんでした$/,
       );
       expect(title).toHaveValue('開いた声を直す');
 
@@ -1479,7 +1480,9 @@ describe('自分の投稿の編集', () => {
         {
           respond: (request) =>
             isPlanned &&
-            new URL(request.url).searchParams.get('select') === 'user_id,status'
+            new URL(request.url).searchParams
+              .get('select')
+              ?.startsWith('user_id,status')
               ? Response.json([
                   { user_id: feedbackViewerId, status: 'PLANNED' },
                 ])
@@ -1573,7 +1576,7 @@ describe('自分の投稿の削除', () => {
 
   it(
     '失敗すると、確認のダイアログに理由を出し、投稿は残る',
-    { meta: { criteria: ['feedback.error.delete-failed-named'] } },
+    { meta: { criteria: ['feedback.error.delete-failed-short'] } },
     async () => {
       const { user, dialog, input, run, reload } = await openDelete({
         respond: failWrites('/feedbacks'),
@@ -1583,7 +1586,7 @@ describe('自分の投稿の削除', () => {
       await user.click(run);
 
       expect(await dialog.findByRole('alert')).toHaveTextContent(
-        '投稿を削除できませんでした。時間をおいて再度お試しください',
+        '投稿を削除できませんでした',
       );
       await reload();
       expect(header().getByRole('heading', { name: '消す声' })).toBeVisible();
@@ -1924,7 +1927,7 @@ describe('運営の管理者設定', () => {
     '失敗すると「管理者設定を保存できませんでした」と出て、値と詳細の状態が保存前に戻る',
     {
       meta: {
-        criteria: ['feedback.error.admin-save-failed-named#server-failed'],
+        criteria: ['feedback.error.admin-save-refused'],
       },
     },
     async () => {

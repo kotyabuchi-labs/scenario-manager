@@ -240,6 +240,28 @@ const insertRow = (table: TableName, values: Row) => {
   return [inserted];
 };
 
+const PRIMARY_KEYS: Record<TableName, string[]> = {
+  feedbacks: ['feedback_id'],
+  feedback_votes: ['feedback_id', 'user_id'],
+  feedback_comments: ['comment_id'],
+  feedback_deletions: ['feedback_id'],
+};
+
+/** 主キーが同じ行が、もうあるか */
+const isKeyTaken = (table: TableName, values: Row) =>
+  state.tables[table].some((row) =>
+    PRIMARY_KEYS[table].every((column) => row[column] === values[column]),
+  );
+
+const rejectTakenKey = (table: TableName) =>
+  Response.json(
+    {
+      code: '23505',
+      message: `duplicate key value violates unique constraint "${table}_pkey"`,
+    },
+    { status: 409 },
+  );
+
 /** 投稿を作る関数。引数の `p_` を外した名前が、そのまま列の名前になる。要素は投稿の列ではないので持たない。 */
 const createPost = async (request: Request) => {
   const { p_element: _element, ...args } = (await request.json()) as Row;
@@ -249,7 +271,9 @@ const createPost = async (request: Request) => {
       value,
     ]),
   );
+  if (isKeyTaken('feedbacks', values)) return rejectTakenKey('feedbacks');
   insertRow('feedbacks', { ...values, user_id: state.viewer?.userId });
+  return new Response(null, { status: 204 });
 };
 
 const updatePosts = (matched: Row[], values: Row) => {
@@ -390,8 +414,7 @@ const answer = async (request: Request): Promise<Response> => {
     return Response.json(countPosts());
   }
   if (name === 'rpc/create_feedback') {
-    await createPost(request);
-    return new Response(null, { status: 204 });
+    return createPost(request);
   }
   if (name === 'rpc/delete_feedback_as_moderator') {
     return deleteAsModerator(request);
@@ -420,6 +443,13 @@ const answer = async (request: Request): Promise<Response> => {
         { status: 403 },
       );
     }
+    if (
+      request.method === 'POST' &&
+      targets.some((row) => isKeyTaken(name, row))
+    )
+      return request.headers.get('prefer')?.includes('ignore-duplicates')
+        ? respondWithRows(request, [])
+        : rejectTakenKey(name);
     return respondWithRows(request, await writeRows(request, name, matched));
   }
   if (isReadDenied(name, searchParams.get('select'))) {

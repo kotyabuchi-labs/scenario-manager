@@ -1,4 +1,5 @@
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 
 import { imageFile } from './imageFile';
 import { createIntegrationAdminClient } from './integrationFixture';
@@ -52,21 +53,25 @@ export const sendPostWithImages = async (
   for (const [name, value] of Object.entries(uniquePostText()))
     formData.set(name, value);
   formData.set('screenshot', imageFile('image/png'));
+  const feedbackId = ulid();
   const author = actors['creator-only'];
   const result = await withIntegrationRequest(author, journal.ownerTag, () =>
-    createFeedbackAction(formData, {
-      label: '申請する',
-      kind: 'BUTTON',
-      selector: 'main > button',
-      positionX: 120,
-      positionY: 340,
-      width: 160,
-      height: 44,
-      image: elementImage,
-    }),
+    createFeedbackAction(
+      formData,
+      {
+        label: '申請する',
+        kind: 'BUTTON',
+        selector: 'main > button',
+        positionX: 120,
+        positionY: 340,
+        width: 160,
+        height: 44,
+        image: elementImage,
+      },
+      feedbackId,
+    ),
   );
   if (!result.success) throw new Error(result.error.message);
-  const { feedbackId } = result.data;
   const post = (await readOwnPosts(author)).find(
     ({ feedback_id }) => feedback_id === feedbackId,
   );

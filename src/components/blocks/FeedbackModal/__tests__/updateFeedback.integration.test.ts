@@ -29,7 +29,7 @@ const edit = (
   values: Parameters<typeof updateFeedbackAction>[1] = EDIT,
 ) =>
   withIntegrationRequest(fixture.actors[actor], fixture.journal.ownerTag, () =>
-    updateFeedbackAction(feedbackId, values),
+    updateFeedbackAction(feedbackId, values, false),
   );
 
 const denied = [

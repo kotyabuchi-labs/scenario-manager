@@ -190,17 +190,17 @@ Server Action は、部品を props 化せずに、Storybook 10 の **`sb.mock`*
   ```typescript
   import { mocked } from 'storybook/test'
 
-  import { toggleVoteAction } from '../actions'
+  import { setVoteAction } from '../actions'
 
   export const VoteFailed: Story = {
     beforeEach: () => {
-      mocked(toggleVoteAction).mockResolvedValue(err(new Error('投票できませんでした')))
+      mocked(setVoteAction).mockResolvedValue(err(new Error('投票できませんでした')))
     },
   }
   ```
 
 - **新しく `actions.ts` を作ったら**、同じ変更の中で `__mocks__/actions.ts` と `preview.ts` の登録を足す。
-- Server Action を Storybook のためだけに props や引数で差し替える口（`onToggle?: typeof toggleVoteAction` のようなもの）を足さない。
+- Server Action を Storybook のためだけに props や引数で差し替える口（`onToggle?: typeof setVoteAction` のようなもの）を足さない。
 - フォームの送信など、親から受け取ること自体が部品の責務になっている props（`onSubmit` など）は、そのまま args でモックしてよい。`sb.mock` の対象は、部品が `actions.ts` から直接 import している Server Action。
 
 ---

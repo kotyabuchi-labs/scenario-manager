@@ -1,4 +1,5 @@
 import { isNil } from 'ramda';
+import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 
@@ -107,7 +108,7 @@ const prepareCreatorNotices = async (fixture: Fixture) => {
     updateStatusAction(feedback.feedbackId, 'IN_PROGRESS'),
   );
   await succeedAs(fixture, 'moderator', () =>
-    createCommentAction(feedback.feedbackId, '対応を始めました'),
+    createCommentAction(feedback.feedbackId, '対応を始めました', ulid()),
   );
   expect(await openSummary(fixture, 'creator-only')).toEqual({
     unreadCount: 3,

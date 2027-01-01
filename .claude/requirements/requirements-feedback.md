@@ -666,24 +666,40 @@
   statement: DB や通信の失敗で投稿を送れなかったとき、ダイアログは入力を保ったまま「送信に失敗しました。時間をおいてもう一度お試しください。」と表示し、もう一度送れる
 - id: feedback.error.post-failed-named
   kind: behavior
-  status: active
+  status: retired
   statement: DB や通信の失敗で投稿を送れなかったとき、ダイアログは入力を保ったまま「フィードバックを送信できませんでした。時間をおいてもう一度お試しください。」と表示し、もう一度送れる
+- id: feedback.error.post-failed-short
+  kind: behavior
+  status: active
+  statement: サーバーが失敗を返して投稿を送れなかったとき、ダイアログは入力を保ったまま「フィードバックを送れませんでした」と表示し、もう一度送れる
 - id: feedback.error.post-limit-on-open
   kind: behavior
-  status: active
+  status: retired
   statement: その日の上限に達した利用者が送るダイアログを開くと、フォームの代わりに「1日のフィードバック投稿上限（10件）に達しました。」「明日またお試しください。」と、一覧へのリンクが表示される
-- id: feedback.error.post-limit-on-submit
+- id: feedback.error.post-limit-open-until
   kind: behavior
   status: active
+  statement: その日の上限に達した利用者が送るダイアログを開くと、フォームの代わりに「フィードバックを送れるのは1日10件までです。」「明日また送れます。」と、一覧へのリンクが表示される
+- id: feedback.error.post-limit-on-submit
+  kind: behavior
+  status: retired
   statement: ダイアログを開いたあとに上限に達し、送るボタンを押して受け付けられなかったとき、入力を保ったまま「1日のフィードバック投稿上限（10件）に達しました。明日またお試しください。」と表示される
+- id: feedback.error.post-limit-submit-until
+  kind: behavior
+  status: active
+  statement: ダイアログを開いたあとに上限に達し、送るボタンを押して受け付けられなかったとき、入力を保ったまま「フィードバックを送れるのは1日10件までです。明日また送れます。」と表示される
 - id: feedback.error.edit-failed
   kind: behavior
   status: retired
   statement: DB や通信の失敗で編集を保存できなかったとき、ダイアログは入力を保ったまま「更新に失敗しました。時間をおいてもう一度お試しください。」と表示し、もう一度保存できる
 - id: feedback.error.edit-failed-named
   kind: behavior
-  status: active
+  status: retired
   statement: DB や通信の失敗で編集を保存できなかったとき、ダイアログは入力を保ったまま「フィードバックを更新できませんでした。時間をおいてもう一度お試しください。」と表示し、もう一度保存できる
+- id: feedback.error.edit-failed-short
+  kind: behavior
+  status: active
+  statement: サーバーが失敗を返して編集を保存できなかったとき、ダイアログは入力を保ったまま「フィードバックを更新できませんでした」と表示し、もう一度保存できる
 - id: feedback.error.edit-status-changed
   kind: behavior
   status: active
@@ -694,50 +710,109 @@
   statement: 削除に失敗したとき、確認のダイアログに「削除に失敗しました。時間をおいて再度お試しください」と表示され、投稿は残る
 - id: feedback.error.delete-failed-named
   kind: behavior
-  status: active
+  status: retired
   statement: 削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした。時間をおいて再度お試しください」と表示され、投稿は残る
+- id: feedback.error.delete-failed-short
+  kind: behavior
+  status: active
+  statement: 削除に失敗したとき、確認のダイアログに「投稿を削除できませんでした」と表示され、投稿は残る
 - id: feedback.error.delete-unconfirmed
   kind: behavior
   status: retired
   statement: 投稿者または運営が削除を実行して応答が返らなかったとき、確認のダイアログに「結果を確認できませんでした。ページを再読み込みして確かめてください」と表示される
 - id: feedback.error.author-delete-unconfirmed
   kind: behavior
-  status: active
+  status: retired
   statement: 投稿者として削除を実行して応答が返らなかったとき、確認のダイアログに「結果を確認できませんでした。ページを再読み込みして確かめてください」と表示される
 - id: feedback.error.moderator-delete-unconfirmed
   kind: behavior
-  status: active
+  status: retired
   statement: 運営として削除を実行して応答が返らなかったとき、確認のダイアログに「投稿を削除できたか確認できませんでした」と表示され、「削除する」の代わりに「一覧を確かめる」が表示される。「一覧を確かめる」を押すと一覧に移る
+- id: feedback.error.answer-lost
+  kind: behavior
+  status: active
+  statement: 投稿・編集・コメント・管理者設定の保存・削除で、通信が途切れてサーバーの応答を受け取れないと、送信中の表示のまま同じ操作を裏で送り直し、済んでいれば1回で成功したときと同じ表示になる
+  conditions:
+    - id: post
+      expectation: 投稿が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: edit
+      expectation: 編集が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: comment
+      expectation: コメントが済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: admin-save
+      expectation: 管理者設定の保存が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: author-delete
+      expectation: 投稿者の削除が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+    - id: moderator-delete
+      expectation: 運営の削除が済んでいるのに応答だけが途切れたとき、裏で送り直し、成功の表示になる
+- id: feedback.error.no-answer
+  kind: behavior
+  status: active
+  statement: 投稿・編集・コメント・管理者設定の保存・削除を送り直しても応答を受け取れないと、入力を保ったまま「サーバーに接続できず、（対象）を（操作）できたか確認できませんでした」と表示され、もう一度実行できる
+  conditions:
+    - id: post
+      expectation: 「サーバーに接続できず、フィードバックを送れたか確認できませんでした」と表示され、もう一度送れる
+    - id: edit
+      expectation: 「サーバーに接続できず、フィードバックを更新できたか確認できませんでした」と表示され、もう一度保存できる
+    - id: comment
+      expectation: 追加して見せたコメントが消え、「サーバーに接続できず、コメントを送れたか確認できませんでした」と表示され、もう一度送れる
+    - id: admin-save
+      expectation: 詳細の状態の表示が保存前に戻り、「サーバーに接続できず、管理者設定を保存できたか確認できませんでした」と表示され、選んだ値のままもう一度保存できる
+    - id: author-delete
+      expectation: 確認のダイアログに「サーバーに接続できず、投稿を削除できたか確認できませんでした」と表示され、もう一度削除できる
+    - id: moderator-delete
+      expectation: 確認のダイアログに「サーバーに接続できず、投稿を削除できたか確認できませんでした」と表示され、もう一度削除できる
+- id: feedback.error.resend-single
+  kind: behavior
+  status: active
+  statement: 応答を受け取れなかった投稿かコメントを、同じ内容のままもう一度送っても、1件だけが保存される
+  conditions:
+    - id: post
+      expectation: 結果が分からないままの投稿をもう一度送っても、投稿は1件だけ
+    - id: comment
+      expectation: 結果が分からないままのコメントをもう一度送っても、コメントは1件だけ
 - id: feedback.error.delete-image-failed
   kind: behavior
   status: active
   statement: 添付の画像を保存先から消せなかったとき、投稿の削除は失敗として扱われ、投稿は残って、もう一度削除できる
 - id: feedback.error.comment-failed
   kind: behavior
-  status: active
+  status: retired
   statement: DB や通信の失敗でコメントを送れなかったとき、追加して見せたコメントは消え、入力欄に書いた内容を保ったまま「コメントを送れませんでした。時間をおいてもう一度お試しください。」と表示される
   conditions:
     - id: server-failed
       expectation: サーバーが DB の失敗を返したとき、追加したコメントが消え、書いた内容が残り、理由が出る
     - id: no-response
       expectation: 通信の失敗で応答が返らないとき、追加したコメントが消え、書いた内容が残り、同じ理由が出る
-- id: feedback.error.comment-limit
+- id: feedback.error.comment-failed-short
   kind: behavior
   status: active
+  statement: サーバーが失敗を返してコメントを送れなかったとき、追加して見せたコメントは消え、入力欄に書いた内容を保ったまま「コメントを送れませんでした」と表示される
+- id: feedback.error.comment-limit
+  kind: behavior
+  status: retired
   statement: コメントの上限に達して受け付けられなかったとき、入力欄に書いた内容を保ったまま「コメントの投稿上限に達しました。しばらくお待ちください。」と表示される
+- id: feedback.error.comment-limit-until
+  kind: behavior
+  status: active
+  statement: コメントの上限に達して受け付けられなかったとき、入力欄に書いた内容を保ったまま「コメントを送れるのは1時間に20件までです。1時間たつと、また送れます。」と表示される
 - id: feedback.error.admin-save-failed
   kind: behavior
   status: retired
   statement: 運営の「管理者設定」の保存に失敗すると「保存に失敗しました」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
 - id: feedback.error.admin-save-failed-named
   kind: behavior
-  status: active
+  status: retired
   statement: 運営の「管理者設定」の保存にログインが切れていたこと以外の理由で失敗すると「管理者設定を保存できませんでした」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
   conditions:
     - id: server-failed
       expectation: サーバーが DB の失敗を返したとき、失敗と出て、値と詳細の状態の表示が保存前に戻る
     - id: no-response
       expectation: 通信の失敗で応答が返らないとき、失敗と出て、値と詳細の状態の表示が保存前に戻る
+- id: feedback.error.admin-save-refused
+  kind: behavior
+  status: active
+  statement: 運営の「管理者設定」の保存に、ログインが切れていたこと以外の理由でサーバーが失敗を返すと「管理者設定を保存できませんでした」と表示され、状態・優先度・運営メモと、詳細の状態の表示が保存前の値に戻る
 - id: feedback.error.list-fetch-failed
   kind: behavior
   status: retired
@@ -963,7 +1038,7 @@
 - id: feedback.decision.rate-limit-calendar-day
   status: accepted
   decision: 投稿の上限は、日本時間の日付ごとに数える
-  reason: 上限の案内の「明日またお試しください」と、実際に送れるようになる時刻を一致させるため
+  reason: 上限の案内の「明日また送れます」と、実際に送れるようになる時刻を一致させるため
   rejected:
     - 直近24時間で数える: 「明日」の文言と合わず、いつ送れるようになるかが分からない
 - id: feedback.decision.rate-limit-fail-closed
@@ -990,8 +1065,8 @@
     - 過去のすべての投稿と比べる: 直ったあとに再発した不具合を、同じ文面で知らせられなくなる
 - id: feedback.decision.error-message-policy
   status: accepted
-  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、それ以外（DB や通信の失敗）は「時間をおいてもう一度お試しください」の固定の文言にする。入力は保つ。投票・投稿・編集・コメント・管理者設定でログインが切れていたときは、文言の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。削除は、応答が返らないと消えたかどうかが分からないので、失敗とは言わない。投稿者には再読み込みして確かめるよう案内し、運営には「一覧を確かめる」を出す。運営の削除と削除の記録は、起きたことだけを「〜できませんでした」と書き、次にすることはボタンや画面の状態（もう一度押せる「削除する」・「再試行」・「一覧を確かめる」）で見せる
-  reason: DB の生のエラー文は利用者に意味が無く、内部の情報を見せてしまうため。「時間をおいてもう一度」は、いつ直るか分からないまま待たせるので使わない（2027-01-01 ユーザーの決定。投稿・編集・投票・コメントと投稿者の削除の文は、別の変更で同じ形にそろえる）
+  decision: 失敗の表示は、利用者が対処できる理由（ログイン・上限・入力・投稿の状態）はその理由の文言にし、上限はいつまた送れるかを書く。それ以外（DB の失敗など）は、起きたことだけを「〜できませんでした」と書く。入力は保ち、次にすることは画面の状態（もう一度押せるボタン・「再試行」）で見せる。投票・投稿・編集・コメント・管理者設定でログインが切れていたときは、文言の代わりにログインの案内を開く（[requirements-common-login-expired.md](requirements-common-login-expired.md)）。応答が届かなかったときは、失敗とは言わず、アプリが裏で同じ操作を送り直して成否を確かめる。それでも応答が無いときだけ「〜できたか確認できませんでした」と書く
+  reason: DB の生のエラー文は利用者に意味が無く、内部の情報を見せてしまうため。「時間をおいてもう一度」は、いつ直るか分からないまま待たせるので使わない（2027-01-01 ユーザーの決定）。応答が届かないときに一覧へ戻って確かめてもらうのは、どれが自分の投稿か分かりづらく手間なので、アプリが確かめる（2027-01-01 ユーザーの決定）
   rejected:
     - サーバーが返した文をそのまま出す: DB の生のエラー文が出る
 - id: feedback.decision.db-read-scope

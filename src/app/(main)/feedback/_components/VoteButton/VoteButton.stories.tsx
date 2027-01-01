@@ -1,6 +1,6 @@
 import { expect, mocked } from 'storybook/test';
 
-import { toggleVoteAction } from '../../actions';
+import { setVoteAction } from '../../actions';
 import { VOTE_FAILED_MESSAGE } from '../../messages';
 import { VoteButton } from './VoteButton';
 
@@ -64,7 +64,7 @@ export const VoteStateUnknown: Story = {
 export const VoteFailed: Story = {
   name: '投票に失敗',
   beforeEach: () => {
-    mocked(toggleVoteAction).mockResolvedValueOnce(
+    mocked(setVoteAction).mockResolvedValueOnce(
       err({ message: VOTE_FAILED_MESSAGE }),
     );
   },

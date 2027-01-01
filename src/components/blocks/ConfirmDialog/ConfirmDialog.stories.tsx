@@ -153,14 +153,3 @@ export const MobileSheet: Story = {
   args: { ...sessionCancellationArgs, mobileSheet: true },
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
-
-export const Unconfirmed: Story = {
-  name: '結果が不明',
-  args: {
-    ...sessionCancellationArgs,
-    cancelLabel: '閉じる',
-    confirmLabel: '一覧を確かめる',
-    unconfirmed: true,
-    error: 'セッションを取り消せたか確認できませんでした',
-  },
-};

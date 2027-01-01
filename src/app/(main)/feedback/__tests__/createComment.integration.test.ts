@@ -15,6 +15,7 @@ import {
   withNotificationIntegrationFixture,
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
+import { ok } from '@/types/result';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
 
@@ -79,14 +80,21 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
           [{ role: 'operator', actor: variant }],
           async (fixture, evidence) => {
             const feedbackId = feedbackIdOf(fixture);
+            const commentId = ulid();
+            const sendAs = (actor: 'outsider' | 'moderator') =>
+              withIntegrationRequest(
+                fixture.actors[actor],
+                fixture.journal.ownerTag,
+                () => createCommentAction(feedbackId, CONTENT, commentId),
+              );
             const initial = await snapshot(fixture);
-            const result = await withIntegrationRequest(
-              fixture.actors[variant],
-              fixture.journal.ownerTag,
-              () => createCommentAction(feedbackId, CONTENT),
-            );
-            expect(result.success).toBe(true);
-            if (!result.success) throw new Error('正常Actionが拒否されました');
+            expect(await sendAs(variant)).toEqual(ok(undefined));
+            // 応答が途切れて同じ ID で送り直しても、コメントは増えない
+            expect(await sendAs(variant)).toEqual(ok(undefined));
+            // ほかの利用者のコメントと ID が重なったら、成功とせず、振り直せるように知らせる
+            expect(
+              await sendAs(variant === 'outsider' ? 'moderator' : 'outsider'),
+            ).toMatchObject({ success: false, error: { isIdTaken: true } });
 
             expect(await snapshot(fixture)).toEqual({
               feedback: {
@@ -95,7 +103,7 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
               },
               comments: [
                 {
-                  comment_id: result.data.commentId,
+                  comment_id: commentId,
                   feedback_id: feedbackId,
                   user_id: fixture.actors[variant].identity.appUserId,
                   content: CONTENT,
@@ -106,6 +114,7 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
               ],
             });
             expect(vi.mocked(revalidatePath).mock.calls).toEqual([
+              [`/feedback/${feedbackId}`],
               [`/feedback/${feedbackId}`],
             ]);
             completeIntegrationCheck(evidence, TARGET, 'persist');
@@ -137,7 +146,7 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
           const result = await withIntegrationRequest(
             fixture.actors.anonymous,
             fixture.journal.ownerTag,
-            () => createCommentAction(feedbackIdOf(fixture), CONTENT),
+            () => createCommentAction(feedbackIdOf(fixture), CONTENT, ulid()),
           );
           expect(result).toMatchObject({
             success: false,
@@ -173,7 +182,7 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
             const result = await withIntegrationRequest(
               fixture.actors.outsider,
               fixture.journal.ownerTag,
-              () => createCommentAction(feedbackIdOf(fixture), content),
+              () => createCommentAction(feedbackIdOf(fixture), content, ulid()),
             );
             expect(result).toMatchObject({
               success: false,
@@ -221,7 +230,7 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
             const result = await withIntegrationRequest(
               fixture.actors[actor],
               fixture.journal.ownerTag,
-              () => createCommentAction(feedbackId, `${index + 1}件目`),
+              () => createCommentAction(feedbackId, `${index + 1}件目`, ulid()),
             );
             expect(result.success).toBe(true);
             expect(await readCounts()).toEqual({
@@ -246,7 +255,7 @@ describe.sequential('コメントの作成Actionの利用者JWT境界', () => {
           const last = await withIntegrationRequest(
             fixture.actors.outsider,
             fixture.journal.ownerTag,
-            () => createCommentAction(feedbackId, '最後の1件'),
+            () => createCommentAction(feedbackId, '最後の1件', ulid()),
           );
           expect(last.success).toBe(true);
           const admin = createIntegrationAdminClient();
