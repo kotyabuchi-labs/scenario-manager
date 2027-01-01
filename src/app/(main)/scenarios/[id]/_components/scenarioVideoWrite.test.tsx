@@ -187,13 +187,14 @@ const fill = async (user: User, { videoUrl, title } = WRITTEN) => {
   await user.click(spoilerField());
 };
 const expectFilled = async () => {
+  // 送信が終わって一覧が元に戻るのを先に待つ。先にフォームを探すと、閉じかけの前のフォームをつかむ。
+  // 戻るまでは、続けて送ることもできない
+  await waitFor(() => expect(titles()).not.toContain(WRITTEN.title));
   await form();
   expect(urlField()).toHaveValue(WRITTEN.videoUrl);
   expect(titleField()).toHaveValue(WRITTEN.title);
   expect(sessionField()).toHaveTextContent('深海卓 第2回');
   expect(spoilerField()).toBeChecked();
-  // フォームが開き直してから、送信が終わって一覧が元に戻るまでに間がある。その間は続けて送れない
-  await waitFor(() => expect(titles()).not.toContain(WRITTEN.title));
 };
 
 beforeEach(() => {
@@ -444,9 +445,10 @@ describe('プレイ動画の登録', () => {
       const second = hold(createVideoAction);
       await press(user, '登録する');
       await second.answerOnResend(ok(undefined));
+      // フォームは送った時点で閉じる。裏の送り直しが済むまで待ってから、失敗を知らせないことを確かめる
+      await waitFor(() => expect(createVideoAction).toHaveBeenCalledTimes(4));
       await closed();
       expect(screen.queryByText(/できませんでした/)).toBeNull();
-      expect(createVideoAction).toHaveBeenCalledTimes(4);
     },
   );
 

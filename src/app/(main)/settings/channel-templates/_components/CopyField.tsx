@@ -1,24 +1,32 @@
 'use client';
 
 import { useId } from 'react';
-import { Check } from '@phosphor-icons/react/ssr';
+import { Check, Copy } from '@phosphor-icons/react/ssr';
 
 import * as styles from './styles';
 
-import { Button } from '@/components/elements/button/button';
 import { FormField } from '@/components/elements/form-field';
+import { IconButton } from '@/components/elements/icon-button/icon-button';
 import { Input } from '@/components/elements/input';
-import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+
+import type { CopyResult } from '@/hooks/useCopyToClipboard';
 
 type CopyFieldProps = {
   label: string;
   value: string;
+  /** この欄の値をコピーした結果。まだコピーしていないか、ほかの欄をコピーしたあとは null */
+  copyResult: CopyResult | null;
+  onCopy: (value: string) => void;
 };
 
 /** 書き換えられない値と、それをコピーするボタン。 */
-export const CopyField = ({ label, value }: CopyFieldProps) => {
+export const CopyField = ({
+  label,
+  value,
+  copyResult,
+  onCopy,
+}: CopyFieldProps) => {
   const id = useId();
-  const { copyResult, copy } = useCopyToClipboard();
   const isCopied = copyResult === 'success';
 
   return (
@@ -31,19 +39,29 @@ export const CopyField = ({ label, value }: CopyFieldProps) => {
           : undefined
       }
     >
-      <div className={styles.copyField}>
-        <Input id={id} readOnly value={value} />
-        <Button
-          type="button"
-          variant="subtle"
-          status={isCopied ? 'success' : 'secondary'}
-          prefix={isCopied ? <Check aria-hidden="true" /> : undefined}
-          aria-label={isCopied ? undefined : `${label}をコピー`}
-          onClick={() => copy(value)}
-        >
-          {isCopied ? 'コピーしました' : 'コピー'}
-        </Button>
-      </div>
+      <Input
+        id={id}
+        readOnly
+        value={value}
+        className={styles.copyField_input}
+        suffix={
+          <IconButton
+            type="button"
+            size="xs"
+            variant="ghost"
+            status={isCopied ? 'success' : 'secondary'}
+            className={styles.copyField_button}
+            aria-label={`${label}をコピー`}
+            onClick={() => onCopy(value)}
+          >
+            {isCopied ? (
+              <Check weight="bold" aria-hidden="true" />
+            ) : (
+              <Copy aria-hidden="true" />
+            )}
+          </IconButton>
+        }
+      />
       <output className={styles.srOnly}>
         {isCopied ? `${label}をコピーしました` : null}
       </output>

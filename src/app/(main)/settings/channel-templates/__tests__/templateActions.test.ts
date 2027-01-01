@@ -45,21 +45,15 @@ const USER_ID = '01J00000000000000000000009';
 const TEMPLATE_ID = '01K00000000000000000000001';
 const CAUSE = 'connection to 10.0.0.5 failed';
 const UPDATED_AT = '2026-12-28T03:00:00.123456+00:00';
-const SAVE_FAILED =
-  'テンプレートを保存できませんでした。編集の内容はそのままです。時間をおいて、もう一度お試しください。';
-const DELETE_FAILED =
-  'テンプレートを削除できませんでした。時間をおいて、もう一度お試しください。';
+const SAVE_FAILED = 'テンプレートを保存できませんでした';
+const DELETE_FAILED = 'テンプレートを削除できませんでした';
 const CONFLICT =
   '別の画面で変更されたため、保存できません。読み込むと、ここでの変更は失われます。';
 
-const SHARE_FAILED =
-  'テンプレートを共有できませんでした。時間をおいて、もう一度お試しください。';
-const UNSHARE_FAILED =
-  '共有を止められませんでした。時間をおいて、もう一度お試しください。';
-const READ_FAILED =
-  'テンプレートを読み込めませんでした。時間をおいて、もう一度お試しください。';
-const IMPORT_FAILED =
-  'テンプレートを追加できませんでした。時間をおいて、もう一度お試しください。';
+const SHARE_FAILED = 'テンプレートを共有できませんでした';
+const UNSHARE_FAILED = '共有を止められませんでした';
+const READ_FAILED = 'テンプレートを読み込めませんでした';
+const IMPORT_FAILED = 'テンプレートを追加できませんでした';
 const NOT_FOUND = 'テンプレートが見つかりません。ID を確かめてください。';
 const SHARE_ID = 'K7M2QX9R4TBN';
 
@@ -362,7 +356,7 @@ describe('共有されたテンプレートの内容', () => {
       logError.mockClear();
       connect({ RPC: () => Response.json([]) });
       expect(await operations.preview.run()).toEqual(
-        err({ message: NOT_FOUND }),
+        err({ message: NOT_FOUND, isNotFound: true }),
       );
       expect(logError).not.toHaveBeenCalled();
     },
@@ -385,7 +379,7 @@ describe('共有されたテンプレートの内容', () => {
     const requests = connect({});
     for (const input of ['', 'いつもの卓', 'K7M2-QX9R'])
       expect(await previewSharedTemplateAction(input)).toEqual(
-        err({ message: NOT_FOUND }),
+        err({ message: NOT_FOUND, isNotFound: true }),
       );
     expect(requests).toEqual([]);
   });
@@ -419,7 +413,7 @@ describe('テンプレートの取り込み', () => {
     async () => {
       const requests = connect({ RPC: () => Response.json([]) });
       expect(await operations.import.run()).toEqual(
-        err({ message: NOT_FOUND }),
+        err({ message: NOT_FOUND, isNotFound: true }),
       );
       expect(requests.map(({ method }) => method)).toEqual(['RPC']);
 

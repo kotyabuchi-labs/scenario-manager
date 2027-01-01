@@ -12,12 +12,12 @@ export const templateTargetSchema = z.object({
   updatedAt: z.string().datetime({ offset: true }).nullable(),
 });
 
-/** 取り込むテンプレートの指定。ID か共有リンク */
+/** 取り込むテンプレートの指定。共有リンクか ID */
 export const shareInputSchema = z.object({
   input: z
     .string()
     .trim()
-    .min(1, 'ID か共有リンクを入力してください')
+    .min(1, 'リンクか ID を入力してください')
     .refine((value) => value === '' || !isNil(parseShareId(value)), {
       message: SHARED_TEMPLATE_NOT_FOUND_MESSAGE,
     }),

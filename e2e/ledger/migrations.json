@@ -4655,6 +4655,41 @@
       "base": "81c57f4ba709fb374058e211beae3cadceb9c2f4",
       "policy": [
         {
+          "deltaId": "38c72d9131f262db5ba0c47527b5546b099689b89c1d1cb20cbe3102c80f0dce",
+          "reason": "コピーのボタンを入力欄の中のアイコンボタンに変えたため、操作の ID が変わった。新しい ID の契約で、コピーできることを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
+        },
+        {
+          "deltaId": "568a955394a5d4d2bae31f15521b322abc7da56bca2f3f70ad27d7dc7d9cde70",
+          "reason": "スイッチの名前を「リンクか ID を知っている人に共有」に変え、オフにするときは確認してから止めるようにした。オンで出てオフで消えることは確かめ続ける",
+          "reference": ".claude/requirements/requirements-profile-channel-templates-share.md"
+        },
+        {
+          "deltaId": "6c71f52af3f49e892eaae6c15f87423d0b6b2cb55a991703763cf2b75f9992af",
+          "reason": "コピーのボタンを入力欄の中のアイコンボタンに変えたため、操作の ID が変わった。新しい ID の契約で、コピーできることを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
+        },
+        {
+          "deltaId": "75b1edcd232c1dc8dcc36e931142614eb9658dc9cab9230da7492c2d863789c2",
+          "reason": "コピーした印が最後にコピーした方だけに付くように約束を変えた。リンクと ID が出てコピーできることは publish.link-and-id、止める前の確認は publish.stop-confirm で確かめる",
+          "reference": ".claude/requirements/requirements-profile-channel-templates-share.md"
+        },
+        {
+          "deltaId": "db0c58ea135e408bf72813f53265089400a7303726ae8e9c677f26ef0e42d19c",
+          "reason": "コピーのボタンを入力欄の中のアイコンボタンに変えたため、操作の ID が変わった。新しい ID の契約で、コピーできることを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
+        },
+        {
+          "deltaId": "ee266706340e82ed5afc1bc2b2405305fa31df3c0b55821fb0a63fb4397da9b2",
+          "reason": "ボタンの名前を、共有の画面に出る順と同じ「リンク・ID から取り込む」に変えた。押したときの動きは変わらない",
+          "reference": ".claude/requirements/requirements-profile-channel-templates-share.md"
+        }
+      ]
+    },
+    {
+      "base": "e38057f9a63b4a170de32275f23f0d493d146d82",
+      "policy": [
+        {
           "deltaId": "0db50e9227e20722309501bdc7ac0e26e3efdb558f110298d3ac6781a84a1dca",
           "reason": "基本情報の競合では、再読み込みを頼む代わりに入力を保って「最新の内容を読み込む」を出す形に変えたので、1つの約束を基本情報（info-conflict）とフェーズ・完了（phase-conflict）の2つに分けて置き換えた",
           "reference": ".claude/requirements/requirements-sessions-detail.md の sessions.detail.error.info-conflict"

@@ -2914,14 +2914,14 @@
     }
   },
   {
-    "target": "surface:874ee94fed400b27a568023f298e01409bf30a95958b809c6a57f9605ea7391f",
+    "target": "surface:23372b071cf45ded2d2b42713b78e5c675a4da3184d98aa5454a2a1eed86be28",
     "exempt": {
       "reason": "画面にある値をクリップボードに写すだけで、通信しない",
       "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
     }
   },
   {
-    "target": "surface:e91ada9eef57e4b8cfe23fcb5ce82fb5aef8532e21e954281f49965d46d9715b",
+    "target": "surface:b10931fca2a3da5cd81910e9a41c43cee0a70fcfa3f16ef08b3957134b926e61",
     "exempt": {
       "reason": "画面にある値をクリップボードに写すだけで、通信しない",
       "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
@@ -3053,6 +3053,168 @@
         ]
       }
     ]
+  },
+  {
+    "target": "surface:301fd8ddece6ba22098856ca0237d41994fb17b105b1ffd1e5b23fc7e17e66d3",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "共有を止められなかった理由が、支援技術に通知される欄に出る",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-stop-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "共有を止めるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/channel-templates/_components/StopSharingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-stop-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗すると、スイッチはオンのまま変わらない",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-stop-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-stop-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/StopSharingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/StopSharingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/StopSharingDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "内部の失敗では Action の決まった文だけを、通信の失敗では確かめる案内だけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-stop-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "応答を受け取れないときは裏で送り直し、それでも受け取れなければ、結果を確認できなかったことが出て、もう一度実行できる",
+            "evidence": []
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-stop-failure"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:29deb3f0bc9acf58cb2cccd4cb3dd0a5a16e8ae25aa09cf0d6b1dbdd8a9c3d7a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
+    }
+  },
+  {
+    "target": "surface:51f3aad2840e21a2c3e1465115b2724b1412d83d82480a5d6cb528ffa5146ddd",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
+    }
+  },
+  {
+    "target": "surface:aa6e83a220bd2dc0f3511c6a735fe7f888715450420293cbc915b43e968b9656",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/StopSharingDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:e60e474250823e6ff22e85e607ca1bd69fbc97bd6863238a202d6975b72511b8",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/StopSharingDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:bcb526629f7cd51aaf01663654adccd9e895a7a50e2b064c4e09496a67c79ea4",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/StopSharingDialog.tsx"
+    }
   },
   {
     "target": "surface:a8c791de323bb52db4c068eb654ef8a246ed21ab59c4e329c31e37d0b01cf874",

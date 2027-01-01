@@ -30,7 +30,11 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
-import type { SavedChannelTemplate, SharedChannelTemplate } from './interface';
+import type {
+  SavedChannelTemplate,
+  SharedChannelTemplate,
+  SharedTemplateFailure,
+} from './interface';
 import type { TemplateTarget } from './schema';
 
 const TEMPLATES_PATH = '/settings/channel-templates';
@@ -127,10 +131,10 @@ export const setTemplateSharedAction = async (
   return ok({ shareId: changed.data });
 };
 
-/** 入力された ID か共有リンクから、共有中のテンプレートの内容を返す */
+/** 入力された共有リンクか ID から、共有中のテンプレートの内容を返す */
 export const previewSharedTemplateAction = async (
   input: string,
-): Promise<Result<SharedChannelTemplate, SaveFailure>> => {
+): Promise<Result<SharedChannelTemplate, SharedTemplateFailure>> => {
   const user = await getCurrentUserId();
   if (!user.success) return user;
 
@@ -144,7 +148,7 @@ export const previewSharedTemplateAction = async (
 export const importSharedTemplateAction = async (
   input: string,
   templateId: string,
-): Promise<Result<void, SaveFailure>> => {
+): Promise<Result<void, SharedTemplateFailure>> => {
   const user = await getCurrentUserId();
   if (!user.success) return user;
   if (!isValidUlid(templateId)) {

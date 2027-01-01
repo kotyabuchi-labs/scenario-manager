@@ -1143,6 +1143,9 @@
       "common.error.read-empty-distinction#user-info-unavailable",
       "common.error.unregistered-prompt"
     ],
+    "surface:301fd8ddece6ba22098856ca0237d41994fb17b105b1ffd1e5b23fc7e17e66d3": [
+      "common.error.answer-lost-ui#disconnected"
+    ],
     "surface:31f108912bd51b7a54195c21e38f0c4cb89a207a0a892362fbaa0b7e31167ba0": [
       "common.error.announce",
       "common.error.failure-message",

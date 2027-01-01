@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { composeStories } from '@storybook/react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -107,6 +108,33 @@ describe('Switch', () => {
       await user.click(switchEl);
 
       expect(handleCheckedChange).not.toHaveBeenCalled();
+    });
+
+    it('親が値を変えずに確認などを出したときは、元の状態のまま、次も同じ向きで知らせる', async () => {
+      const user = userEvent.setup();
+      const handleCheckedChange = vi.fn();
+      const Confirming = () => {
+        const [, setPressed] = useState(0);
+        return (
+          <Default
+            checked
+            onCheckedChange={(details) => {
+              handleCheckedChange(details);
+              setPressed((pressed) => pressed + 1);
+            }}
+          />
+        );
+      };
+      render(<Confirming />);
+
+      for (let count = 1; count <= 2; count++) {
+        await user.click(screen.getByRole('checkbox'));
+        expect(screen.getByRole('checkbox')).toBeChecked();
+        expect(handleCheckedChange).toHaveBeenCalledTimes(count);
+        expect(handleCheckedChange).toHaveBeenLastCalledWith({
+          checked: false,
+        });
+      }
     });
   });
 

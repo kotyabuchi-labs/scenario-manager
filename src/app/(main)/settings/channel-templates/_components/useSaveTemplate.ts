@@ -8,6 +8,7 @@ import { ulid } from 'ulid';
 import { z } from 'zod';
 
 import { saveChannelTemplateAction } from '../actions';
+import { TEMPLATE_SAVE_FAILED_MESSAGE } from '../messages';
 import { describeFailure } from './describeFailure';
 
 import { useFormDraft } from '@/hooks/useFormDraft';
@@ -17,8 +18,6 @@ import { isLoginExpired, UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
 import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
 import type { SavedChannelTemplate, TemplateSource } from '../interface';
 import type { TemplateTarget } from '../schema';
-
-const SAVE_FAILED_SUMMARY = 'テンプレートを保存できませんでした';
 
 type SaveFeedback =
   | { status: 'saved' }
@@ -80,7 +79,7 @@ export const useSaveTemplate = (
           setFeedback({ status: 'saved' });
           if (isNil(target.updatedAt)) onCreated(target.templateId);
         } else if (isLoginExpired(result.error)) {
-          keepDraftForLogin(SAVE_FAILED_SUMMARY, {
+          keepDraftForLogin(TEMPLATE_SAVE_FAILED_MESSAGE, {
             template: values,
             updatedAt: target.updatedAt,
           });
@@ -93,7 +92,10 @@ export const useSaveTemplate = (
         } else {
           setFeedback({
             status: 'failed',
-            message: describeFailure(SAVE_FAILED_SUMMARY, result.error),
+            message: describeFailure(
+              TEMPLATE_SAVE_FAILED_MESSAGE,
+              result.error,
+            ),
           });
         }
       } catch {

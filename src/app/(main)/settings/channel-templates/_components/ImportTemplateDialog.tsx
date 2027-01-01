@@ -5,15 +5,17 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isNil } from 'ramda';
 
-import { TEMPLATE_LIMIT_REACHED_MESSAGE } from '../messages';
 import { type ShareInput, shareInputSchema } from '../schema';
 import { SharedTemplateContent } from './SharedTemplateContent';
+import * as styles from './styles';
 import { useImportTemplate } from './useImportTemplate';
 
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { FormField } from '@/components/elements/form-field';
 import { Input } from '@/components/elements/input';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
+import { MAX_TEMPLATES_PER_USER } from '@/lib/channelTemplates/schema';
 
 import type { OpenedShareLink } from '../interface';
 
@@ -29,7 +31,7 @@ type ImportTemplateDialogProps = {
   onImported: (templateId: string) => void;
 };
 
-/** ID か共有リンクからテンプレートの内容を見て、自分のテンプレートに追加する。 */
+/** 共有リンクか ID からテンプレートの内容を見て、自分のテンプレートに追加する。 */
 export const ImportTemplateDialog = ({
   open,
   onOpenChange,
@@ -50,9 +52,10 @@ export const ImportTemplateDialog = ({
   });
   const {
     template,
+    inputError,
     error,
     isPending,
-    clearError,
+    clearFailure,
     open: openTemplate,
     add,
     reset,
@@ -63,9 +66,8 @@ export const ImportTemplateDialog = ({
     onImported: (templateId) => onImported(templateId),
   });
   const isContentShown = !isNil(template);
-  const isAddable = isContentShown && !isLimitReached;
-  const limitMessage = isLimitReached ? TEMPLATE_LIMIT_REACHED_MESSAGE : null;
-  const fieldError = errors.input?.message ?? error;
+  const isBlockedByLimit = isContentShown && isLimitReached;
+  const fieldError = errors.input?.message ?? inputError;
 
   return (
     <Modal
@@ -73,15 +75,24 @@ export const ImportTemplateDialog = ({
       onOpenChange={onOpenChange}
       onExitComplete={reset}
       title="テンプレートを取り込む"
-      alert={isContentShown ? (error ?? limitMessage) : null}
+      alert={error}
       dismissible={!isPending}
       footer={
         <>
+          {/* 中身だけを出し入れする。枠ごと足すと読み上げられないことがある */}
+          <output className={styles.import_limit}>
+            {isBlockedByLimit ? (
+              <Badge size="sm" variant="neutral">
+                自分のテンプレート {MAX_TEMPLATES_PER_USER} /{' '}
+                {MAX_TEMPLATES_PER_USER}件
+              </Badge>
+            ) : null}
+          </output>
           <ModalDismissButton
             disabled={isPending}
             onClick={() => onOpenChange({ open: false })}
           >
-            {isContentShown && isLimitReached ? '閉じる' : 'キャンセル'}
+            {isBlockedByLimit ? '閉じる' : 'キャンセル'}
           </ModalDismissButton>
           {isContentShown ? null : (
             <Button
@@ -93,7 +104,7 @@ export const ImportTemplateDialog = ({
               内容を見る
             </Button>
           )}
-          {isAddable ? (
+          {isContentShown && !isBlockedByLimit ? (
             <Button
               type="button"
               loading={isPending}
@@ -116,7 +127,7 @@ export const ImportTemplateDialog = ({
         >
           <FormField
             id={`${id}-input`}
-            label="ID か共有リンク"
+            label="リンクか ID"
             error={isNil(fieldError) ? undefined : { message: fieldError }}
             errorId={`${id}-error`}
           >
@@ -126,7 +137,7 @@ export const ImportTemplateDialog = ({
               autoComplete="off"
               aria-invalid={!isNil(fieldError)}
               aria-describedby={isNil(fieldError) ? undefined : `${id}-error`}
-              {...register('input', { onChange: () => clearError() })}
+              {...register('input', { onChange: () => clearFailure() })}
             />
           </FormField>
         </form>

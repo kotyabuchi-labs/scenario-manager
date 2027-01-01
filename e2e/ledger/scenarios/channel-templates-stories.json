@@ -411,7 +411,7 @@
       },
       {
         "caseId": "storybook-channel-templates-share",
-        "title": "共有をオンにすると出るリンクと ID をコピーでき、オフにすると消える",
+        "title": "共有をオンにすると出るリンクと ID をコピーでき、オフにして確認で確定すると消える",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "channel-templates-stories",
@@ -438,12 +438,42 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:874ee94fed400b27a568023f298e01409bf30a95958b809c6a57f9605ea7391f",
+            "target": "surface:23372b071cf45ded2d2b42713b78e5c675a4da3184d98aa5454a2a1eed86be28",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:e91ada9eef57e4b8cfe23fcb5ce82fb5aef8532e21e954281f49965d46d9715b",
+            "target": "surface:b10931fca2a3da5cd81910e9a41c43cee0a70fcfa3f16ef08b3957134b926e61",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:29deb3f0bc9acf58cb2cccd4cb3dd0a5a16e8ae25aa09cf0d6b1dbdd8a9c3d7a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:51f3aad2840e21a2c3e1465115b2724b1412d83d82480a5d6cb528ffa5146ddd",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:301fd8ddece6ba22098856ca0237d41994fb17b105b1ffd1e5b23fc7e17e66d3",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:aa6e83a220bd2dc0f3511c6a735fe7f888715450420293cbc915b43e968b9656",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e60e474250823e6ff22e85e607ca1bd69fbc97bd6863238a202d6975b72511b8",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:bcb526629f7cd51aaf01663654adccd9e895a7a50e2b064c4e09496a67c79ea4",
             "aspect": "render",
             "layer": "storybook"
           }
