@@ -38,7 +38,7 @@
 - DM通知の確認の表示内容・回答の記録・Bot の送信対象（[requirements-auth.md](requirements-auth.md) の 5.4・6）
 - 利用規約・プライバシーポリシーのリンクの約束（[requirements-terms.md](requirements-terms.md) の `terms.entry.settings`、[requirements-privacy.md](requirements-privacy.md) の `privacy.entry.settings`）
 - アプリ内の通知の受け取り設定（作らない。`settings.decision.in-app-always`）
-- デスクトップ通知（今は作らない）
+- OS へのプッシュ通知（[requirements-settings-push.md](requirements-settings-push.md)）
 
 ## 4. 利用者の流れ
 
@@ -232,7 +232,7 @@ Discord DM通知の全体の設定の不変条件は [requirements-auth.md](requ
 - id: settings.decision.dm-opt-outs-per-channel
   status: accepted
   decision: 受け取らないと決めた種類だけを、届け先と種類の組で保存する。全体のスイッチをオフにしても、種類の設定は消さない
-  reason: あとで足すデスクトップ通知（ユーザー指示 2026-12-30）を、同じ形で届け先を増やして扱えるようにする。全体をオフにしてから戻したときに選び直さずに済む
+  reason: あとで足す OS へのプッシュ通知（ユーザー指示 2026-12-30）を、同じ形で届け先を増やして扱えるようにする。全体をオフにしてから戻したときに選び直さずに済む
   rejected:
     - 利用者の行に種類の数だけ列を足す: 届け先を増やすたびに、種類の数だけ列が増える
 - id: settings.decision.tone-in-settings
