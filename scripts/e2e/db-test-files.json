@@ -62,6 +62,10 @@
       "reason": "所有fixtureと実利用者JWTで、通知の要約のRoute Handlerと直接の読み出しが、未ログインと他人に通知を返さないことを検証する。"
     },
     {
+      "path": "src/app/(main)/notifications/__tests__/notificationOpen.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、OS の通知から開く URL の既読の保存と移る先、未ログイン・他人・不正なIDで通知が変わらないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/notifications/__tests__/notificationLifecycle.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、対象・受け手の削除と180日の期限で通知が消えることを、実DBの連鎖と削除の関数で検証する。"
     },

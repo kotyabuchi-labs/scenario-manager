@@ -205,6 +205,10 @@
   kind: constraint
   status: active
   statement: 「プッシュ通知」と種類のスイッチは、それぞれの名前（届く時があれば時も）のアクセシブル名を持ち、オン・オフの状態が支援技術に伝わる
+- id: settings.push.while-viewing-announced
+  kind: constraint
+  status: active
+  statement: サイトの画面を見ている間にプッシュ通知が届くと、新しい通知が届いたことが支援技術に伝わる
 ```
 
 ## 9. 決定事項

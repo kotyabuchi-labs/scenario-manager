@@ -1,8 +1,5 @@
 [
   "settings.push.deliver-reminder",
-  "settings.push.icon",
-  "settings.push.open",
   "settings.push.reminder-content",
-  "settings.push.reminder-open",
-  "settings.push.while-viewing"
+  "settings.push.reminder-open"
 ]

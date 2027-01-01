@@ -5740,6 +5740,40 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/push-receive.spec.ts",
+      "titlePath": [
+        "届いた通知がファビコンの絵で出て、そこから開くと対象の画面へ移り、既読になる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/push-receive.spec.ts\",[\"届いた通知がファビコンの絵で出て、そこから開くと対象の画面へ移り、既読になる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "33d315ca5e0e6ccd12b1407c77a076a72f210fd59192b5a556bb1fb29928a098",
+      "serialGroup": null,
+      "caseId": "push-receive-open",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/push-receive.spec.ts",
+      "titlePath": [
+        "画面を見ている間に届いた通知は、ヘッダーの件数にだけ出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/push-receive.spec.ts\",[\"画面を見ている間に届いた通知は、ヘッダーの件数にだけ出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ae5d50757623b662cd2fe85d48d6df39bca8589219257f92f8c7cfd940aeb50c",
+      "serialGroup": null,
+      "caseId": "push-receive-while-viewing",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/scenario-create.spec.ts",
       "titlePath": [
         "「キャンセル」と「一覧に戻る」は、入力の途中でも登録せずに一覧へ移る"
@@ -6467,6 +6501,40 @@
       "fingerprint": "cbe4d3bc0d9806ea6c36cd38dfc9d1745d1efaf90c5a62d819f4b5e37a9fa2a3",
       "serialGroup": null,
       "caseId": "notifications-open-marks-read-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/push-receive.spec.ts",
+      "titlePath": [
+        "届いた通知がファビコンの絵で出て、そこから開くと対象の画面へ移り、既読になる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/push-receive.spec.ts\",[\"届いた通知がファビコンの絵で出て、そこから開くと対象の画面へ移り、既読になる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "33d315ca5e0e6ccd12b1407c77a076a72f210fd59192b5a556bb1fb29928a098",
+      "serialGroup": null,
+      "caseId": "push-receive-open",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/push-receive.spec.ts",
+      "titlePath": [
+        "画面を見ている間に届いた通知は、ヘッダーの件数にだけ出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/push-receive.spec.ts\",[\"画面を見ている間に届いた通知は、ヘッダーの件数にだけ出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ae5d50757623b662cd2fe85d48d6df39bca8589219257f92f8c7cfd940aeb50c",
+      "serialGroup": null,
+      "caseId": "push-receive-while-viewing",
       "variant": "recipient",
       "binding": "main"
     },

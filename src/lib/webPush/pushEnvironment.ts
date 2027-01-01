@@ -26,7 +26,7 @@ type PushClient = Pick<Navigator, 'userAgent' | 'maxTouchPoints'> & {
   permission: NotificationPermission | null;
 };
 
-// iPad の Safari は、既定で Mac と同じ userAgent を名乗る
+// iPad の Safari は、既定で Mac と同じ userAgent を名乗る（maxTouchPoints の無い public/sw.js には別の見分け方がある）
 const isIos = ({ userAgent, maxTouchPoints }: PushClient) =>
   /iPhone|iPad|iPod/.test(userAgent) ||
   (userAgent.includes('Macintosh') && maxTouchPoints > 1);

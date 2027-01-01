@@ -1112,6 +1112,45 @@ export const createTrustedCalls = (
       isBrowserPushValue(value.expression)
     );
   };
+  /** Service Worker などの知らせに、`event.ports[0]?.postMessage('…')` で返事をする呼び出しか。 */
+  const isMessagePortReply = (
+    call: ts.CallExpression,
+    value: ts.Expression,
+  ) => {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      value.name.text !== 'postMessage'
+    )
+      return false;
+    const port = unwrapExpression(value.expression);
+    if (!ts.isElementAccessExpression(port)) return false;
+    const ports = unwrapExpression(port.expression);
+    if (!ts.isPropertyAccessExpression(ports)) return false;
+    const origins = declarations(ports.name);
+    const methods = declarations(value.name);
+    // Workers の型を読み込む画面では、同じ名前の MessagePort が標準 lib に併合される
+    const isPortMethod = (node: ts.Declaration) =>
+      isInterfaceMethod(node, ['MessagePort']) &&
+      (isDefaultLibrary(node) ||
+        WORKERS_TYPES.test(
+          node.getSourceFile().fileName.replaceAll('\\', '/'),
+        ));
+    return (
+      ts.isNumericLiteral(port.argumentExpression) &&
+      origins.length > 0 &&
+      origins.every(
+        (node) =>
+          isDefaultLibrary(node) &&
+          ts.isPropertySignature(node) &&
+          ts.isInterfaceDeclaration(node.parent) &&
+          node.parent.name.text === 'MessageEvent' &&
+          node.name.getText() === 'ports',
+      ) &&
+      call.arguments.every(isNonFunctionArgument) &&
+      methods.length > 0 &&
+      methods.every(isPortMethod)
+    );
+  };
   /** `Notification.requestPermission()`。関数を渡す古い形は許さない。 */
   const isNotificationPermissionRequest = (
     call: ts.CallExpression,
@@ -1534,6 +1573,7 @@ export const createTrustedCalls = (
     if (isAuthUnsubscribe(call, value)) return 'external-io';
     if (
       isPushMethodCall(call, value) ||
+      isMessagePortReply(call, value) ||
       isNotificationPermissionRequest(call, value)
     )
       return 'external-io';

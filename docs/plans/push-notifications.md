@@ -214,15 +214,15 @@
 
 ### Step 6-1. OS の通知とアイコン
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.push.icon`, `settings.push.while-viewing`
-- 対象ファイル: `public/sw.js`、`src/__tests__/serviceWorker.test.ts`、`src/app/(main)/_components/PushMessageListener.tsx`（テスト）、`MainLayoutContent.tsx`、`public/icons/icon-192.png`・`icon-512.png`、`src/app/apple-icon.png`、`e2e/isolated/push-receive.spec.ts`、`biome.json`・`knip.jsonc`（要れば）
+- 対象ファイル: `public/sw.js`、`src/__tests__/serviceWorker.test.ts`、`src/app/(main)/_components/MainLayoutContent/PushMessageListener.tsx`（テスト）、`MainLayoutContent.tsx`、`public/icons/icon-192.png`・`icon-512.png`、`src/app/apple-icon.png`、`e2e/isolated/push-receive.spec.ts`、`biome.json`・`knip.jsonc`（要れば）
 - 変更内容: アイコンはファビコンの絵から作り直す（256px までしか元が無ければ、元の `mascot.svg` から同じ構図で書き出す）。中身が壊れた push でも、既定の文で通知を出す（出さないと iOS が登録を取り消すため）
 
 ### Step 6-2. 押したときの先
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.push.open`
 - 対象ファイル: `src/app/(main)/notifications/[id]/open/route.ts` とテスト、`wrangler.jsonc`（`run_worker_first` に `/notifications/*`）、`e2e/isolated/push-receive.spec.ts`、台帳
@@ -230,10 +230,10 @@
 
 ### Review Checkpoint: Batch 6
 
-- [ ] 受け入れテストが通る（isolated は PR の CI で確かめる）
-- [ ] `pnpm check`・`pnpm typecheck`・`check:deps`・`check:unused`・変えたところのテスト・台帳の検査。区切りでまとめる（区切り: Batch 7）
-- [ ] `/review-diff` 実行・指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 受け入れテストが通る（isolated は PR の CI で確かめる）
+- [x] `pnpm check`・`pnpm typecheck`・`check:deps`・`check:unused`・変えたところのテスト・台帳の検査。区切りでまとめる（区切り: Batch 7）
+- [x] `/review-diff` 実行・指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 7: リマインダーと仕上げ
 
@@ -283,7 +283,7 @@
 | `src/lib/notificationText.ts` | 通知の文（画面と Bot で共有） |
 | `src/app/(main)/settings/{pushActions,pushAdapter}.ts`・`__mocks__/pushActions.ts` | 保存 |
 | `src/app/(main)/settings/_components/` の `PushSection`・`PushBlockedGuide`・`PushKindList`・`usePush*`・`pushKinds`・`pushSchema` | 設定の欄 |
-| `src/app/(main)/_components/PushMessageListener.tsx` | 見ている間にベルを更新する |
+| `src/app/(main)/_components/MainLayoutContent/PushMessageListener.tsx` | 見ている間にベルを更新する |
 | `src/app/(main)/notifications/[id]/open/route.ts` | 押したときに既読にして移す |
 | `src/workers/discord-bot/push/` | 送信とリマインダーの文 |
 | `src/app/(main)/settings/__tests__/push*.integration.test.ts`・`e2e/isolated/{settings-push,push-receive}.spec.ts`・`src/__tests__/serviceWorker.test.ts` | テスト |
@@ -318,7 +318,7 @@
 - 手元: `pnpm check`・`pnpm typecheck`・変えたところのテスト（`src/app/(main)/settings`・`src/app/(main)/notifications`・`src/app/(auth)/logout`・`src/workers/discord-bot`・`src/__tests__/serviceWorker.test.ts`・直した `scripts/e2e/`）
 - 手元に残す検査: 共有 seed の spec が設定・ログアウト・通知を確かめていれば、その spec だけ。Bot の依存が増えるので、`wrangler deploy --dry-run` で Bot がまとまること
 - 全体: PR の CI と、develop の6時間ごとの全件（手元では流さない）
-- 要件定義書の active な criteria 28件が、すべて受け入れテストで満たされていること（不足として残すものは ID と理由を Issue にする）
+- 要件定義書の active な criteria 29件が、すべて受け入れテストで満たされていること（不足として残すものは ID と理由を Issue にする）
 
 ### 手動テスト（実機。本番に出したあとに、ユーザーに頼む）
 

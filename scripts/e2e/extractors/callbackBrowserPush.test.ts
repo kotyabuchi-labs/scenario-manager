@@ -18,6 +18,8 @@ interface PushManager { getSubscription(): Promise<PushSubscription | null>; sub
 interface ServiceWorkerRegistration { readonly pushManager: PushManager }
 interface ServiceWorkerContainer { readonly ready: Promise<ServiceWorkerRegistration>; getRegistration(url?: string): Promise<ServiceWorkerRegistration | undefined>; register(url: string): Promise<ServiceWorkerRegistration> }
 interface Navigator { readonly serviceWorker: ServiceWorkerContainer }
+interface MessagePort { postMessage(message: unknown): void }
+interface MessageEvent { readonly ports: { [index: number]: MessagePort } }
 declare var navigator: Navigator;
 declare var Notification: { requestPermission(callback?: (value: string) => void): Promise<string> };`;
 
@@ -88,6 +90,33 @@ export {};`,
   registration = own;
   await registration.pushManager.getSubscription();`,
       'declare const own: ServiceWorkerRegistration;',
+    ],
+  ])('%s操作は未解決に残す', (_, body, top) => {
+    expect(resolutionOf(body, top)?.kind).toBe('unresolved');
+  });
+
+  const received = 'declare const event: MessageEvent;';
+  it('届いた知らせへの返事だけの操作は、行き先の無い操作とみなす', () => {
+    expect(
+      resolutionOf("event.ports[0].postMessage('shown');", received),
+    ).toEqual({ kind: 'local' });
+  });
+
+  it.each([
+    [
+      '関数を渡して返事をする',
+      'event.ports[0].postMessage(() => {});',
+      received,
+    ],
+    [
+      '標準の型を名乗る値で返事をする',
+      "own.postMessage('shown');",
+      'declare const own: MessagePort;',
+    ],
+    [
+      '自作の知らせに返事をする',
+      "event.ports[0].postMessage('shown');",
+      'declare const event: { ports: MessagePort[] }; export {};',
     ],
   ])('%s操作は未解決に残す', (_, body, top) => {
     expect(resolutionOf(body, top)?.kind).toBe('unresolved');

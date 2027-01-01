@@ -1,0 +1,193 @@
+[
+  {
+    "target": "api:src/app/(main)/notifications/[id]/open/route.ts#GET",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "通知のfixtureで投稿者あての通知が2件あるとき、投稿者が片方の通知のURLを開くと、303とCache-Control: private, no-storeで、通知の画面の行を押したときと同じ先（フィードバックの詳細）へ移し、開いた通知だけが既読になる。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/notifications/[id]/open/route.ts",
+          "src/app/(main)/notifications/__tests__/notificationOpen.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "投稿者あての通知のURLを、未ログインの人とほかの利用者が開くと、通知の対象を明かさずに通知の画面（/notifications）へ移し、通知は未読のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/notifications/[id]/open/route.ts",
+          "src/app/(main)/notifications/__tests__/notificationOpen.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "UUIDでないIDのURLを投稿者が開くと、通知の画面へ移し、投稿者あての通知は未読のまま残る。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/notifications/[id]/open/route.ts",
+          "src/app/(main)/notifications/__tests__/notificationOpen.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "route:src/app/(main)/notifications/[id]/open/route.ts",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration", "browser"],
+        "expectation": "通知のfixtureで投稿者あての通知が2件あるとき、投稿者が片方の通知のURLを開くと、303とCache-Control: private, no-storeで、通知の画面の行を押したときと同じ先（フィードバックの詳細）へ移し、開いた通知だけが既読になる。本番ビルドでは、届いた OS の通知が持つURLを開くと、対象のセッション詳細が表示され、通知の画面を開き直してもその通知は既読のまま。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/notifications/[id]/open/route.ts",
+          "src/app/(main)/notifications/__tests__/notificationOpen.integration.test.ts",
+          "e2e/isolated/push-receive.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/app/(main)/_components/MainLayoutContent/PushMessageListener.tsx#PushMessageListener",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "画面を見ている間にプッシュ通知が届くと、画面を移らなくてもヘッダーの未読の件数が増え、OS の通知は出ない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "public/sw.js",
+          "src/app/(main)/_components/MainLayoutContent/PushMessageListener.tsx",
+          "e2e/isolated/push-receive.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

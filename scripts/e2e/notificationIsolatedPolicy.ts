@@ -35,6 +35,10 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
   'settings-push-per-browser': { variant: 'recipient' },
   // プッシュ通知の種類の設定が、開き直しても、別のブラウザでも残る（settings.push.kind-persists）
   'settings-push-kind-persists': { variant: 'recipient' },
+  // 届いた OS の通知から、対象の画面を開く（settings.push.icon・settings.push.open）
+  'push-receive-open': { variant: 'recipient' },
+  // 見ている間に届いた通知は、ヘッダーの件数にだけ出る（settings.push.while-viewing）
+  'push-receive-while-viewing': { variant: 'recipient' },
   // 自分のログインだけを消すので、共有のログイン状態を使わずに確かめる（profile.account.logout）
   'settings-logout': { variant: 'recipient' },
   // ヘッダーのユーザーメニューは PC の幅だけで出す

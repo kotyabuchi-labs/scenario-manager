@@ -746,6 +746,28 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: false, officialComment: false },
     statusHistory: true,
   },
+  // OS の通知から開く。準備で運営が状態を変え、投稿者あての通知を作る。
+  'notifications-open': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-open-deny': {
+    operators: { anonymous: 'anonymous', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-open-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
   // 申請者の申請と作成者の承認で、作成者と申請者にセッションの通知も作る。申請者の参加の行は Action が作る。
   'notifications-mark-all-read': {
     operators: { 'creator-only': 'creator-only' },
