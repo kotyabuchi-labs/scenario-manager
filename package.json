@@ -28,6 +28,7 @@
     "check:unused": "knip",
     "check:unused-prod": "knip --production",
     "typecheck": "next typegen && node node_modules/tsrs/bin/tsrs --noEmit",
+    "typecheck:build": "next typegen && tsc --noEmit --incremental false",
     "test:unit": "vitest run --config vitest.config.ts",
     "test:e2e-tools": "vitest run --config scripts/e2e/vitest.config.ts",
     "pr-artifact:publish": "tsx scripts/e2e/pr-artifacts/publishCli.ts",
