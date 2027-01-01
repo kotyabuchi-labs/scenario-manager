@@ -218,7 +218,7 @@ export const ApproveFailed: Story = {
   beforeEach: () => {
     mocked(approveApplicationAction).mockResolvedValue(
       err({
-        message: '承認できませんでした。時間をおいてもう一度お試しください',
+        message: '承認できませんでした',
       }),
     );
   },
@@ -229,9 +229,7 @@ export const ApproveFailed: Story = {
     });
     if (approveButton) await userEvent.click(approveButton);
     await expect(
-      await canvas.findByText(
-        '承認できませんでした。時間をおいてもう一度お試しください',
-      ),
+      await canvas.findByText('承認できませんでした'),
     ).toBeInTheDocument();
   },
 };

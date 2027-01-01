@@ -249,7 +249,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -289,7 +289,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -352,7 +352,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/components/elements/Chip/Chip.tsx"
@@ -428,7 +428,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
@@ -511,7 +511,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/components/elements/Chip/Chip.tsx"
@@ -602,7 +602,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -711,7 +711,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
@@ -801,7 +801,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/ConfirmSidebarContent/ConfirmSidebarContent.tsx"
@@ -868,7 +868,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -956,7 +956,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
           "reference": "src/app/(main)/sessions/[id]/schedule/availability/_components/AvailabilityTimeBlockEditor/AvailabilityTimeBlockEditor.tsx"
@@ -1101,11 +1101,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "check-failed",
-            "expectation": "権限の確認の失敗で、内部の文言を出さず、確認できなかったことと時間をおいて再試行する案内だけを出す",
+            "expectation": "権限の確認の失敗で、内部の文言を出さず、確認できなかったことだけを出す",
             "evidence": [
               {
                 "unit": "schedule-submit-permission-check-retry"
@@ -1211,11 +1211,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "check-failed",
-            "expectation": "権限の確認の失敗で、内部の文言を出さず、確認できなかったことと時間をおいて再試行する案内だけを出す",
+            "expectation": "権限の確認の失敗で、内部の文言を出さず、確認できなかったことだけを出す",
             "evidence": [
               {
                 "unit": "schedule-confirm-permission-check-retry"

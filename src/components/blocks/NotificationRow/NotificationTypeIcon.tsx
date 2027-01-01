@@ -8,6 +8,7 @@ import {
   Check,
   EnvelopeSimple,
   FileText,
+  PlayCircle,
   UserCheck,
   UserMinus,
   UserPlus,
@@ -48,6 +49,8 @@ export const NotificationTypeIcon = ({ type }: NotificationTypeIconProps) => {
       return <CalendarX />;
     case 'CHARACTER_SHEET_REQUESTED':
       return <FileText />;
+    case 'VIDEO_REGISTERED':
+      return <PlayCircle />;
     case 'FEEDBACK_STATUS_CHANGED':
       return <ChatCentered />;
     case 'FEEDBACK_COMMENT':

@@ -74,7 +74,7 @@ describe('POST /api/upload', () => {
       const unavailable = [
         503,
         {
-          error: '利用者を確認できませんでした。時間をおいて再度お試しください',
+          error: '利用者を確認できませんでした',
         },
       ];
 

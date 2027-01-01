@@ -81,6 +81,16 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     outsider: 'outsider',
   },
   'scenario-video-unique': { 'confirmed-player': 'confirmed-player' },
+  'scenario-video-register': { 'confirmed-player': 'confirmed-player' },
+  'scenario-video-notify': { 'confirmed-player': 'confirmed-player' },
+  'scenario-video-session-choices': { 'confirmed-player': 'confirmed-player' },
+  'scenario-video-register-refused': { 'confirmed-player': 'confirmed-player' },
+  'scenario-video-register-validation': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'scenario-video-delete': { 'confirmed-player': 'confirmed-player' },
+  'scenario-video-delete-others': { 'keeper-only': 'keeper-only' },
+  'scenario-video-write-guest': { anonymous: 'anonymous' },
   'scenario-video-session-deleted': { 'confirmed-player': 'confirmed-player' },
   'scenario-review-video-scenario-deleted': {
     'confirmed-player': 'confirmed-player',
@@ -253,6 +263,17 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'channel-template-delete': { 'creator-only': 'creator-only' },
   'channel-template-user-deleted': { outsider: 'outsider' },
   'channel-template-created-unaffected': { 'creator-only': 'creator-only' },
+  'channel-template-share-stop': { 'creator-only': 'creator-only' },
+  'channel-template-share-latest': { 'creator-only': 'creator-only' },
+  'channel-template-share-owner-only': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+  },
+  'channel-template-share-by-id-only': {
+    anonymous: 'anonymous',
+    outsider: 'outsider',
+  },
+  'channel-template-share-import': { outsider: 'outsider' },
   'session-channel-template-save': {
     'creator-only': 'creator-only',
     'keeper-only': 'keeper-only',

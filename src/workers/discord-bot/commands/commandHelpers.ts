@@ -25,8 +25,7 @@ const NOT_LINKED_CHOICE_VALUE = 'not-linked';
 
 export const NOT_LINKED_MESSAGE =
   'シナプレ管理くんに Discord でログインしてから実行してください（アカウントが連携されていません）。';
-export const UNAVAILABLE_MESSAGE =
-  'サーバーと通信できませんでした。時間をおいてもう一度お試しください。';
+export const UNAVAILABLE_MESSAGE = 'サーバーと通信できませんでした。';
 export const GUILD_ONLY_MESSAGE =
   'このコマンドはサーバー内で実行してください。';
 export const SESSION_REQUIRED_MESSAGE = 'セッションを指定してください。';

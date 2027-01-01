@@ -111,7 +111,7 @@
         ],
         "testBindings": ["main"],
         "satisfies": [
-          "profile.channel-templates.access.read-scope#private",
+          "profile.channel-templates.access.read-audience#private",
           "profile.channel-templates.access.own-only-write#create",
           "profile.channel-templates.access.own-only-write#update",
           "profile.channel-templates.access.own-only-write#delete"

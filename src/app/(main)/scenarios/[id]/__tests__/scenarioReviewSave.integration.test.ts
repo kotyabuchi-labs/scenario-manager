@@ -37,8 +37,7 @@ const SAVED = { success: true, data: undefined };
 const SAVE_FAILED = {
   success: false,
   error: {
-    message:
-      'レビューを保存できませんでした。時間をおいてもう一度お試しください。',
+    message: 'レビューを保存できませんでした',
   },
 };
 const DELETE_FAILED = {

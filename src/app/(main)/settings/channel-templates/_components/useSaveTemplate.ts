@@ -8,14 +8,11 @@ import { ulid } from 'ulid';
 import { z } from 'zod';
 
 import { saveChannelTemplateAction } from '../actions';
+import { describeFailure } from './describeFailure';
 
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { channelTemplateSchema } from '@/lib/channelTemplates/schema';
-import {
-  isLoginExpired,
-  saveFailureMessage,
-  UNKNOWN_SAVE_OUTCOME,
-} from '@/lib/saveFailureMessage';
+import { isLoginExpired, UNKNOWN_SAVE_OUTCOME } from '@/lib/saveFailureMessage';
 
 import type { ChannelTemplate } from '@/lib/channelTemplates/schema';
 import type { SavedChannelTemplate, TemplateSource } from '../interface';
@@ -96,10 +93,7 @@ export const useSaveTemplate = (
         } else {
           setFeedback({
             status: 'failed',
-            message:
-              'reason' in result.error
-                ? saveFailureMessage(SAVE_FAILED_SUMMARY, result.error)
-                : result.error.message,
+            message: describeFailure(SAVE_FAILED_SUMMARY, result.error),
           });
         }
       } catch {

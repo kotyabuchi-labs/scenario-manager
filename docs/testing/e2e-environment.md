@@ -18,6 +18,7 @@ pnpm exec tsx scripts/e2e/environmentProbe.ts
 
 - `test-results/environments/run-<12桁runId>`を新規作成し、`supabase/migrations/*.sql`とGitで追跡した`supabase/seed.sql`だけをコピーする。既存runは再利用しない。
 - configは固定CLI用の最小設定から生成する。元の`.env`、`.temp`、project-ref、クラウドデータはコピーしない。
+- Supabase の Storage は起動しない（アプリの画像は R2 に置き、Storage を使わないため）。Storage を使うテストを足すときは、`environmentInputs.ts` の設定・`environmentReproduce.ts` の必須サービス・`environmentStartFailure.ts` の分類・`scripts/lib/supabase-images.sh` の一覧に戻す。
 - config・migration名/bytes・seedのSHA-256を記録する。seedは合成したシステム1件のみ。ユーザー・Auth・ケース固有行は後続Batchのfixtureが作る。
 - Docker接続は検査済みのlocal unix socket / Windows named pipeへ固定する。remote TCP daemonは拒否する。
 - Supabase・DB URL・クラウド資格情報・実験flag・Git overrideの環境変数は子プロセスへ引き継がない。shell文字列を介さず引数配列でCLIを実行する。
@@ -56,7 +57,7 @@ manifestにrunId、worktree/repo/commit、CLI版、入力hash、port、local接�
 
 Claude Code on the web のコンテナでも、`bash scripts/cloud/prepare-docker-gate.sh` を一度実行すれば、`test:integration:local`・`test:e2e:shared-seed:local` などの Docker を使う段を回せる。PC では使わない。
 
-- スクリプトは、専用 Supabase が使う5つのイメージ（postgres・kong・postgrest・gotrue・storage-api）を Google の Docker Hub ミラー `mirror.gcr.io` から取り、CLI が探す `ghcr.io/supabase/<名前>` の名前を付け直す。CLI は手元にあるイメージを pull しない。版は固定した CLI 版（`environmentSchema.ts`）の公式 Dockerfile から読む。postgres が 5.4GB あり、取得は1分半ほど。
+- スクリプトは、専用 Supabase が使う4つのイメージ（postgres・kong・postgrest・gotrue）を Google の Docker Hub ミラー `mirror.gcr.io` から取り、CLI が探す `ghcr.io/supabase/<名前>` の名前を付け直す。CLI は手元にあるイメージを pull しない。版は固定した CLI 版（`environmentSchema.ts`）の公式 Dockerfile から読む。postgres が 5.4GB あり、取得は1分半ほど。
 - ほかに、dockerd の起動、Supabase CLI の `~/.local/bin` への導入、Playwright が期待する版の名前でコンテナ同梱の Chromium を `~/.cache/ms-playwright` にリンクする（runner は `PLAYWRIGHT_BROWSERS_PATH` を子プロセスへ渡さないため）。
 - Node は CI と同じ 24.12.0 を nodejs.org から取り、`PATH` の先頭に置く。
 - 2026-12-14 にクラウドで `test:integration:local`（34件）と `test:e2e:shared-seed:local --project chromium` が成功した。

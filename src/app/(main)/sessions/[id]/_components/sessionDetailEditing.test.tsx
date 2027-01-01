@@ -62,7 +62,7 @@ vi.mock('@/app/(main)/sessions/new/actions', () => ({
 // ダイアログを何度も開いて入力するため、並列実行の負荷で既定の 5 秒を超えることがある。
 vi.setConfig({ testTimeout: 15_000 });
 
-const FAILED = '保存できませんでした。時間をおいて再度お試しください';
+const FAILED = '保存できませんでした';
 const failed = () => err({ message: FAILED });
 const id = mockSession.gameSessionId;
 
@@ -297,9 +297,9 @@ describe('基本情報の編集', () => {
     async () => {
       const user = userEvent.setup();
       for (const reason of [
-        '時間をおいて再度お試しください',
-        '利用者を確認できませんでした。時間をおいて再度お試しください',
-        'はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
+        '',
+        '。利用者を確認できませんでした',
+        '。はじめにプロフィールの登録をお願いします。終わったら、もう一度お試しください',
       ]) {
         vi.mocked(searchScenariosForSessionAction)
           .mockReset()
@@ -314,7 +314,7 @@ describe('基本情報の編集', () => {
         expect(await search.findByRole('radio', candidate)).toBeVisible();
 
         vi.mocked(searchScenariosForSessionAction).mockResolvedValueOnce(
-          err({ message: `シナリオを検索できませんでした。${reason}` }),
+          err({ message: `シナリオを検索できませんでした${reason}` }),
         );
         const nameInput = search.getByRole('searchbox', {
           name: 'シナリオ名で検索',
@@ -327,7 +327,7 @@ describe('基本情報の編集', () => {
           { timeout: 5_000 },
         );
         expect(alert).toHaveTextContent(
-          `シナリオを検索できませんでした。${reason}再試行`,
+          `シナリオを検索できませんでした${reason}再試行`,
         );
         expect(search.queryByRole('radio')).toBeNull();
         expect(search.queryByText(/見つかりません/)).toBeNull();

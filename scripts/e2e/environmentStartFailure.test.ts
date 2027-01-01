@@ -85,13 +85,13 @@ describe('supabase startの失敗の分類', () => {
     ],
     [
       6,
-      `supabase_auth_${PROJECT} container is not ready: unhealthy\nsupabase_storage_${PROJECT} container is not ready: unhealthy`,
+      `supabase_auth_${PROJECT} container is not ready: unhealthy\nsupabase_rest_${PROJECT} container is not ready: unhealthy`,
       {
         step: 'health-checks',
         reason: 'container-health',
         detail: 'unhealthy',
       },
-      ['auth', 'storage'],
+      ['auth', 'rest'],
     ],
     [
       6,

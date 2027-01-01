@@ -4290,6 +4290,206 @@
           "reference": "supabase/migrations/20261231170000_request_session_channel_deletion.sql"
         }
       ]
+    },
+    {
+      "base": "5423f463d05a2ec15e5b0fe01e91b54ebea5f876",
+      "policy": [
+        {
+          "deltaId": "254c1ae3954a147a3db5ae4968aee07d6065b0e9697803f84c06ce11d43a29f1",
+          "reason": "「ID・リンクから取り込む」のボタンと並べるために「新しいテンプレートを作る」の置き場所が変わり、画面の操作の ID が変わった。新しい ID の契約で、空から作る URL を指すことを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/TemplateList.tsx"
+        },
+        {
+          "deltaId": "4b58e0ad227709d1f6f0f9ec19d2d52ab316172357729a9c2dedd4caf0ea2e0c",
+          "reason": "新しい操作で、受け取るのはテンプレートの ID と始めるか止めるかだけ。形の誤った ID は、どの行にも一致しない",
+          "reference": "src/app/(main)/settings/channel-templates/actions.ts"
+        },
+        {
+          "deltaId": "6c2fa9312ff87bf6181b57759f5e21afa108aa764a0ae08b6495dcea1d1613c1",
+          "reason": "新しい関数で、受け取るのはテンプレートの ID だけ。本人のものに一致しないときの拒否は authorization で確かめる",
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
+        },
+        {
+          "deltaId": "800f1b01acfb12991d0e6f27b59bbca919fa766a68970e5f852342578b67fe9a",
+          "reason": "「ID・リンクから取り込む」のボタンと並べるために「新しいテンプレートを作る」の置き場所が変わり、画面の操作の ID が変わった。新しい ID の契約で、空から作る URL を指すことを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/TemplateList.tsx"
+        },
+        {
+          "deltaId": "b58f76b773e235e7eb78a590c9272102d760daf0f2fdd99b04287b94f237260f",
+          "reason": "「共有」のボタンと並べるために削除のボタンの置き場所が変わり、画面の操作の ID が変わった。新しい ID の契約で、削除の確認が開くことを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/TemplateForm.tsx"
+        },
+        {
+          "deltaId": "cea44c73fefab264a984f97b67036b1f1dfde6a6e4603717b590d583524ffe37",
+          "reason": "共有中のテンプレートは、ID を渡した相手にも内容を見せると決めたので、profile.channel-templates.access.read-audience に置き換えた。共有していないものが誰にも返らないことは、同じテストで確かめ続ける",
+          "reference": ".claude/requirements/requirements-profile-channel-templates.md#profile.decision.channel-templates-read-audience"
+        },
+        {
+          "deltaId": "136dae571a6fe11e318d9ef82e4ace5eb14626b1f2ba84265cbad963a48b6b5a",
+          "reason": "新しい関数で、書くのはテンプレートにつき1行だけなので、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
+        },
+        {
+          "deltaId": "f32df009b6fdf32ad44121f800dae14b4a3c8c85b90e07a7177c04915db06b36",
+          "reason": "「共有」のボタンと並べるために削除のボタンの置き場所が変わり、画面の操作の ID が変わった。新しい ID の契約で、削除の確認が開くことを同じテストで確かめ続ける",
+          "reference": "src/app/(main)/settings/channel-templates/_components/TemplateForm.tsx"
+        }
+      ]
+    },
+    {
+      "base": "092ed55e5f5b4660ae37b148f7e5f4d8b15c2054",
+      "policy": [
+        {
+          "deltaId": "173acae2960fc586d3bb2909db7a555f0a8666a77522f1094ac085c65a81b381",
+          "reason": "プレイ動画の節の行を VideoRow に分け、登録と削除を足したので、画面の操作の ID が変わった。新しい ID の契約で、同じ操作を同じ Story の1920pxで確かめ続ける",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "1fd7e13ee5207d88dc6e53ec940f93610a03841033aad4131f5e345a3bd298c1",
+          "reason": "プレイ動画の節の行を VideoRow に分け、登録と削除を足したので、画面の操作の ID が変わった。新しい ID の契約で、同じ操作を同じ Story の1920pxで確かめ続ける",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "25e3c03fade3a2c071f445403348b4eb14080b7b3761eaea7eac4126bd17bce7",
+          "reason": "プレイ動画の節の行を VideoRow に分け、登録と削除を足したので、画面の操作の ID が変わった。新しい ID の契約で、同じ操作を同じ Story の1920pxで確かめ続ける",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "37f18d29e00e707384956559c0f5be65e28c5b773963eebb9248fea70fb214dd",
+          "reason": "プレイ動画の節の行を VideoRow に分け、登録と削除を足したので、画面の操作の ID が変わった。新しい ID の契約で、同じ操作を同じ Story の1920pxで確かめ続ける",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "654187fd6242ed7ebe3027993ca30b176052378f06bfa090bbaa79cc771bbc9b",
+          "reason": "受け取るのはシナリオと動画の ID だけで、形を確かめる入力が無い。ほかの利用者の動画や無い動画の ID は、本人の ID との組で行が見つからず失敗を返す。",
+          "reference": "src/app/(main)/scenarios/[id]/actions.ts"
+        },
+        {
+          "deltaId": "cd317b85f02481701c1edcf29174836b0352a5f082238c3e8dad35cf7bc1fb5a",
+          "reason": "プレイ動画の節の行を VideoRow に分け、登録と削除を足したので、画面の操作の ID が変わった。新しい ID の契約で、同じ操作を同じ Story の1920pxで確かめ続ける",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "924f64e55a820b277111453a7784fe0150895b3f3e17df6b351d477002091863",
+          "reason": "同じ動画かを URL の文字列でなくサイトと動画の ID で比べる約束（scenarios.video.unique-video）に置き換えた。同じテストで、書き方の違う URL も拒否することを確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.unique-video"
+        },
+        {
+          "deltaId": "19fffc55694ba805fda950c9308a00dee4e241249b8d7313f91751a212ef8eaa",
+          "reason": "プレイ動画の行を分けて画面の操作の ID が変わったので、case の確認先を新しい ID に付け替えた。確かめる操作は変えていない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "df1ebda4be174abc0cf814cf871c6db7d3fe3db0db227d3573d17fbee2ed19a7",
+          "reason": "プレイ動画の行を分けて画面の操作の ID が変わったので、case の確認先を新しい ID に付け替えた。確かめる操作は変えていない",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        }
+      ]
+    },
+    {
+      "base": "14d7fb91c526a69f8a73d2e47f499230247eacd1",
+      "policy": [
+        {
+          "deltaId": "2ca98ee2d5b5a3cd77529b96b911a087609272757aae822ac448273279a24e82",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.detail.error.viewer-unconfirmed に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md の sessions.detail.error.viewer-unconfirmed と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "413141e6a6850b6c519b497853ee15368e4866f41deb6ce2c308fc825203bba6",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、scenarios.review.error.played-post-failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-scenarios-review.md の scenarios.review.error.played-post-failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "481c47cf327849da73dfd4c876fdde94df591a3880ac30b1752ea30570798f28",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、scenarios.review.error.save-failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-scenarios-review.md の scenarios.review.error.save-failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "5a70e69142199ca8e66e980a74ec68fb21b22c5340ee5d4fbab5d267b0d3bb5f",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、settings.account.logout-failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-settings.md の settings.account.logout-failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "70bfdb1b848084916ae244579cafd812e8cfe03a12df337d89a5938e22b2baed",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.channel-template.error.no-fallback-reply に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-channel-template.md の sessions.channel-template.error.no-fallback-reply と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "81e00a91378c961a0ad08a75f6bcb03c2d48b436f784afb20a3b0766f502c4b7",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、discord.channels.error.template-load-reply に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-discord-channels.md の discord.channels.error.template-load-reply と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "98a32742e729408c0278507940df33946754cce8bc80d8b146c5e520f00cf535",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、auth.login.failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-auth.md の auth.login.failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "9eb03cbabe127d6deab5ebf3ff692a49899bb4af9685537927c84e114232735e",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.schedule.error.submit-failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md の sessions.schedule.error.submit-failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "d19d8e0a0d0f8b06e73f7b7d7a816ac0e40c90bb5b60ff082c2b8074fdeb6624",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、common.error.failure-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-common.md の common.error.failure-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "deeb6fd6ad9deb1065f3bf6e1ebac6ce72b179445f3ee0ab62b7637735a3f7e2",
+          "reason": "回数の上限の文を、いつ登録できるようになるかを書く形に変えた。拒否して保存しないことの確かめは変えていない",
+          "reference": ".claude/requirements/requirements-scenarios-new.md の scenarios.new.error.limit-reached-until"
+        },
+        {
+          "deltaId": "df83667228e153ca819b7213fa1922a6a5119a221f334663b7faa98fa543b24d",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、scenarios.new.error.limit-reached-until に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-scenarios-new.md の scenarios.new.error.limit-reached-until と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "e08feb4282518a672e6f23164412548134a6ee1c16f84c89aa7b53f25006013c",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.schedule.error.confirm-failed-message に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md の sessions.schedule.error.confirm-failed-message と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "e5c2dd4670c3cc723182943ff3410dc6bad6d416a1ef06f2fa2abce1796f67c0",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.schedule.error.viewer-unconfirmed に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-schedule.md の sessions.schedule.error.viewer-unconfirmed と requirements-common.md の common.decision.error-next-action"
+        },
+        {
+          "deltaId": "fbac217771238629da7fddad830967a62e342130ed55d270a8068f8e822eefa2",
+          "reason": "失敗の文から「時間をおいて」の案内を外して約束の中身が変わったので、sessions.participation.error.viewer-unconfirmed に置き換えた。結んでいたテストは新しい約束に付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-participation.md の sessions.participation.error.viewer-unconfirmed と requirements-common.md の common.decision.error-next-action"
+        }
+      ]
+    },
+    {
+      "base": "ce58a3ad065f7a94709abf030d12a1eaade4dc07",
+      "policy": [
+        {
+          "deltaId": "0a53fe96b92d9464c9cb37fbbe12b12e000c8d69737acdea4ea5a8cd3b066ea1",
+          "reason": "「投稿者」は動画の投稿者と読み違えるため、登録した人の名前で区別する約束（a11y.spoiler-button-registrant）に置き換えた。同じテストで新しい文言を確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.a11y.spoiler-button-registrant"
+        },
+        {
+          "deltaId": "2455636a421398ed177bc37b2f0798f78866fb34b6a32c64a25a1364855b8bc5",
+          "reason": "再読み込みを促す文をやめ、「一覧を確かめる」のボタンで示す約束（error.delete-unconfirmed・error.delete-check-list）に置き換えた。同じ失敗をコンポーネントのテストで確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.error.delete-unconfirmed"
+        },
+        {
+          "deltaId": "30e3593ecba2ddf76132e4c95b4614f131b6c90891753a244cacc6526bc34653",
+          "reason": "失敗の文から「時間をおいて」の案内を外し、できなかったことだけを示す約束（error.register-failed-plain）に置き換えた。一覧が戻ることと入力が残ることは、同じテストで確かめ続ける",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.error.register-failed-plain"
+        },
+        {
+          "deltaId": "5155f645c14502234b270eb6932a987e0d8294c4b5034e14f6dd2ce90ff380ac",
+          "reason": "「投稿者」は動画の投稿者と読み違えるため、登録した人の名前で区別する約束（a11y.link-name-registrant）に置き換えた。同じテストで新しい文言を確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.a11y.link-name-registrant"
+        },
+        {
+          "deltaId": "89c04908694983e36c6ebea59c46101dec66e5c240667edf2f66c6aaedbefa2a",
+          "reason": "再読み込みを促す文をやめ、「一覧を確かめる」のボタンで示す約束（error.register-unconfirmed・error.register-check-list）に置き換えた。同じ失敗をコンポーネントのテストで確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md#scenarios.video.error.register-unconfirmed"
+        }
+      ]
     }
   ]
 }

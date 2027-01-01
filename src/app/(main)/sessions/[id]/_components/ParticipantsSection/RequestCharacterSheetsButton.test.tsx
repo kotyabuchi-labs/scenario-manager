@@ -16,8 +16,7 @@ vi.mock('../../../participantAdapter');
 vi.mock('../../adapter');
 
 const sessionId = '01KD0000000000000000000001';
-const UNAVAILABLE =
-  '利用者を確認できませんでした。時間をおいて再度お試しください';
+const UNAVAILABLE = '利用者を確認できませんでした';
 
 beforeEach(() => {
   vi.resetAllMocks();

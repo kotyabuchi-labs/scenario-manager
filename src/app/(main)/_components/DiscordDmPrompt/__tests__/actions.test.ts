@@ -160,8 +160,7 @@ describe('answerDiscordDm', () => {
         success: false,
         error: {
           reason: 'failed',
-          message:
-            '利用者を確認できませんでした。時間をおいて再度お試しください',
+          message: '利用者を確認できませんでした',
         },
       });
       expectNotSaved();
@@ -178,8 +177,7 @@ describe('answerDiscordDm', () => {
         success: false,
         error: {
           reason: 'failed',
-          message:
-            '利用者を確認できませんでした。時間をおいて再度お試しください',
+          message: '利用者を確認できませんでした',
         },
       });
       expectNotSaved();
@@ -187,14 +185,14 @@ describe('answerDiscordDm', () => {
   );
 
   it(
-    '保存に失敗したら成功とせず、内部のエラー文を含まない文で再試行を促す',
+    '保存に失敗したら成功とせず、内部のエラー文を含まない文を返す',
     { meta: { commonEvidence: ['discord-dm-answer-save-failure'] } },
     async () => {
       const failure = {
         success: false,
         error: {
           reason: 'failed',
-          message: '回答を保存できませんでした。もう一度お試しください',
+          message: '回答を保存できませんでした',
         },
       };
       save.mockResolvedValue({ data: null, error: DB_ERROR });

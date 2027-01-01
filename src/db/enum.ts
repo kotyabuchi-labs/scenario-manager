@@ -241,6 +241,11 @@ export const NotificationTypes = {
     label: 'キャラシ提出',
     category: 'session',
   },
+  VIDEO_REGISTERED: {
+    value: 'VIDEO_REGISTERED',
+    label: 'プレイ動画',
+    category: 'session',
+  },
   FEEDBACK_STATUS_CHANGED: {
     value: 'FEEDBACK_STATUS_CHANGED',
     label: 'フィードバック',

@@ -620,11 +620,7 @@ describe('障害で利用者を確認できないとき', () => {
       }),
     );
     expect(await checkRateLimitAction()).toEqual(
-      err(
-        new Error(
-          '利用者を確認できませんでした。時間をおいて再度お試しください',
-        ),
-      ),
+      err(new Error('利用者を確認できませんでした')),
     );
     expect(createFeedback).not.toHaveBeenCalled();
     expect(updateFeedback).not.toHaveBeenCalled();

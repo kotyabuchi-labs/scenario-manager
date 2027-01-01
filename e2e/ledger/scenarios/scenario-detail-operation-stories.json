@@ -132,22 +132,22 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:bb5539753c95d58549b5569227e792f1a1bb4c73a22c74d150cda52e6e763b41",
+            "target": "surface:92a59c751a4bac8b82e3f7f8ed68f5184f380fc2f5035fd374cdb09c8b7fed29",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:54faa09cd3e211e7bc7bbfbd628b18eebf7388c27289d9d119ff2700e983e8c9",
+            "target": "surface:1471836f9a20921bdb7f0753d7f7966d9aeb065b3e29f321506663719e6da644",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:f7e6797b91e4463be36c905fdbbdf221b80c775c4a1d75e15532212b2178403f",
+            "target": "surface:0a0a01ad7a599629bc45f96832240c4356e60f4e8ac1d06f49cd345878e2ffd5",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:0378cd94206a0ac3cf4542c8235dbfd20c7ec5d1557e73a21e95619fa4a7c989",
+            "target": "surface:8acb60710f6cc5048ff8ba99b5224f358cc0997d7a905d9bcff1b927917cd827",
             "aspect": "render",
             "layer": "storybook"
           }
@@ -327,6 +327,42 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-scenario-detail-section-retry",
+        "title": "シナリオ詳細で読み込めなかった節を、「再試行」で取り直せる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "detail-panel-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:f5d2a8ad8aa7a442c2bac9198f8ee4f88a025166fc7881d3f5183851c568367f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3dbfef18003b810d5e4c2efddb181415dc627ef7e0774c74b794771152963539",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7794aae8e7465ee0cbe5ab3538df82bd06694b86e08496d86013bb1e46f2f7af",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": []
       }
     ]
   }

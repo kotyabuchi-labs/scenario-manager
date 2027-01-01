@@ -1,6 +1,8 @@
 import { type ComponentProps, useState } from 'react';
+import { mocked } from 'storybook/test';
 
 import { PageStoryFrame } from '../../../../../.storybook/components/PageStoryFrame';
+import { RetryRecovers } from '../../../../../.storybook/components/RetryRecovers';
 import { waitForMockRetry } from '../../../../../.storybook/mocks/actionDelay';
 import { mockScenarioReviews } from '../../../../../.storybook/mocks/scenarioReviews';
 import { ScenarioListPanel } from '../_components/ScenarioListPanel';
@@ -18,6 +20,7 @@ import {
   ScenarioDetailPanelPreview,
 } from './_components/ScenarioDetailPanel/ScenarioDetailPanelPreview';
 import { ScenarioDetailSkeleton } from './_components/ScenarioDetailSkeleton';
+import { createVideoAction, deleteVideoAction } from './actions';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -160,6 +163,21 @@ export const LoggedOut: Story = {
 export const SectionsLoadFailed: Story = {
   name: '節の読み込みに失敗',
   args: detailStoryVariants.loadFailed,
+  render: (args) => (
+    <RetryRecovers
+      failed={<ScenarioDetailPagePreview {...args} />}
+      recovered={<ScenarioDetailPagePreview {...detailStoryArgs} />}
+    />
+  ),
+};
+/** プレイ動画の登録と削除の応答を受け取れず、結果が分からないままになる */
+export const VideoResultUnknown: Story = {
+  name: '動画の登録・削除の結果が分からない',
+  beforeEach: () => {
+    const disconnected = new Error('通信が切れました');
+    mocked(createVideoAction).mockRejectedValue(disconnected);
+    mocked(deleteVideoAction).mockRejectedValue(disconnected);
+  },
 };
 export const NoSessionsLoggedOut: Story = {
   name: '未ログインでセッションなし',
@@ -240,8 +258,8 @@ export const MobileLoggedOut: Story = {
   globals: mobileGlobals,
 };
 export const MobileSectionsLoadFailed: Story = {
+  ...SectionsLoadFailed,
   name: '節の読み込みに失敗（スマホ）',
-  args: detailStoryVariants.loadFailed,
   globals: mobileGlobals,
 };
 export const MobileNoSessionsLoggedOut: Story = {

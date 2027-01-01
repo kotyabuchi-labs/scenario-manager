@@ -10,7 +10,7 @@ export const PermissionCheckError = () => {
 
   return (
     <RouteError
-      message="権限を確認できませんでした。時間をおいて再度お試しください"
+      message="権限を確認できませんでした"
       onRetry={() => router.refresh()}
     />
   );

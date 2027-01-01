@@ -53,8 +53,7 @@ const connect = () => {
   return requests;
 };
 
-const SAVE_FAILED =
-  'レビューを保存できませんでした。時間をおいてもう一度お試しください。';
+const SAVE_FAILED = 'レビューを保存できませんでした';
 const ACTIONS = [
   {
     run: () => createReviewAction(TARGET, { rating: 3 }, true),

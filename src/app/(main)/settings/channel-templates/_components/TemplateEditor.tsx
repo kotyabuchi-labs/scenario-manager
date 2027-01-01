@@ -17,6 +17,8 @@ type TemplateEditorProps = {
   initialValues: ChannelTemplate;
   /** 削除すると「標準」に変わるセッションの数。取得できなければ null */
   sessionCount: number | null;
+  /** 開いたときに見出しへフォーカスを移すか。取り込んだ直後は、押したボタンが無くなっているため */
+  isTitleFocused: boolean;
   onCreated: (templateId: string) => void;
   onDeleted: () => void;
 };
@@ -26,6 +28,7 @@ export const TemplateEditor = ({
   editing,
   initialValues: { name, channels },
   sessionCount,
+  isTitleFocused,
   onCreated,
   onDeleted,
 }: TemplateEditorProps) => {
@@ -48,6 +51,7 @@ export const TemplateEditor = ({
       <TemplateForm
         editing={editing}
         sessionCount={sessionCount}
+        isTitleFocused={isTitleFocused}
         onCreated={(templateId) => {
           if (isShown.current) onCreated(templateId);
         }}

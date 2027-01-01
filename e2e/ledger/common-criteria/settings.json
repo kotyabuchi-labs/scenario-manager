@@ -333,6 +333,257 @@
     ]
   },
   {
+    "target": "action:src/app/(main)/settings/channel-templates/actions.ts#importSharedTemplateAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "stopped-and-limit",
+            "expectation": "共有が止まっていたことと、件数の上限に達したことを、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-reason"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "写しの1行を足すだけで、途中まで済んだ状態にならない",
+          "reference": "src/app/(main)/settings/channel-templates/adapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reasons",
+            "expectation": "未ログイン・未登録・確認の失敗を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、何も追加しない",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-viewer"
+              },
+              {
+                "case": "channel-template-share-import",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/settings/channel-templates/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内容の読み出しか追加に失敗すると、原因をログに残す",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "not-shared",
+            "expectation": "追加する前に共有中の内容を読み直し、共有が止まっていれば追加しない",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-reason"
+              },
+              {
+                "case": "channel-template-share-import",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "resend",
+            "expectation": "応答が届かずに送り直しても同じ ID の1件のままで、追加済みなら成功を返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-retry"
+              },
+              {
+                "case": "channel-template-share-import",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗しても、応答に原因の文言を含めず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "追加に失敗すると、成功を返さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-used",
+            "expectation": "同じ ID が既にあって追加されなかったとき、本人の写しだと確かめられなければ失敗を返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-retry"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/settings/channel-templates/actions.ts#previewSharedTemplateAction",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reasons",
+            "expectation": "未ログイン・未登録・確認の失敗を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、内容を読み出さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-viewer"
+              },
+              {
+                "case": "channel-template-share-by-id-only",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗すると、原因をログに残す",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗したとき、見つからないとは言わず、読み込めなかったことを返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "失敗しても、応答に原因の文言を含めず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-shared",
+            "expectation": "共有していないテンプレートと存在しない ID を、同じ「見つかりません」で返す",
+            "evidence": [
+              {
+                "case": "channel-template-share-by-id-only",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "target": "action:src/app/(main)/settings/channel-templates/actions.ts#saveChannelTemplateAction",
     "criteria": [
       {
@@ -488,6 +739,147 @@
     ]
   },
   {
+    "target": "action:src/app/(main)/settings/channel-templates/actions.ts#setTemplateSharedAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "断る理由は本人のテンプレートでないことだけで、画面には本人のテンプレートしか出ない。内部の失敗と分けて伝える理由が無い",
+          "reference": "src/app/(main)/settings/channel-templates/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "共有の1行を作るか消すだけで、途中まで済んだ状態にならない",
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reasons",
+            "expectation": "未ログイン・未登録・確認の失敗を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、共有の状態を変えない",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-viewer"
+              },
+              {
+                "case": "channel-template-share-owner-only",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/settings/channel-templates/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "共有の開始か停止に失敗すると、操作の名前・対象・原因をログに残す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "持ち主かどうかは、DB の関数と行の規則が書き込みと同時に確かめ、先に読み取って判断しない",
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "repeat",
+            "expectation": "続けて始めても同じ ID のままで、続けて止めても成功を返す",
+            "evidence": [
+              {
+                "case": "channel-template-share-stop",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "失敗しても、応答に原因の文言を含めず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "共有の開始か停止に失敗すると、成功を返さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-owner",
+            "expectation": "止めるときに消える行が無ければ、本人のテンプレートかを確かめ、違えば失敗を返す。もう止まっていただけなら成功を返す",
+            "evidence": [
+              {
+                "case": "channel-template-share-owner-only",
+                "variants": ["outsider"]
+              },
+              {
+                "case": "channel-template-share-stop",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "target": "page:src/app/(main)/settings/channel-templates/page.tsx",
     "criteria": [
       {
@@ -520,10 +912,17 @@
       },
       {
         "id": "common.error.partial-read",
-        "notApplicable": {
-          "reason": "利用者の確認と一覧の取得だけで、独立して表示できる区画に分かれていない",
-          "reference": "src/app/(main)/settings/channel-templates/viewModel.ts"
-        }
+        "conditions": [
+          {
+            "id": "share-link-failed",
+            "expectation": "共有リンクの内容だけを読み込めなかったときは、自分の一覧を出したまま、取り込みのダイアログに理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-link-failure"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.read-empty-distinction",
@@ -561,7 +960,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -657,7 +1056,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -676,6 +1075,90 @@
           "reason": "登録を終えていない人への案内は、全ページ共通の外枠が登録のダイアログで出す。この画面は見出しだけを出す",
           "reference": "src/app/(main)/_components/MainLayoutContent/MainLayoutContent.tsx"
         }
+      }
+    ]
+  },
+  {
+    "target": "rpc:get_shared_channel_template",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みの JWT で動く。利用者を確認できない理由は、画面の入口で分ける",
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない呼び出しには、共有中のテンプレートも返さない",
+            "evidence": [
+              {
+                "case": "channel-template-share-by-id-only",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗すると、原因をログに残す",
+            "evidence": [
+              {
+                "unit": "get-shared-channel-template-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗すると、見つからないとせず、失敗として返す",
+            "evidence": [
+              {
+                "unit": "get-shared-channel-template-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "失敗の結果には、DB のエラー文を含まない決まった文言だけを入れる",
+            "evidence": [
+              {
+                "unit": "get-shared-channel-template-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-shared",
+            "expectation": "共有していないテンプレートは、あることも知らせず0行を返す",
+            "evidence": [
+              {
+                "case": "channel-template-share-by-id-only",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -734,6 +1217,142 @@
       {
         "id": "common.error.zero-affected",
         "conditions": []
+      }
+    ]
+  },
+  {
+    "target": "rpc:share_channel_template",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる文言は Action が決める",
+          "reference": "src/app/(main)/settings/channel-templates/actions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "書くのはテンプレートにつき1行だけで、途中の状態が残らない",
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みの JWT で動く。利用者を確認できない理由は、Action が分ける",
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "匿名の呼び出しは実行の権限で、作った人でない人の呼び出しは関数の中の確認で拒否し、共有の行を作らない",
+            "evidence": [
+              {
+                "case": "channel-template-share-owner-only",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "1行を足すだけで、失敗後の補償削除を行わない",
+          "reference": "supabase/migrations/20261231180000_share_channel_templates.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "share-channel-template-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "owner",
+            "expectation": "本人のテンプレートかを関数の中で確かめ、違えば共有の行を作らない",
+            "evidence": [
+              {
+                "case": "channel-template-share-owner-only",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "repeat",
+            "expectation": "続けて呼んでも行は1つのままで、同じ ID を返す",
+            "evidence": [
+              {
+                "case": "channel-template-share-stop",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Action の応答に含めない",
+            "evidence": [
+              {
+                "unit": "share-channel-template-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "共有を始められなければ、ID ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "channel-template-share-owner-only",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "missing-template",
+            "expectation": "テンプレートが無ければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "channel-template-share-owner-only",
+                "variants": ["anonymous", "outsider"]
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -881,11 +1500,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
-            "expectation": "内部の失敗では、時間をおいて試す案内だけを出し、原因の文言を出さない",
+            "expectation": "内部の失敗では、できなかったことだけを出し、原因の文言を出さない",
             "evidence": [
               {
                 "unit": "channel-templates-delete-failure"
@@ -1026,7 +1645,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -1197,7 +1816,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
@@ -1372,7 +1991,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -1437,7 +2056,7 @@
     }
   },
   {
-    "target": "surface:8da6e02f542ef48cdf78d0609358777a600976a745836c8b48da61d8e254f8a7",
+    "target": "surface:c9a3645c38668c52358391415f3154e09f74bfad80815227e8ad89b7e8017af0",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/settings/channel-templates/_components/TemplateForm.tsx"
@@ -1519,7 +2138,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -1632,7 +2251,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
@@ -1735,7 +2354,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -1855,7 +2474,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
@@ -2002,11 +2621,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
-            "expectation": "内部の失敗では、時間をおいて試す案内だけを出し、原因の文言を出さない",
+            "expectation": "内部の失敗では、できなかったことだけを出し、原因の文言を出さない",
             "evidence": [
               {
                 "unit": "channel-templates-save-failure"
@@ -2152,7 +2771,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
@@ -2212,7 +2831,7 @@
     }
   },
   {
-    "target": "surface:d7e26b86d4caec09f373393170de1747a049cb2aa1a249a592e02538652a5645",
+    "target": "surface:89b667d90c08aed8be98414d856f83a58213b8065bb87e9e92496c36147f3444",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/settings/channel-templates/_components/TemplateList.tsx"
@@ -2280,5 +2899,475 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/settings/channel-templates/_components/ChannelSettings.tsx"
     }
+  },
+  {
+    "target": "surface:c54800512eebcda6846df0eb4a3047fd51583c69d94623fad069543a7d7719a4",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/TemplateForm.tsx"
+    }
+  },
+  {
+    "target": "surface:1f34035fb39f3cdfbe453e1b84cebcb7e2bf632630657899560b2d38361c0c02",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:e0b0a4a7068210b3ea6209a8f163d83ca77b3419beafd54579343df44d2f947f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:874ee94fed400b27a568023f298e01409bf30a95958b809c6a57f9605ea7391f",
+    "exempt": {
+      "reason": "画面にある値をクリップボードに写すだけで、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
+    }
+  },
+  {
+    "target": "surface:e91ada9eef57e4b8cfe23fcb5ce82fb5aef8532e21e954281f49965d46d9715b",
+    "exempt": {
+      "reason": "画面にある値をクリップボードに写すだけで、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/CopyField.tsx"
+    }
+  },
+  {
+    "target": "surface:e2d8f234b31a4460ed7e490e620ed17f190a5ce9ec6741bfaffa0e587fe948b3",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "共有の設定を変えられなかった理由が、支援技術に通知される欄に出る",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "スイッチを切り替えるだけで、入力を送信しない",
+          "reference": "src/app/(main)/settings/channel-templates/_components/ShareTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗すると、スイッチが押す前の状態に戻る",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "保存の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/ShareTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/ShareTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "保存した結果だけを扱い、一覧の取得の失敗は画面を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/ShareTemplateDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "内部の失敗では Action の決まった文だけを、通信の失敗では確かめる案内だけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "通信が途切れたら、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-share-screen-failure"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:a8c791de323bb52db4c068eb654ef8a246ed21ab59c4e329c31e37d0b01cf874",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/settings/channel-templates/_components/ImportTemplate.tsx"
+    }
+  },
+  {
+    "target": "surface:ffaf5f6d9acb2b35f810349fd5f883ec1f31e08399188a59957c56f1fdadd0d4",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:4bbc4313b06a4a0a9da43dab3a40c1a87a19c87ad7478529213a8dc1eab960ba",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:de4a0c49d57c83bcf987a098fd6b81ef050a9d18fef1b6959775997a85a46d0f",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:b933d6dd0ad0ec833c5a3d05e899ece9d201ab4fd45a3784aea8bcedb6e7760e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:7b0a55eab7042132090a314328b7a9e786ee90fd16d0cf48e99aa692ec78c96e",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "追加に失敗した理由が、支援技術に通知される欄に出る",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗しても内容の表示を保ち、もう一度追加できる",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "追加が終わるまで、終わったあとの表示を先に出さない",
+          "reference": "src/app/(main)/settings/channel-templates/_components/useImportTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "追加の応答を待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "追加した結果だけを扱い、内容の取得の失敗は「内容を見る」が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/useImportTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "追加した結果だけを扱い、内容の取得の失敗は「内容を見る」が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/useImportTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "追加した結果だけを扱い、内容の取得の失敗は「内容を見る」が担当する",
+          "reference": "src/app/(main)/settings/channel-templates/_components/useImportTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "内部の失敗では Action の決まった文だけを、通信の失敗では確かめる案内だけを出し、原因の文言を出さない",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "disconnected",
+            "expectation": "通信が途切れたら、結果を確認できなかったことと、再読み込みして確かめる案内を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-import-screen-failure"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:d3f91dbd5f1a956cbd14139c20c14d6e3b7938a312665fbc334f44dff3c174f6",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内容を読み込めなかった理由が、支援技術に通知される欄に出る",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗しても、入れた ID が欄に残る",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できなかったときは、ログインの案内ではなく、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "読み込みだけで、先に表示を変えない",
+          "reference": "src/app/(main)/settings/channel-templates/_components/useImportTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "読み込みを待つ間に押しても、もう一度送らない",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "読み込みの失敗では、見つからないときの文ではなく、読み込めなかったことを出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗したあとに「内容を見る」をもう一度押すと、読み込み直せる",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "取り直しや続きの読み込みが無い",
+          "reference": "src/app/(main)/settings/channel-templates/_components/useImportTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "internal",
+            "expectation": "失敗の原因の文言を出さず、決まった文だけを出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-screen-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "読み込みだけで、何も書き換えない",
+          "reference": "src/app/(main)/settings/channel-templates/_components/useImportTemplate.ts"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "登録を終えていないときは、その理由を出す",
+            "evidence": [
+              {
+                "unit": "channel-templates-preview-screen-failure"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

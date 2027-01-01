@@ -35,6 +35,20 @@ describe('Select', () => {
     });
   });
 
+  it('閉じた欄に、選択中の値と補足を並べて出す', () => {
+    render(
+      <Select
+        items={mockItems}
+        value={['apple']}
+        valueNote="10月19日（月）"
+        aria-label="果物"
+      />,
+    );
+    const trigger = screen.getByRole('combobox', { name: '果物' });
+    expect(within(trigger).getByText('りんご')).toBeVisible();
+    expect(within(trigger).getByText('10月19日（月）')).toBeVisible();
+  });
+
   it('field のトリガーは、マウスで選んだ後に戻ってきたフォーカスでは地とリングを変えない', () => {
     const trigger = selectRecipe.variants?.focusStyle?.field?.trigger;
     expect(trigger).toMatchObject({

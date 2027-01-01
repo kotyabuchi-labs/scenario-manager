@@ -5,7 +5,9 @@ import { isNil } from 'ramda';
 
 import {
   createReview,
+  createVideo,
   deleteReview,
+  deleteVideo,
   setFavorite,
   togglePlayed,
   updateReview,
@@ -15,8 +17,11 @@ import {
   PLAYED_ERROR_MESSAGE,
   REVIEW_DELETE_ERROR_MESSAGE,
   REVIEW_SAVE_ERROR_MESSAGE,
+  VIDEO_ALREADY_REGISTERED_MESSAGE,
+  VIDEO_DELETE_ERROR_MESSAGE,
+  VIDEO_SAVE_ERROR_MESSAGE,
 } from './messages';
-import { reviewFormSchema } from './schema';
+import { reviewFormSchema, videoFormSchema } from './schema';
 
 import { toActionFailure } from '@/lib/actionFailure';
 import { getCurrentUserId } from '@/lib/currentUser';
@@ -25,7 +30,7 @@ import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
-import type { ReviewFormInput } from './schema';
+import type { ReviewFormInput, VideoFormInput } from './schema';
 
 const logger = getAppLogger(['app', 'scenarios']);
 
@@ -163,5 +168,69 @@ export const deleteReviewAction = async ({
   }
 
   revalidateReviewPages(scenarioId);
+  return ok(undefined);
+};
+
+type VideoTarget = {
+  scenarioId: string;
+  videoLinkId: string;
+};
+
+/**
+ * 操作した利用者のプレイ動画を登録する。
+ * ID は、保存を待たずに表示した行と同じものにするため、画面で採番する。
+ */
+export const createVideoAction = async (
+  { scenarioId, videoLinkId }: VideoTarget,
+  input: VideoFormInput,
+): Promise<Result<void, SaveFailure & { field?: 'videoUrl' }>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return err(viewer.error);
+  if (!isValidUlid(videoLinkId)) {
+    return err({ message: VIDEO_SAVE_ERROR_MESSAGE });
+  }
+  const parsed = videoFormSchema.safeParse(input);
+  if (!parsed.success) {
+    return err({
+      message: parsed.error.issues[0]?.message ?? VIDEO_SAVE_ERROR_MESSAGE,
+    });
+  }
+
+  const result = await createVideo({
+    ...parsed.data,
+    scenarioId,
+    videoLinkId,
+    createdById: viewer.data,
+  });
+  if (!result.success) {
+    const failure = toActionFailure(result.error, VIDEO_SAVE_ERROR_MESSAGE);
+    if (failure.message === VIDEO_ALREADY_REGISTERED_MESSAGE) {
+      return err({ ...failure, field: 'videoUrl' });
+    }
+    logger.error`動画を登録できませんでした: ${result.error}`;
+    return err(failure);
+  }
+
+  revalidatePath(`/scenarios/${scenarioId}`);
+  return ok(undefined);
+};
+
+/** 操作した利用者が登録したプレイ動画を削除する。 */
+export const deleteVideoAction = async ({
+  scenarioId,
+  videoLinkId,
+}: VideoTarget): Promise<Result<void, SaveFailure>> => {
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return err(viewer.error);
+
+  const result = await deleteVideo(videoLinkId, viewer.data);
+  if (!result.success || !result.data) {
+    logger.error`動画を削除できませんでした（videoLinkId: ${videoLinkId}）: ${result.success ? '対象の動画がありません' : result.error}`;
+    // 別の画面で削除済みなら、読み直した一覧から行が消える
+    if (result.success) revalidatePath(`/scenarios/${scenarioId}`);
+    return err({ message: VIDEO_DELETE_ERROR_MESSAGE });
+  }
+
+  revalidatePath(`/scenarios/${scenarioId}`);
   return ok(undefined);
 };
