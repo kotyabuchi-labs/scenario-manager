@@ -10385,23 +10385,6 @@
     {
       "file": ".storybook/tests/scenario-video-write.spec.ts",
       "titlePath": [
-        "動画を登録できたか分からないとき、「一覧を確かめる」でフォームを閉じ、入力を残したまま開き直せる"
-      ],
-      "project": "",
-      "repeatEachIndex": 0,
-      "expectedStatus": "passed",
-      "annotations": [],
-      "key": "[\"storybook\",\"\",\".storybook/tests/scenario-video-write.spec.ts\",[\"動画を登録できたか分からないとき、「一覧を確かめる」でフォームを閉じ、入力を残したまま開き直せる\"],0]",
-      "profile": "storybook",
-      "fingerprint": "462bf79bd8b705da597edf2667b34fb824b80d426837654c6d3d0cb26c48583b",
-      "serialGroup": null,
-      "caseId": "storybook-scenario-video-check-list",
-      "variant": "desktop-1920",
-      "binding": "main"
-    },
-    {
-      "file": ".storybook/tests/scenario-video-write.spec.ts",
-      "titlePath": [
         "自分が登録したプレイ動画を、確かめてから削除できる"
       ],
       "project": "",

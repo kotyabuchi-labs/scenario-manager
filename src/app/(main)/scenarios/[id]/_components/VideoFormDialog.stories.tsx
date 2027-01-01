@@ -24,8 +24,6 @@ const meta = {
     initialValues: { ...filled, videoUrl: '', title: '', spoiler: false },
     onSubmit: fn(),
     failure: null,
-    isSaveUnknown: false,
-    onCheckList: fn(),
     submitRef: { current: null },
     onExitComplete: fn(),
   },
@@ -64,8 +62,9 @@ export const SaveFailed: Story = {
 
 const unknown = {
   initialValues: filled,
-  failure: { message: '動画を登録できたか確認できませんでした' },
-  isSaveUnknown: true,
+  failure: {
+    message: 'サーバーに接続できず、動画を登録できたか確認できませんでした',
+  },
 };
 
 export const SaveUnknown: Story = {

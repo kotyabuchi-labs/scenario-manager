@@ -610,10 +610,10 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
             await openSeeds(fixture);
           const remove = () =>
             run('confirmed-player', () =>
-              deleteVideoAction({
-                scenarioId,
-                videoLinkId: ownVideo.video_link_id,
-              }),
+              deleteVideoAction(
+                { scenarioId, videoLinkId: ownVideo.video_link_id },
+                false,
+              ),
             );
           expect(await remove()).toEqual(SAVED);
           expect(await readVideos(scenarioId)).toEqual([keeperVideo]);
@@ -637,6 +637,71 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
           expect(result).toEqual(SAVED);
           completeIntegrationCheck(evidence, DELETE, 'persist');
           completeIntegrationCheck(evidence, DELETE, 'authorization');
+        },
+      );
+    },
+  );
+
+  test(
+    '同じ ID の登録を送り直しても1件のままで成功し、ほかの人の行の ID では、その行を変えない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'scenario-video-resend',
+          variant: 'confirmed-player',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withScenarioSearchIntegrationFixture(
+        context,
+        [{ role: 'operator', actor: 'confirmed-player' }],
+        SEEDS,
+        async (fixture, evidence) => {
+          const { scenarioId, sessionIdOf, keeperVideo, run, register } =
+            await openSeeds(fixture);
+          const before = await readVideos(scenarioId);
+          const input = {
+            videoUrl: watchUrl(createVideoId()),
+            title: '新しい動画',
+            spoiler: false,
+          };
+          const send = (videoLinkId: string) =>
+            run('confirmed-player', () =>
+              createVideoAction(
+                { scenarioId, videoLinkId },
+                { ...input, sessionId: sessionIdOf('PLで遊んだ卓') },
+              ),
+            );
+          expect(await send(keeperVideo.video_link_id)).toEqual({
+            success: false,
+            error: { message: '動画を登録できませんでした', isIdTaken: true },
+          });
+          expect(await readVideos(scenarioId)).toEqual(before);
+
+          const { result, videoLinkId } = await register(
+            'confirmed-player',
+            'PLで遊んだ卓',
+            input,
+          );
+          expect(result).toEqual(SAVED);
+          const saved = await readVideos(scenarioId);
+          expect(saved).toHaveLength(before.length + 1);
+          expect(await send(videoLinkId)).toEqual(SAVED);
+          expect(await readVideos(scenarioId)).toEqual(saved);
+
+          // 削除の送り直しは、もう無くても成功になる。
+          for (const isResend of [false, true]) {
+            expect(
+              await run('confirmed-player', () =>
+                deleteVideoAction({ scenarioId, videoLinkId }, isResend),
+              ),
+            ).toEqual(SAVED);
+          }
+          expect(await readVideos(scenarioId)).toEqual(before);
+          completeIntegrationCheck(evidence, CREATE, 'persist');
+          completeIntegrationCheck(evidence, DELETE, 'persist');
         },
       );
     },
@@ -669,7 +734,7 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
           ] as const) {
             expect(
               await run(kind, () =>
-                deleteVideoAction({ scenarioId, videoLinkId }),
+                deleteVideoAction({ scenarioId, videoLinkId }, false),
               ),
               kind,
             ).toEqual(DELETE_FAILED);
@@ -726,10 +791,10 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
           ).toEqual(LOGIN_REQUIRED);
           expect(
             await run('anonymous', () =>
-              deleteVideoAction({
-                scenarioId,
-                videoLinkId: ownVideo.video_link_id,
-              }),
+              deleteVideoAction(
+                { scenarioId, videoLinkId: ownVideo.video_link_id },
+                false,
+              ),
             ),
           ).toEqual(LOGIN_REQUIRED);
           const { client } = fixture.actors.anonymous;

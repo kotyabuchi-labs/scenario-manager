@@ -4500,6 +4500,66 @@
           "reference": ".claude/requirements/requirements-sessions-channel-delete.md の sessions.decision.channel-delete-remaining"
         }
       ]
+    },
+    {
+      "base": "a1a6a443bda45cf61bdc3581107224135dc06fdc",
+      "policy": [
+        {
+          "deltaId": "13d3ea5226add90b81c000dca0c357196bf380542c8bf25a104440d09a15f62d",
+          "reason": "「一覧を確かめる」のボタンを無くしたので、そのボタンの契約と確認も外した。置き換えの動きは、コンポーネントのテストと統合テストで確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md の scenarios.video.error.answer-lost"
+        },
+        {
+          "deltaId": "25ead93348f97171ed6afb1976ee75c9c78790af1ef1073212a4821082f674ee",
+          "reason": "「一覧を確かめる」のボタンを無くしたので、そのボタンの契約と確認も外した。置き換えの動きは、コンポーネントのテストと統合テストで確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md の scenarios.video.error.answer-lost"
+        },
+        {
+          "deltaId": "86ab2d8786067e2a997d79d73d8c5d11b891d3b4f60a17d6a641c60c298fe9a5",
+          "reason": "送り直しの削除では、行が既に無ければ成功にする期待を足した。1回目の削除の期待は変えていない",
+          "reference": ".claude/requirements/requirements-scenarios-video.md の scenarios.video.error.answer-lost"
+        },
+        {
+          "deltaId": "a396feefb2fe6c74a4508981c78ae836307e38ded5231b2e478a726e6d11c3d6",
+          "reason": "送り直しの削除では、行が既に無ければ成功にする期待を足した。1回目の削除の期待は変えていない",
+          "reference": ".claude/requirements/requirements-scenarios-review.md の scenarios.review.error.answer-lost"
+        },
+        {
+          "deltaId": "c8342c5c1630a519fc812791b08981c51d9fa6f8f89e1d952a0c3f59bcacf6ed",
+          "reason": "「一覧を確かめる」のボタンを無くしたので、そのボタンの契約と確認も外した。置き換えの動きは、コンポーネントのテストと統合テストで確かめる",
+          "reference": ".claude/requirements/requirements-scenarios-video.md の scenarios.video.error.answer-lost"
+        },
+        {
+          "deltaId": "b17ab9b87de89c408692126585940986e2859ac4af5b4ecfc1dfae7f4c3aa7d0",
+          "reason": "通信が途切れて結果が分からないときに、ページの再読み込みを頼む約束をやめ、アプリが裏で同じ操作を送り直して成否を決める約束（error.answer-lost と no-answer）に置き換えた",
+          "reference": ".claude/requirements/requirements-scenarios-review.md の scenarios.review.error.answer-lost"
+        },
+        {
+          "deltaId": "daf626ad55639f7da7b808bc7f1ca8bfbcaae2a1293fd63a856609eb83626fc5",
+          "reason": "通信が途切れて結果が分からないときに、ページの再読み込みを頼む約束をやめ、アプリが裏で同じ操作を送り直して成否を決める約束（error.answer-lost と no-answer）に置き換えた",
+          "reference": ".claude/requirements/requirements-scenarios-review.md の scenarios.review.error.answer-lost"
+        },
+        {
+          "deltaId": "2ee687616887957769930d6a2c0e2e0112131908344620f4e571bd3469dc89b9",
+          "reason": "通信が途切れて結果が分からないときに「一覧を確かめる」で確かめてもらう約束をやめ、アプリが裏で同じ操作を送り直して成否を決める約束（error.answer-lost と no-answer）に置き換えた",
+          "reference": ".claude/requirements/requirements-scenarios-video.md の scenarios.video.error.answer-lost"
+        },
+        {
+          "deltaId": "17d3c94e0e9767fc1b29689c55923f26d4e74deb29e715b2fdf0d409cfe46e7e",
+          "reason": "通信が途切れて結果が分からないときに「一覧を確かめる」で確かめてもらう約束をやめ、アプリが裏で同じ操作を送り直して成否を決める約束（error.answer-lost と no-answer）に置き換えた",
+          "reference": ".claude/requirements/requirements-scenarios-video.md の scenarios.video.error.answer-lost"
+        },
+        {
+          "deltaId": "00865d3b81eb29787afe477f22cf006f58bd8d6c39cfb40cabe6989001948149",
+          "reason": "通信が途切れて結果が分からないときに「一覧を確かめる」で確かめてもらう約束をやめ、アプリが裏で同じ操作を送り直して成否を決める約束（error.answer-lost と no-answer）に置き換えた",
+          "reference": ".claude/requirements/requirements-scenarios-video.md の scenarios.video.error.answer-lost"
+        },
+        {
+          "deltaId": "bafe6ccd086ff89aabe410062c43052583ae8e4eeeb0795b407982e8d52310d7",
+          "reason": "通信が途切れて結果が分からないときに「一覧を確かめる」で確かめてもらう約束をやめ、アプリが裏で同じ操作を送り直して成否を決める約束（error.answer-lost と no-answer）に置き換えた",
+          "reference": ".claude/requirements/requirements-scenarios-video.md の scenarios.video.error.answer-lost"
+        }
+      ]
     }
   ]
 }

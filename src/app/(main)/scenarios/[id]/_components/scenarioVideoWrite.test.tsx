@@ -20,17 +20,13 @@ import type { ComponentProps } from 'react';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { VideoLinkWithSession } from '../interface';
 
-const { refresh, push, useAuth } = vi.hoisted(() => ({
-  refresh: vi.fn(),
-  push: vi.fn(),
-  useAuth: vi.fn(),
-}));
+const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
 vi.mock('../actions');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
-  useRouter: () => ({ refresh, push }),
+  useRouter: () => ({ refresh: vi.fn() }),
 }));
 
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
@@ -44,8 +40,10 @@ const VIEWER = {
 };
 const SCENARIO_ID = 'scenario';
 const SAVE_ERROR = '動画を登録できませんでした';
-const SAVE_UNKNOWN = '動画を登録できたか確認できませんでした';
-const CHECK_LIST = '一覧を確かめる';
+const SAVE_UNKNOWN =
+  'サーバーに接続できず、動画を登録できたか確認できませんでした';
+const DELETE_UNKNOWN =
+  'サーバーに接続できず、動画を削除できたか確認できませんでした';
 const DUPLICATED = 'この動画は既に登録されています';
 const URL_INVALID = 'YouTube かニコニコ動画の、動画の URL を入力してください';
 const VIEWER_FAILURES: SaveFailure[] = [
@@ -103,13 +101,6 @@ const open = (props: Partial<Props> = {}) => {
   return {
     user: userEvent.setup(),
     unmount: view.unmount,
-    /** 画面の全体に出る知らせだけを残して、別の画面へ移る。 */
-    leave: () =>
-      view.rerender(
-        <JotaiProvider>
-          <SystemMessage />
-        </JotaiProvider>,
-      ),
     /** revalidatePath で読み直した一覧を渡す。 */
     reload: (videos: VideoLinkWithSession[]) => view.rerender(ui({ videos })),
   };
@@ -127,7 +118,18 @@ const hold = <Args extends unknown[]>(
     fail: (
       error: SaveResult extends Result<void, infer Failure> ? Failure : never,
     ) => act(async () => response.resolve(err(error))),
-    disconnect: () => act(async () => response.reject(new Error('network'))),
+    /** 裏で送り直しても、応答を受け取れない */
+    disconnect: () =>
+      act(async () => {
+        vi.mocked(action).mockRejectedValue(new Error('network'));
+        response.reject(new Error('network'));
+      }),
+    /** 応答は受け取れなかったが、裏で送り直したら結果が届く */
+    answerOnResend: (result: SaveResult) =>
+      act(async () => {
+        vi.mocked(action).mockResolvedValueOnce(result);
+        response.reject(new Error('network'));
+      }),
   };
 };
 
@@ -189,8 +191,6 @@ beforeEach(() => {
   // __mocks__ の関数は Storybook のもので、vi.clearAllMocks では消えない。
   vi.mocked(createVideoAction).mockReset();
   vi.mocked(deleteVideoAction).mockReset();
-  refresh.mockReset();
-  push.mockReset();
   localStorage.clear();
   sessionStorage.clear();
   useAuth.mockReturnValue({ user: VIEWER });
@@ -386,7 +386,7 @@ describe('プレイ動画の登録', () => {
       meta: {
         criteria: [
           'scenarios.video.error.register-failed-plain',
-          'scenarios.video.error.register-unconfirmed',
+          'scenarios.video.error.register-no-answer',
           'scenarios.video.a11y.form-errors',
         ],
         commonEvidence: ['video-submit-failed'],
@@ -409,60 +409,83 @@ describe('プレイ動画の登録', () => {
         const alert = await within(await form()).findByRole('alert');
         expect(within(alert).getByText(message)).toBeVisible();
         expect(alert).not.toHaveTextContent('network');
-        expect(
-          within(alert).queryAllByRole('button', { name: CHECK_LIST }),
-        ).toHaveLength(isNil(answer) ? 1 : 0);
         await waitFor(() => expect(titles()).toEqual(['人の動画']));
       }
       const retried = hold(createVideoAction);
       await press(user, '登録する');
       await closed();
-      expect(createVideoAction).toHaveBeenCalledTimes(3);
+      // 応答を受け取れなかった1回は、裏で2回送り直している
+      expect(createVideoAction).toHaveBeenCalledTimes(5);
       await retried.succeed();
     },
   );
 
   it(
-    '登録できたか分からないとき「一覧を確かめる」で読み直し、一覧に無ければ入力を残し、あれば残さない',
-    {
-      meta: {
-        criteria: ['scenarios.video.error.register-check-list'],
-        commonEvidence: ['video-check-list'],
-      },
-    },
+    '登録の応答が途切れても裏で送り直し、届いた応答のとおりに表示する',
+    { meta: { criteria: ['scenarios.video.error.answer-lost#register'] } },
     async () => {
-      const { user, reload } = open();
-      const response = hold(createVideoAction);
+      const { user } = open();
+      const first = hold(createVideoAction);
       await fill(user);
       await press(user, '登録する');
-      await response.disconnect();
+      await first.answerOnResend(err({ message: SAVE_ERROR }));
       await expectFilled();
-      await press(user, CHECK_LIST);
+      expect(within(await form()).getByRole('alert')).toHaveTextContent(
+        SAVE_ERROR,
+      );
+
+      const second = hold(createVideoAction);
+      await press(user, '登録する');
+      await second.answerOnResend(ok(undefined));
       await closed();
-      expect(refresh).toHaveBeenCalledOnce();
-      await waitFor(() => expect(registerButton()).toHaveFocus());
-
-      // 一覧に無ければ、キャンセルしても開き直すたびに入力が残っている
-      for (let count = 0; count < 2; count++) {
-        await press(user, '動画を登録');
-        await expectFilled();
-        expect(within(await form()).queryByRole('alert')).toBeNull();
-        await press(user, 'キャンセル');
-        await closed();
-      }
-
-      reload([
-        { ...own, videoUrl: 'https://www.youtube.com/watch?v=8fKq2LmZx4A' },
-        other,
-      ]);
-      // 登録できていたと分かったら、あとで一覧から消えても入力は戻らない
-      reload([other]);
-      await press(user, '動画を登録');
-      await form();
-      expect(urlField()).toHaveValue('');
-      expect(titleField()).toHaveValue('');
+      expect(screen.queryByText(/できませんでした/)).toBeNull();
+      expect(createVideoAction).toHaveBeenCalledTimes(4);
     },
   );
+
+  it('同じ内容は同じ ID で送り直し、内容を変えたら新しい ID にする', async () => {
+    const { user } = open();
+    const first = hold(createVideoAction);
+    await fill(user);
+    await press(user, '登録する');
+    await first.disconnect();
+    await expectFilled();
+
+    // 閉じて開き直しても、送った内容が残る
+    await user.keyboard('{Escape}');
+    await closed();
+    await press(user, '動画を登録');
+    await expectFilled();
+    vi.mocked(createVideoAction).mockResolvedValue(
+      err({ message: SAVE_ERROR }),
+    );
+    await press(user, '登録する');
+    await expectFilled();
+    await user.type(titleField(), '2');
+    await press(user, '登録する');
+    await within(await form()).findByRole('alert');
+    const ids = vi
+      .mocked(createVideoAction)
+      .mock.calls.map(([{ videoLinkId }]) => videoLinkId);
+    expect(ids).toHaveLength(5);
+    expect(new Set(ids.slice(0, 4)).size).toBe(1);
+    expect(ids[4]).not.toBe(ids[0]);
+  });
+
+  it('ID がほかの動画と重なったら、新しい ID で1回やり直し、何も知らせない', async () => {
+    const { user } = open();
+    vi.mocked(createVideoAction)
+      .mockResolvedValueOnce(err({ message: SAVE_ERROR, isIdTaken: true }))
+      .mockResolvedValue(ok(undefined));
+    await fill(user);
+    await press(user, '登録する');
+    await closed();
+    await waitFor(() => expect(createVideoAction).toHaveBeenCalledTimes(2));
+    const [first, second] = vi.mocked(createVideoAction).mock.calls;
+    expect(second?.[0].videoLinkId).not.toBe(first?.[0].videoLinkId);
+    expect(second?.[1]).toEqual(first?.[1]);
+    expect(screen.queryByText(/できませんでした/)).toBeNull();
+  });
 
   it(
     'タイトルの欄に、入力した文字数と上限を出す',
@@ -687,10 +710,10 @@ describe('自分のプレイ動画の削除', () => {
         );
         reload(rest);
         await response.succeed();
-        expect(deleteVideoAction).toHaveBeenCalledExactlyOnceWith({
-          scenarioId: SCENARIO_ID,
-          videoLinkId: 'v-own',
-        });
+        expect(deleteVideoAction).toHaveBeenCalledExactlyOnceWith(
+          { scenarioId: SCENARIO_ID, videoLinkId: 'v-own' },
+          false,
+        );
         expect(titles()).toEqual(remaining);
         unmount();
       }
@@ -703,7 +726,7 @@ describe('自分のプレイ動画の削除', () => {
       meta: {
         criteria: [
           'scenarios.video.error.delete-failed',
-          'scenarios.video.error.delete-unconfirmed',
+          'scenarios.video.error.delete-no-answer',
         ],
         commonEvidence: ['video-delete-failed'],
       },
@@ -715,7 +738,7 @@ describe('自分のプレイ動画の削除', () => {
           '動画を削除できませんでした',
           { message: '動画を削除できませんでした' },
         ],
-        ['動画を削除できたか確認できませんでした', null],
+        [DELETE_UNKNOWN, null],
       ] as const) {
         const response = hold(deleteVideoAction);
         const dialog = await confirmDelete(user);
@@ -724,9 +747,6 @@ describe('自分のプレイ動画の削除', () => {
         await (isNil(answer) ? response.disconnect() : response.fail(answer));
         const notice = await screen.findByText(message);
         expect(notice).toBeVisible();
-        expect(
-          screen.queryAllByRole('button', { name: CHECK_LIST }),
-        ).toHaveLength(isNil(answer) ? 1 : 0);
         expect(notice.closest('[aria-live="polite"]')).not.toBeNull();
         await waitFor(() =>
           expect(titles()).toEqual(['人の動画', '自分の動画', '古い動画']),
@@ -736,38 +756,42 @@ describe('自分のプレイ動画の削除', () => {
   );
 
   it(
-    '削除できたか分からないとき「一覧を確かめる」で読み直し、知らせを消して見出しへフォーカスを移す',
-    { meta: { criteria: ['scenarios.video.error.delete-check-list'] } },
+    '削除の応答が途切れたら送り直しと伝えて裏で送り、分からないままなら、次の削除も送り直しとして送る',
+    { meta: { criteria: ['scenarios.video.error.answer-lost#delete'] } },
     async () => {
+      const target = { scenarioId: SCENARIO_ID, videoLinkId: 'v-own' };
+      const pressDelete = async (user: User) => {
+        const dialog = await confirmDelete(user);
+        await user.click(dialog.getByRole('button', { name: '一覧から削除' }));
+      };
+      const { user: another, unmount } = open({ videos: [own] });
+      const confirmed = hold(deleteVideoAction);
+      await pressDelete(another);
+      await confirmed.answerOnResend(ok(undefined));
+      await waitFor(() => expect(deleteVideoAction).toHaveBeenCalledTimes(2));
+      expect(screen.queryByText(/できませんでした/)).toBeNull();
+      unmount();
+      vi.mocked(deleteVideoAction).mockReset();
+
       const { user } = open({ videos: [own] });
-      const response = hold(deleteVideoAction);
-      const dialog = await confirmDelete(user);
-      await user.click(dialog.getByRole('button', { name: '一覧から削除' }));
-      await response.disconnect();
-      await press(user, CHECK_LIST);
-      expect(refresh).toHaveBeenCalledOnce();
-      expect(
-        screen.queryByText('動画を削除できたか確認できませんでした'),
-      ).toBeNull();
-      expect(screen.getByRole('heading', { name: 'プレイ動画' })).toHaveFocus();
+      const first = hold(deleteVideoAction);
+      await pressDelete(user);
+      await first.disconnect();
+      await screen.findByText(DELETE_UNKNOWN);
+      await waitFor(() => expect(titles()).toEqual(['自分の動画']));
+      expect(vi.mocked(deleteVideoAction).mock.calls).toEqual([
+        [target, false],
+        [target, true],
+        [target, true],
+      ]);
+
+      const second = hold(deleteVideoAction);
+      await pressDelete(user);
+      await second.succeed();
+      expect(deleteVideoAction).toHaveBeenLastCalledWith(target, true);
+      expect(screen.queryByText(DELETE_UNKNOWN)).toBeNull();
     },
   );
-
-  it('別の画面へ移ったあとに「一覧を確かめる」を押すと、知らせを消して一覧のある画面へ戻る', async () => {
-    const { user, leave } = open({ videos: [own] });
-    const response = hold(deleteVideoAction);
-    const dialog = await confirmDelete(user);
-    await user.click(dialog.getByRole('button', { name: '一覧から削除' }));
-    await response.disconnect();
-    await screen.findByRole('button', { name: CHECK_LIST });
-    leave();
-    await press(user, CHECK_LIST);
-    expect(push).toHaveBeenCalledWith(`/scenarios/${SCENARIO_ID}`);
-    expect(refresh).not.toHaveBeenCalled();
-    expect(
-      screen.queryByText('動画を削除できたか確認できませんでした'),
-    ).toBeNull();
-  });
 
   it(
     '利用者を確認できない障害と未登録では、理由を続けて知らせる',

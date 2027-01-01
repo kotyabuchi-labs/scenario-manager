@@ -12,6 +12,10 @@ export type SaveFailure = CurrentUserFailure | ActionFailure;
 export const saveFailureMessage = (summary: string, failure: SaveFailure) =>
   'reason' in failure ? `${summary}。${failure.message}` : summary;
 
+/** 応答が途切れ、裏で送り直しても、できたかどうかが分からないままのときの文。action は「レビューを保存」の形。 */
+export const unconfirmedMessage = (action: string) =>
+  `サーバーに接続できず、${action}できたか確認できませんでした`;
+
 /** 送ったあとに通信が途切れ、保存できたかどうかが分からないときの文。 */
 export const UNKNOWN_SAVE_OUTCOME =
   '結果を確認できませんでした。ページを再読み込みして確かめてください';

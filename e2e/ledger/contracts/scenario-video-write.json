@@ -131,7 +131,7 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "本人が登録した動画だけが消え、ほかの動画は変わらない。詳細を開き直しても出ず、/scenarios/<id> を再検証する。もう無い動画の削除は失敗を返す。",
+        "expectation": "本人が登録した動画だけが消え、ほかの動画は変わらない。詳細を開き直しても出ず、/scenarios/<id> を再検証する。もう無い動画の削除は失敗を返し、応答が届かずに送り直した削除なら成功を返す。",
         "basis": [
           ".claude/requirements/requirements-scenarios-video.md",
           "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",

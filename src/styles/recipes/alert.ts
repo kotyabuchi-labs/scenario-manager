@@ -68,13 +68,6 @@ export const alert = defineSlotRecipe({
       warning: {},
       danger: {},
     },
-    // 文の下にボタンがあるときは、印と閉じるボタンを文の行にそろえる
-    hasNextStep: {
-      true: {
-        root: { alignItems: 'flex-start' },
-        content: { alignItems: 'flex-start', gap: '2' },
-      },
-    },
     hasAction: {
       true: {
         root: {
