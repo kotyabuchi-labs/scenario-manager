@@ -43,10 +43,10 @@ export const fetchUserDiscordId = async (
   userId: string,
 ): Promise<Result<string | null>> => {
   const user = await toSingle(
-    toResult<ChannelUserRow>(
+    toResult<Pick<ChannelUserRow, 'discord_account_id'>>(
       createBotDbClient(env)
         .from('users')
-        .select('user_id, discord_account_id')
+        .select('discord_account_id')
         .eq('user_id', userId)
         .limit(1),
     ),
@@ -108,16 +108,17 @@ export const fetchRequester = (
   );
 
 /** 作成するセッションと、確定した日程（日程の調整中なら前回の日程が残ることがある） */
-type CreationSessionRow = ChannelSessionRow & {
-  game_schedule_time_blocks: { start_at: string }[];
-  /** セッションに選ばれている構成。標準なら null */
-  session_channel_templates:
-    | (Pick<
-        Tables['session_channel_templates']['Row'],
-        'preset_id' | 'template_id'
-      > & { discord_channel_templates: TemplateRow | null })
-    | null;
-};
+type CreationSessionRow = ChannelSessionRow &
+  Pick<Tables['game_sessions']['Row'], 'schedule_date'> & {
+    game_schedule_time_blocks: { start_at: string }[];
+    /** セッションに選ばれている構成。標準なら null */
+    session_channel_templates:
+      | (Pick<
+          Tables['session_channel_templates']['Row'],
+          'preset_id' | 'template_id'
+        > & { discord_channel_templates: TemplateRow | null })
+      | null;
+  };
 
 /** チャンネル作成に必要なセッション情報 */
 export const fetchCreationSession = (env: DiscordBotEnv, sessionId: string) =>
@@ -126,7 +127,7 @@ export const fetchCreationSession = (env: DiscordBotEnv, sessionId: string) =>
       createBotDbClient(env)
         .from('game_sessions')
         .select(
-          `${SESSION_COLUMNS}, game_schedule_time_blocks(start_at), session_channel_templates(preset_id, template_id, discord_channel_templates(name, channels))`,
+          `${SESSION_COLUMNS}, schedule_date, game_schedule_time_blocks(start_at), session_channel_templates(preset_id, template_id, discord_channel_templates(name, channels))`,
         )
         .eq('game_session_id', sessionId)
         .limit(1),
@@ -146,12 +147,12 @@ export const fetchConfirmedMembers = (env: DiscordBotEnv, sessionId: string) =>
       .limit(MAX_DETAIL_ROWS),
   );
 
-/** ユーザーの Discord ID。上限件数に達したら欠落の恐れがあるため失敗にする */
+/** ユーザーの Discord ID と表示名。上限件数に達したら欠落の恐れがあるため失敗にする */
 export const fetchDiscordIds = (env: DiscordBotEnv, userIds: string[]) =>
   toCompleteResult<ChannelUserRow>(
     createBotDbClient(env)
       .from('users')
-      .select('user_id, discord_account_id')
+      .select('user_id, discord_account_id, nickname')
       .in('user_id', userIds)
       .limit(MAX_DETAIL_ROWS),
   );

@@ -1,16 +1,8 @@
-import {
-  type APIInteraction,
-  ApplicationCommandOptionType,
-  ApplicationCommandType,
-  InteractionType,
-} from 'discord-api-types/v10';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SUBREQUEST_LIMIT } from '../../__tests__/fakeBotWorld';
-import { routeInteraction } from '../../interactions';
+import { pressButton, runChannelsCommand } from './commandInteraction';
 import { LARGEST_TEMPLATE } from './largestTemplate';
-
-import { waitUntil } from 'cloudflare:workers';
 
 import type { DiscordBotEnv } from '../../env';
 
@@ -43,6 +35,8 @@ type Handler = (call: Call) => Response | null;
 
 let calls: Call[];
 let replies: string[];
+/** 最後の返信。ボタンを含む */
+let lastReply: unknown;
 let createdNames: string[];
 /** セッションに選ばれている構成。標準なら null */
 let sessionTemplate: unknown;
@@ -107,6 +101,7 @@ const respondDb = (
 
 const respondDiscord = ({ method, url, body }: Call): Response => {
   if (method === 'PATCH') {
+    lastReply = JSON.parse(body);
     replies.push(JSON.parse(body).content);
     return Response.json({});
   }
@@ -120,7 +115,10 @@ const respondDiscord = ({ method, url, body }: Call): Response => {
     : Response.json({ id: GUILD, name: '鯖', owner_id: GM_DISCORD, roles: [] });
 };
 
-/** 外部への呼び出しを数えながら /channels を実行する。handler が返した応答は、ふつうの応答の代わりになる */
+/**
+ * /channels を実行し、確認が返ったら「このまま作成」を押す。処理ごとの、外部を呼んだ回数を返す。
+ * handler が返した応答は、ふつうの応答の代わりになる
+ */
 const run = async (
   template: string | undefined,
   templateChannels: unknown,
@@ -144,26 +142,13 @@ const run = async (
       );
     },
   );
-  await routeInteraction(
-    {
-      type: InteractionType.ApplicationCommand,
-      token: 'token-1',
-      guild_id: GUILD,
-      member: { user: { id: GM_DISCORD }, permissions: '16' },
-      data: {
-        name: 'channels',
-        type: ApplicationCommandType.ChatInput,
-        options: Object.entries({ session: SESSION, template }).flatMap(
-          ([name, value]) =>
-            value === undefined
-              ? []
-              : [{ name, type: ApplicationCommandOptionType.String, value }],
-        ),
-      },
-    } as unknown as APIInteraction,
-    env,
-  );
-  await vi.mocked(waitUntil).mock.lastCall?.[0];
+  const invoker = { guildId: GUILD, discordUserId: GM_DISCORD };
+  await runChannelsCommand(env, invoker, { session: SESSION, template });
+  const commandCalls = calls.length;
+  if (!replies.at(-1)?.endsWith('作成しますか？**')) return [commandCalls];
+  replies.pop();
+  await pressButton(env, invoker, lastReply, 'このまま作成');
+  return [commandCalls, calls.length - commandCalls];
 };
 
 beforeEach(() => {
@@ -181,42 +166,46 @@ describe('/channels での作成', () => {
     '25個のチャンネルと12人の参加者でも、作成と返信が外部への呼び出しの上限に収まる',
     { meta: { criteria: ['discord.channels.limit.max-size'] } },
     async () => {
-      await run(TEMPLATE, LARGEST_TEMPLATE);
+      const counts = await run(TEMPLATE, LARGEST_TEMPLATE);
       // カテゴリと25個のチャンネル
       expect(createdNames).toHaveLength(26);
       expect(replies).toEqual([
         expect.stringContaining('チャンネルを作成しました'),
       ]);
-      expect(calls.length).toBeLessThanOrEqual(SUBREQUEST_LIMIT);
+      expect(Math.max(...counts)).toBeLessThanOrEqual(SUBREQUEST_LIMIT);
     },
   );
 
   it('古い記録を取り直して作り、最後の記録に失敗しても、片付けの記録と返信まで上限に収まる', async () => {
-    await run(TEMPLATE, LARGEST_TEMPLATE, ({ method, url, body }) => {
-      if (method === 'PATCH' && body.includes('"is_ready":true')) {
-        return Response.json({ message: 'down' }, { status: 500 });
-      }
-      if (!url.pathname.endsWith('/session_discord_channels')) return null;
-      if (method === 'POST') {
-        return Response.json({ code: '23505', message: '' }, { status: 409 });
-      }
-      return method === 'GET'
-        ? Response.json([
-            {
-              session_id: SESSION,
-              is_ready: false,
-              created_at: '2026-12-01T00:00:00Z',
-              category_id: null,
-              category_name: null,
-            },
-          ])
-        : null;
-    });
+    const counts = await run(
+      TEMPLATE,
+      LARGEST_TEMPLATE,
+      ({ method, url, body }) => {
+        if (method === 'PATCH' && body.includes('"is_ready":true')) {
+          return Response.json({ message: 'down' }, { status: 500 });
+        }
+        if (!url.pathname.endsWith('/session_discord_channels')) return null;
+        if (method === 'POST') {
+          return Response.json({ code: '23505', message: '' }, { status: 409 });
+        }
+        return method === 'GET'
+          ? Response.json([
+              {
+                session_id: SESSION,
+                is_ready: false,
+                created_at: '2026-12-01T00:00:00Z',
+                category_id: null,
+                category_name: null,
+              },
+            ])
+          : null;
+      },
+    );
     expect(createdNames).toHaveLength(26);
     expect(replies).toEqual([
       expect.stringContaining('チャンネルを作成できませんでした'),
     ]);
-    expect(calls.length).toBeLessThanOrEqual(SUBREQUEST_LIMIT);
+    expect(Math.max(...counts)).toBeLessThanOrEqual(SUBREQUEST_LIMIT);
   });
 
   it('テンプレートを選ばず、セッションの構成も選ばれていなければ、標準の構成で作る', async () => {

@@ -142,8 +142,8 @@ beforeEach(() => {
   vi.mocked(fetchScheduleStartsOf).mockResolvedValue(ok(new Map()));
   vi.mocked(fetchDiscordIds).mockResolvedValue(
     ok([
-      { user_id: GM, discord_account_id: GM_DISCORD },
-      { user_id: PL, discord_account_id: PL_DISCORD },
+      { user_id: GM, discord_account_id: GM_DISCORD, nickname: 'GM' },
+      { user_id: PL, discord_account_id: PL_DISCORD, nickname: 'PL' },
     ]),
   );
   vi.mocked(updateRecord).mockResolvedValue(ok(undefined));
@@ -262,9 +262,13 @@ describe('runChannelMaintenance: 同期', () => {
     );
     vi.mocked(fetchDiscordIds).mockResolvedValue(
       ok([
-        { user_id: GM, discord_account_id: GM_DISCORD },
-        { user_id: PL, discord_account_id: PL_DISCORD },
-        { user_id: spectator, discord_account_id: spectatorDiscord },
+        { user_id: GM, discord_account_id: GM_DISCORD, nickname: 'GM' },
+        { user_id: PL, discord_account_id: PL_DISCORD, nickname: 'PL' },
+        {
+          user_id: spectator,
+          discord_account_id: spectatorDiscord,
+          nickname: 'spectator',
+        },
       ]),
     );
     vi.mocked(grantMemberPermission).mockImplementation(
@@ -887,8 +891,16 @@ describe('runChannelMaintenance: 1回に収まらない量', () => {
     vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(ok(memberRows));
     vi.mocked(fetchDiscordIds).mockResolvedValue(
       ok([
-        { user_id: NEXT_GM, discord_account_id: NEXT_GM_DISCORD },
-        ...members.map((id) => ({ user_id: id, discord_account_id: id })),
+        {
+          user_id: NEXT_GM,
+          discord_account_id: NEXT_GM_DISCORD,
+          nickname: 'NEXT_GM',
+        },
+        ...members.map((id) => ({
+          user_id: id,
+          discord_account_id: id,
+          nickname: 'id',
+        })),
       ]),
     );
   });

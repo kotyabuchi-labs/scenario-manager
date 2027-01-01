@@ -1,15 +1,20 @@
 import {
   type APIApplicationCommandInteractionDataOption,
+  type APIButtonComponent,
   type APIInteraction,
   type APIInteractionResponse,
+  type APIMessageTopLevelComponent,
   ApplicationCommandOptionType,
+  ComponentType,
   InteractionResponseType,
 } from 'discord-api-types/v10';
 import { isNil } from 'ramda';
 
-import { truncate } from '../notifications/format';
+import { editOriginalResponse } from '../discordApi';
+import { toJstShortDate, truncate } from '../notifications/format';
 import { fetchAppUserIdByDiscordId } from './channelsRepository';
 
+import { parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 
 import type { Result } from '@/types/result';
@@ -79,3 +84,48 @@ export const findSessionChoices = async <Session extends SessionChoiceRow>(
     value: s.game_session_id,
   }));
 };
+
+/** セッション名に続ける日程。同じ名前のセッションを取り違えないように付ける */
+export const scheduleSuffix = (scheduleDate: string | null) =>
+  isNil(scheduleDate)
+    ? '（日程未定）'
+    : `（${toJstShortDate(parseTimestamp(scheduleDate), new Date())}）`;
+
+export type Reply = {
+  content: string;
+  components?: APIMessageTopLevelComponent[];
+};
+
+export const buttonRow = (
+  ...components: APIButtonComponent[]
+): APIMessageTopLevelComponent => ({
+  type: ComponentType.ActionRow,
+  components,
+});
+
+/** 返信を書き換える。できなくても、利用者には前の返信が残る */
+export const editReply = async (
+  env: DiscordBotEnv,
+  interactionToken: string,
+  // 渡さないと、前の返信のボタンが残る
+  { content, components = [] }: Reply,
+): Promise<void> => {
+  const edited = await editOriginalResponse(
+    env,
+    interactionToken,
+    content,
+    components,
+  );
+  if (!edited.success) {
+    logger.error`コマンドの返信の書き換えに失敗: ${edited.error}`;
+  }
+};
+
+/** ボタンを押した返信を書き換える。渡さなければ、ボタンは消える */
+export const updateReply = ({
+  content,
+  components = [],
+}: Reply): APIInteractionResponse => ({
+  type: InteractionResponseType.UpdateMessage,
+  data: { content, components },
+});

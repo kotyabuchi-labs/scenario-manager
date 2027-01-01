@@ -108,7 +108,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
   statement: PLの数だけ作るチャンネルは、確定したプレイヤーと空いている席の合計（8を超えるか制限なしなら8）だけ、名前の後ろに1からの番号を付けて作られる
 - id: discord.channels.missing.confirm
   kind: behavior
-  status: planned
+  status: active
   statement: 確定した参加者と主催者の中に、実行したサーバーに参加していない人かDiscordを連携していない人がいるときに「/channels」を実行すると、チャンネルは作られず、セッションの名前と日程、その人たちの名前、作るかどうかを選ぶボタンが、実行した人にだけ表示される
   conditions:
     - id: not-in-server
@@ -117,16 +117,29 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
       expectation: Discordを連携していない人の名前が「Discord未連携」として表示される
 - id: discord.channels.missing.all-present
   kind: behavior
-  status: planned
-  statement: 確定した参加者と主催者の全員がDiscordを連携し、実行したサーバーに参加しているときに「/channels」を実行すると、確認を挟まずにチャンネルが作られる
+  status: active
+  statement: 確定した参加者と主催者の全員がDiscordを連携し、実行したサーバーに参加していて、参加の確認とチャンネルの作成が1回の処理に収まるときに「/channels」を実行すると、確認を挟まずにチャンネルが作られる
+- id: discord.channels.missing.too-many
+  kind: behavior
+  status: active
+  statement: 全員が入れるが、参加者とチャンネルが多くて参加の確認と作成が1回の処理に収まらないときに「/channels」を実行すると、セッションの名前と日程と、作るかどうかを選ぶボタンが表示され、「このまま作成」を押すと作られる。作る処理で参加を確かめきれなかった人の名前は、結果の返信に「このあと確認」として表示される
 - id: discord.channels.missing.proceed
   kind: behavior
-  status: planned
-  statement: 確認で「このまま作成」を押すと、実行したときに選んだテンプレートでチャンネルが作られ、作った時点でまだ入れない人の名前が結果の返信に表示される
+  status: active
+  statement: 確認で「このまま作成」を押すと、実行したときに選んだテンプレート（選ばなかったときは、セッションに選ばれている構成）でチャンネルが作られ、作った時点でまだ入れない人の名前が結果の返信に表示される
 - id: discord.channels.missing.cancel
   kind: behavior
-  status: planned
+  status: active
   statement: 確認で「キャンセル」を押すと、チャンネルは作られず、作成しなかったことが表示される
+- id: discord.channels.missing.joined-later
+  kind: behavior
+  status: active
+  statement: チャンネルを作ったあとに、入れなかった人がサーバーに参加するかDiscordを連携すると、定期の処理のあと、その人は役割とPC番号に応じたチャンネルに入れるようになる
+  conditions:
+    - id: joined
+      expectation: サーバーに参加していなかった人が参加すると、次の定期の処理で権限が付く
+    - id: linked
+      expectation: Discordを連携していなかった人が連携すると、次の定期の処理で権限が付く
 ```
 
 ## 6. 業務ルールと不変条件
@@ -156,15 +169,6 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
   kind: invariant
   status: active
   statement: 25個のチャンネルがあるセッションで GM が交代しても、1回の処理に収まらない分は次の処理が続きから行い、すべてのチャンネルの権限がそろう
-- id: discord.channels.missing.joined-later
-  kind: invariant
-  status: planned
-  statement: チャンネルを作ったあとに、入れなかった人がサーバーに参加するかDiscordを連携すると、定期の処理のあと、その人は役割とPC番号に応じたチャンネルに入れるようになる
-  conditions:
-    - id: joined
-      expectation: サーバーに参加していなかった人が参加すると、次の定期の処理で権限が付く
-    - id: linked
-      expectation: Discordを連携していなかった人が連携すると、次の定期の処理で権限が付く
 - id: discord.channels.delete.converges
   kind: invariant
   status: active
@@ -198,7 +202,7 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
   statement: 選んだテンプレートを読み込めずに作成できなかったとき、標準の構成で代わりに作らず、チャンネルを作成できなかったことを知らせる返信が届く
 - id: discord.channels.missing.check-failed
   kind: behavior
-  status: planned
+  status: active
   statement: サーバーに参加しているかを確かめられなかったとき、チャンネルは作られず、作成されていないことを知らせる返信が届く
 ```
 
@@ -222,6 +226,10 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
   status: accepted
   decision: 入れない人がいるときは作る前に名前を示して確認し、そのまま作ることもできるようにする。サーバー未参加とDiscord未連携を同じ確認で扱う
   reason: 作ったあとで人数だけを知らせる形では、誰を招待すればよいか分からない（ユーザーの要望 2027-01-01）。あとから参加・連携すれば定期の処理で権限が付くので、そろうまで作れなくする必要は無い
+- id: discord.decision.channels-missing-two-steps
+  status: accepted
+  decision: 参加の確認と作成が外部への呼び出しの上限（1回50回）に収まらないときは、確認だけをして、作成はボタンを押したときの処理で行う。作る処理で確かめきれない人は、サーバー未参加とは書かずに分けて示し、権限は定期の処理で付ける
+  reason: 参加の確認は1人1回の呼び出しが要り、25個のチャンネルを作る処理では8人までしか確かめられない。確かめていない人を未参加と書くと、参加している人を招待し直すことになる
 - id: discord.decision.channels-number-map
   status: accepted
   decision: 番号と PL の対応をセッションに1つだけ作り、すべてのチャンネルがそれを見る

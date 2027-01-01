@@ -1,9 +1,3 @@
-import {
-  type APIInteraction,
-  ApplicationCommandOptionType,
-  ApplicationCommandType,
-  InteractionType,
-} from 'discord-api-types/v10';
 import { isNil } from 'ramda';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,10 +8,8 @@ import {
   SUBREQUEST_LIMIT,
 } from '../../__tests__/fakeBotWorld';
 import { slotsOf, storedChannel } from '../../channels/__tests__/storedChannel';
-import { routeInteraction } from '../../interactions';
+import { runChannelsCommand } from './commandInteraction';
 import { LARGEST_TEMPLATE } from './largestTemplate';
-
-import { waitUntil } from 'cloudflare:workers';
 
 vi.mock('cloudflare:workers', () => ({ waitUntil: vi.fn() }));
 // 絞り込みの条件まで確かめるため、本物のクライアントを使う。通信は偽の世界がすべて受ける
@@ -30,7 +22,8 @@ const TEMPLATE = '01J00000000000000000000003';
 const GUILD = '100000000000000001';
 const OLD_GUILD = '100000000000000002';
 const GM_DISCORD = '300000000000000099';
-const PLAYERS = Array.from({ length: 12 }, (_, index) => ({
+/** 25個の作成と同じ処理で、参加を確かめられる人数 */
+const PLAYERS = Array.from({ length: 8 }, (_, index) => ({
   user_id: `01J000000000000000000001${String(index).padStart(2, '0')}`,
   discord_account_id: `3000000000000000${String(index).padStart(2, '0')}`,
 }));
@@ -83,11 +76,11 @@ const install = (
           session_channel_templates: null,
         },
       ],
-      session_participants: PLAYERS.map(({ user_id }, index) => ({
+      session_participants: PLAYERS.map(({ user_id }) => ({
         session_id: SESSION,
         user_id,
         participant_status: 'CONFIRMED',
-        participant_type: index < 8 ? 'PLAYER' : 'SPECTATOR',
+        participant_type: 'PLAYER',
         approved_at: '2026-12-01T00:00:00Z',
         created_at: '2026-12-01T00:00:00Z',
         session_player_slots: null,
@@ -111,29 +104,12 @@ const install = (
     },
   });
 
-const runChannels = async () => {
-  await routeInteraction(
-    {
-      type: InteractionType.ApplicationCommand,
-      token: 'token-1',
-      guild_id: GUILD,
-      member: { user: { id: GM_DISCORD }, permissions: '16' },
-      data: {
-        name: 'channels',
-        type: ApplicationCommandType.ChatInput,
-        options: [
-          { name: 'session', value: SESSION },
-          { name: 'template', value: TEMPLATE },
-        ].map((option) => ({
-          ...option,
-          type: ApplicationCommandOptionType.String,
-        })),
-      },
-    } as unknown as APIInteraction,
+const runChannels = () =>
+  runChannelsCommand(
     env,
+    { guildId: GUILD, discordUserId: GM_DISCORD },
+    { session: SESSION, template: TEMPLATE },
   );
-  await vi.mocked(waitUntil).mock.lastCall?.[0];
-};
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -156,7 +132,10 @@ describe('/channels での作り直し', () => {
       // 無関係のチャンネルと、カテゴリと25個のチャンネル
       expect(world.channelIds(GUILD)).toHaveLength(27);
       expect(world.replies).toEqual([
-        { content: expect.stringContaining('チャンネルを作成しました') },
+        {
+          content: expect.stringContaining('チャンネルを作成しました'),
+          components: [],
+        },
       ]);
       expect(world.rows(RECORDS)).toEqual([
         expect.objectContaining({
@@ -189,6 +168,7 @@ describe('/channels での作り直し', () => {
     expect(world.replies).toEqual([
       {
         content: `このセッションのチャンネルは、別のサーバーに作成済みです。作り直すときは、先にセッション詳細で削除してください。\nhttps://app.example.test/sessions/${SESSION}`,
+        components: [],
       },
     ]);
   });
@@ -202,7 +182,9 @@ describe('/channels での作り直し', () => {
         await runChannels();
         expect(world.channelIds(GUILD)).toEqual([remaining]);
         expect(world.rows(RECORDS)).toEqual([createdRecord()]);
-        expect(world.replies).toEqual([{ content: IN_USE_REPLY }]);
+        expect(world.replies).toEqual([
+          { content: IN_USE_REPLY, components: [] },
+        ]);
       }
     },
   );
@@ -224,6 +206,7 @@ describe('/channels での作り直し', () => {
         {
           content:
             'チャンネルを削除しています。終わってから、もう一度実行してください。',
+          components: [],
         },
       ]);
     },
@@ -243,6 +226,7 @@ describe('/channels での作り直し', () => {
       expect(world.replies).toEqual([
         {
           content: expect.stringContaining('チャンネルを作成できませんでした'),
+          components: [],
         },
       ]);
     }
