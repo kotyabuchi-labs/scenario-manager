@@ -940,6 +940,27 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { 'creator-only': 'creator-only' },
     ...USER_ROW_SESSION,
   },
+  // プッシュ通知の届け先。セッションは使わない
+  'settings-push-save': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-own-only': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-one-owner': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
   // プロフィールの更新と初回の登録。登録の case は利用者の行を消し、終わりに戻す
   'profile-update-persists': {
     operators: { 'creator-only': 'creator-only' },

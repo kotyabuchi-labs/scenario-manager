@@ -184,6 +184,16 @@ export const AUTH_JS = /\/node_modules\/@supabase\/auth-js\//u;
 // 標準 lib の Storage の読み書きは、本人のブラウザーの中だけの状態。clear・key は使っていないので含めない。
 const STORAGE_METHODS = ['setItem', 'getItem', 'removeItem'];
 const STORAGE_RECEIVERS = ['sessionStorage', 'localStorage'];
+/** ブラウザのプッシュ通知の登録。標準 lib の interface ごとの、受け手をたどってよいメソッド。 */
+const PUSH_METHODS: Readonly<Record<string, string>> = {
+  getRegistration: 'ServiceWorkerContainer',
+  register: 'ServiceWorkerContainer',
+  getSubscription: 'PushManager',
+  subscribe: 'PushManager',
+  toJSON: 'PushSubscription',
+  unsubscribe: 'PushSubscription',
+};
+const PUSH_PROPERTIES = ['serviceWorker', 'ready', 'pushManager'];
 const NEXT_LINK_TYPES =
   /\/node_modules\/next\/dist\/client\/(?:app-dir\/)?link\.d\.ts$/u;
 
@@ -1028,6 +1038,83 @@ export const createTrustedCalls = (
     isDirectCall(call) &&
     call.arguments.every(isNonFunctionArgument) &&
     isLibraryInterfaceCall(call, value.name, ['Storage']);
+  /** navigator からたどった、プッシュ通知の登録に使うブラウザの値か。 */
+  const isBrowserPushValue = (input: ts.Expression): boolean => {
+    if (isReassigned(input)) return false;
+    const value = followAliases(input);
+    if (isNil(value)) return false;
+    if (ts.isCallExpression(value))
+      return isPushMethodCall(value, unwrapExpression(value.expression));
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      value.questionDotToken ||
+      !PUSH_PROPERTIES.includes(value.name.text)
+    )
+      return false;
+    const origins = declarations(value.name);
+    if (
+      origins.length === 0 ||
+      !origins.every(
+        (node) =>
+          isDefaultLibrary(node) &&
+          ts.isPropertySignature(node) &&
+          // 標準 lib が readonly にしているので、別の値に差し替えられない
+          (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Readonly) !== 0,
+      )
+    )
+      return false;
+    if (value.name.text !== 'serviceWorker')
+      return isBrowserPushValue(value.expression);
+    const root = unwrapExpression(value.expression);
+    const roots = declarations(root);
+    return (
+      ts.isIdentifier(root) &&
+      root.text === 'navigator' &&
+      roots.length > 0 &&
+      roots.every(isDefaultLibrary)
+    );
+  };
+  const isPushMethodCall = (
+    call: ts.CallExpression,
+    value: ts.Expression,
+  ): boolean => {
+    if (!ts.isPropertyAccessExpression(value) || value.questionDotToken)
+      return false;
+    const owner = Object.hasOwn(PUSH_METHODS, value.name.text)
+      ? PUSH_METHODS[value.name.text]
+      : undefined;
+    return (
+      !isNil(owner) &&
+      isDirectCall(call) &&
+      call.arguments.every(isNonFunctionArgument) &&
+      isLibraryInterfaceCall(call, value.name, [owner]) &&
+      isBrowserPushValue(value.expression)
+    );
+  };
+  /** `Notification.requestPermission()`。関数を渡す古い形は許さない。 */
+  const isNotificationPermissionRequest = (
+    call: ts.CallExpression,
+    value: ts.Expression,
+  ) => {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      value.questionDotToken ||
+      value.name.text !== 'requestPermission' ||
+      !isDirectCall(call) ||
+      call.arguments.length > 0
+    )
+      return false;
+    const receiver = unwrapExpression(value.expression);
+    const isLibraryDeclared = (node: ts.Node) =>
+      declarations(node).length > 0 &&
+      declarations(node).every(isDefaultLibrary);
+    return (
+      ts.isIdentifier(receiver) &&
+      receiver.text === 'Notification' &&
+      isLibraryDeclared(receiver) &&
+      isLibraryDeclared(value.name)
+    );
+  };
   /** `@supabase/ssr` の createBrowserClient の直接の呼び出し。 */
   const isBrowserClientCall = (node: ts.Expression) => {
     const call = unwrapExpression(node);
@@ -1424,6 +1511,11 @@ export const createTrustedCalls = (
       return 'external-navigation';
     if (isStorageCall(call, value)) return 'local-state';
     if (isAuthUnsubscribe(call, value)) return 'external-io';
+    if (
+      isPushMethodCall(call, value) ||
+      isNotificationPermissionRequest(call, value)
+    )
+      return 'external-io';
     if (isExternalIo(call, unwrapExpression(call.expression)))
       return 'external-io';
     if (isEventCall(call, value)) return 'event';

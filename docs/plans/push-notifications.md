@@ -33,7 +33,7 @@
 | 1回に送る数 | 定期処理は残りの数を1回で読み、最大20件まで、1件ごとに自分の Worker の別の入口 `PushSender` を `ctx.exports` で呼ぶ。取り出しも `PushSender` の中で1件ずつ行う | 無料プランは1回の実行に CPU 10ms で、暗号化は1件 約1.2〜2.5ms（Node での実測）。まとめて送ると超える。Cloudflare の文書では CPU と外部への呼び出しの上限は実行ごとで、入口の呼び出しは1つの要求から32回まで。CPU の数え方が想定と違って途中で打ち切られても、取り出していない行は残り、次の1分に続く。「頼まれた削除」の予算も、定期処理の側で減るのは2回だけで済む |
 | 送信のライブラリ | `@block65/webcrypto-web-push` 2.0.0 | Web Crypto だけで動き、Cloudflare Workers に対応と明記。今の標準（RFC 8291・8292）で、Apple にも通る。`web-push` は Node の API（createECDH・https）に頼る。`@pushforge/builder` も同じことができるが、CLI や鍵の道具まで入っていて大きい |
 | 届け先の表 | `push_subscriptions`（endpoint は一意、鍵2つ、user_id）。利用者のロールには表の権限を一切付けず、本人専用の RPC（登録・削除・確認）だけを通す | endpoint を知っていると送信先として使えるので、本人にも読ませない。別の利用者が同じ endpoint で登録したら、古い行を消して新しい行を作る。前の人あての未送信が新しい人に渡らない（`settings.push.one-owner`） |
-| ブラウザと届け先の結び付け | 登録した行の ID を HttpOnly の Cookie（400日。アプリ設定を開くたびに延ばす）に入れる。オンにするときは、古い Cookie の行があれば消す。アプリ設定を開いて、ブラウザに登録があるのにサーバーではオフなら、ブラウザの登録を取り消す | 設定を開いたとき、サーバーの描画の時点でオンかどうかが分かる。既存の `discordLoginMarker` と同じ形。Cookie だけが消えても、表示と実際の受け取りが食い違ったままにならない |
+| ブラウザと届け先の結び付け | 登録した行の ID を HttpOnly の Cookie（オンにしてから400日。ブラウザの上限）に入れる。オンにするときは、古い Cookie の行があれば消す。アプリ設定を開いて、ブラウザに登録があるのにサーバーではオフなら、ブラウザの登録を取り消す | 設定を開いたとき、サーバーの描画の時点でオンかどうかが分かる。既存の `discordLoginMarker` と同じ形。Cookie だけが消えても、表示と実際の受け取りが食い違ったままにならない |
 | ログアウトで止める | Action がサインアウトの前に Cookie の行を消す。未ログインになっていた・行がもう無いときはそのまま続け、通信や DB の失敗だけを「ログアウトできませんでした」にする。画面からのログアウトでは、成功のあとにブラウザの登録も取り消す | 行を消せば `/logout` を直接開いたときも止まる。ログインが切れていて行を消せないときは、ブラウザの登録の取り消しで止まる |
 | ログアウトの範囲 | `signOut` を `scope: 'local'` にし、ログアウトするのは使っているブラウザだけにする | 今は既定の `global` で、PC でログアウトするとスマホも一緒にログアウトする。スマホで通知を受け取る人には、PC のログアウトで通知の先が開けなくなる（ユーザー決定 2027-01-01） |
 | スイッチがオンの条件 | 「DB に本人の行がある」「ブラウザの許可がある」「ブラウザに登録がある」の全部 | どれか1つが欠けても届かないため |
@@ -104,7 +104,7 @@
 
 ### Step 2-1. ブラウザの状態を読んで見せる
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.push.unsupported`, `settings.push.iphone-add-first`, `settings.push.device-label`, `settings.push.blocked`, `settings.push.unblocked`
 - 対象ファイル: `src/lib/webPush/pushEnvironment.ts`（端末とブラウザの見分け）、`_components/usePushPermission.ts`、`_components/PushSection.tsx`（Story・テスト）、`_components/PushBlockedGuide.tsx`（Story）、`_components/styles.ts`、`AppSettings.tsx`、`sections.ts`
@@ -112,16 +112,16 @@
 
 ### Review Checkpoint: Batch 2
 
-- [ ] 受け入れテストが通る
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`・変えたところのテスト・台帳の検査。区切りでまとめる（区切り: Batch 3）
-- [ ] `/review-diff` 実行・指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 受け入れテストが通る
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`・変えたところのテスト・台帳の検査。区切りでまとめる（区切り: Batch 3）
+- [x] `/review-diff` 実行・指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 3: オン・オフの保存
 
 ### Step 3-1. 届け先の登録・削除
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.push.own-only`, `settings.push.one-owner`
 - 対象ファイル: `src/app/(main)/settings/{pushActions,pushAdapter}.ts`、`_components/pushSchema.ts`、`__mocks__/pushActions.ts`、`.storybook/preview.ts`、`src/lib/webPush/subscriptionCookie.ts`、`__tests__/push.integration.test.ts`、`scripts/e2e/db-test-files.json`、`scripts/e2e/notificationIntegrationPolicy.ts`、台帳
@@ -129,7 +129,7 @@
 
 ### Step 3-2. 切り替える
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.push.ask-permission`, `settings.push.permission-pending`, `settings.push.per-browser`, `settings.push.persists`, `settings.push.save-failure`, `settings.push.a11y-switches`
 - 対象ファイル: `_components/usePushSubscription.ts`、`PushSection.tsx`、`viewModel.ts`、`src/lib/webPush/vapidPublicKey.ts`、`public/sw.js`（登録に要る最小の形）、`e2e/isolated/settings-push.spec.ts`、`e2e/pages/` の設定の page object、台帳
@@ -137,10 +137,10 @@
 
 ### Review Checkpoint: Batch 3
 
-- [ ] 受け入れテストが通る（統合は `pnpm test:integration:local`、流せなければ CI。isolated は PR の CI で確かめる）
-- [ ] `pnpm check`・`pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`・変えたところのテスト・台帳の検査
-- [ ] `/review-diff` 実行・指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] 受け入れテストが通る（統合は `pnpm test:integration:local`、流せなければ CI。isolated は PR の CI で確かめる）
+- [x] `pnpm check`・`pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`・変えたところのテスト・台帳の検査
+- [x] `/review-diff` 実行・指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] push してドラフトの PR を作り、CI が通過（区切り）
 
 ## Batch 4: ログアウトと種類のスイッチ

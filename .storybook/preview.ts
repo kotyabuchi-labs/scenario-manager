@@ -20,6 +20,7 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(import('../src/app/(main)/notifications/actions.ts'));
   sb.mock(import('../src/app/(main)/profile/actions.ts'));
   sb.mock(import('../src/app/(main)/settings/actions.ts'));
+  sb.mock(import('../src/app/(main)/settings/pushActions.ts'));
   sb.mock(import('../src/app/(main)/settings/channel-templates/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/[id]/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/[id]/edit/actions.ts'));

@@ -3,6 +3,7 @@ import type { AppSettings } from '../_components/AppSettings';
 import type { DiscordDmKind } from '../_components/schema';
 
 export const appSettingsArgs = {
+  isPushRegistered: false,
   discordDmEnabled: false,
   discordDmOptOuts: [] as DiscordDmKind[],
   channelTemplateCount: 2,

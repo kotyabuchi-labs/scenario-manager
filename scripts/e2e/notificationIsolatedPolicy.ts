@@ -31,6 +31,8 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
   },
   // アプリ設定で切り替えた Discord DM通知が、開き直しても残る（settings.dm.persists）
   'settings-dm-persists': { variant: 'recipient' },
+  // プッシュ通知のオン・オフが、切り替えたブラウザだけに残る（settings.push.per-browser・settings.push.persists）
+  'settings-push-per-browser': { variant: 'recipient' },
   // 自分のログインだけを消すので、共有のログイン状態を使わずに確かめる（profile.account.logout）
   'settings-logout': { variant: 'recipient' },
   // ヘッダーのユーザーメニューは PC の幅だけで出す

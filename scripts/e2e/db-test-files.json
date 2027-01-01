@@ -70,6 +70,10 @@
       "reason": "所有fixtureと実利用者JWTで、Discord DM通知の全体の設定と種類ごとの設定のAction・RPCが本人の分だけを保存し、未ログイン・他人の指定・不正な値を拒否することを検証する。"
     },
     {
+      "path": "src/app/(main)/settings/__tests__/push.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、プッシュ通知のオン・オフのAction・RPCが本人のそのブラウザの届け先だけを変え、未ログイン・他人・不正な届け先を拒否することを検証する。"
+    },
+    {
       "path": "src/app/(main)/profile/__tests__/profile.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、プロフィールの更新と初回の登録のActionが本人の行だけを保存し、未ログイン・他人の行・権限や認証の列への書き込みと、重なるユーザーID・2人目の登録を拒否することを検証する。"
     },
@@ -478,6 +482,10 @@
     {
       "path": "src/app/(main)/settings/__tests__/actions.test.ts",
       "reason": "DBの要求をテスト内のfetchで受け、DM通知の設定のActionの失敗の返し方だけを検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/__tests__/pushActions.test.ts",
+      "reason": "DBの要求をテスト内のfetchで受け、プッシュ通知のオン・オフのActionの失敗の返し方と、前の届け先の入れ替えだけを検証する。"
     },
     {
       "path": "src/app/(main)/settings/channel-templates/__tests__/templateActions.test.ts",

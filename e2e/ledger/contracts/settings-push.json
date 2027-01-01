@@ -1,0 +1,500 @@
+[
+  {
+    "target": "action:src/app/(main)/settings/pushActions.ts#enablePush",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "本人が呼ぶと、そのブラウザの届け先が本人の行として1つだけ残る。同じ届け先をもう一度送っても増えず、別の届け先に変えると前の行と入れ替わり、ほかのブラウザの行は変わらない。別の利用者が同じ届け先で呼ぶと、前の利用者の行は消えて呼んだ利用者の行だけが残る。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "src/app/(main)/settings/pushActions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと「ログインが必要です」のerrを返し、保存する関数と表の直接の呼び出しも42501で拒否される。ログイン中の他人が、他人の届け先を表から読む・足す操作は42501で拒否され、正しく呼んだときに増えるのは呼んだ本人の行だけ。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "src/app/(main)/settings/pushActions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "https でない届け先・長すぎる届け先・空や形の違う鍵で呼ぶとerrを返し、行は増えない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "src/app/(main)/settings/pushActions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/settings/pushActions.ts#disablePush",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "オンにしたブラウザで呼ぶと、そのブラウザの届け先だけが消え、ほかのブラウザの行は残る。もう一度呼んでも成功を返す。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "src/app/(main)/settings/pushActions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと「ログインが必要です」のerrを返し、消す関数の直接の呼び出しも42501で拒否される。ログイン中の他人が、他人の届け先のIDを渡して消す関数を呼んでも行は残る。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "src/app/(main)/settings/pushActions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "validation",
+        "reason": "呼び出し側から値を受け取らない。消す届け先は、ブラウザの Cookie が持つ ID と、ログイン中の本人の行であることの両方で決まる",
+        "reference": "action:src/app/(main)/settings/pushActions.ts#disablePush"
+      }
+    ]
+  },
+  {
+    "target": "surface:3d46a5ce4e25b99a38b75fa6510b4b2b6819e71acd561ab226c7d0d4de14e594",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["browser"],
+        "expectation": "同じ利用者の2つのブラウザの片方で「プッシュ通知」をオンにして開き直すと、そのブラウザだけがオンと表示される。両方をオンにして片方をオフにしても、もう片方はオンのまま表示される。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "e2e/isolated/settings-push.spec.ts",
+          "src/app/(main)/settings/_components/PushSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:save_push_subscription",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "本人の届け先を1行だけ保存し、同じ届け先で続けて呼んでも行は増えない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで直接呼ぶと42501で拒否され、行は増えない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "ログイン中の利用者が表へ直接足す操作は42501で拒否され、関数で増えるのは呼んだ本人の行だけ。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "https でない届け先・長すぎる届け先・空か長すぎる鍵で直接呼ぶと23514で失敗し、行は増えない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "ほかの利用者が使っていた届け先で、空の鍵を渡して呼ぶと23514で失敗し、前の利用者の行が残る。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "rpc:delete_push_subscription",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "本人の指定した届け先の行だけを消し、本人のほかの行は残す。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで直接呼ぶと42501で拒否され、行は残る。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "ログイン中の利用者が他人の届け先の ID を渡しても行は残り、表から直接消す操作は42501で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "atomicity",
+        "reason": "消すのは1行だけで、途中の状態が残らない",
+        "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+      }
+    ]
+  },
+  {
+    "target": "rpc:has_push_subscription",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "オンにしたブラウザの届け先の ID では true を返し、オフにしたあとはオンと表示されない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで直接呼ぶと42501で拒否される。ログイン中の利用者が他人の届け先の ID を渡すと false を返す。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/app/(main)/settings/__tests__/push.integration.test.ts",
+          "supabase/migrations/20270101121000_add_push_notifications.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

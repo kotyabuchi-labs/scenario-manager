@@ -3564,5 +3564,764 @@
         ]
       }
     ]
+  },
+  {
+    "target": "action:src/app/(main)/settings/pushActions.ts#disablePush",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "viewer-and-internal",
+            "expectation": "ログイン・確認の失敗は理由を付けて返し、内部の失敗は理由を付けずに決まった文言で返す",
+            "evidence": [
+              {
+                "unit": "settings-push-disable-viewer"
+              },
+              {
+                "unit": "settings-push-disable-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "1つの届け先の1行を消すだけで、途中まで済んだ状態にならない",
+          "reference": "src/app/(main)/settings/pushAdapter.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reasons",
+            "expectation": "未ログイン・未登録・確認の失敗を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "settings-push-disable-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、DBに書き込まない",
+            "evidence": [
+              {
+                "unit": "settings-push-disable-viewer"
+              },
+              {
+                "case": "settings-push-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/settings/pushActions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗すると、操作の名前と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "settings-push-disable-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "先に DB を読み取って判断せず、持ち主の確認は書き込む関数の中で行う",
+          "reference": "src/app/(main)/settings/pushAdapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "resend",
+            "expectation": "同じ切り替えを送り直しても届け先は増えず、成功を返す",
+            "evidence": [
+              {
+                "case": "settings-push-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗しても、応答に原因の文言を含めず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "settings-push-disable-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗すると、成功を返さない",
+            "evidence": [
+              {
+                "unit": "settings-push-disable-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-off",
+            "expectation": "消す届け先がもう無いときは、求めた状態になっているので成功を返す",
+            "evidence": [
+              {
+                "case": "settings-push-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/settings/pushActions.ts#enablePush",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "viewer-and-internal",
+            "expectation": "ログイン・確認の失敗は理由を付けて返し、内部の失敗は理由を付けずに決まった文言で返す",
+            "evidence": [
+              {
+                "unit": "settings-push-enable-viewer"
+              },
+              {
+                "unit": "settings-push-enable-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "replace-failed",
+            "expectation": "新しい届け先の保存と、前の届け先の削除が済むと、このブラウザの行は1つだけになる。保存のあとで前の届け先を消せなくても、新しい届け先は残り、オンにできたと返す",
+            "evidence": [
+              {
+                "unit": "settings-push-replace-failure"
+              },
+              {
+                "case": "settings-push-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reasons",
+            "expectation": "未ログイン・未登録・確認の失敗を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "settings-push-enable-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できないとき、DBに書き込まない",
+            "evidence": [
+              {
+                "unit": "settings-push-enable-viewer"
+              },
+              {
+                "case": "settings-push-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "src/app/(main)/settings/pushActions.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗すると、操作の名前と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "settings-push-enable-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "先に DB を読み取って判断せず、持ち主の確認は書き込む関数の中で行う",
+          "reference": "src/app/(main)/settings/pushAdapter.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "resend",
+            "expectation": "同じ切り替えを送り直しても届け先は増えず、成功を返す",
+            "evidence": [
+              {
+                "case": "settings-push-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗しても、応答に原因の文言を含めず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "settings-push-enable-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "write-failed",
+            "expectation": "保存に失敗すると、成功を返さない",
+            "evidence": [
+              {
+                "unit": "settings-push-enable-write-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "届け先の行を必ず足すか置き換え、0件で終わる書き込みが無い",
+          "reference": "src/app/(main)/settings/pushAdapter.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:3d46a5ce4e25b99a38b75fa6510b4b2b6819e71acd561ab226c7d0d4de14e594",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "save-failed",
+            "expectation": "オン・オフに失敗した文が role=\"alert\" の中に出る",
+            "evidence": [
+              {
+                "unit": "push-switch-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "クリックによる固定の更新/遷移で入力フォームの送信を伴わない。更新した仮の表示はoptimistic-rollbackで扱う",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "利用者を確認できない障害で失敗すると、ログインの案内ではなく、変更できなかった理由が出て、もう一度切り替えられる",
+            "evidence": [
+              {
+                "unit": "push-switch-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "save-failed",
+            "expectation": "保存に失敗すると、スイッチが最後に保存した状態に戻る",
+            "evidence": [
+              {
+                "unit": "push-switch-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "saving",
+            "expectation": "保存の応答を待つ間に切り替えても、2回目を送らない",
+            "evidence": [
+              {
+                "unit": "push-switch-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "更新/投稿の送信が担当するのは保存結果。成功後の一覧キャッシュ無効化に続く読み取り失敗は一覧の取得・再取得targetで検証し、共通証拠を再利用する",
+          "reference": "src/components/elements/switch/switch.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "save-failed",
+            "expectation": "何ができなかったかだけを出し、サーバーが返した原因の文言は出さない",
+            "evidence": [
+              {
+                "unit": "push-switch-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "resend",
+            "expectation": "応答が途切れると、切り替えた表示のまま送り直して確かめる。それでも分からなければ、確認できなかったことを出して元に戻し、もう一度切り替えられる",
+            "evidence": [
+              {
+                "unit": "push-switch-answer-lost"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が失敗の文に続く",
+            "evidence": [
+              {
+                "unit": "push-switch-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:save_push_subscription",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる文言は Action が決める",
+          "reference": "src/app/(main)/settings/pushActions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "owner-change",
+            "expectation": "前の利用者の届け先を外したあとで保存に失敗すると、外したことも取り消される",
+            "evidence": [
+              {
+                "case": "settings-push-one-owner",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みの JWT で動く。利用者を確認できない理由は、Action が分ける",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない呼び出しを拒否し、どの届け先も変えない",
+            "evidence": [
+              {
+                "case": "settings-push-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "save-push-subscription-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "先に読み取って判断せず、持ち主の条件は書き込む文の中にある",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "repeat",
+            "expectation": "続けて呼んでも届け先は増えない",
+            "evidence": [
+              {
+                "case": "settings-push-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Action の応答に含めない",
+            "evidence": [
+              {
+                "unit": "save-push-subscription-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存できなければ、ID ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "settings-push-invalid",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "届け先の行を必ず足すか置き換え、0件で終わらない",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      }
+    ]
+  },
+  {
+    "target": "rpc:delete_push_subscription",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "画面から直接呼ばず、利用者に見せる文言は Action が決める",
+          "reference": "src/app/(main)/settings/pushActions.ts"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "消すのは1行だけで、途中の状態が残らない",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みの JWT で動く。利用者を確認できない理由は、Action が分ける",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない呼び出しを拒否し、どの届け先も変えない",
+            "evidence": [
+              {
+                "case": "settings-push-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときに、保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の原因を、呼び出し元がログに残す",
+            "evidence": [
+              {
+                "unit": "delete-push-subscription-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "先に読み取って判断せず、持ち主の条件は書き込む文の中にある",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "repeat",
+            "expectation": "続けて呼んでも、ほかの届け先は消えない",
+            "evidence": [
+              {
+                "case": "settings-push-save",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "関数の失敗の文言を、Action の応答に含めない",
+            "evidence": [
+              {
+                "unit": "delete-push-subscription-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "消せなければ、呼び出し元がエラーとして扱える",
+            "evidence": [
+              {
+                "unit": "delete-push-subscription-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "notApplicable": {
+          "reason": "求める状態は届け先が無いことなので、本人の行が既に無ければそのまま終わる。他人の行が残ることは rls で確かめる",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      }
+    ]
+  },
+  {
+    "target": "rpc:has_push_subscription",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みの JWT で動く。利用者を確認できない理由は、画面の入口で分ける",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "本人を確認できない呼び出しを拒否する",
+            "evidence": [
+              {
+                "case": "settings-push-guest-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗すると、原因をログに残す",
+            "evidence": [
+              {
+                "unit": "has-push-subscription-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗すると、届け先でないとせず、失敗として返す",
+            "evidence": [
+              {
+                "unit": "has-push-subscription-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "失敗の結果には、DB のエラー文を含まない決まった文言だけを入れる",
+            "evidence": [
+              {
+                "unit": "has-push-subscription-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "not-own",
+            "expectation": "他人の届け先は、あることも知らせず false を返す",
+            "evidence": [
+              {
+                "case": "settings-push-own-only",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

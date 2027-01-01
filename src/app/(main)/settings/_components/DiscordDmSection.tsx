@@ -56,12 +56,12 @@ export const DiscordDmSection = ({
         {/* 切り替えた直後に読み上げられるよう、結果が無い間も置いておく */}
         <output className={styles.discordDm_result}>
           {failures.all ? (
-            <span className={styles.discordDm_status({ tone: 'error' })}>
+            <span className={styles.status({ tone: 'error' })}>
               {failures.all}
             </span>
           ) : (
             isSaved && (
-              <span className={styles.discordDm_status({ tone: 'success' })}>
+              <span className={styles.status({ tone: 'success' })}>
                 <Check aria-hidden="true" />
                 保存しました
               </span>

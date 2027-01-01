@@ -23,7 +23,7 @@ export default function SettingsLoading() {
         <div className={settings_editor}>
           <BrowsePanel layout="list">
             <div className={settings_sections}>
-              {['discord-dm', 'channel-templates'].map((section) => (
+              {['push', 'discord-dm', 'channel-templates'].map((section) => (
                 <div className={settings_section} key={section}>
                   <Skeleton width="60%" height={28} withA11y={false} />
                 </div>

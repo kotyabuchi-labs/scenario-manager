@@ -4920,6 +4920,21 @@
           "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
         }
       ]
+    },
+    {
+      "base": "4ea8098911df05e5ff8a69120f4eea86554e5fab",
+      "policy": [
+        {
+          "deltaId": "02c6d11fdb31174761a679ae1e8d35c6eda067095393ec5687b9e59e041fac7b",
+          "reason": "プッシュ通知の届け先を外す関数は1行を消すだけなので、途中の状態を確かめる観点が当てはまらない。消えるのが本人の行だけであることは rls で確かめる",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        },
+        {
+          "deltaId": "b96ffc7321893e2f94f522e8a928d35a38e631c168394d1c6c352d456f5e1c78",
+          "reason": "プッシュ通知をオフにする操作は、呼び出し側から値を受け取らないので、入力の検査が当てはまらない。他人の届け先を消せないことは authorization で確かめる",
+          "reference": "action:src/app/(main)/settings/pushActions.ts#disablePush"
+        }
+      ]
     }
   ]
 }

@@ -6250,6 +6250,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/settings-push.spec.ts",
+      "titlePath": [
+        "オンにしたブラウザだけが、アプリ設定を開き直してもオンのまま表示される"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/settings-push.spec.ts\",[\"オンにしたブラウザだけが、アプリ設定を開き直してもオンのまま表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "02e1727836859b5e5d69e26a7e6f2cf45ab48b8e9543447699efd222c7fd44f0",
+      "serialGroup": null,
+      "caseId": "settings-push-per-browser",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/user-follow.spec.ts",
       "titlePath": [
         "主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる"
@@ -6926,6 +6943,23 @@
       "fingerprint": "9bb9dc3df59da8a48ff08f092fd35499318d0819c4051af7793d074b637f8495",
       "serialGroup": null,
       "caseId": "settings-dm-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/settings-push.spec.ts",
+      "titlePath": [
+        "オンにしたブラウザだけが、アプリ設定を開き直してもオンのまま表示される"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/settings-push.spec.ts\",[\"オンにしたブラウザだけが、アプリ設定を開き直してもオンのまま表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "02e1727836859b5e5d69e26a7e6f2cf45ab48b8e9543447699efd222c7fd44f0",
+      "serialGroup": null,
+      "caseId": "settings-push-per-browser",
       "variant": "recipient",
       "binding": "main"
     },

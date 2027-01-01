@@ -27,6 +27,141 @@ export const section_heading = css({
   gap: '2',
 });
 
+/** 見出しと札の組と、スイッチの段。幅が足りなければ札だけを次の行へ送る */
+export const push_header = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto',
+  alignItems: 'center',
+  columnGap: '4',
+  '& label': { cursor: 'pointer' },
+});
+
+export const push_heading = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
+});
+
+export const push_note = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '2',
+  ms: 'auto',
+});
+
+/** 切り替わる対象の札。狭い幅では、保存した直後は「保存しました」に場所を譲る */
+export const push_target = cva({
+  base: { display: 'inline-flex' },
+  variants: {
+    isSaved: { true: { display: { base: 'none', md: 'inline-flex' } } },
+  },
+});
+
+export const push_spinner = css({
+  animation: 'spin',
+  animationDuration: 'loading',
+});
+
+export const push_failure = css({ _empty: { display: 'none' } });
+
+export const pushGuide_steps = css({
+  display: 'grid',
+  gap: '3',
+  counterReset: 'step',
+});
+
+/** 番号を前に付けた1つの手順 */
+export const pushGuide_step = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
+  color: 'text.body',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  counterIncrement: 'step',
+  _before: {
+    content: 'counter(step)',
+    display: 'grid',
+    placeItems: 'center',
+    flexShrink: '0',
+    w: '6',
+    h: '6',
+    mr: '1',
+    borderRadius: 'full',
+    bg: 'bg.subtle',
+    fontSize: 'xs',
+  },
+});
+
+/** 押していく項目の並び */
+export const pushGuide_path = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
+  color: 'text.body',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+});
+
+export const pushGuide_next = css({ color: 'text.secondary' });
+
+/** アドレスバーの絵 */
+export const pushGuide_addressBar = css({
+  display: 'flex',
+  alignItems: 'center',
+  flex: '1',
+  minW: '0',
+  gap: '2',
+  p: '1',
+  pr: '3',
+  borderRadius: 'full',
+  bg: 'bg.field',
+  color: 'text.secondary',
+  fontWeight: 'normal',
+});
+
+export const pushGuide_host = css({ truncate: true });
+
+/** オンになったスイッチの絵 */
+export const pushGuide_switch = css({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  w: '9',
+  h: '5',
+  p: '0.5',
+  borderRadius: 'full',
+  bg: 'button.primaryBg',
+  _before: {
+    content: '""',
+    w: '4',
+    h: '4',
+    borderRadius: 'full',
+    bg: 'white',
+  },
+});
+
+export const pushGuide_siteIcon = css({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: '0',
+  w: '8',
+  h: '8',
+  borderRadius: 'full',
+  bg: 'button.primaryBg',
+  color: 'icon.white',
+});
+
+export const pushGuide_app = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '2',
+});
+
+export const pushGuide_appIcon = css({ borderRadius: 'md' });
+
 /** 見出しとスイッチの段。保存の結果は、幅があれば見出しの横、狭ければ下に出す */
 export const discordDm_header = css({
   display: 'grid',
@@ -140,7 +275,7 @@ export const account_icon = css({
   color: 'icon.white',
 });
 
-export const discordDm_status = cva({
+export const status = cva({
   base: {
     display: 'inline-flex',
     alignItems: 'center',
