@@ -12,7 +12,7 @@ const workflow = readFileSync(
   'utf8',
 );
 
-it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キューだけlintと型に絞る', () => {
+it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キューだけunit testを除く', () => {
   // 検査を足したのにCIで流さないまま最終ゲートを通すことを防ぐ。
   // 短い検査は1つのjobに空白区切りでまとめる。
   const matrices = [
@@ -28,7 +28,9 @@ it('CIのquality jobは固定の品質検査をすべて1回ずつ流し、キ�
       .parse(JSON.parse(list))
       .flatMap((item) => item.split(' '));
   expect(condition).toBe("github.event_name == 'merge_group'");
-  expect(checks(queue)).toEqual(['check:ci', 'typecheck', 'test:e2e-tools']);
+  expect(checks(queue)).toEqual(
+    QUALITY_CHECK_NAMES.filter((check) => check !== 'test:unit'),
+  );
   expect(checks(all)).toEqual(
     QUALITY_CHECK_NAMES.flatMap((check) =>
       check === 'test:unit' ? Object.keys(unitShardChecks) : [check],

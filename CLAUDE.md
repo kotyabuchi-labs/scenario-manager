@@ -21,6 +21,8 @@ TRPG（テーブルトークRPG）のシナリオとセッションを管理す�
 | `pnpm dev` | 開発サーバー起動（Turbopack） |
 | `pnpm build` | ビルド |
 | `pnpm check` | lint + format 一括実行 |
+| `pnpm check:deps` | import の向きの検査（`react-rules.md`） |
+| `pnpm check:unused` / `pnpm check:unused-prod` | 使われていないコードの検査（`react-rules.md`） |
 | `pnpm vitest` | テスト実行（`vitest run` のエイリアス。`run` を重ねて付けない） |
 | `pnpm storybook` | Storybook（port 6006） |
 | `pnpm prepare` | PandaCSS コード生成 |

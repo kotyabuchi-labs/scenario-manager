@@ -240,7 +240,7 @@ afterEach(() => {
   }
 });
 
-it('readonly lint、型、unit、toolsの順で実行し、部分・全件receiptを照合する', async () => {
+it('readonly lint、依存の向き、未使用コード、型、unit、toolsの順で実行し、部分・全件receiptを照合する', async () => {
   const { partialId, fullId } = mockSelection('partial', true);
   const result = await runQualityChanged(ROOT, { base: 'HEAD' });
   expect(result).toMatchObject({
@@ -260,6 +260,9 @@ it('readonly lint、型、unit、toolsの順で実行し、部分・全件receip
       ]),
   ).toEqual([
     ['node', ['check'], join(DIRECTORY, 'check-ci.log')],
+    ['node', ['src', '--ignore-known'], join(DIRECTORY, 'check-deps.log')],
+    ['node', [], join(DIRECTORY, 'check-unused.log')],
+    ['node', ['--production'], join(DIRECTORY, 'check-unused-prod.log')],
     ['node', ['typegen'], join(DIRECTORY, 'next-typegen.log')],
     ['node', ['--noEmit'], join(DIRECTORY, 'typecheck.log')],
     [
@@ -282,8 +285,8 @@ it('readonly lint、型、unit、toolsの順で実行し、部分・全件receip
   );
   expect(loadVerificationArtifacts).toHaveBeenNthCalledWith(1, ROOT, partialId);
   expect(loadVerificationArtifacts).toHaveBeenNthCalledWith(2, ROOT, fullId);
-  expect(captureInputs).toHaveBeenCalledTimes(7);
-  expect(captureGitSnapshot).toHaveBeenCalledTimes(7);
+  expect(captureInputs).toHaveBeenCalledTimes(10);
+  expect(captureGitSnapshot).toHaveBeenCalledTimes(10);
   expect(writeArtifact).toHaveBeenCalledWith(
     ROOT,
     result.receiptPath,
@@ -425,11 +428,28 @@ it('全体の段を品質検査・選択の順に予定し、各段の始まり�
 
   expect(result).toMatchObject({ status: 'passed', failure: null });
   expect(vi.mocked(planGateRun).mock.calls).toEqual([
-    [['check:ci', 'typecheck', 'test:unit', 'test:e2e-tools', 'selection']],
+    [
+      [
+        'check:ci',
+        'check:deps',
+        'check:unused',
+        'check:unused-prod',
+        'typecheck',
+        'test:unit',
+        'test:e2e-tools',
+        'selection',
+      ],
+    ],
   ]);
   expect(vi.mocked(reportGateStep).mock.calls).toEqual([
     ['check:ci', 'running'],
     ['check:ci', 'passed'],
+    ['check:deps', 'running'],
+    ['check:deps', 'passed'],
+    ['check:unused', 'running'],
+    ['check:unused', 'passed'],
+    ['check:unused-prod', 'running'],
+    ['check:unused-prod', 'passed'],
     ['typecheck', 'running'],
     ['typecheck', 'passed'],
     ['test:unit', 'running'],
@@ -771,6 +791,9 @@ it('指定した検査だけを固定順で実行し、未指定の検査も固�
     JSON.stringify({
       scripts: {
         'check:ci': 'biome check',
+        'check:deps': 'depcruise src --ignore-known',
+        'check:unused': 'knip',
+        'check:unused-prod': 'knip --production',
         typecheck: 'next typegen && node node_modules/tsrs/bin/tsrs --noEmit',
         'test:unit': 'vitest run --passWithNoTests',
         'test:e2e-tools': 'vitest run --config scripts/e2e/vitest.config.ts',

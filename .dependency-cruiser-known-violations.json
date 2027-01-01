@@ -1,0 +1,531 @@
+[
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/FeedbackModal/actions.ts",
+    "to": "src/app/(main)/feedback/adapter.ts",
+    "unresolvedTo": "@/app/(main)/feedback/adapter",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/FeedbackModal/actions.ts",
+    "to": "src/app/(main)/feedback/getFeedbackViewer.ts",
+    "unresolvedTo": "@/app/(main)/feedback/getFeedbackViewer",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/FeedbackModal/actions.ts",
+    "to": "src/app/(main)/feedback/limits.ts",
+    "unresolvedTo": "@/app/(main)/feedback/limits",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/FeedbackModal/saveFeedback.ts",
+    "to": "src/app/(main)/feedback/adapter.ts",
+    "unresolvedTo": "@/app/(main)/feedback/adapter",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/FilterPanel/useFilterDraft.ts",
+    "to": "src/app/(main)/scenarios/searchParams.ts",
+    "unresolvedTo": "@/app/(main)/scenarios/searchParams",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/FilterPanel/useFilterState.ts",
+    "to": "src/app/(main)/scenarios/searchParams.ts",
+    "unresolvedTo": "@/app/(main)/scenarios/searchParams",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/NotificationBell/RefetchNotificationsOnNavigation.tsx",
+    "to": "src/app/(main)/notifications/notificationQueries.ts",
+    "unresolvedTo": "@/app/(main)/notifications/notificationQueries",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/NotificationBell/useNotificationSummary.ts",
+    "to": "src/app/(main)/notifications/notificationQueries.ts",
+    "unresolvedTo": "@/app/(main)/notifications/notificationQueries",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+    "to": "src/app/(main)/notifications/actions.ts",
+    "unresolvedTo": "@/app/(main)/notifications/actions",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+    "to": "src/app/(main)/notifications/messages.ts",
+    "unresolvedTo": "@/app/(main)/notifications/messages",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/NotificationBell/useSummaryRead.ts",
+    "to": "src/app/(main)/notifications/notificationQueries.ts",
+    "unresolvedTo": "@/app/(main)/notifications/notificationQueries",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+    "to": "src/app/(main)/notifications/buildNotificationView.ts",
+    "unresolvedTo": "@/app/(main)/notifications/buildNotificationView",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/NotificationRow/NotificationRow.tsx",
+    "to": "src/app/(main)/notifications/formatNotificationTime.ts",
+    "unresolvedTo": "@/app/(main)/notifications/formatNotificationTime",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/ReviewEditor/ReviewForm.tsx",
+    "to": "src/app/(main)/scenarios/[id]/schema.ts",
+    "unresolvedTo": "@/app/(main)/scenarios/[id]/schema",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/ReviewEditor/useOwnReview.ts",
+    "to": "src/app/(main)/scenarios/[id]/actions.ts",
+    "unresolvedTo": "@/app/(main)/scenarios/[id]/actions",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/ReviewEditor/useOwnReview.ts",
+    "to": "src/app/(main)/scenarios/[id]/messages.ts",
+    "unresolvedTo": "@/app/(main)/scenarios/[id]/messages",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/ReviewEditor/useOwnReview.ts",
+    "to": "src/app/(main)/scenarios/[id]/schema.ts",
+    "unresolvedTo": "@/app/(main)/scenarios/[id]/schema",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/ReviewEditor/useOwnReview.ts",
+    "to": "src/app/(main)/scenarios/listQuery.ts",
+    "unresolvedTo": "@/app/(main)/scenarios/listQuery",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/ScenarioQuickSearch/ScenarioQuickSearch.tsx",
+    "to": "src/app/(main)/scenarios/new/_components/schema.ts",
+    "unresolvedTo": "@/app/(main)/scenarios/new/_components/schema",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/ScenarioQuickSearch/ScenarioQuickSearch.tsx",
+    "to": "src/app/(main)/scenarios/routePaths.ts",
+    "unresolvedTo": "@/app/(main)/scenarios/routePaths",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "components-not-to-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/scenarios/new/page.tsx",
+    "to": "src/app/(main)/scenarios/adapter.ts",
+    "unresolvedTo": "../adapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/sessions/[id]/applications/page.tsx",
+    "to": "src/app/(main)/sessions/[id]/applications/adapter.ts",
+    "unresolvedTo": "./adapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/sessions/[id]/applications/page.tsx",
+    "to": "src/app/(main)/sessions/participantAdapter.ts",
+    "unresolvedTo": "../../participantAdapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/sessions/[id]/schedule/availability/page.tsx",
+    "to": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts",
+    "unresolvedTo": "./adapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/sessions/[id]/schedule/confirm/page.tsx",
+    "to": "src/app/(main)/sessions/[id]/schedule/availability/adapter.ts",
+    "unresolvedTo": "../availability/adapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/sessions/[id]/schedule/confirm/page.tsx",
+    "to": "src/app/(main)/sessions/[id]/schedule/confirm/adapter.ts",
+    "unresolvedTo": "./adapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/sessions/[id]/schedule/confirm/page.tsx",
+    "to": "src/app/(main)/sessions/participantAdapter.ts",
+    "unresolvedTo": "../../../participantAdapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/sessions/history/[id]/page.tsx",
+    "to": "src/app/(main)/sessions/[id]/adapter.ts",
+    "unresolvedTo": "../../[id]/adapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/sessions/new/page.tsx",
+    "to": "src/app/(main)/scenarios/adapter.ts",
+    "unresolvedTo": "../../scenarios/adapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/sessions/new/page.tsx",
+    "to": "src/app/(main)/settings/channel-templates/adapter.ts",
+    "unresolvedTo": "@/app/(main)/settings/channel-templates/adapter",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/users/[id]/page.tsx",
+    "to": "src/app/(main)/users/[id]/adapter.ts",
+    "unresolvedTo": "./adapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/page.tsx",
+    "to": "src/lib/supabase/server.ts",
+    "unresolvedTo": "@/lib/supabase/server",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "page-not-to-adapter"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/recruitments/[id]/_components/RecruitmentDetailRoute.tsx",
+    "to": "src/app/(main)/sessions/[id]/adapter.ts",
+    "unresolvedTo": "@/app/(main)/sessions/[id]/adapter",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "ui-not-to-data-access"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/app/(main)/sessions/[id]/_components/SessionDetailRoute.tsx",
+    "to": "src/app/(main)/sessions/[id]/adapter.ts",
+    "unresolvedTo": "../adapter",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "ui-not-to-data-access"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/blocks/FeedbackModal/saveFeedback.ts",
+    "to": "src/app/(main)/feedback/adapter.ts",
+    "unresolvedTo": "@/app/(main)/feedback/adapter",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-paths",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "ui-not-to-data-access"
+    }
+  }
+]

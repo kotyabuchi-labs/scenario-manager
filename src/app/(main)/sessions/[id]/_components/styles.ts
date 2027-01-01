@@ -402,12 +402,6 @@ export const dialog_success_title = css({
   color: 'text.title',
 });
 
-export const dialog_success_description = css({
-  fontSize: 'sm',
-  color: 'text.body',
-  lineHeight: 'relaxed',
-});
-
 export const dialog_success_actions = css({
   display: 'flex',
   flexDirection: 'column',

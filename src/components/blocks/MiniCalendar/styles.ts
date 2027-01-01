@@ -79,4 +79,5 @@ export const calendar_sessionDot = css({
   '[aria-current="date"] &': { bg: 'primary.textOnPrimary' },
 });
 
+/** @internal Story だけで使う */
 export const storyFrame = css({ maxW: 'sidePanelWidth', mx: 'auto' });

@@ -53,7 +53,7 @@ type DatePickerProps = {
  * Ark UI DatePickerをベースに、プロジェクトのデザインシステムに合わせてスタイリング
  *
  * @example
- * import { DatePicker, parseDate } from '@/components/elements';
+ * import { DatePicker, parseDate } from '@/components/elements/date-picker';
  *
  * const [value, setValue] = useState([parseDate('2024-01-01')]);
  *

@@ -101,12 +101,14 @@ export const avatarInitial = css({
   lineHeight: 'none',
 });
 
+/** @internal Story だけで使う */
 export const avatarStory_row = css({
   display: 'flex',
   alignItems: 'center',
   gap: '3',
 });
 
+/** @internal Story だけで使う */
 export const avatarStory_grid = css({
   display: 'grid',
   gap: '4',

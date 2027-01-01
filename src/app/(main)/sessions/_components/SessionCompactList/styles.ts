@@ -1,5 +1,6 @@
 import { css } from '@/styled-system/css';
 
+/** @internal Story だけで使う */
 export const compactList_preview = css({ w: 'sidePanelWidth', maxW: 'full' });
 
 export const srOnly = css({ srOnly: true });

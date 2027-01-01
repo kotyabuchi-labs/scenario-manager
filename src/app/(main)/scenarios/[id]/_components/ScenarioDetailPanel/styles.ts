@@ -279,6 +279,7 @@ export const nextSession_count = css({
   color: 'text.title',
 });
 
+/** @internal Story だけで使う */
 export const asideStory = css({
   display: 'grid',
   gridTemplateColumns:
@@ -288,16 +289,19 @@ export const asideStory = css({
   bg: 'bg.page',
 });
 
+/** @internal Story だけで使う */
 export const asideStory_column = css({
   maxW: '[calc(token(sizes.72) - token(sizes.2))]',
 });
 
+/** @internal Story だけで使う */
 export const asideStory_article = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '4',
 });
 
+/** @internal Story だけで使う */
 export const asideStory_section = css({
   minH: '96',
   p: '4',

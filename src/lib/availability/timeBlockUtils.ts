@@ -127,17 +127,6 @@ export const calcTotalTimeBlockMinutes = (
     0,
   );
 
-export const toggleExactTimeBlock = <T extends TimeBlockLike>(
-  list: T[],
-  timeBlock: T,
-): T[] => {
-  const found = list.some((item) => isSameTimeBlock(item, timeBlock));
-  if (found) {
-    return list.filter((item) => !isSameTimeBlock(item, timeBlock));
-  }
-  return [...list, timeBlock];
-};
-
 export const calcGapMinutes = (a: TimeBlockLike, b: TimeBlockLike): number => {
   const aEnd = parseTime(a.endAt);
   const bStart = parseTime(b.startAt);

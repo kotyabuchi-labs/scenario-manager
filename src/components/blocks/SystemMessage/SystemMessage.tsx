@@ -2,7 +2,7 @@
 
 import * as styles from './styles';
 
-import { Alert } from '@/components/elements';
+import { Alert } from '@/components/elements/alert/alert';
 import {
   useSystemMessageActions,
   useSystemMessages,

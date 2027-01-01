@@ -127,16 +127,6 @@ export const resizeImage = async (
   return new File([blob], `${baseName}.${ext}`, { type: format });
 };
 
-/**
- * 画像リサイズのデフォルト設定
- */
-export const IMAGE_RESIZE_CONFIG = {
-  size: DEFAULT_OPTIONS.size,
-  quality: DEFAULT_OPTIONS.quality,
-  format: DEFAULT_OPTIONS.format,
-  maxOriginalSize: 5 * 1024 * 1024, // 5MB
-} as const;
-
 /** 画像を拡大せず、縦横比を保って指定の長辺に収める。 */
 export const fitWithin = (
   width: number,

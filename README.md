@@ -127,7 +127,7 @@ pnpm storybook      # http://localhost:6006
 
 ## テストと品質検査
 
-手元では、`pnpm check` で整形し、`pnpm typecheck` と、変えたところのテストを流します。全体の検査（lint・型・unit・道具のテスト・台帳・変更に関係する E2E）は PR の CI が流すので、同じものをまとめて流す `pnpm quality:changed --base <ref>` は手元では流しません。PR の CI が流さない検査は [plan-mode.md](.claude/rules/plan-mode.md) の「手元に残す検査」にあります。
+手元では、`pnpm check` で整形し、`pnpm typecheck` と、変えたところのテストを流します。全体の検査（lint・依存の向き・未使用コード・型・unit・道具のテスト・台帳・変更に関係する E2E）は PR の CI が流すので、同じものをまとめて流す `pnpm quality:changed --base <ref>` は手元では流しません。PR の CI が流さない検査は [plan-mode.md](.claude/rules/plan-mode.md) の「手元に残す検査」にあります。
 
 - **unit テスト**（`pnpm test:unit`）: DB を使わない。`pnpm vitest` も同じ設定を使う。DB に依存するテストは [`scripts/e2e/db-test-files.json`](scripts/e2e/db-test-files.json) に登録して integration に分ける。通常の検査から実際の DB クライアントを使うと、テストは明示的に失敗する。
 - **integration テスト**: 専用のローカル Supabase（Docker と Supabase CLI）で流す。既存のクラウドや開発用の DB は使わない。手順は [専用E2E環境](docs/testing/e2e-environment.md) にある。
