@@ -42,6 +42,10 @@
       "reason": "所有fixtureと実利用者JWTで、投稿・コメント・状態の履歴・票を未ログインに見せず、運営メモと送ったときの情報を運営だけに返すことを検証する。"
     },
     {
+      "path": "src/app/(main)/feedback/__tests__/moderatorDelete.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、運営による削除の保存・拒否・理由の長さと、削除の記録の読み書きの権限・期限・利用者の削除への耐性を検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/toggleVote.integration.test.ts",
       "reason": "投票の Action を利用者JWTで呼び、票と票数の保存・拒否・削除の連鎖を専用DBで検証する。"
     },
@@ -80,6 +84,10 @@
     {
       "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewSave.integration.test.ts",
       "reason": "検索用fixtureと利用者JWT・匿名で、レビューの投稿・編集・削除のActionとRPCの保存、プレイ済みとの同時保存、上限・未ログイン・他人のレビューの拒否を検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
+      "reason": "検索用fixtureと利用者JWT・匿名で、プレイ動画の登録・削除のActionの保存、登録できるセッション、同じ動画・対応外のURL・長さの拒否、関係者以外・未ログイン・他人の動画の拒否を検証する。"
     },
     {
       "path": "src/app/(main)/scenarios/[id]/__tests__/scenarioReviewsAndVideos.integration.test.ts",
@@ -336,6 +344,10 @@
       "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、詳細の画面の表示と、投票・コメント・編集・削除・管理者設定の操作を検証する。"
     },
     {
+      "path": "src/app/(main)/(moderation)/feedback/deletions/feedbackDeletions.test.tsx",
+      "reason": "Supabase SDKの応答をメモリ上の削除の記録から返すfetchに差し替え、削除の記録のページの表示と、運営以外に見せないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/feedback/__tests__/rateLimit.test.ts",
       "reason": "Supabase SDKの応答をメモリ上の投稿から返すfetchに差し替え、投稿とコメントの回数の上限を、Actionから件数の問い合わせまでつなげて検証する。"
     },
@@ -434,6 +446,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/applications/__tests__/bulkRejectFailure.test.ts",
       "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずに一括拒否の失敗を検証する。"
+    },
+    {
+      "path": "src/app/(main)/scenarios/[id]/__tests__/videoActions.test.ts",
+      "reason": "Supabaseクライアントのfetchを応答の決まった関数に差し替え、実DBへ接続せずにプレイ動画の保存の失敗を検証する。"
     },
     {
       "path": "src/app/(main)/scenarios/[id]/__tests__/reviewActions.test.ts",

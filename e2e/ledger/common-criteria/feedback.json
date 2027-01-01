@@ -1439,7 +1439,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -1515,7 +1515,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -1620,7 +1620,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -1739,7 +1739,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -1858,7 +1858,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -1977,7 +1977,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -2041,7 +2041,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -2202,8 +2202,8 @@
       {
         "id": "common.error.precondition-read",
         "notApplicable": {
-          "reason": "保存の前に存在・状態・重複を読む処理がない。IDの重複・本人・形式は、保存と同じトランザクションの制約とポリシーで確かめる",
-          "reference": "supabase/migrations/20261224110000_add_feedback_elements.sql"
+          "reason": "保存の前に別の要求で存在・状態・重複を読まない。IDの重複・本人・形式・回数の上限・直前の投稿との一致は、保存と同じトランザクションの制約・ポリシー・トリガーで確かめる",
+          "reference": "supabase/migrations/20261231150000_moderate_feedbacks.sql"
         }
       },
       {
@@ -2389,7 +2389,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -2460,7 +2460,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -2554,7 +2554,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "利用者の操作ではなく、詳細に添えた補助の画像の読み込み。失敗しても操作は妨げず、画像が無いときと同じ代わりの文を出す",
           "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
@@ -2624,7 +2624,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -2686,7 +2686,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -2758,7 +2758,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -2893,7 +2893,7 @@
         ]
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -2958,7 +2958,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3096,7 +3096,7 @@
         ]
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3160,7 +3160,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3236,7 +3236,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3308,7 +3308,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3325,7 +3325,7 @@
     ]
   },
   {
-    "target": "surface:579956e207dd2986cd3d062728babd48488f8e3bfc8c950b7da53d4cbe4406fb",
+    "target": "surface:a288a8cb229b74c160d628faa96bdf150987e0eefd8ae6542b8ded0993db2f45",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/ModalDismissButton.tsx"
@@ -3387,7 +3387,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3464,7 +3464,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3532,7 +3532,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3752,7 +3752,7 @@
         ]
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3810,7 +3810,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3878,7 +3878,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3906,7 +3906,7 @@
     }
   },
   {
-    "target": "surface:dd510a28562769e49a9b1cc7606ee46fd904c69676213b89c2d01dad61bc09fe",
+    "target": "surface:e5d189f3ddcd3e9035188ebf2225071892462a129689e7944f30967d7d24ccf9",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/modal/modal.tsx"
@@ -3957,7 +3957,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -3971,7 +3971,7 @@
     ]
   },
   {
-    "target": "surface:e05ca11055b06e128b1511e97c6d79b39669361aa5d6b79e3e422cdd798da73d",
+    "target": "surface:05c41ec9e6eb4f58a522ede7c9763681a333e5f2bdc86981bc91c9e333fd4488",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -4018,7 +4018,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -4136,7 +4136,7 @@
         ]
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -4160,7 +4160,7 @@
     }
   },
   {
-    "target": "surface:e6f410f8aaa385fd7aa87759316c72c15b7431c9fd7af98293a9e5360e9791db",
+    "target": "surface:58120e811115c4e8ad20826c9a4c1b88c9c1c0debd3294a6c060d0f819bf3e2a",
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/components/elements/input/input.tsx"
@@ -4215,7 +4215,7 @@
         "conditions": []
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -4250,6 +4250,781 @@
     "exempt": {
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+    }
+  },
+  {
+    "target": "action:src/app/(main)/feedback/actions.ts#deleteFeedbackAsModeratorAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "viewer",
+            "expectation": "利用者を確認できなかった理由を、内部の失敗とは別の理由として返す",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-viewer"
+              }
+            ]
+          },
+          {
+            "id": "internal",
+            "expectation": "内部の失敗では、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "image-failed",
+            "expectation": "画像の削除に失敗すると、投稿も記録も変わらない",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete",
+                "variants": ["moderator"]
+              }
+            ]
+          },
+          {
+            "id": "log-failed",
+            "expectation": "記録を保存できなければ、投稿の削除も取り消される",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete-reason",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "check-failed",
+            "expectation": "利用者を確認できなければ、画像も投稿も消さない",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-viewer"
+              },
+              {
+                "case": "feedback-moderator-delete-deny",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "投稿を読めなければ、画像も投稿も消さない",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-read-failure"
+              },
+              {
+                "case": "feedback-moderator-delete",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "投稿を読めないと、投稿の ID と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-read-failure"
+              }
+            ]
+          },
+          {
+            "id": "rpc-failed",
+            "expectation": "DB での削除に失敗すると、投稿の ID と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "投稿を読めなければ、削除も記録もしない",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-read-failure"
+              },
+              {
+                "case": "feedback-moderator-delete",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "second-delete",
+            "expectation": "消したあとにもう一度送っても失敗し、記録は増えも変わりもしない",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "内部の失敗では、DB のエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-read-failure"
+              },
+              {
+                "unit": "feedback-moderator-delete-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "image-failed",
+            "expectation": "画像の削除に失敗したら、成功を返さない",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete",
+                "variants": ["moderator"]
+              }
+            ]
+          },
+          {
+            "id": "rpc-failed",
+            "expectation": "DB での削除に失敗したら、成功を返さない",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-deleted",
+            "expectation": "既に無い投稿を消そうとすると、失敗を返す",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:delete_feedback_as_moderator",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPCは直接画面から呼び出す更新Actionではない",
+          "reference": "supabase/migrations/20261231150000_moderate_feedbacks.sql"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "log-failed",
+            "expectation": "記録を保存できなければ、同じトランザクションの投稿の削除も取り消される",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete-reason",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みのJWTで動く。利用者を確認できない理由は、RPCを呼ぶ前の deleteFeedbackAsModeratorAction が分ける",
+          "reference": "supabase/migrations/20261231150000_moderate_feedbacks.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "no-identity",
+            "expectation": "運営と確認できない呼び出しでは、投稿を消さない",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete-deny",
+                "variants": ["anonymous", "creator-only", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "単一トランザクションで投稿の削除と記録を行い、失敗したときに保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20261231150000_moderate_feedbacks.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗すると、呼び出し元が投稿の ID と原因をログに残す",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-rpc-rejected"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "missing",
+            "expectation": "投稿の有無は削除と同じ文で確かめ、無ければ記録を作らない",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "second-delete",
+            "expectation": "消したあとにもう一度呼んでも失敗し、記録は増えも変わりもしない",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "rejected",
+            "expectation": "RPCが失敗しても、利用者への応答にはDBのエラー文を含まない決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-rpc-rejected"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "log-failed",
+            "expectation": "記録を保存できなければ、成功ではなくエラーを返す",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete-reason",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "already-deleted",
+            "expectation": "既に無い投稿を指定すると、P0002で失敗する",
+            "evidence": [
+              {
+                "case": "feedback-moderator-delete",
+                "variants": ["moderator"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "page:src/app/(main)/(moderation)/feedback/deletions/page.tsx",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "記録を取得できないとき、取得できなかったことを role=\"alert\" で知らせる",
+            "evidence": [
+              {
+                "unit": "feedback-deletions-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "viewer-unavailable",
+            "expectation": "認証か利用者情報の問い合わせに失敗したとき、ログインを案内せず、取得できなかったことと「再試行」を出す",
+            "evidence": [
+              {
+                "unit": "feedback-deletions-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.partial-read",
+        "notApplicable": {
+          "reason": "記録の一覧だけを出し、独立した区画が無い",
+          "reference": "src/app/(main)/(moderation)/feedback/deletions/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "記録を取得できないとき、「削除の記録はありません」とは出さない",
+            "evidence": [
+              {
+                "unit": "feedback-deletions-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "記録を取得できないとき、「再試行」を出し、押すと取り直す",
+            "evidence": [
+              {
+                "unit": "feedback-deletions-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "開いたときに一度だけ読み込み、一覧の再取得や続きの読み込みをしない",
+          "reference": "src/app/(main)/(moderation)/feedback/deletions/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "記録を取得できないとき、サーバーのエラー文を出さず、決まった文だけを出す",
+            "evidence": [
+              {
+                "unit": "feedback-deletions-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "運営だけに公開するページで、未登録の人にはページが見つからない表示にする",
+          "reference": "src/app/(main)/(moderation)/feedback/deletions/viewModel.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:b7c58e67d1290485cde03fa378492707290c979ea1db0a46f68d1da59525bdc4",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "再試行してもまだ取得できないとき、取得できなかったことを role=\"alert\" で出したままにする",
+            "evidence": [
+              {
+                "unit": "feedback-deletions-load-failure-retry-button"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "入力を送らず、取り直すだけ",
+          "reference": "src/app/(main)/(moderation)/feedback/deletions/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "取り直した結果の表示はページの入口で確かめる",
+          "reference": "src/app/(main)/(moderation)/feedback/deletions/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "楽観的に表示を変えない",
+          "reference": "src/app/(main)/(moderation)/feedback/deletions/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "読み取りをやり直すだけで、更新を送らない",
+          "reference": "src/app/(main)/(moderation)/feedback/deletions/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "再試行してもまだ取得できないとき、「削除の記録はありません」とは出さない",
+            "evidence": [
+              {
+                "unit": "feedback-deletions-load-failure-retry-button"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "retry",
+            "expectation": "押すと取り直し、取得できれば記録を出す",
+            "evidence": [
+              {
+                "unit": "feedback-deletions-load-failure-retry-button"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "取得に失敗した画面から取り直すので、表示済みの記録が無い",
+          "reference": "src/app/(main)/(moderation)/feedback/deletions/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "retry-failed",
+            "expectation": "再試行してもまだ取得できないとき、決まった文だけを出す",
+            "evidence": [
+              {
+                "unit": "feedback-deletions-load-failure-retry-button"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "notApplicable": {
+          "reason": "更新を送らない",
+          "reference": "src/app/(main)/(moderation)/feedback/deletions/error.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "取り直した結果の表示はページの入口で確かめる",
+          "reference": "src/app/(main)/(moderation)/feedback/deletions/error.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:f8b746b5e935b48c0cabe7bd9d632456c1e0e7425dc744aa77d784f127c1eee9",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗すると、失敗の文がダイアログに role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "削除に失敗しても、書いた理由が残る",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-submit-failed"
+              }
+            ]
+          },
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れなくても、書いた理由と確認の入力が残る",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-submit-unconfirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で削除に失敗すると、ログインの案内ではなく、削除できなかったことと理由が出る",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-submit-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "応答が返るまで表示を変えない",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答が返るまで、続けて押しても1回だけ送られる",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-submit-unconfirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "削除を送る操作で、一覧や詳細を読み込まない",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "削除を送る操作で、一覧や詳細を読み込まない",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "削除を送る操作で、一覧や詳細を読み込まない",
+          "reference": "src/app/(main)/feedback/[id]/_components/ActionSection.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DB の失敗では、生のエラー文を出さず、削除できなかったことだけを出す",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-submit-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unknown-outcome-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、結果を確認できないことと、ページを再読み込みして確かめる案内が出る",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-submit-unconfirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、登録をお願いする案内が出る",
+            "evidence": [
+              {
+                "unit": "feedback-moderator-delete-submit-viewer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:bb0b6e3d0603ab029b8f056d95cc851d8739cd056dd77a916af35fbc60e4a660",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:b1b5dc0b78d4677aee6499a443fc7b4e3196ec5705c454bd579d9d1c18868d6a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:f9e0d303fc43d321b7d01d6f45a31899ff50a9c7dbcee325f51a4f74eacc8ea2",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:5f5cf2d8793fb25f7f4939ad3dbce2e6179a774fcfc5f8128d452356fe7e90dd",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:392ab9a347ef9e516414408d00fe67c9faeb75bbb0b7b30beb7d9f4be4d9fc2e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:dc34e42b675892fd333ace175b3207993ee2d9100c2ce42170d8afc9846f183e",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/feedback/_components/FeedbackBrowse/FeedbackBrowse.tsx"
+    }
+  },
+  {
+    "target": "surface:46eb420e967d5425caaf3090ed7a60326e1c54e7499fbb5044badba0344716f8",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/(moderation)/feedback/deletions/_components/DeletionLogHeader.tsx"
+    }
+  },
+  {
+    "target": "surface:88d06aa9b7c0b40cb093c90c909a749fa858f7fb7ff550dceb7079d3bb47ebc3",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/DuplicatePostAlert.tsx"
+    }
+  },
+  {
+    "target": "surface:792558caad0e4421e7c71aee969ae0146e39609377a3464f636c0052524b4552",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/(moderation)/feedback/deletions/_components/DeletionLogHeader.tsx"
+    }
+  },
+  {
+    "target": "surface:c8eefe17ed2ce8dbadad79e656ecddf105a0981c66a0f434c24f58502659cbe8",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/(moderation)/feedback/deletions/_components/DeletionLogHeader.tsx"
     }
   }
 ]

@@ -38,7 +38,9 @@ type ModalProps = Pick<
   /** ダイアログの外に出すもの。ダイアログを閉じている間も描く。 */
   outside?: ReactNode;
   description?: ReactNode;
-  alert?: string | null;
+  alert?: ReactNode;
+  /** alert の文の下に置く、次の行動のボタン */
+  alertAction?: ReactNode;
   /** 開いたあとに状態が変わり、閉じるボタンへフォーカスを移したいときに使う。 */
   closeButtonRef?: RefObject<HTMLButtonElement | null>;
 };
@@ -68,6 +70,7 @@ export const Modal = ({
   outside,
   description,
   alert,
+  alertAction,
   closeButtonRef,
 }: ModalProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -149,8 +152,11 @@ export const Modal = ({
         </div>
         {alert ? (
           <div className={styles.alert} role="alert">
-            <Warning size={16} className={styles.alertIcon} aria-hidden />
-            <span>{alert}</span>
+            <div className={styles.alertMessage}>
+              <Warning size={16} className={styles.alertIcon} aria-hidden />
+              <span>{alert}</span>
+            </div>
+            {alertAction}
           </div>
         ) : null}
         {footer ? <footer className={styles.footer}>{footer}</footer> : null}

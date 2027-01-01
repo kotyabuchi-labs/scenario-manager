@@ -25,7 +25,6 @@ import {
   SESSION_REQUIRED_MESSAGE,
   stringOption,
   toChoices,
-  UNAVAILABLE_MESSAGE,
 } from './commandHelpers';
 import {
   CHANNELS_OPTION_SESSION,
@@ -43,6 +42,11 @@ import type {
 import type { DiscordBotEnv } from '../env';
 
 const logger = getAppLogger(['app', 'discord-bot']);
+
+/** 作成を始める前に止まったとき */
+const NOT_CREATED_MESSAGE =
+  'サーバーと通信できませんでした。チャンネルは作成されていません。';
+const CREATION_FAILED_MESSAGE = 'チャンネルを作成できませんでした。';
 
 /** テンプレートの候補: 既定のものと、実行者が作ったもの */
 const findTemplateChoices = async (
@@ -127,7 +131,7 @@ const createForReply = async (
   input: CreateRequest,
 ): Promise<string> => {
   const appUserId = await fetchAppUserIdByDiscordId(env, input.discordUserId);
-  if (!appUserId.success) return UNAVAILABLE_MESSAGE;
+  if (!appUserId.success) return NOT_CREATED_MESSAGE;
   if (isNil(appUserId.data)) return NOT_LINKED_MESSAGE;
   const created = await createSessionChannels(env, {
     sessionId: input.sessionId,
@@ -144,7 +148,7 @@ const createAndReply = async (
   interactionToken: string,
   input: CreateRequest,
 ): Promise<void> => {
-  let message = UNAVAILABLE_MESSAGE;
+  let message = CREATION_FAILED_MESSAGE;
   try {
     message = await createForReply(env, input);
   } catch (e) {

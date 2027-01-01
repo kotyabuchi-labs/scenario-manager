@@ -699,7 +699,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "確認を開くだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
           "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
@@ -781,7 +781,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
           "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
@@ -863,7 +863,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "閉じ終わった確認から前の失敗の文を消すだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
           "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
@@ -945,7 +945,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "確認を閉じるだけの操作で、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
           "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/DeleteChannelsDialog.tsx"
@@ -1027,7 +1027,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "notApplicable": {
           "reason": "確認の語を入力するだけで、保存も取得もしない。頼んだ結果は、確認の送信の入口で確かめる",
           "reference": "src/components/blocks/ConfirmDialog/ConfirmDialog.tsx"
@@ -1152,14 +1152,14 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "response-lost",
             "expectation": "応答を受け取れないとき、生のエラー文を出さない",
             "evidence": [
               {
-                "unit": "session-channel-deletion-request-failed"
+                "unit": "session-channel-deletion-unconfirmed"
               }
             ]
           }
@@ -1170,10 +1170,10 @@
         "conditions": [
           {
             "id": "response-lost",
-            "expectation": "応答を受け取れないとき、結果を確認できなかったことと、ページを再読み込みして確かめる案内が出る",
+            "expectation": "応答を受け取れないときは裏で1回だけ頼み直し、それでも受け取れなければ、削除できたか確認できなかったことが出て、もう一度実行できる",
             "evidence": [
               {
-                "unit": "session-channel-deletion-request-failed"
+                "unit": "session-channel-deletion-unconfirmed"
               }
             ]
           }

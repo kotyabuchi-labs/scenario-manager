@@ -73,8 +73,7 @@ describe('searchUsersAction', () => {
 
       expect(await searchUsersAction('haruka')).toEqual(
         err({
-          message:
-            '利用者を検索できませんでした。時間をおいて再度お試しください',
+          message: '利用者を検索できませんでした',
         }),
       );
       expect(logError).toHaveBeenCalledExactlyOnceWith(

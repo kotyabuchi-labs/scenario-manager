@@ -3,7 +3,7 @@
 import * as styles from './styles';
 
 import { Button } from '@/components/elements/button/button';
-import { VIEWER_UNAVAILABLE_TITLE } from '@/lib/authError';
+import { VIEWER_UNAVAILABLE_MESSAGE } from '@/lib/authError';
 import { reloadPage } from '@/lib/reloadPage';
 
 /**
@@ -13,7 +13,7 @@ import { reloadPage } from '@/lib/reloadPage';
 export const ViewerUnavailable = () => (
   <div className={styles.viewerUnavailable_container}>
     <output className={styles.viewerUnavailable_message}>
-      {VIEWER_UNAVAILABLE_TITLE}
+      {VIEWER_UNAVAILABLE_MESSAGE}
     </output>
     <Button
       type="button"

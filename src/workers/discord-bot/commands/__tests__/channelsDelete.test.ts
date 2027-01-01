@@ -46,14 +46,39 @@ const UNLINKED_DISCORD = '300000000000000003';
 
 const CONFIRM_ID = `channels-delete:confirm:${SESSION}:${CATEGORY}`;
 const CANCEL_ID = 'channels-delete:cancel';
+const REMAINING_ID = `channels-delete:remaining:${SESSION}`;
 const NOT_MANAGER = 'チャンネルを削除できるのはセッションの主催者だけです。';
 const NOT_CREATED = 'このサーバーに、このセッションのチャンネルはありません。';
 const DELETING = 'チャンネルを削除しています。';
 const DELETED =
   'チャンネルを削除しました。/channels を実行すると作り直せます。';
-const UNAVAILABLE =
-  'サーバーと通信できませんでした。時間をおいてもう一度お試しください。';
+const NOT_STARTED =
+  'サーバーと通信できませんでした。チャンネルの削除は始まっていません。';
+const PERMISSION = 'Bot の「チャンネルの管理」の権限を確かめてください。';
 const NOT_LINKED = expect.stringContaining('Discord でログインしてから');
+
+/** ボタンの無い返信。前の返信のボタンも消す */
+const plain = (content: string) => ({ content, components: [] });
+const withButton = (content: string, button: Row) => ({
+  content,
+  components: [
+    {
+      type: ComponentType.ActionRow,
+      components: [{ type: ComponentType.Button, ...button }],
+    },
+  ],
+});
+const deleting = withButton(DELETING, {
+  style: ButtonStyle.Link,
+  label: 'セッション詳細を開く',
+  url: `https://app.example.test/sessions/${SESSION}`,
+});
+const stopped = (target: string) =>
+  withButton(`${target}を削除できませんでした。${PERMISSION}`, {
+    style: ButtonStyle.Secondary,
+    label: '残りを削除',
+    custom_id: REMAINING_ID,
+  });
 
 const pending: Promise<unknown>[] = [];
 
@@ -78,6 +103,7 @@ const sessionRow = (record: Row | null, overrides: Row = {}): Row => ({
   game_session_id: SESSION,
   session_name: '深海の図書館',
   session_phase: 'RECRUITING',
+  schedule_date: null,
   manager_ids: [GM],
   session_discord_channels: record,
   ...overrides,
@@ -186,6 +212,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe('/channels-delete の候補', () => {
@@ -231,11 +258,47 @@ describe('/channels-delete の候補', () => {
         );
       };
       expect(await namesFor('')).toEqual([
-        '深海の図書館',
-        '星喰みの館',
-        '中止した館',
+        '深海の図書館（日程未定）',
+        '星喰みの館（日程未定）',
+        '中止した館（日程未定）',
       ]);
-      expect(await namesFor('星喰み')).toEqual(['星喰みの館']);
+      expect(await namesFor('星喰み')).toEqual(['星喰みの館（日程未定）']);
+    },
+  );
+
+  it(
+    '同じ名前でも見分けられるように、候補と確認に日本時間の日程を付ける。長い名前でも日程は切らない',
+    { meta: { criteria: ['sessions.channel-delete.command.schedule'] } },
+    async () => {
+      const long = 'あ'.repeat(120);
+      for (const [session_name, schedule_date, choice] of [
+        [
+          '深海の図書館',
+          '2026-12-04T15:00:00+00:00',
+          '深海の図書館（12月5日）',
+        ],
+        [
+          '深海の図書館',
+          '2025-12-05T12:00:00+00:00',
+          '深海の図書館（2025年12月5日）',
+        ],
+        ['深海の図書館', null, '深海の図書館（日程未定）'],
+        [long, '2026-12-04T15:00:00+00:00', `${'あ'.repeat(92)}…（12月5日）`],
+      ] as const) {
+        vi.setSystemTime('2026-12-31T14:59:59Z');
+        const world = install({ session: { session_name, schedule_date } });
+        expect(await choose(GM_DISCORD)).toMatchObject({
+          data: { choices: [{ name: choice }] },
+        });
+        await runCommand();
+        expect(world.replies).toEqual([
+          expect.objectContaining({
+            content: expect.stringContaining(
+              `「${session_name}」${choice.slice(choice.lastIndexOf('（'))}の9個`,
+            ),
+          }),
+        ]);
+      }
     },
   );
 
@@ -260,7 +323,7 @@ describe('/channels-delete の確認', () => {
       expect(world.replies).toEqual([
         {
           content:
-            '「深海の図書館」のために作った9個のチャンネルを削除します。\n参加者の書き込みや画像もすべて消え、取り消せません。',
+            '**「深海の図書館」（日程未定）の9個のチャンネルを削除しますか？**\n参加者の書き込みや画像もすべて消え、取り消せません。',
           components: [
             {
               type: ComponentType.ActionRow,
@@ -290,14 +353,16 @@ describe('/channels-delete の確認', () => {
     },
   );
 
-  it('カテゴリだけが残っていれば、カテゴリを消すと示す', async () => {
-    const world = install({ record: recordRow(0) });
+  it('カテゴリだけが残っていれば、カテゴリを消すと示し、名前の記号は文字のまま出す', async () => {
+    const world = install({
+      record: recordRow(0),
+      session: { session_name: '*深海*' },
+    });
     await runCommand();
     expect(world.replies).toEqual([
       expect.objectContaining({
-        content: expect.stringContaining(
-          '「深海の図書館」のために作ったカテゴリを削除します。',
-        ),
+        content:
+          '**「\\*深海\\*」（日程未定）のカテゴリを削除しますか？**\nこの操作は取り消せません。',
       }),
     ]);
   });
@@ -312,7 +377,7 @@ describe('/channels-delete の確認', () => {
       ] as const) {
         const world = install({});
         await runCommand(discordUserId);
-        expect(world.replies).toEqual([{ content }]);
+        expect(world.replies).toEqual([{ content, components: [] }]);
       }
       const definition = COMMAND_DEFINITIONS.find(
         ({ name }) => name === 'channels-delete',
@@ -326,36 +391,49 @@ describe('/channels-delete の確認', () => {
     'このサーバーにチャンネルが無いか、削除中なら、確認を出さずに理由を返す',
     { meta: { criteria: ['sessions.channel-delete.error.command-none'] } },
     async () => {
-      for (const [record, content] of [
-        [null, NOT_CREATED],
-        [recordRow(1, { is_ready: false }), NOT_CREATED],
-        [recordRow(1, { guild_id: OTHER_GUILD }), NOT_CREATED],
+      for (const [record, reply] of [
+        [null, plain(NOT_CREATED)],
+        [recordRow(1, { is_ready: false }), plain(NOT_CREATED)],
+        [recordRow(1, { guild_id: OTHER_GUILD }), plain(NOT_CREATED)],
         [
           recordRow(1, { deletion_requested_at: '2026-12-09T00:00:00Z' }),
-          DELETING,
+          deleting,
         ],
       ] as const) {
         const world = install({ record });
         await runCommand();
-        expect(world.replies).toEqual([{ content }]);
+        expect(world.replies).toEqual([reply]);
       }
     },
   );
 
-  it('DB を読めなければ、時間をおくように促す', async () => {
-    const world = install({});
-    world.intercept(({ service }) =>
-      service === 'db' ? Response.json({}, { status: 500 }) : null,
-    );
-    await runCommand();
-    expect(world.replies).toEqual([{ content: UNAVAILABLE }]);
-  });
+  it(
+    'DB を読めなければ、どこから頼んでも、通信できず削除が始まっていないことを知らせる',
+    {
+      meta: { criteria: ['sessions.channel-delete.error.command-unavailable'] },
+    },
+    async () => {
+      for (const operate of [
+        runCommand,
+        () => press(CONFIRM_ID),
+        () => press(REMAINING_ID),
+      ]) {
+        const world = install({});
+        world.intercept(({ service }) =>
+          service === 'db' ? Response.json({}, { status: 500 }) : null,
+        );
+        await operate();
+        expect(world.replies).toEqual([plain(NOT_STARTED)]);
+        expect(world.channelIds(GUILD)).toHaveLength(10);
+      }
+    },
+  );
 });
 
 describe('/channels-delete の確認のボタン', () => {
-  const updated = (content: string) => ({
+  const updated = (data: Row) => ({
     type: InteractionResponseType.UpdateMessage,
-    data: { content, components: [] },
+    data,
   });
 
   it(
@@ -364,7 +442,7 @@ describe('/channels-delete の確認のボタン', () => {
     async () => {
       const world = install({});
       expect(await press(CANCEL_ID)).toEqual(
-        updated('チャンネルを削除しませんでした。'),
+        updated(plain('チャンネルを削除しませんでした。')),
       );
       expect(world.channelIds(GUILD)).toHaveLength(10);
       expect(world.rows(RECORDS)).toEqual([recordRow(9)]);
@@ -375,37 +453,72 @@ describe('/channels-delete の確認のボタン', () => {
     '「削除する」を押すと、ボタンを消して削除していることを示し、終わるか権限不足で止まると結果に書き換える',
     { meta: { criteria: ['sessions.channel-delete.command.result'] } },
     async () => {
-      const cases: [ReturnType<typeof failDeletionOf>, string[]][] = [
-        [() => null, [DELETED]],
+      const cases: [ReturnType<typeof failDeletionOf>, Row[]][] = [
+        [() => null, [plain(DELETED)]],
         [
           failDeletionOf(['ch1', 'ch2', 'ch3'], 403),
-          [
-            '3個のチャンネルを削除できませんでした。Bot の権限を確かめてください。',
-          ],
+          [stopped('3個のチャンネル')],
         ],
-        [
-          failDeletionOf([CATEGORY], 403),
-          ['カテゴリを削除できませんでした。Bot の権限を確かめてください。'],
-        ],
+        [failDeletionOf([CATEGORY], 403), [stopped('カテゴリ')]],
         // 1分ごとの処理が続けるので、「削除しています」のまま残す
         [failDeletionOf(['ch1'], 500), []],
       ];
-      for (const [handler, contents] of cases) {
+      for (const [handler, replies] of cases) {
         const world = install({});
         world.intercept(handler);
-        expect(await press(CONFIRM_ID)).toEqual(updated(DELETING));
-        expect(world.replies).toEqual(contents.map((content) => ({ content })));
+        expect(await press(CONFIRM_ID)).toEqual(updated(deleting));
+        expect(world.replies).toEqual(replies);
       }
     },
   );
+
+  it(
+    '残ったときの「残りを削除」は、押しただけでは消さずに残りの数で確認を出し直し、承認すると消す',
+    { meta: { criteria: ['sessions.channel-delete.command.remaining'] } },
+    async () => {
+      const world = install({});
+      world.intercept(failDeletionOf(['ch1', 'ch2', 'ch3'], 403));
+      await press(CONFIRM_ID);
+      world.intercept(() => null);
+      expect(await press(REMAINING_ID)).toEqual({
+        type: InteractionResponseType.DeferredMessageUpdate,
+      });
+      expect(world.channelIds(GUILD)).toHaveLength(4);
+      expect(world.replies.at(-1)).toMatchObject({
+        content: expect.stringContaining('の3個のチャンネルを削除しますか？'),
+        components: [
+          { components: [{ custom_id: CANCEL_ID }, { custom_id: CONFIRM_ID }] },
+        ],
+      });
+
+      await press(CONFIRM_ID);
+      expect(world.channelIds(GUILD)).toEqual([]);
+      expect(world.replies.at(-1)).toEqual(plain(DELETED));
+    },
+  );
+
+  it('「残りを削除」は、主催者でなくなった人には確認を出さず、作り直されていれば今のチャンネルの確認を出す', async () => {
+    const denied = install({ session: { manager_ids: [PLAYER] } });
+    await press(REMAINING_ID);
+    expect(denied.replies).toEqual([plain(NOT_MANAGER)]);
+
+    const recreated = install({
+      record: recordRow(8, { category_id: '500000000000000002' }),
+    });
+    await press(REMAINING_ID);
+    expect(recreated.replies).toEqual([
+      expect.objectContaining({
+        content: expect.stringContaining('の8個のチャンネルを削除しますか？'),
+      }),
+    ]);
+    expect(recreated.channelIds(GUILD)).toHaveLength(9);
+  });
 
   it('終了・中止したセッションでは、作り直せるとは書かない', async () => {
     for (const session_phase of ['COMPLETED', 'CANCELLED']) {
       const world = install({ session: { session_phase } });
       await press(CONFIRM_ID);
-      expect(world.replies).toEqual([
-        { content: 'チャンネルを削除しました。' },
-      ]);
+      expect(world.replies).toEqual([plain('チャンネルを削除しました。')]);
     }
   });
 
@@ -419,10 +532,9 @@ describe('/channels-delete の確認のボタン', () => {
       expect(world.channelIds(GUILD)).toHaveLength(10);
       expect(world.rows(RECORDS)).toEqual([recreated]);
       expect(world.replies).toEqual([
-        {
-          content:
-            'チャンネルが作り直されています。もう一度 /channels-delete を実行してください。',
-        },
+        plain(
+          'チャンネルが作り直されています。もう一度 /channels-delete を実行してください。',
+        ),
       ]);
     },
   );
@@ -435,7 +547,7 @@ describe('/channels-delete の確認のボタン', () => {
       await press(CONFIRM_ID);
       expect(world.channelIds(GUILD)).toHaveLength(10);
       expect(world.rows(RECORDS)).toEqual([recordRow(9)]);
-      expect(world.replies).toEqual([{ content: NOT_MANAGER }]);
+      expect(world.replies).toEqual([plain(NOT_MANAGER)]);
     },
   );
 
@@ -443,25 +555,47 @@ describe('/channels-delete の確認のボタン', () => {
     const world = install({
       record: recordRow(9, { deletion_requested_at: '2026-12-09T00:00:00Z' }),
     });
-    expect(await press(CONFIRM_ID)).toEqual(updated(DELETING));
+    expect(await press(CONFIRM_ID)).toEqual(updated(deleting));
     expect(world.channelIds(GUILD)).toHaveLength(10);
     expect(world.replies).toEqual([]);
   });
 
   it('記録の形が読めなければ、権限を確かめるようには書かない', async () => {
-    const world = install({ record: recordRow(0, { channels: '壊れた値' }) });
-    await press(CONFIRM_ID);
-    expect(world.replies).toEqual([{ content: UNAVAILABLE }]);
+    for (const operate of [() => press(CONFIRM_ID), runCommand]) {
+      const world = install({ record: recordRow(0, { channels: '壊れた値' }) });
+      await operate();
+      expect(world.replies).toEqual([
+        plain('チャンネルを削除できませんでした。'),
+      ]);
+    }
   });
 
   it('先に消し終えられていたら、チャンネルが無いことを返す', async () => {
     const world = install({ record: null });
     await press(CONFIRM_ID);
-    expect(world.replies).toEqual([{ content: NOT_CREATED }]);
+    expect(world.replies).toEqual([plain(NOT_CREATED)]);
   });
 
   it(
-    '依頼を記録できなければ、何も消さずに時間をおくように促し、原因はログにだけ残す',
+    '依頼の返事が届かなければ裏で1回だけ頼み直し、届けばそのまま消す',
+    { meta: { criteria: ['sessions.channel-delete.command.unconfirmed'] } },
+    async () => {
+      const world = install({});
+      let requests = 0;
+      world.intercept(({ path }) => {
+        if (!path.startsWith('rpc/')) return null;
+        requests += 1;
+        return requests === 1 ? Response.json({}, { status: 500 }) : null;
+      });
+      await press(CONFIRM_ID);
+      expect(requests).toBe(2);
+      expect(world.channelIds(GUILD)).toEqual([]);
+      expect(world.replies).toEqual([plain(DELETED)]);
+    },
+  );
+
+  it(
+    '頼み直しても依頼を記録できなければ、何も消さずに、削除できたか確認できないことを知らせ、原因はログにだけ残す',
     { meta: { commonEvidence: ['bot-channel-deletion-request-failure'] } },
     async () => {
       const cause = 'connection to 10.0.0.5 failed';
@@ -473,10 +607,11 @@ describe('/channels-delete の確認のボタン', () => {
       );
       await press(CONFIRM_ID);
       expect(world.channelIds(GUILD)).toHaveLength(10);
-      expect(world.replies).toEqual([{ content: UNAVAILABLE }]);
-      expect(log).toHaveBeenCalledExactlyOnceWith(
-        expect.stringContaining(cause),
-      );
+      expect(world.replies).toEqual([
+        plain('サーバーと通信できず、削除できたか確認できませんでした。'),
+      ]);
+      expect(log).toHaveBeenCalledTimes(2);
+      expect(log).toHaveBeenLastCalledWith(expect.stringContaining(cause));
     },
   );
 
@@ -487,7 +622,7 @@ describe('/channels-delete の確認のボタン', () => {
       const world = install({ record: recordRow(25) });
       await press(CONFIRM_ID);
       expect(world.channelIds(GUILD)).toEqual([]);
-      expect(world.replies).toEqual([{ content: DELETED }]);
+      expect(world.replies).toEqual([plain(DELETED)]);
       expect(world.calls.length).toBeLessThanOrEqual(SUBREQUEST_LIMIT);
     },
   );

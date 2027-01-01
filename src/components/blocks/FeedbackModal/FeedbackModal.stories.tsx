@@ -199,6 +199,34 @@ export const LimitReachedOnSubmit: Story = {
   },
 };
 
+export const DuplicatePost: Story = {
+  name: '直前の投稿とほぼ同じ',
+  beforeEach: () => {
+    mocked(createFeedbackAction).mockResolvedValueOnce(
+      err({
+        message: '直前の投稿とほぼ同じ内容です。',
+        previousPost: {
+          feedbackId: '01KDTB0000000000000000000A',
+          title: '募集一覧でシステムを2つ選ぶと、1件も出なくなる',
+        },
+      }),
+    );
+  },
+  play: async (context) => {
+    await submitFeedback(context);
+    const dialog = within(await getDialog(context.canvasElement));
+    await expect(await dialog.findByRole('alert')).toHaveTextContent(
+      '直前の投稿とほぼ同じ内容です。',
+    );
+  },
+};
+
+export const DuplicatePostMobile: Story = {
+  ...DuplicatePost,
+  name: '直前の投稿とほぼ同じ（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
 export const LoginExpired: Story = {
   name: '送るときにログインが切れていた',
   decorators: [

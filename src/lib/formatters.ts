@@ -147,3 +147,14 @@ export const formatCompactDateJst = (isoDateString: string): string => {
     ? jstMonthDayFormatter.format(date)
     : jstDateFormatter.format(date);
 };
+
+const jstTimeFormatter = new Intl.DateTimeFormat('ja-JP', {
+  hour: 'numeric',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'Asia/Tokyo',
+});
+
+/** 日本標準時の「12月31日 10:02」の形に整形する。当年以外は年を付ける。 */
+export const formatCompactDateTimeJst = (isoDateString: string): string =>
+  `${formatCompactDateJst(isoDateString)} ${jstTimeFormatter.format(parseTimestamp(isoDateString))}`;

@@ -83,6 +83,7 @@ const renderList = (
     >
       <FeedbackBrowse
         viewerId={feedbackViewerId}
+        isModerator={false}
         counts={feedbackCounts}
         fetcher={fetcher}
       />
@@ -107,6 +108,7 @@ describe('FeedbackBrowse', () => {
     render(
       <FeedbackBrowse
         viewerId={feedbackViewerId}
+        isModerator={false}
         counts={feedbackCounts}
         fetcher={fetcher}
       />,
@@ -167,6 +169,7 @@ describe('FeedbackBrowse', () => {
     render(
       <FeedbackBrowse
         viewerId={feedbackViewerId}
+        isModerator={false}
         counts={feedbackCounts}
         fetcher={fetcher}
       />,
@@ -233,6 +236,7 @@ describe('FeedbackBrowse', () => {
       >
         <FeedbackBrowse
           viewerId={feedbackViewerId}
+          isModerator={false}
           counts={feedbackCounts}
           fetcher={fetcher}
         />

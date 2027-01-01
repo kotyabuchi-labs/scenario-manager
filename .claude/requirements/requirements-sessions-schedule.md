@@ -620,12 +620,20 @@
   statement: 確定または保存が、先にほかの画面で保存された内容とぶつかって受け付けられなかったときは、ほかで先に保存されたことと、開き直して最新の内容を確かめるよう促す文言が表示される
 - id: sessions.schedule.error.submit-db-message
   kind: behavior
-  status: active
+  status: retired
   statement: スケジュールの保存で、DB の読み書きに失敗したときは「スケジュールを保存できませんでした。時間を置いて再試行してください」が表示され、DB やサーバーの内部のエラー文は表示されない
-- id: sessions.schedule.error.confirm-failure-message
+- id: sessions.schedule.error.submit-failed-message
   kind: behavior
   status: active
+  statement: スケジュールの保存で、DB の読み書きに失敗したときは「スケジュールを保存できませんでした」が表示され、DB やサーバーの内部のエラー文は表示されない
+- id: sessions.schedule.error.confirm-failure-message
+  kind: behavior
+  status: retired
   statement: 日程の確定で、DB の読み書きに失敗したときは「日程を保存できませんでした。時間を置いて再試行してください」が理由として表示される
+- id: sessions.schedule.error.confirm-failed-message
+  kind: behavior
+  status: active
+  statement: 日程の確定で、DB の読み書きに失敗したときは「日程を確定できませんでした」が表示され、DB やサーバーの内部のエラー文は表示されない
 - id: sessions.schedule.error.confirm-db-message
   kind: behavior
   status: retired
@@ -640,8 +648,12 @@
   statement: ログイン済みの利用者がスケジュールの提出画面または日程の確定画面を開いたとき、認証または利用者情報の取得に失敗すると、ログインの案内の代わりに「セッションを取得できませんでした」と再試行のボタンが表示される
 - id: sessions.schedule.error.viewer-reason
   kind: behavior
-  status: active
+  status: retired
   statement: スケジュールの保存または日程の確定が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、理由として「利用者を確認できませんでした。時間をおいて再度お試しください」が表示される
+- id: sessions.schedule.error.viewer-unconfirmed
+  kind: behavior
+  status: active
+  statement: スケジュールの保存または日程の確定が、認証または利用者情報の取得の失敗によって受け付けられなかったときは、理由として「利用者を確認できませんでした」が表示される
 ```
 
 
@@ -818,7 +830,7 @@
 - id: sessions.decision.schedule-confirm-single-call
   status: accepted
   decision: 日程の確定では、権限と状態を保存の前に読まず、保存する DB の関数の拒否から理由を選んで出す。過ぎた時間帯を含むときだけ、保存済みの日程を先に読み、断る場合は権限と状態の理由を優先する。状態を読めなかったときの専用の文言はやめ、保存できなかったときの文言にまとめる
-  reason: DB の関数が同じことを確かめているので、先に読むと待ち時間が延びるだけになる。状態を読めないことと保存できないことは、どちらも時間を置いて再試行するしかなく、分けて伝えても利用者の対処は変わらない
+  reason: DB の関数が同じことを確かめているので、先に読むと待ち時間が延びるだけになる。状態を読めないことと保存できないことは、どちらももう一度操作するしかなく、分けて伝えても利用者の対処は変わらない
   rejected:
     - 先に読む問い合わせを並行にする: 待ち時間は減るが、同じ確認が2か所に残る
 - id: sessions.decision.schedule-ui-over-text

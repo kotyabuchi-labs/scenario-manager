@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 
 import { fixtureUserName } from '../../../../../../e2e/fixtures/fixtureUserName';
 import { searchUsersAction } from '../actions';
-import { MEMBER_SEARCH_FAILED } from '../messages';
+import { MEMBER_SEARCH_FAILED_MESSAGE } from '../messages';
 
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
@@ -102,7 +102,9 @@ describe.sequential('利用者の検索の利用者JWT境界', () => {
           expect(
             await searchAs(fixture, 'anonymous', ownPart(fixture, 'outsider')),
           ).toEqual(
-            err({ message: `${MEMBER_SEARCH_FAILED}。ログインが必要です` }),
+            err({
+              message: `${MEMBER_SEARCH_FAILED_MESSAGE}。ログインが必要です`,
+            }),
           );
           completeIntegrationCheck(evidence, ACTION, 'authorization');
         },

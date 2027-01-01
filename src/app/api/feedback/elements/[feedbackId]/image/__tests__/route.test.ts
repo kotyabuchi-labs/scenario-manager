@@ -135,7 +135,7 @@ describe('GET /api/feedback/elements/[feedbackId]/image', () => {
 
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({
-      error: '画像を取得できませんでした。時間をおいて再度お試しください',
+      error: '画像を取得できませんでした',
     });
   };
 

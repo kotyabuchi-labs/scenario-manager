@@ -17,7 +17,7 @@ import {
 import {
   REVIEW_DELETE_ERROR_MESSAGE,
   REVIEW_DELETE_UNKNOWN_MESSAGE,
-  REVIEW_SAVE_FAILED_SUMMARY,
+  REVIEW_SAVE_ERROR_MESSAGE,
   REVIEW_SAVE_UNKNOWN_MESSAGE,
 } from '@/app/(main)/scenarios/[id]/messages';
 import {
@@ -35,13 +35,12 @@ import { useFormDraft } from '@/hooks/useFormDraft';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
 import {
   isLoginExpired,
-  type SaveFailure,
   saveFailureMessage,
+  settleSave,
 } from '@/lib/saveFailureMessage';
 
 import type { ReviewWithUser } from '@/app/(main)/scenarios/[id]/interface';
 import type { ReviewChange } from '@/app/(main)/scenarios/[id]/reviewChange';
-import type { Result } from '@/types/result';
 
 type OwnReviewOptions = {
   /** フォームの送信のボタン */
@@ -82,17 +81,6 @@ const EMPTY_VALUES: ReviewFormValues = {
   rating: null,
   openComment: null,
   spoilerComment: null,
-};
-
-/** 保存の結果。応答が届かず、保存されたか分からないときは null */
-const settle = async (
-  save: Promise<Result<void, SaveFailure>>,
-): Promise<Result<void, SaveFailure> | null> => {
-  try {
-    return await save;
-  } catch {
-    return null;
-  }
 };
 
 /** 自分のレビューの投稿・編集・削除。押した直後に表示へ反映し、失敗したら元に戻す。 */
@@ -147,7 +135,7 @@ export const useOwnReview = ({
         openAuthPrompt({ message: 'レビューを書くにはログインが必要です。' });
         break;
       case 'save':
-        keepDraftForLogin(REVIEW_SAVE_FAILED_SUMMARY, request.draft, submitRef);
+        keepDraftForLogin(REVIEW_SAVE_ERROR_MESSAGE, request.draft, submitRef);
         break;
       case 'delete':
         openAuthPrompt(
@@ -208,7 +196,7 @@ export const useOwnReview = ({
       previewChange(change);
       if (isPlayedMarked) onMarkPlayed();
       const target = { scenarioId, userReviewId };
-      const result = await settle(
+      const result = await settleSave(
         isEditing
           ? updateReviewAction(target, values)
           : createReviewAction(
@@ -254,7 +242,7 @@ export const useOwnReview = ({
     setDialog(null);
     startTransition(async () => {
       previewChange(change);
-      const result = await settle(
+      const result = await settleSave(
         deleteReviewAction({ scenarioId, userReviewId }),
       );
       if (result?.success) {

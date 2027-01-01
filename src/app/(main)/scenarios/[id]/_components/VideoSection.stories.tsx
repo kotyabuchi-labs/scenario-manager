@@ -1,3 +1,6 @@
+import { expect, screen, userEvent, within } from 'storybook/test';
+
+import { registrableSessionFixtures } from './ScenarioDetailPanel/fixtures';
 import { VideoSection } from './VideoSection';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -9,7 +12,13 @@ const meta = {
   parameters: {
     layout: 'padded',
   },
-  args: { headingId: 'video-section-story-heading' },
+  args: {
+    headingId: 'video-section-story-heading',
+    videos: [],
+    scenarioId: 'scenario-1',
+    scenarioName: '深海より還る声',
+    registrableSessions: [],
+  },
   render: (args, { id }) => {
     const headingId = `${args.headingId}-${id}`;
     return (
@@ -27,6 +36,7 @@ type Story = StoryObj<typeof meta>;
 const mockVideos: VideoLinkWithSession[] = [
   {
     videoLinkId: 'video-1',
+    title: '【CoC】深海より還る声 前編',
     scenarioId: 'scenario-1',
     sessionId: 'session-1',
     videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
@@ -45,9 +55,10 @@ const mockVideos: VideoLinkWithSession[] = [
   },
   {
     videoLinkId: 'video-2',
+    title: '【CoC】深海より還る声 後編',
     scenarioId: 'scenario-1',
     sessionId: 'session-2',
-    videoUrl: 'https://youtu.be/jNQXAC9IVRw',
+    videoUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
     spoiler: true,
     createdById: 'user-2',
     createdAt: '2024-01-10',
@@ -63,6 +74,7 @@ const mockVideos: VideoLinkWithSession[] = [
   },
   {
     videoLinkId: 'video-3',
+    title: '深海卓 感想戦',
     scenarioId: 'scenario-1',
     sessionId: 'session-3',
     videoUrl: 'https://www.youtube.com/watch?v=9bZkp7q19f0',
@@ -81,6 +93,7 @@ const mockVideos: VideoLinkWithSession[] = [
   },
   {
     videoLinkId: 'video-4',
+    title: '深海卓 第1回 録画',
     scenarioId: 'scenario-1',
     sessionId: 'session-4',
     videoUrl: 'https://www.nicovideo.jp/watch/sm9',
@@ -147,6 +160,7 @@ export const ManyVideos: Story = {
       ...mockVideos,
       {
         videoLinkId: 'video-5',
+        title: '深海卓 第2回 録画',
         scenarioId: 'scenario-1',
         sessionId: 'session-5',
         videoUrl: 'https://www.youtube.com/watch?v=kJQP7kiw5Fk',
@@ -159,6 +173,7 @@ export const ManyVideos: Story = {
       },
       {
         videoLinkId: 'video-6',
+        title: '深海卓 第3回 録画',
         scenarioId: 'scenario-1',
         sessionId: 'session-6',
         videoUrl: 'https://www.youtube.com/watch?v=fJ9rUzIMcZQ',
@@ -170,5 +185,60 @@ export const ManyVideos: Story = {
         user: { userId: 'user-6', userName: 'goro', nickname: 'ごろう' },
       },
     ],
+  },
+};
+
+const participant = {
+  videos: mockVideos,
+  currentUserId: 'user-2',
+  registrableSessions: registrableSessionFixtures,
+};
+
+/** 完了したセッションの関係者で、2件目を自分が登録している */
+export const Participant: Story = {
+  name: '登録と削除ができる',
+  args: participant,
+};
+
+export const ParticipantMobile: Story = {
+  name: '登録と削除ができる（スマホ）',
+  args: participant,
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+export const EmptyRegistrable: Story = {
+  name: '空（登録できる）',
+  args: { ...participant, videos: [] },
+};
+
+export const LoadFailed: Story = {
+  name: '読み込みに失敗',
+  args: { videos: null },
+};
+
+export const LongTitle: Story = {
+  name: '長いタイトル',
+  args: {
+    videos: mockVideos.map((video) => ({
+      ...video,
+      title: '深海より還る声'.repeat(12),
+    })),
+  },
+};
+
+export const DeleteConfirm: Story = {
+  name: '削除の確認',
+  args: participant,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', {
+        name: '【CoC】深海より還る声 後編を削除',
+      }),
+    );
+    await expect(
+      await screen.findByRole('alertdialog', {
+        name: 'プレイ動画を削除しますか？',
+      }),
+    ).toBeVisible();
   },
 };

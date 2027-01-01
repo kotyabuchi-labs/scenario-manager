@@ -7,6 +7,7 @@ export const PRIVACY_INTRO =
   'シナプレ管理くん（以下「本サービス」といいます）の運営者（以下「運営者」といいます）は、本サービスにおける利用者の情報の取扱いについて、次のとおりプライバシーポリシー（以下「本ポリシー」といいます）を定めます。';
 
 export const PRIVACY_ENACTED_ON = '2026年12月25日';
+export const PRIVACY_REVISED_ON = '2026年12月31日';
 
 export const PRIVACY_SECTIONS = [
   {
@@ -87,6 +88,7 @@ export const PRIVACY_SECTIONS = [
     lead: '運営者は、取得した情報を次の期間、保存します。',
     items: [
       'アカウントの情報および登録・投稿された情報：利用者による削除、またはアカウントの削除のご請求への対応が完了するまで',
+      '運営者が削除したフィードバックの内容および削除の理由：運営者による削除から1年間',
       '本サービス内のお知らせ：作成から180日間',
       'アクセスに関する情報：SupabaseおよびCloudflareが定める期間',
     ],

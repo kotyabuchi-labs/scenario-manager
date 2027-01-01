@@ -960,7 +960,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -1056,7 +1056,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -1500,11 +1500,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
-            "expectation": "内部の失敗では、時間をおいて試す案内だけを出し、原因の文言を出さない",
+            "expectation": "内部の失敗では、できなかったことだけを出し、原因の文言を出さない",
             "evidence": [
               {
                 "unit": "channel-templates-delete-failure"
@@ -1645,7 +1645,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -1816,7 +1816,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
@@ -1991,7 +1991,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "load-failed",
@@ -2138,7 +2138,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -2251,7 +2251,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
@@ -2354,7 +2354,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": []
       },
       {
@@ -2474,7 +2474,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
@@ -2621,11 +2621,11 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
-            "expectation": "内部の失敗では、時間をおいて試す案内だけを出し、原因の文言を出さない",
+            "expectation": "内部の失敗では、できなかったことだけを出し、原因の文言を出さない",
             "evidence": [
               {
                 "unit": "channel-templates-save-failure"
@@ -2771,7 +2771,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
@@ -3023,7 +3023,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
@@ -3189,7 +3189,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",
@@ -3334,7 +3334,7 @@
         }
       },
       {
-        "id": "common.error.safe-message",
+        "id": "common.error.failure-message",
         "conditions": [
           {
             "id": "internal",

@@ -3,15 +3,13 @@ import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
-import { Badge } from '@/components/elements/badge';
-
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 
 type ChannelTemplateCardProps = PropsWithChildren<{
   /** 構成の要約か、使ったテンプレートの名前 */
   summary: string | null;
-  /** 作成済みなどの状態 */
-  state?: string;
+  /** 状態の札 */
+  state?: ReactNode;
 }>;
 
 /** チャンネル構成のカード。右側に、選ぶ欄か操作のボタンを置く */
@@ -27,11 +25,7 @@ export const ChannelTemplateCard = ({
     <div className={styles.templateCard_text}>
       <div className={styles.templateCard_heading}>
         <span className={styles.templateCard_label}>チャンネル構成</span>
-        {!isNil(state) && (
-          <Badge size="xs" variant="muted">
-            {state}
-          </Badge>
-        )}
+        {state}
       </div>
       {!isNil(summary) && (
         <span className={styles.templateCard_summary}>{summary}</span>

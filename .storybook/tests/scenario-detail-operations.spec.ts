@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { finishMockActions, pauseMockActions } from './pauseMockActions';
 import { expectStarsUnchangedByPointer } from './readOnlyStars';
 
 import type { Page } from '@playwright/test';
@@ -183,7 +184,7 @@ test(
     const videos = section(page, 'プレイ動画');
     const spoilerVideo = videos.getByRole('listitem').first();
     const thumbnail = spoilerVideo.getByRole('link', {
-      name: /^YouTube動画を開く/,
+      name: /^【CoC】深海より還る声 前編を開く/,
     });
     await expect(thumbnail).toHaveCount(0);
     await spoilerVideo.getByRole('button', { name: /^ネタバレ表示（/ }).click();
@@ -193,7 +194,9 @@ test(
     );
     await expect(thumbnail).toHaveAttribute('target', '_blank');
 
-    const title = spoilerVideo.getByRole('link', { name: /^YouTube動画（/ });
+    const title = spoilerVideo.getByRole('link', {
+      name: /^【CoC】深海より還る声 前編（/,
+    });
     await expect(title).toHaveAttribute(
       'href',
       'https://www.youtube.com/watch?v=jNQXAC9IVRw',
@@ -328,5 +331,49 @@ test(
     await expect(card.getByText(spoiler)).toHaveCount(0);
     await card.getByRole('button', { name: '表示する', exact: true }).click();
     await expect(card.getByText(spoiler)).toBeFocused();
+  },
+);
+
+test(
+  'シナリオ詳細で読み込めなかった節を、「再試行」で取り直せる',
+  {
+    tag: [
+      '@case:storybook-scenario-detail-section-retry',
+      '@variant:desktop-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const sections = [
+      { name: '関連セッション', recovered: '週末しっとり卓' },
+      { name: 'レビュー', recovered: '件' },
+      { name: 'プレイ動画', recovered: '登録: ' },
+    ];
+    for (const { name, recovered } of sections) {
+      await test.step(name, async () => {
+        await openStory(page, 'pages-scenarios-詳細--sections-load-failed');
+        const failed = section(page, name);
+        const status = failed.getByRole('status');
+        const retry = failed.getByRole('button', {
+          name: '再試行',
+          exact: true,
+        });
+        const message = `${name}を読み込めませんでした`;
+        await expect(status).toHaveText(message);
+
+        await pauseMockActions(page);
+        await retry.click();
+        await expect(status).toHaveText('読み込んでいます');
+        await finishMockActions(page);
+        await expect(status).toHaveText(message);
+
+        await retry.click();
+        await expect(failed).toContainText(recovered);
+        await expect(retry).toHaveCount(0);
+        await expect(
+          failed.getByRole('heading', { name, exact: true }),
+        ).toBeFocused();
+      });
+    }
   },
 );

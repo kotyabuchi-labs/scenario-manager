@@ -4,7 +4,7 @@ import { useOptimistic, useState, useTransition } from 'react';
 import { omit } from 'ramda';
 
 import { updateDiscordDmKind, updateDiscordDmPreference } from '../actions';
-import { DISCORD_DM_SAVE_FAILED_SUMMARY } from './schema';
+import { DISCORD_DM_SAVE_FAILED_MESSAGE } from './schema';
 
 import {
   saveFailureMessage,
@@ -88,7 +88,7 @@ export const useDiscordDmSettings = ({
         }
         const message =
           'reason' in result.error
-            ? saveFailureMessage(DISCORD_DM_SAVE_FAILED_SUMMARY, result.error)
+            ? saveFailureMessage(DISCORD_DM_SAVE_FAILED_MESSAGE, result.error)
             : result.error.message;
         setFailures((current) => ({ ...current, [target]: message }));
       });

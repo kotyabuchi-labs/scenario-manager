@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { PolicySection } from './PolicySection';
 import * as styles from './styles';
 
@@ -10,6 +12,8 @@ type PolicyDocumentProps = {
   intro: string;
   /** 制定日（例: 2026年12月25日） */
   enactedOn: string;
+  /** 最後に改定した日。改定していなければ渡さない */
+  revisedOn?: string;
   sections: readonly PolicySectionContent[];
   /** お問い合わせ窓口の節の初めの文。宛先はどの文書でも同じ */
   contactLead: string;
@@ -22,6 +26,7 @@ export const PolicyDocument = ({
   title,
   intro,
   enactedOn,
+  revisedOn,
   sections,
   contactLead,
 }: PolicyDocumentProps) => (
@@ -30,7 +35,10 @@ export const PolicyDocument = ({
       <header className={documentPage.document_header}>
         <h1 className={documentPage.document_title}>{title}</h1>
         <p className={documentPage.document_intro}>{intro}</p>
-        <p className={styles.policy_enactedOn}>制定日：{enactedOn}</p>
+        <div className={styles.policy_dates}>
+          <p>制定日：{enactedOn}</p>
+          {isNil(revisedOn) ? null : <p>改定日：{revisedOn}</p>}
+        </div>
       </header>
 
       {sections.map((section) => (

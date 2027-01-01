@@ -87,7 +87,7 @@ describe('DM通知の設定の保存の失敗', () => {
         logError.mockClear();
         expect(await saveKind(enabled)).toEqual(
           err({
-            message: '通知の設定を保存できませんでした。もう一度お試しください',
+            message: '通知の設定を保存できませんでした',
           }),
         );
         expect(logError).toHaveBeenCalledExactlyOnceWith(

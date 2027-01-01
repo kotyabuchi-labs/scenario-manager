@@ -574,6 +574,50 @@
           }
         ],
         "testBindings": ["main"]
+      },
+      {
+        "caseId": "feedback-create-duplicate",
+        "title": "直前の自分の投稿とほぼ同じ内容の投稿を受け付けない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
+            "aspect": "rls",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "feedback.limit.duplicate-post#similar",
+          "feedback.limit.duplicate-post#different",
+          "feedback.limit.duplicate-post#window",
+          "feedback.limit.duplicate-post#latest-only",
+          "feedback.limit.duplicate-post#moderator",
+          "feedback.limit.duplicate-post#direct",
+          "feedback.limit.duplicate-post#concurrent"
+        ]
       }
     ]
   }

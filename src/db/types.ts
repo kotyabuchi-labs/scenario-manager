@@ -190,6 +190,60 @@ export type Database = {
           },
         ];
       };
+      feedback_deletions: {
+        Row: {
+          author_id: string | null;
+          category: Database['public']['Enums']['feedback_category'];
+          deleted_at: string;
+          deleted_by: string | null;
+          deletion_id: string;
+          description: string;
+          feedback_id: string;
+          posted_at: string;
+          reason: string;
+          title: string;
+        };
+        Insert: {
+          author_id?: string | null;
+          category: Database['public']['Enums']['feedback_category'];
+          deleted_at?: string;
+          deleted_by?: string | null;
+          deletion_id?: string;
+          description: string;
+          feedback_id: string;
+          posted_at: string;
+          reason: string;
+          title: string;
+        };
+        Update: {
+          author_id?: string | null;
+          category?: Database['public']['Enums']['feedback_category'];
+          deleted_at?: string;
+          deleted_by?: string | null;
+          deletion_id?: string;
+          description?: string;
+          feedback_id?: string;
+          posted_at?: string;
+          reason?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'feedback_deletions_author_id_fkey';
+            columns: ['author_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'feedback_deletions_deleted_by_fkey';
+            columns: ['deleted_by'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       feedback_elements: {
         Row: {
           feedback_id: string;
@@ -1311,6 +1365,7 @@ export type Database = {
           scenario_id: string;
           session_id: string;
           spoiler: boolean;
+          title: string;
           updated_at: string;
           video_link_id: string;
           video_url: string;
@@ -1321,6 +1376,7 @@ export type Database = {
           scenario_id: string;
           session_id: string;
           spoiler?: boolean;
+          title: string;
           updated_at?: string;
           video_link_id: string;
           video_url: string;
@@ -1331,6 +1387,7 @@ export type Database = {
           scenario_id?: string;
           session_id?: string;
           spoiler?: boolean;
+          title?: string;
           updated_at?: string;
           video_link_id?: string;
           video_url?: string;
@@ -1477,6 +1534,10 @@ export type Database = {
       };
       current_app_user_id: { Args: never; Returns: string };
       current_user_session_ids: { Args: never; Returns: string[] };
+      delete_feedback_as_moderator: {
+        Args: { p_feedback_id: string; p_reason: string };
+        Returns: undefined;
+      };
       escape_like_pattern: { Args: { p_value: string }; Returns: string };
       get_current_user: {
         Args: never;
@@ -1788,6 +1849,7 @@ export type Database = {
         | 'SCENARIO_DECIDED'
         | 'SESSION_CANCELLED'
         | 'CHARACTER_SHEET_REQUESTED'
+        | 'VIDEO_REGISTERED'
         | 'FEEDBACK_STATUS_CHANGED'
         | 'FEEDBACK_COMMENT';
       participant_status: 'PENDING' | 'CONFIRMED' | 'WITHDRAWN';
@@ -1970,6 +2032,7 @@ export const Constants = {
         'SCENARIO_DECIDED',
         'SESSION_CANCELLED',
         'CHARACTER_SHEET_REQUESTED',
+        'VIDEO_REGISTERED',
         'FEEDBACK_STATUS_CHANGED',
         'FEEDBACK_COMMENT',
       ],

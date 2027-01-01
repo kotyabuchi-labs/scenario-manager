@@ -1,18 +1,25 @@
 import { isNil, isNotNil, sum } from 'ramda';
 
 import { REVIEW_PAGE_SIZE } from './interface';
-import { REVIEW_ALREADY_POSTED_MESSAGE } from './messages';
+import {
+  REVIEW_ALREADY_POSTED_MESSAGE,
+  VIDEO_ALREADY_REGISTERED_MESSAGE,
+} from './messages';
 
-import { ParticipantStatuses } from '@/db/enum';
+import { ParticipantStatuses, SessionPhases } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { getReviewRole } from '@/lib/reviewRole';
-import { toSessionSchedule } from '@/lib/sessionSchedule';
+import {
+  compareSessionSchedules,
+  getFirstSessionSchedule,
+} from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
+  RegistrableSession,
   ReviewCursor,
   ReviewPage,
   ReviewSortOption,
@@ -20,11 +27,15 @@ import type {
   SessionWithKeeper,
   UserPreference,
   UserReview,
+  VideoLink,
   VideoLinkWithSession,
 } from './interface';
-import type { ReviewFormValues } from './schema';
+import type { ReviewFormValues, VideoFormValues } from './schema';
 
 const logger = getAppLogger(['app', 'scenarios']);
+
+type CreateVideoInput = VideoFormValues &
+  Pick<VideoLink, 'videoLinkId' | 'scenarioId' | 'createdById'>;
 
 type CreateReviewInput = ReviewFormValues &
   Pick<UserReview, 'userReviewId' | 'scenarioId'> & {
@@ -269,11 +280,10 @@ export const getScenarioSessions = async (
               ).length
             : Math.max(0, maxCount - session.remaining_seat_count),
         maxParticipantCount: maxCount === 0 ? null : maxCount,
-        schedule:
-          toSessionSchedule(
-            [],
-            session.schedule_date ?? session.scheduled_at,
-          )[0] ?? null,
+        schedule: getFirstSessionSchedule(
+          [],
+          session.schedule_date ?? session.scheduled_at,
+        ),
       };
     });
 
@@ -311,6 +321,48 @@ export const getScenarioVideoLinks = async (
         (v) =>
           camelCaseKeys(v as Record<string, unknown>) as VideoLinkWithSession,
       ),
+    );
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/** 利用者が主催者・GM・確定した参加者（観戦者を含む）だった、このシナリオの完了したセッションを、開催日の新しい順に取得する。 */
+export const getRegistrableSessions = async (
+  scenarioId: string,
+  userId: string,
+): Promise<Result<RegistrableSession[]>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('game_sessions')
+      .select(
+        'game_session_id, session_name, schedule_date, scheduled_at, viewer:session_participants(user_id)',
+      )
+      .eq('scenario_id', scenarioId)
+      .eq('session_phase', SessionPhases.COMPLETED.value)
+      .eq('viewer.user_id', userId)
+      .eq('viewer.participant_status', ParticipantStatuses.CONFIRMED.value)
+      .or(`manager_ids.cs.{${userId}},viewer.not.is.null`)
+      .order('game_session_id', { ascending: false });
+    if (!isNil(error)) return err(new Error(error.message));
+
+    return ok(
+      (data ?? [])
+        .map((session) => ({
+          gameSessionId: session.game_session_id,
+          sessionName: session.session_name,
+          schedule: getFirstSessionSchedule(
+            [],
+            session.schedule_date ?? session.scheduled_at,
+          ),
+        }))
+        .sort((left, right) => {
+          // 開催日の分からないセッションは最後に並べる
+          if (isNil(left.schedule) || isNil(right.schedule))
+            return Number(isNil(left.schedule)) - Number(isNil(right.schedule));
+          return compareSessionSchedules(right.schedule, left.schedule);
+        }),
     );
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));
@@ -473,7 +525,7 @@ export const togglePlayed = async (
   }
 };
 
-/** 投稿済みの利用者がもう一度投稿したときに、Postgres が返すコード */
+/** 1件までの行をもう一度保存しようとしたときに、Postgres が返すコード */
 const UNIQUE_VIOLATION = '23505';
 
 /** 操作した利用者のレビューを投稿する。isPlayedMarked なら、プレイ済みも1つの処理で保存する。 */
@@ -566,6 +618,58 @@ export const deleteReview = async (
       return err(new Error(error.message));
     }
 
+    return ok((data ?? []).length > 0);
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/** プレイ動画を登録する。登録できる人とセッションは、RLS が確かめる。 */
+export const createVideo = async ({
+  videoLinkId,
+  scenarioId,
+  sessionId,
+  createdById,
+  videoUrl,
+  title,
+  spoiler,
+}: CreateVideoInput): Promise<Result<void>> => {
+  try {
+    const supabase = await createDbClient();
+    const { error } = await supabase.from('video_links').insert({
+      video_link_id: videoLinkId,
+      scenario_id: scenarioId,
+      session_id: sessionId,
+      created_by_id: createdById,
+      video_url: videoUrl,
+      title,
+      spoiler,
+    });
+    if (isNil(error)) return ok(undefined);
+    return err(
+      error.code === UNIQUE_VIOLATION
+        ? userFacingError(VIDEO_ALREADY_REGISTERED_MESSAGE)
+        : new Error(error.message),
+    );
+  } catch (e) {
+    return err(e instanceof Error ? e : new Error('Unknown error'));
+  }
+};
+
+/** 利用者が登録した動画を削除し、削除したかを返す。 */
+export const deleteVideo = async (
+  videoLinkId: string,
+  userId: string,
+): Promise<Result<boolean>> => {
+  try {
+    const supabase = await createDbClient();
+    const { data, error } = await supabase
+      .from('video_links')
+      .delete()
+      .eq('video_link_id', videoLinkId)
+      .eq('created_by_id', userId)
+      .select('video_link_id');
+    if (!isNil(error)) return err(new Error(error.message));
     return ok((data ?? []).length > 0);
   } catch (e) {
     return err(e instanceof Error ? e : new Error('Unknown error'));

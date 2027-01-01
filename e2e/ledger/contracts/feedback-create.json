@@ -65,11 +65,12 @@
       {
         "aspect": "validation",
         "layers": ["integration"],
-        "expectation": "要素の文言81文字・セレクタ1001文字・GIF・形式を偽った画像・500KBを1バイト超える画像は、投稿ごと受け付けない。文言80文字（絵文字）・セレクタ1000文字・PNG、JPEG、WebPのちょうど500KBは保存する。40桁の16進数でないコミットIDは、投稿を拒まずに無いものとして保存する。知らない種類、空の題名、101文字の題名、空の詳細、2001文字の詳細は、理由別に拒否して何も保存しない。",
+        "expectation": "要素の文言81文字・セレクタ1001文字・GIF・形式を偽った画像・500KBを1バイト超える画像は、投稿ごと受け付けない。文言80文字（絵文字）・セレクタ1000文字・PNG、JPEG、WebPのちょうど500KBは保存する。40桁の16進数でないコミットIDは、投稿を拒まずに無いものとして保存する。知らない種類、空の題名、101文字の題名、空の詳細、2001文字の詳細は、理由別に拒否して何も保存しない。24時間以内の直前の自分の投稿と、題名と詳細をつないで記号と空白を除いた2文字ずつの並びが75%以上一致する投稿は、運営でも受け付けない。一致が75%に届かない、24時間を過ぎている、直前より前の投稿とだけ似ているときは受け付ける。",
         "basis": [
           ".claude/requirements/requirements-feedback-element.md",
           "src/components/blocks/FeedbackModal/schema.ts",
-          ".claude/requirements/requirements-feedback.md"
+          ".claude/requirements/requirements-feedback.md",
+          "supabase/migrations/20261231150000_moderate_feedbacks.sql"
         ],
         "executions": [
           {
@@ -89,13 +90,14 @@
       {
         "aspect": "rls",
         "layers": ["integration"],
-        "expectation": "Action が書く feedbacks は、利用者JWTで表を直接呼んでも、ほかの利用者の投稿や、状態・優先度・運営メモ・統合先を指定した投稿を作ると 42501 で拒否され、投稿は増えない。運営以外の利用者の投稿は、まとめて送っても同時に送っても、日本時間の同じ日に10件までしか作られず、超えた分は PT429 で拒否される。運営は上限にかからない。",
+        "expectation": "Action が書く feedbacks は、利用者JWTで表を直接呼んでも、ほかの利用者の投稿や、状態・優先度・運営メモ・統合先を指定した投稿を作ると 42501 で拒否され、投稿は増えない。運営以外の利用者の投稿は、まとめて送っても同時に送っても、日本時間の同じ日に10件までしか作られず、超えた分は PT429 で拒否される。運営は上限にかからない。直前の投稿とほぼ同じ内容は、DBを直接呼んでも、同時に2件送っても PT409 で拒否され、投稿は1件だけ残る。",
         "basis": [
           ".claude/requirements/requirements-feedback.md",
           "src/components/blocks/FeedbackModal/__tests__/createFeedback.integration.test.ts",
           "src/components/blocks/FeedbackModal/actions.ts",
           "supabase/migrations/0028_enable_rls_on_public_tables.sql",
-          "supabase/migrations/20261224200000_guard_feedback_writes.sql"
+          "supabase/migrations/20261224200000_guard_feedback_writes.sql",
+          "supabase/migrations/20261231150000_moderate_feedbacks.sql"
         ],
         "executions": [
           {

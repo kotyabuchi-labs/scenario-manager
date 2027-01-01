@@ -1,5 +1,6 @@
 import {
   type APIApplicationCommandAutocompleteInteraction,
+  type APIButtonComponent,
   type APIChatInputApplicationCommandInteraction,
   type APIInteractionResponse,
   type APIMessageComponentInteraction,
@@ -18,6 +19,11 @@ import {
 } from '../channels/requestedDeletion';
 import { parseChannelIds } from '../channels/schema';
 import { editOriginalResponse } from '../discordApi';
+import {
+  escapeMarkdown,
+  toJstShortDate,
+  truncate,
+} from '../notifications/format';
 import { ephemeral } from '../responses';
 import {
   type DeletionRequestOutcome,
@@ -28,6 +34,7 @@ import {
   requestChannelDeletion,
 } from './channelsRepository';
 import {
+  CHOICE_NAME_MAX_LENGTH,
   findSessionChoices,
   GUILD_ONLY_MESSAGE,
   invokerIdOf,
@@ -35,7 +42,6 @@ import {
   SESSION_REQUIRED_MESSAGE,
   stringOption,
   toChoices,
-  UNAVAILABLE_MESSAGE,
 } from './commandHelpers';
 import {
   CHANNELS_DELETE_COMMAND_NAME,
@@ -43,7 +49,11 @@ import {
 } from './definitions';
 
 import { waitUntil } from 'cloudflare:workers';
-import { channelDeletionTarget } from '@/lib/channelDeletionTarget';
+import {
+  CHANNEL_PERMISSION_GUIDE,
+  channelDeletionTarget,
+} from '@/lib/channelDeletionTarget';
+import { parseTimestamp } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
@@ -51,6 +61,13 @@ import type { DiscordBotEnv } from '../env';
 
 const logger = getAppLogger(['app', 'discord-bot']);
 
+/** 一部を消したあとでも正しいように、始まっていないことだけを書く */
+const NOT_STARTED_MESSAGE =
+  'サーバーと通信できませんでした。チャンネルの削除は始まっていません。';
+const UNKNOWN_OUTCOME_MESSAGE =
+  'サーバーと通信できず、削除できたか確認できませんでした。';
+/** 記録の形が読めず、直せることが無いとき */
+const NOT_DELETED_MESSAGE = 'チャンネルを削除できませんでした。';
 const DELETING_MESSAGE = 'チャンネルを削除しています。';
 const CANCELLED_MESSAGE = 'チャンネルを削除しませんでした。';
 const NOT_MANAGER_MESSAGE =
@@ -69,6 +86,8 @@ const REFUSAL_MESSAGES: Record<
 
 const CANCEL_BUTTON_ID = `${CHANNELS_DELETE_COMMAND_NAME}:cancel`;
 const CONFIRM_BUTTON_PREFIX = `${CHANNELS_DELETE_COMMAND_NAME}:confirm`;
+/** 残ったチャンネルの確認を出すボタン。押しただけでは消えない */
+const REMAINING_BUTTON_PREFIX = `${CHANNELS_DELETE_COMMAND_NAME}:remaining`;
 
 /** 確認した内容。押すまでに作り直されていたら消さないように、カテゴリも持つ */
 type ConfirmedTarget = { sessionId: string; categoryId: string };
@@ -86,6 +105,12 @@ const parseConfirmButtonId = (customId: string): ConfirmedTarget | null => {
     : { sessionId, categoryId };
 };
 
+/** セッション名に続ける日程。同じ名前のセッションを取り違えないように付ける */
+const scheduleSuffix = (scheduleDate: string | null) =>
+  isNil(scheduleDate)
+    ? '（日程未定）'
+    : `（${toJstShortDate(parseTimestamp(scheduleDate), new Date())}）`;
+
 /** /channels-delete で入力中のセッションの候補を返す */
 export const handleChannelsDeleteAutocomplete = async (
   interaction: APIApplicationCommandAutocompleteInteraction,
@@ -98,38 +123,67 @@ export const handleChannelsDeleteAutocomplete = async (
     stringOption(interaction.data.options, CHANNELS_DELETE_OPTION_SESSION) ??
     '';
   return toChoices(
-    await findSessionChoices(env, discordUserId, (appUserId) =>
-      fetchSessionsWithChannels(env, appUserId, guildId, query),
+    await findSessionChoices(
+      env,
+      discordUserId,
+      (appUserId) => fetchSessionsWithChannels(env, appUserId, guildId, query),
+      ({ session_name, schedule_date }) => {
+        const schedule = scheduleSuffix(schedule_date);
+        // 長い名前でも日程は切らない
+        return `${truncate(session_name, CHOICE_NAME_MAX_LENGTH - schedule.length)}${schedule}`;
+      },
     ),
   );
 };
 
 type Reply = { content: string; components?: APIMessageTopLevelComponent[] };
 
+const buttonRow = (
+  ...components: APIButtonComponent[]
+): APIMessageTopLevelComponent => ({
+  type: ComponentType.ActionRow,
+  components,
+});
+
+/** 削除中の返信。書き換わらずに残っても、続きをセッション詳細で見られるようにする */
+const deletingReply = (env: DiscordBotEnv, sessionId: string): Reply => ({
+  content: DELETING_MESSAGE,
+  components: [
+    buttonRow({
+      type: ComponentType.Button,
+      style: ButtonStyle.Link,
+      label: 'セッション詳細を開く',
+      url: `${env.APP_BASE_URL}/sessions/${sessionId}`,
+    }),
+  ],
+});
+
 const confirmationOf = (
-  sessionName: string,
+  { session_name, schedule_date }: DeletionTargetRow,
   channelCount: number,
   target: ConfirmedTarget,
 ): Reply => ({
-  content: `「${sessionName}」のために作った${channelDeletionTarget(channelCount)}を削除します。\n参加者の書き込みや画像もすべて消え、取り消せません。`,
+  content: [
+    `**「${escapeMarkdown(session_name)}」${scheduleSuffix(schedule_date)}の${channelDeletionTarget(channelCount)}を削除しますか？**`,
+    channelCount > 0
+      ? '参加者の書き込みや画像もすべて消え、取り消せません。'
+      : 'この操作は取り消せません。',
+  ].join('\n'),
   components: [
-    {
-      type: ComponentType.ActionRow,
-      components: [
-        {
-          type: ComponentType.Button,
-          style: ButtonStyle.Secondary,
-          label: 'キャンセル',
-          custom_id: CANCEL_BUTTON_ID,
-        },
-        {
-          type: ComponentType.Button,
-          style: ButtonStyle.Danger,
-          label: '削除する',
-          custom_id: toConfirmButtonId(target),
-        },
-      ],
-    },
+    buttonRow(
+      {
+        type: ComponentType.Button,
+        style: ButtonStyle.Secondary,
+        label: 'キャンセル',
+        custom_id: CANCEL_BUTTON_ID,
+      },
+      {
+        type: ComponentType.Button,
+        style: ButtonStyle.Danger,
+        label: '削除する',
+        custom_id: toConfirmButtonId(target),
+      },
+    ),
   ],
 });
 
@@ -155,7 +209,7 @@ const loadTarget = async (
     if (loaded.success) continue;
     logger.error`チャンネルを削除するセッションの取得に失敗: ${sessionId} ${loaded.error}`;
   }
-  if (!appUserId.success || !session.success) return err(UNAVAILABLE_MESSAGE);
+  if (!appUserId.success || !session.success) return err(NOT_STARTED_MESSAGE);
   if (isNil(appUserId.data)) return err(NOT_LINKED_MESSAGE);
   if (isNil(session.data)) return err(NOT_CREATED_MESSAGE);
   return ok({ appUserId: appUserId.data, session: session.data });
@@ -169,7 +223,7 @@ const prepareConfirmation = async (
   const target = await loadTarget(env, sessionId, discordUserId);
   if (!target.success) return { content: target.error };
   const { appUserId, session } = target.data;
-  const { manager_ids, session_name, session_discord_channels } = session;
+  const { manager_ids, session_discord_channels } = session;
   if (!manager_ids.includes(appUserId)) {
     return { content: NOT_MANAGER_MESSAGE };
   }
@@ -182,14 +236,14 @@ const prepareConfirmation = async (
     return { content: NOT_CREATED_MESSAGE };
   }
   if (!isNil(session_discord_channels.deletion_requested_at)) {
-    return { content: DELETING_MESSAGE };
+    return deletingReply(env, sessionId);
   }
   const channelIds = parseChannelIds(session_discord_channels.channels);
   if (isNil(channelIds)) {
     logger.error`チャンネル記録の形が不正です: ${sessionId}`;
-    return { content: UNAVAILABLE_MESSAGE };
+    return { content: NOT_DELETED_MESSAGE };
   }
-  return confirmationOf(session_name, channelIds.length, {
+  return confirmationOf(session, channelIds.length, {
     sessionId,
     categoryId: session_discord_channels.category_id,
   });
@@ -199,7 +253,8 @@ const prepareConfirmation = async (
 const editReply = async (
   env: DiscordBotEnv,
   interactionToken: string,
-  { content, components }: Reply,
+  // 渡さないと、前の返信のボタンが残る
+  { content, components = [] }: Reply,
 ): Promise<void> => {
   const edited = await editOriginalResponse(
     env,
@@ -218,7 +273,7 @@ const replyConfirmation = async (
   interactionToken: string,
   command: DeleteCommand,
 ): Promise<void> => {
-  let reply: Reply = { content: UNAVAILABLE_MESSAGE };
+  let reply: Reply = { content: NOT_STARTED_MESSAGE };
   try {
     reply = await prepareConfirmation(env, command);
   } catch (e) {
@@ -256,19 +311,46 @@ export const handleChannelsDeleteCommand = (
 };
 
 /** 1回で終わったか、あきらめたときの返信。続きが残っていれば、「削除しています」のままにする */
-const resultMessageOf = (
+const resultReplyOf = (
+  sessionId: string,
   outcome: RequestedDeletionOutcome,
   isClosed: boolean,
-): string | null => {
+): Reply | null => {
   if (outcome.status === 'deleted') {
     // 終了・中止したセッションには作れない
-    return isClosed
-      ? 'チャンネルを削除しました。'
-      : 'チャンネルを削除しました。/channels を実行すると作り直せます。';
+    return {
+      content: isClosed
+        ? 'チャンネルを削除しました。'
+        : 'チャンネルを削除しました。/channels を実行すると作り直せます。',
+    };
   }
-  if (outcome.status === 'unreadable') return UNAVAILABLE_MESSAGE;
+  if (outcome.status === 'unreadable') return { content: NOT_DELETED_MESSAGE };
   if (outcome.status !== 'stopped') return null;
-  return `${channelDeletionTarget(outcome.remainingCount)}を削除できませんでした。Bot の権限を確かめてください。`;
+  return {
+    content: `${channelDeletionTarget(outcome.remainingCount)}を削除できませんでした。${CHANNEL_PERMISSION_GUIDE}`,
+    components: [
+      buttonRow({
+        type: ComponentType.Button,
+        style: ButtonStyle.Secondary,
+        label: '残りを削除',
+        custom_id: `${REMAINING_BUTTON_PREFIX}:${sessionId}`,
+      }),
+    ],
+  };
+};
+
+/**
+ * 確認した削除を頼む。返事が届かなければ、頼めたか分からないので1回だけ頼み直す
+ * （重ねて頼んでも結果は変わらず、作り直されたチャンネルは DB の関数が断る）
+ */
+const requestConfirmedDeletion = async (
+  env: DiscordBotEnv,
+  request: ConfirmedTarget & { appUserId: string },
+) => {
+  const requested = await requestChannelDeletion(env, request);
+  if (requested.success) return requested;
+  logger.warn`チャンネルの削除を頼み直します: ${request.sessionId} ${requested.error}`;
+  return requestChannelDeletion(env, request);
 };
 
 /** 頼めるかを確かめ直して削除を頼み、すぐに消し始める。書き換える返信が無ければ null */
@@ -276,25 +358,28 @@ const deleteConfirmed = async (
   env: DiscordBotEnv,
   { sessionId, categoryId }: ConfirmedTarget,
   discordUserId: string,
-): Promise<string | null> => {
+): Promise<Reply | null> => {
   const target = await loadTarget(env, sessionId, discordUserId);
-  if (!target.success) return target.error;
+  if (!target.success) return { content: target.error };
   const { appUserId, session } = target.data;
-  const requested = await requestChannelDeletion(env, {
+  const requested = await requestConfirmedDeletion(env, {
     sessionId,
     categoryId,
     appUserId,
   });
   if (!requested.success) {
     logger.error`チャンネルの削除の依頼に失敗: ${sessionId} ${requested.error}`;
-    return UNAVAILABLE_MESSAGE;
+    return { content: UNKNOWN_OUTCOME_MESSAGE };
   }
-  if (requested.data !== 'REQUESTED') return REFUSAL_MESSAGES[requested.data];
+  if (requested.data !== 'REQUESTED') {
+    return { content: REFUSAL_MESSAGES[requested.data] };
+  }
   // 先に頼まれた削除が動いているので、重ねて始めない
   if (!isNil(session.session_discord_channels?.deletion_requested_at)) {
     return null;
   }
-  return resultMessageOf(
+  return resultReplyOf(
+    sessionId,
     await startRequestedDeletion(env, sessionId),
     CLOSED_PHASES.includes(session.session_phase),
   );
@@ -307,32 +392,48 @@ const deleteAndReply = async (
   discordUserId: string,
 ): Promise<void> => {
   try {
-    const content = await deleteConfirmed(env, target, discordUserId);
-    if (!isNil(content)) await editReply(env, interactionToken, { content });
+    const reply = await deleteConfirmed(env, target, discordUserId);
+    if (!isNil(reply)) await editReply(env, interactionToken, reply);
   } catch (e) {
     // 依頼を記録したあとなら、1分ごとの処理が続ける
     logger.error`コマンドからのチャンネルの削除で例外: ${target.sessionId} ${e}`;
   }
 };
 
-/** 確認の返信を書き換えて、ボタンを消す */
-const updateConfirmation = (content: string): APIInteractionResponse => ({
+/** 確認の返信を書き換えて、確認のボタンを消す */
+const updateConfirmation = ({
+  content,
+  components = [],
+}: Reply): APIInteractionResponse => ({
   type: InteractionResponseType.UpdateMessage,
-  data: { content, components: [] },
+  data: { content, components },
 });
 
-/** 確認のボタン。「削除する」を押して初めて消す。知らないボタンなら null */
+/** 確認と、残ったときのボタン。確認の「削除する」を押して初めて消す。知らないボタンなら null */
 export const handleChannelsDeleteButton = (
   interaction: APIMessageComponentInteraction,
   env: DiscordBotEnv,
 ): APIInteractionResponse | null => {
   const customId = interaction.data.custom_id;
   if (customId === CANCEL_BUTTON_ID) {
-    return updateConfirmation(CANCELLED_MESSAGE);
+    return updateConfirmation({ content: CANCELLED_MESSAGE });
+  }
+  const discordUserId = invokerIdOf(interaction);
+  if (isNil(discordUserId)) return null;
+  const guildId = interaction.guild_id;
+  if (customId.startsWith(`${REMAINING_BUTTON_PREFIX}:`) && !isNil(guildId)) {
+    const sessionId = customId.slice(REMAINING_BUTTON_PREFIX.length + 1);
+    waitUntil(
+      replyConfirmation(env, interaction.token, {
+        sessionId,
+        guildId,
+        discordUserId,
+      }),
+    );
+    return { type: InteractionResponseType.DeferredMessageUpdate };
   }
   const target = parseConfirmButtonId(customId);
-  const discordUserId = invokerIdOf(interaction);
-  if (isNil(target) || isNil(discordUserId)) return null;
+  if (isNil(target)) return null;
   waitUntil(deleteAndReply(env, interaction.token, target, discordUserId));
-  return updateConfirmation(DELETING_MESSAGE);
+  return updateConfirmation(deletingReply(env, target.sessionId));
 };

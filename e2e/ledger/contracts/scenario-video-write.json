@@ -1,0 +1,228 @@
+[
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#createVideoAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "完了したセッションの主催者・GM・確定した PL と観戦者が登録すると、渡した ID の動画が本人のものとして1件保存され、URL は正規形、タイトルは前後の空白を除いた形になる。詳細を開き直すと一覧の先頭に出て、/scenarios/<id> を再検証する。そのセッションの主催者・GM・確定した PL と観戦者のうち、登録した本人を除くそれぞれに、プレイ動画が登録された通知が1件ずつできる。申請中の人には作らず、登録できなければだれにも作らない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-video.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts",
+          "supabase/migrations/20261231160200_notify_video_registered.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "登録できるセッションとして、呼んだ利用者が主催者・GM・確定した参加者である、このシナリオの完了したセッションだけを開催日の新しい順に返し、関係の無い利用者と未ログインには返さない。未ログインの登録は「ログインが必要です」で拒否し、動画を保存せず、再検証も呼ばない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-video.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts",
+          "src/app/(main)/scenarios/[id]/viewModel.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "申請中・不参加・完了前・シナリオの違うセッションへの登録と、部外者の登録は失敗を返し、表を直接呼んでも 42501 で拒否される。ほかの利用者を登録した人にした直接の登録も拒否され、動画は増えない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-video.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts",
+          "supabase/migrations/20261231160000_register_video_links.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "既に登録された動画は、URL の書き方が違っても「この動画は既に登録されています」を URL の欄の失敗として返す。対応していない URL、空白だけと101文字のタイトル、ULID でない ID は理由を返して拒否する。表を直接呼んでも、同じ動画は 23505、正規形でない URL とタイトルの長さは 23514 で拒否され、動画は増えない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-video.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts",
+          "src/app/(main)/scenarios/[id]/schema.ts",
+          "src/app/(main)/scenarios/[id]/videoUrl.ts",
+          "supabase/migrations/20261231160000_register_video_links.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteVideoAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "本人が登録した動画だけが消え、ほかの動画は変わらない。詳細を開き直しても出ず、/scenarios/<id> を再検証する。もう無い動画の削除は失敗を返す。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-video.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "本人は削除でき、未ログインは「ログインが必要です」で拒否して動画を残し、再検証も呼ばない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-video.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "rls",
+        "layers": ["integration"],
+        "expectation": "ほかの利用者が登録した動画の削除は、セッションの主催者と GM でも失敗を返し、表を直接呼んでも0件になる。登録した本人を含め、表を直接呼ぶ書き換えは 42501 で拒否され、動画は変わらない。",
+        "basis": [
+          ".claude/requirements/requirements-scenarios-video.md",
+          "src/app/(main)/scenarios/[id]/__tests__/scenarioVideoWrite.integration.test.ts",
+          "src/app/(main)/scenarios/[id]/actions.ts",
+          "src/app/(main)/scenarios/[id]/adapter.ts",
+          "supabase/migrations/20261231160000_register_video_links.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": [
+      {
+        "aspect": "validation",
+        "reason": "受け取るのはシナリオと動画の ID だけで、形を確かめる入力が無い。ほかの利用者の動画や無い動画の ID は、本人の ID との組で行が見つからず失敗を返す。",
+        "reference": "action:src/app/(main)/scenarios/[id]/actions.ts#deleteVideoAction"
+      }
+    ]
+  }
+]

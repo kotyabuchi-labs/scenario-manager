@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import {
   adminSectionSchema,
+  deletionReasonSchema,
   feedbackPrioritySchema,
   feedbackStatusSchema,
 } from './[id]/schema';
@@ -11,6 +12,7 @@ import {
   checkCommentRateLimit,
   createFeedbackComment,
   deleteFeedback,
+  deleteFeedbackAsModerator,
   toggleFeedbackVote,
   updateFeedbackStatus,
 } from './adapter';
@@ -19,6 +21,8 @@ import { COMMENT_LIMIT_MESSAGE } from './limits';
 import {
   ADMIN_SAVE_FAILED_MESSAGE,
   COMMENT_FAILED_MESSAGE,
+  DELETE_FAILED_MESSAGE,
+  DELETE_FAILED_SUMMARY,
   VOTE_FAILED_MESSAGE,
 } from './messages';
 
@@ -175,19 +179,50 @@ export const updateStatusAction = async (
  */
 export const deleteFeedbackAction = async (
   feedbackId: string,
-): Promise<Result<void>> => {
+): Promise<Result<void, SaveFailure>> => {
   if (!isValidUlid(feedbackId)) {
-    return err(new Error('無効なフィードバックIDです'));
+    return err({ message: '無効なフィードバックIDです' });
   }
 
   const viewer = await getCurrentUserId();
-  if (!viewer.success) return err(new Error(viewer.error.message));
+  if (!viewer.success) return viewer;
 
   const result = await deleteFeedback(feedbackId, viewer.data);
 
   if (!result.success) {
-    logger.error`フィードバック削除失敗: ${result.error}`;
-    return err(result.error);
+    logger.error`フィードバック削除失敗（feedbackId: ${feedbackId}）: ${result.error}`;
+    return err(toActionFailure(result.error, DELETE_FAILED_MESSAGE));
+  }
+
+  revalidatePath('/feedback');
+  return ok(undefined);
+};
+
+/**
+ * 運営がフィードバックを理由とともに削除する（状態と投稿者を問わない）
+ */
+export const deleteFeedbackAsModeratorAction = async (
+  feedbackId: string,
+  reason: string,
+): Promise<Result<void, SaveFailure>> => {
+  if (!isValidUlid(feedbackId)) {
+    return err({ message: '無効なフィードバックIDです' });
+  }
+
+  const viewer = await getFeedbackViewer();
+  if (!viewer.success) return viewer;
+  if (!viewer.data.isModerator) return err({ message: '管理者権限が必要です' });
+
+  const parsed = deletionReasonSchema.safeParse({ reason });
+  if (!parsed.success) return err({ message: '削除の理由が正しくありません' });
+
+  const result = await deleteFeedbackAsModerator(
+    feedbackId,
+    parsed.data.reason,
+  );
+  if (!result.success) {
+    logger.error`運営によるフィードバック削除失敗（feedbackId: ${feedbackId}）: ${result.error}`;
+    return err(toActionFailure(result.error, DELETE_FAILED_SUMMARY));
   }
 
   revalidatePath('/feedback');
