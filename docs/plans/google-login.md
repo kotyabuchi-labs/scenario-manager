@@ -121,14 +121,14 @@
 
 ### Review Checkpoint: Batch 4
 
-- [ ] 手元の検査（区切りでまとめる。区切り: Batch 5）
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] 手元の検査（区切りでまとめる。区切り: Batch 5）
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 5: Bot と規約
 
 ### Step 5-1. Bot の返事と規約・ポリシー
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `auth.providers.bot-unlinked`
 - 参加者の「権限を付けられなかった参加者」の行は触らない（`/channels` で作る前の確認の機能が名前の表示に置き換える）。直すのは、実行した本人が未連携のときの文だけ
@@ -136,8 +136,8 @@
 
 ### Review Checkpoint: Batch 5
 
-- [ ] 手元の検査
-- [ ] `/review-diff`（PR B の全体）→ 指摘修正 → コミット → push して PR の CI が通過（区切り）
+- [x] 手元の検査
+- [x] `/review-diff`（PR B の全体）→ 指摘修正 → コミット → push して PR の CI が通過（区切り）
 
 ## Batch 6: チャンネル構成を選ぶところの注意
 

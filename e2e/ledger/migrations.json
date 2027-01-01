@@ -5030,6 +5030,11 @@
           "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.dm-off-unlinked"
         },
         {
+          "deltaId": "4cb95daffa4530f7d8089fab2420efc5f36b471baba0b5797ac36781bed8d5d3",
+          "reason": "ログイン方法をまとめるのにメールアドレスを使うようになり、使っていないと書けなくなったので、使い道を書く約束に置き換えた",
+          "reference": ".claude/requirements/requirements-privacy.md の privacy.content.email-use"
+        },
+        {
           "deltaId": "5096ce44a367a4a82f58b8106d71c55c99e43316e252f40083e00cea4db69c25",
           "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
           "reference": "e2e/ledger/scenarios/login-progress-stories.json#storybook-login-progress-cancel"

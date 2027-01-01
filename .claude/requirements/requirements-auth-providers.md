@@ -197,8 +197,8 @@ Discordのアカウントを使わない人も、Googleアカウントで登録�
 ```criteria
 - id: auth.providers.bot-unlinked
   kind: behavior
-  status: planned
-  statement: Discordを連携していない人がBotのコマンドを使うと、本人だけに見える返事で「シナプレ管理くんのアカウントと連携していません。」と、アプリ設定を開くボタンが表示される
+  status: active
+  statement: Discordを連携していない人がBotの「/channels」か「/channels-delete」を使うと、本人だけに見える返事で「シナプレ管理くんのアカウントと連携していません。」と、アプリ設定の「Discord連携」の節を開くボタンが表示される
 ```
 
 ### 5.6 セッションのチャンネル構成

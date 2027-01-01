@@ -33,7 +33,7 @@ import {
   findSessionChoices,
   GUILD_ONLY_MESSAGE,
   invokerIdOf,
-  NOT_LINKED_MESSAGE,
+  notLinkedReply,
   type Reply,
   SESSION_REQUIRED_MESSAGE,
   scheduleSuffix,
@@ -181,7 +181,7 @@ const loadTarget = async (
   sessionId: string,
   discordUserId: string,
 ): Promise<
-  Result<{ appUserId: string; session: DeletionTargetRow }, string>
+  Result<{ appUserId: string; session: DeletionTargetRow }, Reply>
 > => {
   const [appUserId, session] = await Promise.all([
     fetchAppUserIdByDiscordId(env, discordUserId),
@@ -191,9 +191,11 @@ const loadTarget = async (
     if (loaded.success) continue;
     logger.error`チャンネルを削除するセッションの取得に失敗: ${sessionId} ${loaded.error}`;
   }
-  if (!appUserId.success || !session.success) return err(NOT_STARTED_MESSAGE);
-  if (isNil(appUserId.data)) return err(NOT_LINKED_MESSAGE);
-  if (isNil(session.data)) return err(NOT_CREATED_MESSAGE);
+  if (!appUserId.success || !session.success) {
+    return err({ content: NOT_STARTED_MESSAGE });
+  }
+  if (isNil(appUserId.data)) return err(notLinkedReply(env));
+  if (isNil(session.data)) return err({ content: NOT_CREATED_MESSAGE });
   return ok({ appUserId: appUserId.data, session: session.data });
 };
 
@@ -203,7 +205,7 @@ const prepareConfirmation = async (
   { sessionId, guildId, discordUserId }: DeleteCommand,
 ): Promise<Reply> => {
   const target = await loadTarget(env, sessionId, discordUserId);
-  if (!target.success) return { content: target.error };
+  if (!target.success) return target.error;
   const { appUserId, session } = target.data;
   const { manager_ids, session_discord_channels } = session;
   if (!manager_ids.includes(appUserId)) {
@@ -324,7 +326,7 @@ const deleteConfirmed = async (
   discordUserId: string,
 ): Promise<Reply | null> => {
   const target = await loadTarget(env, sessionId, discordUserId);
-  if (!target.success) return { content: target.error };
+  if (!target.success) return target.error;
   const { appUserId, session } = target.data;
   const requested = await requestConfirmedDeletion(env, {
     sessionId,
