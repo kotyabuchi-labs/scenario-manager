@@ -5701,7 +5701,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"chromium\",\"e2e/isolated/logout.spec.ts\",[\"アプリ設定からログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
       "profile": "isolated",
-      "fingerprint": "20d6173a2768bc50dda282a372739c7899bdb17860fb1e9b1f14c02b1a4cb4a5",
+      "fingerprint": "d193b02fc0f66a4b45d5c6f895ec38eb3b78823bbc62d382f9a5f3ef447f4444",
       "serialGroup": null,
       "caseId": "settings-logout",
       "variant": "recipient",
@@ -5772,6 +5772,40 @@
       "fingerprint": "cbe4d3bc0d9806ea6c36cd38dfc9d1745d1efaf90c5a62d819f4b5e37a9fa2a3",
       "serialGroup": null,
       "caseId": "notifications-open-marks-read-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/push-receive.spec.ts",
+      "titlePath": [
+        "届いた通知がファビコンの絵で出て、そこから開くと対象の画面へ移り、既読になる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/push-receive.spec.ts\",[\"届いた通知がファビコンの絵で出て、そこから開くと対象の画面へ移り、既読になる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "33d315ca5e0e6ccd12b1407c77a076a72f210fd59192b5a556bb1fb29928a098",
+      "serialGroup": null,
+      "caseId": "push-receive-open",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/push-receive.spec.ts",
+      "titlePath": [
+        "画面を見ている間に届いた通知は、ヘッダーの件数にだけ出る"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/push-receive.spec.ts\",[\"画面を見ている間に届いた通知は、ヘッダーの件数にだけ出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ae5d50757623b662cd2fe85d48d6df39bca8589219257f92f8c7cfd940aeb50c",
+      "serialGroup": null,
+      "caseId": "push-receive-while-viewing",
       "variant": "recipient",
       "binding": "main"
     },
@@ -6286,6 +6320,40 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/settings-push.spec.ts",
+      "titlePath": [
+        "オンにしたブラウザだけが、アプリ設定を開き直してもオンのまま表示される"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/settings-push.spec.ts\",[\"オンにしたブラウザだけが、アプリ設定を開き直してもオンのまま表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "a8a87ace9158ca6f367750a68598252eef8d609976b0862c58c3e552248a9c70",
+      "serialGroup": null,
+      "caseId": "settings-push-per-browser",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/settings-push.spec.ts",
+      "titlePath": [
+        "種類の設定は、開き直しても、オフにしてから戻しても、別のブラウザでも、最後に保存した状態で表示される"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/settings-push.spec.ts\",[\"種類の設定は、開き直しても、オフにしてから戻しても、別のブラウザでも、最後に保存した状態で表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "8a7547fcaaf7888dc96ed18ca7d468ca2d9d47028496c8621efd3e15a4b4f986",
+      "serialGroup": null,
+      "caseId": "settings-push-kind-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/user-follow.spec.ts",
       "titlePath": [
         "主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる"
@@ -6432,7 +6500,7 @@
       "annotations": [],
       "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/logout.spec.ts\",[\"アプリ設定からログアウトすると、トップへ移り、ログインの入口が出る\"],0]",
       "profile": "isolated",
-      "fingerprint": "20d6173a2768bc50dda282a372739c7899bdb17860fb1e9b1f14c02b1a4cb4a5",
+      "fingerprint": "d193b02fc0f66a4b45d5c6f895ec38eb3b78823bbc62d382f9a5f3ef447f4444",
       "serialGroup": null,
       "caseId": "settings-logout",
       "variant": "recipient",
@@ -6469,6 +6537,40 @@
       "fingerprint": "cbe4d3bc0d9806ea6c36cd38dfc9d1745d1efaf90c5a62d819f4b5e37a9fa2a3",
       "serialGroup": null,
       "caseId": "notifications-open-marks-read-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/push-receive.spec.ts",
+      "titlePath": [
+        "届いた通知がファビコンの絵で出て、そこから開くと対象の画面へ移り、既読になる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/push-receive.spec.ts\",[\"届いた通知がファビコンの絵で出て、そこから開くと対象の画面へ移り、既読になる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "33d315ca5e0e6ccd12b1407c77a076a72f210fd59192b5a556bb1fb29928a098",
+      "serialGroup": null,
+      "caseId": "push-receive-open",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/push-receive.spec.ts",
+      "titlePath": [
+        "画面を見ている間に届いた通知は、ヘッダーの件数にだけ出る"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/push-receive.spec.ts\",[\"画面を見ている間に届いた通知は、ヘッダーの件数にだけ出る\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ae5d50757623b662cd2fe85d48d6df39bca8589219257f92f8c7cfd940aeb50c",
+      "serialGroup": null,
+      "caseId": "push-receive-while-viewing",
       "variant": "recipient",
       "binding": "main"
     },
@@ -6966,6 +7068,40 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/settings-push.spec.ts",
+      "titlePath": [
+        "オンにしたブラウザだけが、アプリ設定を開き直してもオンのまま表示される"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/settings-push.spec.ts\",[\"オンにしたブラウザだけが、アプリ設定を開き直してもオンのまま表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "a8a87ace9158ca6f367750a68598252eef8d609976b0862c58c3e552248a9c70",
+      "serialGroup": null,
+      "caseId": "settings-push-per-browser",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/settings-push.spec.ts",
+      "titlePath": [
+        "種類の設定は、開き直しても、オフにしてから戻しても、別のブラウザでも、最後に保存した状態で表示される"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/settings-push.spec.ts\",[\"種類の設定は、開き直しても、オフにしてから戻しても、別のブラウザでも、最後に保存した状態で表示される\"],0]",
+      "profile": "isolated",
+      "fingerprint": "8a7547fcaaf7888dc96ed18ca7d468ca2d9d47028496c8621efd3e15a4b4f986",
+      "serialGroup": null,
+      "caseId": "settings-push-kind-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/user-follow.spec.ts",
       "titlePath": [
         "主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる"
@@ -7010,7 +7146,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される\"],0]",
       "profile": "storybook",
-      "fingerprint": "16e51dca93e9b47c665fc7543950f18b2c08b03ae8f301c5956e10f73c00b490",
+      "fingerprint": "b38d5436f2031776637ca51e7caa709499334d2d6c5f4ab95767c599d6a86074",
       "serialGroup": null,
       "caseId": "storybook-app-settings-dm-kinds",
       "variant": "dm-kinds-1920",
@@ -7027,7 +7163,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"PC のアプリ設定は、目次を左、設定の欄を右に並べ、目次から欄へ移れる\"],0]",
       "profile": "storybook",
-      "fingerprint": "9fb4ab7dc420cf86c5d92ccf5ab852a91b1e81cab44138f55a378cefb34b18ac",
+      "fingerprint": "45d1549a7e67d76819c8b64d4ad577c3bc3834f97e69c3e58ab280944f444a42",
       "serialGroup": null,
       "caseId": "storybook-app-settings-layout-desktop",
       "variant": "layout-1920",
@@ -7044,7 +7180,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"アプリ設定でDM通知を切り替え、ログアウトする\"],0]",
       "profile": "storybook",
-      "fingerprint": "773c8be6275b1eba629eac8251f891f1d814145f13601575b666ccc067b2115f",
+      "fingerprint": "22bdedb9acf49091cb568ed400110cfa48daf4623b0757ac9db77bbf9374c233",
       "serialGroup": null,
       "caseId": "storybook-app-settings-actions",
       "variant": "actions-1920",
@@ -7061,10 +7197,27 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"スマホでも、DM通知の種類ごとのスイッチは、名前を押すと切り替わって保存される\"],0]",
       "profile": "storybook",
-      "fingerprint": "86937b5c3d61bd0315fd61f94dd3b3db612c0987b2a01b7f42f4c81a61bf33b1",
+      "fingerprint": "3f7e4bdd1d7d58c37ecf98ae1526129f716acd916a35974a7d29163de83ec241",
       "serialGroup": null,
       "caseId": "storybook-app-settings-dm-kinds",
       "variant": "dm-kinds-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-settings.spec.ts",
+      "titlePath": [
+        "スマホでも、プッシュ通知の種類ごとのスイッチは、名前を押すと切り替わって保存される"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"スマホでも、プッシュ通知の種類ごとのスイッチは、名前を押すと切り替わって保存される\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ac187aa85620121d46ec1c8bbd7d2261a5f4b17c606da1300de13c97b4fd6015",
+      "serialGroup": null,
+      "caseId": "storybook-app-settings-push-kinds",
+      "variant": "push-kinds-390",
       "binding": "main"
     },
     {
@@ -7078,7 +7231,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"スマホでも、連携していないログイン方法の「連携」と、使えないDM通知のスイッチを示す\"],0]",
       "profile": "storybook",
-      "fingerprint": "37027a22df5509d0bc376a4d8d540c96366d5560fe80dffce4249ba3d44c71b7",
+      "fingerprint": "f70233895528c8791b241db4091eced62d816e5e834190ff49873fabd4fd6e7f",
       "serialGroup": null,
       "caseId": "storybook-app-settings-unlinked",
       "variant": "unlinked-390",
@@ -7095,10 +7248,27 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"スマホのアプリ設定は、目次を出さず、題名の下に設定の欄を1列に並べる\"],0]",
       "profile": "storybook",
-      "fingerprint": "9d8fb8addb88d9529cc7e8c054418f27418942653c8fb52d5e90828f3ef17687",
+      "fingerprint": "8589679ba80f0741547eaf33800c2c9fbe48ae08c63d105c17ec8ff3d6637b11",
       "serialGroup": null,
       "caseId": "storybook-app-settings-layout-mobile",
       "variant": "layout-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-settings.spec.ts",
+      "titlePath": [
+        "プッシュ通知の種類ごとのスイッチは、名前を押すと切り替わって保存される"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"プッシュ通知の種類ごとのスイッチは、名前を押すと切り替わって保存される\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ddcca1dbea197b2d897c4bd62954591ac00d272c172b743414fa4a93c0043fe3",
+      "serialGroup": null,
+      "caseId": "storybook-app-settings-push-kinds",
+      "variant": "push-kinds-1920",
       "binding": "main"
     },
     {
@@ -7112,7 +7282,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"連携していないログイン方法の「連携」と、使えないDM通知のスイッチを示す\"],0]",
       "profile": "storybook",
-      "fingerprint": "799ba63ad102a96a2a632e77d9983a598ea0750b53d806441924a185d84cd020",
+      "fingerprint": "339a409fe44192d604fbe1463fa8d32104d412631a8862ca3a957d16ed25450f",
       "serialGroup": null,
       "caseId": "storybook-app-settings-unlinked",
       "variant": "unlinked-1920",
@@ -7129,7 +7299,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/app-settings.spec.ts\",[\"配色の見本を選ぶと、画面の主色が変わり、見本の色は配色ごとに違う\"],0]",
       "profile": "storybook",
-      "fingerprint": "c7352a812e62f41688953048a13efb90da01d427a840621e0d0084af4c20e79a",
+      "fingerprint": "3f42c214741f4bf1d8cfbb7f84c30a6e41ac84e8502ae188785f6c4cc2d31f9f",
       "serialGroup": null,
       "caseId": "storybook-app-settings-tone",
       "variant": "tone-1920",

@@ -1,23 +1,24 @@
-import { css } from '@/styled-system/css';
+import { css, cva } from '@/styled-system/css';
 
 /**
  * Switchのルートスタイル
  */
-export const switchRoot = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2',
-  cursor: 'pointer',
-  _disabled: {
-    cursor: 'not-allowed',
-    opacity: 'disabled',
+export const switchRoot = cva({
+  base: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2',
+    cursor: 'pointer',
+    _disabled: {
+      cursor: 'not-allowed',
+      opacity: 'disabled',
+    },
   },
-});
-
-/** 使えないが、フォーカスは受け取るとき */
-export const switchUnavailable = css({
-  cursor: 'not-allowed',
-  opacity: 'disabled',
+  variants: {
+    unavailable: {
+      true: { cursor: 'not-allowed', opacity: 'disabled' },
+    },
+  },
 });
 
 /**

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Enums } from '@/db/types';
 
 /** 本人が受け取るかを選べる Discord DM通知の種類 */
-const DISCORD_DM_KINDS = [
+export const DISCORD_DM_KINDS = [
   'SESSION_DAY_BEFORE',
   'SESSION_HOUR_BEFORE',
   'SCHEDULE_NOT_SUBMITTED',
@@ -22,6 +22,6 @@ export const discordDmKindSchema = z.object({
 export type DiscordDmKindInput = z.infer<typeof discordDmKindSchema>;
 export type DiscordDmKind = DiscordDmKindInput['kind'];
 
-/** Discord DM通知の設定を保存できなかったこと。利用者を確認できなかったときは、理由を続けて出す。 */
-export const DISCORD_DM_SAVE_FAILED_MESSAGE =
+/** 通知の設定を保存できなかったこと。利用者を確認できなかったときは、理由を続けて出す。 */
+export const NOTIFICATION_SAVE_FAILED_MESSAGE =
   '通知の設定を保存できませんでした';

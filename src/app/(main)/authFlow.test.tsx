@@ -282,7 +282,7 @@ vi.mock('./users/[id]/adapter', () => ({
   getUserReviews: async () => ok([]),
 }));
 vi.mock('./settings/adapter', () => ({
-  getDiscordDmOptOuts: async () => ok([]),
+  getNotificationOptOuts: async () => ok({ discordDm: [], push: [] }),
 }));
 vi.mock('./settings/channel-templates/adapter', () => ({
   countOwnChannelTemplates: async () => ok(2),
@@ -291,6 +291,10 @@ vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/headers', () => ({
   cookies: async () => ({
+    getAll: () => [
+      ...readBrowserCookies().map(([name, value]) => ({ name, value })),
+      ...[...cookieJar].map(([name, value]) => ({ name, value })),
+    ],
     get: (name: string) => {
       const value =
         cookieJar.get(name) ??
@@ -1662,6 +1666,12 @@ describe('Discord のアイコン', () => {
 });
 
 describe('ログイン方法の連携', () => {
+  // プッシュ通知の欄は、失敗を読み上げられるよう空の知らせを置いている
+  const shownAlerts = () =>
+    screen
+      .queryAllByRole('alert')
+      .filter(({ textContent }) => textContent !== '');
+
   const NAMES = { discord: 'Discord', google: 'Google' } as const;
   const SETTINGS = '/settings';
   /** 「連携」を押せる場所。Discord はアカウントの欄と「Discord連携」の節の2か所にある */
@@ -1855,7 +1865,7 @@ describe('ログイン方法の連携', () => {
 
     await waitFor(() => expect(linkProgress()).toBeNull(), { timeout: 3000 });
     expect(window.open).toHaveBeenCalledOnce();
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(shownAlerts()).toEqual([]);
   });
 
   it(
@@ -1882,7 +1892,7 @@ describe('ログイン方法の連携', () => {
           expect(linkButton(entry)).toBeNull();
           expect(currentUrl()).toBe(SETTINGS);
           expect(screen.queryByText(/おかえりなさい/)).toBeNull();
-          expect(screen.queryByRole('alert')).toBeNull();
+          expect(shownAlerts()).toEqual([]);
           cleanup();
         }
     },
@@ -1986,7 +1996,7 @@ describe('ログイン方法の連携', () => {
             timeout: 3000,
           });
 
-          expect(screen.queryByRole('alert'), way).toBeNull();
+          expect(shownAlerts(), way).toEqual([]);
           expect(screen.queryByText(/できませんでした/), way).toBeNull();
           await startLink(user, entry);
           cleanup();
@@ -2016,7 +2026,7 @@ describe('ログイン方法の連携', () => {
         expect(alert.closest('[aria-hidden="true"]')).toBeNull();
         await waitFor(() => expect(linkProgress()).toBeNull());
         expect(alert.textContent).toBe(message(NAMES[entry.provider]));
-        expect(screen.getAllByRole('alert')).toHaveLength(1);
+        expect(shownAlerts()).toHaveLength(1);
         await waitFor(() => expect(linkButton(entry)).toHaveFocus());
         expect(server.row?.discord_account_id).toBe(
           entry.provider === 'discord' ? null : '100',
@@ -2072,7 +2082,7 @@ describe('ログイン方法の連携', () => {
         'Discordを連携できませんでした。',
       );
       await startLink(user, ENTRIES[1]);
-      await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+      await waitFor(() => expect(shownAlerts()).toEqual([]));
       cleanup();
     }
   });
@@ -2087,7 +2097,7 @@ describe('ログイン方法の連携', () => {
     await waitFor(() =>
       expect(methodRow('google')).toHaveTextContent(GOOGLE_EMAIL),
     );
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(shownAlerts()).toEqual([]);
   });
 
   it('先に連携を終えていたのが Discord なら、番号も写す', async () => {

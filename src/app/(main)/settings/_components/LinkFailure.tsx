@@ -13,7 +13,7 @@ type LinkFailureProps = {
 export const LinkFailure = ({ linkResult, section }: LinkFailureProps) => {
   const message = getLinkFailureMessage(linkResult, section);
   return message ? (
-    <p role="alert" className={styles.settings_status({ tone: 'error' })}>
+    <p role="alert" className={styles.status({ tone: 'error' })}>
       {message}
     </p>
   ) : null;

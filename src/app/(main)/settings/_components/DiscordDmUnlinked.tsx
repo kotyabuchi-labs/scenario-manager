@@ -20,7 +20,7 @@ export const DiscordDmUnlinked = () => {
       <div className={styles.discordDm_unlinkedSwitch}>
         <Switch
           checked={false}
-          ariaDisabled
+          unavailable
           ariaLabelledBy={titleId}
           ariaDescribedBy={reasonId}
           role="switch"

@@ -8,6 +8,7 @@ import { logout } from '@/app/(auth)/logout/actions';
 import { confirmRepeatableSave } from '@/lib/confirmSave';
 import { clearFormDrafts } from '@/lib/formDraft';
 import { unconfirmedMessage } from '@/lib/saveFailureMessage';
+import { discardBrowserSubscription } from '@/lib/webPush/browserPush';
 import { ok } from '@/types/result';
 
 const LOGOUT_OPERATION = 'logout';
@@ -39,6 +40,8 @@ export const useLogout = () => {
       // 済んでいるログアウトを送り直しても、同じようにトップへ移る
       const result = await confirmRepeatableSave(sendLogout);
       if (result?.success) {
+        // ログインが切れていると、サーバーの届け先が残る。ブラウザの側でも通知を止める
+        await discardBrowserSubscription();
         unstable_rethrow(result.data);
         return;
       }

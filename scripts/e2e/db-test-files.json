@@ -62,12 +62,20 @@
       "reason": "所有fixtureと実利用者JWTで、通知の要約のRoute Handlerと直接の読み出しが、未ログインと他人に通知を返さないことを検証する。"
     },
     {
+      "path": "src/app/(main)/notifications/__tests__/notificationOpen.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、OS の通知から開く URL の既読の保存と移る先、未ログイン・他人・不正なIDで通知が変わらないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/notifications/__tests__/notificationLifecycle.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、対象・受け手の削除と180日の期限で通知が消えることを、実DBの連鎖と削除の関数で検証する。"
     },
     {
       "path": "src/app/(main)/settings/__tests__/discordDm.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、Discord DM通知の全体の設定と種類ごとの設定のAction・RPCが本人の分だけを保存し、未ログイン・他人の指定・不正な値を拒否することを検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/__tests__/push.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、プッシュ通知のオン・オフのAction・RPCが本人のそのブラウザの届け先だけを変え、未ログイン・他人・不正な届け先を拒否することを検証する。"
     },
     {
       "path": "src/app/(main)/profile/__tests__/profile.integration.test.ts",
@@ -298,6 +306,10 @@
       "reason": "所有fixtureと専用DBで、Botが確認できない情報に基づくDMと、記録に失敗したDMの再送をしないことを検証する。Discord APIだけを偽物に置き換える。"
     },
     {
+      "path": "src/workers/discord-bot/push/__tests__/push.integration.test.ts",
+      "reason": "所有fixtureと偽の配信サービスで、通知を作ってから Bot の1分ごとの処理が OS の通知を送るまでを通し、二重に送らないこと、無効な届け先を消すこと、オフにした種類を送らないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、チャンネル構成のテンプレートを本人だけが読み書きできること、内容の規則と1人20件の上限、2つの画面での保存、利用者の削除と作成済みのチャンネルへの影響の無さを検証する。"
     },
@@ -478,6 +490,10 @@
     {
       "path": "src/app/(main)/settings/__tests__/actions.test.ts",
       "reason": "DBの要求をテスト内のfetchで受け、DM通知の設定のActionの失敗の返し方だけを検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/__tests__/pushActions.test.ts",
+      "reason": "DBの要求をテスト内のfetchで受け、プッシュ通知のオン・オフのActionの失敗の返し方と、前の届け先の入れ替えだけを検証する。"
     },
     {
       "path": "src/app/(main)/settings/channel-templates/__tests__/templateActions.test.ts",

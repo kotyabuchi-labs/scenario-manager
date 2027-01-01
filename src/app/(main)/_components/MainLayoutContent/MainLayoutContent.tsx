@@ -4,6 +4,7 @@ import { DesktopHeader } from '../DesktopHeader/DesktopHeader';
 import { DiscordDmPrompt } from '../DiscordDmPrompt';
 import { SignupModalWrapper } from '../SignupModalWrapper';
 import { AuthPopupListener } from './AuthPopupListener';
+import { PushMessageListener } from './PushMessageListener';
 import { ResetListReturnPosition } from './ResetListReturnPosition';
 import { StaleFormDraftCleaner } from './StaleFormDraftCleaner';
 import * as styles from './styles';
@@ -40,6 +41,7 @@ export const MainLayoutContent = ({
     <ResetListReturnPosition />
     <RefetchNotificationsOnNavigation />
     <AuthPopupListener />
+    {isAuthenticated && <PushMessageListener />}
     <StaleFormDraftCleaner />
     <AuthPromptProvider>
       <ScenarioQuickSearchProvider>

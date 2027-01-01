@@ -24,6 +24,9 @@ export default function SettingsLoading() {
           <BrowsePanel layout="list">
             <div className={settings_sections}>
               <div className={settings_section}>
+                <Skeleton width="60%" height={28} withA11y={false} />
+              </div>
+              <div className={settings_section}>
                 <Skeleton width={160} height={28} withA11y={false} />
                 {['dm', 'channel-templates'].map((item) => (
                   <Skeleton

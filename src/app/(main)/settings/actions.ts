@@ -3,12 +3,12 @@
 import { revalidatePath } from 'next/cache';
 
 import {
-  DISCORD_DM_SAVE_FAILED_MESSAGE,
   type DiscordDmKindInput,
   discordDmEnabledSchema,
   discordDmKindSchema,
+  NOTIFICATION_SAVE_FAILED_MESSAGE,
 } from './_components/schema';
-import { saveDiscordDmKind, saveDiscordDmPreference } from './adapter';
+import { saveDiscordDmPreference, saveNotificationKind } from './adapter';
 
 import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
@@ -27,13 +27,13 @@ export const updateDiscordDmPreference = async (
 
   const parsed = discordDmEnabledSchema.safeParse(enabled);
   if (!parsed.success) {
-    return err({ message: DISCORD_DM_SAVE_FAILED_MESSAGE });
+    return err({ message: NOTIFICATION_SAVE_FAILED_MESSAGE });
   }
 
   const saved = await saveDiscordDmPreference(parsed.data);
   if (!saved.success) {
     logger.error`Discord DM通知の設定を保存できませんでした: ${saved.error}`;
-    return err({ message: DISCORD_DM_SAVE_FAILED_MESSAGE });
+    return err({ message: NOTIFICATION_SAVE_FAILED_MESSAGE });
   }
 
   revalidatePath('/settings');
@@ -49,13 +49,17 @@ export const updateDiscordDmKind = async (
 
   const parsed = discordDmKindSchema.safeParse(input);
   if (!parsed.success) {
-    return err({ message: DISCORD_DM_SAVE_FAILED_MESSAGE });
+    return err({ message: NOTIFICATION_SAVE_FAILED_MESSAGE });
   }
 
-  const saved = await saveDiscordDmKind(user.data, parsed.data);
+  const saved = await saveNotificationKind(
+    user.data,
+    'DISCORD_DM',
+    parsed.data,
+  );
   if (!saved.success) {
     logger.error`Discord DM通知の種類の設定を保存できませんでした: ${saved.error}`;
-    return err({ message: DISCORD_DM_SAVE_FAILED_MESSAGE });
+    return err({ message: NOTIFICATION_SAVE_FAILED_MESSAGE });
   }
 
   revalidatePath('/settings');

@@ -31,8 +31,8 @@ export type SwitchProps = {
   /** 押せる位置（フォーカス）を保ったまま、切り替えだけを止める */
   readOnly?: boolean;
 
-  /** 使えないことを薄い表示と支援技術で伝える。理由（ariaDescribedBy）まで読めるよう、フォーカスは受け取る */
-  ariaDisabled?: boolean;
+  /** 押せる位置（フォーカス）を保ったまま、いまは使えないことを見た目と読み上げで示し、切り替えを止める。理由は ariaDescribedBy で渡す */
+  unavailable?: boolean;
 
   /**
    * ラベルテキスト
@@ -92,7 +92,7 @@ export const Switch = ({
   onCheckedChange,
   disabled,
   readOnly,
-  ariaDisabled = false,
+  unavailable = false,
   children,
   name,
   className,
@@ -118,10 +118,10 @@ export const Switch = ({
       defaultChecked={defaultChecked}
       onCheckedChange={onCheckedChange}
       disabled={disabled}
-      readOnly={readOnly || ariaDisabled}
+      readOnly={readOnly || unavailable}
       name={name}
       {...(inputId ? { ids: { hiddenInput: inputId } } : {})}
-      className={`${styles.switchRoot} ${ariaDisabled ? styles.switchUnavailable : ''} ${className ?? ''}`}
+      className={`${styles.switchRoot({ unavailable })} ${className ?? ''}`}
     >
       <ArkSwitch.Control className={styles.switchControl}>
         <ArkSwitch.Thumb className={styles.switchThumb} />
@@ -134,10 +134,10 @@ export const Switch = ({
       <ArkSwitch.HiddenInput
         ref={inputRef}
         role={role}
+        aria-disabled={unavailable || undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
-        aria-disabled={ariaDisabled || undefined}
       />
     </ArkSwitch.Root>
   );

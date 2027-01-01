@@ -119,22 +119,22 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:d545e7bcbc4213df2cf1a016374c12709ad723d1cf6870c99ac42a055c5cfc36",
+            "target": "surface:f23df2f57cd242ed8e603177e9f3527058b7f7ff24b874e0a32e8a3a924efc43",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:cac6c9562d0567523959d1bebc1161d477d151a3bfa4560d709d56e110f57412",
+            "target": "surface:76fb1a20986aa28a20bbd89aca4480d9f02cadf28497eeb5d3119bb6232900c7",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:68273a059ae6741f6d962dca14f9885b97d6fd810934a6bc06c150d2bd20e9bf",
+            "target": "surface:8f6c306a80eae78581bf2a466eff4257fb594779c91e46fd1f9df612f80162e8",
             "aspect": "render",
             "layer": "storybook"
           },
           {
-            "target": "surface:971dfbdb5a26d4bb71305054c659bfb2faeeae482039d320fea5d12ac43db2ed",
+            "target": "surface:f323a64057642348fdce0d080e1d7711743a29452b0dd6d214342587535fcb60",
             "aspect": "render",
             "layer": "storybook"
           }
@@ -152,6 +152,88 @@
             "project": "",
             "runtime": "storybook",
             "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-app-settings-push-kinds",
+        "title": "プッシュ通知の種類ごとのスイッチは、名前を押すと切り替わって保存される",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:1be2f6cd4ab74425beddb606ea8cf9e64dbf898efc469286f55dc7fc67598789",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1035e8a5c39de847f851683c77c6447863db0a525345a12c3a1e0706f3dc1ef9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c8edc3594944b5a42ad6a427ea8dbebd9700ac63744b2e1d22c268cc47196586",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:503f3e59b1a18903db645b9399f1b2c23650c8156915470bfd1a6942164e940a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cb0882244571fdf39a3fc43849fa559518cca48ce2044ab786673314d6b8232f",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:c0e05f54659fb65d3410c81f07e7a8a0ada1266efcf75ec471de9b6c5cffab2c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:b8862c53db0c0cefe1eae4e27143b75949034ceba7db33cd145e3159ad59bcea",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ec8d8f44aaa66aa5faf7e2894bf33b88ba1b8b664e089a5802f93cb232848690",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:1ce3f4eaefa3d2993b52b68edcec4aa8bac3decdf82305fe8f261e4efd92d03b",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ed83562f4b30c8ac0895a3d5ff36096639241a3d578052752374d911e6676666",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2628481879dcedb3e1c880687c7c7751928eedc7ecfe9c580234efd3df82e90e",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
             "actorBindings": []
           }
         ],

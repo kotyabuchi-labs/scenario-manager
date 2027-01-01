@@ -55,7 +55,7 @@ export const Disabled: Story = {
 export const AriaDisabled: Story = {
   name: '無効（フォーカスできる）',
   args: {
-    ariaDisabled: true,
+    unavailable: true,
     checked: false,
     children: 'ラベル',
   },

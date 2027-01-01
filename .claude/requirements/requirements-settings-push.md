@@ -1,8 +1,8 @@
 # プッシュ通知 要件定義書
 
-- 状態: 検討中
+- 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92（ボード「アプリ設定」「プロフィール設定とアプリ設定（スマホ）」「プッシュ通知の状態と届く通知」の PC・スマホ）
-- 関連する計画: なし
+- 関連する計画: push-notifications（8950e10e）
 
 ## 1. 目的
 
@@ -132,10 +132,6 @@
   kind: behavior
   status: active
   statement: プッシュ通知をオンにした利用者には、Discord DM通知がオフでも、リマインダーの時刻に OS の通知が出る
-- id: settings.push.kind-delivery
-  kind: behavior
-  status: active
-  statement: オフにした種類の出来事では、本人に OS の通知が出ず、オンの種類では出る。ヘッダーの通知と Discord DM通知は変わらない
 - id: settings.push.content
   kind: behavior
   status: active
@@ -159,7 +155,11 @@
 - id: settings.push.while-viewing
   kind: behavior
   status: active
-  statement: サイトの画面を見ている間に通知が届くと、ヘッダーの通知のバッジに増えた未読の件数が表示され、Safari と iPhone・iPad を除いて OS の通知は出ない
+  statement: サイトの画面を見ている間に、ヘッダーの通知と同じ出来事の通知が届くと、ヘッダーの通知のバッジに増えた未読の件数が表示され、Safari と iPhone・iPad を除いて OS の通知は出ない
+- id: settings.push.reminder-while-viewing
+  kind: behavior
+  status: active
+  statement: サイトの画面を見ている間でも、リマインダーの時刻に OS の通知が出る
 - id: settings.push.logout-stops
   kind: behavior
   status: active
@@ -169,6 +169,10 @@
 ## 6. 業務ルールと不変条件
 
 ```criteria
+- id: settings.push.kind-delivery
+  kind: invariant
+  status: active
+  statement: オフにした種類の出来事では、本人に OS の通知が出ず、オンの種類では出る。ヘッダーの通知と Discord DM通知は変わらない
 - id: settings.push.once
   kind: invariant
   status: active
@@ -205,6 +209,10 @@
   kind: constraint
   status: active
   statement: 「プッシュ通知」と種類のスイッチは、それぞれの名前（届く時があれば時も）のアクセシブル名を持ち、オン・オフの状態が支援技術に伝わる
+- id: settings.push.while-viewing-announced
+  kind: constraint
+  status: active
+  statement: サイトの画面を見ている間にヘッダーの通知と同じ出来事のプッシュ通知が届くと、新しい通知が届いたことが支援技術に伝わる
 ```
 
 ## 9. 決定事項
@@ -232,8 +240,8 @@
   reason: ユーザーの指示（2027-01-01）。iPhone の通知にはホーム画面のアプリのアイコンが使われるため、そこをそろえないと同じにならない
 - id: settings.decision.push-not-while-viewing
   status: accepted
-  decision: サイトを見ている間は OS の通知を出さず、ヘッダーの件数を増やす。Safari と iPhone・iPad では、見ている間も出す
-  reason: 見ている画面の中で気づけるので、二重に知らせない。Safari と iOS は、届いたのに通知を出さないことが続くと受け取りの登録を取り消すため、出さざるをえない
+  decision: サイトを見ている間は OS の通知を出さず、ヘッダーの件数を増やす。Safari と iPhone・iPad では、見ている間も出す。リマインダーは、どのブラウザでも見ている間も出す
+  reason: 見ている画面の中で気づけるので、二重に知らせない。Safari と iOS は、届いたのに通知を出さないことが続くと受け取りの登録を取り消すため、出さざるをえない。リマインダーはヘッダーの通知に行が無く、件数が増えないので、出さないと気づけない
 ```
 
 ## 10. 未決定事項

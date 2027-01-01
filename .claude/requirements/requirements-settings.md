@@ -138,6 +138,10 @@
   kind: behavior
   status: active
   statement: アカウントの欄の「ログアウト」を押すと、ログアウトしてトップ（/）へ移り、ヘッダーにログインの入口が表示される
+- id: settings.account.logout-this-browser
+  kind: behavior
+  status: active
+  statement: ログアウトするのは使っているブラウザだけで、ほかのブラウザや端末ではログインしたままになる
 - id: settings.account.logout-failed
   kind: behavior
   status: retired
@@ -258,6 +262,12 @@ DM通知の全体の設定の不変条件は [requirements-auth.md](requirements
   status: accepted
   decision: アプリ設定の変更はどれも操作した時点で保存し、「更新する」のボタンを置かない
   reason: DM通知は本人の受信の意思をその場で反映する（Issue 38）。欄ごとに保存の仕方が違うと迷う
+- id: settings.decision.logout-scope
+  status: accepted
+  decision: ログアウトは使っているブラウザだけにする
+  reason: スマホでプッシュ通知を受け取る人が PC でログアウトしても、スマホの通知の先を開けるようにする（ユーザー決定 2027-01-01）
+  rejected:
+    - すべての端末からログアウトする: PC でログアウトすると、スマホもログインし直しになる
 - id: settings.decision.logout-failure
   status: accepted
   decision: ログアウトに失敗したら、アプリ設定に留まって失敗を表示する

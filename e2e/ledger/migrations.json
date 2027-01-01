@@ -5115,59 +5115,44 @@
       "base": "40b92aab6b4d295d178f2bcbf1e84eabb5b5f4e2",
       "policy": [
         {
-          "deltaId": "0c45be97bb714baf0ea23b2753e73f98051a5515e5a101b175cde35774542bf9",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
+          "deltaId": "02c6d11fdb31174761a679ae1e8d35c6eda067095393ec5687b9e59e041fac7b",
+          "reason": "プッシュ通知の届け先を外す関数は1行を消すだけなので、途中の状態を確かめる観点が当てはまらない。消えるのが本人の行だけであることは rls で確かめる",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
         },
         {
           "deltaId": "186fa61f3cf3afbb284633f516b3235a252398f2536733dd8416bdbe8b86df8b",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+          "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
+          "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
         },
         {
           "deltaId": "420cb1e68b575ce0eeab7c048200241fcf7d3c2622357924b74c860185d5920a",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+          "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
+          "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
         },
         {
-          "deltaId": "4cb95daffa4530f7d8089fab2420efc5f36b471baba0b5797ac36781bed8d5d3",
-          "reason": "ログイン方法をまとめるのにメールアドレスを使うようになり、使っていないと書けなくなったので、使い道を書く約束に置き換えた",
-          "reference": ".claude/requirements/requirements-privacy.md の privacy.content.email-use"
-        },
-        {
-          "deltaId": "7a97d0da10c2f68c7cd0592f8f71515b7c770c7ca8069cb67a4b1cd2b5b54a2e",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の1つの欄にまとめ、欄の数が変わったので、期待から数を外した。並び方と目次のリンクの確かめは変えていない",
-          "reference": ".claude/requirements/requirements-auth-providers.md の auth.decision.providers-discord-group"
-        },
-        {
-          "deltaId": "8164e6b7229f9c0aa7da31238c634c1572f77b27e50caee341c67db553933c6c",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+          "deltaId": "78ab54af2e69e9d7271afe97b66912fcd383bd0eaeae6e6780b82184ecaee67d",
+          "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
+          "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
         },
         {
           "deltaId": "92f6c6ba1073448a4a51f9b1b3c6c2e660d251f101313003d04ca57ab036a2bf",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+          "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
+          "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
+        },
+        {
+          "deltaId": "b96ffc7321893e2f94f522e8a928d35a38e631c168394d1c6c352d456f5e1c78",
+          "reason": "プッシュ通知をオフにする操作は、呼び出し側から値を受け取らないので、入力の検査が当てはまらない。他人の届け先を消せないことは authorization で確かめる",
+          "reference": "action:src/app/(main)/settings/pushActions.ts#disablePush"
+        },
+        {
+          "deltaId": "d2f6d38ffa26910021f5fba3311bb83580f30e2eb3c1445fa5e40ff11562edc9",
+          "reason": "Bot の1分ごとの処理がプッシュ通知も送るようになったので、送信・取り消し・種類の約束を persist の期待に足した。元の約束は変えていない",
+          "reference": "src/workers/discord-bot/index.ts"
         },
         {
           "deltaId": "d6d655a51b3df6cad0360a0f8bb5ebdbebd6dab68bfda48de47198c7943ec43f",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
-        },
-        {
-          "deltaId": "e00e9cc48b0cf42be4c16002895952474f3a38d9ab38ed7cdbd7c6ca29893f3f",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
-        },
-        {
-          "deltaId": "e7e6f1124dc2cd9c193f282b10af6c6092e9eb874ad95048b73d2957ff7400f0",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
-        },
-        {
-          "deltaId": "f9be64c71360d3d8fae0f10b3b17b68eb883df49b8a3e2ffe7a76308e7d5e333",
-          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
-          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+          "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
+          "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
         }
       ]
     }

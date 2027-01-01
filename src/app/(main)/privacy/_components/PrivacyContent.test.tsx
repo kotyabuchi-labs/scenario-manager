@@ -114,6 +114,22 @@ describe('PrivacyContent', () => {
     expect(screen.getByText('改定日：2027年1月1日')).toBeVisible();
   });
 
+  it('プッシュ通知のために集める情報・渡す先・残す期間を表示する', () => {
+    render(<PrivacyContent />);
+
+    expect(
+      getSection('取得する情報').getByText(/通知の送信先のURL/),
+    ).toBeVisible();
+    expect(
+      getSection('外部サービスの利用と外国における取扱い').getByText(
+        /ブラウザーの提供元.*暗号化して送信/,
+      ),
+    ).toBeVisible();
+    expect(
+      getSection('保存期間').getByText(/プッシュ通知の送信の記録.*7日間/),
+    ).toBeVisible();
+  });
+
   it(
     '問い合わせ先のメールアドレスを、メールを書き始められるリンクで表示する',
     { meta: { criteria: ['privacy.content.contact-mail'] } },

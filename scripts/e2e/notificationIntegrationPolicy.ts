@@ -746,6 +746,28 @@ export const NOTIFICATION_CASES: Readonly<
     feedback: { vote: false, officialComment: false },
     statusHistory: true,
   },
+  // OS の通知から開く。準備で運営が状態を変え、投稿者あての通知を作る。
+  'notifications-open': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-open-deny': {
+    operators: { anonymous: 'anonymous', outsider: 'outsider' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
+  'notifications-open-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    session: 'created',
+    participants: ['creator-only', 'keeper-only', 'confirmed-player'],
+    feedback: { vote: false, officialComment: false },
+    statusHistory: true,
+  },
   // 申請者の申請と作成者の承認で、作成者と申請者にセッションの通知も作る。申請者の参加の行は Action が作る。
   'notifications-mark-all-read': {
     operators: { 'creator-only': 'creator-only' },
@@ -940,6 +962,43 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { 'creator-only': 'creator-only' },
     ...USER_ROW_SESSION,
   },
+  // プッシュ通知の届け先。セッションは使わない
+  'settings-push-save': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-own-only': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-one-owner': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-kind-save': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-kind-guest-deny': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-kind-own-only': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-push-kind-invalid': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+  },
   // プロフィールの更新と初回の登録。登録の case は利用者の行を消し、終わりに戻す
   'profile-update-persists': {
     operators: { 'creator-only': 'creator-only' },
@@ -1035,6 +1094,32 @@ export const NOTIFICATION_CASES: Readonly<
     ...USER_ROW_SESSION,
   },
   'discord-dm-kind-opt-out': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  // プッシュ通知の送信。受け手は GM で、Bot が管理用の接続で送る
+  'push-delivery-once': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'push-delivery-gone': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'push-delivery-kinds': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+    feedback: { vote: false, officialComment: true },
+  },
+  'push-reminder-start': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'push-reminder-schedule': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'push-delivery-enqueue-failure': {
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },

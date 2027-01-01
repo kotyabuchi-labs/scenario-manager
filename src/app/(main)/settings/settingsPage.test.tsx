@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { updateDiscordDmPreference } from './actions';
-import { getDiscordDmOptOuts } from './adapter';
+import { getNotificationOptOuts } from './adapter';
 import { countOwnChannelTemplates } from './channel-templates/adapter';
 import ErrorPage from './error';
 import SettingsPage, { metadata } from './page';
@@ -37,7 +37,7 @@ vi.mock('./actions', () => ({
   updateDiscordDmPreference: vi.fn(),
   updateDiscordDmKind: vi.fn(),
 }));
-vi.mock('./adapter', () => ({ getDiscordDmOptOuts: vi.fn() }));
+vi.mock('./adapter', () => ({ getNotificationOptOuts: vi.fn() }));
 vi.mock('./channel-templates/adapter', () => ({
   countOwnChannelTemplates: vi.fn(),
 }));
@@ -113,8 +113,10 @@ const openPage = async ({
   vi.mocked(countOwnChannelTemplates).mockResolvedValue(
     failing === 'templates' ? err(new Error('timeout')) : ok(2),
   );
-  vi.mocked(getDiscordDmOptOuts).mockResolvedValue(
-    failing === 'optOuts' ? err(new Error('statement timeout')) : ok([]),
+  vi.mocked(getNotificationOptOuts).mockResolvedValue(
+    failing === 'optOuts'
+      ? err(new Error('statement timeout'))
+      : ok({ discordDm: [], push: [] }),
   );
   const loadRoute = async (): Promise<ReactNode> => (
     <AuthPromptProvider>
