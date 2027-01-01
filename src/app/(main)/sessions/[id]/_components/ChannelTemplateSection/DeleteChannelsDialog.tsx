@@ -1,9 +1,14 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { isNil } from 'ramda';
 
 import { requestChannelDeletionAction } from '../../actions';
-import { CHANNELS_NOT_DELETED_MESSAGE } from '../../messages';
+import {
+  CHANNEL_DELETION_UNCONFIRMED_MESSAGE,
+  CHANNELS_NOT_DELETED_MESSAGE,
+} from '../../messages';
+import * as styles from './styles';
 
 import { useLoginExpiredPrompt } from '@/components/blocks/AuthPrompt';
 import { ConfirmDialog } from '@/components/blocks/ConfirmDialog';
@@ -11,7 +16,7 @@ import { channelDeletionTarget } from '@/lib/channelDeletionTarget';
 import {
   isLoginExpired,
   saveFailureMessage,
-  UNKNOWN_SAVE_OUTCOME,
+  settleSave,
 } from '@/lib/saveFailureMessage';
 
 type DeleteChannelsDialogProps = {
@@ -46,23 +51,24 @@ export const DeleteChannelsDialog = ({
     setError(null);
     startTransition(async () => {
       onSubmit();
-      try {
-        const result = await requestChannelDeletionAction(sessionId);
-        if (result.success) {
-          onRequested();
-          onOpenChange({ open: false });
-        } else if (isLoginExpired(result.error)) {
-          onOpenChange({ open: false });
-          showLoginExpired(CHANNELS_NOT_DELETED_MESSAGE);
-        } else {
-          setError(
-            'reason' in result.error
-              ? saveFailureMessage(CHANNELS_NOT_DELETED_MESSAGE, result.error)
-              : result.error.message,
-          );
-        }
-      } catch {
-        setError(UNKNOWN_SAVE_OUTCOME);
+      // 返事が途切れると頼めたか分からない。重ねて頼んでも結果は変わらないので、1回だけ頼み直して確かめる
+      const result =
+        (await settleSave(requestChannelDeletionAction(sessionId))) ??
+        (await settleSave(requestChannelDeletionAction(sessionId)));
+      if (isNil(result)) {
+        setError(CHANNEL_DELETION_UNCONFIRMED_MESSAGE);
+      } else if (result.success) {
+        onRequested();
+        onOpenChange({ open: false });
+      } else if (isLoginExpired(result.error)) {
+        onOpenChange({ open: false });
+        showLoginExpired(CHANNELS_NOT_DELETED_MESSAGE);
+      } else {
+        setError(
+          'reason' in result.error
+            ? saveFailureMessage(CHANNELS_NOT_DELETED_MESSAGE, result.error)
+            : result.error.message,
+        );
       }
     });
   };
@@ -74,9 +80,15 @@ export const DeleteChannelsDialog = ({
       onOpenChange={onOpenChange}
       onExitComplete={() => setError(null)}
       finalFocus={finalFocus}
-      title="チャンネルを削除しますか？"
-      description={`「${sessionName}」のために作った${channelDeletionTarget(channelCount)}を、Discord から削除します。`}
-      warning="参加者の書き込みや画像もすべて消えます。"
+      title={`${channelDeletionTarget(channelCount)}を削除しますか？`}
+      description={
+        <span className={styles.deleteDialog_sessionName}>{sessionName}</span>
+      }
+      warning={
+        channelCount > 0
+          ? '参加者の書き込みや画像もすべて消えます。'
+          : undefined
+      }
       confirmText="削除する"
       confirmLabel="削除する"
       onConfirm={handleConfirm}

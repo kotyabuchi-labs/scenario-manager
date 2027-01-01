@@ -12,8 +12,8 @@ import {
   updateSessionChannelTemplateAction,
 } from '../../actions';
 import {
-  CHANNEL_DELETION_FAILED_MESSAGE,
   CHANNEL_TEMPLATE_FAILED_MESSAGE,
+  CHANNELS_NOT_DELETED_MESSAGE,
 } from '../../messages';
 import { ChannelTemplateSection } from './ChannelTemplateSection';
 
@@ -123,7 +123,7 @@ export const CategoryRemained: Story = {
 /** 確認を開く。 */
 const openDialog: Story['play'] = async ({ canvas, userEvent }) => {
   await userEvent.click(
-    await canvas.findByRole('button', { name: 'チャンネルを削除' }),
+    await canvas.findByRole('button', { name: /^(チャンネル|残り)を削除$/ }),
   );
   await screen.findByRole('alertdialog');
 };
@@ -159,7 +159,19 @@ export const DeletionRequestFailed: Story = {
   beforeEach: () => {
     mocked(requestChannelDeletionAction).mockImplementation(async () => {
       await waitForMockAction();
-      return err({ message: CHANNEL_DELETION_FAILED_MESSAGE });
+      return err({ message: CHANNELS_NOT_DELETED_MESSAGE });
+    });
+  },
+};
+
+/** 裏で頼み直しても返事が届かず、頼めたか分からない。 */
+export const DeletionUnconfirmed: Story = {
+  name: '削除できたか確認できない',
+  args: { template: mockCreatedTemplate },
+  beforeEach: () => {
+    mocked(requestChannelDeletionAction).mockImplementation(async () => {
+      await waitForMockAction();
+      throw new Error('通信が途切れた');
     });
   },
 };

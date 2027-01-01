@@ -51,6 +51,8 @@ export const templateCard_summary = css({
   overflowWrap: 'anywhere',
 });
 
+export const stateBadge_spinner = css({ animation: 'spin' });
+
 /** 狭いときは、名前の下に全幅で置く */
 export const templateSelect = css({
   w: 'full',
@@ -62,6 +64,11 @@ export const deleteButton = css({
   w: 'full',
   '@container browse-panel-detail (min-width: 560px)': { w: 'auto' },
 });
+
+/** 確認の本文は、消す対象のセッションの名前だけ */
+export const deleteDialog_sessionName = css({ fontWeight: 'semibold' });
+
+export const deletionNotice_subject = css({ srOnly: true });
 
 /** 削除の結果。結果が出るまでは読み上げだけに使う */
 export const deletionNotice = cva({

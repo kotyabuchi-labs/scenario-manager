@@ -35,8 +35,8 @@ import {
   ADD_PARTICIPANT_FAILED_MESSAGE,
   APPLICATION_FAILED_MESSAGE,
   BASIC_INFO_FAILED_MESSAGE,
-  CHANNEL_DELETION_FAILED_MESSAGE,
   CHANNEL_TEMPLATE_FAILED_MESSAGE,
+  CHANNELS_NOT_DELETED_MESSAGE,
   CHARACTER_SHEET_FAILED_MESSAGE,
   INVALID_SESSION_ID_MESSAGE,
   MEMO_FAILED_MESSAGE,
@@ -657,7 +657,7 @@ export const updateSessionChannelTemplateAction = async (
 export const requestChannelDeletionAction = async (
   sessionId: string,
 ): Promise<Result<void, SaveFailure>> => {
-  const failureMessage = CHANNEL_DELETION_FAILED_MESSAGE;
+  const failureMessage = CHANNELS_NOT_DELETED_MESSAGE;
   if (!isValidUlid(sessionId)) {
     return err({ message: INVALID_SESSION_ID_MESSAGE });
   }

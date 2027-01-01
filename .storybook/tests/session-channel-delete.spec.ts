@@ -22,7 +22,7 @@ test(
     const section = page.getByRole('region', { name: 'Discordのチャンネル' });
     const opener = section.getByRole('button', { name: 'チャンネルを削除' });
     const dialog = page.getByRole('alertdialog', {
-      name: 'チャンネルを削除しますか？',
+      name: /^\d+個のチャンネルを削除しますか？$/,
     });
     const input = dialog.getByRole('textbox', {
       name: '確認のため「削除する」と入力してください',
@@ -46,7 +46,7 @@ test(
     await expect(dialog.getByRole('alert')).toHaveCount(0);
     await page.keyboard.press('Enter');
     await expect(dialog.getByRole('alert')).toHaveText(
-      '削除できませんでした。時間をおいてもう一度お試しください。',
+      'チャンネルを削除できませんでした',
     );
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);

@@ -38,7 +38,12 @@ type ConfirmDialogBaseProps = {
 type ConfirmDialogProps = ConfirmDialogBaseProps &
   (
     | { tone: 'positive' | 'negative' }
-    | { tone: 'critical'; warning: ReactNode; confirmText: string }
+    | {
+        tone: 'critical';
+        /** 取り消せないことに加えて伝えること。無ければ書かない */
+        warning?: ReactNode;
+        confirmText: string;
+      }
   );
 
 /** 操作の確認。critical では指定の言葉が入力されるまで実行できない。 */
@@ -64,6 +69,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
   const formId = useId();
   const inputId = `${formId}-typed`;
   const labelId = `${formId}-label`;
+  const warningId = `${formId}-warning`;
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const isCritical = tone === 'critical';
@@ -137,7 +143,11 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
       }
     >
       {isCritical ? (
-        <div className={styles.confirmDialog_warning} role="note">
+        <div
+          id={warningId}
+          className={styles.confirmDialog_warning}
+          role="note"
+        >
           <WarningCircle
             size={16}
             className={styles.confirmDialog_warningIcon}
@@ -145,7 +155,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
           />
           <div className={styles.confirmDialog_warningBody}>
             <strong>この操作は取り消せません。</strong>
-            <div>{props.warning}</div>
+            {isNil(props.warning) ? null : <div>{props.warning}</div>}
           </div>
         </div>
       ) : null}
@@ -170,6 +180,7 @@ export const ConfirmDialog = (props: ConfirmDialogProps) => {
               field.ref(node);
             }}
             id={inputId}
+            aria-describedby={warningId}
             type="text"
             autoComplete="off"
             placeholder={confirmText}
