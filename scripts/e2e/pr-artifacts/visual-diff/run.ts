@@ -30,8 +30,12 @@ import type { ShotStore } from './shotStore';
 
 /** 撮る Story の上限。ページの Story を先に数える。 */
 const MAX_STORIES = 80;
-/** Artifacts の本文の上限（実測で 14MB まで通る）より十分小さくする。 */
-const MAX_REPORT_BYTES = 8 * 1024 * 1024;
+/**
+ * Artifacts に載せる1件の本文の上限（バイト）。超える分は「Visual Diff 2」「Visual Diff 3」…に分けて載せる。
+ * 2026-12-31 に Actions から測ると、1 MiB（1,048,576）は3回とも通り、1,064,960 以上はすべて 422（body exceeds the size limit）だった。
+ * GitHub の文書に上限の値は無い。
+ */
+const MAX_REPORT_BYTES = 1000 * 1024;
 /** 同時に開くページの数。CI のランナーは 4 コア。 */
 const CONCURRENCY = 4;
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
@@ -52,6 +56,8 @@ type Summary = {
   unchanged: number;
   /** 撮影の数（比較元と head の両側を数える）。reused は前回までの撮影を使った数 */
   shots: { captured: number; reused: number };
+  /** 分けて載せるレポートの数 */
+  reports: number;
 };
 
 /** 次の実行の省く判定に使う状態のファイル名。ワークフローの公開のジョブもこの名前で読む。 */
@@ -237,7 +243,7 @@ type Options = ReturnType<typeof parseOptions>;
 
 /**
  * 比較元（merge-base）と head の Storybook の静的ビルドから、変更に関わる Story を撮って見比べの HTML を作る。
- * 出力: `<out>/visual-diff.html`（公開するときだけ）と `<out>/summary.json`。
+ * 出力: `<out>/visual-diff-<番号>.html`（公開するときだけ）と `<out>/summary.json`。
  */
 const main = async () => {
   const options = parseOptions();
@@ -287,6 +293,7 @@ const main = async () => {
       failed: 0,
       unchanged: 0,
       shots: { captured: 0, reused: 0 },
+      reports: 0,
     });
     await writeState(true);
     process.stdout.write('画面に関わる変更が無いため、撮らずに終える\n');
@@ -310,7 +317,7 @@ const main = async () => {
     .map(({ item }) => item)
     .filter((item): item is ReportItem => !isNil(item));
   const unchangedCount = classified.length - items.length;
-  const html = buildReport({
+  const reports = buildReport({
     items,
     unchangedCount,
     skipped: selection.skipped,
@@ -319,7 +326,12 @@ const main = async () => {
     baseSha: options.baseSha,
     maxBytes: MAX_REPORT_BYTES,
   });
-  await writeFile(join(options.outDir, 'visual-diff.html'), html);
+  // 公開のジョブは、1 から続く番号のファイルを順に載せる
+  for (const [index, html] of reports.entries())
+    await writeFile(
+      join(options.outDir, `visual-diff-${index + 1}.html`),
+      html,
+    );
   const summary: Summary = {
     action: 'publish',
     fullRun: selection.fullRun,
@@ -334,11 +346,12 @@ const main = async () => {
       captured: classified.reduce((sum, { captured }) => sum + captured, 0),
       reused: classified.reduce((sum, { reused }) => sum + reused, 0),
     },
+    reports: reports.length,
   };
   await writeSummary(options.outDir, summary);
   await writeState(summary.failed === 0);
   process.stdout.write(
-    `撮った: ${targets.length} 件（変化 ${summary.changed}・追加 ${summary.added}・削除 ${summary.removed}・撮れなかった ${summary.failed}・差なし ${summary.unchanged}）。撮影 ${summary.shots.captured} 枚・前回から使い回し ${summary.shots.reused} 枚\n`,
+    `撮った: ${targets.length} 件（変化 ${summary.changed}・追加 ${summary.added}・削除 ${summary.removed}・撮れなかった ${summary.failed}・差なし ${summary.unchanged}）。撮影 ${summary.shots.captured} 枚・前回から使い回し ${summary.shots.reused} 枚。レポート ${summary.reports} 件\n`,
   );
 };
 
