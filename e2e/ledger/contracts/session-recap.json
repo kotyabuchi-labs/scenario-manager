@@ -1,0 +1,326 @@
+[
+  {
+    "target": "rpc:get_session_recap",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "作成者とGMと参加が確定したPL・観戦者が呼ぶと、結果と振り返りが1行で返る。申請中・辞退した人と未ログインの利用者には返らない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-recap.md",
+          "src/app/(main)/sessions/history/[id]/__tests__/sessionRecap.integration.test.ts",
+          "supabase/migrations/20270102100000_add_session_recap.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "未ログインで呼ぶと42501で拒否される。申請中・辞退した人には0行が返る。2つの列を表から直接読む・絞り込むのは、作成者とGMを含む誰でも42501で拒否される。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-recap.md",
+          "src/app/(main)/sessions/history/[id]/__tests__/sessionRecap.integration.test.ts",
+          "supabase/migrations/20270102100000_add_session_recap.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/history/[id]/actions.ts#updateSessionRecapAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["browser", "integration"],
+        "expectation": "作成者とGMが完了したセッションの結果と振り返りを保存すると、参加者が次に読んだ内容に出て、履歴の詳細を再検証する。30文字の結果と2000文字の振り返りを保存でき、片方だけ・両方を空にもできる。ほかの列・参加者・リンクの行は変わらない。ブラウザーでは、作成者でもあるGMが履歴の詳細で直して保存し、再読み込みしても直した内容が表示される。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-recap.md",
+          "src/app/(main)/sessions/history/[id]/actions.ts",
+          "src/app/(main)/sessions/history/[id]/adapter.ts",
+          "e2e/isolated/session-journey.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "complete",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              },
+              {
+                "role": "observer",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "作成者とGMは成功する。未ログインはログインを求め、申請中の利用者と確定した参加者は権限なしで拒否する。Action を通さない書き込みも行に届かない。拒否したときは行を保ち、再検証を要求しない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-recap.md",
+          "src/app/(main)/sessions/history/[id]/actions.ts",
+          "src/app/(main)/sessions/history/[id]/adapter.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "31文字の結果・2001文字の振り返りと、完了していないセッション（募集中・準備中・進行中・中止）への保存を拒否し、行を保つ。Action を通さない書き込みも DB が拒否する。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-recap.md",
+          "src/app/(main)/sessions/history/[id]/actions.ts",
+          "src/app/(main)/sessions/history/[id]/adapter.ts",
+          "supabase/migrations/20270102100000_add_session_recap.sql"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

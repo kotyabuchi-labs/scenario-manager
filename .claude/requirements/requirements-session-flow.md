@@ -353,7 +353,7 @@ US-S117: ユーザーとして、事前指定以外に追加で募集する人�
 
 ### 6.3 セッション完了画面（GM）
 
-[requirements-sessions-detail.md](requirements-sessions-detail.md) の 5.9（`sessions.detail.complete.done`・`sessions.detail.complete.no-unimplemented-steps`）に移した。
+[requirements-sessions-detail.md](requirements-sessions-detail.md) の 5.9（`sessions.detail.complete.confirmed`・`sessions.detail.complete.no-unimplemented-steps`）に移した。
 
 ### 6.4 レビュー投稿促進
 
@@ -446,7 +446,6 @@ US-S407: ユーザーとして、シナリオ詳細ページから関連セッ�
 | isBeginnerFriendly | boolean | ○ | 初心者歓迎フラグ（デフォルト: false） |
 | visibility | enum | ○ | 公開範囲（[requirements-sessions.md](requirements-sessions.md) の `sessions.visibility.*`） |
 | sessionMemo | text | - | 進行メモ（GM専用、2000文字以内） |
-| completionNote | text | - | 完了時のメモ（500文字以内） |
 
 **注意: セッション作成者とGMの分離**
 - `created_by` フィールド（既存）がセッションの作成者（主催者）を表す

@@ -37,9 +37,10 @@ test(
         .getByRole('button', { name: 'セッションを完了にする', exact: true })
         .click();
     const confirm = page.getByRole('dialog', {
-      name: 'セッションを完了にしますか？',
+      name: 'セッションを完了にする',
     });
-    const memo = confirm.getByRole('textbox', { name: /GMメモ/ });
+    const result = confirm.getByRole('textbox', { name: '結果' });
+    const recap = confirm.getByRole('textbox', { name: '振り返り' });
     const done = page.getByRole('dialog', { name: '完了', exact: true });
 
     await test.step('横の案内には、完了の操作を出さない', async () => {
@@ -55,31 +56,37 @@ test(
       ).toHaveCount(0);
     });
 
-    await test.step('メモを入れてEscで閉じると、開き直したときにメモが消えている', async () => {
+    await test.step('振り返りを入れてEscで閉じると、開き直したときに書いた内容が消えている', async () => {
       await open();
       await expect(confirm).toBeVisible();
-      await memo.fill('次回は導入を短くする');
-      await expect(memo).toHaveValue('次回は導入を短くする');
+      await recap.fill('次回は導入を短くする');
+      await expect(recap).toHaveValue('次回は導入を短くする');
       await page.keyboard.press('Escape');
       await expect(confirm).toBeHidden();
       await open();
       await expect(confirm).toBeVisible();
-      await expect(memo).toHaveValue('');
+      await expect(recap).toHaveValue('');
     });
 
-    await test.step('メモを入れてキャンセルで閉じると、開き直したときにメモが消えている', async () => {
-      await memo.fill('次回は導入を短くする');
+    await test.step('振り返りを入れてキャンセルで閉じると、開き直したときに書いた内容が消えている', async () => {
+      await recap.fill('次回は導入を短くする');
       await confirm
         .getByRole('button', { name: 'キャンセル', exact: true })
         .click();
       await expect(confirm).toBeHidden();
       await open();
       await expect(confirm).toBeVisible();
-      await expect(memo).toHaveValue('');
+      await expect(recap).toHaveValue('');
     });
 
     await test.step('完了すると案内が出て、「あとで」で閉じると次は完了の確認から始まる', async () => {
-      await memo.fill('次回は導入を短くする');
+      // 結果の欄の Enter では完了せず、振り返りの欄へ移る
+      await result.fill('全員生還');
+      await expect(result).toHaveValue('全員生還');
+      await result.press('Enter');
+      await expect(recap).toBeFocused();
+      await expect(confirm).toBeVisible();
+      await recap.fill('次回は導入を短くする');
       await confirm
         .getByRole('button', { name: '完了する', exact: true })
         .click();

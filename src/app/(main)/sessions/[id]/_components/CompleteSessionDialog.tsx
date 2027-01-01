@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   BookOpen,
@@ -11,19 +11,21 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
+import { SessionRecapFields } from '../../history/[id]/_components/SessionRecapFields';
+import {
+  parseSessionRecapDraft,
+  type SessionRecapValues,
+  sessionRecapSchema,
+} from '../../history/[id]/schema';
 import { ENDED_SESSION_SECTION_IDS } from '../../history/[id]/sections';
 import { completeSessionAction } from '../actions';
-import { type CompleteSessionValues, completeSessionSchema } from '../schema';
-import { parseCompleteSessionDraft } from '../sessionFormDrafts';
-import { ManagerOnlyBadge } from './ManagerOnlyBadge';
+import { ParticipantsOnlyBadge } from './ParticipantsOnlyBadge';
 import * as styles from './styles';
 
 import { markSessionListsDirty } from '@/app/(main)/sessions/listQueries';
 import { Button } from '@/components/elements/button/button';
-import { FieldError } from '@/components/elements/field-error/field-error';
 import { LinkButton } from '@/components/elements/link-button';
 import { Modal, ModalDismissButton } from '@/components/elements/modal';
-import { Textarea } from '@/components/elements/textarea';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { confirmSave } from '@/lib/confirmSave';
 import { isLoginExpired, unconfirmedMessage } from '@/lib/saveFailureMessage';
@@ -43,7 +45,7 @@ type CompleteSessionDialogProps = {
   onOpenChange: (details: { open: boolean }) => void;
 };
 
-/** GMメモとともにセッションを完了し、結果を同じダイアログに表示する。 */
+/** 結果と振り返りとともにセッションを完了し、結果を同じダイアログに表示する。 */
 export const CompleteSessionDialog = ({
   sessionId,
   expectedUpdatedAt,
@@ -55,28 +57,20 @@ export const CompleteSessionDialog = ({
   onOpenChange,
 }: CompleteSessionDialogProps) => {
   const formId = useId();
-  const noteId = `${formId}-note`;
-  const noteErrorId = `${noteId}-error`;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [isComplete, setIsComplete] = useState(false);
   const unconfirmedKey = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<CompleteSessionValues>({
-    resolver: zodResolver(completeSessionSchema),
-    defaultValues: {
-      note: '',
-    },
+  const form = useForm<SessionRecapValues>({
+    resolver: zodResolver(sessionRecapSchema),
+    defaultValues: { result: '', body: '' },
   });
+  const { handleSubmit, reset } = form;
   const { keepDraftForLogin, removeDraft } = useFormDraft({
     name: `session-complete:${sessionId}`,
-    parse: parseCompleteSessionDraft,
+    parse: parseSessionRecapDraft,
     onRestore: (draft) => {
       reset(draft, { keepDefaultValues: true });
       onOpenChange({ open: true });
@@ -98,7 +92,7 @@ export const CompleteSessionDialog = ({
     setIsComplete(false);
   };
 
-  const onSubmit = (data: CompleteSessionValues) => {
+  const onSubmit = (data: SessionRecapValues) => {
     if (isPending) return;
     setServerError(null);
 
@@ -194,7 +188,7 @@ export const CompleteSessionDialog = ({
         if (!details.open) handleClose();
       }}
       onExitComplete={handleExitComplete}
-      title="セッションを完了にしますか？"
+      title="セッションを完了にする"
       initialFocus="field"
       showCloseButton={!isPending}
       closeOnEscape={!isPending}
@@ -230,28 +224,14 @@ export const CompleteSessionDialog = ({
           </div>
         </div>
 
-        <div className={styles.dialog_field}>
-          <div className={styles.dialog_labelRow}>
-            <label htmlFor={noteId} className={styles.dialog_label}>
-              GMメモ
-            </label>
-            <ManagerOnlyBadge />
-          </div>
-          <Textarea
-            id={noteId}
-            {...register('note')}
-            placeholder="例: 司書の名前は「ミナ」。次回は地下書庫から始める"
-            rows={3}
-            readOnly={isPending}
-            aria-invalid={Boolean(errors.note)}
-            aria-describedby={errors.note ? noteErrorId : undefined}
-          />
-          {errors.note ? (
-            <div id={noteErrorId}>
-              <FieldError error={errors.note} />
-            </div>
-          ) : null}
-        </div>
+        <fieldset className={styles.dialog_recap}>
+          <legend>
+            <ParticipantsOnlyBadge />
+          </legend>
+          <FormProvider {...form}>
+            <SessionRecapFields readOnly={isPending} />
+          </FormProvider>
+        </fieldset>
       </form>
     </Modal>
   );

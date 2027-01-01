@@ -493,6 +493,8 @@ export type Database = {
           manager_ids: string[];
           max_participant_count: number;
           organizer_id: string;
+          recap_body: string | null;
+          recap_result: string | null;
           recruited_player_count: number | null;
           remaining_seat_count: number;
           rescheduled_at: string | null;
@@ -522,6 +524,8 @@ export type Database = {
           manager_ids?: string[];
           max_participant_count?: number;
           organizer_id?: never;
+          recap_body?: string | null;
+          recap_result?: string | null;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
           rescheduled_at?: string | null;
@@ -551,6 +555,8 @@ export type Database = {
           manager_ids?: string[];
           max_participant_count?: number;
           organizer_id?: never;
+          recap_body?: string | null;
+          recap_result?: string | null;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
           rescheduled_at?: string | null;
@@ -1724,6 +1730,13 @@ export type Database = {
           character_sheet_url: string;
           user_id: string;
           withdrawal_reason: string;
+        }[];
+      };
+      get_session_recap: {
+        Args: { p_session_id: string };
+        Returns: {
+          recap_body: string;
+          recap_result: string;
         }[];
       };
       get_shared_channel_template: {
