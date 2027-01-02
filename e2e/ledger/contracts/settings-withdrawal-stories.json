@@ -1,0 +1,273 @@
+[
+  {
+    "target": "surface:d7d7d35571b24b48aa8edbb76e56117071e4aa636f5c79cbbf655c2f3395f434",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "セッションを読み込むあいだのダイアログは、1280pxと390pxのどちらでもEscapeで閉じ、フォーカスが「退会する」に戻る。",
+        "basis": [
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx",
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.stories.tsx",
+          ".storybook/tests/withdrawal-dialog.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a7649e03c83e4f6aac0cb6596b8a42cdfbf81ef9b1d9e5b1581b871ab200daae",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "セッションを読み込めないと、入力欄の代わりに失敗の知らせと「再試行」が出る。押して読み込めると、確認に変わって入力欄にフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx",
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.stories.tsx",
+          ".storybook/tests/withdrawal-dialog.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:d9b1befd8583852870e5adb2b3dc0cc6987d1177034fe503bdd6182c2ee7e7b0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "退会の確認は、セッションが多いと見出し・件数・入力欄・ボタンを動かさずに本文だけがスクロールする。閉じて開き直すと入力欄にフォーカスがあり、前の入力と失敗の知らせは残らない。",
+        "basis": [
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx",
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.stories.tsx",
+          ".storybook/tests/withdrawal-dialog.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:7fdb565a59138864723b79340df417aa149c6e16a5c0c75f901bc4276bdbb1a0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook", "browser"],
+        "expectation": "中止になるセッションは、それぞれの詳細へのリンクになる。押すと詳細へ移り、退会はしない。",
+        "basis": [
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx",
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.stories.tsx",
+          ".storybook/tests/withdrawal-dialog.spec.ts",
+          ".claude/requirements/requirements-settings-withdrawal.md",
+          "e2e/isolated/settings-withdrawal-open-session.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-390",
+            "actorBindings": []
+          },
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:eed70d0516549c630fdec2a1853ca606ee47ac84233f53eb3f9f3c6ab1e5efd4",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "「退会する」と入力して送り、失敗すると「退会できませんでした」が出て、もう一度送れる。",
+        "basis": [
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx",
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.stories.tsx",
+          ".storybook/tests/withdrawal-dialog.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:acd18cefba5c939809d1ebf6be989342870ef0d1ed0c41892d3faebd844f43da",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "退会に失敗しても入力は残る。開き直すと空に戻り、「退会する」は押せない。",
+        "basis": [
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx",
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.stories.tsx",
+          ".storybook/tests/withdrawal-dialog.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:738254f857a313e611c9be61a1c8371f11fdea9f8e15c85160d8d3e5ab631563",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "「キャンセル」で閉じると、フォーカスがアプリ設定の「退会する」に戻る。",
+        "basis": [
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx",
+          "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.stories.tsx",
+          ".storybook/tests/withdrawal-dialog.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

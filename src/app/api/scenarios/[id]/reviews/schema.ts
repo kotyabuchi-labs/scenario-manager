@@ -2,9 +2,7 @@ import { isNil } from 'ramda';
 import { z } from 'zod';
 
 import { REVIEW_SORT_OPTIONS } from '@/app/(main)/scenarios/[id]/interface';
-import { isValidUlid } from '@/lib/validateUlid';
-
-const ulidSchema = z.string().refine((value) => isValidUlid(value));
+import { ulidSchema } from '@/lib/ulidSchema';
 
 /** 並び順と、続きを読むときに最後に表示していたレビューの並びの値 */
 export const reviewListRequestSchema = z

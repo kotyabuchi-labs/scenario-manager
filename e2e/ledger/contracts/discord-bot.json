@@ -135,10 +135,12 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "専用DBと偽のDiscordで、ログインとサーバーの/setupをしただけのGMと未回答のプレイヤーにはDMを送らず、受信設定もオフのまま。GMが受け取る設定にするとGMにだけ送り、次のお知らせの前にオフへ戻すと送らない。",
+        "expectation": "専用DBと偽のDiscordで、ログインとサーバーの/setupをしただけのGMと未回答のプレイヤーにはDMを送らず、受信設定もオフのまま。GMが受け取る設定にするとGMにだけ送り、次のお知らせの前にオフへ戻すと送らない。参加者が退会すると、その人にだけDMもプッシュ通知も届かなくなり、チャンネルを見る権限が外れる。",
         "basis": [
           ".claude/requirements/requirements-auth.md",
-          "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts"
+          "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts",
+          ".claude/requirements/requirements-settings-withdrawal.md",
+          "src/workers/discord-bot/channels/__tests__/withdrawal.integration.test.ts"
         ],
         "executions": [
           {
@@ -150,6 +152,18 @@
               {
                 "role": "operator",
                 "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
               }
             ]
           }

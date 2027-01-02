@@ -36,7 +36,7 @@
 
 1. ログインの案内・初回の登録・シナリオの登録で、続けると利用規約に同意したものとみなされると知り、必要なら新しいタブで読む
 2. 「サービスについて」（どの画面でもクイック操作から開ける）・アプリ設定・トップのフッターから、いつでも開ける
-3. 退会や掲載の削除を求めたいときは、ページの問い合わせ先にメールを送る
+3. 退会したいときは、アプリ設定から退会する（[requirements-settings-withdrawal.md](requirements-settings-withdrawal.md)）。掲載の削除を求めたいときと、自分で退会の操作ができないときは、ページの問い合わせ先にメールを送る
 
 ## 5. 機能要件
 
@@ -73,6 +73,10 @@
   kind: behavior
   status: active
   statement: 「権利侵害のお申し出」の節に、掲載の削除などを問い合わせ窓口に申し出られることと、申し出に書く内容が表示される
+- id: terms.content.withdrawal
+  kind: behavior
+  status: active
+  statement: 「退会」の節に、アプリ設定からいつでも退会できること、取り消せないこと、ほかに主催者がいない終わっていないセッションは中止になり、ほかのセッションからは外れること、操作できない人は問い合わせ窓口に連絡できることが表示される
 - id: terms.content.liability
   kind: behavior
   status: active

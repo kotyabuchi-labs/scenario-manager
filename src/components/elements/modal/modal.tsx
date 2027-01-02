@@ -22,8 +22,14 @@ type ModalProps = Pick<
   onOpenChange: (details: { open: boolean }) => void;
   onExitComplete?: () => void;
   title: string;
+  /** 見出しの右に置くもの（件数の札など）。ダイアログの名前には含めない */
+  titleAddon?: ReactNode;
   children: ReactNode;
   trigger?: ReactNode;
+  /** 本文に付ける名前。渡すと、操作する要素の無い長い本文もキーボードでスクロールできる */
+  bodyLabel?: string;
+  /** 本文の下に固定し、スクロールさせないもの。渡すと、スマホのシートでもフッターまで下に固定する */
+  pinned?: ReactNode;
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
   mobileSheet?: boolean;
@@ -52,7 +58,10 @@ export const Modal = ({
   onOpenChange,
   onExitComplete,
   title,
+  titleAddon,
   children,
+  bodyLabel,
+  pinned,
   trigger,
   footer,
   size = 'md',
@@ -122,10 +131,12 @@ export const Modal = ({
     </>
   );
 
+  const isPinned = !isNil(pinned);
   const frame = (
     <>
       <header className={styles.header}>
         <Title className={styles.title}>{title}</Title>
+        {titleAddon}
         {showCloseButton ? (
           <CloseTrigger asChild>
             <ModalCloseButton
@@ -139,7 +150,13 @@ export const Modal = ({
         ) : null}
       </header>
       <div className={styles.scrollArea({ mobileSheet })}>
-        <div ref={bodyRef} className={styles.body({ mobileSheet })}>
+        <div
+          ref={bodyRef}
+          className={styles.body({ mobileSheet, isPinned })}
+          {...(isNil(bodyLabel)
+            ? {}
+            : { role: 'group', tabIndex: 0, 'aria-label': bodyLabel })}
+        >
           {isNil(description) ? null : (
             <Description asChild>
               <div className={styles.description}>{description}</div>
@@ -147,6 +164,12 @@ export const Modal = ({
           )}
           {children}
         </div>
+        {isPinned ? (
+          <>
+            {mobileSheet ? <hr className={styles.pinnedDivider} /> : null}
+            <div className={styles.pinned}>{pinned}</div>
+          </>
+        ) : null}
         {alert ? (
           <div className={styles.alert} role="alert">
             <Warning size={16} className={styles.alertIcon} aria-hidden />

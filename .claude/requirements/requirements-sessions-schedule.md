@@ -117,6 +117,7 @@
 - セッションの作成時に日時を入れて、主催者の最初のスケジュールと開催日時にすること（セッション作成の要件定義書で扱う）
 - 日程の調整・確定にかかわる通知（[requirements-notifications.md](requirements-notifications.md)。スケジュールの提出の依頼と、日程の確定の通知）
 - 外部のカレンダー（Google カレンダーなど）との連携
+- 退会した人のスケジュールの扱い。辞退と違い、終わっていないセッションに提出したものは消す（[requirements-settings-withdrawal.md](requirements-settings-withdrawal.md)）
 
 ## 4. 利用者の流れ
 

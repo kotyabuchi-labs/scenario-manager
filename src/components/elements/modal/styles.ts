@@ -178,6 +178,11 @@ export const body = cva({
     overflowY: 'auto',
     minH: '0',
     flex: '1',
+    _focusVisible: {
+      outline: 'focusRing',
+      outlineOffset: '-0.5',
+      borderRadius: 'md',
+    },
   },
   variants: {
     mobileSheet: {
@@ -187,7 +192,32 @@ export const body = cva({
         overflowY: { base: 'visible', md: 'auto' },
       },
     },
+    isPinned: { true: {} },
   },
+  compoundVariants: [
+    {
+      mobileSheet: true,
+      isPinned: true,
+      // 本文だけをスクロールさせ、固定するものとフッターを下に残す。
+      // 横向きや文字の拡大で入りきらないときは、本文をこの高さで止めて全体をスクロールさせる
+      css: { flex: '1', overflowY: 'auto', minH: { base: '24', md: '0' } },
+    },
+  ],
+});
+
+// スマホのシートは狭く、スクロールする本文との境が分かりにくいので線を引く
+export const pinnedDivider = css({
+  display: { base: 'block', md: 'none' },
+  mx: '5',
+  flexShrink: '0',
+  border: 'none',
+  borderTop: 'soft',
+});
+
+// 本文の下に固定するもの
+export const pinned = css({
+  px: { base: '5', md: '7' },
+  flexShrink: '0',
 });
 
 export const description = css({

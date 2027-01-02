@@ -1670,6 +1670,10 @@ export type Database = {
       };
       discard_current_unregistered_account: { Args: never; Returns: undefined };
       escape_like_pattern: { Args: { p_value: string }; Returns: string };
+      find_withdrawal: {
+        Args: { p_withdrawal_id: string };
+        Returns: string;
+      };
       get_current_user: {
         Args: never;
         Returns: {
@@ -1756,6 +1760,20 @@ export type Database = {
           channels: Json;
           name: string;
           owner_name: string;
+        }[];
+      };
+      get_withdrawal_sessions: {
+        Args: never;
+        Returns: {
+          confirmed_count: number;
+          is_host: boolean;
+          is_pending: boolean;
+          participant_type: Database['public']['Enums']['participant_type'];
+          pending_count: number;
+          session_id: string;
+          session_name: string;
+          start_at: string;
+          will_cancel: boolean;
         }[];
       };
       has_push_subscription: {
@@ -1958,6 +1976,10 @@ export type Database = {
           p_scenario_system_id: string;
           p_tag_ids?: string[];
         };
+        Returns: string;
+      };
+      withdraw_current_user: {
+        Args: { p_cancelled_session_ids: string[]; p_withdrawal_id: string };
         Returns: string;
       };
       write_session_channel_deletion: {

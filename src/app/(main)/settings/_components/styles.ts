@@ -274,6 +274,14 @@ export const notificationKind_label = css({
 
 export const notificationKind_failure = css({ gridColumn: '1 / -1', mb: '2' });
 
+export const account_actions = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '2.5',
+});
+
 export const account_details = css({
   fontSize: 'sm',
   color: 'text.body',

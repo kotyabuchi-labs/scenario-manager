@@ -78,6 +78,10 @@
       "reason": "所有fixtureと実利用者JWTで、プッシュ通知のオン・オフのAction・RPCが本人のそのブラウザの届け先だけを変え、未ログイン・他人・不正な届け先を拒否することを検証する。"
     },
     {
+      "path": "src/app/(main)/settings/__tests__/withdrawalAction.integration.test.ts",
+      "reason": "所有fixtureと実利用者JWTで、退会のActionの保存・画像とログインの後片付け・送り直し・拒否を検証する。"
+    },
+    {
       "path": "src/app/(main)/profile/__tests__/profile.integration.test.ts",
       "reason": "所有fixtureと実利用者JWTで、プロフィールの更新と初回の登録のActionが本人の行だけを保存し、未ログイン・他人の行・権限や認証の列への書き込みと、重なるユーザーID・2人目の登録を拒否することを検証する。"
     },
@@ -318,6 +322,10 @@
       "reason": "所有fixtureと専用DBで、Botがテンプレートの指定の有無に応じて、選んだものかセッションに選ばれた構成で作ること、他人のテンプレートを指定できないことを検証する。Discord APIだけを偽物に置き換える。"
     },
     {
+      "path": "src/workers/discord-bot/channels/__tests__/withdrawal.integration.test.ts",
+      "reason": "所有fixtureと偽のDiscordで、退会した人にDMとプッシュ通知が届かず、チャンネルを見る権限が外れることを検証する。"
+    },
+    {
       "path": "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts",
       "reason": "所有fixtureと専用DBで、Botが確認できない情報に基づくDMと、記録に失敗したDMの再送をしないことを検証する。Discord APIだけを偽物に置き換える。"
     },
@@ -328,6 +336,22 @@
     {
       "path": "src/workers/discord-bot/feedbackImages/__tests__/unusedImages.integration.test.ts",
       "reason": "所有fixtureと専用DBで、アプリが画像つきで保存した投稿と偽のバケットを突き合わせ、Bot がどの投稿にも付いていない画像だけを数えること、投稿を読めなければ1つも数えないことを検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/__tests__/withdrawalPersonalData.integration.test.ts",
+      "reason": "通知とシナリオ検索の専用fixtureと実利用者JWTで、退会すると個人情報・票・フォロー・通知とセッションの私的な欄が消え、レビュー・フィードバック・終わったセッションは残り、途中で失敗すると何も変わらないことを検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/__tests__/withdrawalRejoin.integration.test.ts",
+      "reason": "通知の専用fixtureと実利用者JWT・匿名で、退会した人が新しい利用者として登録でき前の記録と結び付かないことと、受付番号で済んだ退会を確かめられることを検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/__tests__/withdrawalRules.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと実利用者JWT・匿名で、退会が本人のアカウントだけを消し、主催者がいなくなるセッションの中止と通知、ほかのセッションからの辞退、確認に出ていない中止と同時の退会の拒否を検証する。"
+    },
+    {
+      "path": "src/app/(main)/settings/__tests__/withdrawalSessions.integration.test.ts",
+      "reason": "シナリオ検索の専用fixtureと実利用者JWTで、退会の確認に出すセッションの並び・役割・人数と、中止になるかの判定を検証する。"
     },
     {
       "path": "src/app/(main)/settings/channel-templates/__tests__/channelTemplates.integration.test.ts",

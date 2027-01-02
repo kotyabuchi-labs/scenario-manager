@@ -11,6 +11,7 @@ import { getNotificationOptOuts } from './adapter';
 import { countOwnChannelTemplates } from './channel-templates/adapter';
 import ErrorPage from './error';
 import SettingsPage, { metadata } from './page';
+import { loadWithdrawalSessions } from './withdrawalActions';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
@@ -40,6 +41,10 @@ vi.mock('./actions', () => ({
 vi.mock('./adapter', () => ({ getNotificationOptOuts: vi.fn() }));
 vi.mock('./channel-templates/adapter', () => ({
   countOwnChannelTemplates: vi.fn(),
+}));
+vi.mock('./withdrawalActions', () => ({
+  loadWithdrawalSessions: vi.fn(),
+  withdraw: vi.fn(),
 }));
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -368,6 +373,21 @@ describe('アカウントの欄', () => {
             ).toHaveLength(rows[index] === `${provider}連携` ? 1 : 0);
         },
       ),
+  );
+
+  it(
+    'アカウントの欄の「退会する」を押すと、退会の確認が開く',
+    { meta: { criteria: ['settings.withdrawal.entry'] } },
+    async () => {
+      vi.mocked(loadWithdrawalSessions).mockResolvedValue(ok([]));
+      const user = await openPage();
+
+      await user.click(account().getByRole('button', { name: '退会する' }));
+
+      expect(
+        await screen.findByRole('alertdialog', { name: '退会しますか？' }),
+      ).toBeVisible();
+    },
   );
 
   it(

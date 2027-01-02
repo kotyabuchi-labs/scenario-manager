@@ -219,6 +219,39 @@ describe('Modal', () => {
     expect(alert.nextElementSibling).toContainElement(submit);
   });
 
+  it('titleAddon を、名前に含めずに見出しの隣へ表示する', async () => {
+    await openModal({ titleAddon: <span>2件</span> });
+
+    const title = screen.getByRole('heading', { name: 'ダイアログの見出し' });
+    expect(title.nextElementSibling).toHaveTextContent('2件');
+    expect(
+      screen.getByRole('dialog', { name: 'ダイアログの見出し' }),
+    ).toBeVisible();
+  });
+
+  it('bodyLabel を渡すと、本文が名前を持ち、キーボードで選んでスクロールできる', async () => {
+    await openModal({ bodyLabel: '変わること' });
+
+    const body = screen.getByRole('group', { name: '変わること' });
+    expect(body).toHaveTextContent('ダイアログの本文');
+    expect(body).toHaveAttribute('tabindex', '0');
+  });
+
+  it('pinned を、スクロールする本文の外で、失敗の帯の上に表示する', async () => {
+    await openModal({
+      bodyLabel: '変わること',
+      pinned: <p>下に固定するもの</p>,
+      alert: '送信できませんでした',
+    });
+
+    const pinned = screen.getByText('下に固定するもの');
+    expect(screen.getByRole('group')).not.toContainElement(pinned);
+    expect(
+      pinned.compareDocumentPosition(screen.getByRole('alert')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('finalFocus を渡すと、閉じたあとにその要素へフォーカスを移す', async () => {
     const { user } = await openModal({
       finalFocus: () => screen.getByRole('button', { name: '戻り先' }),

@@ -1,6 +1,6 @@
 import { isNil } from 'ramda';
 
-type Operation = 'put' | 'get' | 'delete';
+type Operation = 'put' | 'get' | 'delete' | 'list';
 type StoredObject = { body: Uint8Array<ArrayBuffer>; contentType: string };
 
 const objects = new Map<string, StoredObject>();
@@ -21,7 +21,7 @@ const failIfReserved = (operation: Operation) => {
 
 /**
  * 統合テストで R2 の代わりに使う、メモリー上のバケット。
- * アプリが使う put・get・delete だけを持ち、保存先より上（src/lib/storage）は実物を使う。
+ * アプリが使う put・get・list・delete だけを持ち、保存先より上（src/lib/storage）は実物を使う。
  */
 export const integrationBucket = {
   put: async (
@@ -42,6 +42,14 @@ export const integrationBucket = {
     return {
       body: new Response(object.body).body,
       httpMetadata: { contentType: object.contentType },
+    };
+  },
+  list: async ({ prefix }: { prefix: string }) => {
+    failIfReserved('list');
+    return {
+      objects: [...objects.keys()]
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => ({ key })),
     };
   },
   // R2 と同じく、無いキーの削除も成功する。

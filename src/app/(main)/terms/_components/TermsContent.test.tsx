@@ -148,6 +148,27 @@ describe('TermsContent', () => {
   );
 
   it(
+    '退会をアプリ設定から行えること、取り消せないこと、終わっていないセッションの扱いを表示する',
+    { meta: { criteria: ['terms.content.withdrawal'] } },
+    () => {
+      render(<TermsContent />);
+
+      const withdrawal = getSection('退会');
+      expect(
+        withdrawal.getByText(
+          /アプリ設定の画面から、いつでも退会できます。.*操作できない方は.*お問い合わせ窓口/,
+        ),
+      ).toBeVisible();
+      expect(withdrawal.getByText(/取り消すことはできません/)).toBeVisible();
+      expect(
+        withdrawal.getByText(
+          /ほかに主催者またはGMがいないものは、退会により中止となり.*その他のセッションについては.*参加申請を取り消します/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
     '賠償を通常の損害と1人あたりの上限に限るのは重大な過失を除く過失だけで、故意・重大な過失と生命・身体の損害には当てはめないと表示する',
     { meta: { criteria: ['terms.content.liability'] } },
     () => {

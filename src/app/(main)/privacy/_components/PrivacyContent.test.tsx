@@ -85,18 +85,25 @@ describe('PrivacyContent', () => {
   );
 
   it(
-    'アカウントの削除の求め方と、退会したあとに残るものを表示する',
-    { meta: { criteria: ['privacy.content.withdrawal'] } },
+    'アカウントの削除の方法と、削除するもの・名前を変えて残すものを表示する',
+    { meta: { criteria: ['privacy.content.withdrawal-self'] } },
     () => {
       render(<PrivacyContent />);
 
       const rights = getSection('開示、訂正、削除等のご請求');
       expect(
-        rights.getByText(/アカウントの削除.*お問い合わせ窓口/),
+        rights.getByText(
+          /アカウントの削除（退会）は、アプリ設定の画面で.*取り消すことはできません.*操作できない方は.*お問い合わせ窓口/,
+        ),
       ).toBeVisible();
       expect(
         rights.getByText(
-          /レビューおよびフィードバックは.*「退会した利用者」に変更/,
+          /削除した場合、プロフィール、ログインの情報.*キャラクターシートなどのURLを削除します/,
+        ),
+      ).toBeVisible();
+      expect(
+        rights.getByText(
+          /レビュー、フィードバック.*シナリオと動画.*セッションの記録は.*「退会した利用者」に変更.*引き続き掲載または保存します/,
         ),
       ).toBeVisible();
     },

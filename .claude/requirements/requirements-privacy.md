@@ -28,7 +28,7 @@
 ### 範囲外
 
 - 利用規約と、権利者からの掲載の削除の求め（[requirements-terms.md](requirements-terms.md)）。問い合わせ先は同じものを使う
-- 利用者が画面から退会する操作（Issue #328）
+- 利用者が画面から退会する操作（[requirements-settings-withdrawal.md](requirements-settings-withdrawal.md)）
 
 ## 4. 利用者の流れ
 
@@ -63,9 +63,13 @@
   kind: behavior
   status: active
   statement: 「外部サービスの利用と外国における取扱い」の節に、ログインに使うGoogleの会社名と国が表示される
-- id: privacy.content.withdrawal
+- id: privacy.content.withdrawal-self
   kind: behavior
   status: active
+  statement: 「開示、訂正、削除等のご請求」の節に、アカウントの削除はアプリ設定から自分ででき、取り消せないこと、操作できない人は問い合わせ窓口に連絡できること、削除するもの、名前を「退会した利用者」に変えて残すものが表示される
+- id: privacy.content.withdrawal
+  kind: behavior
+  status: retired
   statement: 「開示、訂正、削除等のご請求」の節に、アカウントの削除は問い合わせ窓口で受け付けることと、レビューとフィードバックは名前を「退会した利用者」に変えて残すことが表示される
 - id: privacy.content.contact-mail
   kind: behavior
@@ -124,8 +128,13 @@
   rejected:
     - GitHub の Issue で受ける: 公開なので、求めた人の情報がだれにでも見える
     - みんなのフィードバックで受ける: ほかの利用者に見え、ログインできない人が使えない
-- id: privacy.decision.withdrawal-by-contact
+- id: privacy.decision.withdrawal-by-self
   status: accepted
+  decision: アカウントの削除は、利用者がアプリ設定から自分で行う。ログインできないなど、操作できない人だけを問い合わせで受ける
+  reason: 画面から退会できるようになったため（settings.withdrawal.entry）。ログインに使うアカウントを失った人は画面から退会できないので、問い合わせは残す
+- id: privacy.decision.withdrawal-by-contact
+  status: superseded
+  supersededBy: privacy.decision.withdrawal-by-self
   decision: アカウントの削除は、当面は問い合わせで受けて運営が手で行う。画面からの退会は別に作る
   reason: 削除を求める方法を先に用意するため（2026-12-25 のユーザーの判断）
 - id: privacy.decision.disclose-email

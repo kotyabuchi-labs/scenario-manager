@@ -51,6 +51,8 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
   'dm-prompt-decline': { variant: 'recipient' },
   // 別のタブでログアウトしてから答えると、保存しなかったと知らせる（auth.dm.existing-viewer-changed）
   'dm-prompt-signed-out': { variant: 'recipient' },
+  // 退会したあとの、本人のブラウザーと、ログインしたままだった別のブラウザー（settings.withdrawal.done など）
+  'settings-withdrawal': { variant: 'recipient' },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

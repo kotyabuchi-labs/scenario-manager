@@ -6493,5 +6493,1064 @@
         ]
       }
     ]
+  },
+  {
+    "target": "action:src/app/(main)/settings/withdrawalActions.ts#loadWithdrawalSessions",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証と利用者情報を取得しない。呼び出した本人の確認は RPC が行う",
+          "reference": "src/app/(main)/settings/withdrawalActions.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "本人を決められない呼び出しでは、セッションを読み出さない",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-action-access",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗すると、失敗した操作と理由をログに残す",
+            "evidence": [
+              {
+                "unit": "withdrawal-sessions-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗したとき、0件とせずに失敗を返す",
+            "evidence": [
+              {
+                "unit": "withdrawal-sessions-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "DB のエラー文を返さず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "withdrawal-sessions-action-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "本人を決められない呼び出しには、セッションを返さない",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-action-access",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:get_withdrawal_sessions",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みの JWT で動く。認証と利用者情報の取得結果の分類は、画面の入口が担当する",
+          "reference": "supabase/migrations/20270102121000_withdraw_current_user.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "本人を決められない呼び出しを拒否する",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-access",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗すると、呼び出し元が原因をログに残す",
+            "evidence": [
+              {
+                "unit": "withdrawal-sessions-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "読み出しに失敗したとき、0件ではなく失敗になる",
+            "evidence": [
+              {
+                "unit": "withdrawal-sessions-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "DB のエラー文は、利用者向けの応答に入らない",
+            "evidence": [
+              {
+                "unit": "withdrawal-sessions-rpc-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "本人を決められない呼び出しには、セッションを返さない",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-access",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:find_withdrawal",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "退会したあとはログインが無いので、受付番号だけで答える。認証と利用者情報を取得しない",
+          "reference": "supabase/migrations/20270102121000_withdraw_current_user.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "notApplicable": {
+          "reason": "受付番号を知っていることだけを条件にし、ログインや権限を確かめない",
+          "reference": "supabase/migrations/20270102121000_withdraw_current_user.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "確かめられないと、呼び出し元が原因をログに残す",
+            "evidence": [
+              {
+                "unit": "find-withdrawal-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failed",
+            "expectation": "確かめられなかったときを、済んでいないときと区別する",
+            "evidence": [
+              {
+                "unit": "find-withdrawal-failure"
+              },
+              {
+                "unit": "find-withdrawal-none"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "notApplicable": {
+          "reason": "利用者向けの応答は Action が作り、RPC のエラー文は渡さない",
+          "reference": "supabase/migrations/20270102121000_withdraw_current_user.sql"
+        }
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "unknown-receipt",
+            "expectation": "受付番号が違えば、退会があったことを知らせない",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-receipt",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/settings/withdrawalActions.ts#withdraw",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "sessions-changed",
+            "expectation": "中止になるセッションが増えたときは、ほかの失敗と見分けられる理由を返す",
+            "evidence": [
+              {
+                "unit": "withdraw-sessions-changed"
+              },
+              {
+                "unit": "withdraw-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "DB の書き込みは RPC の1回だけ。済んだあとの画像の削除とログアウトは、失敗しても退会を取り消さない",
+          "reference": "src/app/(main)/settings/withdrawalActions.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証と利用者情報を取得しない。呼び出した本人の確認は RPC が行う",
+          "reference": "src/app/(main)/settings/withdrawalActions.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "本人を決められない呼び出しでは、誰も退会させない",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-action-access",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "conditions": [
+          {
+            "id": "not-withdrawn",
+            "expectation": "退会が受け付けられなかったとき、画像もログインも消さない",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-action-rejected",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "退会に失敗すると、失敗した操作と理由をログに残す",
+            "evidence": [
+              {
+                "unit": "withdraw-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "中止になるセッションの確認は、退会させる RPC が同じ処理の中で行う",
+          "reference": "src/app/(main)/settings/withdrawalActions.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "resent",
+            "expectation": "済んだ退会を送り直しても、もう一度退会の処理をせずに成功にする",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-action",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "DB のエラー文を返さず、決まった文言だけを返す",
+            "evidence": [
+              {
+                "unit": "withdraw-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "退会できていなければ、成功を返さない",
+            "evidence": [
+              {
+                "unit": "withdraw-failure"
+              }
+            ]
+          },
+          {
+            "id": "unconfirmed",
+            "expectation": "退会が済んだかを確かめられなければ、成功を返さない",
+            "evidence": [
+              {
+                "unit": "withdraw-unconfirmed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-withdrawn",
+            "expectation": "誰も退会していなければ、失敗を返す",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-action-access",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "rpc:withdraw_current_user",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "notApplicable": {
+          "reason": "RPC は画面から直接呼び出す更新操作ではない",
+          "reference": "supabase/migrations/20270102121000_withdraw_current_user.sql"
+        }
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "failed-midway",
+            "expectation": "退会の途中で失敗すると、何も変わらない",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "認証の問い合わせをせず、検証済みの JWT で動く。認証と利用者情報の取得結果の分類は、画面の入口が担当する",
+          "reference": "supabase/migrations/20270102121000_withdraw_current_user.sql"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "本人を決められない呼び出しを拒否する",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-access",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "失敗したときは全部が元に戻り、保存済みのデータを消す後片付けをしない",
+          "reference": "supabase/migrations/20270102121000_withdraw_current_user.sql"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "notApplicable": {
+          "reason": "失敗は呼び出し元の Action に返し、記録は Action が残す",
+          "reference": "supabase/migrations/20270102121000_withdraw_current_user.sql"
+        }
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "中止になるセッションは、利用者とセッションの行を押さえたまま同じ関数の中で読む。読めなければ関数全体が失敗し、何も変わらない",
+          "reference": "supabase/migrations/20270102121000_withdraw_current_user.sql"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "resent",
+            "expectation": "済んだ退会を送り直すと拒否し、もう一度退会の処理をしない",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-own-only",
+                "variants": ["outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "notApplicable": {
+          "reason": "利用者向けの応答は Action が作り、RPC のエラー文は渡さない",
+          "reference": "supabase/migrations/20270102121000_withdraw_current_user.sql"
+        }
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed-midway",
+            "expectation": "途中で失敗した退会は、成功ではなく失敗になる",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-atomic",
+                "variants": ["confirmed-player"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "signed-out",
+            "expectation": "退会させる人がいない呼び出しは、失敗になる",
+            "evidence": [
+              {
+                "case": "settings-withdrawal-access",
+                "variants": ["anonymous"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:d7d7d35571b24b48aa8edbb76e56117071e4aa636f5c79cbbf655c2f3395f434",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "セッションを読み込めなかった文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "withdrawal-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "notApplicable": {
+          "reason": "読み込みだけで、何も書き換えない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "原因の文言を出さず、読み込めなかったことだけを出す",
+            "evidence": [
+              {
+                "unit": "withdrawal-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "読み込めるまで入力欄が無く、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、アプリ設定のページが担当する",
+          "reference": "src/app/(main)/settings/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "読み込みだけで、何も書き換えない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "読み込みだけで、何も書き換えない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "読み込めないと、0件のときの確認ではなく、失敗の知らせを出す",
+            "evidence": [
+              {
+                "unit": "withdrawal-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "「再試行」を押すと読み込み直せる",
+            "evidence": [
+              {
+                "unit": "withdrawal-load-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "開くたびに最初から読み込み、残すべき取得済みの内容が無い",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、アプリ設定のページが担当する",
+          "reference": "src/app/(main)/settings/page.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:d9b1befd8583852870e5adb2b3dc0cc6987d1177034fe503bdd6182c2ee7e7b0",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "セッションを読み込めなかった文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "withdrawal-reload-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "notApplicable": {
+          "reason": "読み込みだけで、何も書き換えない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "原因の文言を出さず、読み込めなかったことだけを出す",
+            "evidence": [
+              {
+                "unit": "withdrawal-reload-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "読み込めるまで入力欄が無く、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、アプリ設定のページが担当する",
+          "reference": "src/app/(main)/settings/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "読み込みだけで、何も書き換えない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "読み込みだけで、何も書き換えない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "読み込めないと、0件のときの確認ではなく、失敗の知らせを出す",
+            "evidence": [
+              {
+                "unit": "withdrawal-reload-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "「再試行」を押すと読み込み直せる",
+            "evidence": [
+              {
+                "unit": "withdrawal-reload-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "開くたびに最初から読み込み、残すべき取得済みの内容が無い",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、アプリ設定のページが担当する",
+          "reference": "src/app/(main)/settings/page.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:a7649e03c83e4f6aac0cb6596b8a42cdfbf81ef9b1d9e5b1581b871ab200daae",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "セッションを読み込めなかった文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "withdrawal-load-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "notApplicable": {
+          "reason": "読み込みだけで、何も書き換えない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "原因の文言を出さず、読み込めなかったことだけを出す",
+            "evidence": [
+              {
+                "unit": "withdrawal-load-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "読み込めるまで入力欄が無く、入力を送信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、アプリ設定のページが担当する",
+          "reference": "src/app/(main)/settings/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "読み込みだけで、何も書き換えない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "読み込みだけで、何も書き換えない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "読み込めないと、0件のときの確認ではなく、失敗の知らせを出す",
+            "evidence": [
+              {
+                "unit": "withdrawal-load-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "「再試行」を押すと読み込み直せる",
+            "evidence": [
+              {
+                "unit": "withdrawal-load-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "開くたびに最初から読み込み、残すべき取得済みの内容が無い",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、アプリ設定のページが担当する",
+          "reference": "src/app/(main)/settings/page.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:eed70d0516549c630fdec2a1853ca606ee47ac84233f53eb3f9f3c6ab1e5efd4",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "退会に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "withdrawal-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "no-answer",
+            "expectation": "応答を受け取れないときは裏で確かめ直し、それでも分からなければ、確認できなかったことを出してもう一度送れる",
+            "evidence": [
+              {
+                "unit": "withdrawal-no-answer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "原因の文言を出さず、退会できなかったことだけを出す",
+            "evidence": [
+              {
+                "unit": "withdrawal-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗しても、入力した文字が残る",
+            "evidence": [
+              {
+                "unit": "withdrawal-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、アプリ設定のページが担当する",
+          "reference": "src/app/(main)/settings/page.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "退会が済むまで表示を変えない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答を待つあいだは、もう一度送れない",
+            "evidence": [
+              {
+                "unit": "withdrawal-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "一覧の読み込みは、確認を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "一覧の読み込みは、確認を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "一覧の読み込みは、確認を開くときの処理が担当する",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/useWithdrawal.ts"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、アプリ設定のページが担当する",
+          "reference": "src/app/(main)/settings/page.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:738254f857a313e611c9be61a1c8371f11fdea9f8e15c85160d8d3e5ab631563",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "確認を閉じるだけで、通信しない",
+          "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:acd18cefba5c939809d1ebf6be989342870ef0d1ed0c41892d3faebd844f43da",
+    "exempt": {
+      "reason": "入力中の値を変えるだけで、通信しない",
+      "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:7fdb565a59138864723b79340df417aa149c6e16a5c0c75f901bc4276bdbb1a0",
+    "exempt": {
+      "reason": "セッションの詳細へ移るだけで、読み込みは移った先のページが担当する",
+      "reference": "src/app/(main)/settings/_components/WithdrawalDialog/WithdrawalCancelled.tsx"
+    }
   }
 ]

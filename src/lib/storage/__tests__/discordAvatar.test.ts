@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { deleteAvatar, getAvatar, syncDiscordAvatar } from '../discordAvatar';
+import {
+  deleteAllAvatars,
+  deleteAvatar,
+  getAvatar,
+  syncDiscordAvatar,
+} from '../discordAvatar';
 import {
   getDiscordAvatarHash,
   isAvatarKey,
@@ -8,12 +13,15 @@ import {
   toAvatarKey,
 } from '../discordAvatarRules';
 
-const { getCloudflareContext, put, deleteObject, get } = vi.hoisted(() => ({
-  getCloudflareContext: vi.fn(),
-  put: vi.fn(),
-  deleteObject: vi.fn(),
-  get: vi.fn(),
-}));
+const { getCloudflareContext, put, deleteObject, get, list } = vi.hoisted(
+  () => ({
+    getCloudflareContext: vi.fn(),
+    put: vi.fn(),
+    deleteObject: vi.fn(),
+    get: vi.fn(),
+    list: vi.fn(),
+  }),
+);
 
 vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext }));
 
@@ -247,5 +255,42 @@ describe('deleteAvatar と getAvatar', () => {
 
     expect(result.success).toBe(false);
     expect(get).not.toHaveBeenCalled();
+  });
+});
+
+describe('deleteAllAvatars', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getCloudflareContext.mockReturnValue({
+      env: { SCENARIO_IMAGES: { list, delete: deleteObject } },
+    });
+  });
+
+  it('この利用者のアイコンだけを、すべて消す', async () => {
+    const keys = [OLD_HASH, NEW_HASH].map(
+      (hash) => `avatars/${USER_ID}/${hash}.png`,
+    );
+    list.mockResolvedValue({ objects: keys.map((key) => ({ key })) });
+
+    await expect(deleteAllAvatars(USER_ID)).resolves.toMatchObject({
+      success: true,
+    });
+    expect(list).toHaveBeenCalledExactlyOnceWith({
+      prefix: `avatars/${USER_ID}/`,
+    });
+    expect(deleteObject).toHaveBeenCalledExactlyOnceWith(keys);
+  });
+
+  it('無ければ何もせず、R2 に失敗したら失敗を返す', async () => {
+    list.mockResolvedValueOnce({ objects: [] });
+    await expect(deleteAllAvatars(USER_ID)).resolves.toMatchObject({
+      success: true,
+    });
+    expect(deleteObject).not.toHaveBeenCalled();
+
+    list.mockRejectedValueOnce(new Error('R2'));
+    await expect(deleteAllAvatars(USER_ID)).resolves.toMatchObject({
+      success: false,
+    });
   });
 });

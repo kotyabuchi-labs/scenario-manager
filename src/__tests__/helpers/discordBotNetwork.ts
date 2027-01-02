@@ -161,6 +161,17 @@ export const installDiscordBotNetwork = (options: {
       return json({});
     }
     if (method === 'DELETE' && resource === 'channels' && !isNil(id)) {
+      if (child === 'permissions') {
+        const channel = channels.get(id);
+        if (isNil(channel)) return unknownChannel();
+        channels.set(id, {
+          ...channel,
+          permission_overwrites: channel.permission_overwrites?.filter(
+            (overwrite) => overwrite.id !== childId,
+          ),
+        });
+        return json({});
+      }
       return channels.delete(id) ? json({}) : unknownChannel();
     }
     if (method === 'PATCH' && resource === 'webhooks') {
