@@ -31,18 +31,21 @@ import {
   updateSessionPhase,
   upsertSessionLink,
 } from './adapter';
-import { getChannelGuilds } from './channelCreationAdapter';
-import { requestChannelDeletion } from './channelDeletionAdapter';
 import {
-  getSessionChannelTemplate,
-  updateSessionChannelTemplate,
-} from './channelTemplateAdapter';
+  createChannels,
+  getChannelGuilds,
+  getChannelProgress,
+} from './channelCreationAdapter';
+import { requestChannelDeletion } from './channelDeletionAdapter';
+import { updateSessionChannelTemplate } from './channelTemplateAdapter';
 import {
   ADD_PARTICIPANT_FAILED_MESSAGE,
   APPLICATION_FAILED_MESSAGE,
   BASIC_INFO_FAILED_MESSAGE,
+  BOT_PERMISSIONS_FAILED_MESSAGE,
   CHANNEL_GUILDS_FAILED_MESSAGE,
   CHANNEL_TEMPLATE_FAILED_MESSAGE,
+  CHANNELS_NOT_CREATED_MESSAGE,
   CHANNELS_NOT_DELETED_MESSAGE,
   CHARACTER_SHEET_FAILED_MESSAGE,
   INVALID_SESSION_ID_MESSAGE,
@@ -77,7 +80,7 @@ import {
 } from '@/lib/actionFailure';
 import { channelTemplateIdSchema } from '@/lib/channelTemplates/presets';
 import { getCurrentUserId } from '@/lib/currentUser';
-import { startChannelDeletion } from '@/lib/discordBot';
+import { checkBotPermissions, startChannelDeletion } from '@/lib/discordBot';
 import { getAppLogger } from '@/lib/logger';
 import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
 import { createDbClient } from '@/lib/supabase/server';
@@ -85,8 +88,13 @@ import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
+import type { BotPermissionCheck } from '@/workers/discord-bot/channels/types';
 import type { SessionRecapValues } from '../history/[id]/schema';
-import type { ChannelGuilds, ChannelProgress } from '../interface';
+import type {
+  ChannelCreationFailure,
+  ChannelGuilds,
+  ChannelProgress,
+} from '../interface';
 import type {
   AddParticipantValues,
   CancelApplicationValues,
@@ -773,12 +781,7 @@ export const getChannelProgressAction = async (
   if (!isValidUlid(sessionId)) {
     return err(new Error(INVALID_SESSION_ID_MESSAGE));
   }
-  const template = await getSessionChannelTemplate(sessionId);
-  if (!template.success) return err(template.error);
-  if (isNil(template.data)) return ok('none');
-  const { created, isCreating } = template.data;
-  if (!isNil(created)) return ok(created.isDeleting ? 'deleting' : 'created');
-  return ok(isCreating ? 'creating' : 'none');
+  return getChannelProgress(sessionId);
 };
 
 /**
@@ -814,6 +817,47 @@ export const listChannelGuildsAction = async (
   } catch (e) {
     logger.error`作成先のサーバーの取得エラー（sessionId: ${sessionId}）: ${e}`;
     return err({ message: CHANNEL_GUILDS_FAILED_MESSAGE });
+  }
+};
+
+/**
+ * 選んだサーバーで、チャンネルの作成に必要な Bot の権限が足りているか（主催者のみ）。
+ * 本人がそのサーバーに作れるかは Bot が確かめ、作れなければサーバーの様子を返さない
+ */
+export const checkBotPermissionsAction = async (
+  sessionId: string,
+  guildId: string,
+): Promise<Result<BotPermissionCheck, SaveFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await checkBotPermissions(creator.data, guildId);
+    return result.success
+      ? ok(result.data)
+      : err({ message: BOT_PERMISSIONS_FAILED_MESSAGE });
+  } catch (e) {
+    logger.error`Bot の権限の確認エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: BOT_PERMISSIONS_FAILED_MESSAGE });
+  }
+};
+
+/**
+ * セッションに選ばれている構成で Discord のチャンネルを作り、作り終わるまで待つ（主催者のみ）。
+ * 本人がそのサーバーに作れるかは Bot が確かめる
+ */
+export const createSessionChannelsAction = async (
+  sessionId: string,
+  guildId: string,
+): Promise<Result<void, ChannelCreationFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await createChannels(creator.data, sessionId, guildId);
+    if (result.success) revalidateSession(sessionId);
+    return result;
+  } catch (e) {
+    logger.error`チャンネルの作成エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: CHANNELS_NOT_CREATED_MESSAGE });
   }
 };
 

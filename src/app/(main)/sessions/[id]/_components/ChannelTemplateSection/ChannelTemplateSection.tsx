@@ -15,6 +15,7 @@ import { DeleteChannelsDialog } from './DeleteChannelsDialog';
 import { DeletionNotice } from './DeletionNotice';
 import { NewTabLabel } from './NewTabLabel';
 import * as styles from './styles';
+import { useChannelCreation } from './useChannelCreation';
 
 import { SectionLoadError } from '@/components/blocks/SectionLoadError';
 import { Button } from '@/components/elements/button/button';
@@ -49,6 +50,7 @@ export const ChannelTemplateSection = ({
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // 閉じるまでの間に記録が消えても、確認の文を変えない
   const [targetCount, setTargetCount] = useState(0);
+  const creation = useChannelCreation(sessionId, () => setIsCreateOpen(false));
   const created = template?.status === 'created' ? template : undefined;
   const shown = template?.status === 'creating' ? template : created;
   const [isDeleting, showDeleting] = useOptimistic(
@@ -159,7 +161,14 @@ export const ChannelTemplateSection = ({
       <CreateChannelsDialog
         sessionId={sessionId}
         open={isCreateOpen}
-        onOpenChange={({ open }) => setIsCreateOpen(open)}
+        onOpenChange={({ open }) => {
+          if (!open) creation.clearError();
+          setIsCreateOpen(open);
+        }}
+        onSelectionChange={() => creation.clearError()}
+        onCreate={(guildId) => creation.create(guildId)}
+        isCreating={creation.isCreating}
+        creationError={creation.errorMessage}
         finalFocus={() => createRef.current ?? titleRef.current}
       />
       <DeleteChannelsDialog

@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { listGuildChoices, startChannelDeletion } from './discordBot';
+import {
+  checkBotPermissions,
+  createSessionChannels,
+  listGuildChoices,
+  startChannelDeletion,
+} from './discordBot';
 
 const { getCloudflareContext, logWarn, logError } = vi.hoisted(() => ({
   getCloudflareContext: vi.fn(),
@@ -111,5 +116,68 @@ describe('作成先のサーバーを Bot に聞く', () => {
         expect.stringContaining('呼び出しの失敗'),
       );
     },
+  );
+});
+
+describe('権限の確認と作成を Bot に頼む', () => {
+  const USER_ID = '01K00000000000000000000002';
+  const input = {
+    sessionId: SESSION_ID,
+    guildId: '900',
+    templateId: null,
+    appUserId: USER_ID,
+  };
+
+  it('頼んだ内容を渡し、Bot の返事をそのまま返す', async () => {
+    const answer = { success: false, error: { code: 'FORBIDDEN' } };
+    const bot = {
+      checkBotPermissions: vi.fn(async () => answer),
+      createSessionChannels: vi.fn(async () => answer),
+    };
+    getCloudflareContext.mockReturnValue({ env: { DISCORD_BOT: bot } });
+    expect(await checkBotPermissions(USER_ID, '900')).toBe(answer);
+    expect(bot.checkBotPermissions).toHaveBeenCalledExactlyOnceWith(
+      USER_ID,
+      '900',
+    );
+    expect(await createSessionChannels(input)).toBe(answer);
+    expect(bot.createSessionChannels).toHaveBeenCalledExactlyOnceWith(input);
+  });
+
+  const expectUnreachable = async (
+    run: () => Promise<unknown>,
+    code: string,
+  ) => {
+    const fail = async () => {
+      throw new Error('呼び出しの失敗');
+    };
+    getCloudflareContext.mockReturnValue({
+      env: {
+        DISCORD_BOT: { checkBotPermissions: fail, createSessionChannels: fail },
+      },
+    });
+    expect(await run()).toMatchObject({
+      success: false,
+      error: { code },
+    });
+    expect(logError).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('呼び出しの失敗'),
+    );
+  };
+
+  it(
+    '権限の確認を呼び出せないと、原因を記録して失敗を返す',
+    { meta: { commonEvidence: ['session-channel-permissions-bot-call'] } },
+    () =>
+      expectUnreachable(
+        () => checkBotPermissions(USER_ID, '900'),
+        'UNAVAILABLE',
+      ),
+  );
+
+  it(
+    '作成の返事が届かないと、原因を記録し、作れたか分からないことを返す',
+    { meta: { commonEvidence: ['session-channel-creation-bot-call'] } },
+    () => expectUnreachable(() => createSessionChannels(input), 'UNREACHABLE'),
   );
 });

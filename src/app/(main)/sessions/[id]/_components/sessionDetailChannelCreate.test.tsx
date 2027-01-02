@@ -1,9 +1,21 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mockSession } from '../__mocks__/detailMocks';
-import { getChannelProgressAction, listChannelGuildsAction } from '../actions';
+import {
+  checkBotPermissionsAction,
+  createSessionChannelsAction,
+  getChannelProgressAction,
+  listChannelGuildsAction,
+} from '../actions';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
 
 import {
@@ -74,6 +86,8 @@ const CREATED: CreatedSessionChannels = {
   },
 };
 
+const INVITE = { applicationId: '200', permissions: '16' };
+
 /** サーバーから届くチャンネルの状態 */
 const channels = (
   state: Partial<Pick<SessionChannelTemplate, 'isCreating' | 'created'>>,
@@ -117,6 +131,10 @@ beforeEach(() => {
   vi.mocked(getOwnChannelTemplates).mockResolvedValue(ok([]));
   vi.mocked(getChannelProgressAction).mockReset();
   vi.mocked(listChannelGuildsAction).mockReset();
+  vi.mocked(createSessionChannelsAction).mockReset();
+  vi.mocked(checkBotPermissionsAction)
+    .mockReset()
+    .mockResolvedValue(ok({ missing: [], botInvite: INVITE }));
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -188,19 +206,19 @@ const linked = (...guilds: (typeof OWN)[]) =>
   ok<ChannelGuilds>({
     status: 'linked',
     guilds,
-    botInvite: { applicationId: '200', permissions: '16' },
+    botInvite: INVITE,
   });
 
 /** 「チャンネルを作成」を押して、作成先のダイアログを開く */
 const openDialog = async () => {
   channels({});
-  await open();
+  const { refresh: receive } = await open();
   const user = userEvent.setup();
   await user.click(section().getByRole('button', { name: 'チャンネルを作成' }));
   const dialog = within(
     await screen.findByRole('dialog', { name: 'チャンネルの作成先' }),
   );
-  return { user, dialog };
+  return { user, dialog, receive };
 };
 type DialogQueries = Awaited<ReturnType<typeof openDialog>>['dialog'];
 const guildRadio = (dialog: DialogQueries, name: string) =>
@@ -548,16 +566,383 @@ describe('作成先の選択', () => {
   it('取得の結果を、読み上げの領域で知らせる', async () => {
     vi.mocked(listChannelGuildsAction).mockResolvedValue(linked());
     const { user, dialog } = await openDialog();
+    const [status] = dialog.getAllByRole('status');
     await waitFor(() =>
-      expect(dialog.getByRole('status')).toHaveTextContent(
-        '作成できるサーバーがありません',
-      ),
+      expect(status).toHaveTextContent('作成できるサーバーがありません'),
     );
     vi.mocked(listChannelGuildsAction).mockResolvedValue(linked(OWN, WEEKEND));
     await user.click(dialog.getByRole('button', { name: '再読み込み' }));
-    await waitFor(() =>
-      expect(dialog.getByRole('status')).toHaveTextContent('サーバー2件'),
-    );
+    await waitFor(() => expect(status).toHaveTextContent('サーバー2件'));
     expect(await guildRadio(dialog, '夜霧卓')).toHaveFocus();
+  });
+});
+
+const createButton = (dialog: DialogQueries) =>
+  dialog.findByRole('button', { name: '作成' });
+const shortOf = (...missing: string[]) => ok({ missing, botInvite: INVITE });
+const permissionNames = (dialog: DialogQueries) =>
+  within(dialog.getByRole('list', { name: 'Botに足りない権限' }))
+    .getAllByRole('listitem')
+    .map(({ textContent }) => textContent);
+const expectClosed = () =>
+  waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+describe('Bot の権限の事前の確認', () => {
+  it(
+    'サーバーを選ぶと、足りない権限と、そのサーバーの Bot に追加するリンクを出し、「作成」を押せなくする',
+    { meta: { criteria: ['sessions.channel-create.bot-permissions.missing'] } },
+    async () => {
+      vi.mocked(listChannelGuildsAction).mockResolvedValue(linked(OWN));
+      vi.mocked(checkBotPermissionsAction).mockResolvedValue(
+        shortOf('ロールの管理', '接続'),
+      );
+      // 1つだけなので、最初から選ばれている
+      const { user, dialog } = await openDialog();
+      expect(await dialog.findByText('Botの権限が足りません')).toBeVisible();
+      expect(checkBotPermissionsAction).toHaveBeenCalledExactlyOnceWith(
+        mockSession.gameSessionId,
+        OWN.guildId,
+      );
+      expect(permissionNames(dialog)).toEqual(['ロールの管理', '接続']);
+      const link = dialog.getByRole('link', {
+        name: /^Botの権限を追加\s*（新しいタブで開く）$/,
+      });
+      expect(link).toHaveAttribute(
+        'href',
+        `${INVITE_URL}&guild_id=${OWN.guildId}&disable_guild_select=true`,
+      );
+      expect(link).toHaveAttribute('target', '_blank');
+
+      const button = await createButton(dialog);
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      await user.click(button);
+      expect(createSessionChannelsAction).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    '確かめている間もほかのサーバーに選び直せ、先の返事が後から届いても出さない',
+    {
+      meta: { criteria: ['sessions.channel-create.bot-permissions.checking'] },
+    },
+    async () => {
+      vi.mocked(listChannelGuildsAction).mockResolvedValue(
+        linked(OWN, WEEKEND),
+      );
+      const { user, dialog } = await openDialog();
+      await guildRadio(dialog, '夜霧卓');
+      // まだ選んでいない
+      expect(await createButton(dialog)).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      const own = holdResponse(checkBotPermissionsAction);
+      await user.click(await guildRadio(dialog, '夜霧卓'));
+      const button = await dialog.findByRole('button', {
+        name: /Botの権限を確認中/,
+      });
+      await user.click(button);
+      expect(createSessionChannelsAction).not.toHaveBeenCalled();
+
+      const weekend = holdResponse(checkBotPermissionsAction);
+      await user.click(await guildRadio(dialog, '週末の会'));
+      expect(checkBotPermissionsAction).toHaveBeenLastCalledWith(
+        mockSession.gameSessionId,
+        WEEKEND.guildId,
+      );
+      await own.respond(shortOf('接続'));
+      expect(button).toHaveAccessibleName(/Botの権限を確認中/);
+      expect(dialog.queryByText('接続')).not.toBeInTheDocument();
+      await weekend.respond(shortOf('発言'));
+      expect(await dialog.findByText('Botの権限が足りません')).toBeVisible();
+      expect(permissionNames(dialog)).toEqual(['発言']);
+    },
+  );
+
+  it(
+    '権限を追加して戻ると確かめ直し、残りだけを出し、そろえば「作成」を押せる',
+    { meta: { criteria: ['sessions.channel-create.bot-permissions.recheck'] } },
+    async () => {
+      vi.mocked(listChannelGuildsAction).mockResolvedValue(
+        linked(OWN, WEEKEND),
+      );
+      vi.mocked(checkBotPermissionsAction).mockResolvedValue(
+        shortOf('ロールの管理', '接続'),
+      );
+      const { user, dialog } = await openDialog();
+      await user.click(await guildRadio(dialog, '週末の会'));
+      expect(await dialog.findByText('Botの権限が足りません')).toBeVisible();
+
+      const again = holdResponse(checkBotPermissionsAction);
+      returnToPage();
+      // 確かめ直している間も、前の結果は消さない
+      expect(
+        await dialog.findByRole('button', { name: /Botの権限を確認中/ }),
+      ).toBeVisible();
+      expect(permissionNames(dialog)).toEqual(['ロールの管理', '接続']);
+      await again.respond(shortOf('接続'));
+      expect(
+        await dialog.findByText('Botの権限がまだ足りません'),
+      ).toBeVisible();
+      expect(permissionNames(dialog)).toEqual(['接続']);
+
+      act(() => dialog.getByRole('link', { name: /^Botの権限を追加/ }).focus());
+      vi.mocked(checkBotPermissionsAction).mockResolvedValue(shortOf());
+      returnToPage();
+      await waitFor(async () =>
+        expect(await createButton(dialog)).not.toHaveAttribute('aria-disabled'),
+      );
+      expect(
+        dialog.queryByText('Botの権限がまだ足りません'),
+      ).not.toBeInTheDocument();
+      const selected = await guildRadio(dialog, '週末の会');
+      expect(selected).toBeChecked();
+      expect(dialog.getByText('Botの権限がそろいました')).toBeInTheDocument();
+      // 押したリンクが無くなっても、フォーカスはダイアログの中に残る
+      expect(selected).toHaveFocus();
+    },
+  );
+
+  it(
+    '権限を確かめられなければ「作成」を押せる',
+    {
+      meta: {
+        criteria: ['sessions.channel-create.bot-permissions.unknown'],
+      },
+    },
+    async () => {
+      vi.mocked(listChannelGuildsAction).mockResolvedValue(linked(OWN));
+      vi.mocked(createSessionChannelsAction).mockResolvedValue(ok(undefined));
+      for (const fail of [
+        async () => err({ message: '内部の事情' }),
+        () => Promise.reject(new Error('通信断')),
+      ]) {
+        vi.mocked(createSessionChannelsAction).mockClear();
+        vi.mocked(checkBotPermissionsAction).mockImplementation(fail);
+        const { user, dialog } = await openDialog();
+        const button = await createButton(dialog);
+        await waitFor(() =>
+          expect(button).not.toHaveAttribute('aria-disabled'),
+        );
+        expect(dialog.queryByText(/権限が/)).not.toBeInTheDocument();
+        await user.click(button);
+        expect(createSessionChannelsAction).toHaveBeenCalledExactlyOnceWith(
+          mockSession.gameSessionId,
+          OWN.guildId,
+        );
+        await expectClosed();
+      }
+    },
+  );
+});
+
+/** 作成先を選び、「作成」を押せるところまで進める */
+const openReady = async () => {
+  vi.mocked(listChannelGuildsAction).mockResolvedValue(linked(OWN));
+  const { user, dialog, receive } = await openDialog();
+  const button = await createButton(dialog);
+  await waitFor(() => expect(button).not.toHaveAttribute('aria-disabled'));
+  return { user, dialog, button, receive };
+};
+
+describe('作成', () => {
+  it(
+    '「作成」を押すと選んだサーバーに作り、ダイアログが閉じて「作成済み」と「Discordで開く」に変わる',
+    {
+      meta: {
+        criteria: ['sessions.channel-create.submit.created'],
+        commonEvidence: ['session-channel-creation-pending'],
+      },
+    },
+    async () => {
+      const { user, dialog, button, receive } = await openReady();
+      const { respond } = holdResponse(createSessionChannelsAction);
+      await user.click(button);
+      expect(createSessionChannelsAction).toHaveBeenCalledExactlyOnceWith(
+        mockSession.gameSessionId,
+        OWN.guildId,
+      );
+      expect(button).toHaveAccessibleName(/作成中/);
+      await user.click(button);
+      expect(createSessionChannelsAction).toHaveBeenCalledOnce();
+      // 作っている間は選び直せない
+      expect(
+        dialog.getByRole('button', { name: 'ほかのサーバー' }),
+      ).toBeDisabled();
+
+      channels({ created: CREATED });
+      await respond(ok(undefined));
+      await receive({});
+      await expectClosed();
+      expect(section().getByText('作成済み')).toBeVisible();
+      expect(openLink()).toHaveAttribute('href', CHANNEL_URL);
+    },
+  );
+
+  it(
+    '作成に失敗すると、選んだサーバーを残して知らせ、もう一度「作成」を押せる',
+    {
+      meta: {
+        criteria: ['sessions.channel-create.error.failed'],
+        commonEvidence: ['session-channel-creation-screen'],
+      },
+    },
+    async () => {
+      vi.mocked(createSessionChannelsAction).mockResolvedValue(
+        err({ message: 'チャンネルを作成できませんでした' }),
+      );
+      const { user, dialog, button } = await openReady();
+      await user.click(button);
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^チャンネルを作成できませんでした$/,
+      );
+      expect(await guildRadio(dialog, '夜霧卓')).toBeChecked();
+
+      const { respond } = holdResponse(createSessionChannelsAction);
+      await user.click(button);
+      expect(createSessionChannelsAction).toHaveBeenCalledTimes(2);
+      expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+      await respond(ok(undefined));
+      await expectClosed();
+    },
+  );
+
+  it('失敗のあとサーバーを選び直すと、前のサーバーの失敗は消える', async () => {
+    vi.mocked(listChannelGuildsAction).mockResolvedValue(linked(OWN, WEEKEND));
+    vi.mocked(createSessionChannelsAction).mockResolvedValue(
+      err({ message: 'チャンネルを作成できませんでした' }),
+    );
+    const { user, dialog } = await openDialog();
+    await user.click(await guildRadio(dialog, '夜霧卓'));
+    const button = await createButton(dialog);
+    await waitFor(() => expect(button).not.toHaveAttribute('aria-disabled'));
+    await user.click(button);
+    await dialog.findByRole('alert');
+    await user.click(await guildRadio(dialog, '週末の会'));
+    expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('失敗を見て閉じ、開き直すと、前の失敗は出さない', async () => {
+    vi.mocked(createSessionChannelsAction).mockResolvedValue(
+      err({ message: 'チャンネルを作成できませんでした' }),
+    );
+    const { user, dialog, button } = await openReady();
+    await user.click(button);
+    await dialog.findByRole('alert');
+    await user.click(dialog.getByRole('button', { name: 'キャンセル' }));
+    await expectClosed();
+    await user.click(
+      section().getByRole('button', { name: 'チャンネルを作成' }),
+    );
+    await screen.findByRole('radio', { name: '夜霧卓' });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it(
+    'ログインが切れていたら案内を開き、未登録や確認の障害ではその理由を出す',
+    { meta: { commonEvidence: ['session-channel-creation-login'] } },
+    async () => {
+      vi.mocked(createSessionChannelsAction).mockResolvedValueOnce(
+        err({ reason: 'unregistered', message: '登録が必要です' }),
+      );
+      const { user, dialog, button } = await openReady();
+      await user.click(button);
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        'チャンネルを作成できませんでした。登録が必要です',
+      );
+      vi.mocked(createSessionChannelsAction).mockResolvedValueOnce(
+        err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+      );
+      await user.click(button);
+      expect(
+        await screen.findByRole('dialog', { name: /ログイン/ }),
+      ).toHaveTextContent('チャンネルを作成できませんでした');
+    },
+  );
+
+  it(
+    '返事が届かないと、作成中のまま裏で結果を読み、できていれば画面を変え、できていなければ失敗を知らせる',
+    {
+      meta: {
+        criteria: ['sessions.channel-create.error.answer-lost'],
+        commonEvidence: ['session-channel-creation-answer-lost'],
+      },
+    },
+    async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.mocked(createSessionChannelsAction).mockRejectedValue(
+        new Error('通信断'),
+      );
+      const { dialog, button, receive } = await openReady();
+      vi.mocked(getChannelProgressAction).mockResolvedValue(ok('none'));
+      fireEvent.click(button);
+      await waitFor(() => expect(button).toHaveAccessibleName(/作成中/));
+      await act(() => vi.advanceTimersByTimeAsync(4_000));
+      expect(button).toHaveAccessibleName(/作成中/);
+      await act(() => vi.advanceTimersByTimeAsync(1_000));
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^チャンネルを作成できませんでした$/,
+      );
+      expect(button).toHaveAccessibleName('作成');
+      expect(refresh).not.toHaveBeenCalled();
+
+      // 1回読めなくても、次に読めた結果を使う
+      vi.mocked(getChannelProgressAction)
+        .mockRejectedValueOnce(new Error('通信断'))
+        .mockResolvedValue(ok('creating'));
+      fireEvent.click(button);
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      expect(button).toHaveAccessibleName(/作成中/);
+      expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      expect(refresh).toHaveBeenCalledOnce();
+      channels({ created: CREATED });
+      await receive({});
+      await expectClosed();
+      expect(section().getByText('作成済み')).toBeVisible();
+    },
+  );
+
+  it(
+    '作成の結果も読めないと、作成できたか確認できなかったことを知らせ、もう一度「作成」を押せる',
+    {
+      meta: {
+        criteria: ['sessions.channel-create.error.no-answer'],
+        commonEvidence: ['session-channel-creation-no-answer'],
+      },
+    },
+    async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.mocked(createSessionChannelsAction).mockRejectedValue(
+        new Error('通信断'),
+      );
+      const { dialog, button } = await openReady();
+      vi.mocked(getChannelProgressAction).mockResolvedValue(
+        err(new Error('内部の事情')),
+      );
+      fireEvent.click(button);
+      await act(() => vi.advanceTimersByTimeAsync(15_000));
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^サーバーに接続できず、チャンネルを作成できたか確認できませんでした$/,
+      );
+      expect(getChannelProgressAction).toHaveBeenCalledTimes(3);
+      await act(() => vi.advanceTimersByTimeAsync(10_000));
+      expect(getChannelProgressAction).toHaveBeenCalledTimes(3);
+      fireEvent.click(button);
+      expect(createSessionChannelsAction).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('返事が届かないまま画面を離れると、結果を読むのをやめる', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.mocked(createSessionChannelsAction).mockRejectedValue(
+      new Error('通信断'),
+    );
+    const { button } = await openReady();
+    fireEvent.click(button);
+    await waitFor(() => expect(button).toHaveAccessibleName(/作成中/));
+    cleanup();
+    await act(() => vi.advanceTimersByTimeAsync(20_000));
+    expect(getChannelProgressAction).not.toHaveBeenCalled();
   });
 });

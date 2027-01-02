@@ -1,7 +1,10 @@
 import { fn, mocked } from 'storybook/test';
 
 import { mockChannelGuilds } from '../../__mocks__/channelTemplateMocks';
-import { listChannelGuildsAction } from '../../actions';
+import {
+  checkBotPermissionsAction,
+  listChannelGuildsAction,
+} from '../../actions';
 import { CreateChannelsDialog } from './CreateChannelsDialog';
 
 import { err, ok } from '@/types/result';
@@ -15,6 +18,10 @@ const meta = {
     sessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
     open: true,
     onOpenChange: fn(),
+    onSelectionChange: fn(),
+    onCreate: fn(),
+    isCreating: false,
+    creationError: undefined,
     finalFocus: () => null,
   },
 } satisfies Meta<typeof CreateChannelsDialog>;
@@ -24,17 +31,60 @@ type Story = StoryObj<typeof meta>;
 
 const smartphone = { viewport: { value: 'smartphone390', isRotated: false } };
 
+/** 作成できるサーバーを1つにして、選んだ状態で開く */
+const offerOneGuild = () => {
+  mocked(listChannelGuildsAction).mockResolvedValue(
+    ok({ ...mockChannelGuilds, guilds: mockChannelGuilds.guilds.slice(1) }),
+  );
+};
+
 export const Default: Story = { name: '既定' };
 
 export const Mobile: Story = { name: 'スマホ', globals: smartphone };
 
 export const OnlyOneGuild: Story = {
   name: '作成できるサーバーが1つだけ',
+  beforeEach: () => offerOneGuild(),
+};
+
+export const Checking: Story = {
+  name: 'Botの権限を確認中',
   beforeEach: () => {
-    mocked(listChannelGuildsAction).mockResolvedValue(
-      ok({ ...mockChannelGuilds, guilds: mockChannelGuilds.guilds.slice(1) }),
-    );
+    offerOneGuild();
+    mocked(checkBotPermissionsAction).mockReturnValue(new Promise(() => {}));
   },
+};
+
+/** ほかのタブから戻るたびに、足りない権限が1つずつ減る。 */
+export const MissingPermissions: Story = {
+  name: 'Botの権限が足りない',
+  beforeEach: () => {
+    offerOneGuild();
+    const { botInvite } = mockChannelGuilds;
+    for (const missing of [['ロールの管理', '接続'], ['接続']]) {
+      mocked(checkBotPermissionsAction).mockResolvedValueOnce(
+        ok({ missing, botInvite }),
+      );
+    }
+  },
+};
+
+export const MissingPermissionsMobile: Story = {
+  ...MissingPermissions,
+  name: 'Botの権限が足りない（スマホ）',
+  globals: smartphone,
+};
+
+export const Creating: Story = {
+  ...OnlyOneGuild,
+  name: '作成中',
+  args: { isCreating: true },
+};
+
+export const CreationFailed: Story = {
+  ...OnlyOneGuild,
+  name: '作成できない',
+  args: { creationError: 'チャンネルを作成できませんでした' },
 };
 
 /** 最初だけサーバーが無い。「再読み込み」を押すと並ぶ。 */

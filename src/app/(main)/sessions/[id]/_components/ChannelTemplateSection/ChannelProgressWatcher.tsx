@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { getChannelProgressAction } from '../../actions';
+import { CHECK_INTERVAL_MS } from './checkInterval';
 
 import type { ChannelProgress } from '../../../interface';
 
@@ -15,7 +16,6 @@ type ChannelProgressWatcherProps = {
   waitingFor: Extract<ChannelProgress, 'creating' | 'deleting'>;
 };
 
-const CHECK_INTERVAL_MS = 5000;
 const CHECKS_PER_MINUTE = (60 * 1000) / CHECK_INTERVAL_MS;
 const MAX_CHECKS = {
   // 作成中と見なすのは、始めてから20分まで

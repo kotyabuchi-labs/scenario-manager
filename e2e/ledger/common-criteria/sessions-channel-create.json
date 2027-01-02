@@ -103,6 +103,290 @@
     ]
   },
   {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#checkBotPermissionsAction",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-channel-permissions-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "not-manager",
+            "expectation": "主催者と確かめられなければ Bot に問い合わせず、権限の様子を返さない",
+            "evidence": [
+              {
+                "unit": "session-channel-permissions-viewer"
+              },
+              {
+                "unit": "session-channel-permissions-manager-check"
+              },
+              {
+                "case": "session-channel-create-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認の失敗と、Bot を呼び出せなかった原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-channel-permissions-manager-check"
+              },
+              {
+                "unit": "session-channel-permissions-bot-call"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "権限を確かめられなければ、足りていることにせず、失敗として返す",
+            "evidence": [
+              {
+                "unit": "session-channel-permissions-bot-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗の結果には、DB と Bot のエラー文を含まない決まった文言だけを入れる",
+            "evidence": [
+              {
+                "unit": "session-channel-permissions-manager-check"
+              },
+              {
+                "unit": "session-channel-permissions-bot-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "guild-denied",
+            "expectation": "本人が作れないサーバーは、Bot の権限も、Bot がいるかも返さない",
+            "evidence": [
+              {
+                "case": "session-channel-create-guild-denied",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#createSessionChannelsAction",
+    "criteria": [
+      {
+        "id": "common.error.action-reason",
+        "conditions": [
+          {
+            "id": "permissions",
+            "expectation": "Bot の権限が足りないことを、足りない権限と一緒に、内部の失敗とは別の文言で返す",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-permissions"
+              },
+              {
+                "unit": "session-channel-creation-bot-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.atomic-operation",
+        "conditions": [
+          {
+            "id": "partial",
+            "expectation": "チャンネルを作る途中で失敗すると、できていたカテゴリも記録も残さず、失敗として返す",
+            "evidence": [
+              {
+                "case": "session-channel-create-created",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "not-manager",
+            "expectation": "主催者と確かめられなければ Bot に頼まず、チャンネルも記録も増えない",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-viewer"
+              },
+              {
+                "unit": "session-channel-creation-manager-check"
+              },
+              {
+                "case": "session-channel-create-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "作りかけのチャンネルの片付けは Bot の作成の処理が行い、この Action は何も消さない",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認の失敗と、Bot を呼び出せなかった原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-manager-check"
+              },
+              {
+                "unit": "session-channel-creation-bot-call"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "unread",
+            "expectation": "主催者か・本人が作れるサーバーかを確かめられなければ、チャンネルを作らない",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-manager-check"
+              },
+              {
+                "case": "session-channel-create-guild-denied",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "conditions": [
+          {
+            "id": "again",
+            "expectation": "重ねて頼んでも、作り終えたあとに頼み直しても、チャンネルは1組のまま増えない",
+            "evidence": [
+              {
+                "case": "session-channel-create-once",
+                "variants": ["keeper-only"]
+              },
+              {
+                "case": "session-channel-create-created",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗の結果には、DB と Bot のエラー文を含まない決まった文言だけを入れる",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-manager-check"
+              },
+              {
+                "unit": "session-channel-creation-bot-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "Bot が断ったときと、作成が進んでいないと分かったときは、成功を返さない",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-bot-failure"
+              },
+              {
+                "unit": "session-channel-creation-uncertain"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.zero-affected",
+        "conditions": [
+          {
+            "id": "not-created",
+            "expectation": "Bot が作らずに断ったら、成功ではなく失敗を返す",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-bot-failure"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "target": "surface:fdb69fb27484ebcc0a2c1e9d18d3f9b0a729e6111c153cd7d3e933ae7514cf29",
     "exempt": {
       "reason": "ダイアログを開くだけで、保存しない。作成先の取得の失敗は、ダイアログの中の操作で確かめる",
@@ -480,5 +764,149 @@
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
     }
+  },
+  {
+    "target": "surface:2ab44571b0216c19facf90bf4f75418523fef886d1d3a3091ed9c412da76b374",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "作れなかったとき、失敗の文が支援技術に読み上げられる領域に出る",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-screen"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "作れなかったことだけを出し、返事が届かないときも生のエラー文は出さない",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-screen"
+              },
+              {
+                "unit": "session-channel-creation-no-answer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "作れなかったとき、選んだサーバーを残し、そのままもう一度頼める",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-screen"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "作れなかったと分かると、「作成中」の表示が「作成」に戻る",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-answer-lost"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "waiting",
+            "expectation": "返事を待つ間は、もう一度押しても送らない",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-pending"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "返事が届かないときは作成中のまま裏で結果を読み、それでも分からなければ、作成できたか確認できなかったことが出て、もう一度頼める",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-answer-lost"
+              },
+              {
+                "unit": "session-channel-creation-no-answer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "login-expired",
+            "expectation": "ログインが切れていたら、作成できなかったことと一緒にログインの案内が出る",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-login"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "プロフィールが未登録のときは、作成できなかったことと一緒にその理由が出る",
+            "evidence": [
+              {
+                "unit": "session-channel-creation-login"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "作成を頼むだけの操作で、一覧の取得は「再試行」と「再読み込み」の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "作成を頼むだけの操作で、一覧の取得は「再試行」と「再読み込み」の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "作成を頼むだけの操作で、一覧の取得は「再試行」と「再読み込み」の入口で確かめる",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        }
+      }
+    ]
   }
 ]

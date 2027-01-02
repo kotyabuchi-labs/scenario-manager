@@ -89,5 +89,235 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#checkBotPermissionsAction",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "GM が選んだサーバーで、Bot に足りない権限の名前と、Bot の追加に使うものを返す。足りていれば空の一覧を返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelCreate.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "匿名はログイン要求、参加者と部外者は権限なしで拒否し、Bot に問い合わせない。主催者でも、参加していないサーバーと「チャンネルの管理」を持たないサーバーの様子は返さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelCreate.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#createSessionChannelsAction",
+    "classification": "write",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "GM が頼むと、選んだサーバーにセッションの構成でチャンネルができ、記録が作成済みになる。作り終えたあとに頼み直しても、チャンネルも記録も増えない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelCreate.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "匿名はログイン要求、参加者と部外者は権限なしで拒否し、Bot に頼まない。主催者でも、参加していないサーバーと「チャンネルの管理」を持たないサーバーには作らない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelCreate.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "サーバーの ID でない値は断り、何も作らない。先に作り終えていたセッションでは成功を返し、チャンネルも記録も増やさない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelCreate.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "アプリからの2回の依頼と、ほかの主催者の /channels が重なっても、カテゴリと記録は1つだけできる。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelCreate.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

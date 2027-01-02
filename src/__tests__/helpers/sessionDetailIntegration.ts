@@ -27,6 +27,8 @@ export const DETAIL_ACTIONS = {
   channelTemplate: `${ACTIONS}#updateSessionChannelTemplateAction`,
   channelDeletion: `${ACTIONS}#requestChannelDeletionAction`,
   channelGuilds: `${ACTIONS}#listChannelGuildsAction`,
+  botPermissions: `${ACTIONS}#checkBotPermissionsAction`,
+  channelCreation: `${ACTIONS}#createSessionChannelsAction`,
   channelProgress: `${ACTIONS}#getChannelProgressAction`,
 } as const;
 

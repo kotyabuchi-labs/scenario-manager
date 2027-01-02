@@ -41,7 +41,7 @@
       },
       {
         "caseId": "session-channel-create-denied",
-        "title": "主催者でない人には、作成先を Bot に聞かずに断る",
+        "title": "主催者でない人の、作成先と権限の確認と作成は、Bot に頼まずに断る",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -49,6 +49,16 @@
         "checks": [
           {
             "target": "action:src/app/(main)/sessions/[id]/actions.ts#listChannelGuildsAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#checkBotPermissionsAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#createSessionChannelsAction",
             "aspect": "authorization",
             "layer": "integration"
           }
@@ -92,7 +102,118 @@
           }
         ],
         "testBindings": ["main"],
-        "satisfies": []
+        "satisfies": ["sessions.channel-create.access.manager-only"]
+      },
+      {
+        "caseId": "session-channel-create-created",
+        "title": "選んだサーバーの Bot の権限を確かめ、セッションの構成でチャンネルを作る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#checkBotPermissionsAction",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#createSessionChannelsAction",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#createSessionChannelsAction",
+            "aspect": "validation",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.channel-create.error.already-created"]
+      },
+      {
+        "caseId": "session-channel-create-guild-denied",
+        "title": "自分が作れないサーバーは、権限の確認も作成も断り、サーバーの様子を返さない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#checkBotPermissionsAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#createSessionChannelsAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "sessions.channel-create.access.guild-permission",
+          "sessions.channel-create.access.guild-not-joined"
+        ]
+      },
+      {
+        "caseId": "session-channel-create-once",
+        "title": "アプリと、ほかの主催者の /channels から同時に頼んでも、1組だけ作る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#createSessionChannelsAction",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.channel-create.rule.once"]
       }
     ]
   }

@@ -1092,6 +1092,18 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },
+  'session-channel-create-created': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'session-channel-create-guild-denied': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'session-channel-create-once': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
   'session-channel-create-denied': {
     operators: {
       anonymous: 'anonymous',

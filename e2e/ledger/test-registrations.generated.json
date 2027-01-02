@@ -11170,6 +11170,40 @@
     {
       "file": ".storybook/tests/session-channel-create.spec.ts",
       "titlePath": [
+        "Botの権限が足りないと作成できず、追加のリンクにキーボードで届き、戻ると確かめ直す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"Botの権限が足りないと作成できず、追加のリンクにキーボードで届き、戻ると確かめ直す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "36af21ac33cb906a481012116eb574089f8a4d7b7a47ffcd9be50b20868d48dc",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-permissions",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "サーバーを選んでキーボードで作成すると、終わるまで選び直せず、終わると作成済みになる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"サーバーを選んでキーボードで作成すると、終わるまで選び直せず、終わると作成済みになる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "9637af7160d57a126a4217a866aad22760d30f29ce1b599fd7ca34e272a0ddbd",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-create-submit",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
         "作ったチャンネルへのリンクにキーボードで届き、Discord を新しいタブで開く"
       ],
       "project": "",

@@ -105,7 +105,7 @@ export const unlinked_person = css({
 /** 長い名前は省略する */
 export const unlinked_name = css({ truncate: true, minW: '0' });
 
-export const progressBadge_spinner = css({ animation: 'spin' });
+export const spinner = css({ animation: 'spin' });
 
 /** 狭いときは、名前の下に全幅で置く */
 export const templateSelect = css({
@@ -195,6 +195,55 @@ export const guild_other = css({
   cursor: 'pointer',
   _hover: { bg: 'bg.hover' },
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  _disabled: { opacity: 'disabled', cursor: 'not-allowed', bg: 'transparent' },
+});
+
+/** 一覧とボタンの間に出す知らせ。無い間は場所を取らない */
+export const createDialog_notice = css({ pt: '4' });
+
+/** Bot に足りない権限 */
+export const permissionNotice = css({
+  display: 'flex',
+  gap: '2.5',
+  py: '3',
+  px: '3.5',
+  borderRadius: '2xl',
+  bg: 'bg.subtle',
+  fontSize: 'sm',
+  lineHeight: 'relaxed',
+  color: 'text.body',
+});
+
+export const permissionNotice_icon = css({
+  display: 'flex',
+  flexShrink: '0',
+  pt: '1',
+});
+
+export const permissionNotice_body = css({
+  minW: '0',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '2',
+});
+
+export const permissionNotice_title = css({ fontWeight: 'semibold' });
+
+export const permissionNotice_list = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '1.5',
+  listStyle: 'none',
+});
+
+export const permissionNotice_permission = css({
+  py: '0.5',
+  px: '2',
+  borderRadius: 'md',
+  bg: 'bg.tint',
+  fontSize: 'supporting',
+  fontWeight: 'semibold',
 });
 
 export const setupSteps = css({

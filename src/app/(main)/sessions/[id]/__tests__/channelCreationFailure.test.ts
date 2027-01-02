@@ -1,13 +1,24 @@
+import { revalidatePath } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { listChannelGuildsAction } from '../actions';
+import {
+  checkBotPermissionsAction,
+  createSessionChannelsAction,
+  listChannelGuildsAction,
+} from '../actions';
+import { getSessionChannelTemplate } from '../channelTemplateAdapter';
 
 import { getCurrentUserId } from '@/lib/currentUser';
-import { listGuildChoices } from '@/lib/discordBot';
+import {
+  checkBotPermissions,
+  createSessionChannels,
+  listGuildChoices,
+} from '@/lib/discordBot';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok } from '@/types/result';
 
 import type { Database } from '@/db/types';
+import type { SessionChannelTemplate } from '../../interface';
 
 // クエリは実SDKで組み立て、すべてのリクエストを各テストのfetchで受ける。
 const { createClient } = await vi.importActual<
@@ -18,7 +29,14 @@ const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/currentUser', () => ({ getCurrentUserId: vi.fn() }));
-vi.mock('@/lib/discordBot', () => ({ listGuildChoices: vi.fn() }));
+vi.mock('@/lib/discordBot', () => ({
+  checkBotPermissions: vi.fn(),
+  createSessionChannels: vi.fn(),
+  listGuildChoices: vi.fn(),
+}));
+vi.mock('../channelTemplateAdapter', () => ({
+  getSessionChannelTemplate: vi.fn(),
+}));
 vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
 vi.mock('@/lib/logger', () => ({
   getAppLogger: () => ({
@@ -29,6 +47,7 @@ vi.mock('@/lib/logger', () => ({
 
 const SESSION_ID = '01K00000000000000000000001';
 const MANAGER_ID = '01J00000000000000000000009';
+const GUILD_ID = '900000000000000001';
 const CAUSE = 'connection to 10.0.0.5 failed';
 
 /** 主催者の確認に、決まった応答を返す DB につなぐ */
@@ -44,7 +63,19 @@ const guilds = {
   bot: vi.mocked(listGuildChoices),
   failed: err({ message: 'サーバーを取得できませんでした' }),
 };
-type Operation = typeof guilds;
+const permissions = {
+  run: (sessionId = SESSION_ID) =>
+    checkBotPermissionsAction(sessionId, GUILD_ID),
+  bot: vi.mocked(checkBotPermissions),
+  failed: err({ message: 'Botの権限を確認できませんでした' }),
+};
+const creation = {
+  run: (sessionId = SESSION_ID) =>
+    createSessionChannelsAction(sessionId, GUILD_ID),
+  bot: vi.mocked(createSessionChannels),
+  failed: err({ message: 'チャンネルを作成できませんでした' }),
+};
+type Operation = typeof guilds | typeof permissions | typeof creation;
 
 const expectViewerReason = async ({ run, bot }: Operation) => {
   for (const reason of [
@@ -69,7 +100,11 @@ const expectManagerCheck = async ({ run, bot, failed }: Operation) => {
 
 beforeEach(() => {
   logError.mockClear();
+  vi.mocked(revalidatePath).mockClear();
   vi.mocked(listGuildChoices).mockReset();
+  vi.mocked(checkBotPermissions).mockReset();
+  vi.mocked(createSessionChannels).mockReset();
+  vi.mocked(getSessionChannelTemplate).mockReset();
   vi.mocked(getCurrentUserId).mockResolvedValue(ok(MANAGER_ID));
   connect(() => Response.json([{ manager_ids: [MANAGER_ID] }]));
 });
@@ -119,4 +154,145 @@ describe('チャンネルの作成先を取得できないとき', () => {
     );
     expect(await guilds.run()).toEqual(ok({ status: 'unlinked' }));
   });
+});
+
+describe('Bot の権限を確認できないとき', () => {
+  it(
+    '利用者を確認できない理由をそのまま返し、Bot を呼ばない',
+    { meta: { commonEvidence: ['session-channel-permissions-viewer'] } },
+    () => expectViewerReason(permissions),
+  );
+
+  it(
+    '主催者かどうかを確認できなければ、Bot を呼ばずに失敗を返し、原因を記録する',
+    { meta: { commonEvidence: ['session-channel-permissions-manager-check'] } },
+    () => expectManagerCheck(permissions),
+  );
+
+  it(
+    'Bot が断ったか確かめられなかったときは、Bot の文を出さずに失敗にする',
+    { meta: { commonEvidence: ['session-channel-permissions-bot-failure'] } },
+    async () => {
+      for (const code of [
+        'FORBIDDEN',
+        'DISCORD_NOT_LINKED',
+        'UNAVAILABLE',
+      ] as const) {
+        permissions.bot.mockResolvedValue(err({ code, message: CAUSE }));
+        expect(await permissions.run()).toEqual(permissions.failed);
+      }
+      expect(permissions.bot).toHaveBeenLastCalledWith(MANAGER_ID, GUILD_ID);
+    },
+  );
+});
+
+describe('チャンネルを作れないとき', () => {
+  const state = (
+    change: Partial<Pick<SessionChannelTemplate, 'isCreating' | 'created'>>,
+  ) =>
+    vi.mocked(getSessionChannelTemplate).mockResolvedValue(
+      ok({
+        templateId: 'simple',
+        name: 'かんたん',
+        ownerName: null,
+        unlinkedUserIds: [],
+        isCreating: false,
+        created: null,
+        ...change,
+      }),
+    );
+
+  it(
+    '利用者を確認できない理由をそのまま返し、Bot を呼ばない',
+    { meta: { commonEvidence: ['session-channel-creation-viewer'] } },
+    () => expectViewerReason(creation),
+  );
+
+  it(
+    '主催者かどうかを確認できなければ、Bot を呼ばずに失敗を返し、原因を記録する',
+    { meta: { commonEvidence: ['session-channel-creation-manager-check'] } },
+    () => expectManagerCheck(creation),
+  );
+
+  it(
+    'Bot が断ると、Bot の文を出さずに失敗にし、画面を変えない',
+    { meta: { commonEvidence: ['session-channel-creation-bot-failure'] } },
+    async () => {
+      creation.bot.mockResolvedValue(
+        err({ code: 'NOT_FOUND', message: CAUSE }),
+      );
+      expect(await creation.run()).toEqual(creation.failed);
+      expect(creation.bot).toHaveBeenCalledExactlyOnceWith({
+        sessionId: SESSION_ID,
+        guildId: GUILD_ID,
+        templateId: null,
+        appUserId: MANAGER_ID,
+      });
+      expect(revalidatePath).not.toHaveBeenCalled();
+    },
+  );
+
+  it(
+    'Bot の返事が届かないか、ほかの作成が途中なら、作成の状態を読み、進んでいなければ失敗にする',
+    { meta: { commonEvidence: ['session-channel-creation-uncertain'] } },
+    async () => {
+      for (const code of ['UNREACHABLE', 'IN_PROGRESS'] as const) {
+        creation.bot.mockResolvedValue(err({ code, message: CAUSE }));
+        state({});
+        expect(await creation.run()).toEqual(creation.failed);
+        vi.mocked(getSessionChannelTemplate).mockResolvedValue(
+          err(new Error(CAUSE)),
+        );
+        expect(await creation.run()).toEqual(creation.failed);
+        expect(revalidatePath).not.toHaveBeenCalled();
+
+        state({ isCreating: true });
+        expect(await creation.run()).toEqual(ok(undefined));
+        expect(revalidatePath).toHaveBeenCalled();
+        vi.mocked(revalidatePath).mockClear();
+      }
+    },
+  );
+
+  it('Bot が作れなかったと答えたら、片付けの途中の記録が残っていても失敗にする', async () => {
+    state({ isCreating: true });
+    creation.bot.mockResolvedValue(
+      err({ code: 'UNAVAILABLE', message: CAUSE }),
+    );
+    expect(await creation.run()).toEqual(creation.failed);
+  });
+
+  it('ほかの主催者が先に作り終えていれば、作れたときと同じに画面を変える', async () => {
+    creation.bot.mockResolvedValue(
+      err({ code: 'ALREADY_EXISTS', message: CAUSE }),
+    );
+    expect(await creation.run()).toEqual(ok(undefined));
+    expect(revalidatePath).toHaveBeenCalled();
+  });
+
+  it(
+    'Bot の権限が足りなければ、足りない権限を確かめて添える',
+    { meta: { commonEvidence: ['session-channel-creation-permissions'] } },
+    async () => {
+      const message = 'Botの権限が足りず、チャンネルを作成できませんでした';
+      const botPermissions = {
+        missing: ['接続'],
+        botInvite: { applicationId: '200', permissions: '16' },
+      };
+      creation.bot.mockResolvedValue(
+        err({ code: 'BOT_MISSING_PERMISSIONS', message: CAUSE }),
+      );
+      permissions.bot.mockResolvedValue(ok(botPermissions));
+      expect(await creation.run()).toEqual(err({ message, botPermissions }));
+      expect(permissions.bot).toHaveBeenCalledExactlyOnceWith(
+        MANAGER_ID,
+        GUILD_ID,
+      );
+
+      permissions.bot.mockResolvedValue(
+        err({ code: 'UNAVAILABLE', message: CAUSE }),
+      );
+      expect(await creation.run()).toEqual(err({ message }));
+    },
+  );
 });

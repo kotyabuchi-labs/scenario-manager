@@ -1,12 +1,25 @@
 import { isNil } from 'ramda';
 
-import { CHANNEL_GUILDS_FAILED_MESSAGE } from './messages';
+import { getSessionChannelTemplate } from './channelTemplateAdapter';
+import {
+  BOT_PERMISSIONS_SHORT_MESSAGE,
+  CHANNEL_GUILDS_FAILED_MESSAGE,
+  CHANNELS_NOT_CREATED_MESSAGE,
+} from './messages';
 
-import { listGuildChoices } from '@/lib/discordBot';
+import {
+  checkBotPermissions,
+  createSessionChannels,
+  listGuildChoices,
+} from '@/lib/discordBot';
 import { err, ok, type Result } from '@/types/result';
 
 import type { GuildChoice } from '@/workers/discord-bot/channels/types';
-import type { ChannelGuilds } from '../interface';
+import type {
+  ChannelCreationFailure,
+  ChannelGuilds,
+  ChannelProgress,
+} from '../interface';
 
 /**
  * チャンネルの作成先の候補を、すべてのページの分まとめて返す。
@@ -28,5 +41,57 @@ export const getChannelGuilds = async (
     guilds.push(...page.data.guilds);
     if (isNil(nextCursor)) return ok({ status: 'linked', guilds, botInvite });
     cursor = nextCursor;
+  }
+};
+
+/** チャンネルの作成・削除が、いまどこまで進んでいるか */
+export const getChannelProgress = async (
+  sessionId: string,
+): Promise<Result<ChannelProgress>> => {
+  const template = await getSessionChannelTemplate(sessionId);
+  if (!template.success) return err(template.error);
+  if (isNil(template.data)) return ok('none');
+  const { created, isCreating } = template.data;
+  if (!isNil(created)) return ok(created.isDeleting ? 'deleting' : 'created');
+  return ok(isCreating ? 'creating' : 'none');
+};
+
+/**
+ * セッションに選ばれている構成で、チャンネルを作る。
+ * ほかの人が先に作っていたか作っている途中なら、画面をその状態に変えればよいので成功とする
+ */
+export const createChannels = async (
+  userId: string,
+  sessionId: string,
+  guildId: string,
+): Promise<Result<void, ChannelCreationFailure>> => {
+  const result = await createSessionChannels({
+    sessionId,
+    guildId,
+    templateId: null,
+    appUserId: userId,
+  });
+  if (result.success) return ok(undefined);
+
+  switch (result.error.code) {
+    case 'ALREADY_EXISTS':
+      return ok(undefined);
+    case 'BOT_MISSING_PERMISSIONS': {
+      const check = await checkBotPermissions(userId, guildId);
+      return err({
+        message: BOT_PERMISSIONS_SHORT_MESSAGE,
+        ...(check.success && { botPermissions: check.data }),
+      });
+    }
+    case 'IN_PROGRESS':
+    case 'UNREACHABLE': {
+      // 返事が途切れても、作成は進んでいることがある。Bot が失敗と答えたときは、片付けの途中の記録を作成中と取り違えるので読まない
+      const progress = await getChannelProgress(sessionId);
+      return progress.success && progress.data !== 'none'
+        ? ok(undefined)
+        : err({ message: CHANNELS_NOT_CREATED_MESSAGE });
+    }
+    default:
+      return err({ message: CHANNELS_NOT_CREATED_MESSAGE });
   }
 };

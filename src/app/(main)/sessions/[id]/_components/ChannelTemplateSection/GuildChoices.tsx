@@ -17,6 +17,8 @@ type GuildChoicesProps = Omit<
 > & {
   selectedId: string | null;
   onSelect: (guildId: string) => void;
+  /** 作成している途中で、選び直せないか */
+  isLocked: boolean;
   isReloading: boolean;
   onReload: () => void;
 };
@@ -27,11 +29,13 @@ export const GuildChoices = ({
   botInvite,
   selectedId,
   onSelect,
+  isLocked,
   isReloading,
   onReload,
 }: GuildChoicesProps) => {
   const stepsId = useId();
   const [isOtherOpen, setIsOtherOpen] = useState(false);
+  const isExpanded = isOtherOpen && !isLocked;
 
   return (
     <>
@@ -47,22 +51,22 @@ export const GuildChoices = ({
           value: guildId,
           label: guildName,
           initial: [...guildName][0] ?? '',
-          ...(canManage
-            ? {}
-            : { disabled: true, description: '「チャンネルの管理」権限なし' }),
+          disabled: !canManage || (isLocked && guildId !== selectedId),
+          ...(canManage ? {} : { description: '「チャンネルの管理」権限なし' }),
         }))}
       />
       <button
         type="button"
-        aria-expanded={isOtherOpen}
-        aria-controls={isOtherOpen ? stepsId : undefined}
+        aria-expanded={isExpanded}
+        aria-controls={isExpanded ? stepsId : undefined}
+        disabled={isLocked}
         className={styles.guild_other}
         onClick={() => setIsOtherOpen((isOpen) => !isOpen)}
       >
         <Plus size={18} aria-hidden="true" />
         ほかのサーバー
       </button>
-      {isOtherOpen && (
+      {isExpanded && (
         <div id={stepsId}>
           <BotSetupSteps
             botInvite={botInvite}

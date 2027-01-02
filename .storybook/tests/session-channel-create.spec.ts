@@ -182,3 +182,102 @@ test(
     await expect(settings).toHaveAttribute('href', '/settings#discord');
   },
 );
+
+test(
+  'サーバーを選んでキーボードで作成すると、終わるまで選び直せず、終わると作成済みになる',
+  {
+    tag: [
+      '@case:storybook-session-channel-create-submit',
+      '@variant:manager-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const section = page.getByRole('region', { name: 'Discordのチャンネル' });
+    const opener = section.getByRole('button', { name: 'チャンネルを作成' });
+    const dialog = page.getByRole('dialog', { name: 'チャンネルの作成先' });
+    const guilds = dialog.getByRole('radio');
+    const create = dialog.getByRole('button', { name: '作成', exact: true });
+
+    await page.goto(openStory('creation-flow'));
+    await expect(opener).toBeVisible({ timeout: 30_000 });
+    await opener.press('Enter');
+    await expect(guilds).toHaveCount(3);
+    // 作成先を選ぶまで作成できない
+    await expect(create).toHaveAttribute('aria-disabled', 'true');
+    await guilds.nth(0).press('Space');
+    await expect(create).not.toHaveAttribute('aria-disabled', 'true');
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(create).toBeFocused();
+    await pauseMockActions(page);
+    await page.keyboard.press('Enter');
+    await expect(
+      dialog.getByRole('button', { name: '作成中' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    await expect(guilds.nth(0)).toBeChecked();
+    await expect(guilds.nth(1)).toBeDisabled();
+    await expect(
+      dialog.getByRole('button', { name: 'ほかのサーバー' }),
+    ).toBeDisabled();
+    await finishMockActions(page);
+
+    await expect(dialog).toHaveCount(0);
+    await expect(section.getByText('作成済み')).toBeVisible();
+    await expect(opener).toHaveCount(0);
+    // 開いたボタンは無くなるので、見出しに移る
+    await expect(
+      section.getByRole('heading', { name: 'Discordのチャンネル' }),
+    ).toBeFocused();
+  },
+);
+
+test(
+  'Botの権限が足りないと作成できず、追加のリンクにキーボードで届き、戻ると確かめ直す',
+  {
+    tag: [
+      '@case:storybook-session-channel-permissions',
+      '@variant:mobile',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const dialog = page.getByRole('dialog', { name: 'チャンネルの作成先' });
+    const missing = dialog
+      .getByRole('list', { name: 'Botに足りない権限' })
+      .getByRole('listitem');
+    const create = dialog.getByRole('button', { name: '作成', exact: true });
+
+    await page.goto(openStory('missing-permissions', 'createchannelsdialog'));
+    await expect(dialog.getByText('Botの権限が足りません')).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(missing).toHaveText(['ロールの管理', '接続']);
+    await expect(create).toHaveAttribute('aria-disabled', 'true');
+    await dialog.getByRole('button', { name: 'ほかのサーバー' }).focus();
+    await page.keyboard.press('Tab');
+    const invite = dialog.getByRole('link', {
+      name: /^Botの権限を追加\s*（新しいタブで開く）$/,
+    });
+    await expect(invite).toBeFocused();
+    await expect(invite).toHaveAttribute(
+      'href',
+      /^https:\/\/discord\.com\/oauth2\/authorize\?.*guild_id=900000000000000002/,
+    );
+    await expect(invite).toHaveAttribute('target', '_blank');
+
+    // Discord のタブから戻る
+    await page.evaluate(() =>
+      window.dispatchEvent(new Event('visibilitychange')),
+    );
+    await expect(dialog.getByText('Botの権限がまだ足りません')).toBeVisible();
+    await expect(missing).toHaveText(['接続']);
+    await expect(invite).toBeFocused();
+  },
+);

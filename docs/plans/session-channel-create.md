@@ -229,39 +229,41 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### Step 6-1. 権限を確かめる Action
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: なし（準備。拒否は 7-1 で満たす）
 - 対象ファイル: `discordBot.ts`・`channelCreationAdapter.ts`・`actions.ts`・モック3か所・統合テスト・台帳
 
 ### Step 6-2. 確認中・不足・確かめ直し
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.bot-permissions.missing`, `sessions.channel-create.bot-permissions.checking`, `sessions.channel-create.bot-permissions.recheck`, `sessions.channel-create.bot-permissions.unknown`
 - 対象ファイル: `BotPermissionNotice.tsx`・`useBotPermissions.ts`・`CreateChannelsDialog.tsx`・Story・受け入れテスト・spec・台帳
 - 変更内容: 確認中にサーバーを選び直し、先の返事が後から届いても出ないことを確かめる
 
 ### Review Checkpoint: Batch 6
 
-- [ ] Batch 5 と同じ。区切りでまとめる（区切り: Batch 7）
+- [x] Batch 5 と同じ。区切りでまとめる（区切り: Batch 7）
 
 ## Batch 7: 作成
 
+「作成」ボタンは作成の処理が無いと置けないので、Batch 6 と一緒に実装・レビュー・コミットした。共通要件（返事が届かないとき）を満たすため、Step 9-2 の `error.answer-lost`・`error.no-answer` もここで実装した。
+
 ### Step 7-1. 作成の Action と権限
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.access.manager-only`, `sessions.channel-create.access.guild-permission`, `sessions.channel-create.access.guild-not-joined`, `sessions.channel-create.rule.once`
 - 対象ファイル: `discordBot.ts`・`channelCreationAdapter.ts`・`actions.ts`・`messages.ts`・モック3か所・統合テスト・`notificationIntegrationPolicy.ts`・台帳
 - 変更内容: `templateId: null` で呼び、セッションに選ばれている構成で作る。`rule.once` は2人の Action と `/channels` を同時に動かし、カテゴリが1つだけできることを確かめる
 
 ### Step 7-2. 「作成」から「作成済み」まで
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.submit.created`, `sessions.channel-create.error.already-created`, `sessions.channel-create.error.failed`
 - 対象ファイル: `useChannelCreation.ts`・`CreateChannelsDialog.tsx`・`ChannelTemplateSection.tsx`・Story・`.storybook/components/CreationFlowPreview.tsx`（新規）・受け入れテスト・台帳
 
 ### Review Checkpoint: Batch 7（区切り）
 
-- [ ] 受け入れテスト・手元の検査・`/review-diff`・コミット
+- [x] 受け入れテスト・手元の検査・`/review-diff`・コミット
 - [ ] push して PR の CI が通過
 
 ## Batch 8: 入れない人の確認
@@ -296,7 +298,8 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 - [ ] 完了
 - 満たす criteria: `sessions.channel-create.error.answer-lost`, `sessions.channel-create.error.no-answer`
 - 対象ファイル: `useChannelCreation.ts`・`messages.ts`・Story・受け入れテスト・共通要件
-- 変更内容: 画面を離れたら読むのをやめる
+- 変更内容: 2つの criteria は Batch 7 で実装済み。ここでは下の2点を決めて実装する
+- Batch 7 のレビューから: Bot が作れなかったと答えたあとも、片付けの途中の記録が残ると、押し直し（`IN_PROGRESS`）や開き直しで「作成中」に見え、記録が消えると黙って選ぶ欄に戻る。「作成中」から `none` に変わったときに、作成できなかったことを知らせる
 - Batch 3・4 のレビューから: 20分を過ぎて止まった作成中の記録が残ると、Bot は `IN_PROGRESS` を返し続けるが画面は作成中に見えない。このときの文と操作を決めてテストする。ほかの画面で頼まれた作成が、この画面を開いている間に終わったときも、作成済みになったことを読み上げる
 
 ### Review Checkpoint: Batch 9

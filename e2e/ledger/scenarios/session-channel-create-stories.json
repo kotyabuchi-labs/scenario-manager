@@ -127,6 +127,56 @@
             "layer": "storybook"
           }
         ]
+      },
+      {
+        "caseId": "storybook-session-channel-create-submit",
+        "title": "サーバーを選んでキーボードで作成すると、終わるまで選び直せず、終わると作成済みになる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-channel-template-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:2ab44571b0216c19facf90bf4f75418523fef886d1d3a3091ed9c412da76b374",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
+        "caseId": "storybook-session-channel-permissions",
+        "title": "Botの権限が足りないと作成できず、追加のリンクにキーボードで届き、戻ると確かめ直す",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-channel-template-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:c709e2230aae157d1e824bd20640aff778fad14cb88cd82fa5a15a76de932442",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
       }
     ]
   }

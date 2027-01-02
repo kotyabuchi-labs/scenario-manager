@@ -336,5 +336,57 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "surface:2ab44571b0216c19facf90bf4f75418523fef886d1d3a3091ed9c412da76b374",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "作成先を選ぶまで「作成」は押せず、選ぶとTabで届き、Enterで作成中になって選び直せなくなり、終わると閉じて「作成済み」に変わり、見出しにフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c709e2230aae157d1e824bd20640aff778fad14cb88cd82fa5a15a76de932442",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのBotの権限が足りないStoryで、「Botの権限を追加」にTabで届き、リンク先が選んだサーバーのDiscordの認可の画面で、新しいタブで開き、戻ると残りの権限だけになる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotPermissionNotice.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

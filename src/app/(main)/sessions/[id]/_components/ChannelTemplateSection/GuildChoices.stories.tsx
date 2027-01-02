@@ -13,6 +13,7 @@ const meta = {
     botInvite: mockChannelGuilds.botInvite,
     selectedId: null,
     onSelect: fn(),
+    isLocked: false,
     isReloading: false,
     onReload: fn(),
   },
@@ -26,6 +27,11 @@ export const Default: Story = { name: '既定' };
 export const Selected: Story = {
   name: '選んだとき',
   args: { selectedId: mockChannelGuilds.guilds[0]?.guildId ?? null },
+};
+
+export const Locked: Story = {
+  name: '作成している途中',
+  args: { ...Selected.args, isLocked: true },
 };
 
 export const LongName: Story = {

@@ -1,5 +1,6 @@
 import { fn, mocked, screen } from 'storybook/test';
 
+import { CreationFlowPreview } from '../../../../../../../.storybook/components/CreationFlowPreview';
 import { DeletionFlowPreview } from '../../../../../../../.storybook/components/DeletionFlowPreview';
 import { RetryRecovers } from '../../../../../../../.storybook/components/RetryRecovers';
 import { waitForMockAction } from '../../../../../../../.storybook/mocks/actionDelay';
@@ -114,6 +115,12 @@ export const CreatingMobile: Story = {
   ...Creating,
   name: '作成中（スマホ）',
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+/** 作成先を選んでから、作り終わって「作成済み」に変わるまで。 */
+export const CreationFlow: Story = {
+  name: '作成の流れ',
+  render: (args) => <CreationFlowPreview {...args} />,
 };
 
 export const Created: Story = {

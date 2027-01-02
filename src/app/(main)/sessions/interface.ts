@@ -14,7 +14,11 @@ import type {
   OwnChannelTemplate,
 } from '@/lib/channelTemplates/templateChoices';
 import type { RecruitmentCardSession } from '@/lib/recruitmentCard';
-import type { GuildChoicesPage } from '@/workers/discord-bot/channels/types';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
+import type {
+  BotPermissionCheck,
+  GuildChoicesPage,
+} from '@/workers/discord-bot/channels/types';
 import type { PublicSearchPhase } from './publicSearchPhases';
 
 // 基本型
@@ -324,6 +328,12 @@ type ChannelGuilds =
   | { status: 'unlinked' }
   | ({ status: 'linked' } & Pick<GuildChoicesPage, 'guilds' | 'botInvite'>);
 
+/** チャンネルを作れなかった理由 */
+type ChannelCreationFailure = SaveFailure & {
+  /** 権限が足りなかったときに、確かめ直した足りない権限 */
+  botPermissions?: BotPermissionCheck;
+};
+
 /** セッションに選ばれているチャンネル構成 */
 type SessionChannelTemplate = {
   /** 既定のテンプレートの ID か、利用者が作ったテンプレートの ID */
@@ -373,6 +383,7 @@ export type {
   SessionDetailView,
   CreatedSessionChannels,
   ChannelProgress,
+  ChannelCreationFailure,
   ChannelGuilds,
   SessionChannelTemplate,
   SessionChannelTemplateView,

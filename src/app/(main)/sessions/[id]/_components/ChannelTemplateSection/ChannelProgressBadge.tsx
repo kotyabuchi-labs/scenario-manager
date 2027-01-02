@@ -15,7 +15,7 @@ export const ChannelProgressBadge = ({ children }: PropsWithChildren) => (
       <SpinnerGap
         size={12}
         weight="bold"
-        className={styles.progressBadge_spinner}
+        className={styles.spinner}
         aria-hidden="true"
       />
     }

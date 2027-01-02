@@ -6,7 +6,10 @@ import { err, type Result } from '@/types/result';
 
 import type { SessionChannelsService } from '@/workers/discord-bot';
 import type {
+  BotPermissionCheck,
   ChannelError,
+  CreatedSessionChannels,
+  CreateSessionChannelsInput,
   GuildChoicesPage,
 } from '@/workers/discord-bot/channels/types';
 
@@ -27,6 +30,11 @@ const BOT_UNREACHABLE: ChannelError = {
   code: 'UNAVAILABLE',
   message: 'Bot を呼び出せませんでした',
 };
+
+/** 作成を頼んだ結果の失敗。UNREACHABLE は返事が届かず、作れたか分からない */
+type ChannelCreationError =
+  | ChannelError
+  | { code: 'UNREACHABLE'; message: string };
 
 /**
  * 頼まれているチャンネルの削除を、すぐに Bot に始めさせる。
@@ -54,5 +62,32 @@ export const listGuildChoices = async (
   } catch (e) {
     logger.error`作成先のサーバーを Bot に聞けなかった: ${e}`;
     return err(BOT_UNREACHABLE);
+  }
+};
+
+/** 選んだサーバーで、チャンネルの作成に必要な Bot の権限が足りているかを Bot に聞く */
+export const checkBotPermissions = async (
+  appUserId: string,
+  guildId: string,
+): Promise<Result<BotPermissionCheck, ChannelError>> => {
+  try {
+    const bot = findBot();
+    return await bot.checkBotPermissions(appUserId, guildId);
+  } catch (e) {
+    logger.error`Bot の権限を Bot に聞けなかった（guildId: ${guildId}）: ${e}`;
+    return err(BOT_UNREACHABLE);
+  }
+};
+
+/** セッションのチャンネルを Bot に作らせ、作り終わるまで待つ */
+export const createSessionChannels = async (
+  input: CreateSessionChannelsInput,
+): Promise<Result<CreatedSessionChannels, ChannelCreationError>> => {
+  try {
+    const bot = findBot();
+    return await bot.createSessionChannels(input);
+  } catch (e) {
+    logger.error`チャンネルの作成を Bot に頼めなかった（sessionId: ${input.sessionId}）: ${e}`;
+    return err({ ...BOT_UNREACHABLE, code: 'UNREACHABLE' });
   }
 };

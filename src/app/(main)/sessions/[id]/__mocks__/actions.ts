@@ -77,6 +77,21 @@ export const listChannelGuildsAction = fn<
   return ok(mockChannelGuilds);
 });
 
+/** 足りない権限は無い */
+export const checkBotPermissionsAction = fn<
+  typeof Actions.checkBotPermissionsAction
+>(async () => {
+  await waitForMockAction();
+  return ok({ missing: [], botInvite: mockChannelGuilds.botInvite });
+});
+
+export const createSessionChannelsAction = fn<
+  typeof Actions.createSessionChannelsAction
+>(async () => {
+  await waitForMockAction();
+  return ok(undefined);
+});
+
 export const applyToSessionAction = fn<typeof Actions.applyToSessionAction>(
   async () => {
     await waitForMockAction();
