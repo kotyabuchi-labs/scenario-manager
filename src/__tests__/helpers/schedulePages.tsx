@@ -1,5 +1,11 @@
 import { Fragment } from 'react';
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import {
+  cleanup,
+  configure,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, vi } from 'vitest';
 
@@ -16,6 +22,9 @@ import { createDbClient } from '@/lib/supabase/server';
 import type { ComponentType, PropsWithChildren } from 'react';
 import type { Tables } from '@/db/types';
 import type { FailingRead } from './scheduleDb';
+
+// 画面全体を描くので、負荷の高い CI では、保存のあとの表示が既定の1秒に間に合わないことがある
+configure({ asyncUtilTimeout: 3000 });
 
 // 詳細へ戻る先を組み立てるため、モックの ID ではなく正しい形の ID を使う
 export const sessionId = '01JSXSXN000000000000000001';
