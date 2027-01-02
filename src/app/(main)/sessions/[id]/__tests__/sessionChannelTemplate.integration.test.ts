@@ -2,7 +2,10 @@ import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
 
-import { updateSessionChannelTemplateAction } from '../actions';
+import {
+  getChannelProgressAction,
+  updateSessionChannelTemplateAction,
+} from '../actions';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
 import { loadSessionDetailView } from '../viewModel';
 
@@ -44,6 +47,7 @@ const STANDARD = {
   name: '標準',
   ownerName: null,
   unlinkedUserIds: [],
+  isCreating: false,
   created: null,
 };
 const SAVED = { success: true, data: undefined };
@@ -170,6 +174,7 @@ describe.sequential('セッションのチャンネル構成の変更', () => {
             name: 'いつもの卓',
             ownerName: null,
             unlinkedUserIds: [],
+            isCreating: false,
             created: null,
           });
           expect(await reopen(variant)).toMatchObject({
@@ -329,6 +334,7 @@ describe.sequential('セッションに選ばれているチャンネル構成',
           templateId,
           name: '作成者の構成',
           unlinkedUserIds: [unlinkedId],
+          isCreating: false,
           created: null,
         };
         expect(await shownTo('creator-only')).toEqual({
@@ -441,11 +447,13 @@ describe.sequential('セッションに選ばれているチャンネル構成',
               name: 'シンプル',
               ownerName: null,
               unlinkedUserIds: [],
+              isCreating: false,
               created: {
                 templateName: 'テキストのみ',
                 channelCount: 0,
                 isDeleting: false,
                 isDeletionFailed: false,
+                openChannel: null,
               },
             };
             expect(await shownTo('creator-only')).toEqual(shown);
@@ -463,6 +471,101 @@ describe.sequential('セッションに選ばれているチャンネル構成',
           });
           completeIntegrationCheck(evidence, ACTION, 'validation');
           completeIntegrationCheck(evidence, SET, 'validation');
+        },
+      );
+    },
+  );
+
+  test(
+    '主催者には、作っている途中は作成中であることが、作り終えると最初のテキストチャンネルの URL が返る',
+    {
+      meta: {
+        ledger: {
+          caseId: 'session-channel-template-progress',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await withTemplates(
+        context,
+        'creator-only',
+        async (fixture, evidence) => {
+          const { as, admin, sessionId, shownTo, reopen } =
+            templateTools(fixture);
+          /** 記録があるときに、主催者へ返るもの。主催者でない人には何も返らない */
+          const showWith = async (
+            record: Parameters<typeof withCreatedChannels>[3],
+          ) => {
+            let shown: Awaited<ReturnType<typeof shownTo>> = null;
+            await withCreatedChannels(
+              admin,
+              sessionId,
+              async () => {
+                shown = await shownTo('keeper-only');
+                expect(await shownTo('creator-only')).toEqual(shown);
+                for (const actor of ['confirmed-player', 'outsider'] as const)
+                  expect(await shownTo(actor), actor).toBeNull();
+              },
+              record,
+            );
+            return shown;
+          };
+          const minutesAgo = (minutes: number) =>
+            new Date(Date.now() - minutes * 60 * 1000).toISOString();
+
+          expect(
+            await showWith({ is_ready: false, created_at: minutesAgo(19) }),
+          ).toEqual({ ...STANDARD, isCreating: true });
+          // 途中で止まったまま残った記録では、作成中のままにしない
+          expect(
+            await showWith({ is_ready: false, created_at: minutesAgo(21) }),
+          ).toEqual(STANDARD);
+          await withCreatedChannels(
+            admin,
+            sessionId,
+            async () => {
+              expect(await reopen('creator-only')).toEqual({
+                status: 'creating',
+                templateName: STANDARD.name,
+              });
+              const progress = await as('creator-only', () =>
+                getChannelProgressAction(sessionId),
+              );
+              expect(progress).toEqual(ok('creating'));
+            },
+            { is_ready: false },
+          );
+
+          const voice = { channel_id: '400000000000000001', kind: 'voice' };
+          const texts = ['400000000000000003', '400000000000000002'].map(
+            (channel_id) => ({ channel_id, kind: 'text' }),
+          );
+          expect(
+            await showWith({
+              created_at: minutesAgo(60),
+              channels: [voice, ...texts],
+            }),
+          ).toMatchObject({
+            isCreating: false,
+            created: {
+              channelCount: 3,
+              openChannel: {
+                guildId: '100000000000000001',
+                channelId: '400000000000000003',
+              },
+            },
+          });
+          expect(await showWith({ channels: [voice] })).toMatchObject({
+            created: { channelCount: 1, openChannel: null },
+          });
+          completeIntegrationCheck(evidence, GET, 'response');
+          completeIntegrationCheck(
+            evidence,
+            DETAIL_ACTIONS.channelProgress,
+            'response',
+          );
         },
       );
     },

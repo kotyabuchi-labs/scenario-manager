@@ -556,13 +556,13 @@
     ]
   },
   {
-    "target": "action:src/app/(main)/sessions/[id]/actions.ts#isDeletingChannelsAction",
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#getChannelProgressAction",
     "criteria": [
       {
         "id": "common.error.auth-distinction",
         "notApplicable": {
-          "reason": "画面に理由を出さず、削除中かどうかだけを確かめ直す。未ログインの案内は、取り直したページが担当する",
-          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelDeletionWatcher.tsx"
+          "reason": "画面に理由を出さず、作成・削除の進み具合だけを確かめ直す。未ログインの案内は、取り直したページが担当する",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelProgressWatcher.tsx"
         }
       },
       {

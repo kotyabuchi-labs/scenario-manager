@@ -1,7 +1,12 @@
 import { PermissionFlagsBits } from 'discord-api-types/v10';
 import { describe, expect, it } from 'vitest';
 
-import { memberOverwrite, resolveGrants } from '../access';
+import {
+  BOT_ALLOW,
+  memberOverwrite,
+  REQUIRED_BOT_PERMISSIONS,
+  resolveGrants,
+} from '../access';
 
 const viewers = {
   keepers: ['gm'],
@@ -102,5 +107,35 @@ describe('memberOverwrite', () => {
       'ViewChannel',
     ]);
     expect(namesOf(deny)).toEqual(['SendMessages', 'Speak', 'Stream']);
+  });
+});
+
+describe('Bot の権限', () => {
+  it('Bot 自身への上書きに、管理者しか付けられない「ロールの管理」を入れない', () => {
+    expect(namesOf(BOT_ALLOW.toString())).toEqual([
+      'Connect',
+      'ManageChannels',
+      'ReadMessageHistory',
+      'SendMessages',
+      'Speak',
+      'ViewChannel',
+    ]);
+  });
+
+  it('上書きで許可・拒否する権限は、どれも Bot に求める権限に入っている', () => {
+    const required = REQUIRED_BOT_PERMISSIONS.reduce(
+      (bits, { bit }) => bits | bit,
+      BigInt(0),
+    );
+    const used = (['text', 'voice'] as const)
+      .flatMap((kind) => [
+        memberOverwrite(kind, 'read'),
+        memberOverwrite(kind, 'write'),
+      ])
+      .reduce(
+        (bits, { allow, deny }) => bits | BigInt(allow) | BigInt(deny),
+        BOT_ALLOW,
+      );
+    expect(namesOf((used & ~required).toString())).toEqual([]);
   });
 });

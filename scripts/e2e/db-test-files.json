@@ -138,6 +138,10 @@
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名・サービスロールで、チャンネルの削除を主催者だけが頼めること、頼み直したときと、作成済みでない・作り直されたチャンネルの扱いを検証する。"
     },
     {
+      "path": "src/app/(main)/sessions/[id]/__tests__/sessionChannelCreate.integration.test.ts",
+      "reason": "通知の専用fixtureと利用者JWT・匿名で、アプリの Action から Bot の処理を本物のまま呼び、Discord だけを偽物に替えて、主催者だけが作成先を読めることと、参加していないサーバーの名前も ID も返らないことを検証する。"
+    },
+    {
       "path": "src/app/(main)/sessions/[id]/__tests__/playerSlots.integration.test.ts",
       "reason": "シナリオ検索の専用fixtureと利用者JWT・匿名で、PC番号を保存できる人・読める人、同時の保存と失敗したときの元の番号、確定したプレイヤーでなくなったときの空き、終わったセッションと範囲の外の番号の拒否を検証する。"
     },
@@ -300,6 +304,14 @@
     {
       "path": "src/workers/discord-bot/channels/__tests__/channelRecovery.integration.test.ts",
       "reason": "所有fixtureと専用DBで、Botのチャンネル作成が途中で失敗しても、その場か定期処理で片付くことを検証する。Discord APIだけを偽物に置き換える。"
+    },
+    {
+      "path": "src/workers/discord-bot/channels/__tests__/createSurvives.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、作成を頼んだ側が切れてもBotがチャンネルを最後まで作ること、途中で打ち切られた分を定期処理が片付けることを検証する。Discord APIだけを偽物に置き換える。"
+    },
+    {
+      "path": "src/workers/discord-bot/channels/__tests__/guildChoices.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、Botが、頼んだ人の参加していないサーバーと確かめられないサーバーの名前・ID・Botの権限と、参加者の名前を返さないことを検証する。Discord APIだけを偽物に置き換える。"
     },
     {
       "path": "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts",
@@ -518,6 +530,10 @@
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/channelDeletionAdapter.test.ts",
       "reason": "クライアントの生成を差し替え、実SDKの通信を決まった応答のfetchで受けて、削除の依頼の失敗と、チャンネルが既に無いときの扱いを検証する。"
+    },
+    {
+      "path": "src/app/(main)/sessions/[id]/__tests__/channelCreationFailure.test.ts",
+      "reason": "DB と Bot を vi.mock で差し替え、利用者・主催者の確認と Bot の失敗を Action がどう返すかだけを検証する。"
     },
     {
       "path": "src/app/(main)/sessions/[id]/__tests__/managerActionsFailure.test.ts",

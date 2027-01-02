@@ -489,17 +489,19 @@
     "notApplicable": []
   },
   {
-    "target": "action:src/app/(main)/sessions/[id]/actions.ts#isDeletingChannelsAction",
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#getChannelProgressAction",
     "classification": "read",
     "requirements": [
       {
         "aspect": "response",
         "layers": ["integration"],
-        "expectation": "頼む前は false、頼んだあとは true を返す。",
+        "expectation": "主催者に、作っている途中は creating、チャンネルを作った状態では created、削除を頼んだあとは deleting を返す。",
         "basis": [
           ".claude/requirements/requirements-sessions-channel-delete.md",
+          ".claude/requirements/requirements-sessions-channel-create.md",
           "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",
-          "src/app/(main)/sessions/[id]/actions.ts"
+          "src/app/(main)/sessions/[id]/actions.ts",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts"
         ],
         "executions": [
           {
@@ -531,7 +533,7 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "削除中でも、参加者と部外者には false を、匿名には失敗を返し、削除中であることを知らせない。",
+        "expectation": "削除中でも、参加者と部外者には none を、匿名には失敗を返し、削除中であることを知らせない。",
         "basis": [
           ".claude/requirements/requirements-sessions-channel-delete.md",
           "src/app/(main)/sessions/[id]/__tests__/sessionChannelDeletion.integration.test.ts",

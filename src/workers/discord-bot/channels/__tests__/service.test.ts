@@ -2,6 +2,7 @@ import { ChannelType } from 'discord-api-types/v10';
 import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { log } from '../../__tests__/recordedLogger';
 import {
   createGuildChannel,
   DiscordApiError,
@@ -16,13 +17,11 @@ import {
   fetchCreationSession,
   fetchDiscordIds,
   fetchRequester,
-  fetchSetupGuildIds,
-  fetchUserDiscordId,
   recordCategory,
   recordCategoryName,
   releaseCreationLock,
 } from '../repository';
-import { createSessionChannels, listManageableGuilds } from '../service';
+import { createSessionChannels, findMissingMembers } from '../service';
 import { grantsOf, slotsOf } from './storedChannel';
 
 import { err, ok } from '@/types/result';
@@ -32,6 +31,10 @@ import type { DiscordBotEnv } from '../../env';
 import type { CreationSessionRow } from '../repository';
 import type { CreateSessionChannelsInput } from '../types';
 
+vi.mock('@/lib/logger', async () => {
+  const { recordedLogger } = await import('../../__tests__/recordedLogger');
+  return recordedLogger;
+});
 vi.mock('../repository', () => ({
   acquireCreationLock: vi.fn(),
   completeCreation: vi.fn(),
@@ -39,8 +42,6 @@ vi.mock('../repository', () => ({
   fetchConfirmedMembers: vi.fn(),
   fetchDiscordIds: vi.fn(),
   fetchRequester: vi.fn(),
-  fetchSetupGuildIds: vi.fn(),
-  fetchUserDiscordId: vi.fn(),
   recordCategory: vi.fn(),
   recordCategoryName: vi.fn(),
   releaseCreationLock: vi.fn(),
@@ -56,7 +57,10 @@ vi.mock('../../discordApi', async (importOriginal) => ({
   listGuildChannels: vi.fn(),
 }));
 
-const env = { DISCORD_APPLICATION_ID: '200000000000000001' } as DiscordBotEnv;
+const env = {
+  DISCORD_APPLICATION_ID: '200000000000000001',
+  DISCORD_BOT_TOKEN: 'secret-bot-token',
+} as DiscordBotEnv;
 const SESSION = '01J00000000000000000000001';
 const GM = '01J00000000000000000000002';
 const PL = '01J00000000000000000000003';
@@ -600,28 +604,117 @@ describe('createSessionChannels', () => {
   });
 });
 
-describe('listManageableGuilds', () => {
-  it('チャンネル管理権限のあるサーバーだけを返し、確認に失敗したサーバーは除く', async () => {
-    vi.mocked(fetchUserDiscordId).mockResolvedValue(ok('300000000000000002'));
-    vi.mocked(fetchSetupGuildIds).mockResolvedValue(
-      ok(['100000000000000001', '100000000000000002', '100000000000000003']),
+describe('findMissingMembers', () => {
+  const discordIdOf = (index: number) => `3000000000000001${10 + index}`;
+  /** GM と、連携済みのプレイヤーの行 */
+  const joinPlayers = (count: number, unlinked: string[] = []) => {
+    const players = Array.from({ length: count }, (_, index) => ({
+      user_id: `01J000000000000000000001${String(index).padStart(2, '0')}`,
+      discord_account_id: discordIdOf(index),
+      nickname: `PL${index}`,
+    }));
+    vi.mocked(fetchDiscordIds).mockResolvedValue(
+      ok([
+        {
+          user_id: GM,
+          discord_account_id: '300000000000000002',
+          nickname: '灯台守',
+        },
+        ...players,
+        ...unlinked.map((nickname, index) => ({
+          user_id: `01J000000000000000000002${String(index).padStart(2, '0')}`,
+          discord_account_id: null,
+          nickname,
+        })),
+      ]),
     );
-    vi.mocked(fetchGuildAccess)
-      .mockResolvedValueOnce(ok({ guildName: 'A', canManageChannels: true }))
-      .mockResolvedValueOnce(ok({ guildName: 'B', canManageChannels: false }))
-      .mockResolvedValueOnce(err(new Error('timeout')));
-    const result = await listManageableGuilds(env, GM);
-    expect(result).toEqual(
-      ok([{ guildId: '100000000000000001', guildName: 'A' }]),
+    vi.mocked(fetchConfirmedMembers).mockResolvedValue(
+      ok(
+        players.map(({ user_id }) => ({
+          user_id,
+          participant_type: 'PLAYER',
+          approved_at: '2026-12-01T00:00:00Z',
+          created_at: '2026-12-01T00:00:00Z',
+          session_player_slots: null,
+        })),
+      ),
+    );
+  };
+
+  it('サーバーにいない人と Discord 未連携の人を分けて返し、作成中の記録を取らない', async () => {
+    joinPlayers(2, ['しおり']);
+    vi.mocked(fetchGuildMemberIds).mockResolvedValue(
+      ok(new Set([discordIdOf(1)])),
+    );
+    expect(await findMissingMembers(env, request(), 0)).toEqual(
+      ok({ notInGuild: ['PL0'], notLinked: ['しおり'], nextOffset: null }),
+    );
+    expect(acquireCreationLock).not.toHaveBeenCalled();
+    expect(createGuildChannel).not.toHaveBeenCalled();
+  });
+
+  it('36人を超える分は、続きの位置を返して次の呼び出しで確かめ、未連携の人は繰り返さない', async () => {
+    joinPlayers(37, ['しおり']);
+    vi.mocked(fetchGuildMemberIds).mockResolvedValue(ok(new Set()));
+    const first = await findMissingMembers(env, request(), 0);
+    expect(first.success && first.data.notInGuild).toHaveLength(36);
+    expect(first).toMatchObject({
+      data: { notLinked: ['しおり'], nextOffset: 36 },
+    });
+    expect(await findMissingMembers(env, request(), 36)).toEqual(
+      ok({ notInGuild: ['PL36'], notLinked: [], nextOffset: null }),
     );
   });
 
-  it('Discord 未連携なら案内を返す', async () => {
-    vi.mocked(fetchSetupGuildIds).mockResolvedValue(ok([]));
-    vi.mocked(fetchUserDiscordId).mockResolvedValue(ok(null));
-    const result = await listManageableGuilds(env, GM);
-    expect(result).toEqual(
-      err(expect.objectContaining({ code: 'DISCORD_NOT_LINKED' })),
-    );
+  it('主催者でない人・権限の無い人・形の違う入力には、参加者の名前を返さない', async () => {
+    joinPlayers(1);
+    vi.mocked(fetchGuildMemberIds).mockResolvedValue(ok(new Set()));
+    expect(
+      await findMissingMembers(env, request({ appUserId: STRANGER }), 0),
+    ).toMatchObject({ success: false, error: { code: 'FORBIDDEN' } });
+    expect(await findMissingMembers(env, request(), -1)).toMatchObject({
+      success: false,
+      error: { code: 'INVALID_INPUT' },
+    });
+    vi.mocked(fetchGuildAccess).mockResolvedValue(ok(null));
+    expect(await findMissingMembers(env, request(), 0)).toMatchObject({
+      success: false,
+      error: { code: 'FORBIDDEN' },
+    });
+    expect(fetchGuildMemberIds).not.toHaveBeenCalled();
   });
+
+  it('参加を確かめられなければ、入れない人がいないことにせず失敗を返す', async () => {
+    joinPlayers(1);
+    vi.mocked(fetchGuildMemberIds).mockResolvedValue(
+      err(new DiscordApiError(503, 'x')),
+    );
+    expect(await findMissingMembers(env, request(), 0)).toMatchObject({
+      success: false,
+      error: { code: 'UNAVAILABLE' },
+    });
+  });
+
+  it(
+    '確かめられなかった理由とセッションを記録し、Bot のトークンは残さない',
+    { meta: { commonEvidence: ['bot-missing-members-log'] } },
+    async () => {
+      log.mockClear();
+      joinPlayers(1);
+      const unavailable = err(new DiscordApiError(503, 'x'));
+      vi.mocked(fetchGuildMemberIds).mockResolvedValue(unavailable);
+      await findMissingMembers(env, request(), 0);
+      vi.mocked(fetchGuildAccess).mockResolvedValue(unavailable);
+      await findMissingMembers(env, request(), 0);
+      vi.mocked(fetchConfirmedMembers).mockResolvedValue(unavailable);
+      await findMissingMembers(env, request(), 0);
+      const lines = log.mock.calls.map(String);
+      expect(lines).toHaveLength(3);
+      for (const line of lines) {
+        expect(line).toContain(SESSION);
+        expect(line).toContain('503');
+        expect(line).not.toContain(env.DISCORD_BOT_TOKEN);
+      }
+    },
+  );
 });

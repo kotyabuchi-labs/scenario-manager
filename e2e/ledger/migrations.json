@@ -5380,6 +5380,41 @@
       "base": "aa6bc281763cb5e02ca4ac63f1446bd717c71a05",
       "policy": [
         {
+          "deltaId": "99760bd97e169a63fa0993b613cc7c37bd59678207722cfbae7edbf924cd95d3",
+          "reason": "アプリからの作成では頼んだ画面が先に閉じられるので、返事を待つ相手が切れても作り終えることと、打ち切られた分が片付くことを期待に足した。元の約束は変えていない",
+          "reference": ".claude/requirements/requirements-sessions-channel-create.md"
+        },
+        {
+          "deltaId": "7899776acd2b3411ba2833541b89a6fac53d2c7f0e26158f3ba6e850dc28f6f1",
+          "reason": "削除中かを返す Action を、作成と削除の進み具合を返す getChannelProgressAction に置き換えた。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-channel-deletion.json#session-channel-deletion-denied"
+        },
+        {
+          "deltaId": "8c49fd16889cdc72a8928ef9c71b4b885735ca2e2c5b22cc1244afbff0cb25ad",
+          "reason": "削除中かを返す Action を、作成と削除の進み具合を返す getChannelProgressAction に置き換えた。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-channel-deletion.json#session-channel-deletion-request"
+        },
+        {
+          "deltaId": "d838629e8d91a991d6f275c52b0157f6071c5155f2d01e19e7826cc620e2005a",
+          "reason": "削除中かを返す Action を、作成と削除の進み具合を返す getChannelProgressAction に置き換えた。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/contracts/session-channel-deletion.json"
+        },
+        {
+          "deltaId": "b82ce60a5b264d4f3d46742498e12c230ff1fbe6f4c5c4d9552488fed055a788",
+          "reason": "チャンネルを作成中かと、Discord で開くチャンネルも返すようになったので、その約束を期待に足した。元の約束は変えていない",
+          "reference": "supabase/migrations/20270102110000_return_session_channel_progress.sql"
+        },
+        {
+          "deltaId": "1d68f62a3a667f09c7c0916f17d1932f45417e3564940d6a337f3a3109978020",
+          "reason": "アプリからチャンネルを作れるようになり、削除のあとに作り直し方を書かなくした。約束は done.create-again に置き換え、テストも付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-channel-delete.md"
+        }
+      ]
+    },
+    {
+      "base": "496fadde32d79f302a18a8b7ce493d437f2b5536",
+      "policy": [
+        {
           "deltaId": "2559026280f06536336c56e8e1e552274b81307905961c35678c191872091873",
           "reason": "退会した人に DM とプッシュ通知が届かず、チャンネルを見る権限が外れることの確かめを足した。前からあった期待は変えていない",
           "reference": ".claude/requirements/requirements-settings-withdrawal.md の settings.withdrawal.rule.discord-stops"

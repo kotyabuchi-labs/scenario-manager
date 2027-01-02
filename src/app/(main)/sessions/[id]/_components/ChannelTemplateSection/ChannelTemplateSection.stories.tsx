@@ -1,18 +1,25 @@
 import { fn, mocked, screen } from 'storybook/test';
 
+import { CreationFlowPreview } from '../../../../../../../.storybook/components/CreationFlowPreview';
 import { DeletionFlowPreview } from '../../../../../../../.storybook/components/DeletionFlowPreview';
 import { RetryRecovers } from '../../../../../../../.storybook/components/RetryRecovers';
 import { waitForMockAction } from '../../../../../../../.storybook/mocks/actionDelay';
 import {
+  mockChannelGuilds,
   mockCreatedTemplate,
+  mockCreatingTemplate,
   mockSelectableTemplate,
   mockUnlinkedParticipants,
 } from '../../__mocks__/channelTemplateMocks';
 import {
+  createSessionChannelsAction,
+  findMissingMembersAction,
+  getChannelProgressAction,
   requestChannelDeletionAction,
   updateSessionChannelTemplateAction,
 } from '../../actions';
 import {
+  BOT_PERMISSIONS_SHORT_MESSAGE,
   CHANNEL_TEMPLATE_FAILED_MESSAGE,
   CHANNELS_NOT_DELETED_MESSAGE,
 } from '../../messages';
@@ -21,7 +28,7 @@ import { ChannelTemplateSection } from './ChannelTemplateSection';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
-import { err } from '@/types/result';
+import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -34,6 +41,7 @@ const meta = {
     sessionName: '深海の図書館',
     isDeleted: false,
     onDeletionRequested: fn(),
+    onCreationStarted: fn(),
     template: mockSelectableTemplate,
   },
   decorators: [
@@ -97,6 +105,55 @@ export const CreatedUnlinked: Story = {
       ...mockCreatedTemplate,
       unlinkedParticipants: mockUnlinkedParticipants.slice(0, 1),
     },
+  },
+};
+
+export const Creating: Story = {
+  name: '作成中',
+  args: { template: mockCreatingTemplate },
+  beforeEach: () => {
+    mocked(getChannelProgressAction).mockResolvedValue(ok('creating'));
+  },
+};
+
+export const CreatingMobile: Story = {
+  ...Creating,
+  name: '作成中（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+/** 作成先を選んでから、作り終わって「作成済み」に変わるまで。 */
+export const CreationFlow: Story = {
+  name: '作成の流れ',
+  render: (args) => <CreationFlowPreview {...args} />,
+};
+
+/** サーバーに参加していない人と、Discord を連携していない人がいる。 */
+export const CreationFlowWithMissing: Story = {
+  ...CreationFlow,
+  name: '作成の流れ（入れない人がいる）',
+  beforeEach: () => {
+    mocked(findMissingMembersAction).mockImplementation(async () => {
+      await waitForMockAction();
+      return ok({ notInGuild: ['ミナト', 'しおり'], notLinked: ['灯台守'] });
+    });
+  },
+};
+
+/** 作成中に閉じると、あとから失敗を節の中で知らせる。 */
+export const CreationRejected: Story = {
+  name: '作成がBotの権限で失敗する',
+  beforeEach: () => {
+    mocked(createSessionChannelsAction).mockImplementation(async () => {
+      await waitForMockAction();
+      return err({
+        message: BOT_PERMISSIONS_SHORT_MESSAGE,
+        botPermissions: {
+          missing: ['ロールの管理', '接続'],
+          botInvite: mockChannelGuilds.botInvite,
+        },
+      });
+    });
   },
 };
 

@@ -11719,6 +11719,125 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "Botの権限が足りないと作成できず、追加のリンクにキーボードで届き、戻ると確かめ直す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"Botの権限が足りないと作成できず、追加のリンクにキーボードで届き、戻ると確かめ直す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "82dc3e1cf7167d5f5fe31129caef1650e7e784ad8712728b756a0858c15c7049",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-permissions",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "サーバーを選んでキーボードで作成すると、終わるまで選び直せず、終わると作成済みになる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"サーバーを選んでキーボードで作成すると、終わるまで選び直せず、終わると作成済みになる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ba47a1d4b94e7b5b8c21fc4ca5be71b1e7c9765dbd6fd45c5edb7cb0d8b55e1d",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-create-submit",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "作ったチャンネルへのリンクにキーボードで届き、Discord を新しいタブで開く"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"作ったチャンネルへのリンクにキーボードで届き、Discord を新しいタブで開く\"],0]",
+      "profile": "storybook",
+      "fingerprint": "cf54762bcd52ef189e9fd9d3f6d408756d73325146738ce4a062d2f57607d826",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-open",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "作成中に閉じると「作成中」の札に変わり、Botの権限で失敗すると、節の中の追加のリンクにキーボードで届く"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"作成中に閉じると「作成中」の札に変わり、Botの権限で失敗すると、節の中の追加のリンクにキーボードで届く\"],0]",
+      "profile": "storybook",
+      "fingerprint": "8db2b81afc600e456ae76c9020c50b913fac07ce24e2f53d785b688c4706269b",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-rejected",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "作成先が無いときと取得できないときに、次の操作へキーボードで進める"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"作成先が無いときと取得できないときに、次の操作へキーボードで進める\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2c1717d811156f061547b9d9fb6d48fd1bfd7057e87180b93ba5f10200bff259",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-guilds-empty",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "作成先のサーバーをキーボードだけで選べ、閉じると開いたボタンに戻る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"作成先のサーバーをキーボードだけで選べ、閉じると開いたボタンに戻る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "0b6fa0e21cf59ad1067ee159914793892ee25e55a26f4d4fcdffc1c3619a2617",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-guilds",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "入れない人がいると作る前に名前を出し、キーボードで戻ることも、そのまま作成することもできる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"入れない人がいると作る前に名前を出し、キーボードで戻ることも、そのまま作成することもできる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "fe25f3175583d99ae80161c19b12b80c19eda9a82a66565b6edcd27044273379",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-missing",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/session-channel-delete.spec.ts",
       "titlePath": [
         "チャンネルの削除を確認からキーボードだけで行え、失敗も完了も読み上げられる"
@@ -11729,7 +11848,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-delete.spec.ts\",[\"チャンネルの削除を確認からキーボードだけで行え、失敗も完了も読み上げられる\"],0]",
       "profile": "storybook",
-      "fingerprint": "ed1f3430b373ced76a734f9c71304798e7981900fc9a143d59105a88782b02a7",
+      "fingerprint": "48599e1379afe1d957acbc78bae19d0173d7997cc9beab961b048acd346c864f",
       "serialGroup": null,
       "caseId": "storybook-session-channel-delete",
       "variant": "manager-1920",

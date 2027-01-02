@@ -11,11 +11,35 @@ const WRITE_ALLOW =
   PermissionFlagsBits.ReadMessageHistory |
   PermissionFlagsBits.Connect |
   PermissionFlagsBits.Speak;
-/** Bot は後から名前・権限を変えたり削除したりするため管理権限も付ける */
-export const BOT_ALLOW =
-  WRITE_ALLOW |
-  PermissionFlagsBits.ManageChannels |
-  PermissionFlagsBits.ManageRoles;
+/**
+ * Bot は後から名前を変えたり削除したりするため、チャンネルの管理も付ける。
+ * 「ロールの管理」は管理者しか上書きに入れられないので、サーバー全体の権限に任せる
+ */
+export const BOT_ALLOW = WRITE_ALLOW | PermissionFlagsBits.ManageChannels;
+
+/**
+ * Bot がサーバー全体で持つ必要のある権限と、Discord の画面での名前。
+ * Discord は、Bot 自身が持つ権限しか、上書きで許可・拒否させない
+ */
+export const REQUIRED_BOT_PERMISSIONS = [
+  { bit: PermissionFlagsBits.ViewChannel, name: 'チャンネルを見る' },
+  { bit: PermissionFlagsBits.SendMessages, name: 'メッセージを送信' },
+  {
+    bit: PermissionFlagsBits.SendMessagesInThreads,
+    name: 'スレッドでメッセージを送信',
+  },
+  { bit: PermissionFlagsBits.CreatePublicThreads, name: '公開スレッドの作成' },
+  {
+    bit: PermissionFlagsBits.CreatePrivateThreads,
+    name: '非公開スレッドの作成',
+  },
+  { bit: PermissionFlagsBits.ReadMessageHistory, name: 'メッセージ履歴を読む' },
+  { bit: PermissionFlagsBits.Connect, name: '接続' },
+  { bit: PermissionFlagsBits.Speak, name: '発言' },
+  { bit: PermissionFlagsBits.Stream, name: '動画' },
+  { bit: PermissionFlagsBits.ManageChannels, name: 'チャンネルの管理' },
+  { bit: PermissionFlagsBits.ManageRoles, name: 'ロールの管理' },
+] as const;
 
 type Permissions = { allow: bigint; deny: bigint };
 

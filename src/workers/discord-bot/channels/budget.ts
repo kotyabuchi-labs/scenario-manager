@@ -22,7 +22,10 @@ export const MAX_CREATION_REQUESTS =
   SUBREQUEST_LIMIT - CREATION_PREPARATION_REQUESTS - 5;
 /** 作成の処理で参加を確かめる人数の上限。チャンネルが少ないときに、失敗したその場で片付ける回数を残す */
 export const MAX_CHECKS_ON_CREATION = 16;
-/** 作らずに確認を返す処理で、参加を確かめる人数の上限。準備のほかに、作成中の記録の解放（1回やり直す）で2回使う */
+/**
+ * 作らずに確認を返す処理で、参加を確かめる人数の上限。準備のほかに、作成中の記録の解放（1回やり直す）で2回使う。
+ * 記録を取らないアプリからの確認は2回余るが、同じ人数にそろえる
+ */
 export const MAX_CONFIRMATION_CHECKS =
   SUBREQUEST_LIMIT - CREATION_PREPARATION_REQUESTS - 2;
 

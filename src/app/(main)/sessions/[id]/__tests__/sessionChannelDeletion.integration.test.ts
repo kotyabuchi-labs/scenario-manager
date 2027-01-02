@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import {
-  isDeletingChannelsAction,
+  getChannelProgressAction,
   requestChannelDeletionAction,
 } from '../actions';
 import { loadSessionDetailView } from '../viewModel';
@@ -51,8 +51,8 @@ const deletionTools = (fixture: ScenarioSearchIntegrationFixture) => {
     request: (actor: Actor) =>
       as(actor, () => requestChannelDeletionAction(sessionId)),
     /** 画面が、終わったかを確かめるときに読むもの */
-    isDeleting: (actor: Actor) =>
-      as(actor, () => isDeletingChannelsAction(sessionId)),
+    progressFor: (actor: Actor) =>
+      as(actor, () => getChannelProgressAction(sessionId)),
     /** 画面を開いたときに出るもの */
     openedBy: async (actor: Actor) => {
       const view = await as(actor, () => loadSessionDetailView(sessionId));
@@ -121,7 +121,7 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
             admin,
             sessionId,
             request,
-            isDeleting,
+            progressFor,
             openedBy,
             record,
             shownTo,
@@ -138,7 +138,7 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
                 is_deletion_failed: true,
               });
 
-              expect(await isDeleting(variant)).toEqual(ok(false));
+              expect(await progressFor(variant)).toEqual(ok('created'));
               expect(await request(variant)).toEqual(DONE);
               const requested = await record();
               // 前にあきらめた印だけが消え、消すチャンネルの記録は変わらない
@@ -154,7 +154,7 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
                 is_deletion_failed: false,
               });
               // 開き直しても、削除中のまま出る
-              expect(await isDeleting(variant)).toEqual(ok(true));
+              expect(await progressFor(variant)).toEqual(ok('deleting'));
               expect(await openedBy(variant)).toMatchObject({
                 status: 'created',
                 channelCount: 2,
@@ -180,7 +180,7 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
           );
           completeIntegrationCheck(
             evidence,
-            DETAIL_ACTIONS.isDeletingChannels,
+            DETAIL_ACTIONS.channelProgress,
             'response',
           );
         });
@@ -208,7 +208,7 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
             request,
             requestDirectly,
             requestAsBot,
-            isDeleting,
+            progressFor,
             record,
           } = deletionTools(fixture);
           await withCreatedChannels(
@@ -263,11 +263,11 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
 
               // 削除中であることも、主催者でない人には知らせない
               await requestAsBot('keeper-only', CATEGORY);
-              expect(await isDeleting('keeper-only')).toEqual(ok(true));
-              expect(await isDeleting(variant)).toEqual(
+              expect(await progressFor('keeper-only')).toEqual(ok('deleting'));
+              expect(await progressFor(variant)).toEqual(
                 variant === 'anonymous'
                   ? expect.objectContaining({ success: false })
-                  : ok(false),
+                  : ok('none'),
               );
             },
             RECORD,
@@ -280,7 +280,7 @@ describe.sequential('セッションのチャンネルの削除の依頼', () =>
           );
           completeIntegrationCheck(
             evidence,
-            DETAIL_ACTIONS.isDeletingChannels,
+            DETAIL_ACTIONS.channelProgress,
             'authorization',
           );
           completeIntegrationCheck(evidence, REQUEST, 'rls');

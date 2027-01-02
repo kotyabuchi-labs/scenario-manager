@@ -32133,29 +32133,6 @@
     },
     {
       "category": "unresolved-binding",
-      "surfaceId": "surface:7870c2bff72f4970f8794214367c534a692759d2c1a8383fd5e2f9a8b05f5944",
-      "entry": {
-        "kind": "product",
-        "id": "page:src/app/page.tsx"
-      },
-      "mountSiteIds": [
-        "surface-site:ceefac4750c37e1ee15c0209db9b02bf0b826750d17c067e023418067449d3da",
-        "surface-site:968b055bed9a0434266dec36ddf35803b7e78e1a6efd623c6f5a00d6c10e892e",
-        "surface-site:53648009ef7b68a70d2c4579a219a48524aa5e6b5380cb6beb30780523771766",
-        "surface-site:23f8815bb26093be6e0d043021826e39fa4de63492c6d73953d8824d73130917",
-        "surface-site:1207c652adf23910801e7de2829d660ad4dd7d6c28290fb949b990a958e4e8f7",
-        "surface-site:72b13c28fec288c985cfdb5db80cc60bb204071429237079fdc13e5ebae8e478"
-      ],
-      "code": "SURFACE_CALLBACK_NAVIGATION_UNKNOWN",
-      "anchor": {
-        "ownerId": "function:src/app/_components/landing/LandingFooter.tsx#LandingFooter",
-        "syntaxHash": "73a479be699724eda980b2c3fcee6084c976774aef576bef86a080c05d7ebba8",
-        "occurrence": 0
-      },
-      "bindingDigest": "f8fd816130374655cad02c6692ce894587d4eff2d0f63c164dd143d70fd1a039"
-    },
-    {
-      "category": "unresolved-binding",
       "surfaceId": "surface:67a807f365147850f3a8ffa2a76229324c031bd01e7cb1d3b214822e1b0cd225",
       "entry": {
         "kind": "product",

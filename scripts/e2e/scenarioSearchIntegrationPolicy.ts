@@ -327,6 +327,7 @@ export const SCENARIO_SEARCH_CASES: Readonly<
   'session-channel-template-own-only': { 'keeper-only': 'keeper-only' },
   'session-channel-template-read': { 'keeper-only': 'keeper-only' },
   'session-channel-template-deleted': { 'creator-only': 'creator-only' },
+  'session-channel-template-progress': { 'creator-only': 'creator-only' },
   'session-channel-template-created': { 'creator-only': 'creator-only' },
   'session-channel-template-create': { 'creator-only': 'creator-only' },
   'session-channel-template-count': { 'creator-only': 'creator-only' },

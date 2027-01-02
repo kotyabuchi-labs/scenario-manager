@@ -72,7 +72,7 @@ Discord Bot がセッション用に作るチャンネルの構成は、いま3�
 
 - テンプレートからチャンネルを作る操作、作ったチャンネルの権限の付け方（[requirements-discord-channels.md](requirements-discord-channels.md)）
 - PL の PC 番号の割り当て（[requirements-sessions-pc-numbers.md](requirements-sessions-pc-numbers.md)）
-- アプリからチャンネルを作るボタン（Issue #37）
+- アプリからチャンネルを作ること（[requirements-sessions-channel-create.md](requirements-sessions-channel-create.md)）
 - テンプレートをほかの利用者と共有すること、作成済みのチャンネルにテンプレートを当て直すこと
 
 ## 4. 利用者の流れ

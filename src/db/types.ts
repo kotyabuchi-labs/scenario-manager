@@ -1713,10 +1713,13 @@ export type Database = {
         Args: { p_session_id: string };
         Returns: {
           channel_count: number;
+          created_guild_id: string;
           created_template_name: string;
           is_created: boolean;
+          is_creating: boolean;
           is_deleting: boolean;
           is_deletion_failed: boolean;
+          open_channel_id: string;
           owner_name: string;
           template: string;
           template_name: string;

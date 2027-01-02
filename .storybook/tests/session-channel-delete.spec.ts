@@ -30,6 +30,8 @@ test(
 
     await page.goto(openStory('deletion-request-failed'));
     await expect(opener).toBeVisible({ timeout: 30_000 });
+    // 先に「Discordで開く」に届く
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await expect(opener).toBeFocused();
     await page.keyboard.press('Enter');
@@ -68,6 +70,8 @@ test(
 
     await page.goto(openStory('deletion-flow'));
     await expect(opener).toBeVisible({ timeout: 30_000 });
+    // 先に「Discordで開く」に届く
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
     await expect(input).toBeFocused();
@@ -85,7 +89,7 @@ test(
       section.getByRole('heading', { name: 'Discordのチャンネル' }),
     ).toBeFocused();
     await expect(section.getByRole('status')).toHaveText(
-      'チャンネルを削除しました。Discord で /channels を実行すると作り直せます。',
+      'チャンネルを削除しました。',
     );
     await expect(
       section.getByRole('combobox', { name: 'チャンネル構成' }),

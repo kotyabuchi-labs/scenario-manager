@@ -29,9 +29,9 @@ export const UnlinkedParticipants = ({
           />
           Discord未連携でチャンネルに入れない参加者
         </span>
-        <ul aria-labelledby={labelId} className={styles.unlinked_list}>
+        <ul aria-labelledby={labelId} className={styles.personList}>
           {participants.map(({ userId, name, image }) => (
-            <li key={userId} className={styles.unlinked_person}>
+            <li key={userId} className={styles.personList_person}>
               <Avatar
                 {...(isNil(image) ? {} : { src: image })}
                 aria-hidden="true"
@@ -39,7 +39,7 @@ export const UnlinkedParticipants = ({
                 tone="neutral"
                 initial={Array.from(name)[0] ?? ''}
               />
-              <span className={styles.unlinked_name}>{name}</span>
+              <span className={styles.personList_name}>{name}</span>
             </li>
           ))}
         </ul>

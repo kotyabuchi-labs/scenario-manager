@@ -74,6 +74,12 @@ const isQuerySuffix = (type: ts.Type) => {
   });
 };
 
+/** 行き先のホストまで決まっている、外のサイトの URL。 */
+export const isExternalUrl = (value: string) => {
+  const [, host] = /^https?:\/\/([^/?#]+)[/?#]/iu.exec(value) ?? [];
+  return !isNil(host) && !host.includes(DYNAMIC_ROUTE_SEGMENT);
+};
+
 const pathname = (value: string) => {
   const path = value.split('?')[0] ?? '';
   return path.startsWith('/') &&
@@ -89,6 +95,9 @@ const pathname = (value: string) => {
     ? path
     : undefined;
 };
+
+const destination = (value: string) =>
+  isExternalUrl(value) ? value : pathname(value);
 
 /** 同一プロジェクトの変更されない href 関数を呼出ごとに評価する。 */
 export const createHrefFunctionReader = (
@@ -319,7 +328,7 @@ export const createHrefFunctionReader = (
               : callPaths(returned, depth + 1);
           if (isNil(values)) return undefined;
           for (const value of values) {
-            const path = pathname(value);
+            const path = destination(value);
             if (isNil(path)) return undefined;
             paths.add(path);
           }
@@ -333,7 +342,7 @@ export const createHrefFunctionReader = (
 
     const paths = callPaths({ expression: input }, 1);
     if (isNil(paths)) return undefined;
-    const result = paths.map(pathname);
+    const result = paths.map(destination);
     return result.every((path): path is string => !isNil(path))
       ? [...new Set(result)]
       : undefined;
