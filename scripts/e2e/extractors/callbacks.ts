@@ -20,7 +20,7 @@ import {
 } from './callbackTruth';
 import { unwrapExpression } from './dependencyProvenance';
 import { createFactoryReturnMember } from './factoryReturnMember';
-import { createHrefFunctionReader } from './hrefFunctions';
+import { createHrefFunctionReader, isExternalUrl } from './hrefFunctions';
 import {
   createLocalParameterCallers,
   readObjectLiteralMember,
@@ -391,12 +391,13 @@ export const resolveSurfaceCallbacks = ({
       while (ts.isParenthesizedExpression(value)) value = value.expression;
       syntax(trace, value);
       if (ts.isStringLiteralLike(value)) {
-        const path = value.text;
-        if (externalHref.test(path)) {
+        if (externalHref.test(value.text)) {
           trace.external = true;
           return;
         }
-        if (path.startsWith('/') && !/[?#[\]\\]/u.test(path)) {
+        // ページの中の位置（#）は、移る先のページを変えない
+        const path = value.text.replace(/#.*$/u, '');
+        if (path.startsWith('/') && !/[?[\]\\]/u.test(path)) {
           const matched = routes.get(path);
           const id = matched?.length === 1 ? matched[0] : undefined;
           if (!isNil(id)) {
@@ -436,6 +437,10 @@ export const resolveSurfaceCallbacks = ({
         return expression;
       };
       const paths = hrefPaths(value, resolveArgument);
+      if (paths?.every(isExternalUrl)) {
+        trace.external = true;
+        return;
+      }
       const targets = isNil(paths) ? undefined : matchHrefRoutes(paths, nodes);
       if (!isNil(targets) && targets.length > 0) {
         for (const target of targets) {

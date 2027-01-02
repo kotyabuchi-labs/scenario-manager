@@ -8,7 +8,7 @@ import {
   ChannelTemplateSection,
   isDeletionFinished,
 } from '../../src/app/(main)/sessions/[id]/_components/ChannelTemplateSection';
-import { isDeletingChannelsAction } from '../../src/app/(main)/sessions/[id]/actions';
+import { getChannelProgressAction } from '../../src/app/(main)/sessions/[id]/actions';
 import { waitForMockAction } from '../mocks/actionDelay';
 
 import { ok } from '@/types/result';
@@ -24,9 +24,9 @@ export const DeletionFlowPreview = (
 
   const handleRequested = () => {
     if (template?.status !== 'created') return;
-    mocked(isDeletingChannelsAction).mockImplementation(async () => {
+    mocked(getChannelProgressAction).mockImplementation(async () => {
       await waitForMockAction();
-      return ok(false);
+      return ok('none');
     });
     setTemplate({ ...template, isDeleting: true });
   };

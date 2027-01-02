@@ -249,6 +249,42 @@
         "satisfies": ["sessions.channel-template.rule.template-deleted"]
       },
       {
+        "caseId": "session-channel-template-progress",
+        "title": "作成中であることと、作ったチャンネルを開く先を、主催者にだけ返す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#getChannelProgressAction",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:get_session_channel_template",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": []
+      },
+      {
         "caseId": "session-channel-template-created",
         "title": "チャンネルを作成済みのセッションでは、構成を変えられず、作成に使ったテンプレートの名前が返る",
         "status": "implemented",

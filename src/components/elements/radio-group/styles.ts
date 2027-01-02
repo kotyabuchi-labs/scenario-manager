@@ -218,6 +218,15 @@ export const radioGroup_item = cva({
           borderColor: 'primary.text',
           _hover: { bg: 'bg.cardHover' },
         },
+        // 選べない理由を書いた説明は、薄くしない
+        _disabled: {
+          // biome-ignore lint/plugin: 説明を完全に見せる。薄くするのは名前と装飾だけ
+          opacity: '[1]',
+          _hover: { bg: 'bg.sunken' },
+          '& > [aria-hidden=true], & > [data-part=item-text]': {
+            opacity: 'disabled',
+          },
+        },
       },
     },
     orientation: {
@@ -227,6 +236,10 @@ export const radioGroup_item = cva({
     size: {
       sm: {},
       md: {},
+    },
+    hasInitial: {
+      true: {},
+      false: {},
     },
   },
   compoundVariants: [
@@ -254,6 +267,25 @@ export const radioGroup_item = cva({
         justifyContent: 'center',
         gap: '0.5',
         py: '2.5',
+      },
+    },
+    {
+      variant: 'option',
+      orientation: 'vertical',
+      hasInitial: true,
+      css: {
+        display: 'grid',
+        gridTemplateColumns: '[auto minmax(0, 1fr)]',
+        alignItems: 'center',
+        columnGap: '3',
+        rowGap: '0.5',
+        minH: '14',
+        ps: '2.5',
+        py: '2',
+        // 頭文字は、名前と説明の2行に渡して左に置く
+        '& > [aria-hidden=true]:has(+ [data-part=item-text] + span)': {
+          gridRow: 'span 2',
+        },
       },
     },
   ],
@@ -335,3 +367,16 @@ export const radioGroup_description = css({
 export const radioGroup_count = css({ flexShrink: '0' });
 
 export const radioGroup_srOnly = css({ srOnly: true });
+
+export const radioGroup_initial = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: '0',
+  boxSize: '9',
+  borderRadius: 'xl',
+  bg: 'bg.muted',
+  fontSize: 'sm',
+  fontWeight: 'bold',
+  color: 'text.body',
+});

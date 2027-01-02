@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { isDeletingChannelsAction } from '../actions';
+import { getChannelProgressAction } from '../actions';
 import { getSessionDetail } from '../adapter';
 import { getApplications } from '../applications/adapter';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
@@ -112,12 +112,12 @@ describe('主催者・本人だけの値を読み出せないとき', () => {
   );
 
   it(
-    '削除中かを読み出せないと、終わったことにせず、原因を記録して失敗にする',
+    '作成・削除の進み具合を読み出せないと、終わったことにせず、原因を記録して失敗にする',
     { meta: { commonEvidence: ['session-channel-deletion-read-failure'] } },
     async () => {
       connectWithFailingRpc('get_session_channel_template');
 
-      expect(await isDeletingChannelsAction(SESSION_ID)).toEqual(
+      expect(await getChannelProgressAction(SESSION_ID)).toEqual(
         err(new Error('チャンネル構成を取得できませんでした')),
       );
       expect(logError).toHaveBeenCalledExactlyOnceWith(

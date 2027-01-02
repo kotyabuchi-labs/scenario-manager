@@ -23,7 +23,17 @@ const getListLink = (page: Page) =>
     exact: true,
   });
 
-const openFromMenu = (page: Page) => chooseQuickAction(page, 'フィードバック');
+/**
+ * ダイアログが開ききるのを待つ。スマホのシートは動きを止めた設定でも下からせり上がり、
+ * 途中で押すと、ずれて別の場所に当たる。高さの端数で 1 にならないことがあるので、0.99 で見る。
+ */
+const expectDialogSettled = (page: Page) =>
+  expect(getDialog(page)).toBeInViewport({ ratio: 0.99 });
+
+const openFromMenu = async (page: Page) => {
+  await chooseQuickAction(page, 'フィードバック');
+  await expectDialogSettled(page);
+};
 const getHeaderButton = (page: Page) =>
   page
     .getByRole('banner')
@@ -147,7 +157,7 @@ for (const {
           await guide
             .getByRole('button', { name: 'キャンセル', exact: true })
             .click();
-          await expect(dialog).toBeVisible();
+          await expectDialogSettled(page);
           await expect(guide).toBeHidden();
           await expect(selected).toBeHidden();
           await expectTextsKept(page);
@@ -178,6 +188,7 @@ for (const {
           await expect(
             selected.getByText('フィードバック', { exact: true }),
           ).toBeVisible();
+          await expectDialogSettled(page);
           await expectTextsKept(page);
         });
 

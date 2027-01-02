@@ -1079,6 +1079,39 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,
   },
+  'discord-channel-create-checks': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'discord-channel-create-survives': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  // アプリからのチャンネルの作成。主催者は GM
+  'session-channel-create-guilds': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'session-channel-create-created': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'session-channel-create-guild-denied': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'session-channel-create-once': {
+    operators: { 'keeper-only': 'keeper-only' },
+    ...USER_ROW_SESSION,
+  },
+  'session-channel-create-denied': {
+    operators: {
+      anonymous: 'anonymous',
+      'confirmed-player': 'confirmed-player',
+      outsider: 'outsider',
+    },
+    ...USER_ROW_SESSION,
+  },
   'discord-channel-deletion-follow-up': {
     operators: { 'keeper-only': 'keeper-only' },
     ...USER_ROW_SESSION,

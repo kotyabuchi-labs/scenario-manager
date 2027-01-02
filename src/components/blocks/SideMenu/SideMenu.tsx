@@ -7,6 +7,7 @@ import { getSideMenuItems, isNavItemActive } from './navItems';
 import * as styles from './styles';
 
 import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
+import { Mascot } from '@/components/elements/Mascot';
 import { SelectionIndicator } from '@/components/elements/selection-indicator';
 import { useAuth } from '@/context';
 import { underlineLabel } from '@/styles/interaction';
@@ -73,9 +74,7 @@ export const SideMenu = () => {
           onClick={handleHomeClick}
         >
           <span className={styles.brandTile}>
-            <svg width="28" height="28" aria-hidden="true">
-              <use href="/mascot.svg#mascot" />
-            </svg>
+            <Mascot size={28} />
           </span>
           <span className={`${styles.brandLabel} ${underlineLabel}`}>
             シナプレ管理くん

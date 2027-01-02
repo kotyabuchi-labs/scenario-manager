@@ -26,7 +26,11 @@ export const DETAIL_ACTIONS = {
   playerSlots: `${ACTIONS}#savePlayerSlotsAction`,
   channelTemplate: `${ACTIONS}#updateSessionChannelTemplateAction`,
   channelDeletion: `${ACTIONS}#requestChannelDeletionAction`,
-  isDeletingChannels: `${ACTIONS}#isDeletingChannelsAction`,
+  channelGuilds: `${ACTIONS}#listChannelGuildsAction`,
+  botPermissions: `${ACTIONS}#checkBotPermissionsAction`,
+  missingMembers: `${ACTIONS}#findMissingMembersAction`,
+  channelCreation: `${ACTIONS}#createSessionChannelsAction`,
+  channelProgress: `${ACTIONS}#getChannelProgressAction`,
 } as const;
 
 const REVIEW_ACTIONS =

@@ -14,6 +14,12 @@ import type {
   OwnChannelTemplate,
 } from '@/lib/channelTemplates/templateChoices';
 import type { RecruitmentCardSession } from '@/lib/recruitmentCard';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
+import type {
+  BotPermissionCheck,
+  GuildChoicesPage,
+  MissingMembers,
+} from '@/workers/discord-bot/channels/types';
 import type { PublicSearchPhase } from './publicSearchPhases';
 
 // 基本型
@@ -322,6 +328,25 @@ type CreatedSessionChannels = {
   isDeleting: boolean;
   /** 直前の削除が、途中で止まったか */
   isDeletionFailed: boolean;
+  /** Discord で開く、最初のテキストチャンネル。テキストチャンネルが無ければ null */
+  openChannel: { guildId: string; channelId: string } | null;
+};
+
+/** チャンネルの作成・削除が、いまどこまで進んでいるか */
+type ChannelProgress = 'none' | 'creating' | 'created' | 'deleting';
+
+/** チャンネルの作成先の候補。unlinked なら、頼んだ人が Discord を連携していない */
+type ChannelGuilds =
+  | { status: 'unlinked' }
+  | ({ status: 'linked' } & Pick<GuildChoicesPage, 'guilds' | 'botInvite'>);
+
+/** 確かめ終えた、まだチャンネルに入れない人の名前 */
+type MissingMemberNames = Omit<MissingMembers, 'nextOffset'>;
+
+/** チャンネルを作れなかった理由 */
+type ChannelCreationFailure = SaveFailure & {
+  /** 権限が足りなかったときに、確かめ直した足りない権限 */
+  botPermissions?: BotPermissionCheck;
 };
 
 /** セッションに選ばれているチャンネル構成 */
@@ -333,6 +358,8 @@ type SessionChannelTemplate = {
   ownerName: string | null;
   /** Discord を連携していない、確定した参加者 */
   unlinkedUserIds: string[];
+  /** チャンネルを作っている途中か */
+  isCreating: boolean;
   /** 作成済みのチャンネル。まだ作っていなければ null */
   created: CreatedSessionChannels | null;
 };
@@ -347,6 +374,7 @@ type SessionChannelTemplateView =
       status: 'created';
       unlinkedParticipants: UnlinkedParticipant[];
     } & CreatedSessionChannels)
+  | { status: 'creating'; templateName: string }
   | {
       status: 'selectable';
       templateId: string;
@@ -369,6 +397,10 @@ export type {
   SessionDetail,
   SessionDetailView,
   CreatedSessionChannels,
+  ChannelProgress,
+  ChannelCreationFailure,
+  ChannelGuilds,
+  MissingMemberNames,
   SessionChannelTemplate,
   SessionChannelTemplateView,
   UnlinkedParticipant,

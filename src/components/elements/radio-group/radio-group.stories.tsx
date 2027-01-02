@@ -229,3 +229,28 @@ export const OptionVertical: Story = {
     name: 'option-vertical',
   },
 };
+
+/** 名前の前に頭文字を置く。選べない項目は、理由の説明だけを薄くしない。 */
+export const OptionVerticalInitial: Story = {
+  name: 'ボタン形・頭文字つき',
+  args: {
+    items: [
+      {
+        label: '週末TRPG部',
+        value: 'weekend',
+        initial: '週',
+      },
+      {
+        label: 'シナリオ交換所',
+        value: 'exchange',
+        initial: 'シ',
+        disabled: true,
+        description: '権限なし',
+      },
+    ],
+    defaultValue: 'weekend',
+    variant: 'option',
+    orientation: 'vertical',
+    name: 'option-vertical-initial',
+  },
+};
