@@ -29,7 +29,7 @@ const { getUser, maybeSingle, createDbClient } = vi.hoisted(() => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser },
-    rpc: () => ({ select: () => ({ maybeSingle }) }),
+    rpc: () => ({ maybeSingle }),
   }),
   createDbClient,
 }));

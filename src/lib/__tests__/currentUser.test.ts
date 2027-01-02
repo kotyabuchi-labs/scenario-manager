@@ -26,7 +26,7 @@ describe('getCurrentUserId', () => {
     vi.resetAllMocks();
     createClient.mockResolvedValue({
       auth: { getUser },
-      rpc: () => ({ select: () => ({ maybeSingle }) }),
+      rpc: () => ({ maybeSingle }),
     });
     getUser.mockResolvedValue({
       data: { user: { id: 'auth-1' } },

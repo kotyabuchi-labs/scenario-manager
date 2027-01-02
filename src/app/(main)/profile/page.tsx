@@ -14,6 +14,8 @@ export const metadata = {
 export default async function ProfilePage() {
   const profile = await getOwnProfile();
 
+  // 取得の失敗の画面を出す
+  if (profile.status === 'unavailable') throw profile.error;
   if (profile.status === 'guest') {
     return (
       <LoginRequired

@@ -1,13 +1,9 @@
-import { cache } from 'react';
-import { isNil } from 'ramda';
-
 import {
   ParticipantStatuses,
   ParticipantTypes,
   SchedulePhases,
   SessionPhases,
 } from '@/db/enum';
-import { selectCurrentUser } from '@/db/helpers';
 import { getTokyoDayStart, parseTimestamp } from '@/lib/dateTime';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import {
@@ -28,36 +24,6 @@ import type {
   HomeTodo,
   UpcomingSessionsData,
 } from './interface';
-
-/**
- * ダッシュボード用ユーザー情報を取得
- * React cache() でリクエスト内メモ化し、layout.tsx との重複呼び出しを排除
- */
-export const getDashboardUser = cache(
-  async (): Promise<
-    Result<{ nickname: string; image: string | null; userId: string } | null>
-  > => {
-    try {
-      const supabase = await createDbClient();
-      const { data, error } = await selectCurrentUser(supabase)
-        .select('user_id, nickname, image')
-        .maybeSingle();
-
-      if (error) {
-        return err(new Error(error.message));
-      }
-      if (isNil(data)) return ok(null);
-
-      return ok({
-        nickname: data.nickname,
-        image: data.image,
-        userId: data.user_id,
-      });
-    } catch (e) {
-      return err(e instanceof Error ? e : new Error('Unknown error'));
-    }
-  },
-);
 
 // 確定ブロックの日付は取得後に絞り込むため、表示件数より多く候補を取る。
 const UPCOMING_SESSION_FETCH_LIMIT = 200;

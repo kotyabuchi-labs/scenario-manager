@@ -12,13 +12,11 @@ import SessionsErrorPage from '@/app/(main)/sessions/error';
 import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
-import { getCurrentUser } from '@/db/currentUser';
 import { userFacingError } from '@/lib/actionFailure';
 import { TEMPLATE_MISSING_MESSAGE } from '@/lib/channelTemplates/missingTemplate';
 import { getCurrentUserId } from '@/lib/currentUser';
+import { getOwnProfile } from '@/lib/ownProfile';
 import { err, ok } from '@/types/result';
-
-import type { UserRow } from '@/db/helpers';
 
 /** 画面から Server Action までを通す。差し替えるのは DB と利用者の確認。 */
 
@@ -29,8 +27,8 @@ const { push, refresh } = vi.hoisted(() => ({
 vi.mock('../adapter');
 vi.mock('@/app/(main)/scenarios/adapter');
 vi.mock('@/app/(main)/settings/channel-templates/adapter');
-vi.mock('@/db/currentUser');
 vi.mock('@/lib/currentUser');
+vi.mock('@/lib/ownProfile');
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -93,9 +91,10 @@ const sentTemplates = () =>
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(getCurrentUserId).mockResolvedValue(ok('user-1'));
-  vi.mocked(getCurrentUser).mockResolvedValue(
-    ok({ userId: 'user-1', userName: 'akane', nickname: 'あかね' } as UserRow),
-  );
+  vi.mocked(getOwnProfile).mockResolvedValue({
+    status: 'registered',
+    user: { userId: 'user-1', userName: 'akane', nickname: 'あかね' },
+  } as Awaited<ReturnType<typeof getOwnProfile>>);
   vi.mocked(getAllSystems).mockResolvedValue(ok([]));
   vi.mocked(getOwnChannelTemplates).mockResolvedValue(ok(templates));
   vi.mocked(createSession).mockResolvedValue(ok(undefined));

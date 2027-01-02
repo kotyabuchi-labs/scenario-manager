@@ -2,7 +2,6 @@ import { isNil } from 'ramda';
 
 import { withScenarioFavorites } from '../scenarios/adapter';
 import {
-  getDashboardUser,
   getHomeTodos,
   getNewScenarios,
   getRecentActivity,
@@ -11,11 +10,10 @@ import {
 } from './adapter';
 import { getHomeCalendarRange } from './date';
 
-import { isAuthUnavailable } from '@/lib/authError';
 import { countCalendarDays } from '@/lib/dateTime';
 import { getAppLogger } from '@/lib/logger';
+import { getOwnProfile } from '@/lib/ownProfile';
 import { formatSessionDateLong, getTokyoDate } from '@/lib/sessionSchedule';
-import { createClient } from '@/lib/supabase/server';
 import { ok } from '@/types/result';
 
 import type { UserRow } from '@/db/helpers';
@@ -51,20 +49,11 @@ export const getNextSessionView = (
 
 /** ログイン状態を解決し、同じ JST の日付でホームのデータを取得する。 */
 export const getHomeViewModel = async () => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  const profile = await getOwnProfile();
+  if (profile.status === 'unavailable') return { kind: 'unavailable' } as const;
+  if (profile.status !== 'registered') return { kind: 'guest' } as const;
 
-  if (isAuthUnavailable(error)) return { kind: 'unavailable' } as const;
-  if (!user) return { kind: 'guest' } as const;
-
-  const dbUser = await getDashboardUser();
-  if (!dbUser.success) return { kind: 'unavailable' } as const;
-  if (isNil(dbUser.data)) return { kind: 'guest' } as const;
-
-  const { userId, nickname } = dbUser.data;
+  const { userId, nickname } = profile.user;
   const today = getTokyoDate();
   const { startDate, endDateExclusive } = getHomeCalendarRange(today);
   const [todos, upcoming, scenarios, activity, calendar] = await Promise.all([
