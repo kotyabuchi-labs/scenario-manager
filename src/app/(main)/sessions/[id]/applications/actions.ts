@@ -62,7 +62,6 @@ export const approveApplicationAction = async (
       sessionId,
       applicantUserId,
       participantType,
-      userId,
     );
     if (
       !result.success &&
@@ -117,7 +116,7 @@ export const rejectApplicationAction = async (
       return err({ message: 'この操作を行う権限がありません' });
     }
 
-    const result = await rejectApplication(sessionId, applicantUserId, userId);
+    const result = await rejectApplication(sessionId, applicantUserId);
     if (
       !result.success &&
       !(
