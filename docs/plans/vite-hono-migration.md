@@ -23,15 +23,17 @@
 | API のファイル | `src/server/` に Hono の登録を置く。保存の処理は今の `actions.ts` の関数のまま使い、`'use server'` と `revalidatePath` を外す。読み取りは `viewModel.ts` を呼ぶ。今の Route Handler は、標準の `Request`・`Response` だけを使う形に直して Hono に載せる | 業務の処理を書き直さない。台帳の `action:` の ID も変わらない |
 | 画面からの呼び出し | `hono/client` で、URL を文字列で書いた形だけを使う。API を呼ぶだけの関数を間に挟まない | 型が画面まで届き、抽出器が URL から API の処理をたどれる |
 | 保存のあとの更新 | `revalidatePath` の代わりに、保存が変えるデータの取り直しを `invalidateQueries` で指定する。今の指定1つずつに、どのキーの取り直しに当たるかを PR の本文に表で書く | 漏れると古い表示が残る |
-| 共通の部品 | `src/components/`・`src/hooks/`・外枠は新旧の両方が使うので、Batch 13 までは `next/link` などの import を残し、Vite のビルドで TanStack Router の部品に差し替える。その画面だけの部品は、移すときに直接 TanStack Router へ書き換える | 両方で動く間だけの差し替え。Batch 13 で全部を書き換えて消す |
-| `next/*` を戻さない | dependency-cruiser に、`src/server/`・`src/spa/`・`*.spa.tsx`・移した画面のフォルダーから `next/*`・`@opennextjs/*` への import を止める規則を足す。理由はエラーの文に書く。移すたびに対象のフォルダーを足す | 文書で縛ると漏れる |
+| 画面の移動の書き方 | Batch 13 までは、移した画面も `next/link`・`next/navigation` の import を残し、Vite のビルドで TanStack Router の部品に差し替える。`@tanstack/react-router` を import してよいのは `src/spa/` だけにし、lint で止める。Batch 13 で全部をまとめて書き換え、差し替えを消す | 共通の部品は新旧の両方が使う。画面だけ先に書き換えると、台帳の抽出器・テスト・Story が2通りの `Link` を扱うことになる。抽出器は知らない `Link` の操作を黙って落とすので、混ざらないようにする |
+| `next/*` を戻さない | dependency-cruiser に、`src/server/` から `next/*`・`@opennextjs/*` への import を止める規則を足す。画面の側は、`next/link`・`next/navigation`・`next/image` だけを Batch 13 まで許す。理由はエラーの文に書く | 文書で縛ると漏れる |
 | 移した URL の配信 | 静的ファイルの `_redirects` の 200（書き換え）で、移したパスを画面の HTML に向ける。`wrangler.jsonc` の `run_worker_first` からは外す。知らないパスは今と同じ静的な 404 | 移した画面も知らない URL も Worker を動かさない。`wrangler dev` で、移したパス・動的なパス・知らないパス・API の4通りを確かめた |
 | Worker の入口 | `src/server/worker.ts`。回数の制限をかけてから、`/api/*` の移した分は Hono へ、残りは OpenNext へ渡す | 制限を1か所にし、Next.js を外すときは「残り」を消すだけにする |
 | 手元と E2E での動かし方 | Batch 13 までは Next.js のサーバーが窓口のまま。移したパスは `rewrites` で Vite の成果物に、移した API は1つの受け口から Hono に渡す | E2E の起動・ログインの準備・順番待ちの仕組みを、途中で作り替えない |
 | 戻し方 | 本番で移した画面が壊れたら、`wrangler rollback` で1つ前の版に戻し、その PR を打ち消す PR を出す。移行の PR（Batch 14 を除く）には DB の変更を入れない。1回のリリースに入れる画面のまとまりは、一度に確かめられる数にする | DB が変わらなければ、画面だけを戻せる。切り戻し用の旧画面は残さない |
-| 検索エンジン | 画面の題名と説明は今と同じ内容をブラウザーで入れる。サーバーで描く画面は作らない | 下の「ユーザーに確かめること」 |
+| 検索エンジン | 画面の題名と説明は今と同じ内容をブラウザーで入れる。サーバーで描く画面は作らない | 下の「ユーザーが決めたこと」 |
 
-## ユーザーに確かめること
+## ユーザーが決めたこと（2027-01-02）
+
+次の3つを示し、「3つともそれで進めて」と返事をもらった。develop に入れる前には、PR ごとに確かめる。
 
 1. v0.5.0 を先に本番へ出し、そのあとで移行（Batch 2 から）を develop に入れる
 2. 検索からの集客のための作り込み（サーバーで描く画面）はしない
@@ -46,7 +48,7 @@
 | 操作の台帳（画面の操作） | `src/app` の `page.tsx`・`layout.tsx` などから描画をたどる | 一覧と詳細の操作 164件が 0件になる。今ある契約の宛先が無くなるので検査は落ちる。**新しく足した画面は、保存ボタンがあっても指摘0件で通る** | Batch 1 |
 | 操作の台帳（保存の処理） | `'use server'` | シナリオの Action が 9件から 2件になる。Hono の登録は「追えない呼び出し」として止まる | Batch 1 |
 | ボタンから保存までのつながり | 関数の呼び出しと Action の import | TanStack Router の `Link` は操作ごと消え、`useMutation` の `mutate()` の先は追えない | Batch 1 |
-| PR で流すテストの選択 | import の逆向きの追跡と `e2e/ledger/impact-rules.json` | `src/spa/`・`src/server/` を触っても機能に結び付かず、決まった smoke だけになる（記録は残るが PR は通る） | Batch 1 |
+| PR で流すテストの選択 | import の逆向きの追跡と `e2e/ledger/impact-rules.json` | `src/spa/`・`src/server/` を触っても機能に結び付かず、決まった smoke だけになる（記録は残るが PR は通る） | Batch 1（登録から保存の処理・画面までたどれるようになり、機能に結び付く）。ビルドの設定は Batch 2 で `impact-rules.json` に足す |
 | criteria とテストの結び付き | テストに書いた criteria の ID | そのまま働く。画面のファイル名には依らない | なし |
 | Worker に届けるパスのテスト | `src/app` の `page.tsx`・`route.ts` の一覧 | 消えたパスは余りとして落ちる。静的に配るパスは見ない | Batch 2 |
 | Visual Diff・Storybook | Story のファイルと import | Story は部品を直接描くので働く。`next/*` の代わりは Storybook の別名が入れている | Batch 3 で TanStack Router の代わりを足す |
@@ -56,8 +58,9 @@
 
 ### 黙って抜けないための決まり
 
-- `*.spa.tsx` の入口か Hono の登録から、操作・API が1件も見つからなければ、台帳の検査を失敗にする。
-- `src/spa/`・`src/server/` に、どの入口からもたどれないファイルがあれば失敗にする。
+- 画面を移す PR で、契約の無い操作か保存の処理が台帳から消えたら、台帳の検査を失敗にする（`MOVED_SCREEN_LOST_TARGET`）。契約のあるものは、もとから宛先切れ（`MISSING_TARGET`）で止まる。2つを合わせると、移す前にあった操作は1件も黙って消えない。
+- 登録の無い URL を呼ぶ画面・どこにも載せていない Hono のアプリ・URL か処理を読み取れない登録は、失敗か新しい不足として出す。
+- `src/spa/` には、操作のある部品を直接書かない（台帳に載らないため）。lint で止める（Batch 2）。使われていないファイルは Knip が止める。
 - 移す PR ごとに、次を本文に書く。
   - 画面ごとの操作の件数・API の件数・選ばれるテストの件数の、移す前と後。減ったものは1件ずつ理由を書く
   - わざと壊した確認: 保存のボタンの処理を外す・API の権限の確認を外す・画面の登録を1つ消す、の3つで、それぞれ落ちた検査かテストの名前
@@ -135,27 +138,38 @@ await expect(option).toBeVisible();
 
 ### Step 1-1. 移した画面を、今と同じ入口として見つける
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
-- 対象ファイル: `scripts/e2e/extractors/routes.ts`・`scripts/e2e/sourceIndex.ts`・`scripts/e2e/extractors/surfaceRoots.ts`
-- 変更内容: `page.spa.tsx` などを `page.tsx` と同じ ID の入口にする。同じ場所に両方があれば失敗にする。外枠（`src/app/(main)/layout.tsx`）だけは Batch 13 まで新旧が並ぶので、操作は Next.js の側で数え、両方が同じ部品を描くことをテストで確かめる
+- 対象ファイル: `scripts/e2e/extractors/routes.ts`・`scripts/e2e/sourceIndex.ts`
+- 変更内容: `page.spa.tsx` などを `page.tsx` と同じ ID の入口にする。同じ場所に両方があれば失敗にする。外枠（`src/app/(main)/layout.tsx`）だけは Batch 13 まで新旧が並ぶので、操作は Next.js の側で数える
 
 ### Step 1-2. Hono の登録と、画面からの呼び出しをたどる
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
-- 対象ファイル: `scripts/e2e/extractors/`（Hono の登録の抽出を新しく足す）・`actions.ts`・`callbacks.ts`・`dependencies.ts`・`trustedCalls.ts`
-- 変更内容: `.get`・`.put` などの登録から URL と処理を読み、処理が呼ぶ `actions.ts` の関数を今と同じ `action:` の入口にする。`hc` の呼び出しを URL で登録に結ぶ。`useMutation` の `mutationFn`・`onSuccess` などをたどる。TanStack Router の `Link`・`useNavigate` を画面の移動として扱い、`Link` の操作の ID は `next/link` と同じにする
+- 対象ファイル: `scripts/e2e/extractors/honoRoutes.ts`・`actions.ts`・`callbacks.ts`・`dependencies.ts`・`trustedCalls.ts`
+- 変更内容: `.get`・`.put` などの登録から URL と処理を読む。処理が呼ぶ `actions.ts` の関数は今と同じ `action:` の入口、それ以外は `api:GET /api/scenarios/:id` の形の入口にする。`hono/client` の呼び出しを URL で登録に結ぶ
 
-### Step 1-3. 見つからないときに失敗させる
+### Step 1-3. 移すときに操作が消えたら失敗させる
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
-- 対象ファイル: `scripts/e2e/staticGate.ts`・`e2e/ledger/impact-rules.json`
-- 変更内容: 上の「黙って抜けないための決まり」の1つ目と2つ目を台帳の検査に足す。`src/server/` の機能ごとのファイルを機能の規則に、`vite.config.ts`・`src/spa/` の共通のファイルをテスト環境の規則に入れる
+- 対象ファイル: `scripts/e2e/movedScreens.ts`・`scripts/e2e/staticGate.ts`
+- 変更内容: 上の「黙って抜けないための決まり」の1つ目
+
+### 試した結果
+
+本物の Hono（5.0.8）で、シナリオの一覧と詳細をこの計画の形に仮に移した作業ツリーで確かめた（仮の移行はコミットしない）。
+
+- 操作 164件の ID と、操作から保存の処理までの結び付きが、1件も変わらない。シナリオの保存の処理 9件も同じ ID で見つかる
+- わざと壊すと落ちる: 登録を1つ消す（保存の処理の宛先切れ）・お気に入りのボタンの処理を外す（操作の宛先切れ）・一覧の部品を外す（94件の宛先切れ）
+- 移すときに効くこと
+  - 画面の JSX の入れ子を変えない。条件の枝が1段増えるだけで、その下の操作の ID が全部変わる。読み込みは `useSuspenseQuery` などで済ませ、部品を出す条件の形を今と同じにする
+  - 保存の登録には `hono/validator` の `validator('json', …)` を付ける。無いと、画面の側で送る内容の型が付かない
+  - 読み取りの API を1本足すごとに、契約と共通要件の判定が要る。1つの画面を開くときの読み取りは、できるだけ1本にまとめる
 
 ### Review Checkpoint: Batch 1
 
@@ -187,7 +201,7 @@ await expect(option).toBeVisible();
 - [ ] 完了
 
 - 満たす criteria: なし（準備）
-- 変更内容: `_redirects`・`wrangler.jsonc`・`next.config.ts` の `rewrites`・E2E のビルド（`verificationAppBuild.ts`）・デプロイの後の確認・`workerRoutes.test.ts`（画面と API の登録の一覧を正本にする）・dependency-cruiser・knip
+- 変更内容: `_redirects`・`wrangler.jsonc`・`next.config.ts` の `rewrites`・E2E のビルド（`verificationAppBuild.ts`）・デプロイの後の確認・`workerRoutes.test.ts`（画面と API の登録の一覧を正本にする）・knip・`e2e/ledger/impact-rules.json`（`vite.config.ts`・`src/spa/` の共通のファイルをテスト環境の規則に入れる）・lint（`next/*` を戻さない、`@tanstack/react-router` を `src/spa/` の外で使わない、`src/spa/` に操作のある部品を直接書かない）
 
 ### Step 2-4. 3画面を移す
 
