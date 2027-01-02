@@ -21,7 +21,7 @@ const startEarly = (screens: [string, string[], FirstRequest[]][]) => {
       add(
         file,
         file.endsWith('.css')
-          ? { rel: 'preload', as: 'style' }
+          ? { rel: 'preload', as: 'style', crossorigin: '' }
           : { rel: 'modulepreload', crossorigin: '' },
       );
     // 条件の付いた URL では、画面のプログラムが条件を読んでから取得する

@@ -57,7 +57,7 @@ const expectLoadError = async () => {
       <AppRouterContext value={{} as never}>
         <ErrorBoundary errorComponent={ScenarioDetailError as ErrorComponent}>
           <Suspense>
-            <ScenarioDetailView id="scenario-1" />
+            <ScenarioDetailView id="01K0000000000000000000SCN1" />
           </Suspense>
         </ErrorBoundary>
       </AppRouterContext>

@@ -161,6 +161,10 @@ await expect(option).toBeVisible();
 | 台帳の生成物・`migrations.json`・`AGENTS.md` | 衝突したら手で混ぜず、`vite-hono` を取り込んでから `pnpm e2e:ledger:update`・`pnpm gen:agents` で作り直す |
 | ほかのまとまりの画面の部品 | import はしてよい。変えるときは、その担当に知らせる |
 
+移している間だけ起きること（全部移し終えると無くなるので、直さない）。
+
+- 新旧の画面をまたぐ移動はページ全体の読み込みになるので、移る前に出したお知らせ（「シナリオを登録しました」など）が消える
+
 ## 画面を1つ移すときの「終わり」
 
 - [ ] Next.js の `page.tsx`・`layout.tsx`・`loading.tsx`・`error.tsx` と、その画面だけが使っていた Next.js 用のコードが消えている
@@ -284,9 +288,9 @@ await expect(option).toBeVisible();
 
 ## Batch 3: シナリオの一覧と詳細
 
-この Batch は PR を2本に分ける。3a はほかの画面も使う部分（Step 3-1）、3b はシナリオの一覧と詳細（Step 3-2）。データのある画面の移し方をここで確かめてから、ほかのまとまりを並行して始める。
+PR は1本。ほかの画面も使う部分（Step 3-1）も、データのある画面で確かめてから入れる。データのある画面の移し方をここで決めてから、ほかのまとまりを並行して始める。
 
-### Step 3-1. ほかの画面も使う部分（3a）
+### Step 3-1. ほかの画面も使う部分
 
 - [x] 完了
 
@@ -297,12 +301,15 @@ await expect(option).toBeVisible();
   - 絞り込みの URL: nuqs をそのまま使い、画面の移動と同じ仕組みで書く。nuqs に付いている TanStack Router 用のものは `1.0` を `1` に変えるので使わない
   - 画像: 元の画像をそのまま出す `<img>` にする。本番の OpenNext は、画像を縮める仕組み（`IMAGES`）をつないでいないので、今も元の画像を Worker が中継しているだけ。中継をやめ、ブラウザーが直接読む。見比べるときは、移す前の版も縮めない設定で作る
 
-### Step 3-2. シナリオの一覧と詳細（3b）
+### Step 3-2. シナリオの一覧と詳細
 
 - [x] 完了
 
 - 一覧と詳細の画面、読み取り2本（`/api/scenarios/masters`・`/api/scenarios/:scenarioId`）、お気に入り・プレイ済み・レビュー・動画の保存7件
 - URL を直接開いたときは、その画面のプログラムと最初の API を HTML から読み始める（`src/spa/startEarly.ts`）。画面の `queries` と `initialUrls` をビルドのときに動かして集めるので、画面ごとに書くものは無い
+- 表示までの時間（手元の計測。スマホの大きさ・4G 相当・CPU を4倍遅くした5回の中央値）
+  - 一覧から詳細へ移る: 808ms → 549ms
+  - 詳細を URL で直接開く: 1.4秒 → 2.2〜2.7秒。通信は並行になり、残りは画面をブラウザーで組み立てる時間。CPU を遅くしなければ1秒ほど。さらに縮める方法（外枠を HTML に書いておく、最初に読むプログラムを減らす）は、全部の画面を移してから選ぶ（#532）
 - 単体・部品のテストでは `useRouter` が外枠なしでも動く（`vitest.setup.ts`）。統合テストでも `api` が本物の登録をその場で呼ぶ
 - やらないと決めたもの
   - 詳細を開いた瞬間に、一覧で分かっている分だけを先に出す形: 今の読み込み中の表示と見た目が変わるので、移し終えてから選ぶ（#532）
@@ -311,12 +318,12 @@ await expect(option).toBeVisible();
 
 ## Batch 4 から 14
 
-3b が `vite-hono` に入ったら、次のまとまりを並行して移す。一覧と詳細は同じ外枠（`(browse)/layout.tsx`）に並んで出るので、同じ PR で移す。
+Batch 3 が `vite-hono` に入ったら、次のまとまりを並行して移す。一覧と詳細は同じ外枠（`(browse)/layout.tsx`）に並んで出るので、同じ PR で移す。
 
 | まとまり | Batch | 変えてよい場所 | 先に要るもの |
 |------|------|------|------|
-| A | 4 | `scenarios/new`・`scenarios/[id]/edit` と、登録と編集だけが使う部品 | 3b |
-| B | 5 | `home`・`src/app/page.tsx`・`notifications` | 3b（ホームがシナリオの部品を使う） |
+| A | 4 | `scenarios/new`・`scenarios/[id]/edit` と、登録と編集だけが使う部品 | Batch 3 |
+| B | 5 | `home`・`src/app/page.tsx`・`notifications` | Batch 3（ホームがシナリオの部品を使う） |
 | C | 6 | `feedback`・`(moderation)/feedback/deletions` | なし |
 | D1 | 7・8 | `recruitments`・`sessions` の一覧と詳細（`(browse)`）・`history` | なし。募集は `sessions` の部品を 26か所で使うので、同じ担当が続けて移す |
 | D2 | 9・10 | `sessions/new`・`sessions/[id]/applications`・`sessions/[id]/schedule` | `sessions/error.tsx`・`loading.tsx` は D1 と両方が使うので、先に入ったほうが `.spa.tsx` を足し、あとのほうが Next.js の側を消す |

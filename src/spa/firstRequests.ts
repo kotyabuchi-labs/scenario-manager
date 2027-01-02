@@ -8,9 +8,8 @@ const modules = {
     eager: true,
   }),
 };
-/** `[id]` の画面に渡す仮の値。あとで `:id` に戻す */
-const toPlaceholder = (name: string) => `param_${name}_`;
-const PLACEHOLDER = /param_(\w+?)_/g;
+/** `[id]` などの画面に渡す仮の値。画面が形を確かめるので ULID の形にし、あとで `:id` に戻す */
+const PLACEHOLDER = '0'.repeat(26);
 
 /** 読み取りを動かし、呼んだ API の URL を集める。 */
 const collect = async (run: () => Promise<unknown>) => {
@@ -29,12 +28,8 @@ const collect = async (run: () => Promise<unknown>) => {
 const readFirstRequests = async () => {
   const requests: Record<string, FirstRequest[]> = {};
   for (const [file, { queries, initialUrls }] of Object.entries(modules)) {
-    const params = Object.fromEntries(
-      [...file.matchAll(/\[(\w+)\]/g)].map(([, name = '']) => [
-        name,
-        toPlaceholder(name),
-      ]),
-    );
+    const [, name = ''] = /\[(\w+)\]/.exec(file) ?? [];
+    const params = { [name]: PLACEHOLDER };
     /** 1つの書き出しを動かす。条件を読んだかどうかで、条件の付いた URL でも使えるかが分かる */
     const run = async (
       read: (input: ScreenInput) => readonly string[] | Promise<string[]>,
@@ -48,7 +43,7 @@ const readFirstRequests = async () => {
         },
       });
       return urls.map((url) => ({
-        url: url.replace(PLACEHOLDER, ':$1'),
+        url: url.replace(PLACEHOLDER, `:${name}`),
         hasFilter,
       }));
     };

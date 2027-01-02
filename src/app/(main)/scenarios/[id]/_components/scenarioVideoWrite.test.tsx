@@ -106,7 +106,7 @@ const open = (props: Partial<Props> = {}) => {
   return {
     user: userEvent.setup(),
     unmount: view.unmount,
-    /** revalidatePath で読み直した一覧を渡す。 */
+    /** 保存のあとに取り直した一覧を渡す。 */
     reload: (videos: VideoLinkWithSession[]) => view.rerender(ui({ videos })),
   };
 };
@@ -305,6 +305,8 @@ describe('プレイ動画の登録', () => {
         own,
       ]);
       await response.succeed();
+      // 保存した内容を、サーバーから取り直す
+      expect(refresh).toHaveBeenCalledOnce();
       await waitFor(() =>
         expect(titles()).toEqual(['振り返り雑談', '自分の動画']),
       );
@@ -719,6 +721,7 @@ describe('自分のプレイ動画の削除', () => {
         { videos: [other, own], rest: [other] },
       ]) {
         vi.mocked(deleteVideoAction).mockReset();
+        refresh.mockClear();
         const { user, reload, unmount } = open({ videos });
         const response = hold(deleteVideoAction);
         const dialog = await confirmDelete(user);
@@ -735,6 +738,7 @@ describe('自分のプレイ動画の削除', () => {
         );
         reload(rest);
         await response.succeed();
+        expect(refresh).toHaveBeenCalledOnce();
         expect(deleteVideoAction).toHaveBeenCalledExactlyOnceWith(
           { videoLinkId: own.videoLinkId },
           false,

@@ -1,7 +1,7 @@
 import { type PropsWithChildren, useEffect } from 'react';
 import { CatchBoundary } from '@tanstack/react-router';
 
-import { usePathname, useRouter } from './next/navigation';
+import { usePathname, useRouter, useSearchParams } from './next/navigation';
 import { RedirectSignal } from './signals';
 
 const Redirect = ({ href }: Pick<RedirectSignal, 'href'>) => {
@@ -12,10 +12,10 @@ const Redirect = ({ href }: Pick<RedirectSignal, 'href'>) => {
 
 /** 画面が redirect() を呼んだら、外枠を残したまま、履歴に残さず行き先へ移る。 */
 export const RedirectBoundary = ({ children }: PropsWithChildren) => {
-  const pathname = usePathname();
+  const shownUrl = `${usePathname()}?${useSearchParams()}`;
   return (
     <CatchBoundary
-      getResetKey={() => pathname}
+      getResetKey={() => shownUrl}
       errorComponent={({ error }) => {
         if (error instanceof RedirectSignal)
           return <Redirect href={error.href} />;

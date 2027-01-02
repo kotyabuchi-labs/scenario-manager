@@ -283,6 +283,8 @@ describe('レビューの投稿', () => {
         false,
       );
       await response.succeed();
+      // 保存した内容を、サーバーから取り直す
+      expect(refresh).toHaveBeenCalledOnce();
     },
   );
 
@@ -777,6 +779,7 @@ describe('自分のレビューの編集と削除', () => {
         ).queryByRole('img'),
       ).toBeNull();
       await response.succeed();
+      expect(refresh).toHaveBeenCalledOnce();
       expect(comments()).toEqual(['人の感想', '直した感想']);
     },
   );
@@ -903,6 +906,7 @@ describe('自分のレビューの編集と削除', () => {
         ).toHaveFocus(),
       );
       await response.succeed();
+      expect(refresh).toHaveBeenCalledOnce();
       expect(deleteReviewAction).toHaveBeenCalledExactlyOnceWith(
         { userReviewId: own.userReviewId },
         false,

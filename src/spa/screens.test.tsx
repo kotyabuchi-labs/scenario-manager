@@ -124,6 +124,20 @@ const FOLDERS = new Map<string, ScreenFolder>([
     },
   ],
   [
+    '(main)/tabs',
+    {
+      page: createPagePart(async () => ({
+        default: ({ searchParams }) =>
+          searchParams.has('tab') ? (
+            <h1>{searchParams.get('tab')}のタブ</h1>
+          ) : (
+            redirect('/tabs?tab=1' as Route)
+          ),
+        Metadata: () => <title>タブ</title>,
+      })),
+    },
+  ],
+  [
     '(main)/search',
     {
       page: createPagePart(async () => ({
@@ -307,5 +321,12 @@ describe('画面を移るときの表示', () => {
     await screen.findByText('内容 aの1回目');
 
     expect(announcer).toHaveTextContent('題名 a');
+  });
+
+  it('redirect() で同じ画面の別の条件へ移っても、移った先の内容を出す', async () => {
+    open('/tabs');
+    expect(
+      await screen.findByRole('heading', { name: '1のタブ' }),
+    ).toBeInTheDocument();
   });
 });

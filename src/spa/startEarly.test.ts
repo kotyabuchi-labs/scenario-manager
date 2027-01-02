@@ -22,8 +22,12 @@ const open = (path: string) => {
   const script = document.createElement('script');
   script.textContent = SCRIPT;
   document.head.appendChild(script);
-  return [...document.head.querySelectorAll('link')].map(
-    (link) => `${link.rel} ${link.getAttribute('href')}`,
+  // 読み方（as・crossorigin）が本物の読み込みと違うと、先に読んだものが使われず2回読むことになる
+  return [...document.head.querySelectorAll('link')].map((link) =>
+    ['rel', 'as', 'crossorigin', 'href']
+      .filter((name) => link.hasAttribute(name))
+      .map((name) => `${name}=${link.getAttribute(name)}`)
+      .join(' '),
   );
 };
 
@@ -34,22 +38,24 @@ describe('画面のプログラムと最初の API の先読み', () => {
 
   it('開いた URL の画面のものだけを、URL の動的な段を当てはめて読み始める', () => {
     expect(open('/items/a%20b')).toEqual([
-      'modulepreload /spa/detail.js',
-      'preload /spa/detail.css',
-      'preload /api/items/a%20b',
-      'preload /api/items/a%20b/search?limit=20',
+      'rel=modulepreload crossorigin= href=/spa/detail.js',
+      'rel=preload as=style crossorigin= href=/spa/detail.css',
+      'rel=preload as=fetch crossorigin=anonymous href=/api/items/a%20b',
+      'rel=preload as=fetch crossorigin=anonymous href=/api/items/a%20b/search?limit=20',
     ]);
   });
 
   it('固定の URL は、同じ場所の動的な URL の画面と取り違えない', () => {
-    expect(open('/items/new/')).toEqual(['modulepreload /spa/new.js']);
+    expect(open('/items/new/')).toEqual([
+      'rel=modulepreload crossorigin= href=/spa/new.js',
+    ]);
   });
 
   it('絞り込みの付いた URL では、条件で変わる API だけを先に読まない', () => {
     expect(open('/items/a?q=b')).toEqual([
-      'modulepreload /spa/detail.js',
-      'preload /spa/detail.css',
-      'preload /api/items/a',
+      'rel=modulepreload crossorigin= href=/spa/detail.js',
+      'rel=preload as=style crossorigin= href=/spa/detail.css',
+      'rel=preload as=fetch crossorigin=anonymous href=/api/items/a',
     ]);
   });
 

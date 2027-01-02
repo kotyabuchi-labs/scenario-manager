@@ -20,8 +20,15 @@ import type { InfiniteData } from '@tanstack/react-query';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { SearchResult } from '../../interface';
 
-const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
+const { refresh, useAuth } = vi.hoisted(() => ({
+  refresh: vi.fn(),
+  useAuth: vi.fn(),
+}));
 vi.mock('@/context', () => ({ useAuth }));
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh }),
+}));
 vi.mock('../../[id]/actions', () => ({
   setFavoriteForCurrentUserAction: vi.fn(),
 }));
@@ -102,6 +109,7 @@ const setup = (isFavorite = false, loadPage?: LoadListPage) => {
 beforeEach(() => {
   useAuth.mockReset().mockReturnValue({ isAuthenticated: true });
   vi.mocked(setFavoriteForCurrentUserAction).mockReset();
+  refresh.mockReset();
 });
 
 describe('ScenarioFavoriteButton', () => {
@@ -147,10 +155,13 @@ describe('ScenarioFavoriteButton', () => {
       true,
     );
     expect(invalidateQueries).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
     expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(queryClient.getQueryData(listOptions.queryKey)).toEqual(cachedList);
 
     await act(async () => request.resolve(ok(undefined)));
+    // 開いている詳細も、保存した状態に取り直す
+    expect(refresh).toHaveBeenCalledOnce();
     expect(invalidateQueries).toHaveBeenCalledExactlyOnceWith(
       { queryKey: scenarioListKeys.all },
       { throwOnError: true },

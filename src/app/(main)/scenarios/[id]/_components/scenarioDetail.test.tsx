@@ -733,6 +733,7 @@ describe('お気に入りとプレイ済み', () => {
     },
     () =>
       forEachCase(preferences, async (preference) => {
+        refresh.mockClear();
         const { name, action } = preference;
         const respond = holdSave(preference);
         const { user } = await openDetail();
@@ -746,6 +747,8 @@ describe('お気に入りとプレイ済み', () => {
         expect(isPressed(name)).toBe('true');
         expect(toggle(name)).toHaveFocus();
         await respond(ok(undefined));
+        // 保存した状態を、サーバーから取り直す
+        expect(refresh).toHaveBeenCalledOnce();
         expect(toggle(name)).toHaveAttribute('aria-disabled', 'false');
         expect(toggle(name)).toHaveAttribute('aria-busy', 'false');
       }),
