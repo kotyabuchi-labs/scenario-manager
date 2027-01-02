@@ -127,8 +127,14 @@ const openLink = () =>
     name: /^Discordで開く\s*（新しいタブで開く）$/,
   });
 
+const scrollIntoView = vi.fn();
+const originalScrollIntoView = Element.prototype.scrollIntoView;
+
 beforeEach(() => {
   refresh.mockReset();
+  // jsdom には無い
+  Element.prototype.scrollIntoView = scrollIntoView;
+  scrollIntoView.mockReset();
   vi.mocked(getOwnChannelTemplates).mockResolvedValue(ok([]));
   vi.mocked(getChannelProgressAction).mockReset();
   vi.mocked(listChannelGuildsAction).mockReset();
@@ -141,6 +147,7 @@ beforeEach(() => {
     .mockResolvedValue(ok({ missing: [], botInvite: INVITE }));
 });
 afterEach(() => {
+  Element.prototype.scrollIntoView = originalScrollIntoView;
   vi.useRealTimers();
 });
 
@@ -588,6 +595,15 @@ const permissionNames = (dialog: DialogQueries) =>
   within(dialog.getByRole('list', { name: 'Botに足りない権限' }))
     .getAllByRole('listitem')
     .map(({ textContent }) => textContent);
+const REJECTED = {
+  message: 'Botの権限が足りず、チャンネルを作成できませんでした',
+  botPermissions: { missing: ['ロールの管理', '接続'], botInvite: INVITE },
+};
+const PERMISSION_URL = `${INVITE_URL}&guild_id=${OWN.guildId}&disable_guild_select=true`;
+const permissionLink = (container: DialogQueries) =>
+  container.getByRole('link', {
+    name: /^Botの権限を追加\s*（新しいタブで開く）$/,
+  });
 const expectClosed = () =>
   waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
@@ -987,7 +1003,255 @@ describe('入れない人の確認', () => {
   );
 });
 
+describe('ダイアログを閉じたあと', () => {
+  const closeWhileCreating = async () => {
+    const ready = await openReady();
+    const { respond } = holdResponse(createSessionChannelsAction);
+    await ready.user.click(ready.button);
+    await waitFor(() => expect(ready.button).toHaveAccessibleName(/作成中/));
+    await ready.user.click(
+      within(ready.button.parentElement ?? ready.button).getByRole('button', {
+        name: '閉じる',
+      }),
+    );
+    await expectClosed();
+    return { ...ready, respond };
+  };
+  const expectSelectable = () =>
+    expect(
+      section().getByRole('button', { name: 'チャンネルを作成' }),
+    ).toBeVisible();
+
+  it(
+    '作成中に閉じても作成は続き、構成を選ぶ欄の代わりに「作成中」の札を出す',
+    { meta: { criteria: ['sessions.channel-create.progress.close'] } },
+    async () => {
+      const { respond, receive } = await closeWhileCreating();
+      expect(section().getByText('作成中')).toBeVisible();
+      expect(section().getByText('シンプル')).toBeVisible();
+      expect(section().queryByRole('combobox')).not.toBeInTheDocument();
+      expect(section().queryByRole('button')).not.toBeInTheDocument();
+      expect(section().getByRole('heading', { name: SECTION })).toHaveFocus();
+
+      channels({ created: CREATED });
+      await respond(ok(undefined));
+      await receive({});
+      expect(section().getByText('作成済み')).toBeVisible();
+      expect(
+        section().getByText('チャンネルを作成しました'),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it(
+    '閉じたあとに失敗すると、構成を選ぶ欄に戻し、次に「チャンネルを作成」を押すまで失敗を出す',
+    {
+      meta: { criteria: ['sessions.channel-create.error.failed-after-close'] },
+    },
+    async () => {
+      const { user, respond } = await closeWhileCreating();
+      expect(section().queryByText(/できませんでした/)).not.toBeInTheDocument();
+      await respond(err({ message: 'チャンネルを作成できませんでした' }));
+      expectSelectable();
+      expect(section().getByRole('combobox')).toBeVisible();
+      expect(section().getByRole('alert')).toHaveTextContent(
+        /^チャンネルを作成できませんでした$/,
+      );
+
+      await user.click(
+        section().getByRole('button', { name: 'チャンネルを作成' }),
+      );
+      await screen.findByRole('radio', { name: '夜霧卓' });
+      expect(
+        screen.queryByText('チャンネルを作成できませんでした'),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it('閉じたあとに権限が足りずに失敗すると、足りない権限と追加のリンクも出す', async () => {
+    const { respond } = await closeWhileCreating();
+    await respond(err(REJECTED));
+    const alert = within(section().getByRole('alert'));
+    expect(alert.getByText(REJECTED.message)).toBeVisible();
+    expect(
+      alert.getAllByRole('listitem').map(({ textContent }) => textContent),
+    ).toEqual(['ロールの管理', '接続']);
+    expect(permissionLink(alert)).toHaveAttribute('href', PERMISSION_URL);
+  });
+
+  it('作成中だった画面で作成が止まると、作成できなかったことを知らせる', async () => {
+    channels({ isCreating: true });
+    vi.mocked(getChannelProgressAction).mockResolvedValue(ok('creating'));
+    const { refresh: receive } = await open();
+    // 取得できない間を挟んでも、止まったことが分かる
+    vi.mocked(getSessionChannelTemplate).mockResolvedValue(
+      err(new Error('取得できませんでした')),
+    );
+    await receive({});
+    channels({});
+    await receive({});
+    expectSelectable();
+    expect(section().getByRole('alert')).toHaveTextContent(
+      /^チャンネルを作成できませんでした$/,
+    );
+    vi.mocked(listChannelGuildsAction).mockResolvedValue(linked(OWN));
+    await userEvent.click(
+      section().getByRole('button', { name: 'チャンネルを作成' }),
+    );
+    await screen.findByRole('dialog');
+    await userEvent.keyboard('{Escape}');
+    await expectClosed();
+    expect(section().getByRole('alert')).toBeEmptyDOMElement();
+  });
+
+  it('ほかの画面で頼まれた作成が終わると、作成したことを読み上げる', async () => {
+    channels({ isCreating: true });
+    vi.mocked(getChannelProgressAction).mockResolvedValue(ok('creating'));
+    const { refresh: receive } = await open();
+    expect(
+      section().queryByText('チャンネルを作成しました'),
+    ).not.toBeInTheDocument();
+    channels({ created: CREATED });
+    await receive({});
+    expect(section().getByText('チャンネルを作成しました')).toBeInTheDocument();
+  });
+
+  it('作成が終わったあとに削除が止まると、作成したことではなく、残ったものを知らせる', async () => {
+    channels({ isCreating: true });
+    vi.mocked(getChannelProgressAction).mockResolvedValue(ok('creating'));
+    const { refresh: receive } = await open();
+    channels({ created: CREATED });
+    await receive({});
+    expect(section().getByText('チャンネルを作成しました')).toBeInTheDocument();
+    channels({ created: { ...CREATED, isDeletionFailed: true } });
+    await receive({});
+    expect(section().getByRole('status')).toHaveTextContent(
+      '9個のチャンネルを削除できませんでした。',
+    );
+    expect(
+      section().queryByText('チャンネルを作成しました'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('消したあとに作成先の選択から作り始めるまでは「削除しました」を残し、作り始めたら失敗しても戻さない', async () => {
+    vi.mocked(getChannelProgressAction).mockResolvedValue(ok('deleting'));
+    channels({ created: { ...CREATED, isDeleting: true } });
+    const { refresh: receive } = await open();
+    channels({});
+    await receive({});
+    const deleted = () => screen.queryByText(/^チャンネルを削除しました/);
+    expect(deleted()).toBeInTheDocument();
+
+    vi.mocked(listChannelGuildsAction).mockResolvedValue(linked(OWN));
+    vi.mocked(findMissingMembersAction).mockResolvedValue(
+      ok({ notInGuild: ['あおい'], notLinked: [] }),
+    );
+    vi.mocked(createSessionChannelsAction).mockResolvedValue(
+      err({ message: 'チャンネルを作成できませんでした' }),
+    );
+    const user = userEvent.setup();
+    await user.click(
+      section().getByRole('button', { name: 'チャンネルを作成' }),
+    );
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.click(await dialog.findByRole('radio', { name: '夜霧卓' }));
+    await user.click(await createButton(dialog));
+    await dialog.findByRole('button', { name: 'このまま作成' });
+    expect(deleted()).toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: 'このまま作成' }));
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'チャンネルを作成できませんでした',
+    );
+    expect(deleted()).not.toBeInTheDocument();
+  });
+
+  it('消したあとの作成が失敗しても、「削除しました」には戻さない', async () => {
+    vi.mocked(getChannelProgressAction).mockResolvedValue(ok('deleting'));
+    channels({ created: { ...CREATED, isDeleting: true } });
+    const { refresh: receive } = await open();
+    channels({});
+    await receive({});
+    expect(section().getByText(/^チャンネルを削除しました/)).toBeVisible();
+    channels({ isCreating: true });
+    await receive({});
+    channels({});
+    await receive({});
+    expect(
+      section().queryByText(/^チャンネルを削除しました/),
+    ).not.toBeInTheDocument();
+    expect(section().getByRole('alert')).toHaveTextContent(
+      'チャンネルを作成できませんでした',
+    );
+  });
+});
+
 describe('作成', () => {
+  it(
+    '権限が足りずに失敗すると、足りない権限と追加のリンクを出したまま「作成」を押せ、戻ると確かめた結果に置き換える',
+    {
+      meta: { criteria: ['sessions.channel-create.error.bot-permissions'] },
+    },
+    async () => {
+      vi.mocked(createSessionChannelsAction).mockResolvedValue(err(REJECTED));
+      const { user, dialog, button } = await openReady();
+      await user.click(button);
+      expect(await dialog.findByText(REJECTED.message)).toBeVisible();
+      // サーバーが多いと一覧の下に隠れるので、見えるところまで動かす
+      expect(scrollIntoView.mock.contexts.at(-1)).toHaveTextContent(
+        REJECTED.message,
+      );
+      expect(permissionNames(dialog)).toEqual(['ロールの管理', '接続']);
+      expect(permissionLink(dialog)).toHaveAttribute('href', PERMISSION_URL);
+      await user.click(button);
+      await waitFor(() =>
+        expect(createSessionChannelsAction).toHaveBeenCalledTimes(2),
+      );
+      expect(await dialog.findByText(REJECTED.message)).toBeVisible();
+
+      // 確かめ直せなければ、失敗を残す
+      vi.mocked(checkBotPermissionsAction).mockRejectedValueOnce(
+        new Error('通信断'),
+      );
+      await returnToPage();
+      await waitFor(() =>
+        expect(checkBotPermissionsAction).toHaveBeenCalledTimes(2),
+      );
+      await waitFor(() =>
+        expect(dialog.queryByText('Botの権限を確認中')).not.toBeInTheDocument(),
+      );
+      expect(await createButton(dialog)).not.toHaveAttribute('aria-disabled');
+      expect(dialog.getByText(REJECTED.message)).toBeVisible();
+
+      vi.mocked(checkBotPermissionsAction).mockResolvedValue(shortOf('接続'));
+      await returnToPage();
+      expect(
+        await dialog.findByText('Botの権限がまだ足りません'),
+      ).toBeVisible();
+      expect(permissionNames(dialog)).toEqual(['接続']);
+      expect(dialog.queryByText(REJECTED.message)).not.toBeInTheDocument();
+      expect(await createButton(dialog)).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+
+      vi.mocked(checkBotPermissionsAction).mockResolvedValue(shortOf());
+      await returnToPage();
+      await waitFor(() =>
+        expect(
+          dialog.queryByText('Botの権限がまだ足りません'),
+        ).not.toBeInTheDocument(),
+      );
+      expect(await createButton(dialog)).not.toHaveAttribute('aria-disabled');
+      const completed = 'Botの権限がそろいました';
+      expect(dialog.getByText(completed)).toBeInTheDocument();
+
+      // そろったと分かったあとに断られたら、そろったとは言わない
+      await user.click(await createButton(dialog));
+      expect(await dialog.findByText(REJECTED.message)).toBeVisible();
+      expect(dialog.queryByText(completed)).not.toBeInTheDocument();
+    },
+  );
+
   it(
     '「作成」を押すと選んだサーバーに作り、ダイアログが閉じて「作成済み」と「Discordで開く」に変わる',
     {

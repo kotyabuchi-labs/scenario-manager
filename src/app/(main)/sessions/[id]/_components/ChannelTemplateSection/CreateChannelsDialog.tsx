@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WarningCircle } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
@@ -22,7 +22,12 @@ import { RetryButton } from '@/components/elements/retry-button';
 import { Skeleton } from '@/components/elements/skeleton';
 
 import type { ChannelGuilds } from '../../../interface';
-import type { Destination, MissingAt, WaitingFor } from './useChannelCreation';
+import type {
+  CreationFailure,
+  Destination,
+  MissingAt,
+  WaitingFor,
+} from './useChannelCreation';
 
 type CreateChannelsDialogProps = {
   sessionId: string;
@@ -40,8 +45,7 @@ type CreateChannelsDialogProps = {
   onProceed: (guildId: string) => void;
   /** 「作成」を押したあと、いま待っていること */
   waitingFor: WaitingFor | undefined;
-  /** 作れなかったときの文 */
-  creationError: string | undefined;
+  failure: CreationFailure | undefined;
   finalFocus: () => HTMLElement | null;
 };
 
@@ -73,7 +77,7 @@ export const CreateChannelsDialog = ({
   onBack,
   onProceed,
   waitingFor,
-  creationError,
+  failure,
   finalFocus,
 }: CreateChannelsDialogProps) => {
   const [visit, setVisit] = useState(0);
@@ -81,12 +85,17 @@ export const CreateChannelsDialog = ({
     useChannelGuilds(sessionId, visit, open);
   const linked = channelGuilds?.status === 'linked' ? channelGuilds : undefined;
   const { selected, select, reset } = useGuildSelection(linked?.guilds ?? []);
-  const { shortage, isComplete, isRechecked, isChecking } = useBotPermissions(
-    sessionId,
-    visit,
-    open ? selected?.guildId : undefined,
-  );
-  const isBlocked = isNil(selected) || !isNil(shortage);
+  const { shortage, isRejected, isComplete, isRechecked, isChecking } =
+    useBotPermissions(
+      sessionId,
+      visit,
+      open ? selected?.guildId : undefined,
+      failure?.rejection,
+    );
+  const isBlocked = isNil(selected) || (!isNil(shortage) && !isRejected);
+  const permissionTitle = isRechecked
+    ? 'Botの権限がまだ足りません'
+    : 'Botの権限が足りません';
   const view = viewOf(channelGuilds, errorMessage, missing);
   const waitingText = isNil(waitingFor) ? undefined : WAITING_TEXT[waitingFor];
   const title = isNil(missing)
@@ -95,6 +104,14 @@ export const CreateChannelsDialog = ({
   const bodyRef = useFocusOnReplaced(
     view === 'guilds' && !isNil(shortage) ? 'shortage' : view,
   );
+  // サーバーが多いと、断られた知らせが一覧の下に隠れる
+  const noticeRef = useRef<HTMLDivElement>(null);
+  const rejectedAt = failure?.rejection?.rejectedAt;
+  useEffect(() => {
+    if (!isNil(rejectedAt)) {
+      noticeRef.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [rejectedAt]);
 
   return (
     <Modal
@@ -109,7 +126,8 @@ export const CreateChannelsDialog = ({
       alert={
         view === 'failed' || view === 'missing'
           ? undefined
-          : (creationError ?? (isFetching ? undefined : errorMessage))
+          : ((isNil(failure?.rejection) ? failure?.message : undefined) ??
+            (isFetching ? undefined : errorMessage))
       }
       mobileSheet
       footer={
@@ -248,12 +266,11 @@ export const CreateChannelsDialog = ({
             <span className={visuallyHidden}>Botの権限がそろいました</span>
           )}
           {view === 'guilds' && !isNil(selected) && !isNil(shortage) && (
-            <div className={styles.createDialog_notice}>
+            <div ref={noticeRef} className={styles.createDialog_notice}>
               <BotPermissionNotice
+                tone={isRejected ? 'danger' : 'neutral'}
                 title={
-                  isRechecked
-                    ? 'Botの権限がまだ足りません'
-                    : 'Botの権限が足りません'
+                  (isRejected ? failure?.message : undefined) ?? permissionTitle
                 }
                 guildId={selected.guildId}
                 botPermissions={shortage}

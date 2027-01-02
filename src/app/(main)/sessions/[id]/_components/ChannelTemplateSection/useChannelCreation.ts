@@ -28,13 +28,28 @@ import {
 
 import type { RefObject } from 'react';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
-import type { GuildChoice } from '@/workers/discord-bot/channels/types';
-import type { MissingMemberNames } from '../../../interface';
+import type {
+  BotPermissionCheck,
+  GuildChoice,
+} from '@/workers/discord-bot/channels/types';
+import type {
+  ChannelCreationFailure,
+  MissingMemberNames,
+} from '../../../interface';
 
 type Destination = Pick<GuildChoice, 'guildId' | 'guildName'>;
 
 /** 作成先に選んだサーバーと、そこにまだ入れない人 */
 type MissingAt = MissingMemberNames & { guild: Destination };
+
+/** Bot の権限が足りずに作れなかったこと */
+type PermissionRejection = {
+  guildId: string;
+  botPermissions: BotPermissionCheck;
+  rejectedAt: number;
+};
+
+type CreationFailure = { message: string; rejection?: PermissionRejection };
 
 const MAX_CHECKS = 3;
 
@@ -66,17 +81,18 @@ type WaitingFor = 'members' | 'creation';
 
 /**
  * チャンネルの作成。入れない人がいないかを確かめ、いれば作る前に知らせる。
- * 作り終わると、画面の更新と同時に onFinished を呼ぶ
+ * 作成を頼むと onStarted を、作り終わると画面の更新と同時に onFinished を呼ぶ
  */
 export const useChannelCreation = (
   sessionId: string,
+  onStarted: () => void,
   onFinished: () => void,
 ) => {
   const [, startTransition] = useTransition();
   const [isCreating, showCreating] = useOptimistic(false);
   const [isChecking, setIsChecking] = useState(false);
   const [missing, setMissing] = useState<MissingAt>();
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [failure, setFailure] = useState<CreationFailure>();
   const router = useRouter();
   const isMounted = useRef(false);
   /** いまの確認の番号。確かめている途中でやめたら、届いた結果を使わない */
@@ -90,15 +106,28 @@ export const useChannelCreation = (
     };
   }, []);
 
-  const showFailure = (failure: SaveFailure) => {
-    if (isLoginExpired(failure)) {
+  const showFailure = (
+    error: SaveFailure | ChannelCreationFailure,
+    guildId: string,
+  ) => {
+    if (isLoginExpired(error)) {
       onFinished();
       showLoginExpired(CHANNELS_NOT_CREATED_MESSAGE);
+    } else if ('reason' in error) {
+      setFailure({
+        message: saveFailureMessage(CHANNELS_NOT_CREATED_MESSAGE, error),
+      });
     } else {
-      setErrorMessage(
-        'reason' in failure
-          ? saveFailureMessage(CHANNELS_NOT_CREATED_MESSAGE, failure)
-          : failure.message,
+      const { message } = error;
+      const botPermissions =
+        'botPermissions' in error ? error.botPermissions : undefined;
+      setFailure(
+        isNil(botPermissions)
+          ? { message }
+          : {
+              message,
+              rejection: { guildId, botPermissions, rejectedAt: Date.now() },
+            },
       );
     }
   };
@@ -106,6 +135,7 @@ export const useChannelCreation = (
   const startCreation = (guildId: string) =>
     startTransition(async () => {
       showCreating(true);
+      onStarted();
       const result = await settleSave(
         createSessionChannelsAction(sessionId, guildId),
       );
@@ -116,9 +146,9 @@ export const useChannelCreation = (
       startTransition(() => {
         if (isNil(result)) {
           if (isNil(progress)) {
-            setErrorMessage(CHANNEL_CREATION_UNCONFIRMED_MESSAGE);
+            setFailure({ message: CHANNEL_CREATION_UNCONFIRMED_MESSAGE });
           } else if (progress === 'none') {
-            setErrorMessage(CHANNELS_NOT_CREATED_MESSAGE);
+            setFailure({ message: CHANNELS_NOT_CREATED_MESSAGE });
           } else {
             // 作成中なら、取り直した画面が終わるまで確かめ続ける
             router.refresh();
@@ -127,13 +157,13 @@ export const useChannelCreation = (
         } else if (result.success) {
           onFinished();
         } else {
-          showFailure(result.error);
+          showFailure(result.error, guildId);
         }
       });
     });
 
   const create = async (guild: Destination) => {
-    setErrorMessage(undefined);
+    setFailure(undefined);
     setIsChecking(true);
     checkId.current += 1;
     const id = checkId.current;
@@ -143,9 +173,9 @@ export const useChannelCreation = (
     if (!isMounted.current || checkId.current !== id) return;
     setIsChecking(false);
     if (isNil(result)) {
-      setErrorMessage(CHANNELS_NOT_CREATED_MESSAGE);
+      setFailure({ message: CHANNELS_NOT_CREATED_MESSAGE });
     } else if (!result.success) {
-      showFailure(result.error);
+      showFailure(result.error, guild.guildId);
     } else if (
       isEmpty(result.data.notInGuild) &&
       isEmpty(result.data.notLinked)
@@ -164,7 +194,7 @@ export const useChannelCreation = (
 
   /** 前の失敗と、入れない人の確認を消す */
   const reset = () => {
-    setErrorMessage(undefined);
+    setFailure(undefined);
     setMissing(undefined);
   };
 
@@ -172,20 +202,27 @@ export const useChannelCreation = (
     /** いま待っていること */
     waitingFor,
     missing,
-    errorMessage,
+    failure,
     create,
     /** 入れない人がいるまま作る */
     proceed: (guildId: string) => {
       reset();
       startCreation(guildId);
     },
-    /** 入れない人がいないかの確認をやめる。始まった作成は続く */
-    cancelCheck: () => {
+    /** ダイアログを閉じた。確認はやめ、見終えた失敗は消す。始まった作成は続く */
+    leave: () => {
       checkId.current += 1;
       setIsChecking(false);
+      setFailure(undefined);
     },
     reset,
   };
 };
 
-export type { Destination, MissingAt, WaitingFor };
+export type {
+  CreationFailure,
+  Destination,
+  MissingAt,
+  PermissionRejection,
+  WaitingFor,
+};

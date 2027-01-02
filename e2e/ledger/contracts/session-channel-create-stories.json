@@ -416,6 +416,32 @@
     "notApplicable": []
   },
   {
+    "target": "surface:ed32313e4dc516feb699693cbb7cc85eb7d384236da5b860135630fb0dd6f864",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作成がBotの権限で失敗するStoryで、作成中に閉じて失敗したあと、節の中の「Botの権限を追加」にTabで届き、リンク先が選んだサーバーのDiscordの認可の画面で、新しいタブで開く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotPermissionNotice.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
     "target": "surface:c709e2230aae157d1e824bd20640aff778fad14cb88cd82fa5a15a76de932442",
     "classification": "support",
     "requirements": [

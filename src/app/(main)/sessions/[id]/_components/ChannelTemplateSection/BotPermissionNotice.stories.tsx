@@ -7,6 +7,7 @@ const meta = {
   title: 'Pages/Sessions/詳細/Components/BotPermissionNotice',
   component: BotPermissionNotice,
   args: {
+    tone: 'neutral',
     title: 'Botの権限が足りません',
     guildId: '900000000000000001',
     botPermissions: {
@@ -25,6 +26,14 @@ export const Default: Story = { name: '既定' };
 export const Checking: Story = {
   name: '確かめ直している途中',
   args: { isChecking: true },
+};
+
+export const Rejected: Story = {
+  name: '作成に失敗したとき',
+  args: {
+    tone: 'danger',
+    title: 'Botの権限が足りず、チャンネルを作成できませんでした',
+  },
 };
 
 export const AllMissing: Story = {

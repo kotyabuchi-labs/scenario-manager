@@ -207,6 +207,31 @@
             "layer": "storybook"
           }
         ]
+      },
+      {
+        "caseId": "storybook-session-channel-rejected",
+        "title": "作成中に閉じると「作成中」の札に変わり、Botの権限で失敗すると、節の中の追加のリンクにキーボードで届く",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-channel-template-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:ed32313e4dc516feb699693cbb7cc85eb7d384236da5b860135630fb0dd6f864",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
       }
     ]
   }

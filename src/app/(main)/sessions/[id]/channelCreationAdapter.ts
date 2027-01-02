@@ -110,7 +110,9 @@ export const createChannels = async (
       const check = await checkBotPermissions(userId, guildId);
       return err({
         message: BOT_PERMISSIONS_SHORT_MESSAGE,
-        ...(check.success && { botPermissions: check.data }),
+        // 確かめ直して足りていたときは、足す権限が無いので添えない
+        ...(check.success &&
+          check.data.missing.length > 0 && { botPermissions: check.data }),
       });
     }
     case 'IN_PROGRESS':

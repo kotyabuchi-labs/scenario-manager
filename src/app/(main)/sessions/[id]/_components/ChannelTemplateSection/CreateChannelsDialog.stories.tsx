@@ -24,7 +24,7 @@ const meta = {
     onBack: fn(),
     onProceed: fn(),
     waitingFor: undefined,
-    creationError: undefined,
+    failure: undefined,
     finalFocus: () => null,
   },
 } satisfies Meta<typeof CreateChannelsDialog>;
@@ -110,7 +110,25 @@ export const MissingMobile: Story = {
 export const CreationFailed: Story = {
   ...OnlyOneGuild,
   name: '作成できない',
-  args: { creationError: 'チャンネルを作成できませんでした' },
+  args: { failure: { message: 'チャンネルを作成できませんでした' } },
+};
+
+export const RejectedByPermissions: Story = {
+  ...OnlyOneGuild,
+  name: 'Botの権限が足りずに作成できない',
+  args: {
+    failure: {
+      message: 'Botの権限が足りず、チャンネルを作成できませんでした',
+      rejection: {
+        guildId: '900000000000000002',
+        botPermissions: {
+          missing: ['ロールの管理', '接続'],
+          botInvite: mockChannelGuilds.botInvite,
+        },
+        rejectedAt: Number.MAX_SAFE_INTEGER,
+      },
+    },
+  },
 };
 
 /** 最初だけサーバーが無い。「再読み込み」を押すと並ぶ。 */

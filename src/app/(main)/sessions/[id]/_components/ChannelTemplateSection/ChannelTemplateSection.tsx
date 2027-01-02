@@ -3,19 +3,23 @@
 import { useId, useOptimistic, useRef, useState } from 'react';
 import { isNil } from 'ramda';
 
+import { CHANNELS_NOT_CREATED_MESSAGE } from '../../messages';
 import * as pageStyles from '../../styles';
 import { ManagerOnlyBadge } from '../ManagerOnlyBadge';
 import { ChannelProgressBadge } from './ChannelProgressBadge';
 import { ChannelProgressWatcher } from './ChannelProgressWatcher';
+import { ChannelResultNotice } from './ChannelResultNotice';
 import { ChannelStateBadge } from './ChannelStateBadge';
 import { ChannelTemplateCard } from './ChannelTemplateCard';
 import { ChannelTemplatePicker } from './ChannelTemplatePicker';
 import { CreateChannelsDialog } from './CreateChannelsDialog';
+import { CreationNotice } from './CreationNotice';
 import { DeleteChannelsDialog } from './DeleteChannelsDialog';
-import { DeletionNotice } from './DeletionNotice';
 import { NewTabLabel } from './NewTabLabel';
 import * as styles from './styles';
+import { templateNameOf } from './templateNameOf';
 import { useChannelCreation } from './useChannelCreation';
+import { useCreationOutcome } from './useCreationOutcome';
 
 import { SectionLoadError } from '@/components/blocks/SectionLoadError';
 import { Button } from '@/components/elements/button/button';
@@ -32,6 +36,8 @@ type ChannelTemplateSectionProps = {
   /** この画面を開いている間に、チャンネルを消し終えたか */
   isDeleted: boolean;
   onDeletionRequested: () => void;
+  /** 作成を頼んだ。前に消した話は終わり */
+  onCreationStarted: () => void;
 };
 
 /** セッションのチャンネルの構成と、チャンネルの作成・削除（主催者向け） */
@@ -41,6 +47,7 @@ export const ChannelTemplateSection = ({
   template,
   isDeleted,
   onDeletionRequested,
+  onCreationStarted,
 }: ChannelTemplateSectionProps) => {
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -50,9 +57,22 @@ export const ChannelTemplateSection = ({
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // 閉じるまでの間に記録が消えても、確認の文を変えない
   const [targetCount, setTargetCount] = useState(0);
-  const creation = useChannelCreation(sessionId, () => setIsCreateOpen(false));
+  const creation = useChannelCreation(
+    sessionId,
+    () => onCreationStarted(),
+    () => setIsCreateOpen(false),
+  );
   const created = template?.status === 'created' ? template : undefined;
-  const shown = template?.status === 'creating' ? template : created;
+  const { outcome, clearOutcome } = useCreationOutcome(template?.status);
+  const selectable = template?.status === 'selectable' ? template : undefined;
+  const isCreating =
+    template?.status === 'creating' ||
+    (!isNil(selectable) && creation.waitingFor === 'creation');
+  const failure =
+    creation.failure ??
+    (outcome === 'stopped'
+      ? { message: CHANNELS_NOT_CREATED_MESSAGE }
+      : undefined);
   const [isDeleting, showDeleting] = useOptimistic(
     created?.isDeleting ?? false,
   );
@@ -73,9 +93,9 @@ export const ChannelTemplateSection = ({
       {template?.status === 'unavailable' && (
         <SectionLoadError subject="チャンネル構成" />
       )}
-      {!isNil(shown) && (
+      {(isCreating || !isNil(created)) && (
         <ChannelTemplateCard
-          summary={shown.templateName}
+          summary={templateNameOf(template)}
           unlinkedParticipants={
             isNil(created) || isDeleting ? [] : created.unlinkedParticipants
           }
@@ -117,6 +137,7 @@ export const ChannelTemplateSection = ({
               size="sm"
               className={styles.templateCard_action}
               onClick={() => {
+                clearOutcome();
                 setTargetCount(created.channelCount);
                 setIsDeleteOpen(true);
               }}
@@ -126,13 +147,13 @@ export const ChannelTemplateSection = ({
           )}
         </ChannelTemplateCard>
       )}
-      {template?.status === 'selectable' && (
+      {!isNil(selectable) && !isCreating && (
         <ChannelTemplatePicker
           sessionId={sessionId}
-          templateId={template.templateId}
-          ownTemplates={template.ownTemplates}
-          othersTemplate={template.othersTemplate}
-          unlinkedParticipants={template.unlinkedParticipants}
+          templateId={selectable.templateId}
+          ownTemplates={selectable.ownTemplates}
+          othersTemplate={selectable.othersTemplate}
+          unlinkedParticipants={selectable.unlinkedParticipants}
         >
           <Button
             ref={createRef}
@@ -141,6 +162,7 @@ export const ChannelTemplateSection = ({
             className={styles.templateCard_action}
             onClick={() => {
               creation.reset();
+              clearOutcome();
               setIsCreateOpen(true);
             }}
           >
@@ -148,11 +170,17 @@ export const ChannelTemplateSection = ({
           </Button>
         </ChannelTemplatePicker>
       )}
+      <CreationNotice
+        failure={
+          isNil(selectable) || isCreating || isCreateOpen ? undefined : failure
+        }
+      />
       {template?.status !== 'unavailable' && (
-        <DeletionNotice
+        <ChannelResultNotice
           template={template}
           isDeleting={isDeleting}
-          isDeleted={isDeleted}
+          isDeleted={isDeleted && !isCreating}
+          isCreated={outcome === 'created'}
         />
       )}
       {template?.status === 'creating' && (
@@ -165,7 +193,7 @@ export const ChannelTemplateSection = ({
         sessionId={sessionId}
         open={isCreateOpen}
         onOpenChange={({ open }) => {
-          if (!open) creation.cancelCheck();
+          if (!open) creation.leave();
           setIsCreateOpen(open);
         }}
         onSelectionChange={() => creation.reset()}
@@ -174,7 +202,7 @@ export const ChannelTemplateSection = ({
         onBack={() => creation.reset()}
         onProceed={(guildId) => creation.proceed(guildId)}
         waitingFor={creation.waitingFor}
-        creationError={creation.errorMessage}
+        failure={creation.failure}
         finalFocus={() => createRef.current ?? titleRef.current}
       />
       <DeleteChannelsDialog

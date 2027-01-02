@@ -11221,6 +11221,23 @@
     {
       "file": ".storybook/tests/session-channel-create.spec.ts",
       "titlePath": [
+        "作成中に閉じると「作成中」の札に変わり、Botの権限で失敗すると、節の中の追加のリンクにキーボードで届く"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"作成中に閉じると「作成中」の札に変わり、Botの権限で失敗すると、節の中の追加のリンクにキーボードで届く\"],0]",
+      "profile": "storybook",
+      "fingerprint": "8db2b81afc600e456ae76c9020c50b913fac07ce24e2f53d785b688c4706269b",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-rejected",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
         "作成先が無いときと取得できないときに、次の操作へキーボードで進める"
       ],
       "project": "",

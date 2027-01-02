@@ -1,6 +1,3 @@
 [
-  "sessions.channel-create.a11y.dialog",
-  "sessions.channel-create.error.bot-permissions",
-  "sessions.channel-create.error.failed-after-close",
-  "sessions.channel-create.progress.close"
+  "sessions.channel-create.a11y.dialog"
 ]

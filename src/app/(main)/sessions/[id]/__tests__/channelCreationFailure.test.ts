@@ -367,6 +367,10 @@ describe('チャンネルを作れないとき', () => {
         err({ code: 'UNAVAILABLE', message: CAUSE }),
       );
       expect(await creation.run()).toEqual(err({ message }));
+
+      // 確かめたら足りていたときは、足す権限が無いので添えない
+      permissions.bot.mockResolvedValue(ok({ ...botPermissions, missing: [] }));
+      expect(await creation.run()).toEqual(err({ message }));
     },
   );
 });

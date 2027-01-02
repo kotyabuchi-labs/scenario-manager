@@ -307,6 +307,71 @@ test(
 );
 
 test(
+  '作成中に閉じると「作成中」の札に変わり、Botの権限で失敗すると、節の中の追加のリンクにキーボードで届く',
+  {
+    tag: [
+      '@case:storybook-session-channel-rejected',
+      '@variant:manager-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const section = page.getByRole('region', { name: 'Discordのチャンネル' });
+    const opener = section.getByRole('button', { name: 'チャンネルを作成' });
+    const dialog = page.getByRole('dialog', { name: 'チャンネルの作成先' });
+    const create = dialog.getByRole('button', { name: '作成', exact: true });
+    const alert = section.getByRole('alert');
+
+    await page.goto(openStory('creation-rejected'));
+    await expect(opener).toBeVisible({ timeout: 30_000 });
+    await opener.press('Enter');
+    await dialog.getByRole('radio').first().press('Space');
+    await expect(create).not.toHaveAttribute('aria-disabled', 'true');
+    await pauseMockActions(page);
+    await create.press('Enter');
+    await page.clock.runFor(MOCK_ACTION_DELAY_MS);
+    await expect(dialog.getByRole('button', { name: '作成中' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.clock.runFor(MOCK_ACTION_DELAY_MS / 2);
+    await expect(dialog).toHaveCount(0);
+    await expect(section.getByText('作成中')).toBeVisible();
+    await expect(opener).toHaveCount(0);
+    await expect(
+      section.getByRole('heading', { name: 'Discordのチャンネル' }),
+    ).toBeFocused();
+    await finishMockActions(page);
+
+    await expect(alert).toContainText(
+      'Botの権限が足りず、チャンネルを作成できませんでした',
+    );
+    await expect(alert.getByRole('listitem')).toHaveText([
+      'ロールの管理',
+      '接続',
+    ]);
+    await opener.focus();
+    await page.keyboard.press('Tab');
+    const invite = alert.getByRole('link', {
+      name: /^Botの権限を追加\s*（新しいタブで開く）$/,
+    });
+    await expect(invite).toBeFocused();
+    await expect(invite).toHaveAttribute(
+      'href',
+      /^https:\/\/discord\.com\/oauth2\/authorize\?.*guild_id=900000000000000001/,
+    );
+    await expect(invite).toHaveAttribute('target', '_blank');
+
+    // もう一度開くと、前の失敗は消える
+    await opener.press('Enter');
+    await expect(dialog).toBeVisible();
+    await expect(
+      page.getByText('Botの権限が足りず、チャンネルを作成できませんでした'),
+    ).toHaveCount(0);
+  },
+);
+
+test(
   'Botの権限が足りないと作成できず、追加のリンクにキーボードで届き、戻ると確かめ直す',
   {
     tag: [

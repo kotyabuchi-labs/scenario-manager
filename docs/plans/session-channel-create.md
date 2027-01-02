@@ -72,7 +72,7 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### `sessions.channel-delete.done.reselect` の入れ替え
 
-旧 ID を `retired` にし、`sessions.channel-delete.done.create-again`（「セッション詳細を開いたまま削除が終わると、再読み込みしなくても、削除したことだけが表示され、前に選んでいた構成のまま、構成を選ぶ欄と『チャンネルを作成』に戻る」）を足す。`DeletionNotice.tsx` の文は常に「チャンネルを削除しました。」にする。Bot の返信は変えない。
+旧 ID を `retired` にし、`sessions.channel-delete.done.create-again`（「セッション詳細を開いたまま削除が終わると、再読み込みしなくても、削除したことだけが表示され、前に選んでいた構成のまま、構成を選ぶ欄と『チャンネルを作成』に戻る」）を足す。`ChannelResultNotice.tsx` の文は常に「チャンネルを削除しました。」にする。Bot の返信は変えない。
 
 ## 前提条件
 
@@ -288,14 +288,14 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### Step 9-1. 閉じても続く表示と、閉じたあとの失敗
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.progress.close`, `sessions.channel-create.error.failed-after-close`, `sessions.channel-create.error.bot-permissions`
 - 対象ファイル: `useChannelCreation.ts`・`ChannelTemplateSection.tsx`・`CreationNotice.tsx`（新規。読み上げの領域を先に置く）・`BotPermissionNotice.tsx`・Story・受け入れテスト・台帳
 - 変更内容: 失敗のあとに戻って権限を確かめ直したら、失敗の帯の代わりに確かめた結果を出す（2つ並べない）
 
 ### Step 9-2. 返事が届かないとき
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.error.answer-lost`, `sessions.channel-create.error.no-answer`
 - 対象ファイル: `useChannelCreation.ts`・`messages.ts`・Story・受け入れテスト・共通要件
 - 変更内容: 2つの criteria は Batch 7 で実装済み。ここでは下の2点を決めて実装する
@@ -304,7 +304,9 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### Review Checkpoint: Batch 9
 
-- [ ] Batch 5 と同じ。区切りでまとめる（区切り: Batch 10）
+- [x] Batch 5 と同じ。区切りでまとめる（区切り: Batch 10）
+- 決めたこと: 作成中だった画面で作成が止まったら、だれが頼んだかによらず「チャンネルを作成できませんでした」と出す。20分を過ぎて止まった記録は Bot の10分ごとの処理が片付けるので、その間の `IN_PROGRESS` も同じ文にする
+- 受け入れること（レビュー）: Discord の `/channels` が入れない人を確かめる数秒の間にこの画面を取り直し、そのまま作られなかったときも同じ文が出る。返事が途切れて「作成中」と読んだ直後に作成が止まると、知らせずに選ぶ欄に戻る
 
 ## Batch 10: キーボード操作・削除の文言・文書
 
@@ -318,7 +320,7 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 - [ ] 完了
 - 満たす criteria: `sessions.channel-delete.done.create-again`（新規）
-- 対象ファイル: `requirements-sessions-channel-delete.md`・`DeletionNotice.tsx`・`sessionDetailChannelDelete.test.tsx`・`session-channel-delete.spec.ts`・`criteria-pending/`・`migrations.json`（`CRITERION_DOWNGRADED`）
+- 対象ファイル: `requirements-sessions-channel-delete.md`・`ChannelResultNotice.tsx`・`sessionDetailChannelDelete.test.tsx`・`session-channel-delete.spec.ts`・`criteria-pending/`・`migrations.json`（`CRITERION_DOWNGRADED`）
 
 ### Step 10-3. 文書と移行記録
 

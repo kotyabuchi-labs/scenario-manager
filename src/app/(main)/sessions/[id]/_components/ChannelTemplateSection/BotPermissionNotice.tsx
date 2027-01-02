@@ -9,6 +9,8 @@ import { botAuthorizationUrl } from '@/lib/discordUrls';
 import type { BotPermissionCheck } from '@/workers/discord-bot/channels/types';
 
 type BotPermissionNoticeProps = {
+  /** danger は、足りなくて作成に失敗したとき */
+  tone: 'neutral' | 'danger';
   title: string;
   guildId: string;
   botPermissions: BotPermissionCheck;
@@ -18,12 +20,13 @@ type BotPermissionNoticeProps = {
 
 /** Bot に足りない権限と、追加する操作。読み上げの領域の中に置く */
 export const BotPermissionNotice = ({
+  tone,
   title,
   guildId,
   botPermissions: { missing, botInvite },
   isChecking,
 }: BotPermissionNoticeProps) => (
-  <div className={styles.permissionNotice}>
+  <div className={styles.permissionNotice({ tone })}>
     <span className={styles.permissionNotice_icon}>
       {isChecking ? (
         <SpinnerGap size={16} className={styles.spinner} aria-hidden="true" />

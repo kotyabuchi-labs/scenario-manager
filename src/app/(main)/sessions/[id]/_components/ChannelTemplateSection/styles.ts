@@ -124,10 +124,10 @@ export const templateCard_action = css({
 /** 確認の本文は、消す対象のセッションの名前だけ */
 export const deleteDialog_sessionName = css({ fontWeight: 'semibold' });
 
-export const deletionNotice_subject = css({ srOnly: true });
+export const resultNotice_subject = css({ srOnly: true });
 
-/** 削除の結果。結果が出るまでは読み上げだけに使う */
-export const deletionNotice = cva({
+/** 削除と作成の結果。結果が出るまでは読み上げだけに使う */
+export const resultNotice = cva({
   base: {
     display: 'block',
     py: '2.5',
@@ -140,6 +140,7 @@ export const deletionNotice = cva({
     state: {
       none: { srOnly: true },
       deleting: { srOnly: true },
+      created: { srOnly: true },
       deleted: { bg: 'bg.success', color: 'text.success' },
       failed: { bg: 'bg.error', color: 'error.text' },
     },
@@ -251,16 +252,22 @@ export const missing_note = css({ fontSize: 'sm', color: 'text.body' });
 export const createDialog_notice = css({ pt: '4' });
 
 /** Bot に足りない権限 */
-export const permissionNotice = css({
-  display: 'flex',
-  gap: '2.5',
-  py: '3',
-  px: '3.5',
-  borderRadius: '2xl',
-  bg: 'bg.subtle',
-  fontSize: 'sm',
-  lineHeight: 'relaxed',
-  color: 'text.body',
+export const permissionNotice = cva({
+  base: {
+    display: 'flex',
+    gap: '2.5',
+    py: '3',
+    px: '3.5',
+    borderRadius: '2xl',
+    fontSize: 'sm',
+    lineHeight: 'relaxed',
+  },
+  variants: {
+    tone: {
+      neutral: { bg: 'bg.subtle', color: 'text.body' },
+      danger: { bg: 'bg.error', color: 'error.text' },
+    },
+  },
 });
 
 export const permissionNotice_icon = css({
@@ -293,6 +300,7 @@ export const permissionNotice_permission = css({
   bg: 'bg.tint',
   fontSize: 'supporting',
   fontWeight: 'semibold',
+  color: 'text.body',
 });
 
 export const setupSteps = css({

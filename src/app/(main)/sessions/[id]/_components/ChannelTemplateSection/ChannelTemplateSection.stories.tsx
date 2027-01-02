@@ -5,18 +5,21 @@ import { DeletionFlowPreview } from '../../../../../../../.storybook/components/
 import { RetryRecovers } from '../../../../../../../.storybook/components/RetryRecovers';
 import { waitForMockAction } from '../../../../../../../.storybook/mocks/actionDelay';
 import {
+  mockChannelGuilds,
   mockCreatedTemplate,
   mockCreatingTemplate,
   mockSelectableTemplate,
   mockUnlinkedParticipants,
 } from '../../__mocks__/channelTemplateMocks';
 import {
+  createSessionChannelsAction,
   findMissingMembersAction,
   getChannelProgressAction,
   requestChannelDeletionAction,
   updateSessionChannelTemplateAction,
 } from '../../actions';
 import {
+  BOT_PERMISSIONS_SHORT_MESSAGE,
   CHANNEL_TEMPLATE_FAILED_MESSAGE,
   CHANNELS_NOT_DELETED_MESSAGE,
 } from '../../messages';
@@ -38,6 +41,7 @@ const meta = {
     sessionName: '深海の図書館',
     isDeleted: false,
     onDeletionRequested: fn(),
+    onCreationStarted: fn(),
     template: mockSelectableTemplate,
   },
   decorators: [
@@ -132,6 +136,23 @@ export const CreationFlowWithMissing: Story = {
     mocked(findMissingMembersAction).mockImplementation(async () => {
       await waitForMockAction();
       return ok({ notInGuild: ['ミナト', 'しおり'], notLinked: ['灯台守'] });
+    });
+  },
+};
+
+/** 作成中に閉じると、あとから失敗を節の中で知らせる。 */
+export const CreationRejected: Story = {
+  name: '作成がBotの権限で失敗する',
+  beforeEach: () => {
+    mocked(createSessionChannelsAction).mockImplementation(async () => {
+      await waitForMockAction();
+      return err({
+        message: BOT_PERMISSIONS_SHORT_MESSAGE,
+        botPermissions: {
+          missing: ['ロールの管理', '接続'],
+          botInvite: mockChannelGuilds.botInvite,
+        },
+      });
     });
   },
 };
