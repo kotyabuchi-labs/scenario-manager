@@ -97,6 +97,38 @@ const observed = [listHref('/sessions', search), () => router.push(detailHref('a
     );
   });
 
+  it('外のサイトの URL を返す関数は、行き先のホストが決まっているときだけ外への遷移とする', () => {
+    const { candidate, resolve } = setup(
+      `
+import { channelHref, siteHref, prefixHref, mixedHref } from './external';
+declare const id: string;
+declare const isOutside: boolean;
+const observed = [channelHref(id), siteHref(id), prefixHref(id), mixedHref(id, isOutside)];`,
+      {
+        'src/external.ts': `
+export const channelHref = (id: string) => \`https://discord.com/channels/\${id}\`;
+export const siteHref = (host: string) => \`https://\${host}/channels\`;
+export const prefixHref = (suffix: string) => \`https://discord.com\${suffix}/channels\`;
+export const mixedHref = (id: string, isOutside: boolean) => isOutside ? \`https://discord.com/channels/\${id}\` : '/sessions';
+`,
+      },
+      pages,
+    );
+    const { bindings } = resolve(
+      [0, 1, 2, 3].map((position) =>
+        candidate(position, { event: 'navigate' }),
+      ),
+    );
+    expect(
+      bindings.map(({ branches }) => branches[0]?.resolution.kind),
+    ).toEqual([
+      'external-navigation',
+      'unresolved',
+      'unresolved',
+      'unresolved',
+    ]);
+  });
+
   it('別名をたどって型が決まらない引数は、使う場所で絞り込んだ型で評価する', () => {
     const { candidate, resolve } = setup(
       `

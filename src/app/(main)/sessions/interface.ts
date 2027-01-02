@@ -311,8 +311,8 @@ type CreatedSessionChannels = {
   isDeleting: boolean;
   /** 直前の削除が、途中で止まったか */
   isDeletionFailed: boolean;
-  /** 最初のテキストチャンネルを Discord で開く URL。テキストチャンネルが無ければ null */
-  channelUrl: string | null;
+  /** Discord で開く、最初のテキストチャンネル。テキストチャンネルが無ければ null */
+  openChannel: { guildId: string; channelId: string } | null;
 };
 
 /** チャンネルの作成・削除が、いまどこまで進んでいるか */
@@ -343,7 +343,7 @@ type SessionChannelTemplateView =
       status: 'created';
       unlinkedParticipants: UnlinkedParticipant[];
     } & CreatedSessionChannels)
-  | { status: 'creating'; unlinkedParticipants: UnlinkedParticipant[] }
+  | { status: 'creating'; templateName: string }
   | {
       status: 'selectable';
       templateId: string;

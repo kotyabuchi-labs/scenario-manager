@@ -105,7 +105,7 @@ export const unlinked_person = css({
 /** 長い名前は省略する */
 export const unlinked_name = css({ truncate: true, minW: '0' });
 
-export const stateBadge_spinner = css({ animation: 'spin' });
+export const progressBadge_spinner = css({ animation: 'spin' });
 
 /** 狭いときは、名前の下に全幅で置く */
 export const templateSelect = css({
@@ -113,8 +113,10 @@ export const templateSelect = css({
   '@container browse-panel-detail (min-width: 560px)': { w: '64' },
 });
 
+export const templateCard_newTab = css({ srOnly: true });
+
 /** 狭いときは、名前の下に全幅で置く */
-export const deleteButton = css({
+export const templateCard_action = css({
   w: 'full',
   '@container browse-panel-detail (min-width: 560px)': { w: 'auto' },
 });

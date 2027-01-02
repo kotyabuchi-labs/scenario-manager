@@ -79,8 +79,10 @@ const CREATED = {
   channelCount: 7,
   isDeleting: false,
   isDeletionFailed: false,
-  channelUrl:
-    'https://discord.com/channels/900000000000000001/900000000000000002',
+  openChannel: {
+    guildId: '900000000000000001',
+    channelId: '900000000000000002',
+  },
 };
 const OWN = {
   templateId: '01J00000000000000000000001',

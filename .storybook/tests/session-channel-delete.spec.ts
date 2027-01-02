@@ -30,6 +30,8 @@ test(
 
     await page.goto(openStory('deletion-request-failed'));
     await expect(opener).toBeVisible({ timeout: 30_000 });
+    // 先に「Discordで開く」に届く
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await expect(opener).toBeFocused();
     await page.keyboard.press('Enter');
@@ -68,6 +70,8 @@ test(
 
     await page.goto(openStory('deletion-flow'));
     await expect(opener).toBeVisible({ timeout: 30_000 });
+    // 先に「Discordで開く」に届く
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
     await expect(input).toBeFocused();

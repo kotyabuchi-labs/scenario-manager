@@ -40,7 +40,7 @@ export const loadChannelTemplateView = async (
   if (!isNil(created))
     return { status: 'created', ...created, unlinkedParticipants };
   if (isEnded) return undefined;
-  if (isCreating) return { status: 'creating', unlinkedParticipants };
+  if (isCreating) return { status: 'creating', templateName: name };
   if (!own.success) return { status: 'unavailable' };
 
   return {

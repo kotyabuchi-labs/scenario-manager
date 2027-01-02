@@ -20,7 +20,7 @@ import {
 } from './callbackTruth';
 import { unwrapExpression } from './dependencyProvenance';
 import { createFactoryReturnMember } from './factoryReturnMember';
-import { createHrefFunctionReader } from './hrefFunctions';
+import { createHrefFunctionReader, isExternalUrl } from './hrefFunctions';
 import {
   createLocalParameterCallers,
   readObjectLiteralMember,
@@ -436,6 +436,10 @@ export const resolveSurfaceCallbacks = ({
         return expression;
       };
       const paths = hrefPaths(value, resolveArgument);
+      if (paths?.every(isExternalUrl)) {
+        trace.external = true;
+        return;
+      }
       const targets = isNil(paths) ? undefined : matchHrefRoutes(paths, nodes);
       if (!isNil(targets) && targets.length > 0) {
         for (const target of targets) {

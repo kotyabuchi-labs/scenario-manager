@@ -1,0 +1,33 @@
+[
+  {
+    "scenarioId": "session-channel-create-stories",
+    "title": "チャンネルの作成の操作",
+    "cases": [
+      {
+        "caseId": "storybook-session-channel-open",
+        "title": "作ったチャンネルへのリンクにキーボードで届き、Discord を新しいタブで開く",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-channel-template-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:e4ef7dcb05f0c6a975ff6c99916f9e5d1c9f18c0bc5976e2d400a00730dee1b9",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      }
+    ]
+  }
+]

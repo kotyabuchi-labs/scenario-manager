@@ -69,8 +69,10 @@ const CREATED: CreatedSessionChannels = {
   channelCount: 9,
   isDeleting: false,
   isDeletionFailed: false,
-  channelUrl:
-    'https://discord.com/channels/900000000000000001/900000000000000002',
+  openChannel: {
+    guildId: '900000000000000001',
+    channelId: '900000000000000002',
+  },
 };
 const DELETING = { ...CREATED, isDeleting: true };
 
@@ -219,7 +221,7 @@ describe('チャンネルの削除を頼む', () => {
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
         /^チャンネルを削除できませんでした$/,
       );
-      expect(screen.getByText('作成済み')).toBeInTheDocument();
+      expect(await screen.findByText('作成済み')).toBeInTheDocument();
       expect(within(dialog).getByRole('textbox')).toHaveValue('削除する');
 
       await userEvent.click(confirmButton(dialog));

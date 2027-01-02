@@ -125,7 +125,7 @@
 - id: sessions.channel-create.done.open-discord
   kind: behavior
   status: active
-  statement: 作成済みのチャンネルがあるセッションの詳細で主催者が「Discordで開く」を押すと、最初のテキストチャンネルが Discord で開く
+  statement: 作成済みのチャンネルがあるセッションの詳細で主催者が「Discordで開く」を押すと、最初のテキストチャンネルが Discord で開く。削除中と、削除が途中で止まったときは「Discordで開く」が表示されない
 ```
 
 ## 6. 業務ルールと不変条件

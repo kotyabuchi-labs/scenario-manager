@@ -1,10 +1,12 @@
 'use client';
 
 import { useId, useOptimistic, useRef, useState } from 'react';
+import { ArrowSquareOut } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import * as pageStyles from '../../styles';
 import { ManagerOnlyBadge } from '../ManagerOnlyBadge';
+import { ChannelProgressBadge } from './ChannelProgressBadge';
 import { ChannelProgressWatcher } from './ChannelProgressWatcher';
 import { ChannelStateBadge } from './ChannelStateBadge';
 import { ChannelTemplateCard } from './ChannelTemplateCard';
@@ -15,6 +17,8 @@ import * as styles from './styles';
 
 import { SectionLoadError } from '@/components/blocks/SectionLoadError';
 import { Button } from '@/components/elements/button/button';
+import { LinkButton } from '@/components/elements/link-button';
+import { discordChannelUrl } from '@/lib/discordUrls';
 
 import type { SessionChannelTemplateView } from '../../../interface';
 
@@ -43,6 +47,7 @@ export const ChannelTemplateSection = ({
   // 閉じるまでの間に記録が消えても、確認の文を変えない
   const [targetCount, setTargetCount] = useState(0);
   const created = template?.status === 'created' ? template : undefined;
+  const shown = template?.status === 'creating' ? template : created;
   const [isDeleting, showDeleting] = useOptimistic(
     created?.isDeleting ?? false,
   );
@@ -63,26 +68,53 @@ export const ChannelTemplateSection = ({
       {template?.status === 'unavailable' && (
         <SectionLoadError subject="チャンネル構成" />
       )}
-      {!isNil(created) && (
+      {!isNil(shown) && (
         <ChannelTemplateCard
-          summary={created.templateName}
-          unlinkedParticipants={isDeleting ? [] : created.unlinkedParticipants}
+          summary={shown.templateName}
+          unlinkedParticipants={
+            isNil(created) || isDeleting ? [] : created.unlinkedParticipants
+          }
           state={
-            <ChannelStateBadge
-              isDeleting={isDeleting}
-              isDeletionFailed={created.isDeletionFailed}
-              channelCount={created.channelCount}
-            />
+            isNil(created) ? (
+              <ChannelProgressBadge>作成中</ChannelProgressBadge>
+            ) : (
+              <ChannelStateBadge
+                isDeleting={isDeleting}
+                isDeletionFailed={created.isDeletionFailed}
+                channelCount={created.channelCount}
+              />
+            )
           }
         >
-          {!isDeleting && (
+          {!isNil(created) &&
+            !isDeleting &&
+            !created.isDeletionFailed &&
+            !isNil(created.openChannel) && (
+              <LinkButton
+                href={discordChannelUrl(
+                  created.openChannel.guildId,
+                  created.openChannel.channelId,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                size="sm"
+                className={styles.templateCard_action}
+              >
+                Discordで開く
+                <span className={styles.templateCard_newTab}>
+                  （新しいタブで開く）
+                </span>
+                <ArrowSquareOut aria-hidden="true" />
+              </LinkButton>
+            )}
+          {!isNil(created) && !isDeleting && (
             <Button
               ref={deleteRef}
               type="button"
               variant="ghost"
               status="secondary"
               size="sm"
-              className={styles.deleteButton}
+              className={styles.templateCard_action}
               onClick={() => {
                 setTargetCount(created.channelCount);
                 setIsDialogOpen(true);
@@ -108,6 +140,9 @@ export const ChannelTemplateSection = ({
           isDeleting={isDeleting}
           isDeleted={isDeleted}
         />
+      )}
+      {template?.status === 'creating' && (
+        <ChannelProgressWatcher sessionId={sessionId} waitingFor="creating" />
       )}
       {created?.isDeleting && (
         <ChannelProgressWatcher sessionId={sessionId} waitingFor="deleting" />

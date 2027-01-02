@@ -2,7 +2,7 @@ import { isNil } from 'ramda';
 
 /** Discord のチャンネルを開く URL */
 export const discordChannelUrl = (guildId: string, channelId: string) =>
-  `https://discord.com/channels/${guildId}/${channelId}`;
+  `https://discord.com/channels/${guildId}/${channelId}` as const;
 
 type BotAuthorizationInput = {
   applicationId: string;

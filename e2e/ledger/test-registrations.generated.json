@@ -11168,6 +11168,23 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "作ったチャンネルへのリンクにキーボードで届き、Discord を新しいタブで開く"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"作ったチャンネルへのリンクにキーボードで届き、Discord を新しいタブで開く\"],0]",
+      "profile": "storybook",
+      "fingerprint": "e354c44454618f803c1a49dafc775a1fe0ce45a8807c893c26efe05e83da9d13",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-open",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/session-channel-delete.spec.ts",
       "titlePath": [
         "チャンネルの削除を確認からキーボードだけで行え、失敗も完了も読み上げられる"
@@ -11178,7 +11195,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-delete.spec.ts\",[\"チャンネルの削除を確認からキーボードだけで行え、失敗も完了も読み上げられる\"],0]",
       "profile": "storybook",
-      "fingerprint": "ed1f3430b373ced76a734f9c71304798e7981900fc9a143d59105a88782b02a7",
+      "fingerprint": "8c051a687458f87d2782158c62274204cbea179cb69b1c8b98a596dd23154c10",
       "serialGroup": null,
       "caseId": "storybook-session-channel-delete",
       "variant": "manager-1920",

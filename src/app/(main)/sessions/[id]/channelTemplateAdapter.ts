@@ -13,7 +13,6 @@ import {
   CHANNEL_TEMPLATE_PRESETS,
   channelTemplatePresetIdSchema,
 } from '@/lib/channelTemplates/presets';
-import { discordChannelUrl } from '@/lib/discordUrls';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
 import { err, ok, type Result } from '@/types/result';
@@ -56,9 +55,12 @@ export const getSessionChannelTemplate = async (
             channelCount: data.channel_count,
             isDeleting: data.is_deleting,
             isDeletionFailed: data.is_deletion_failed,
-            channelUrl: isNil(data.open_channel_id)
+            openChannel: isNil(data.open_channel_id)
               ? null
-              : discordChannelUrl(data.created_guild_id, data.open_channel_id),
+              : {
+                  guildId: data.created_guild_id,
+                  channelId: data.open_channel_id,
+                },
           }
         : null,
     });

@@ -453,7 +453,7 @@ describe.sequential('セッションに選ばれているチャンネル構成',
                 channelCount: 0,
                 isDeleting: false,
                 isDeletionFailed: false,
-                channelUrl: null,
+                openChannel: null,
               },
             };
             expect(await shownTo('creator-only')).toEqual(shown);
@@ -528,7 +528,7 @@ describe.sequential('セッションに選ばれているチャンネル構成',
             async () => {
               expect(await reopen('creator-only')).toEqual({
                 status: 'creating',
-                unlinkedParticipants: [],
+                templateName: STANDARD.name,
               });
               const progress = await as('creator-only', () =>
                 getChannelProgressAction(sessionId),
@@ -551,12 +551,14 @@ describe.sequential('セッションに選ばれているチャンネル構成',
             isCreating: false,
             created: {
               channelCount: 3,
-              channelUrl:
-                'https://discord.com/channels/100000000000000001/400000000000000003',
+              openChannel: {
+                guildId: '100000000000000001',
+                channelId: '400000000000000003',
+              },
             },
           });
           expect(await showWith({ channels: [voice] })).toMatchObject({
-            created: { channelCount: 1, channelUrl: null },
+            created: { channelCount: 1, openChannel: null },
           });
           completeIntegrationCheck(evidence, GET, 'response');
           completeIntegrationCheck(

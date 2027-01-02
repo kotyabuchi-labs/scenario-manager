@@ -14,6 +14,12 @@ export const mockSelectableTemplate = {
   unlinkedParticipants: [],
 } satisfies SessionChannelTemplateView;
 
+/** チャンネルを作っている途中のセッション */
+export const mockCreatingTemplate = {
+  status: 'creating',
+  templateName: 'いつもの CoC 卓',
+} satisfies SessionChannelTemplateView;
+
 /** チャンネルを作ったあとのセッション */
 export const mockCreatedTemplate = {
   status: 'created',
@@ -21,8 +27,10 @@ export const mockCreatedTemplate = {
   channelCount: 9,
   isDeleting: false,
   isDeletionFailed: false,
-  channelUrl:
-    'https://discord.com/channels/900000000000000001/900000000000000002',
+  openChannel: {
+    guildId: '900000000000000001',
+    channelId: '900000000000000002',
+  },
   unlinkedParticipants: [],
 } satisfies SessionChannelTemplateView;
 

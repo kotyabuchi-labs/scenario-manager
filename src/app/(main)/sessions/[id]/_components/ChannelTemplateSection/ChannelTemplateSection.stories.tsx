@@ -5,10 +5,12 @@ import { RetryRecovers } from '../../../../../../../.storybook/components/RetryR
 import { waitForMockAction } from '../../../../../../../.storybook/mocks/actionDelay';
 import {
   mockCreatedTemplate,
+  mockCreatingTemplate,
   mockSelectableTemplate,
   mockUnlinkedParticipants,
 } from '../../__mocks__/channelTemplateMocks';
 import {
+  getChannelProgressAction,
   requestChannelDeletionAction,
   updateSessionChannelTemplateAction,
 } from '../../actions';
@@ -21,7 +23,7 @@ import { ChannelTemplateSection } from './ChannelTemplateSection';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
-import { err } from '@/types/result';
+import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -98,6 +100,20 @@ export const CreatedUnlinked: Story = {
       unlinkedParticipants: mockUnlinkedParticipants.slice(0, 1),
     },
   },
+};
+
+export const Creating: Story = {
+  name: '作成中',
+  args: { template: mockCreatingTemplate },
+  beforeEach: () => {
+    mocked(getChannelProgressAction).mockResolvedValue(ok('creating'));
+  },
+};
+
+export const CreatingMobile: Story = {
+  ...Creating,
+  name: '作成中（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 
 export const Created: Story = {

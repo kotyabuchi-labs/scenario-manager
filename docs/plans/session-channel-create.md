@@ -188,9 +188,9 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### Step 4-1. 札とボタン
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.progress.other-screen`, `sessions.channel-create.done.open-discord`
-- 対象ファイル: `ChannelTemplateSection.tsx`・`ChannelStateBadge.tsx`・`styles.ts`・両方の Story・`channelTemplateMocks.ts`・`SessionDetailPage.stories.tsx`・`_components/sessionDetailChannelCreate.test.tsx`（新規）・`.storybook/tests/session-channel-create.spec.ts`（新規）・台帳（`session-channel-create-stories.json`・`common-criteria/sessions-channel-create.json` を新規）
+- 対象ファイル: `ChannelTemplateSection.tsx`・`ChannelStateBadge.tsx`・`styles.ts`・両方の Story・`channelTemplateMocks.ts`・`SessionDetailPage.stories.tsx`・`_components/sessionDetailChannelCreate.test.tsx`（新規）・`.storybook/tests/session-channel-create.spec.ts`（新規）・台帳（`session-channel-create-stories.json` を新規。リンクは共通要件の対象にならないので `common-criteria/` は足さない）・台帳の抽出器（`hrefFunctions.ts`・`callbacks.ts`。外のサイトの URL を返す関数を追えるようにする）
 - 変更内容: 「Discordで開く」は作成済みのときだけ（削除中・一部が残ったときは出さない）
 
 ### Review Checkpoint: Batch 4（区切り）
@@ -297,6 +297,7 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 - 満たす criteria: `sessions.channel-create.error.answer-lost`, `sessions.channel-create.error.no-answer`
 - 対象ファイル: `useChannelCreation.ts`・`messages.ts`・Story・受け入れテスト・共通要件
 - 変更内容: 画面を離れたら読むのをやめる
+- Batch 3・4 のレビューから: 20分を過ぎて止まった作成中の記録が残ると、Bot は `IN_PROGRESS` を返し続けるが画面は作成中に見えない。このときの文と操作を決めてテストする。ほかの画面で頼まれた作成が、この画面を開いている間に終わったときも、作成済みになったことを読み上げる
 
 ### Review Checkpoint: Batch 9
 

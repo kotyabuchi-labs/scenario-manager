@@ -1,0 +1,28 @@
+[
+  {
+    "target": "surface:e4ef7dcb05f0c6a975ff6c99916f9e5d1c9f18c0bc5976e2d400a00730dee1b9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作成済みのStoryで、「Discordで開く」にTabで届き、リンク先が最初のテキストチャンネルの Discord の URL で、新しいタブで開く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]
