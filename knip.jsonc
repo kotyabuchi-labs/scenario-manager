@@ -19,7 +19,7 @@
     "src/app/**/{page,layout,loading,error}.spa.tsx!",
     // vite.config.ts が別名で差し替える・HTML に書き込む
     "src/spa/next/*.{ts,tsx}!",
-    "src/spa/document.ts!",
+    "src/spa/{document,firstRequests,startEarly}.ts!",
     "vitest.*.ts",
     "playwright.*.config.ts",
     "{src,scripts}/**/*.test.{ts,tsx}",

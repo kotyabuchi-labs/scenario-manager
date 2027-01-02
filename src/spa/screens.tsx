@@ -99,4 +99,10 @@ export const readScreenFolders = (): ReadonlyMap<string, ScreenFolder> => {
   return folders;
 };
 
-export type { PageModule, PreparedPart, ScreenFolder, ScreenPart };
+export type {
+  LayoutModule,
+  PageModule,
+  PreparedPart,
+  ScreenFolder,
+  ScreenPart,
+};

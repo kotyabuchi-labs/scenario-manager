@@ -52,6 +52,8 @@ export default function ScenarioPage({ params }: ScreenInput<'id'>) {
 ```
 
 - `queries` に並べたものは、画面を出す前に読み始める。並べ忘れると、画面を出してから読み始めて遅くなる。
+- URL を直接開いたときは、`queries` の API を HTML から読み始める。ビルドのときに `queryFn` を動かして URL を集めるので、`queryFn` の中で最初に API を呼ぶ（呼ばないとビルドが止まる）。
+- 画面を出したあとに部品が呼ぶ一覧の検索など、`screenQuery` を使わない最初の読み取りは、`initialUrls` に URL を書く（例: `scenarios/(browse)/page.spa.tsx`）。最初に開いたときだけ先に読む。
 - いつ読み直すかは Next.js の画面と同じ。リンクで開くたびに読み直し、「戻る」では前の内容を出し、`router.refresh()` で取り直す。画面の側で `invalidateQueries` や `staleTime` を書かない。
 - 失敗は `readData` が例外にし、いちばん近い `error.spa.tsx` が出る。失敗を画面の中で出すときは、API が `ok` の中に入れて返す。
 - 検索の候補など、画面を開いたあとの操作で読むものは `readResult(api.….$get(…))` で受け取る。

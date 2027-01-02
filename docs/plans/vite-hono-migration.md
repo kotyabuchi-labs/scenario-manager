@@ -146,8 +146,8 @@ await expect(option).toBeVisible();
 
 1. `origin/vite-hono` からブランチを切り、共有メモと、その画面を変える開いている PR が無いかを見る。移す前の件数（操作・API・選ばれるテスト）を控える。
 2. 読み取りを移す。`viewModel.ts` の関数を呼ぶ GET を `src/server/routes/<機能>.ts` に登録し、`src/server/api.ts` に1行足す。ログインの要る登録は、処理の中で登録済みの利用者かを確かめる。
-3. 保存を移す。`actions.ts` から `'use server'` と `revalidatePath` を外して登録し、呼ぶ側を `save(api.…, { refetch: … })` にする。
-4. 画面を移す。`page.tsx` を `git mv` で `page.spa.tsx` にし、`queries`・`Metadata`・中身を書く。`layout`・`loading`・`error` も同じ。まだ移していない画面が下に残るなら、そのファイルだけは Next.js の側も残す（足りない・余ると台帳の検査が止める）。中の部品の JSX は変えない（操作の ID が変わる）。
+3. 保存を移す。`actions.ts` から `'use server'` と `revalidatePath` を外して登録し、呼ぶ側を `save(api.…, { refetch: … })` にする。失敗したときにも `revalidatePath` していた Action は、呼ぶ側で失敗を出したあとに `router.refresh()` を呼ぶ（`useOwnReview.ts`）。
+4. 画面を移す。`page.tsx` を `git mv` で `page.spa.tsx` にし、`queries`・`Metadata`・中身を書く。`InitialFetchPreload` で一覧の API を先読みしていた画面は、`initialUrls` に書き換える。`layout`・`loading`・`error` も同じ。まだ移していない画面が下に残るなら、そのファイルだけは Next.js の側も残す（足りない・余ると台帳の検査が止める）。中の部品の JSX は変えない（操作の ID が変わる）。
 5. `pnpm e2e:ledger:update` → `pnpm e2e:ledger:check --base $(git merge-base origin/vite-hono HEAD)`。足した読み取りの契約と共通要件を書く。
 6. `scripts/spa-parity/screens/<まとまり>.ts` に撮る画面を書き、比べる。
 7. 手元の検査（`plan-mode.md`）・その画面の共有 seed の E2E・わざと壊す確認のあと、PR を出す。
@@ -299,13 +299,15 @@ await expect(option).toBeVisible();
 
 ### Step 3-2. シナリオの一覧と詳細（3b）
 
-- [ ] 完了
+- [x] 完了
 
-- サンプルの「一覧で分かっている分を先に出し、残りを埋める」形を入れる
-- 詳細を URL で開いたときの表示を速くする（画面ごとに JavaScript を分け、最初の API を HTML から先に呼ぶ）。移す前の時間と比べ、届かなければ PR の前に直す
-- お気に入り・プレイ済み・レビュー・動画の保存（Action 7件）
-- 読み込み中の表示がある画面を再読み込みしたとき、スクロールの位置を戻す
-- 取得したデータを `useState` の初期値や `useEffect` で写す書き方を止める lint を足す
+- 一覧と詳細の画面、読み取り2本（`/api/scenarios/masters`・`/api/scenarios/:scenarioId`）、お気に入り・プレイ済み・レビュー・動画の保存7件
+- URL を直接開いたときは、その画面のプログラムと最初の API を HTML から読み始める（`src/spa/startEarly.ts`）。画面の `queries` と `initialUrls` をビルドのときに動かして集めるので、画面ごとに書くものは無い
+- 単体・部品のテストでは `useRouter` が外枠なしでも動く（`vitest.setup.ts`）。統合テストでも `api` が本物の登録をその場で呼ぶ
+- やらないと決めたもの
+  - 詳細を開いた瞬間に、一覧で分かっている分だけを先に出す形: 今の読み込み中の表示と見た目が変わるので、移し終えてから選ぶ（#532）
+  - 取得したデータを `useState` に写す書き方の lint: 部品は今までどおり props で受け取り、移しても取り直しの範囲は変わらない
+  - スクロールの位置を戻す処理: 読み込み直しても、今の仕組みだけで前と同じ位置に戻ることを確かめた
 
 ## Batch 4 から 14
 
