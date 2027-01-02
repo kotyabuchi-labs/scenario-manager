@@ -14,6 +14,7 @@ import ChannelTemplatesError from './settings/channel-templates/error';
 import SettingsError from './settings/error';
 import UserError from './users/[id]/error';
 
+import RootError from '@/app/error.spa';
 import { ViewerUnavailablePage } from '@/components/blocks/ViewerUnavailable';
 
 import type { Meta, StoryObj } from '@storybook/react';
@@ -30,6 +31,7 @@ const RouteErrorScreens = () => {
   const [feedbackRetries, setFeedbackRetries] = useState(0);
   const [profileRetries, setProfileRetries] = useState(0);
   const [recruitmentRetries, setRecruitmentRetries] = useState(0);
+  const [rootRetries, setRootRetries] = useState(0);
   const [scenarioRetries, setScenarioRetries] = useState(0);
   const [scenarioEditRetries, setScenarioEditRetries] = useState(0);
   const [scenarioListRetries, setScenarioListRetries] = useState(0);
@@ -51,6 +53,9 @@ const RouteErrorScreens = () => {
 
   return (
     <main>
+      <section aria-label="どの画面にも共通" data-retry-count={rootRetries}>
+        <RootError retry={async () => setRootRetries((count) => count + 1)} />
+      </section>
       <section aria-label="募集" data-retry-count={recruitmentRetries}>
         <RecruitmentError
           error={routeError}

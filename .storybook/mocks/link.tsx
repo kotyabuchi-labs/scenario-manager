@@ -31,7 +31,7 @@ export default function Link({
   return (
     <MockLink
       {...props}
-      onClick={(event) => {
+      onClick={(event: MouseEvent<HTMLAnchorElement>) => {
         // モック（vite-plugin-storybook-nextjs のもの）は onClick の前に既定の動きを止めるので、
         // onClick が止めたかは preventDefault が呼ばれたかどうかで見分ける
         let isStopped = false;

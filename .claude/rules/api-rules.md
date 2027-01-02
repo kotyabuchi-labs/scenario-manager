@@ -30,12 +30,31 @@ save(
 )
 ```
 
-- `refetch` には、保存できたあとに取り直す相手を必ず書く。表示を呼ぶ側で書き換えるときや、画面を移るときは `'none'` にする。
+- `refetch` には、保存できたあとに取り直す相手を必ず書く。表示を呼ぶ側で書き換えるときや、画面を移るときは `'none'` にする。「戻る」で出るほかの画面の古い内容は、どちらでも `save` が消す。
 - 応答が届かないときの送り直しは、これまでどおり `confirmSave`・`confirmRepeatableSave` に渡す。`save` は、結果の形でない応答（回数の制限・サーバーの障害）を例外にするので、届かなかったときと同じに扱われる。
 
 ## 読み取り
 
-`readResult(api.….$get(…))` で受け取る。1つの画面を開くときの読み取りは、できるだけ1本にまとめる。
+画面を開くときの読み取りは、`screenQuery` で1か所に書き、画面の `queries` と `useSuspenseQuery` の両方に渡す。1つの画面につき、できるだけ1本にまとめる。
+
+```typescript
+// scenarios/[id]/scenarioQuery.ts
+export const scenarioQuery = (scenarioId: string) =>
+  screenQuery(['scenario', scenarioId], () =>
+    readData(api.scenarios[':scenarioId'].$get({ param: { scenarioId } })),
+  );
+
+// scenarios/[id]/page.spa.tsx
+export const queries = ({ params }: ScreenInput) => [scenarioQuery(params.id)];
+
+export default function ScenarioPage({ params }: ScreenInput) {
+  const { data } = useSuspenseQuery(scenarioQuery(params.id));
+```
+
+- `queries` に並べたものは、画面を出す前に読み始める。並べ忘れると、画面を出してから読み始めて遅くなる。
+- いつ読み直すかは Next.js の画面と同じ。リンクで開くたびに読み直し、「戻る」では前の内容を出し、`router.refresh()` で取り直す。画面の側で `invalidateQueries` や `staleTime` を書かない。
+- 失敗は `readData` が例外にし、いちばん近い `error.spa.tsx` が出る。失敗を画面の中で出すときは、API が `ok` の中に入れて返す。
+- 検索の候補など、画面を開いたあとの操作で読むものは `readResult(api.….$get(…))` で受け取る。
 
 ## 書き忘れたときに止めるもの
 

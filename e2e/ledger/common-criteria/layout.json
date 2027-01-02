@@ -892,5 +892,115 @@
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
     }
+  },
+  {
+    "target": "surface:bb8911f46023fb2ea6e3573b87f3d0a87a8bd12b93a4de440a33daeb31532ef5",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗した文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "unit": "root-error-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、入力を送信しない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、取り直した先のページと共通の外枠が担当する",
+          "reference": "src/app/error.spa.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "取得に失敗したとき、0件の表示を出さない",
+            "evidence": [
+              {
+                "unit": "root-error-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "「再試行」を押すと、サーバーから取り直す",
+            "evidence": [
+              {
+                "unit": "root-error-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "ページを開くときの取得の失敗で、残すべき取得済みの内容が無い",
+          "reference": "src/app/error.spa.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "load-failed",
+            "expectation": "原因の文言を出さず、失敗したことと再試行だけを出す",
+            "evidence": [
+              {
+                "unit": "root-error-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "notApplicable": {
+          "reason": "取り直すだけの操作で、保存・更新をしない",
+          "reference": "src/components/blocks/RouteError/RouteError.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の判定と案内は、取り直した先のページと共通の外枠が担当する",
+          "reference": "src/app/error.spa.tsx"
+        }
+      }
+    ]
   }
 ]

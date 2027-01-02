@@ -189,6 +189,14 @@
       }
     },
     {
+      "includes": [
+        "src/spa/**/*.tsx",
+        "!src/spa/next/link.tsx",
+        "!**/*.test.tsx"
+      ],
+      "plugins": ["./biome-plugins/no-operation-in-spa.grit"]
+    },
+    {
       "includes": ["docs/designs/mocks/**"],
       "linter": {
         "enabled": false

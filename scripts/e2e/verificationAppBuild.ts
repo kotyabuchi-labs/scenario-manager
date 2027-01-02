@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 import { z } from 'zod';
 
+import { toBuildFolder } from '../../src/spa/screenPath';
 import { runLocalCommand } from './environmentCommands';
 import { assertFixtureConnection } from './environmentCredentials';
 import { readArtifact } from './ledgerArtifacts';
@@ -102,6 +103,7 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
     'builds',
   );
   const configDirectory = join(buildsRoot, buildId);
+  const screensDirectory = join(worktreeRoot, 'public', toBuildFolder(buildId));
   const tsconfigPath = join(configDirectory, 'tsconfig.json');
   const ownedDirectories = new Set<string>();
   let nextEnvChanged: boolean | null = null;
@@ -119,6 +121,10 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
       JSON.parse(await readFile(require.resolve('next/package.json'), 'utf8')),
     );
     const nextCLI = require.resolve('next/dist/bin/next');
+    const viteCLI = join(
+      dirname(require.resolve('vite/package.json')),
+      'bin/vite.js',
+    );
 
     await mkdir(distRoot, { recursive: true });
     await assertPlainAppDirectory(distRoot);
@@ -168,13 +174,24 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
     const failures: unknown[] = [];
     try {
       signal.throwIfAborted();
-      await runLocalCommand('node', [nextCLI, 'build'], {
-        cwd: worktreeRoot,
-        env,
-        signal,
-        log: options.log,
-      });
-      signal.throwIfAborted();
+      // Next.js から移した画面。next start は起動したときの public を配るので、先に作る
+      ownedDirectories.add(screensDirectory);
+      for (const { args, log } of [
+        {
+          args: [viteCLI, 'build', '--config', 'src/spa/vite.config.ts'],
+          // ログは上書きできないので、ビルドごとに分ける
+          log: join(dirname(options.log), 'screens-build.private.log'),
+        },
+        { args: [nextCLI, 'build'], log: options.log },
+      ]) {
+        await runLocalCommand('node', args, {
+          cwd: worktreeRoot,
+          env,
+          signal,
+          log,
+        });
+        signal.throwIfAborted();
+      }
     } catch (error) {
       failures.push(error);
     } finally {

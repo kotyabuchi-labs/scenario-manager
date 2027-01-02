@@ -816,7 +816,9 @@ describe('Storybookの列とDocker側の列の並行', () => {
     fixture.input.context.selectionDigest = digestVerificationPlan(plan);
     const events: string[] = [];
     const releaseBuild = deferred();
-    vi.mocked(runLocalCommand).mockImplementation(async () => {
+    vi.mocked(runLocalCommand).mockImplementation(async (_command, [cli]) => {
+      // Next.js のビルドが最後
+      if (cli?.endsWith('vite.js')) return '';
       events.push('build-start');
       await releaseBuild.promise;
       events.push('build-end');
@@ -1079,11 +1081,17 @@ describe('検証内の本番ビルド共有', () => {
     expect(createBuild).toHaveBeenCalledExactlyOnceWith(root);
     expect(appBuilds).toHaveLength(appCount);
     expect(appBuilds.every((build) => build === appBuild)).toBe(true);
-    expect(runLocalCommand).toHaveBeenCalledExactlyOnceWith(
-      'node',
+    expect(
+      vi.mocked(runLocalCommand).mock.calls.map(([, args]) => args),
+    ).toEqual([
+      [
+        expect.stringMatching(/[\\/]vite\.js$/),
+        'build',
+        '--config',
+        'src/spa/vite.config.ts',
+      ],
       [expect.stringMatching(/[\\/]next$/), 'build'],
-      expect.any(Object),
-    );
+    ]);
     expect(dispose).toHaveBeenCalledExactlyOnceWith([]);
     expect(readdirSync(registryRoot)).toEqual([]);
     expect(existsSync(appBuild.distDirectory)).toBe(false);

@@ -5,7 +5,7 @@
     "cases": [
       {
         "caseId": "storybook-route-error-retry",
-        "title": "募集、セッション、公開プロフィール、プロフィール設定、アプリ設定、チャンネル構成、フィードバック詳細、シナリオの詳細、シナリオの登録、シナリオの編集、作成ページ、シナリオの一覧のエラーを表示し、各再試行から取り直しを呼ぶ",
+        "title": "募集、セッション、公開プロフィール、プロフィール設定、アプリ設定、チャンネル構成、フィードバック詳細、シナリオの詳細、シナリオの登録、シナリオの編集、作成ページ、シナリオの一覧、どの画面にも共通のエラーを表示し、各再試行から取り直しを呼ぶ",
         "status": "implemented",
         "layer": "storybook",
         "fixture": "page-shell-stories",
@@ -133,6 +133,16 @@
           },
           {
             "target": "surface:b7c58e67d1290485cde03fa378492707290c979ea1db0a46f68d1da59525bdc4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "error:src/app/error.tsx",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:bb8911f46023fb2ea6e3573b87f3d0a87a8bd12b93a4de440a33daeb31532ef5",
             "aspect": "render",
             "layer": "storybook"
           }

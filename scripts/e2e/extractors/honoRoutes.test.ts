@@ -26,7 +26,7 @@ export const scenarioRoutes = new Hono()
 import { Hono } from 'hono';
 import { scenarioRoutes } from './routes/scenarios';
 export const api = new Hono().basePath('/api').route('/', scenarioRoutes);`,
-  'src/spa/api.ts': `
+  'src/lib/api.ts': `
 import { hc } from 'hono/client';
 export const api = hc<unknown>('/');`,
 };
@@ -242,7 +242,7 @@ export const api = new Hono().basePath('/api')${route};`,
 describe('hono/client の呼び出し', () => {
   const targets = (body: string) =>
     createSurfaceCallbackFixture(
-      `import { api } from './spa/api';
+      `import { api } from './lib/api';
 export function Owner() {
   const observed = [async () => { ${body} }];
   return observed;
@@ -267,15 +267,15 @@ export function Owner() {
     "await saveLater(() => api.api.scenarios[':id'].$put());",
   ])('失敗の扱いをまとめた共通の関数を通しても、保存の処理まで結ぶ: %s', (body) => {
     const fixture = createSurfaceCallbackFixture(
-      `import { save, saveLater } from './spa/save';
-import { api } from './spa/api';
+      `import { save, saveLater } from './lib/save';
+import { api } from './lib/api';
 export function Owner() {
   const observed = [async () => { ${body} }];
   return observed;
 }`,
       {
         ...SERVER,
-        'src/spa/save.ts': `import { type ClientResponse, parseResponse } from 'hono/client';
+        'src/lib/save.ts': `import { type ClientResponse, parseResponse } from 'hono/client';
 export const save = async (request: Promise<ClientResponse>) => {
   const saved = await parseResponse(request);
   return saved;
@@ -301,7 +301,7 @@ export const saveLater = async (send: () => Promise<ClientResponse>) => save(sen
     ).toBe('unresolved');
     expect(
       extract({
-        'src/screen.ts': `import { api } from './spa/api';
+        'src/screen.ts': `import { api } from './lib/api';
 export const load = async () => { ${body} };`,
       }).dependencies.diagnostics,
     ).toContainEqual(expect.objectContaining({ code: 'UNRESOLVED_CALL' }));
@@ -310,7 +310,7 @@ export const load = async () => { ${body} };`,
   it('読み取りの呼び出しを、API の入口への依存にする', () => {
     expect(
       extract({
-        'src/screen.ts': `import { api } from './spa/api';
+        'src/screen.ts': `import { api } from './lib/api';
 export const load = async () => { await api.api.scenarios[':id'].$get(); };`,
       }).dependencies.edges,
     ).toContainEqual(

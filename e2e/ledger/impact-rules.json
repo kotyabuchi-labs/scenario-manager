@@ -77,6 +77,7 @@
         { "kind": "directory", "path": "src/components/blocks/BottomNav" },
         { "kind": "directory", "path": "src/components/blocks/SideMenu" },
         { "kind": "directory", "path": "src/context" },
+        { "kind": "directory", "path": "src/spa" },
         { "kind": "file", "path": "src/lib/authReturnTo.ts" },
         { "kind": "file", "path": "src/hooks/useLogin.ts" },
         {
@@ -87,6 +88,9 @@
         { "kind": "file", "path": "src/lib/startAuthFlow.ts" },
         { "kind": "file", "path": "src/app/layout.tsx" },
         { "kind": "file", "path": "src/app/(main)/layout.tsx" },
+        { "kind": "file", "path": "src/app/(main)/layout.spa.tsx" },
+        { "kind": "file", "path": "src/app/(main)/mainLayoutQuery.ts" },
+        { "kind": "file", "path": "src/app/(main)/viewModel.ts" },
         { "kind": "file", "path": "src/middleware.ts" },
         { "kind": "file", "path": "src/proxy.ts" }
       ]
@@ -139,6 +143,7 @@
         { "kind": "file", "path": "pnpm-lock.yaml" },
         { "kind": "file", "path": "tsconfig.json" },
         { "kind": "file", "path": "next.config.ts" },
+        { "kind": "file", "path": "src/spa/vite.config.ts" },
         { "kind": "file", "path": "playwright.isolated.config.ts" },
         { "kind": "file", "path": "vitest.config.ts" },
         { "kind": "file", "path": "vitest.integration.collect.config.ts" },

@@ -110,7 +110,7 @@ pnpm storybook      # http://localhost:6006
 
 | コマンド | 用途 |
 |---|---|
-| `pnpm dev` | 開発サーバー（Turbopack、port 3000 固定） |
+| `pnpm dev` | 開発サーバー（窓口の Next.js が 3000 番、Vite に移した画面が 3001 番。どちらも固定） |
 | `pnpm build` | ビルド |
 | `pnpm check` | Biome の lint と整形（ファイルを書き換える） |
 | `pnpm check:ci` | Biome の検査（書き換えない） |

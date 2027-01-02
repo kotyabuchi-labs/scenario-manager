@@ -12,16 +12,15 @@ const request = JSON.parse(
 );
 const tools = path.dirname(fileURLToPath(import.meta.url));
 const { createVitest, version } = await import('vitest/node');
-const viteRequire = createRequire(require.resolve('vite/package.json'));
-const esbuild = viteRequire('esbuild');
+const { transformWithOxc } = await import('vite');
 const configPath = path.resolve(
   tools,
   '../../vitest.integration.collect.config.ts',
 );
-const compiled = await esbuild.transform(fs.readFileSync(configPath, 'utf8'), {
-  loader: 'ts',
-  format: 'esm',
-});
+const compiled = await transformWithOxc(
+  fs.readFileSync(configPath, 'utf8'),
+  configPath,
+);
 const { default: configuration } = await import(
   `data:text/javascript,${encodeURIComponent(compiled.code)}`
 );
@@ -102,5 +101,4 @@ try {
   );
 } finally {
   await context?.close();
-  esbuild.stop();
 }

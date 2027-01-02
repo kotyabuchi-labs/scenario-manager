@@ -1,4 +1,5 @@
 import { readResult } from './readResult';
+import { forgetHiddenScreens } from './screenQuery';
 
 import type { ClientResponse } from 'hono/client';
 import type { useRouter } from 'next/navigation';
@@ -18,6 +19,9 @@ export const save = async <Answer extends Result<unknown, unknown>>(
   { refetch }: SaveOptions,
 ): Promise<Answer> => {
   const result = await readResult(response);
-  if (result.success && refetch !== 'none') refetch.refresh();
+  if (result.success) {
+    forgetHiddenScreens();
+    if (refetch !== 'none') refetch.refresh();
+  }
   return result;
 };

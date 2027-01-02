@@ -1,0 +1,7 @@
+language js
+
+// src/spa は、画面の移動をする土台。台帳が操作を探さない場所なので、操作のある部品やイベントの処理を置かせない。
+JsxAttribute(name=$name) where {
+  $name <: r"on[A-Z].*",
+  register_diagnostic(span=$name, message="src/spa は台帳が操作を探さない場所です。操作のある部品は src/app か src/components に置いてください（docs/testing/e2e-surface.md）", severity="error")
+}

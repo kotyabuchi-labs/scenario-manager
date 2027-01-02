@@ -472,6 +472,10 @@
       "reason": "認証の応答だけを持つクライアントと本人の行に差し替え、画面の表示と操作を検証する。"
     },
     {
+      "path": "src/app/(main)/viewModel.test.ts",
+      "reason": "Supabaseクライアントをモックし、外枠の内容のAPIが、未ログイン・未登録・確認できないときを分けて返すことを検証する。"
+    },
+    {
       "path": "src/lib/__tests__/currentUser.test.ts",
       "reason": "Supabaseクライアントをモックし、SDKのエラークラスだけを使って、利用者を確認できない理由の分類を検証する。"
     },

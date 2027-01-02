@@ -1,4 +1,3 @@
-import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 
 import {
@@ -33,8 +32,8 @@ const unitProject = (
 // DBテストは専用configへ分離する。.envを自動読込しない。
 export default defineConfig({
   root,
-  plugins: [tsconfigPaths()],
-  esbuild: { jsx: 'automatic' },
+  resolve: { tsconfigPaths: true },
+  oxc: { jsx: { runtime: 'automatic' } },
   test: {
     projects: [
       unitProject('unit', 'UTC'),

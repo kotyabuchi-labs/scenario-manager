@@ -8,7 +8,7 @@ import { api } from '@/server/api';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const APP_DIR = path.join(ROOT, 'src/app');
-const ROUTE_FILE_PATTERN = /^(?:page\.tsx|route\.ts)$/;
+const ROUTE_FILE_PATTERN = /^(?:page(?:\.spa)?\.tsx|route\.ts)$/;
 /** Next.js が src/app の特別なファイルと画像の最適化から作るパス */
 const GENERATED_PATHS = [
   '/_next/image',

@@ -10,8 +10,11 @@ or {
   },
   `$_.$method($...)` as $call where {
     $method <: r"^[$]get$",
-    not $call <: within `readResult($_)` ,
-    register_diagnostic(span=$call, message="読み取りは readResult(api.….$get(…)) の形で受け取ってください（src/lib/api/readResult.ts）。応答の失敗を確かめずに使うと、失敗が画面に出ません。", severity="error")
+    not $call <: within or {
+      `readResult($_)`,
+      `readData($_)`
+    } ,
+    register_diagnostic(span=$call, message="読み取りは readResult(api.….$get(…)) か、クエリの中では readData(api.….$get(…)) の形で受け取ってください（src/lib/api/）。応答の失敗を確かめずに使うと、失敗が画面に出ません。", severity="error")
   },
   `$fetch($...)` as $call where {
     $fetch <: or {

@@ -44,12 +44,16 @@ describe('どの API にも共通の扱い', () => {
     expect(logout).not.toHaveBeenCalled();
   });
 
-  it('処理の中で投げられた例外は、内部の事情を含めずに返す', async () => {
-    vi.mocked(logout).mockRejectedValue(new Error('接続先の名前'));
-    const response = await send('/api/viewer/logout');
-    expect(response.status).toBe(500);
-    expect(await response.text()).not.toContain('接続先の名前');
-  });
+  it(
+    '処理の中で投げられた例外は、内部の事情を含めずに返す',
+    { meta: { commonEvidence: ['hono-internal-failure'] } },
+    async () => {
+      vi.mocked(logout).mockRejectedValue(new Error('接続先の名前'));
+      const response = await send('/api/viewer/logout');
+      expect(response.status).toBe(500);
+      expect(await response.text()).not.toContain('接続先の名前');
+    },
+  );
 
   it('スキーマに合わない内容は、処理に渡さずに、結果の形の失敗で返す', async () => {
     const response = await send('/api/signup', {

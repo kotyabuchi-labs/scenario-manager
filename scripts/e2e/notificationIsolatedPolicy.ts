@@ -51,6 +51,8 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
   'dm-prompt-decline': { variant: 'recipient' },
   // 別のタブでログアウトしてから答えると、保存しなかったと知らせる（auth.dm.existing-viewer-changed）
   'dm-prompt-signed-out': { variant: 'recipient' },
+  // Vite + Hono に移した画面が、ログインしている人の外枠で開き、移していない画面とも行き来できる
+  'service-pages-viewer': { variant: 'recipient' },
   // 退会したあとの、本人のブラウザーと、ログインしたままだった別のブラウザー（settings.withdrawal.done など）
   'settings-withdrawal': { variant: 'recipient' },
 };

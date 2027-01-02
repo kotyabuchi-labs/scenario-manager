@@ -24,13 +24,60 @@ const INTERCEPTION_MARKERS = [
 
 /** Next.js の側で Hono の API を受ける口。API の入口は Hono の登録（honoRoutes.ts）から数える。 */
 const HONO_RECEIVER = 'src/app/api/[...path]/route.ts';
+/** src/app の直下のものは、移した画面では src/spa が受け持つので含めない */
+const SHELL = /^src\/app\/.+\/(?:layout|loading|error)\.tsx$/u;
 const MOVED_SCREEN =
   /^(src\/app\/(?:.+\/)?(?:page|layout|loading|error))\.spa\.tsx$/u;
+/** layout・loading・error を受け持つ画面が、そのフォルダーの下にあるか。 */
+const servesPage = (
+  shell: string,
+  page: 'page.tsx' | 'page.spa.tsx',
+  files: ReadonlySet<string>,
+) => {
+  const folder = shell.slice(0, shell.lastIndexOf('/') + 1);
+  return [...files].some(
+    (file) => file.startsWith(folder) && file.endsWith(`/${page}`),
+  );
+};
+
 /**
- * 移行の間だけ新旧の両方に置く外枠。操作は Next.js の側で1回だけ数える。
- * ほかの画面は、移した PR で Next.js の側を消す。
+ * 移す途中の layout・loading・error の置き忘れと消し忘れ。
+ * まだ移していない画面が下にあれば Next.js の側が、移した画面が下にあれば移した側が要り、無ければ要らない。
  */
-const SHARED_SHELL = 'src/app/(main)/layout.tsx';
+const diagnoseShells = (files: ReadonlySet<string>): InventoryDiagnostic[] => {
+  // 移した画面がまだ無いときは、確かめることが無い
+  if (![...files].some((file) => file.endsWith('/page.spa.tsx'))) return [];
+  const originals = new Set(
+    [...files].flatMap((file) => {
+      const original = file.replace(MOVED_SCREEN, '$1.tsx');
+      return SHELL.test(original) ? [original] : [];
+    }),
+  );
+  return [...originals].sort().flatMap((original) => {
+    const moved = original.replace(/\.tsx$/u, '.spa.tsx');
+    return [
+      { file: original, page: 'page.tsx' as const },
+      { file: moved, page: 'page.spa.tsx' as const },
+    ].flatMap(({ file, page }): InventoryDiagnostic[] => {
+      const isNeeded = servesPage(original, page, files);
+      if (isNeeded === files.has(file)) return [];
+      return [
+        {
+          code: isNeeded ? 'route.missing-shell' : 'route.unused-shell',
+          message: isNeeded
+            ? `下の ${page} の画面が使うので、${file} も置いてください。`
+            : `使う ${page} の画面がもう無いので、${file} を消してください。`,
+          severity: 'error',
+          source: {
+            file: files.has(original) ? original : moved,
+            line: 1,
+            column: 1,
+          },
+        },
+      ];
+    });
+  });
+};
 
 /**
  * Next.js から移した画面（`page.spa.tsx` など）を、移す前のファイル名で呼ぶ。ID を変えないため。
@@ -49,15 +96,16 @@ type RouteExtraction = {
 /** POSIX形式のsource一覧から入口を抽出する。アプリのimportやファイル読込は行わない。 */
 export const extractRoutes = (files: readonly string[]): RouteExtraction => {
   const nodes: InventoryNode[] = [];
-  const diagnostics: InventoryDiagnostic[] = [];
-
   const inputs = new Set(files);
+  const diagnostics = diagnoseShells(inputs);
+
   for (const actual of [...inputs].sort()) {
     const file = routeFileName(actual, inputs);
     if (!file.startsWith(APP_PREFIX) || file === HONO_RECEIVER) continue;
     if (MOVED_SCREEN.test(file)) {
       const original = file.replace(MOVED_SCREEN, '$1.tsx');
-      if (original !== SHARED_SHELL)
+      // layout・loading・error は、移す間だけ新旧が並ぶ。操作は Next.js の側で1回だけ数える
+      if (!SHELL.test(original))
         diagnostics.push({
           code: 'route.duplicate-screen',
           message: `移した画面は、同じ変更で ${original} を消してください。`,

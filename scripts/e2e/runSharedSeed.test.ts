@@ -379,11 +379,17 @@ describe('共有 seed の実行の集約と中断', () => {
     if (isNil(appBuild)) throw new Error('ビルドの所有者がありません。');
     expect(builds).toHaveLength(sharedSeedProjectSchema.options.length);
     expect(builds.every((build) => build === appBuild)).toBe(true);
-    expect(runLocalCommand).toHaveBeenCalledExactlyOnceWith(
-      'node',
+    expect(
+      vi.mocked(runLocalCommand).mock.calls.map(([, args]) => args),
+    ).toEqual([
+      [
+        expect.stringMatching(/[\\/]vite\.js$/),
+        'build',
+        '--config',
+        'src/spa/vite.config.ts',
+      ],
       [expect.stringMatching(/[\\/]next$/), 'build'],
-      expect.any(Object),
-    );
+    ]);
     expect(value.disposeBuild).toHaveBeenCalledOnce();
     expect(existsSync(appBuild.distDirectory)).toBe(false);
     expect(existsSync(dirname(appBuild.tsconfigPath))).toBe(false);

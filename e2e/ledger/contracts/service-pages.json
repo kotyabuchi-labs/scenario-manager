@@ -1,0 +1,46 @@
+[
+  {
+    "target": "api:GET /api/viewer",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "ログインしてサービス紹介を開くと、外枠に本人のマイページへのリンクが出る。利用規約へ移っても、まだ移していないシナリオの一覧から戻っても、画面が表示される。",
+        "basis": [
+          ".claude/requirements/requirements-auth-viewer.md",
+          "e2e/isolated/service-pages.spec.ts",
+          "src/server/routes/viewer.ts",
+          "src/app/(main)/viewModel.ts"
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

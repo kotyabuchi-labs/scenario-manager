@@ -5,6 +5,8 @@
 
   // vitest.integration.config.ts は専用の環境変数が無いと読み込めない。設定を読むプラグインを切り、入口を entry に書く。
   "vitest": false,
+  // 環境変数が無いと読み込めない。入口は entry に書く。
+  "vite": false,
   // プラグインに任せると、--production でトークンとレシピをたどらない。入口を entry に書く。
   "panda-css": false,
   // プラグインに任せると、.git/hooks に lefthook が入っているかどうか（CI には無い）で結果が変わる。
@@ -12,12 +14,19 @@
   "entry": [
     "open-next.config.ts!",
     "panda.config.ts!",
+    "src/spa/main.tsx!",
+    // src/spa/screens.tsx が import.meta.glob で読む画面
+    "src/app/**/{page,layout,loading,error}.spa.tsx!",
+    // vite.config.ts が別名で差し替える・HTML に書き込む
+    "src/spa/next/*.{ts,tsx}!",
+    "src/spa/document.ts!",
     "vitest.*.ts",
     "playwright.*.config.ts",
     "{src,scripts}/**/*.test.{ts,tsx}",
     "{e2e,scripts}/**/*.spec.ts",
     "src/**/__mocks__/**/*.ts",
     "scripts/**/*.{js,mjs,cjs}",
+    "scripts/spa-parity/{run,seed,screens/*}.ts",
     "scripts/e2e/vitest.setup.ts",
     // パスの文字列で起動・指定するもの
     ".storybook/mocks/link.tsx",

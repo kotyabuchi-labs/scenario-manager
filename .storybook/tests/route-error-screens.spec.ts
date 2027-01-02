@@ -6,6 +6,7 @@ const viewports = [
 ] as const;
 
 const routes = [
+  { name: 'どの画面にも共通', message: '画面を読み込めませんでした' },
   { name: '募集', message: '募集を取得できませんでした' },
   { name: 'セッション', message: 'セッションを取得できませんでした' },
   {
@@ -47,7 +48,7 @@ const routes = [
 
 for (const { variant, viewport } of viewports) {
   test(
-    `13画面のエラーと再試行を${viewport.width}pxで確認する`,
+    `14画面のエラーと再試行を${viewport.width}pxで確認する`,
     {
       tag: [
         '@case:storybook-route-error-retry',

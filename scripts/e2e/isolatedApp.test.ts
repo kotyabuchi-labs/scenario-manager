@@ -125,15 +125,26 @@ describe('所有Next production process', () => {
       SCENARIO_E2E_RUN_ID: fixture.connection.manifest.runId,
     });
     expect(calls).toEqual([
-      [
+      ...[
+        {
+          args: [
+            fixture.viteCLI,
+            'build',
+            '--config',
+            'src/spa/vite.config.ts',
+          ],
+          log: 'screens-build.private.log',
+        },
+        { args: [fixture.nextCLI, 'build'], log: 'build.private.log' },
+      ].map(({ args, log }) => [
         'node',
-        [fixture.nextCLI, 'build'],
+        args,
         expect.objectContaining({
           cwd: fixture.root,
           env,
-          log: join(fixture.workdir, 'app', 'build.private.log'),
+          log: join(fixture.workdir, 'app', log),
         }),
-      ],
+      ]),
       [
         'node',
         [
@@ -323,6 +334,7 @@ describe('所有Next production process', () => {
   it('next startの失敗後はoperationへ進まず、所有ビルドを破棄する', async () => {
     const fixture = setup();
     vi.mocked(runLocalCommand)
+      .mockResolvedValueOnce('')
       .mockResolvedValueOnce('')
       .mockRejectedValueOnce(new Error('private-server-error'));
     vi.stubGlobal(

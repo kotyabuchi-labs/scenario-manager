@@ -71,7 +71,7 @@ powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name
 
 ## 開発サーバー起動時のポート管理（必須）
 
-**`pnpm dev` は 3000 番に固定で、使用中なら起動せずに止まる（`scripts/check-port.mjs`）。止まったら:**
+**`pnpm dev` は 3000 番（Next.js）と 3001 番（Vite）に固定で、どちらかが使用中なら起動せずに止まる（`scripts/check-port.mjs`）。画面は 3000 番で開く。止まったら:**
 
 1. 既存のNext.jsサーバーがあれば再利用する
 2. 再利用できなければ、3000 番の持ち主を確かめる。自分が起動したものなら止めて起動し直し、ほかのセッションやユーザーのものなら止めずにユーザーに伝える

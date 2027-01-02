@@ -8,9 +8,15 @@ import { sendResult } from '../sendResult';
 import { logout } from '@/app/(auth)/logout/actions';
 import { answerDiscordDm } from '@/app/(main)/_components/DiscordDmPrompt/actions';
 import { discordDmAnswerSchema } from '@/app/(main)/_components/DiscordDmPrompt/schema';
+import { getMainLayoutViewModel } from '@/app/(main)/viewModel';
+import { ok } from '@/types/result';
 
 /** ログインしている人自身についての操作 */
 export const viewerRoutes = new Hono()
+  // ログインしていない人にも、外枠はそのことを伝える
+  .get('/', allowGuest, async (c) =>
+    sendResult(c, ok(await getMainLayoutViewModel())),
+  )
   .put(
     '/discord-dm',
     input(

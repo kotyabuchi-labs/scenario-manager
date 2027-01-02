@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { chooseQuickAction } from './appShell';
 
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page, PageScreenshotOptions } from '@playwright/test';
 
 const desktop = { width: 1920, height: 1080 };
 const smartphone = { width: 390, height: 844 };
@@ -590,9 +590,9 @@ const waitForMotionEnd = (page: Page) =>
 /** いまの画面の写真の画素 */
 const readScreenshot = async (
   page: Page,
-  clip?: { x: number; y: number; width: number; height: number },
+  options: PageScreenshotOptions = {},
 ) => {
-  const source = `data:image/png;base64,${(await page.screenshot({ clip })).toString('base64')}`;
+  const source = `data:image/png;base64,${(await page.screenshot(options)).toString('base64')}`;
   return page.evaluate(async (src) => {
     const image = new Image();
     image.src = src;
@@ -640,7 +640,7 @@ test(
       width: Math.round(headingBox.width + 240),
       height: 320,
     };
-    const screen = await readScreenshot(page, range);
+    const screen = await readScreenshot(page, { clip: range });
 
     await chooseQuickAction(page, 'フィードバック');
     await startPicking(page);

@@ -18,7 +18,7 @@ TRPG（テーブルトークRPG）のシナリオとセッションを管理す�
 
 | コマンド | 用途 |
 |---------|------|
-| `pnpm dev` | 開発サーバー起動（Turbopack） |
+| `pnpm dev` | 開発サーバー起動（窓口の Next.js が 3000 番、移した画面の Vite が 3001 番） |
 | `pnpm build` | ビルド |
 | `pnpm check` | lint + format 一括実行 |
 | `pnpm check:deps` | import の向きの検査（`react-rules.md`） |

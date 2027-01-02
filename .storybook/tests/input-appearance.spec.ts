@@ -51,7 +51,7 @@ test(
       const colors = await wrapper.evaluate((element) => {
         // ブラウザーと同じ表記に正規化したトークンの値で比較する。
         const sample = document.createElement('span');
-        element.append(sample);
+        element.appendChild(sample);
         try {
           sample.style.backgroundColor = 'var(--colors-bg-field)';
           const resting = getComputedStyle(sample).backgroundColor;
