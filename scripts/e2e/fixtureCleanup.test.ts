@@ -112,6 +112,31 @@ describe('fixture cleanup', () => {
     expect(value.deleted).toEqual([]);
   });
 
+  it('退会して認証の番号が外れた利用者も、自分の行として消す', async () => {
+    const value = setup();
+    value.authRows.clear();
+    value.rows.set('users', [
+      {
+        user_id: user.id,
+        auth_user_id: null,
+        withdrawn_at: '2027-01-02T00:00:00+00:00',
+      },
+    ]);
+    const result = await cleanupFixture(value.connection, value.journal);
+    expect(result).toEqual({ status: 'complete', remaining: [], issues: [] });
+    expect(value.rows.get('users')).toEqual([]);
+  });
+
+  it('退会の印が無いのに認証の番号が外れた利用者は消さない', async () => {
+    const value = setup();
+    value.rows.set('users', [
+      { user_id: user.id, auth_user_id: null, withdrawn_at: null },
+    ]);
+    const result = await cleanupFixture(value.connection, value.journal);
+    expect(result.status).toBe('incomplete');
+    expect(value.deleted).toEqual([]);
+  });
+
   it('予約だけの実作成行も照合してrollbackする', async () => {
     const value = setup();
     value.manifest.resources.forEach((entry) => {

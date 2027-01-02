@@ -96,6 +96,8 @@ export const setSessionNotificationsCreatedAt = async (
 const restoreUserRow = async (
   row: Database['public']['Tables']['users']['Row'],
 ) => {
+  if (isNil(row.auth_user_id))
+    throw new Error('退会した利用者の行は元に戻せません');
   const admin = createIntegrationAdminClient();
   const cleared = await admin
     .from('users')

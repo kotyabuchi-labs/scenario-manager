@@ -226,6 +226,16 @@ const matches = (
   expected: Record<string, string>,
 ) => Object.entries(expected).every(([key, value]) => row[key] === value);
 
+/** 退会した利用者は行が残り、認証の番号だけが外れる。caseごとに作った主キーが一致すれば自分の行とみなす。 */
+const deleteRow = (client: SupabaseClient<Database>, resource: RowResource) => {
+  const query = client.from(resource.kind).delete();
+  return resource.kind === 'users'
+    ? query
+        .match(primaryKey(resource))
+        .or(`auth_user_id.eq.${resource.authUserId},withdrawn_at.not.is.null`)
+    : query.match(identity(resource));
+};
+
 /** 同じ表の行を、主キーの最初の列でまとめて1回で読み、1件ずつ主キーと所有者を照合する。 */
 const observeRows = async (
   client: SupabaseClient<Database>,
@@ -244,7 +254,10 @@ const observeRows = async (
   return resources.map((resource, index) => {
     const actual = rows.find((row) => matches(row, keys[index] ?? {}));
     if (isNil(actual)) return 'absent';
-    return matches(actual, identity(resource)) ? 'owned' : 'mismatch';
+    return matches(actual, identity(resource)) ||
+      (resource.kind === 'users' && !isNil(actual.withdrawn_at))
+      ? 'owned'
+      : 'mismatch';
   });
 };
 
@@ -287,7 +300,7 @@ const remove = async (
   try {
     const { error } = await (resource.kind === 'auth-user'
       ? client.auth.admin.deleteUser(resource.id)
-      : client.from(resource.kind).delete().match(identity(resource)));
+      : deleteRow(client, resource));
     return isNil(error);
   } catch {
     return false;

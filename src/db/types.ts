@@ -1411,7 +1411,7 @@ export type Database = {
       };
       users: {
         Row: {
-          auth_user_id: string;
+          auth_user_id: string | null;
           bio: string | null;
           created_at: string;
           discord_account_id: string | null;
@@ -1425,9 +1425,11 @@ export type Database = {
           updated_at: string;
           user_id: string;
           user_name: string;
+          withdrawal_id: string | null;
+          withdrawn_at: string | null;
         };
         Insert: {
-          auth_user_id: string;
+          auth_user_id?: string | null;
           bio?: string | null;
           created_at?: string;
           discord_account_id?: string | null;
@@ -1441,9 +1443,11 @@ export type Database = {
           updated_at?: string;
           user_id: string;
           user_name: string;
+          withdrawal_id?: string | null;
+          withdrawn_at?: string | null;
         };
         Update: {
-          auth_user_id?: string;
+          auth_user_id?: string | null;
           bio?: string | null;
           created_at?: string;
           discord_account_id?: string | null;
@@ -1457,6 +1461,8 @@ export type Database = {
           updated_at?: string;
           user_id?: string;
           user_name?: string;
+          withdrawal_id?: string | null;
+          withdrawn_at?: string | null;
         };
         Relationships: [];
       };
@@ -1667,7 +1673,7 @@ export type Database = {
       get_current_user: {
         Args: never;
         Returns: {
-          auth_user_id: string;
+          auth_user_id: string | null;
           bio: string | null;
           created_at: string;
           discord_account_id: string | null;
@@ -1681,6 +1687,8 @@ export type Database = {
           updated_at: string;
           user_id: string;
           user_name: string;
+          withdrawal_id: string | null;
+          withdrawn_at: string | null;
         }[];
         SetofOptions: {
           from: '*';

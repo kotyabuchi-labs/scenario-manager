@@ -393,6 +393,37 @@ describe('runChannelMaintenance: 同期', () => {
     expect(summary.failed).toBe(1);
   });
 
+  it('外せない権限が残ったら、次の人に秘匿を見せない', async () => {
+    const next = '01J00000000000000000000006';
+    vi.mocked(fetchReadyRecords).mockResolvedValue(
+      ok([
+        record({
+          channels: CHANNELS.map((channel) => ({
+            ...channel,
+            granted: grantsOf({ [GM_DISCORD]: 'write', [PL_DISCORD]: 'write' }),
+          })),
+          synced_members: { keepers: [GM_DISCORD], slots: slotsOf({ 1: PL }) },
+        }),
+      ]),
+    );
+    vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(
+      ok([{ ...confirmedPlayer, user_id: next }]),
+    );
+    vi.mocked(fetchDiscordIds).mockResolvedValue(
+      ok([
+        { user_id: GM, discord_account_id: GM_DISCORD, nickname: 'GM' },
+        { user_id: next, discord_account_id: 'next', nickname: 'next' },
+      ]),
+    );
+    vi.mocked(revokeMemberPermission).mockResolvedValue(
+      err(new DiscordApiError(403, '{"code":50013}')),
+    );
+    const summary = await runChannelMaintenance(env, now);
+    expect(revokeMemberPermission).toHaveBeenCalledTimes(2);
+    expect(grantMemberPermission).not.toHaveBeenCalled();
+    expect(summary.failed).toBe(1);
+  });
+
   it('レート制限に当たったら残りの記録を処理しない', async () => {
     const second = '01J00000000000000000000005';
     vi.mocked(fetchReadyRecords).mockResolvedValue(
@@ -761,6 +792,130 @@ describe('runChannelMaintenance: 終了後の削除', () => {
   });
 });
 
+describe('runChannelMaintenance: 終了後に退会した人', () => {
+  /** PL に全チャンネルの閲覧を付けてある、終わったセッションの記録 */
+  const closedRecord = (overrides: Partial<ChannelRecordRow> = {}) =>
+    record({
+      channels: CHANNELS.map((channel) => ({
+        ...channel,
+        granted: grantsOf({ [GM_DISCORD]: 'write', [PL_DISCORD]: 'write' }),
+      })),
+      synced_members: { keepers: [GM_DISCORD], slots: slotsOf({ 1: PL }) },
+      delete_after: '2026-12-15T00:00:00Z',
+      ...overrides,
+    });
+  const revokedTargets = () =>
+    vi
+      .mocked(revokeMemberPermission)
+      .mock.calls.map(([, channelId, userId]) => [channelId, userId]);
+
+  beforeEach(() => {
+    vi.mocked(fetchReadyRecords).mockResolvedValue(ok([closedRecord()]));
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase: 'COMPLETED' })]),
+    );
+    vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(ok([confirmedPlayer]));
+    // 退会すると、参加の行は残り、Discord の番号が消える
+    vi.mocked(fetchDiscordIds).mockResolvedValue(
+      ok([
+        { user_id: GM, discord_account_id: GM_DISCORD, nickname: 'GM' },
+        { user_id: PL, discord_account_id: null, nickname: '退会した利用者' },
+      ]),
+    );
+  });
+
+  it.each([
+    'COMPLETED',
+    'CANCELLED',
+  ] as const)('%s のセッションでも、退会した人の権限だけを外して記録し、削除予定は変えない', async (session_phase) => {
+    vi.mocked(fetchChannelSessions).mockResolvedValue(
+      ok([session({ session_phase, session_name: '変わった名前' })]),
+    );
+    const summary = await runChannelMaintenance(env, now);
+    expect(revokedTargets()).toEqual([
+      ['general', PL_DISCORD],
+      ['pc1', PL_DISCORD],
+    ]);
+    const patch = vi.mocked(updateRecord).mock.calls[0]?.[2];
+    expect(patch).toEqual({
+      state: {
+        channels: CHANNELS,
+        synced: { keepers: [GM_DISCORD], slots: slotsOf({ 1: PL }) },
+      },
+    });
+    expect(renameChannel).not.toHaveBeenCalled();
+    expect(sendChannelMessage).not.toHaveBeenCalled();
+    expect(summary.synced).toBe(1);
+  });
+
+  it('GM が退会したら、カテゴリの権限も外す', async () => {
+    vi.mocked(fetchDiscordIds).mockResolvedValue(
+      ok([
+        { user_id: GM, discord_account_id: null, nickname: '退会した利用者' },
+        { user_id: PL, discord_account_id: PL_DISCORD, nickname: 'PL' },
+      ]),
+    );
+    await runChannelMaintenance(env, now);
+    expect(revokedTargets()).toEqual([
+      ['cat', GM_DISCORD],
+      ['general', GM_DISCORD],
+      ['pc1', GM_DISCORD],
+    ]);
+  });
+
+  it('終わったあとは、残っている人の権限を足しも外しもしない', async () => {
+    // PL が観戦者に変わった直後に終わったセッション
+    vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(
+      ok([{ ...confirmedPlayer, participant_type: 'SPECTATOR' }]),
+    );
+    vi.mocked(fetchDiscordIds).mockResolvedValue(
+      ok([
+        { user_id: GM, discord_account_id: GM_DISCORD, nickname: 'GM' },
+        { user_id: PL, discord_account_id: PL_DISCORD, nickname: 'PL' },
+      ]),
+    );
+    await runChannelMaintenance(env, now);
+    expect(revokeMemberPermission).not.toHaveBeenCalled();
+    expect(grantMemberPermission).not.toHaveBeenCalled();
+    expect(updateRecord).not.toHaveBeenCalled();
+  });
+
+  it('1つのチャンネルで外せなくても、ほかのチャンネルからは外し、残りを次の回に回す', async () => {
+    vi.mocked(revokeMemberPermission).mockImplementation(
+      async (_env, channelId) =>
+        channelId === 'general'
+          ? err(new DiscordApiError(403, '{"code":50013}'))
+          : ok(undefined),
+    );
+    const summary = await runChannelMaintenance(env, now);
+    const saved = vi.mocked(updateRecord).mock.calls[0]?.[2].state?.channels;
+    expect(
+      saved?.map(({ granted }) =>
+        granted.map((grant) => grant.discord_user_id),
+      ),
+    ).toEqual([[GM_DISCORD, PL_DISCORD], [GM_DISCORD]]);
+    expect(summary.failed).toBe(1);
+  });
+
+  it('外せなくても、削除予定の告知は止めず、次の回に外し直す', async () => {
+    vi.mocked(fetchReadyRecords).mockResolvedValue(
+      ok([closedRecord({ delete_after: null })]),
+    );
+    vi.mocked(revokeMemberPermission).mockResolvedValue(
+      err(new DiscordApiError(403, '{"code":50013}')),
+    );
+    const summary = await runChannelMaintenance(env, now);
+    expect(sendChannelMessage).toHaveBeenCalledTimes(1);
+    expect(updateRecord).toHaveBeenLastCalledWith(
+      env,
+      expect.objectContaining({ session_id: SESSION }),
+      { deleteAfter: new Date(now.getTime() + DELETE_GRACE_MS) },
+      now,
+    );
+    expect(summary.deletionScheduled).toBe(1);
+  });
+});
+
 describe('runChannelMaintenance: 作成途中の片付け', () => {
   beforeEach(() => {
     vi.mocked(fetchReadyRecords).mockResolvedValue(ok([]));
@@ -888,6 +1043,7 @@ describe('runChannelMaintenance: 1回に収まらない量', () => {
     vi.mocked(fetchConfirmedMembersOf).mockResolvedValue(ok(memberRows));
     vi.mocked(fetchDiscordIds).mockResolvedValue(
       ok([
+        { user_id: GM, discord_account_id: GM_DISCORD, nickname: 'GM' },
         {
           user_id: NEXT_GM,
           discord_account_id: NEXT_GM_DISCORD,

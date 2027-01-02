@@ -132,7 +132,7 @@ describe.sequential('最終ログインの記録の利用者JWT境界', () => {
             await readFixtureUsers(fixture),
             identity.appUserId,
           );
-          const linkAuthUser = async (authUserId: string) => {
+          const linkAuthUser = async (authUserId: string | null) => {
             const { error } = await admin
               .from('users')
               .update({ auth_user_id: authUserId })

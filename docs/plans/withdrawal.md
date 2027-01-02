@@ -87,7 +87,8 @@
 - 先に develop に入るもの: PR #508 とその次の PR、#35。始めるときに `AccountSection.tsx`・規約・プライバシーポリシー・終わったセッションの詳細を読み直し、対象ファイルを合わせる
 - 台帳と fixture: 契約と scenario に `settings-withdrawal`（画面と Server Action）・`settings-withdrawal-data`（RPC）・`settings-withdrawal-stories` を足す。fixture は今ある `notification`（6人）と `notificationInboxTest` を使う。後始末は退会した行を消せないので Step 4-3 で直す
 - リモートの DB への適用: この計画では適用せず、リリースのとき（`/release`）に DB → Bot・アプリの順に行う。今の本番のコードが適用後も動く根拠: 退会した人がいない間は `users_select` の結果が同じ、足した列に権限が無く `select` に影響しない、`auth_user_id` は NOT NULL を外すだけ、トリガーは退会した行だけを拒否する
-- CI の区切りと PR: Batch 3（PR 1「退会した人の表示をそろえる」。DB は変えない）、Batch 7（PR 2「退会の処理」。画面の入口は無い）、Batch 10（PR 3「アプリ設定から退会できるようにする」）
+- CI の区切りと PR: Batch 3（PR 1「退会した人の表示をそろえる」。DB は変えない）、Batch 7（PR 2「退会した行の形と Bot の権限」。Batch 4 と 7。画面の入口は無い）、Batch 10（PR 3「アプリ設定から退会できるようにする」。Batch 5・6・8〜10）
+- 退会の関数（Batch 5・6）を PR 3 に回すのは、台帳の `rpc:` の入口が、`src/` のコードが RPC を呼ぶまで抽出されず、統合テストを結べないため。Batch 5・6 の台帳（契約・scenario・`common-criteria/`・`db-test-files.json`・fixture の方針）は、Server Action を足す Batch 9 でまとめて書く
 
 ---
 
@@ -168,13 +169,13 @@
 - [x] `/review-diff` 実行
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
-- [ ] push して PR の CI が通過（区切り）
+- [x] push して PR の CI が通過（区切り）
 
 ## Batch 4: 退会した行の形（DB）
 
 ### Step 4-1. 列・制約・ポリシー
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `supabase/migrations/<日時>_add_user_withdrawal.sql`（新規）、`supabase/tests/user_withdrawal.test.sql`（新規）、`src/db/types.ts`、`scripts/e2e/environmentCatalogExpected.ts`
@@ -182,7 +183,7 @@
 
 ### Step 4-2. 退会したあとに行を増やさないトリガー
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: 4-1 と同じ
@@ -190,24 +191,24 @@
 
 ### Step 4-3. テストの後始末
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
-- 対象ファイル: `e2e/fixtures/fixtureCleanup.ts`、`scripts/e2e/fixtureCleanup.test.ts`、`src/__tests__/helpers/withdrawalIntegration.ts`（新規）
-- 変更内容: 主キーが一致し、`auth_user_id` が NULL で `withdrawn_at` がある行を自分の行とみなして消す。別の `auth_user_id` が付いた行は今までどおり消さない。作成者を移したセッションは、後始末の前に元へ戻す
+- 対象ファイル: `e2e/fixtures/fixtureCleanup.ts`、`scripts/e2e/fixtureCleanup.test.ts`、`src/__tests__/helpers/integrationFixture.ts`
+- 変更内容: 主キーが一致し、`auth_user_id` が NULL で `withdrawn_at` がある行を自分の行とみなして消す。別の `auth_user_id` が付いた行は今までどおり消さない
 
 ### Review Checkpoint: Batch 4
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過。区切りでまとめる（区切り: Batch 7）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過。区切りでまとめる（区切り: Batch 7）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 5: 退会の関数（セッション）
 
-Batch 5・6 で1つのマイグレーションを育てる（PR 2 が入るまで未適用なので書き換えてよい）。
+Batch 5・6 で1つのマイグレーションを育てる（PR 3 が入るまで未適用なので書き換えてよい）。
 
 ### Step 5-1. 確認に出すセッションを返す関数
 
@@ -215,6 +216,7 @@ Batch 5・6 で1つのマイグレーションを育てる（PR 2 が入るま�
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `supabase/migrations/<日時>_withdraw_current_user.sql`（新規）、`settings/__tests__/withdrawalSessions.integration.test.ts`（新規）、`src/db/types.ts`、catalog
+- テストの後始末: 作成者を移したセッションは、後始末の前に元へ戻す（`src/__tests__/helpers/withdrawalIntegration.ts`、新規）
 - 変更内容: `get_withdrawal_sessions()`（DEFINER、authenticated だけ）。ID・名前・開催日・`will_cancel`（`manager_ids = ARRAY[本人]`）・本人の役割と状態・本人を除く確定と申請中の人数を、開催日の早い順（未定は最後）で返す。開催日の求め方は `src/lib/sessionSchedule.ts` と合わせる
 
 ### Step 5-2. セッションから抜ける・中止にする
@@ -230,7 +232,7 @@ Batch 5・6 で1つのマイグレーションを育てる（PR 2 が入るま�
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
 - [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過。区切りでまとめる（区切り: Batch 7）
+- [ ] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過。区切りでまとめる（区切り: Batch 10）
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -258,7 +260,7 @@ Batch 5・6 で1つのマイグレーションを育てる（PR 2 が入るま�
 
 - [ ] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
 - [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過。区切りでまとめる（区切り: Batch 7）
+- [ ] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過。区切りでまとめる（区切り: Batch 10）
 - [ ] `/review-diff` 実行
 - [ ] 指摘修正
 - [ ] レビュー通過後にコミット作成
@@ -267,21 +269,21 @@ Batch 5・6 で1つのマイグレーションを育てる（PR 2 が入るま�
 
 ### Step 7-1. 終わったセッションでも閲覧権限を外す
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.withdrawal.rule.discord-stops`
-- 対象ファイル: `src/workers/discord-bot/channels/` の `maintenance.ts`・`permissionSync.ts` と単体テスト、`channels/__tests__/withdrawal.integration.test.ts`（新規）、`scripts/e2e/db-test-files.json`、台帳
+- 対象ファイル: `src/workers/discord-bot/channels/` の `maintenance.ts`・`permissionSync.ts`・`sync.ts` と単体テスト。退会の関数を使う `channels/__tests__/withdrawal.integration.test.ts` と台帳は Batch 9 で足す
 - 変更内容: 番号が消えたあとも外せるのは、`session_discord_channels` に記録した番号と今見られる人の差で外すため。終了・中止では、削除の告知・削除の前に「外す」操作だけを行う。名前の変更や権限の追加はしない
 - 確かめ方: 終わっていないセッションと中止のセッションで外れる。DM とプッシュの対象に入らない。退会の瞬間に送信中だった1通だけは止められない。外れるのは次の定期処理から（1回20件）
 
 ### Review Checkpoint: Batch 7
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] push して PR の CI が通過（区切り）
 
 ## Batch 8: 退会の確認のダイアログ
@@ -319,6 +321,7 @@ Batch 5・6 で1つのマイグレーションを育てる（PR 2 が入るま�
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `settings/withdrawalActions.ts`・`withdrawalAdapter.ts`（新規）と `__mocks__/withdrawalActions.ts`・`.storybook/preview.ts` の登録、`src/lib/storage/discordAvatar.ts`、`src/__tests__/helpers/integrationBucket.ts`、`withdrawalAction.integration.test.ts`（新規）、台帳の契約
+- あわせて行うこと: Batch 5・6 の統合テストと、Batch 7 の `settings.withdrawal.rule.discord-stops` の統合テストを台帳に結ぶ
 - 変更内容: `withdraw({ withdrawalId, confirmedCancelIds })` は入力を Zod で検証して RPC を呼ぶ。`PT409` は「一覧が変わった」。ほかの失敗と未ログインは `find_withdrawal` で確かめ、済んでいれば成功に進む。成功のあとに、画像の削除・この端末のサインアウト・ログインの印とプッシュの番号の Cookie の削除・`redirect('/')`。ここでの失敗はログに残し、退会は成功のまま返す
 - 確かめ方: 成功で画像が無い。DB が失敗したら画像が残る。R2 が失敗しても成功になる。同じ受付番号の2回目も成功になる
 
