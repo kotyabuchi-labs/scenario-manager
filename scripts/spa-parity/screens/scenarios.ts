@@ -45,7 +45,8 @@ export const screens: ParityScreen[] = [
   {
     name: 'scenario-loading',
     path: LIST,
-    shows: '検索結果',
+    // 読み込み中の形には文言が無いので、外枠の入口で確かめる
+    shows: 'シナリオ',
     viewer: 'guest',
     state: 'loading',
     prepare: openFirstCard,
