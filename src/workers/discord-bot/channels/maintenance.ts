@@ -17,7 +17,7 @@ import {
   touchRecords,
 } from './maintenanceRepository';
 import { resolveMembership } from './members';
-import { syncSessionChannels } from './permissionSync';
+import { revokeDepartedMembers, syncSessionChannels } from './permissionSync';
 import { fetchDiscordIds } from './repository';
 import { parseChannelState } from './schema';
 
@@ -30,6 +30,7 @@ import type { Budget, RecordOutcome } from './budget';
 import type {
   ChannelRecordRow,
   ChannelSessionRow,
+  ChannelState,
   ChannelUserRow,
   SessionParticipantRow,
 } from './types';
@@ -92,6 +93,23 @@ const loadData = async (
   });
 };
 
+/** 終了・中止したセッションの削除を進める（告知 → 猶予 → 削除） */
+const processClosedRecord = async (
+  env: DiscordBotEnv,
+  record: ChannelRecordRow,
+  session: ChannelSessionRow,
+  state: ChannelState,
+  budget: Budget,
+  now: Date,
+): Promise<RecordOutcome> => {
+  if (isNil(record.delete_after)) {
+    return scheduleDeletion(env, record, session, state, budget, now);
+  }
+  return parseTimestamp(record.delete_after) <= now
+    ? deleteSessionChannels(env, record, state, budget, now)
+    : 'unchanged';
+};
+
 /** 作成済みの記録1件を処理する */
 const processRecord = async (
   env: DiscordBotEnv,
@@ -111,21 +129,19 @@ const processRecord = async (
   // セッション削除時は記録も消える（外部キーの cascade）。取得の合間に消えた場合だけここに来る
   if (isNil(session)) return 'unchanged';
 
+  const membership = resolveMembership(
+    session,
+    data.members.filter((m) => m.session_id === record.session_id),
+    data.users,
+    state.synced.slots,
+  );
   if (!CLOSED_PHASES.includes(session.session_phase)) {
-    const members = data.members.filter(
-      (m) => m.session_id === record.session_id,
-    );
     return syncSessionChannels(
       env,
       {
         record,
         state,
-        membership: resolveMembership(
-          session,
-          members,
-          data.users,
-          state.synced.slots,
-        ),
+        membership,
         sessionName: session.session_name,
         scheduleStarts:
           session.schedule_phase === 'CONFIRMED'
@@ -136,12 +152,22 @@ const processRecord = async (
       now,
     );
   }
-  if (isNil(record.delete_after)) {
-    return scheduleDeletion(env, record, session, state, budget, now);
-  }
-  return parseTimestamp(record.delete_after) <= now
-    ? deleteSessionChannels(env, record, state, budget, now)
-    : 'unchanged';
+  const revocation = await revokeDepartedMembers(
+    env,
+    { record, state, membership },
+    budget,
+    now,
+  );
+  const closing = await processClosedRecord(
+    env,
+    record,
+    session,
+    revocation.state,
+    budget,
+    now,
+  );
+  // 権限を外せなかったことはログに残る。集計には、そのあとに進めた削除の結果を優先する
+  return closing === 'unchanged' ? revocation.outcome : closing;
 };
 
 /** 作成済みの記録を順に処理する。変化なし・失敗の記録は同期時刻を進めて他を先に回す */
@@ -179,6 +205,7 @@ const processReadyRecords = async (
  * セッション用チャンネルの定期メンテナンス。
  * - 作成途中で打ち切られたカテゴリを片付ける（件数が少ないので先に処理する）
  * - 参加確定・GM 変更に合わせて閲覧権限を付け外しし、日程確定でカテゴリ名を変える
+ * - 終了・中止したあとは、いなくなった人（退会した人など）の権限だけを外す
  * - 終了・中止したら削除予定を告知し、告知できた時点から7日後にカテゴリごと削除する（告知できるまで削除予定を入れない）
  * 予算に収まらなかった分は次回に回す
  */

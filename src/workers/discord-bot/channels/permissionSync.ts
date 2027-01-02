@@ -12,7 +12,7 @@ import { memberOverwrite } from './access';
 import { noteFailure, spend } from './budget';
 import { findNoticeChannel } from './deletion';
 import { updateRecord } from './maintenanceRepository';
-import { planChannelSync } from './sync';
+import { planChannelSync, planDepartedRevocations } from './sync';
 
 import { getAppLogger } from '@/lib/logger';
 import { ok, type Result } from '@/types/result';
@@ -100,21 +100,27 @@ type Progress = {
   outcome: 'synced' | 'deferred' | 'failed';
 };
 
-/** 権限の操作を順に行う。予算が尽きるか失敗したら、そこまでの状態を返す */
+/**
+ * 権限の操作を順に行う。予算が尽きるか失敗したら、そこまでの状態を返す。
+ * 外す操作だけは、失敗しても残りを続ける（外せないチャンネルが1つあっても、ほかを見えるままにしない）。
+ * 外し残しがあれば付ける操作には進まない（担当が入れ替わるとき、2人が同じ秘匿を見られるため）
+ */
 const applyActions = async (
   env: DiscordBotEnv,
-  { record, state: before }: SyncContext,
+  { record, state: before }: Pick<SyncContext, 'record' | 'state'>,
   categoryId: string,
   actions: PermissionAction[],
   budget: Budget,
 ): Promise<Progress> => {
   let state = before;
   const unreachable = new Set<string>();
+  let isRevokeFailed = false;
   for (const action of actions) {
     // サーバーにいない人は、どのチャンネルでも付与に失敗する。1回確かめたら残りは呼ばない
     if (action.kind === 'grant' && unreachable.has(action.discordUserId)) {
       continue;
     }
+    if (action.kind === 'grant' && isRevokeFailed) break;
     if (!spend(budget, 1)) {
       return { state, outcome: budget.isRateLimited ? 'failed' : 'deferred' };
     }
@@ -122,7 +128,9 @@ const applyActions = async (
     if (!applied.success) {
       noteFailure(budget, applied.error);
       logger.warn`チャンネルの同期に失敗: ${record.session_id} ${applied.error}`;
-      return { state, outcome: 'failed' };
+      if (action.kind === 'grant') return { state, outcome: 'failed' };
+      isRevokeFailed = true;
+      continue;
     }
     if (applied.data === 'unreachable') {
       // 記録に入れず、サーバー参加後の同期で付け直す
@@ -131,7 +139,7 @@ const applyActions = async (
     }
     state = recordAction(state, action);
   }
-  return { state, outcome: 'synced' };
+  return { state, outcome: isRevokeFailed ? 'failed' : 'synced' };
 };
 
 /**
@@ -260,6 +268,50 @@ export const syncSessionChannels = async (
     return 'failed';
   }
   return rename.isDeferred ? 'deferred' : progress.outcome;
+};
+
+/** いなくなった人の権限を外した結果 */
+type DepartedRevocation = {
+  /** 外したあとの状態。続けて行う削除の告知・削除に使う */
+  state: ChannelState;
+  outcome: RecordOutcome;
+};
+
+/**
+ * 終了・中止したセッションで、いなくなった人の権限だけを外す。
+ * チャンネルは削除まで残るので、退会した人がその間も読めないようにする
+ */
+export const revokeDepartedMembers = async (
+  env: DiscordBotEnv,
+  {
+    record,
+    state,
+    membership,
+  }: Omit<SyncContext, 'sessionName' | 'scheduleStarts'>,
+  budget: Budget,
+  now: Date,
+): Promise<DepartedRevocation> => {
+  const actions = planDepartedRevocations(state, membership.viewers);
+  if (isNil(record.category_id) || isEmpty(actions)) {
+    return { state, outcome: 'unchanged' };
+  }
+  // 記録の更新の分を先に取っておく。1つも外せないなら、記録の更新だけに予算を使わない
+  if (budget.remaining < 2 || !spend(budget, 1)) {
+    return { state, outcome: 'deferred' };
+  }
+  const progress = await applyActions(
+    env,
+    { record, state },
+    record.category_id,
+    actions,
+    budget,
+  );
+  const saved = await updateRecord(env, record, { state: progress.state }, now);
+  if (!saved.success) {
+    logger.error`権限を外した結果の記録に失敗: ${record.session_id} ${saved.error}`;
+    return { state: progress.state, outcome: 'failed' };
+  }
+  return progress;
 };
 
 export type { SyncContext };
