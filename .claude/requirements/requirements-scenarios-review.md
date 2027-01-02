@@ -64,7 +64,7 @@
 - ユーザー詳細の「レビュー」の節（プロフィールの文書）。カードの部品は共通で、見出しだけが違う
 - 終わったセッションの画面からレビューへの導線（セッションの完了ダイアログ・履歴の文書）
 - セッションの完了後にレビューの投稿を促す通知。作らない（セッション詳細の文書の決定 `sessions.detail.decision.detail-no-complete-notification`）。導線は上の完了ダイアログと履歴で持つ
-- 利用者が退会する操作（Issue #328）。退会したあとのレビューの見せ方は 5 の `scenarios.review.list.withdrawn-user`
+- 利用者が退会する操作（[requirements-settings-withdrawal.md](requirements-settings-withdrawal.md)）。退会したあとのレビューの見せ方は 5 の `scenarios.review.list.withdrawn-user`
 
 ## 4. 利用者の流れ
 
