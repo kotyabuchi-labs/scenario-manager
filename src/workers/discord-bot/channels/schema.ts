@@ -9,6 +9,8 @@ import { MAX_PLAYER_SLOTS } from '@/lib/playerSlots';
 export const appIdSchema = z.string().length(26);
 /** Discord の Snowflake */
 export const snowflakeSchema = z.string().regex(/^\d{17,20}$/);
+/** 続きを確かめる位置 */
+export const offsetSchema = z.number().int().min(0);
 /** 既定のテンプレートの ID か、利用者が作ったテンプレートの ID（ULID） */
 const templateIdSchema = z.union([channelTemplatePresetIdSchema, appIdSchema]);
 

@@ -298,8 +298,12 @@
       "reason": "所有fixtureと専用DBで、Botのチャンネル作成が途中で失敗しても、その場か定期処理で片付くことを検証する。Discord APIだけを偽物に置き換える。"
     },
     {
+      "path": "src/workers/discord-bot/channels/__tests__/createSurvives.integration.test.ts",
+      "reason": "所有fixtureと専用DBで、作成を頼んだ側が切れてもBotがチャンネルを最後まで作ること、途中で打ち切られた分を定期処理が片付けることを検証する。Discord APIだけを偽物に置き換える。"
+    },
+    {
       "path": "src/workers/discord-bot/channels/__tests__/guildChoices.integration.test.ts",
-      "reason": "所有fixtureと専用DBで、Botが、頼んだ人の参加していないサーバーと確かめられないサーバーの名前・ID・Botの権限を返さないことを検証する。Discord APIだけを偽物に置き換える。"
+      "reason": "所有fixtureと専用DBで、Botが、頼んだ人の参加していないサーバーと確かめられないサーバーの名前・ID・Botの権限と、参加者の名前を返さないことを検証する。Discord APIだけを偽物に置き換える。"
     },
     {
       "path": "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts",

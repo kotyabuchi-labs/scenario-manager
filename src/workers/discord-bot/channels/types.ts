@@ -112,6 +112,12 @@ type PendingMembers = {
   unchecked: string[];
 };
 
+/** 作る前に確かめた、まだチャンネルに入れない人の名前 */
+type MissingMembers = Pick<PendingMembers, 'notInGuild' | 'notLinked'> & {
+  /** 1回で確かめきれなければ、続きを確かめるときに渡す位置。終わりなら null */
+  nextOffset: number | null;
+};
+
 /** チャンネル作成の結果 */
 type CreatedSessionChannels = {
   guildId: string;
@@ -150,6 +156,7 @@ export type {
   CreatedSessionChannels,
   GuildChoice,
   GuildChoicesPage,
+  MissingMembers,
   PendingMembers,
   ChannelParticipantRow,
   ChannelRecordRow,

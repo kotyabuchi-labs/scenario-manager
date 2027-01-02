@@ -121,6 +121,90 @@
     ]
   },
   {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/findMissingMembers",
+    "criteria": [
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "参加者がサーバーにいるかを読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "unverified",
+            "expectation": "頼んだ人の権限を確かめられなければ、ほかの参加者の確認に進まない",
+            "evidence": [
+              {
+                "case": "discord-channel-create-checks",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "参加者がサーバーにいるかを読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "Discord や DB に確かめられなければ、セッションの ID と理由を記録し、Bot のトークンは残さない",
+            "evidence": [
+              {
+                "unit": "bot-missing-members-log"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "参加者がサーバーにいるかを読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "参加者がサーバーにいるかを読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "unverified",
+            "expectation": "主催者で「チャンネルの管理」を持つと確かめられなければ、参加者の名前を返さない",
+            "evidence": [
+              {
+                "case": "discord-channel-create-checks",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "参加者がサーバーにいるかを読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      }
+    ]
+  },
+  {
     "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/listGuildChoices",
     "criteria": [
       {

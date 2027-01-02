@@ -1,5 +1,5 @@
 import { ChannelType } from 'discord-api-types/v10';
-import { isEmpty, isNil, uniq } from 'ramda';
+import { drop, isEmpty, isNil, uniq } from 'ramda';
 
 import {
   createGuildChannel,
@@ -39,7 +39,11 @@ import {
   releaseCreationLock,
   retakeDeletedRecord,
 } from './repository';
-import { createSessionChannelsInputSchema, parseChannelIds } from './schema';
+import {
+  createSessionChannelsInputSchema,
+  offsetSchema,
+  parseChannelIds,
+} from './schema';
 
 import {
   CHANNEL_TEMPLATE_PRESETS,
@@ -72,6 +76,7 @@ import type {
   ChannelUserRow,
   CreatedSessionChannels,
   CreateSessionChannelsInput,
+  MissingMembers,
   PendingMembers,
   StoredChannel,
 } from './types';
@@ -212,7 +217,10 @@ const loadCreationContext = async (
     fetchRequester(env, input.appUserId, input.templateId),
   ]);
   if (!session.success || !members.success || !requester.success) {
-    logger.error`チャンネル作成の準備に失敗: ${input.sessionId}`;
+    const reasons = [session, members, requester].flatMap((r) =>
+      r.success ? [] : [r.error],
+    );
+    logger.error`チャンネル作成の準備に失敗: ${input.sessionId} ${reasons}`;
     return err(UNAVAILABLE);
   }
   const row = session.data;
@@ -243,7 +251,10 @@ const loadCreationContext = async (
   if (!template.success) return template;
 
   const access = await fetchGuildAccess(env, input.guildId, requesterDiscordId);
-  if (!access.success) return err(toChannelError(access.error));
+  if (!access.success) {
+    logger.warn`作成を頼んだ人の権限を確かめられません: ${input.sessionId} ${access.error}`;
+    return err(toChannelError(access.error));
+  }
   if (isNil(access.data) || !access.data.canManageChannels) {
     return err(GUILD_FORBIDDEN);
   }
@@ -253,7 +264,10 @@ const loadCreationContext = async (
     ...row.manager_ids,
   ]);
   const users = await fetchDiscordIds(env, memberUserIds);
-  if (!users.success) return err(UNAVAILABLE);
+  if (!users.success) {
+    logger.error`チャンネル作成の準備に失敗: ${input.sessionId} ${users.error}`;
+    return err(UNAVAILABLE);
+  }
   return ok({
     session: row,
     template: template.data,
@@ -500,13 +514,16 @@ type Attendance = {
 const checkAttendance = async (
   env: DiscordBotEnv,
   guildId: string,
-  { users, requesterDiscordId }: CreationContext,
+  { session, users, requesterDiscordId }: CreationContext,
   candidates: string[],
   limit: number,
 ): Promise<Result<Attendance, ChannelError>> => {
   const checked = candidates.slice(0, limit);
   const present = await fetchGuildMemberIds(env, guildId, checked);
-  if (!present.success) return err(toChannelError(present.error));
+  if (!present.success) {
+    logger.warn`参加者がサーバーにいるかを確かめられません: ${session.game_session_id} ${present.error}`;
+    return err(toChannelError(present.error));
+  }
   const namesOf = (discordIds: string[]) =>
     discordIds.flatMap(
       (id) => users.find((u) => u.discord_account_id === id)?.nickname ?? [],
@@ -713,3 +730,40 @@ export const createChannelsIfEveryoneCanJoin = (
       });
     },
   );
+
+/**
+ * 作る前に、まだチャンネルに入れない人を確かめる。作成中の記録は取らないので、
+ * 確かめている間も、ほかの主催者には「作成中」と出ない
+ */
+export const findMissingMembers = async (
+  env: DiscordBotEnv,
+  rawInput: CreateSessionChannelsInput,
+  rawOffset: number,
+): Promise<Result<MissingMembers, ChannelError>> => {
+  const input = createSessionChannelsInputSchema.safeParse(rawInput);
+  const offset = offsetSchema.safeParse(rawOffset);
+  if (!input.success || !offset.success) return err(INVALID_INPUT);
+  const context = await loadCreationContext(env, input.data);
+  if (!context.success) return context;
+
+  const { candidates } = planCreation(env, input.data, context.data);
+  const rest = drop(offset.data, candidates);
+  const attendance = await checkAttendance(
+    env,
+    input.data.guildId,
+    context.data,
+    rest,
+    MAX_CONFIRMATION_CHECKS,
+  );
+  if (!attendance.success) return attendance;
+  const { notInGuild, notLinked } = attendance.data.pendingMembers;
+  return ok({
+    notInGuild,
+    // 未連携の人は問い合わせずに分かるので、続きの回では繰り返さない
+    notLinked: offset.data === 0 ? notLinked : [],
+    nextOffset:
+      rest.length > MAX_CONFIRMATION_CHECKS
+        ? offset.data + MAX_CONFIRMATION_CHECKS
+        : null,
+  });
+};

@@ -5310,6 +5310,16 @@
           "reference": "supabase/migrations/20270101160000_return_unlinked_participants.sql"
         }
       ]
+    },
+    {
+      "base": "0ae28903eed4f7edf5867ecdc7dda14d856f3570",
+      "policy": [
+        {
+          "deltaId": "99760bd97e169a63fa0993b613cc7c37bd59678207722cfbae7edbf924cd95d3",
+          "reason": "アプリからの作成では頼んだ画面が先に閉じられるので、返事を待つ相手が切れても作り終えることと、打ち切られた分が片付くことを期待に足した。元の約束は変えていない",
+          "reference": ".claude/requirements/requirements-sessions-channel-create.md"
+        }
+      ]
     }
   ]
 }

@@ -613,7 +613,7 @@
       },
       {
         "caseId": "discord-channel-create-checks",
-        "title": "参加していないサーバーと確かめられないサーバーの情報を返さない",
+        "title": "参加していないサーバー・確かめられないサーバーと、参加者の名前を、権限の無い人に返さない",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -621,6 +621,11 @@
         "checks": [
           {
             "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/checkBotPermissions",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/findMissingMembers",
             "aspect": "authorization",
             "layer": "integration"
           },
@@ -646,6 +651,37 @@
         ],
         "testBindings": ["main"],
         "satisfies": []
+      },
+      {
+        "caseId": "discord-channel-create-survives",
+        "title": "頼んだ側が切れても最後まで作り、打ち切られた分は定期処理が片付ける",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/createSessionChannels",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.channel-create.rule.survives-close"]
       }
     ]
   }

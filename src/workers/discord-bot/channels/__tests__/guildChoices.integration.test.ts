@@ -27,6 +27,8 @@ const LIST =
   'function:src/workers/discord-bot/index.ts#SessionChannelsService/listGuildChoices';
 const CHECK =
   'function:src/workers/discord-bot/index.ts#SessionChannelsService/checkBotPermissions';
+const MISSING =
+  'function:src/workers/discord-bot/index.ts#SessionChannelsService/findMissingMembers';
 const KEEPER_DISCORD_ID = '900000000000000002';
 const BOT_DISCORD_ID = '200000000000000001';
 const OWN_GUILD = '900000000000000011';
@@ -53,7 +55,7 @@ describe.sequential('作る前の、サーバーと Bot の権限の確認', () 
       await withNotificationIntegrationFixture(
         context,
         [{ role: 'operator', actor: 'keeper-only' }],
-        async ({ actors }, evidence) => {
+        async ({ actors, session }, evidence) => {
           const admin = createIntegrationAdminClient();
           const keeperId = actors['keeper-only'].identity.appUserId;
           const now = new Date();
@@ -99,6 +101,18 @@ describe.sequential('作る前の、サーバーと Bot の権限の確認', () 
             runBotAt(now, () => service.listGuildChoices(keeperId, null));
           const check = (guildId: string) =>
             runBotAt(now, () => service.checkBotPermissions(keeperId, guildId));
+          const findMissing = (guildId: string, appUserId = keeperId) =>
+            runBotAt(now, () =>
+              service.findMissingMembers(
+                {
+                  sessionId: session.sessionId,
+                  guildId,
+                  templateId: 'simple',
+                  appUserId,
+                },
+                0,
+              ),
+            );
           /** 当てはまる通信だけを失敗させ、Discord に問い合わせた内容も返す */
           const withFailure = async <T>(
             path: string,
@@ -188,6 +202,40 @@ describe.sequential('作る前の、サーバーと Bot の権限の確認', () 
               asked: [keeperPath],
             });
             completeIntegrationCheck(evidence, CHECK, 'authorization');
+
+            const missing = await findMissing(OWN_GUILD);
+            expect(missing).toEqual({
+              success: true,
+              data: {
+                notInGuild: ['E2E confirmed-player', 'E2E creator-only'],
+                notLinked: [],
+                nextOffset: null,
+              },
+            });
+            // 確かめただけでは、ほかの主催者に「作成中」と見せない
+            const { data: records } = await admin
+              .from('session_discord_channels')
+              .select('session_id')
+              .eq('session_id', session.sessionId);
+            expect(records).toEqual([]);
+            for (const denied of [
+              await findMissing(OTHER_GUILD),
+              await findMissing(VISITED_GUILD),
+              // 主催者でない人
+              await findMissing(OWN_GUILD, '01J0000000000000000000ZZZZ'),
+            ]) {
+              expect(denied).toEqual({
+                success: false,
+                error: { code: 'FORBIDDEN', message: expect.any(String) },
+              });
+            }
+            expect(
+              await withFailure(keeperPath, () => findMissing(OWN_GUILD)),
+            ).toMatchObject({
+              result: { success: false, error: { code: 'UNAVAILABLE' } },
+              asked: [keeperPath],
+            });
+            completeIntegrationCheck(evidence, MISSING, 'authorization');
           } finally {
             network.restore();
             const { error } = await admin

@@ -145,22 +145,22 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### Step 2-1. 参加者の確認と、偽の Discord の拡張
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: なし（準備。8-2 で満たす）
 - 対象ファイル: `channels/service.ts`・`types.ts`・`index.ts`・`service.test.ts`・`src/__tests__/helpers/discordBotNetwork.ts`・`common-criteria/discord.json`
 - 変更内容: 内側のテストは、未参加と未連携を分ける／37人目は次の `offset`／作成中の記録を取らない／50回以内
 
 ### Step 2-2. 呼び出し元が切れても続く作成
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.rule.survives-close`
 - 対象ファイル: `index.ts`・`channels/__tests__/createSurvives.integration.test.ts`（新規）・`scripts/e2e/db-test-files.json`・`notificationIntegrationPolicy.ts`・台帳（`discord-bot.json`・`common-criteria/discord.json`）
 - 変更内容: 返事を待たず `waitUntil` の Promise だけを待って、チャンネルと記録がそろうこと、カテゴリまで作って切れた記録は11分後の定期処理で消えることを確かめる。`waitUntil` を外すと落ちることも見る
 
 ### Review Checkpoint: Batch 2
 
-- [ ] Batch 1 と同じ手元の検査。統合テストは Docker が使えれば `pnpm test:integration:local`、使えなければ区切りの CI。区切りでまとめる（区切り: Batch 4）
-- [ ] `/review-diff` → 指摘修正 → コミット
+- [x] Batch 1 と同じ手元の検査。統合テストは Docker が使えれば `pnpm test:integration:local`、使えなければ区切りの CI。区切りでまとめる（区切り: Batch 4）
+- [x] `/review-diff` → 指摘修正 → コミット
 
 ## Batch 3: 状態の読み出し
 

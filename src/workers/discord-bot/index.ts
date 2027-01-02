@@ -6,7 +6,7 @@ import {
   runRequestedDeletions,
   startRequestedDeletion,
 } from './channels/requestedDeletion';
-import { createSessionChannels } from './channels/service';
+import { createSessionChannels, findMissingMembers } from './channels/service';
 import { syncCommands } from './commands/registration';
 import { reportUnusedFeedbackImages } from './feedbackImages/run';
 import { routeInteraction } from './interactions';
@@ -32,6 +32,7 @@ import type {
   CreatedSessionChannels,
   CreateSessionChannelsInput,
   GuildChoicesPage,
+  MissingMembers,
 } from './channels/types';
 import type { DiscordBotEnv } from './env';
 
@@ -207,12 +208,30 @@ export class SessionChannelsService extends WorkerEntrypoint<DiscordBotEnv> {
     return checkBotPermissions(this.env, appUserId, guildId);
   }
 
-  /** セッション用のカテゴリとチャンネルを作成する */
+  /** 作る前に、まだチャンネルに入れない人を確かめる */
+  async findMissingMembers(
+    input: CreateSessionChannelsInput,
+    offset: number,
+  ): Promise<Result<MissingMembers, ChannelError>> {
+    await setupLogger();
+    return findMissingMembers(this.env, input, offset);
+  }
+
+  /**
+   * セッション用のカテゴリとチャンネルを作成する。
+   * 呼び出し元が切れるとこの実行も打ち切られるので、終わるまで続けるよう頼んでおく
+   */
   async createSessionChannels(
     input: CreateSessionChannelsInput,
   ): Promise<Result<CreatedSessionChannels, ChannelError>> {
     await setupLogger();
-    return createSessionChannels(this.env, input);
+    const creation = createSessionChannels(this.env, input);
+    waitUntil(
+      creation.catch((e: unknown) => {
+        logger.error`チャンネル作成で例外: ${input.sessionId} ${e}`;
+      }),
+    );
+    return creation;
   }
 
   /**

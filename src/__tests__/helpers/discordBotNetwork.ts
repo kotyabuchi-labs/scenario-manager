@@ -16,8 +16,11 @@ type BotRequest = {
   path: string;
   body: string;
 };
-/** fail: 相手に届かず 500 が返る。lose-response: 相手は処理を終えたが応答が届かない */
-type BotRequestFault = 'fail' | 'lose-response';
+/**
+ * fail: 相手に届かず 500 が返る。lose-response: 相手は処理を終えたが応答が届かない。
+ * cut-off: Bot の処理がそこで打ち切られ、相手にも届かず、先へ進まない
+ */
+type BotRequestFault = 'fail' | 'lose-response' | 'cut-off';
 
 type GuildChannel = {
   id: string;
@@ -191,6 +194,7 @@ export const installDiscordBotNetwork = (options: {
         body: typeof init?.body === 'string' ? init.body : '',
       };
       const failure = fault?.(request) ?? null;
+      if (failure === 'cut-off') return new Promise<never>(() => {});
       if (failure === 'fail') return json({ message: 'E2E の失敗' }, 500);
       const respond = {
         discord: () => respondAsDiscord(request),
