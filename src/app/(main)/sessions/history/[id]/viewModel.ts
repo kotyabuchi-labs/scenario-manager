@@ -86,29 +86,6 @@ export const loadEndedSessionView = async (
     return ok({ kind: 'redirect' });
   }
 
-  let scenario: EndedSessionView['scenario'] = null;
-  if (!isNil(session.scenario)) {
-    const {
-      scenarioId,
-      name,
-      scenarioImageUrl,
-      minPlaytime,
-      maxPlaytime,
-      system,
-    } = session.scenario;
-    const stats = await getScenarioReviewStats(scenarioId);
-    if (!stats.success) return stats;
-    scenario = {
-      scenarioId,
-      name,
-      scenarioImageUrl,
-      minPlaytime,
-      maxPlaytime,
-      system: system?.name ? { name: system.name, color: system.color } : null,
-      ...stats.data,
-    };
-  }
-
   const participants = session.participants
     .filter(
       ({ participantStatus }) =>
@@ -139,13 +116,15 @@ export const loadEndedSessionView = async (
   // 完了したセッションに関わった人だけが、振り返りを読み、レビューを書ける
   const isCompletedMember =
     sessionPhase === SessionPhases.COMPLETED.value && !isNil(viewerRole);
-  const [recap, ownReview] = await Promise.all([
+  const scenarioId = session.scenario?.scenarioId;
+  const [stats, recap, ownReview] = await Promise.all([
+    isNil(scenarioId) ? ok(null) : getScenarioReviewStats(scenarioId),
     isCompletedMember
       ? loadRecap(session.gameSessionId, userRole === 'manager')
       : ok(null),
-    isCompletedMember && !isNil(scenario) && !isNil(currentUserId)
+    isCompletedMember && !isNil(scenarioId) && !isNil(currentUserId)
       ? loadOwnReview(
-          scenario.scenarioId,
+          scenarioId,
           currentUserId,
           viewerRole === ParticipantTypes.KEEPER.value ||
             viewerRole === ParticipantTypes.PLAYER.value
@@ -154,7 +133,23 @@ export const loadEndedSessionView = async (
         )
       : null,
   ]);
+  if (!stats.success) return stats;
   if (!recap.success) return recap;
+
+  let scenario: EndedSessionView['scenario'] = null;
+  if (!isNil(session.scenario) && !isNil(stats.data)) {
+    const { name, scenarioImageUrl, minPlaytime, maxPlaytime, system } =
+      session.scenario;
+    scenario = {
+      scenarioId: session.scenario.scenarioId,
+      name,
+      scenarioImageUrl,
+      minPlaytime,
+      maxPlaytime,
+      system: system?.name ? { name: system.name, color: system.color } : null,
+      ...stats.data,
+    };
+  }
 
   const schedule = getFirstSessionSchedule(scheduleTimeBlocks, scheduleDate);
   const durationMinutes =

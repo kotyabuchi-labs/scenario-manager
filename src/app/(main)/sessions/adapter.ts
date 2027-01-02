@@ -230,36 +230,44 @@ export const searchPublicSessions = async (
     const totalCount = count ?? 0;
 
     const sessionIds = (result ?? []).map((s) => s.game_session_id);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    const blocksResult = user
-      ? await getScheduleBlocks(supabase, sessionIds)
-      : ok(
-          new Map<string, Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[]>(),
-        );
+    // 未ログインの人は、日程の枠を読めない
+    const readBlocks = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      return user
+        ? getScheduleBlocks(supabase, sessionIds)
+        : ok(
+            new Map<
+              string,
+              Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[]
+            >(),
+          );
+    };
+    const [blocksResult, keepersResult, participantsResult] = await Promise.all(
+      [
+        readBlocks(),
+        // 作成後のGM参加も反映するため、確定済みの参加者から判定する。
+        supabase
+          .from('session_participants')
+          .select('session_id, user_id, user:users(nickname)')
+          .in('session_id', sessionIds)
+          .eq('participant_type', ParticipantTypes.KEEPER.value)
+          .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+          .order('user_id', { ascending: true }),
+        // カードの人数は定員に含まれる確定済みのGM・PLのみ数える。
+        supabase
+          .from('session_participants')
+          .select('session_id')
+          .in('session_id', sessionIds)
+          .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+          .in('participant_type', [
+            ParticipantTypes.KEEPER.value,
+            ParticipantTypes.PLAYER.value,
+          ]),
+      ],
+    );
     if (!blocksResult.success) return blocksResult;
-
-    const [keepersResult, participantsResult] = await Promise.all([
-      // 作成後のGM参加も反映するため、確定済みの参加者から判定する。
-      supabase
-        .from('session_participants')
-        .select('session_id, user_id, user:users(nickname)')
-        .in('session_id', sessionIds)
-        .eq('participant_type', ParticipantTypes.KEEPER.value)
-        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
-        .order('user_id', { ascending: true }),
-      // カードの人数は定員に含まれる確定済みのGM・PLのみ数える。
-      supabase
-        .from('session_participants')
-        .select('session_id')
-        .in('session_id', sessionIds)
-        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
-        .in('participant_type', [
-          ParticipantTypes.KEEPER.value,
-          ParticipantTypes.PLAYER.value,
-        ]),
-    ]);
     if (keepersResult.error) return err(new Error(keepersResult.error.message));
     if (participantsResult.error)
       return err(new Error(participantsResult.error.message));
@@ -337,25 +345,27 @@ const getSessionScope = async (
   supabase: Awaited<ReturnType<typeof createDbClient>>,
   userId: string,
 ) => {
-  const participations = await readAllRows((from, to) =>
-    supabase
-      .from('session_participants')
-      .select('session_id, participant_type, participant_status')
-      .eq('user_id', userId)
-      .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
-      .order('session_id', { ascending: true })
-      .range(from, to),
-  );
+  const [participations, managed] = await Promise.all([
+    readAllRows((from, to) =>
+      supabase
+        .from('session_participants')
+        .select('session_id, participant_type, participant_status')
+        .eq('user_id', userId)
+        .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
+        .order('session_id', { ascending: true })
+        .range(from, to),
+    ),
+    readAllRows((from, to) =>
+      supabase
+        .from('game_sessions')
+        .select('game_session_id, created_by_id, keeper_id')
+        .contains('manager_ids', [userId])
+        .order('game_session_id', { ascending: true })
+        .range(from, to),
+    ),
+  ]);
   if (!participations.success)
     return err(new Error(participations.error.message));
-  const managed = await readAllRows((from, to) =>
-    supabase
-      .from('game_sessions')
-      .select('game_session_id, created_by_id, keeper_id')
-      .contains('manager_ids', [userId])
-      .order('game_session_id', { ascending: true })
-      .range(from, to),
-  );
   if (!managed.success) return err(new Error(managed.error.message));
 
   const participants = participations.data;
@@ -545,10 +555,22 @@ const getScopedSessionPage = async (
   let totalCount = 0;
   let recruitingCount = 0;
   const needed = offset + limit;
+  // 求めるページまでの行を、1回に返る上限ごとに読む
+  const readRows = async (ids: string[]) => {
+    const chunkRows: Rows = [];
+    for (let start = 0; start < needed; start += READ_PAGE_SIZE) {
+      const end = Math.min(start + READ_PAGE_SIZE, needed) - 1;
+      const { data, error } = await makeQuery(ids).range(start, end);
+      if (error) return err(new Error(error.message));
+      chunkRows.push(...data);
+      if (data.length < end - start + 1) break;
+    }
+    return ok(chunkRows);
+  };
   for (const ids of chunkIds(sessionIds)) {
     const countQuery = makeCountQuery(ids);
-    // 日程未確定は募集中とそれ以外の件数をページとは独立して数える。
-    const [other, recruiting] = await Promise.all([
+    const [other, recruiting, chunkRows] = await Promise.all([
+      // 日程未確定は募集中とそれ以外の件数をページとは独立して数える。
       includeRecruitingCount
         ? countQuery.neq('session_phase', SessionPhases.RECRUITING.value)
         : countQuery,
@@ -558,19 +580,15 @@ const getScopedSessionPage = async (
             SessionPhases.RECRUITING.value,
           )
         : null,
+      readRows(ids),
     ]);
     const countError = other.error ?? recruiting?.error;
     if (countError) return err(new Error(countError.message));
+    if (!chunkRows.success) return chunkRows;
     const recruitingInChunk = recruiting?.count ?? 0;
     recruitingCount += recruitingInChunk;
     totalCount += (other.count ?? 0) + recruitingInChunk;
-    for (let start = 0; start < needed; start += READ_PAGE_SIZE) {
-      const end = Math.min(start + READ_PAGE_SIZE, needed) - 1;
-      const { data, error } = await makeQuery(ids).range(start, end);
-      if (error) return err(new Error(error.message));
-      rows.push(...data);
-      if (data.length < end - start + 1) break;
-    }
+    rows.push(...chunkRows.data);
   }
   const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   rows.sort((a, b) => {
@@ -978,9 +996,8 @@ export const getCalendarSessions = async (
     if (sessionIds.length === 0) return ok({ sessions: [] });
 
     const { instantStart, instantEnd } = getCalendarRange(year, month);
-    const scheduledBlocks = await readAllRowsByIds(
-      sessionIds,
-      (ids, from, to) =>
+    const [scheduledBlocks, datedSessions] = await Promise.all([
+      readAllRowsByIds(sessionIds, (ids, from, to) =>
         supabase
           .from('game_schedule_time_blocks')
           .select('game_schedule_time_block_id, session_id')
@@ -989,19 +1006,20 @@ export const getCalendarSessions = async (
           .gt('end_at', instantStart)
           .order('game_schedule_time_block_id', { ascending: true })
           .range(from, to),
-    );
+      ),
+      readAllRowsByIds(sessionIds, (ids, from, to) =>
+        supabase
+          .from('game_sessions')
+          .select('game_session_id')
+          .in('game_session_id', ids)
+          .gte('schedule_date', instantStart)
+          .lt('schedule_date', instantEnd)
+          .order('game_session_id', { ascending: true })
+          .range(from, to),
+      ),
+    ]);
     if (!scheduledBlocks.success)
       return err(new Error(scheduledBlocks.error.message));
-    const datedSessions = await readAllRowsByIds(sessionIds, (ids, from, to) =>
-      supabase
-        .from('game_sessions')
-        .select('game_session_id')
-        .in('game_session_id', ids)
-        .gte('schedule_date', instantStart)
-        .lt('schedule_date', instantEnd)
-        .order('game_session_id', { ascending: true })
-        .range(from, to),
-    );
     if (!datedSessions.success)
       return err(new Error(datedSessions.error.message));
     const candidateIds = [
