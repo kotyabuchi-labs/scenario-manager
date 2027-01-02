@@ -18,7 +18,8 @@ vi.mock('@/app/(main)/sessions/revalidateSession', () => ({
 vi.mock('@/lib/currentUser', () => ({
   getCurrentUserId: dependencies.getCurrentUserId,
 }));
-vi.mock('../../../participantAdapter', () => ({
+vi.mock('../../../participantAdapter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../participantAdapter')>()),
   isSessionManager: dependencies.isSessionManager,
   approveApplication: dependencies.approveApplication,
   rejectApplication: dependencies.rejectApplication,
