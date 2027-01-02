@@ -40,6 +40,7 @@
 - 利用規約・プライバシーポリシーのリンクの約束（[requirements-terms.md](requirements-terms.md) の `terms.entry.settings`、[requirements-privacy.md](requirements-privacy.md) の `privacy.entry.settings`）
 - アプリ内の通知の受け取り設定（作らない。`settings.decision.in-app-always`）
 - OS へのプッシュ通知（[requirements-settings-push.md](requirements-settings-push.md)）
+- 退会（[requirements-settings-withdrawal.md](requirements-settings-withdrawal.md)）
 
 ## 4. 利用者の流れ
 

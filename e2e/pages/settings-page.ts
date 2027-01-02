@@ -10,6 +10,9 @@ import type { Locator, Page } from '@playwright/test';
 export class SettingsPage extends BasePage {
   readonly title: Locator;
   readonly logoutButton: Locator;
+  readonly withdrawButton: Locator;
+  readonly withdrawDialog: Locator;
+  readonly withdrawField: Locator;
   readonly discordDm: Locator;
   readonly discordDmSwitch: Locator;
   readonly discordDmLabel: Locator;
@@ -29,6 +32,15 @@ export class SettingsPage extends BasePage {
     this.logoutButton = page
       .getByRole('region', { name: 'アカウント' })
       .getByRole('button', { name: 'ログアウト' });
+    this.withdrawButton = page
+      .getByRole('region', { name: 'アカウント' })
+      .getByRole('button', { name: '退会する' });
+    this.withdrawDialog = page.getByRole('alertdialog', {
+      name: '退会しますか？',
+    });
+    this.withdrawField = this.withdrawDialog.getByRole('textbox', {
+      name: '確認のため「退会する」と入力してください',
+    });
 
     this.discordDm = page.getByRole('region', { name: 'DM通知' });
     this.discordDmSwitch = this.discordDm.getByRole('switch', {

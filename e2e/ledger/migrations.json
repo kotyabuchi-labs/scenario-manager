@@ -5375,6 +5375,21 @@
           "reference": "src/app/(main)/sessions/[id]/applications/_components/ApplicationCard.tsx"
         }
       ]
+    },
+    {
+      "base": "aa6bc281763cb5e02ca4ac63f1446bd717c71a05",
+      "policy": [
+        {
+          "deltaId": "2559026280f06536336c56e8e1e552274b81307905961c35678c191872091873",
+          "reason": "退会した人に DM とプッシュ通知が届かず、チャンネルを見る権限が外れることの確かめを足した。前からあった期待は変えていない",
+          "reference": ".claude/requirements/requirements-settings-withdrawal.md の settings.withdrawal.rule.discord-stops"
+        },
+        {
+          "deltaId": "748dd64ad513012168a78ea56c969aa89345d9f55878e8d4cd00cc0d0f7c44bb",
+          "reason": "画面から退会できるようになり、問い合わせで受け付けるという約束をやめた。新しい約束は privacy.content.withdrawal-self で確かめる",
+          "reference": ".claude/requirements/requirements-privacy.md の privacy.decision.withdrawal-by-self"
+        }
+      ]
     }
   ]
 }

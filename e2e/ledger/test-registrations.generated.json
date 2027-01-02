@@ -6371,6 +6371,40 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/settings-withdrawal-open-session.spec.ts",
+      "titlePath": [
+        "退会の確認で中止になるセッションを押すと、その詳細へ移り、退会はしない"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/settings-withdrawal-open-session.spec.ts\",[\"退会の確認で中止になるセッションを押すと、その詳細へ移り、退会はしない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "d2878815cf65f879920ee7c74ee13600b14440ffca21adbd1fa06af24276748c",
+      "serialGroup": null,
+      "caseId": "settings-withdrawal-open-session",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/settings-withdrawal.spec.ts",
+      "titlePath": [
+        "退会すると、ログアウトしてトップへ移り、ほかのブラウザーも未ログインになり、利用者のページは見つからない画面になる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/settings-withdrawal.spec.ts\",[\"退会すると、ログアウトしてトップへ移り、ほかのブラウザーも未ログインになり、利用者のページは見つからない画面になる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ce491538d9707ab516c75675d7eadfb5fc0a4d4bf07e03ea33a835778b03d400",
+      "serialGroup": null,
+      "caseId": "settings-withdrawal",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/user-follow.spec.ts",
       "titlePath": [
         "主催者をフォローすると、フォロワーのみの募集を見つけられ、フォロワーから外されると見られなくなる"
@@ -7132,6 +7166,40 @@
       "fingerprint": "8a7547fcaaf7888dc96ed18ca7d468ca2d9d47028496c8621efd3e15a4b4f986",
       "serialGroup": null,
       "caseId": "settings-push-kind-persists",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/settings-withdrawal-open-session.spec.ts",
+      "titlePath": [
+        "退会の確認で中止になるセッションを押すと、その詳細へ移り、退会はしない"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/settings-withdrawal-open-session.spec.ts\",[\"退会の確認で中止になるセッションを押すと、その詳細へ移り、退会はしない\"],0]",
+      "profile": "isolated",
+      "fingerprint": "d2878815cf65f879920ee7c74ee13600b14440ffca21adbd1fa06af24276748c",
+      "serialGroup": null,
+      "caseId": "settings-withdrawal-open-session",
+      "variant": "detail",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/settings-withdrawal.spec.ts",
+      "titlePath": [
+        "退会すると、ログアウトしてトップへ移り、ほかのブラウザーも未ログインになり、利用者のページは見つからない画面になる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/settings-withdrawal.spec.ts\",[\"退会すると、ログアウトしてトップへ移り、ほかのブラウザーも未ログインになり、利用者のページは見つからない画面になる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "ce491538d9707ab516c75675d7eadfb5fc0a4d4bf07e03ea33a835778b03d400",
+      "serialGroup": null,
+      "caseId": "settings-withdrawal",
       "variant": "recipient",
       "binding": "main"
     },
@@ -12872,6 +12940,108 @@
       "serialGroup": null,
       "caseId": "storybook-user-history-role-filter",
       "variant": "mobile-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/withdrawal-dialog.spec.ts",
+      "titlePath": [
+        "セッションを読み込めないと、閉じることも読み込み直すこともできる（operate-1280）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/withdrawal-dialog.spec.ts\",[\"セッションを読み込めないと、閉じることも読み込み直すこともできる（operate-1280）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7ca93acb1f5a46149d168fc472d666e34d09e160f367a0ecddf23191abac4dec",
+      "serialGroup": null,
+      "caseId": "storybook-settings-withdrawal-load",
+      "variant": "operate-1280",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/withdrawal-dialog.spec.ts",
+      "titlePath": [
+        "セッションを読み込めないと、閉じることも読み込み直すこともできる（operate-390）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/withdrawal-dialog.spec.ts\",[\"セッションを読み込めないと、閉じることも読み込み直すこともできる（operate-390）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "7ca93acb1f5a46149d168fc472d666e34d09e160f367a0ecddf23191abac4dec",
+      "serialGroup": null,
+      "caseId": "storybook-settings-withdrawal-load",
+      "variant": "operate-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/withdrawal-dialog.spec.ts",
+      "titlePath": [
+        "退会の確認は、セッションが多くても、変わることだけがスクロールする（layout-1280）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/withdrawal-dialog.spec.ts\",[\"退会の確認は、セッションが多くても、変わることだけがスクロールする（layout-1280）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ef53f3cd0a6862812bc66f9fca47dc3df43ae6c0673663556c144d6b27a30849",
+      "serialGroup": null,
+      "caseId": "storybook-settings-withdrawal-scroll",
+      "variant": "layout-1280",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/withdrawal-dialog.spec.ts",
+      "titlePath": [
+        "退会の確認は、セッションが多くても、変わることだけがスクロールする（layout-390）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/withdrawal-dialog.spec.ts\",[\"退会の確認は、セッションが多くても、変わることだけがスクロールする（layout-390）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ef53f3cd0a6862812bc66f9fca47dc3df43ae6c0673663556c144d6b27a30849",
+      "serialGroup": null,
+      "caseId": "storybook-settings-withdrawal-scroll",
+      "variant": "layout-390",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/withdrawal-dialog.spec.ts",
+      "titlePath": [
+        "退会の確認は、失敗しても入力を保ち、閉じて開き直すと空に戻る（operate-1280）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/withdrawal-dialog.spec.ts\",[\"退会の確認は、失敗しても入力を保ち、閉じて開き直すと空に戻る（operate-1280）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "b21ef3247f543f0108cdc5ae1c811da75870487ac8aa4827b2edabc0d58e39b2",
+      "serialGroup": null,
+      "caseId": "storybook-settings-withdrawal-operate",
+      "variant": "operate-1280",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/withdrawal-dialog.spec.ts",
+      "titlePath": [
+        "退会の確認は、失敗しても入力を保ち、閉じて開き直すと空に戻る（operate-390）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/withdrawal-dialog.spec.ts\",[\"退会の確認は、失敗しても入力を保ち、閉じて開き直すと空に戻る（operate-390）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "b21ef3247f543f0108cdc5ae1c811da75870487ac8aa4827b2edabc0d58e39b2",
+      "serialGroup": null,
+      "caseId": "storybook-settings-withdrawal-operate",
+      "variant": "operate-390",
       "binding": "main"
     }
   ],

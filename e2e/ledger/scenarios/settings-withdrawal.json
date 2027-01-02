@@ -1,0 +1,98 @@
+[
+  {
+    "scenarioId": "settings-withdrawal",
+    "title": "アプリ設定からの退会",
+    "cases": [
+      {
+        "caseId": "settings-withdrawal",
+        "title": "退会すると、ログアウトしてトップへ移り、ほかのブラウザーも未ログインになり、利用者のページは見つからない画面になる",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "notification-inbox",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/withdrawalActions.ts#withdraw",
+            "aspect": "persist",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "recipient",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "applicant"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "settings.withdrawal.done",
+          "settings.withdrawal.done.other-browsers",
+          "settings.withdrawal.done.user-page"
+        ]
+      },
+      {
+        "caseId": "settings-withdrawal-open-session",
+        "title": "退会の確認で中止になるセッションを押すと、その詳細へ移り、退会はしない",
+        "status": "implemented",
+        "layer": "browser",
+        "fixture": "session-application",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "surface:7fdb565a59138864723b79340df417aa149c6e16a5c0c75f901bc4276bdbb1a0",
+            "aspect": "render",
+            "layer": "browser"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "isolated",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "isolated",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "detail",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.confirm.open-session"]
+      }
+    ]
+  }
+]

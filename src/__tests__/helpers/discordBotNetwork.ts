@@ -92,7 +92,7 @@ export const installDiscordBotNetwork = (options: {
   let fault: ((request: BotRequest) => BotRequestFault | null) | null = null;
 
   const respondAsDiscord = ({ method, path, body }: BotRequest): Response => {
-    const [resource, id, child] = path.slice(1).split('/');
+    const [resource, id, child, grandchild] = path.slice(1).split('/');
     if (resource === 'applications' && child === 'commands') {
       if (method === 'PUT') commands = JSON.parse(body);
       return json(commands);
@@ -129,6 +129,17 @@ export const installDiscordBotNetwork = (options: {
       return json({});
     }
     if (method === 'DELETE' && resource === 'channels' && !isNil(id)) {
+      if (child === 'permissions') {
+        const channel = channels.get(id);
+        if (isNil(channel)) return unknownChannel();
+        channels.set(id, {
+          ...channel,
+          permission_overwrites: channel.permission_overwrites?.filter(
+            (overwrite) => overwrite.id !== grandchild,
+          ),
+        });
+        return json({});
+      }
       return channels.delete(id) ? json({}) : unknownChannel();
     }
     if (method === 'PATCH' && resource === 'webhooks') {

@@ -136,6 +136,22 @@ export const deleteAvatar = async (
   }
 };
 
+/** このユーザーのアイコンを、前に消し損ねたものも含めて R2 からすべて消す。 */
+export const deleteAllAvatars = async (
+  userId: string,
+): Promise<Result<void>> => {
+  try {
+    const bucket = getScenarioImageBucket();
+    const { objects } = await bucket.list({
+      prefix: `${AVATAR_KEY_PREFIX}${userId}/`,
+    });
+    if (objects.length > 0) await bucket.delete(objects.map(({ key }) => key));
+    return ok(undefined);
+  } catch (error) {
+    return err(toError(error, 'アイコンを消せませんでした'));
+  }
+};
+
 /** 写したアイコンを R2 から取り出す。 */
 export const getAvatar = async (
   key: string,

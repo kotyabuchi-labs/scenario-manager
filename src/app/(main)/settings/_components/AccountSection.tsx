@@ -6,6 +6,7 @@ import { LinkFailure } from './LinkFailure';
 import { LoginMethodRow } from './LoginMethodRow';
 import { SETTINGS_SECTIONS } from './sections';
 import * as styles from './styles';
+import { WithdrawalDialog } from './WithdrawalDialog/WithdrawalDialog';
 
 import { Button } from '@/components/elements/button/button';
 import { useLogout } from '@/hooks/useLogout';
@@ -70,7 +71,7 @@ export const AccountSection = ({
           <dd>{registeredDate}</dd>
         </div>
       </dl>
-      <div>
+      <div className={styles.account_actions}>
         <Button
           type="button"
           variant="subtle"
@@ -82,6 +83,7 @@ export const AccountSection = ({
         >
           ログアウト
         </Button>
+        <WithdrawalDialog />
       </div>
     </section>
   );

@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92（ボード「アプリ設定」「退会のダイアログ」「退会（スマホ・途中の状態・退会したあと）」）
-- 関連する計画: `docs/plans/withdrawal.md`
+- 関連する計画: withdrawal（4b190092）
 
 ## 1. 目的
 
@@ -22,6 +22,11 @@
   kind: authorization
   status: active
   statement: 退会の操作で消えるのは操作した本人のアカウントだけで、未ログインの呼び出しと、他人のアカウントを指定した呼び出しは拒否され、どのアカウントも変わらない
+  conditions:
+    - id: signed-out
+      expectation: 未ログインの呼び出しは拒否され、どのアカウントも変わらない
+    - id: others
+      expectation: 他人のアカウントを指定した呼び出しは拒否され、本人が退会しても、ほかの人のアカウントは変わらない
 ```
 
 ## 3. 範囲
@@ -147,6 +152,11 @@
   kind: invariant
   status: active
   statement: 退会しても、本人が書いたレビュー・フィードバック・コメント、登録したシナリオとプレイ動画、終わったセッションの記録は残り、シナリオの評価と、終わったセッションの参加者の人数は変わらない
+  conditions:
+    - id: scenario
+      expectation: レビュー、登録したシナリオとプレイ動画、終わったセッションの記録が残り、シナリオの評価と参加者の人数が変わらない
+    - id: feedback
+      expectation: フィードバックの投稿とコメントが残る
 - id: settings.withdrawal.rule.atomic
   kind: invariant
   status: active
@@ -231,6 +241,18 @@
   status: accepted
   decision: 退会の理由は聞かない
   reason: 退会に要らない手順を足さない
+- id: settings.decision.withdrawal-receipt
+  status: accepted
+  decision: 退会を送るときに、ブラウザーが作った受付番号を一緒に送る。番号は、確認を閉じて開き直しても同じものを使う。送り直したときに利用者がもういなければ、番号で済んだ退会を探す
+  reason: 退会が済むとログインが無くなるので、番号が無いと「済んだ」と「ログインしていない」を見分けられない
+- id: settings.decision.withdrawal-image-cleanup
+  status: accepted
+  decision: プロフィール画像は、ほかの情報を消し終えたあとに消す。失敗したら一度だけやり直し、それでも消せなければ記録に残して運営が手で消す。退会は成功として扱う
+  reason: 先に消すと、退会に失敗したときに画像だけが無くなる
+- id: settings.decision.withdrawal-keep-row
+  status: accepted
+  decision: 利用者の行は消さずに、個人情報を消して読めなくする
+  reason: レビューや終わったセッションの参加者が、誰かが書いた・参加したという事実と人数を保つ。行を消すと、参加の記録の作り直しと、同じ事実を表す別の仕組みが要る
 ```
 
 ## 10. 未決定事項

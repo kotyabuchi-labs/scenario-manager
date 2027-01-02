@@ -30,6 +30,28 @@ export const SCENARIO_SEARCH_CASES: Readonly<
     'creator-only': 'creator-only',
     outsider: 'outsider',
   },
+  'settings-withdrawal-sessions': { 'creator-only': 'creator-only' },
+  'settings-withdrawal-access': { anonymous: 'anonymous' },
+  'settings-withdrawal-own-only': { outsider: 'outsider' },
+  'settings-withdrawal-cancel': { 'creator-only': 'creator-only' },
+  'settings-withdrawal-leave': {
+    'confirmed-player': 'confirmed-player',
+    'keeper-only': 'keeper-only',
+    'creator-only': 'creator-only',
+  },
+  'settings-withdrawal-pending': { outsider: 'outsider' },
+  'settings-withdrawal-unconfirmed': {
+    'not-shown': 'creator-only',
+    concurrent: 'creator-only',
+  },
+  'settings-withdrawal-private-fields': {
+    'confirmed-player': 'confirmed-player',
+  },
+  'settings-withdrawal-contents-kept': { 'creator-only': 'creator-only' },
+  'settings-withdrawal-action': { 'creator-only': 'creator-only' },
+  'settings-withdrawal-action-image-failure': { outsider: 'outsider' },
+  'settings-withdrawal-action-rejected': { 'creator-only': 'creator-only' },
+  'settings-withdrawal-action-access': { anonymous: 'anonymous' },
   'scenario-detail-sessions': {
     anonymous: 'anonymous',
     'creator-only': 'creator-only',

@@ -67,6 +67,8 @@ export const SESSION_DETAIL_CASES: Readonly<
     operator: 'outsider',
     observer: 'creator-only',
   },
+  // 退会の確認から、中止になるセッションを開く（settings.withdrawal.confirm.open-session）
+  'settings-withdrawal-open-session': { operator: 'creator-only' },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

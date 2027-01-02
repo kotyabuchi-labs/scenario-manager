@@ -1066,6 +1066,33 @@ export const NOTIFICATION_CASES: Readonly<
     operators: { anonymous: 'anonymous' },
     ...USER_ROW_SESSION,
   },
+  // 画面からの退会。本人が自分のトークンで呼ぶ
+  'settings-withdrawal-personal-data': {
+    operators: { outsider: 'outsider' },
+    ...USER_ROW_SESSION,
+    feedback: { vote: true, officialComment: false },
+  },
+  'settings-withdrawal-feedback-kept': {
+    operators: { 'creator-only': 'creator-only' },
+    ...USER_ROW_SESSION,
+    feedback: { vote: false, officialComment: true },
+  },
+  'settings-withdrawal-atomic': {
+    operators: { 'confirmed-player': 'confirmed-player' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-withdrawal-rejoin': {
+    operators: { 'confirmed-player': 'confirmed-player' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-withdrawal-receipt': {
+    operators: { anonymous: 'anonymous' },
+    ...USER_ROW_SESSION,
+  },
+  'settings-withdrawal-discord-stops': {
+    operators: { 'confirmed-player': 'confirmed-player' },
+    ...USER_ROW_SESSION,
+  },
   // Discord Bot の通知とチャンネル作成。Bot は GM のセッションを、管理用の接続で読み書きする
   'discord-channel-recovery': {
     operators: { 'keeper-only': 'keeper-only' },
