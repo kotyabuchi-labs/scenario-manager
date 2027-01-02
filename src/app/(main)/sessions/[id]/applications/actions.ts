@@ -5,11 +5,11 @@ import { isNil } from 'ramda';
 
 import {
   approveApplication,
-  isSessionManager,
   PARTICIPANT_ERROR_MESSAGES,
   rejectApplication,
   rejectPendingApplications,
 } from '../../participantAdapter';
+import { requireSessionManager } from '../../requireSessionManager';
 import { isParticipationInState } from '../../resentState';
 import { INVALID_SESSION_ID_MESSAGE } from '../messages';
 import { bulkRejectSchema } from './schema';
@@ -17,7 +17,6 @@ import { bulkRejectSchema } from './schema';
 import { revalidateSession } from '@/app/(main)/sessions/revalidateSession';
 import { ParticipantStatuses } from '@/db/enum';
 import { type ActionFailure, toActionFailure } from '@/lib/actionFailure';
-import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
@@ -49,14 +48,8 @@ export const approveApplicationAction = async (
   }
 
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const result = await approveApplication(
       sessionId,
@@ -107,14 +100,8 @@ export const rejectApplicationAction = async (
   }
 
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const result = await rejectApplication(sessionId, applicantUserId);
     if (
@@ -160,13 +147,8 @@ export const rejectAllApplicationsAction = async (
   }
 
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-
-    const hasPermission = await isSessionManager(sessionId, viewer.data);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const result = await rejectPendingApplications(
       sessionId,

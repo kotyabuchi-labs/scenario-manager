@@ -123,14 +123,13 @@ describe('updateBasicInfoAction', () => {
     expect(revalidateSession).not.toHaveBeenCalled();
   });
 
-  it('シナリオの変更でフェーズを読めなかったら、セッションが無いとは伝えない', async () => {
+  it('今のシナリオとフェーズを読めなかったら、セッションが無いとは伝えない', async () => {
     const maybeSingle = vi
       .fn()
       .mockResolvedValueOnce({
         data: { manager_ids: ['gm-1', 'host-1'] },
         error: null,
       })
-      .mockResolvedValueOnce({ data: { scenario_id: null }, error: null })
       .mockResolvedValueOnce({
         data: null,
         error: { message: 'secret detail' },
@@ -154,6 +153,30 @@ describe('updateBasicInfoAction', () => {
 });
 
 describe('updateSessionPhaseAction', () => {
+  it('主催者でない人には、今のフェーズによらず権限が無いと伝える', async () => {
+    vi.resetAllMocks();
+    getCurrentUserId.mockResolvedValue(ok('participant-1'));
+    const update = vi.fn();
+    for (const sessionPhase of ['RECRUITING', 'COMPLETED']) {
+      const maybeSingle = vi.fn().mockResolvedValue({
+        data: { manager_ids: ['host-1'], session_phase: sessionPhase },
+        error: null,
+      });
+      from.mockReturnValue({
+        select: () => ({ eq: () => ({ maybeSingle }) }),
+        update,
+      });
+
+      await expect(
+        updateSessionPhaseAction('session-1', 'PREPARATION', 'updated-at'),
+      ).resolves.toEqual({
+        success: false,
+        error: { message: 'この操作を行う権限がありません' },
+      });
+    }
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it(
     '今のフェーズから移れないときは、フェーズの内部の名前を出さずに断る',
     { meta: { criteria: ['sessions.detail.error.transition-message'] } },

@@ -9,10 +9,10 @@ import {
   cancelApplication,
   cancelSession,
   isSessionManager,
-  PARTICIPANT_ERROR_MESSAGES,
   removeParticipant,
   withdrawFromSession,
 } from '../participantAdapter';
+import { requireSessionManager } from '../requireSessionManager';
 import { isParticipationInState, isSessionInState } from '../resentState';
 import { PHASE_DENIED_MESSAGE } from '../sessionPhase';
 import {
@@ -150,14 +150,8 @@ export const updateBasicInfoAction = async (
   isResend = false,
 ): Promise<Result<void, SaveFailure>> => {
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const parsed = sessionBasicInfoSchema.safeParse(data);
     if (!parsed.success) {
@@ -170,7 +164,7 @@ export const updateBasicInfoAction = async (
     const dbClient = await createDbClient();
     const { data: currentSession, error: fetchError } = await dbClient
       .from('game_sessions')
-      .select('scenario_id')
+      .select('scenario_id, session_phase')
       .eq('game_session_id', sessionId)
       .maybeSingle();
 
@@ -186,15 +180,8 @@ export const updateBasicInfoAction = async (
     const scenarioChanged =
       currentSession.scenario_id !== parsed.data.scenarioId;
     if (scenarioChanged) {
-      const phaseResult = await getSessionPhase(sessionId);
-      if (!phaseResult.success) {
-        return err(
-          toActionFailure(phaseResult.error, BASIC_INFO_FAILED_MESSAGE),
-        );
-      }
-
       const allowedPhases: readonly string[] = ['RECRUITING', 'PREPARATION'];
-      if (!allowedPhases.includes(phaseResult.data)) {
+      if (!allowedPhases.includes(currentSession.session_phase)) {
         return err({ message: 'このフェーズではシナリオを変更できません' });
       }
     }
@@ -231,15 +218,8 @@ export const updateMemoAction = async (
   memo: string,
 ): Promise<Result<void, SaveFailure>> => {
   try {
-    // 認可チェック
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     // Zodバリデーション
     const parsed = sessionMemoSchema.safeParse({ memo });
@@ -274,15 +254,8 @@ export const upsertLinkAction = async (
 ): Promise<Result<void, SaveFailure>> => {
   const failureMessage = 'リンクを保存できませんでした';
   try {
-    // 認可チェック
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     // Zodバリデーション
     const parsed = sessionLinkSchema.safeParse(formData);
@@ -318,15 +291,8 @@ export const deleteLinkAction = async (
 ): Promise<Result<void, ActionFailure>> => {
   const failureMessage = 'リンクを削除できませんでした';
   try {
-    // 認可チェック（sessionIdで検証）
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     // リンク削除
     const result = await deleteSessionLink(sessionId, linkId);
@@ -572,13 +538,8 @@ export const addParticipantAction = async (
   }
 
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-
-    const hasPermission = await isSessionManager(sessionId, viewer.data);
-    if (!hasPermission) {
-      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const result = await addParticipant(
       sessionId,
@@ -633,13 +594,8 @@ export const removeParticipantAction = async (
   }
 
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-
-    const hasPermission = await isSessionManager(sessionId, viewer.data);
-    if (!hasPermission) {
-      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const result = await removeParticipant(
       sessionId,
@@ -796,11 +752,7 @@ const findChannelCreator = async (
   if (!isValidUlid(sessionId)) {
     return err({ message: INVALID_SESSION_ID_MESSAGE });
   }
-  const viewer = await getCurrentUserId();
-  if (!viewer.success) return err(viewer.error);
-  return (await isSessionManager(sessionId, viewer.data))
-    ? ok(viewer.data)
-    : err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
+  return requireSessionManager(sessionId);
 };
 
 /**
@@ -902,13 +854,8 @@ export const rescheduleSessionAction = async (
   }
 
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-
-    const hasPermission = await isSessionManager(sessionId, viewer.data);
-    if (!hasPermission) {
-      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const result = await rescheduleSession(sessionId, parsed.data);
     if (
@@ -983,14 +930,8 @@ export const cancelSessionAction = async (
 ): Promise<Result<void, SaveFailure>> => {
   const failureMessage = 'セッションを取り消せませんでした';
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const parsed = cancelSessionSchema.safeParse(data);
     if (!parsed.success) {
@@ -1032,14 +973,11 @@ export const completeSessionAction = async (
 ): Promise<Result<void, SaveFailure>> => {
   const failureMessage = 'セッションを完了にできませんでした';
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const [manager, phaseResult] = await Promise.all([
+      requireSessionManager(sessionId),
+      getSessionPhase(sessionId),
+    ]);
+    if (!manager.success) return err(manager.error);
 
     const parsed = sessionRecapSchema.safeParse(recap);
     if (!parsed.success) {
@@ -1048,8 +986,6 @@ export const completeSessionAction = async (
       });
     }
 
-    // 現在のフェーズを取得して遷移チェック
-    const phaseResult = await getSessionPhase(sessionId);
     if (!phaseResult.success) {
       return err(toActionFailure(phaseResult.error, failureMessage));
     }
@@ -1085,16 +1021,11 @@ export const updateSessionPhaseAction = async (
 ): Promise<Result<void, ActionFailure>> => {
   const failureMessage = 'セッションの状態を変更できませんでした';
   try {
-    // 認証チェック
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    // 認可チェック
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const [manager, phaseResult] = await Promise.all([
+      requireSessionManager(sessionId),
+      getSessionPhase(sessionId),
+    ]);
+    if (!manager.success) return err(manager.error);
 
     // フェーズ値のバリデーション
     const validPhases = [
@@ -1108,8 +1039,6 @@ export const updateSessionPhaseAction = async (
       return err({ message: '無効なフェーズ値です' });
     }
 
-    // 現在のフェーズを取得して遷移チェック
-    const phaseResult = await getSessionPhase(sessionId);
     if (!phaseResult.success) {
       return err(toActionFailure(phaseResult.error, failureMessage));
     }

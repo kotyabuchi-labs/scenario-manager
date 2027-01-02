@@ -2,13 +2,12 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { isSessionManager } from '../../participantAdapter';
+import { requireSessionManager } from '../../requireSessionManager';
 import { updateSessionRecap } from './adapter';
 import { RECAP_FAILED_MESSAGE } from './messages';
 import { sessionRecapSchema } from './schema';
 
 import { toActionFailure } from '@/lib/actionFailure';
-import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
@@ -23,13 +22,8 @@ export const updateSessionRecapAction = async (
   recap: SessionRecapValues,
 ): Promise<Result<void, SaveFailure>> => {
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-
-    const hasPermission = await isSessionManager(sessionId, viewer.data);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const parsed = sessionRecapSchema.safeParse(recap);
     if (!parsed.success) {

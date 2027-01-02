@@ -6,6 +6,7 @@ import {
   isSessionManager,
   PARTICIPANT_ERROR_MESSAGES,
 } from '../../participantAdapter';
+import { requireSessionManager } from '../../requireSessionManager';
 import { INVALID_SESSION_ID_MESSAGE } from '../messages';
 import { getInvitedUserIds, inviteToSession } from './adapter';
 import {
@@ -52,13 +53,8 @@ export const inviteToSessionAction = async (
   }
 
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-
-    const hasPermission = await isSessionManager(sessionId, viewer.data);
-    if (!hasPermission) {
-      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const invited = await inviteToSession(sessionId, parsed.data.userIds);
     if (!invited.success) {
