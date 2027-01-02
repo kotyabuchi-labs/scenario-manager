@@ -71,8 +71,9 @@ const openTerms = () => {
   window.history.replaceState(null, '', '/terms');
   render(<RouterProvider router={createScreenRouter()} />);
 };
+// 本物の画面のプログラムを開いたときに読むので、ほかのテストと重なると時間がかかる
 const findTitle = (name: string) =>
-  screen.findByRole('heading', { level: 1, name });
+  screen.findByRole('heading', { level: 1, name }, { timeout: 4_000 });
 
 describe('移した画面の土台', () => {
   beforeEach(() => {

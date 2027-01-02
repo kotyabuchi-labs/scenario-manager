@@ -1,4 +1,4 @@
-/** 画面の中で notFound()・redirect() を呼んだ印。描くのを止め、受け持つ部品（router.tsx・PageFrame.tsx）まで届ける。 */
+/** 画面の中で notFound()・redirect() を呼んだ印。描くのを止め、受け持つ部品（NotFoundBoundary・RedirectBoundary）まで届ける。 */
 export class NotFoundSignal extends Error {
   constructor() {
     super('見つからない画面に替えます');

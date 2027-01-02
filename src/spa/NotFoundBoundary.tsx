@@ -12,7 +12,7 @@ const NotFoundScreen = () => {
   return <NotFoundPage />;
 };
 
-/** 画面が notFound() を呼んだら、外枠ごと Next.js と同じ 404 の画面に替える。 */
+/** 中の画面が notFound() を呼んだら、Next.js と同じ 404 の表示に替える。 */
 export const NotFoundBoundary = ({ children }: PropsWithChildren) => {
   const pathname = usePathname();
   return (

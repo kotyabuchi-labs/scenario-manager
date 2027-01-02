@@ -82,9 +82,9 @@ const itemPage = createPagePart(async () => ({
 }));
 
 const FOLDERS = new Map<string, ScreenFolder>([
-  ['', { layout: createLayoutPart(async () => ({ default: Shell })) }],
+  ['(main)', { layout: createLayoutPart(async () => ({ default: Shell })) }],
   [
-    'items',
+    '(main)/items',
     {
       page: createPagePart(async () => ({
         default: () => <h1>一覧の画面</h1>,
@@ -98,21 +98,24 @@ const FOLDERS = new Map<string, ScreenFolder>([
       ),
     },
   ],
-  ['items/[id]', { page: itemPage, Loading: () => <p>読み込み中</p> }],
-  ['plain/[id]', { page: itemPage }],
+  ['(main)/items/[id]', { page: itemPage, Loading: () => <p>読み込み中</p> }],
+  ['(main)/plain/[id]', { page: itemPage }],
   [
-    'gone',
+    '(main)/gone',
     {
       page: createPagePart(async () => ({
         default: () => notFound(),
         Metadata: () => <title>無い画面</title>,
       })),
-      // 失敗の表示では受けない
+      // 失敗の表示や内側の外枠では受けない
       ErrorPage: () => <p>失敗</p>,
+      layout: createLayoutPart(async () => ({
+        default: ({ children }) => <section>内側の外枠{children}</section>,
+      })),
     },
   ],
   [
-    'old',
+    '(main)/old',
     {
       page: createPagePart(async () => ({
         default: () => redirect('/items/a' as Route),
@@ -121,7 +124,7 @@ const FOLDERS = new Map<string, ScreenFolder>([
     },
   ],
   [
-    'search',
+    '(main)/search',
     {
       page: createPagePart(async () => ({
         default: SearchPage,
@@ -264,7 +267,7 @@ describe('画面を移るときの表示', () => {
     expect(window.location.search).toBe('?q=2.50');
   });
 
-  it('見つからない画面では、外枠ごと 404 の画面に替え、「戻る」で元の画面に戻る', async () => {
+  it('見つからない画面では、いちばん外の外枠だけを残して 404 の表示に替え、「戻る」で元の画面に戻る', async () => {
     open('/items');
     await screen.findByText('一覧の画面');
 
@@ -273,7 +276,8 @@ describe('画面を移るときの表示', () => {
     expect(
       await screen.findByText('This page could not be found.'),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.getByRole('navigation')).toBeVisible();
+    expect(screen.queryByText(/内側の外枠/)).toBeNull();
     expect(screen.queryByText('失敗')).toBeNull();
     act(() => window.history.back());
     expect(await screen.findByText('一覧の画面')).toBeInTheDocument();
