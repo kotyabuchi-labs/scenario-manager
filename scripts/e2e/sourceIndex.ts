@@ -1,6 +1,8 @@
 import { isNil } from 'ramda';
 import ts from 'typescript';
 
+import { routeFileName } from './extractors/routes';
+
 import type { SourceLocation } from './inventorySchema';
 import type { SourceContext } from './source';
 
@@ -258,6 +260,7 @@ export const createSourceIndex = (context: SourceContext) => {
   const paths = new Map(
     context.files.map((file) => [file.sourceFile, file.path]),
   );
+  const files = new Set(paths.values());
   const filePath = (node: ts.Node) => paths.get(node.getSourceFile());
   const moduleId = (node: ts.Node) => {
     const file = filePath(node);
@@ -280,7 +283,7 @@ export const createSourceIndex = (context: SourceContext) => {
       const name = annotation ? `annotation:${annotation}` : localName(node);
       if ((annotation || names) && name !== undefined) {
         const source = location(node);
-        const id = `function:${source.file}#${annotation ? `annotation:${annotation}` : names?.map(encodeURIComponent).join('/')}`;
+        const id = `function:${routeFileName(source.file, files)}#${annotation ? `annotation:${annotation}` : names?.map(encodeURIComponent).join('/')}`;
         const record = { id, name, node, source };
         candidates.set(id, [...(candidates.get(id) ?? []), record]);
       }

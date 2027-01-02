@@ -22,7 +22,8 @@ import type { Frame } from './surfaceTypes';
 
 const MAX_RELAY_DEPTH = 4;
 const MAX_CANDIDATES = 32;
-const ERROR_BOUNDARY_FILE = /^src\/app\/(?:.+\/)?(?:global-)?error\.tsx$/;
+const ERROR_BOUNDARY_FILE =
+  /^src\/app\/(?:.+\/)?(?:global-)?error(?:\.spa)?\.tsx$/;
 
 type ComponentFunction = (
   | ts.FunctionDeclaration

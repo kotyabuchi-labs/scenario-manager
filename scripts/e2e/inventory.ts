@@ -3,6 +3,7 @@ import stringify from 'json-stringify-pretty-compact';
 import { extractActions } from './extractors/actions';
 import { extractApis } from './extractors/apis';
 import { extractDependencies } from './extractors/dependencies';
+import { extractHonoApis } from './extractors/honoRoutes';
 import { extractRoutes } from './extractors/routes';
 import { inventorySchema } from './inventorySchema';
 import { renameReplacingSync } from './renameRetry';
@@ -62,6 +63,7 @@ export const buildInventory = (
   const routes = extractRoutes(context.files.map((file) => file.path));
   const actions = extractActions(context, index);
   const apis = extractApis(context, index);
+  const honoApis = extractHonoApis(context, index);
   const dependencies = extractDependencies(context, index);
   const routeModules = routes.nodes.map((node) => ({
     from: node.id,
@@ -80,12 +82,14 @@ export const buildInventory = (
         ...routes.nodes,
         ...actions.nodes,
         ...apis.nodes,
+        ...honoApis.nodes,
         ...dependencies.nodes,
       ],
       edges: [
         ...routeModules,
         ...actions.edges,
         ...apis.edges,
+        ...honoApis.edges,
         ...dependencies.edges,
       ],
       ...(storyContext ? { storyContext } : {}),
@@ -95,12 +99,14 @@ export const buildInventory = (
       ...routes.nodes,
       ...actions.nodes,
       ...apis.nodes,
+      ...honoApis.nodes,
       ...dependencies.nodes,
     ],
     edges: [
       ...routeModules,
       ...actions.edges,
       ...apis.edges,
+      ...honoApis.edges,
       ...dependencies.edges,
     ],
     diagnostics: [
@@ -108,6 +114,7 @@ export const buildInventory = (
       ...routes.diagnostics,
       ...actions.diagnostics,
       ...apis.diagnostics,
+      ...honoApis.diagnostics,
       ...dependencies.diagnostics,
     ],
   });

@@ -7,6 +7,7 @@ import {
   returnExpressions,
   unwrapExpression,
 } from './dependencyProvenance';
+import { isHonoDeclaration } from './honoRoutes';
 import { isAssignment, isWritten } from './writeTargets';
 
 import type { SourceContext } from '../source';
@@ -56,6 +57,9 @@ const packages = {
   '@dnd-kit/react/sortable': /\/node_modules\/@dnd-kit\/(?:react|dom)\//u,
   '@supabase/ssr': /\/node_modules\/@supabase\/ssr\//u,
 };
+
+/** Hono の処理が受け取る要求・応答と、hono/client が返す応答の型。 */
+const HONO_REQUEST_TYPES = ['Context', 'HonoRequest', 'ClientResponse'];
 
 /** 外部の認証の画面へ移る auth-js の関数 */
 const OAUTH_STARTERS = ['signInWithOAuth', 'linkIdentity'];
@@ -1571,6 +1575,29 @@ export const createTrustedCalls = (
       return undefined;
     return DOM_FOCUS_METHODS.includes(name) ? 'focus' : 'pure';
   };
+  /** Hono の要求・応答のメソッド（c.json・c.req.param など）と、次の処理へ渡す next()。 */
+  const isHonoMemberCall = (value: ts.Expression) => {
+    if (ts.isIdentifier(value)) {
+      const { aliasSymbol } = checker.getTypeAtLocation(value);
+      return (
+        aliasSymbol?.name === 'Next' &&
+        !isNil(aliasSymbol.declarations) &&
+        aliasSymbol.declarations.every(isHonoDeclaration)
+      );
+    }
+    if (!ts.isPropertyAccessExpression(value)) return false;
+    const origins = checker.getSymbolAtLocation(value.name)?.declarations ?? [];
+    return (
+      origins.length > 0 &&
+      origins.every(
+        (node) =>
+          isHonoDeclaration(node) &&
+          (ts.isClassDeclaration(node.parent) ||
+            ts.isInterfaceDeclaration(node.parent)) &&
+          HONO_REQUEST_TYPES.includes(node.parent.name?.text ?? ''),
+      )
+    );
+  };
   const classifyTrustedCall = (
     call: ts.CallExpression,
     value: ts.Expression,
@@ -1585,6 +1612,7 @@ export const createTrustedCalls = (
       timerKind(context, call) === 'clear'
     )
       return 'local-state';
+    if (isHonoMemberCall(value)) return 'pure';
     if (isQueryCacheCall(call, value) || isQueryHookFetch(call, value))
       return 'query-cache';
     if (isOAuthSignIn(call) || isOAuthPopup(call, value))

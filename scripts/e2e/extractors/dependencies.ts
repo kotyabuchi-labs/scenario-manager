@@ -11,6 +11,7 @@ import {
   unwrapExpression,
 } from './dependencyProvenance';
 import { createFactoryReturnMember } from './factoryReturnMember';
+import { createHonoRoutes, honoTargetIds } from './honoRoutes';
 import { createHrefFunctionReader } from './hrefFunctions';
 import {
   createLocalParameterCallers,
@@ -95,6 +96,7 @@ export const extractDependencies = (
   });
   const pages = extractRoutes(context.files.map(({ path }) => path)).nodes;
   const contexts = createReactContextValues(context, index);
+  const hono = createHonoRoutes(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
   const programParameterCallers = createProgramParameterCallers(context, index);
   const componentPropSuppliers = createComponentPropSuppliers(
@@ -618,6 +620,38 @@ export const extractDependencies = (
     return true;
   };
 
+  /** Hono の登録は処理への辺、`hono/client` の呼び出しは登録した入口への辺にする。 */
+  const recordHonoCall = (call: ts.CallExpression) => {
+    const registration = hono.readAppCall(call);
+    if (!isNil(registration)) {
+      const { route } = registration;
+      if (!isNil(route)) {
+        if ('body' in route.handler)
+          invokedFunctions.set(route.handler.id, route.handler);
+        addEdge(owner(call), route.handler.id, 'calls', call);
+      }
+      // 前に挟む処理（.use など）も、名前で渡した関数は登録した側から呼ばれる。
+      for (const argument of call.arguments) {
+        const target = index.resolveFunction(argument);
+        if (!isNil(target) && target.id !== route?.handler.id)
+          addEdge(owner(call), target.id, 'calls', call);
+      }
+      return true;
+    }
+    const client = hono.readClientCall(call);
+    if (isNil(client)) return false;
+    if (isNil(client.route))
+      unresolved(
+        call,
+        'UNRESOLVED_CALL',
+        'hono/client の呼び出しに当たる登録がありません。',
+      );
+    else
+      for (const target of honoTargetIds(client.route))
+        addEdge(owner(call), target, 'uses', call);
+    return true;
+  };
+
   const inspectCall = (call: Call) => {
     if (call.expression.kind === ts.SyntaxKind.ImportKeyword) {
       const specifier = call.arguments?.[0];
@@ -632,6 +666,7 @@ export const extractDependencies = (
       }
       return;
     }
+    if (ts.isCallExpression(call) && recordHonoCall(call)) return;
     const declarationAtCall =
       ts.isCallExpression(call) && ts.isIdentifier(call.expression)
         ? trustedCalls.rawDeclaration(call.expression)

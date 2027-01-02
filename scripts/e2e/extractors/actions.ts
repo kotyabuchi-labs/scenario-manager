@@ -2,6 +2,7 @@ import ts from 'typescript';
 
 import { getActionAnnotation, parseActionAnnotation } from '../sourceIndex';
 import { runtimeExports } from './exports';
+import { actionEntryId, createHonoRoutes } from './honoRoutes';
 
 import type {
   InventoryDiagnostic,
@@ -23,7 +24,7 @@ const hasServerDirective = (statements: ts.NodeArray<ts.Statement>) => {
   return false;
 };
 
-/** file/inline directiveを持つAction入口と、静的に解決できる実体への辺を抽出する。 */
+/** file/inline directiveかHonoの登録を持つAction入口と、静的に解決できる実体への辺を抽出する。 */
 export const extractActions = (context: SourceContext, index: SourceIndex) => {
   const nodes: InventoryNode[] = [];
   const edges: InventoryEdge[] = [];
@@ -123,6 +124,20 @@ export const extractActions = (context: SourceContext, index: SourceIndex) => {
       if (index.filePath(target.node) === file) fileActions.add(target.node);
       checkAsync(target.node);
     }
+  }
+
+  // Hono に登録した処理が呼ぶ actions.ts の関数は、'use server' が無くても外から呼べる。
+  const registered = new Map(
+    createHonoRoutes(context, index).routes.flatMap((route) =>
+      route.actions.map((action) => [actionEntryId(action), action]),
+    ),
+  );
+  for (const [id, target] of registered) {
+    if (fileActions.has(target.node) || hasInvalidAnnotation(target.node))
+      continue;
+    add(id, target.name, target.node, target);
+    fileActions.add(target.node);
+    checkAsync(target.node);
   }
 
   for (const { sourceFile } of context.files) {
