@@ -176,15 +176,19 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
       signal.throwIfAborted();
       // Next.js から移した画面。next start は起動したときの public を配るので、先に作る
       ownedDirectories.add(screensDirectory);
-      for (const args of [
-        [viteCLI, 'build', '--config', 'src/spa/vite.config.ts'],
-        [nextCLI, 'build'],
+      for (const { args, log } of [
+        {
+          args: [viteCLI, 'build', '--config', 'src/spa/vite.config.ts'],
+          // ログは上書きできないので、ビルドごとに分ける
+          log: join(dirname(options.log), 'screens-build.private.log'),
+        },
+        { args: [nextCLI, 'build'], log: options.log },
       ]) {
         await runLocalCommand('node', args, {
           cwd: worktreeRoot,
           env,
           signal,
-          log: options.log,
+          log,
         });
         signal.throwIfAborted();
       }

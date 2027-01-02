@@ -126,15 +126,23 @@ describe('所有Next production process', () => {
     });
     expect(calls).toEqual([
       ...[
-        [fixture.viteCLI, 'build', '--config', 'src/spa/vite.config.ts'],
-        [fixture.nextCLI, 'build'],
-      ].map((args) => [
+        {
+          args: [
+            fixture.viteCLI,
+            'build',
+            '--config',
+            'src/spa/vite.config.ts',
+          ],
+          log: 'screens-build.private.log',
+        },
+        { args: [fixture.nextCLI, 'build'], log: 'build.private.log' },
+      ].map(({ args, log }) => [
         'node',
         args,
         expect.objectContaining({
           cwd: fixture.root,
           env,
-          log: join(fixture.workdir, 'app', 'build.private.log'),
+          log: join(fixture.workdir, 'app', log),
         }),
       ]),
       [
