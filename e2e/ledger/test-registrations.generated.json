@@ -5980,6 +5980,23 @@
       "binding": "main"
     },
     {
+      "file": "e2e/isolated/service-pages.spec.ts",
+      "titlePath": [
+        "サービス紹介を開くと、ログインしている人の外枠が出て、ほかの画面へ移って戻れる"
+      ],
+      "project": "chromium",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"chromium\",\"e2e/isolated/service-pages.spec.ts\",[\"サービス紹介を開くと、ログインしている人の外枠が出て、ほかの画面へ移って戻れる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "a50c17c8d06edab48cdc9f744c98171cb5b0409a9ae6f7e0ebb113d7bedc81f0",
+      "serialGroup": null,
+      "caseId": "service-pages-viewer",
+      "variant": "recipient",
+      "binding": "main"
+    },
+    {
       "file": "e2e/isolated/session-application.spec.ts",
       "titlePath": [
         "ログインが切れてから参加申請を送ると、ログインの案内が開いて申請は作られず、ログインし直すと入力が戻る"
@@ -6793,6 +6810,23 @@
       "serialGroup": null,
       "caseId": "schedule-submit-persist",
       "variant": "submit",
+      "binding": "main"
+    },
+    {
+      "file": "e2e/isolated/service-pages.spec.ts",
+      "titlePath": [
+        "サービス紹介を開くと、ログインしている人の外枠が出て、ほかの画面へ移って戻れる"
+      ],
+      "project": "mobile-chrome",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"isolated\",\"mobile-chrome\",\"e2e/isolated/service-pages.spec.ts\",[\"サービス紹介を開くと、ログインしている人の外枠が出て、ほかの画面へ移って戻れる\"],0]",
+      "profile": "isolated",
+      "fingerprint": "a50c17c8d06edab48cdc9f744c98171cb5b0409a9ae6f7e0ebb113d7bedc81f0",
+      "serialGroup": null,
+      "caseId": "service-pages-viewer",
+      "variant": "recipient",
       "binding": "main"
     },
     {

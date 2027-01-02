@@ -69,11 +69,32 @@ describe('検証用Nextビルドの所有者', () => {
       expect(result).toEqual({ nextCLI, nextEnvChanged: false });
       expect(await owner.build(connection, buildOptions)).toBe(result);
       expect(onBuild).toHaveBeenCalledOnce();
-      expect(runLocalCommand).toHaveBeenCalledTimes(1);
+      // 移した画面（Vite）と Next.js を1回ずつ
+      expect(runLocalCommand).toHaveBeenCalledTimes(2);
     } finally {
       finishBuild();
       await owner.dispose();
     }
+  });
+
+  it('移した画面を Next.js より先に作り、破棄のときに消す', async () => {
+    const { root, owner, connection, options, nextCLI, viteCLI } = setup();
+    const screens = join(root, 'public', 'spa');
+    vi.mocked(runLocalCommand).mockImplementation(async (_command, [cli]) => {
+      if (cli === viteCLI) mkdirSync(screens, { recursive: true });
+      else expect(existsSync(screens)).toBe(true);
+      return '';
+    });
+    await owner.build(connection, options);
+    expect(
+      vi.mocked(runLocalCommand).mock.calls.map(([, args]) => args),
+    ).toEqual([
+      [viteCLI, 'build'],
+      [nextCLI, 'build'],
+    ]);
+
+    await owner.dispose();
+    expect(existsSync(screens)).toBe(false);
   });
 
   it.each([
@@ -94,7 +115,7 @@ describe('検証用Nextビルドの所有者', () => {
         '公開設定が一致しません',
       );
       expect(await owner.build(connection, options)).toBe(result);
-      expect(runLocalCommand).toHaveBeenCalledTimes(1);
+      expect(runLocalCommand).toHaveBeenCalledTimes(2);
     } finally {
       await owner.dispose();
     }

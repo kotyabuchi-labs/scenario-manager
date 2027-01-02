@@ -102,6 +102,7 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
     'builds',
   );
   const configDirectory = join(buildsRoot, buildId);
+  const screensDirectory = join(worktreeRoot, 'public', 'spa');
   const tsconfigPath = join(configDirectory, 'tsconfig.json');
   const ownedDirectories = new Set<string>();
   let nextEnvChanged: boolean | null = null;
@@ -119,6 +120,10 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
       JSON.parse(await readFile(require.resolve('next/package.json'), 'utf8')),
     );
     const nextCLI = require.resolve('next/dist/bin/next');
+    const viteCLI = join(
+      dirname(require.resolve('vite/package.json')),
+      'bin/vite.js',
+    );
 
     await mkdir(distRoot, { recursive: true });
     await assertPlainAppDirectory(distRoot);
@@ -168,13 +173,17 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
     const failures: unknown[] = [];
     try {
       signal.throwIfAborted();
-      await runLocalCommand('node', [nextCLI, 'build'], {
-        cwd: worktreeRoot,
-        env,
-        signal,
-        log: options.log,
-      });
-      signal.throwIfAborted();
+      // Next.js から移した画面。next start は起動したときの public を配るので、先に作る
+      ownedDirectories.add(screensDirectory);
+      for (const cli of [viteCLI, nextCLI]) {
+        await runLocalCommand('node', [cli, 'build'], {
+          cwd: worktreeRoot,
+          env,
+          signal,
+          log: options.log,
+        });
+        signal.throwIfAborted();
+      }
     } catch (error) {
       failures.push(error);
     } finally {

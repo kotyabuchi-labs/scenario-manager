@@ -84,6 +84,10 @@ export const appFixture = () => {
   const nextCLI = join(dirname(nextPackage), 'dist', 'bin', 'next');
   mkdirSync(dirname(nextCLI), { recursive: true });
   writeFileSync(nextCLI, '// mockであり実行しない\n');
+  const vitePackage = join(root, 'node_modules', 'vite', 'package.json');
+  mkdirSync(dirname(vitePackage), { recursive: true });
+  writeFileSync(vitePackage, JSON.stringify({ name: 'vite' }));
+  const viteCLI = join(dirname(vitePackage), 'bin', 'vite.js');
   writeFileSync(join(root, 'package.json'), JSON.stringify({ type: 'module' }));
   const readStatus = (): unknown =>
     JSON.parse(readFileSync(join(workdir, 'app', 'status.json'), 'utf8'));
@@ -94,6 +98,7 @@ export const appFixture = () => {
     runtime,
     saveRuntime,
     nextCLI,
+    viteCLI,
     nextPackage,
     readStatus,
   };

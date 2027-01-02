@@ -95,7 +95,11 @@ const shoot = async (
     await page.waitForLoadState('networkidle');
     await page.evaluate(async () => {
       await document.fonts.ready;
-      await Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)));
+      await Promise.all(
+        [...document.images].map((image) =>
+          image.decode().catch(() => undefined),
+        ),
+      );
     });
     return await page.screenshot({
       fullPage: true,

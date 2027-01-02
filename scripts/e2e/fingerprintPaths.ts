@@ -25,7 +25,12 @@ const SCOPED_DIRECTORY_CHILDREN = new Map([
   [TEMPLATE_DIRECTORY, [posix.basename(TEMPLATE_PATH)]],
 ]);
 // nested build/dist等はfixtureや実sourceになり得るので名前だけでは除外しない。
-const EXCLUDED_INPUT_DIRECTORIES = new Set(['e2e/.auth', 'supabase/.temp']);
+const EXCLUDED_INPUT_DIRECTORIES = new Set([
+  'e2e/.auth',
+  'supabase/.temp',
+  // vite build の生成物。元になる src は入力に入っている
+  'public/spa',
+]);
 const ROOT_SPECIAL_FILES = new Set([
   '.gitignore',
   '.gitattributes',

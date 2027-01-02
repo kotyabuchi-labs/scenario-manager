@@ -71,6 +71,37 @@ export default {
       from: { path: '^src/', pathNot: '^src/lib/api/' },
       to: { path: 'node_modules/hono/dist/client/', ...runtimeOnly },
     },
+    {
+      name: 'router-only-in-spa',
+      comment:
+        '画面の移動は next/link と next/navigation を使う（移した画面では src/spa/next が代わりをする）。直接使うと、Next.js で動く画面とテストで壊れる。',
+      severity: 'error',
+      from: { path: '^src/', pathNot: '^src/spa/' },
+      to: { path: 'node_modules/@tanstack/react-router/' },
+    },
+    {
+      name: 'spa-only-from-vite',
+      comment:
+        'src/spa は画面を動かす土台で、部品や画面からは使わない。両方が使うものは src/lib に置く。',
+      severity: 'error',
+      from: { path: '^src/', pathNot: '^src/spa/' },
+      to: { path: '^src/spa/' },
+    },
+    {
+      name: 'moved-screen-not-to-server',
+      comment:
+        '移した画面はブラウザーで動く。データは API を通して読み（readData）、Next.js のサーバーの機能は使わない。',
+      severity: 'error',
+      from: { path: '\\.spa\\.tsx$' },
+      to: {
+        path: [
+          '(^|node_modules/)next/(headers|cache|server|image|script|font)',
+          '/viewModel\\.ts$',
+          ...DATA_ACCESS,
+        ],
+        ...runtimeOnly,
+      },
+    },
   ],
   options: {
     doNotFollow: { path: ['node_modules', '^styled-system/'] },

@@ -29,6 +29,7 @@
       "/api/signup",
       "/api/signup/user-name",
       "/api/upload",
+      "/api/viewer",
       "/api/viewer/*",
       "/auth/callback",
       "/feedback",

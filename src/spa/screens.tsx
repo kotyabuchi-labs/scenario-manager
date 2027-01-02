@@ -1,4 +1,6 @@
-import { type ComponentType, lazy, type PropsWithChildren } from 'react';
+import { lazyRouteComponent } from '@tanstack/react-router';
+
+import type { ComponentType, PropsWithChildren } from 'react';
 
 /** 画面のファイル。Next.js の page.tsx などと同じ働きをする（`.spa` は Next.js を外すときに取る）。 */
 type PageModule = {
@@ -32,8 +34,9 @@ const errors = import.meta.glob<ErrorModule>('../app/**/error.spa.tsx', {
 
 const folderOf = (file: string) => file.split('/').slice(2, -1).join('/');
 
+// React.lazy と違い、新しい版が出てプログラムの名前が変わっていたら、ページ全体を読み込み直す
 const loadPage = (load: () => Promise<PageModule>) =>
-  lazy(async () => {
+  lazyRouteComponent(async () => {
     const { default: Page, Metadata } = await load();
     return {
       default: () => (
@@ -54,7 +57,7 @@ export const readScreenFolders = (): ReadonlyMap<string, ScreenFolder> => {
   for (const [file, load] of Object.entries(pages))
     add(file, { Page: loadPage(load) });
   for (const [file, load] of Object.entries(layouts))
-    add(file, { Layout: lazy(load) });
+    add(file, { Layout: lazyRouteComponent(load) });
   for (const [file, { default: Loading }] of Object.entries(loadings))
     add(file, { Loading });
   for (const [file, { default: ErrorPage }] of Object.entries(errors))

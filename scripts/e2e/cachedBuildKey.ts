@@ -31,6 +31,8 @@ const FILES = [
 ];
 // Storybookのテストとその設定・結果はビルドの入力ではない。
 const EXCLUDED = new Set([
+  // vite build の生成物。Storybook は使わない
+  'public/spa',
   '.storybook/tests',
   '.storybook/test-results',
   '.storybook/playwright.config.ts',

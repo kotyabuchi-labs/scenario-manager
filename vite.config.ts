@@ -38,7 +38,13 @@ const documentHead = (): Plugin => ({
  * 手元と E2E では Next.js が窓口なので、静的なファイルを public/spa に置き、next.config.ts の rewrites で向ける。
  */
 export default defineConfig(({ mode }) => {
-  const env = { ...loadEnv(mode, root, 'NEXT_PUBLIC_'), ...process.env };
+  const env = {
+    // E2E には、専用の環境の値だけを渡す
+    ...(process.env.SCENARIO_E2E_BUILD === '1'
+      ? {}
+      : loadEnv(mode, root, 'NEXT_PUBLIC_')),
+    ...process.env,
+  };
   const missing = REQUIRED_ENV.filter((name) => isNil(env[name]));
   if (missing.length > 0)
     throw new Error(`環境変数がありません: ${missing.join(', ')}`);
