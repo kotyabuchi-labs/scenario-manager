@@ -382,7 +382,12 @@ describe('共有 seed の実行の集約と中断', () => {
     expect(
       vi.mocked(runLocalCommand).mock.calls.map(([, args]) => args),
     ).toEqual([
-      [expect.stringMatching(/[\\/]vite\.js$/), 'build'],
+      [
+        expect.stringMatching(/[\\/]vite\.js$/),
+        'build',
+        '--config',
+        'src/spa/vite.config.ts',
+      ],
       [expect.stringMatching(/[\\/]next$/), 'build'],
     ]);
     expect(value.disposeBuild).toHaveBeenCalledOnce();

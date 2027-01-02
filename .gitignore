@@ -23,6 +23,7 @@
 /build
 # 移した画面のビルド（vite.config.ts）
 /public/spa/
+/public/spa-*/
 
 # misc
 .DS_Store

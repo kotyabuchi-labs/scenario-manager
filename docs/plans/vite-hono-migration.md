@@ -161,7 +161,7 @@ await expect(option).toBeVisible();
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/routes.ts`・`scripts/e2e/sourceIndex.ts`
-- 変更内容: `page.spa.tsx` などを `page.tsx` と同じ ID の入口にする。同じ場所に両方があれば失敗にする。`layout`・`loading`・`error` だけは、移していない画面が下に残っている間は新旧が並ぶので、操作は Next.js の側で数える
+- 変更内容: `page.spa.tsx` などを `page.tsx` と同じ ID の入口にする。同じ場所に両方があれば失敗にする。`layout`・`loading`・`error` は、新旧の画面が下に並ぶ間だけ両方を置く（足りない・余っているときも失敗にする）。操作は Next.js の側で数える
 
 ### Step 1-2. Hono の登録と、画面からの呼び出しをたどる
 

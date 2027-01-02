@@ -8,6 +8,8 @@ import { AuthProvider } from '@/context';
 
 import type { PropsWithChildren } from 'react';
 
+export const queries = () => [mainLayoutQuery];
+
 export default function MainLayout({ children }: PropsWithChildren) {
   const {
     data: { user, signupAccount, isUnavailable, needsDiscordDmAnswer },

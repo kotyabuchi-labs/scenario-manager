@@ -1,11 +1,15 @@
 import react from '@vitejs/plugin-react';
+import { imageConfigDefault } from 'next/dist/shared/lib/image-config';
 import { isNil } from 'ramda';
 import { defineConfig, loadEnv, type Plugin, runnerImport } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 
+import { listScreenPaths, toBuildFolder } from './screenPath';
+
+import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const root = import.meta.dirname;
+const root = resolve(import.meta.dirname, '../..');
 
 /** 画面に埋め込む値。無ければビルドを止める */
 const REQUIRED_ENV = [
@@ -19,8 +23,8 @@ const OPTIONAL_ENV = ['NEXT_PUBLIC_APP_VERSION'];
 const documentHead = (): Plugin => ({
   name: 'document-head',
   async transformIndexHtml(html) {
-    const { module } = await runnerImport<typeof import('./src/spa/document')>(
-      resolve(root, 'src/spa/document.ts'),
+    const { module } = await runnerImport<typeof import('./document')>(
+      resolve(import.meta.dirname, 'document.ts'),
       { configFile: false, plugins: [tsconfigPaths({ root })] },
     );
     const { toneInitScript, bodyClass } = module.documentHead;
@@ -35,9 +39,10 @@ const documentHead = (): Plugin => ({
 
 /**
  * Next.js から移した画面のビルド。
- * 手元と E2E では Next.js が窓口なので、静的なファイルを public/spa に置き、next.config.ts の rewrites で向ける。
+ * 手元と E2E では Next.js が窓口なので、静的なファイルを public に置き、next.config.ts の rewrites で向ける。
+ * ルートに置くと Storybook と vite preview が自動で読むので、ここに置いて --config で指す。
  */
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const env = {
     // E2E には、専用の環境の値だけを渡す
     ...(process.env.SCENARIO_E2E_BUILD === '1'
@@ -48,28 +53,49 @@ export default defineConfig(({ mode }) => {
   const missing = REQUIRED_ENV.filter((name) => isNil(env[name]));
   if (missing.length > 0)
     throw new Error(`環境変数がありません: ${missing.join(', ')}`);
+  const folder = toBuildFolder(process.env.SCENARIO_E2E_BUILD_ID);
 
   return {
-    root: resolve(root, 'src/spa'),
-    base: '/spa/',
+    root: import.meta.dirname,
+    base: `/${folder}/`,
     publicDir: false,
     plugins: [react(), tsconfigPaths({ root }), documentHead()],
-    define: Object.fromEntries(
-      [...REQUIRED_ENV, ...OPTIONAL_ENV].map((name) => [
-        `process.env.${name}`,
-        JSON.stringify(env[name]) ?? 'undefined',
-      ]),
-    ),
+    define: {
+      ...Object.fromEntries(
+        [...REQUIRED_ENV, ...OPTIONAL_ENV].map((name) => [
+          `process.env.${name}`,
+          JSON.stringify(env[name]) ?? 'undefined',
+        ]),
+      ),
+      'process.env.UNMOVED_SCREENS': JSON.stringify(
+        listScreenPaths(
+          readdirSync(resolve(root, 'src/app'), {
+            recursive: true,
+            encoding: 'utf8',
+          }),
+          'page.tsx',
+        ).join(' '),
+      ),
+      // 開発中の next/image は、許した配信元の一覧が無いと外の画像で止まる（本番は Next.js の側で確かめる）
+      ...(command === 'serve'
+        ? {
+            'process.env.__NEXT_IMAGE_OPTS': JSON.stringify({
+              ...imageConfigDefault,
+              remotePatterns: [{ protocol: 'https', hostname: '**' }],
+            }),
+          }
+        : {}),
+    },
     resolve: {
       alias: {
-        'next/link': resolve(root, 'src/spa/next/link.tsx'),
-        'next/navigation': resolve(root, 'src/spa/next/navigation.ts'),
+        'next/link': resolve(import.meta.dirname, 'next/link.tsx'),
+        'next/navigation': resolve(import.meta.dirname, 'next/navigation.ts'),
       },
     },
     css: { postcss: root },
     server: { port: 3001, strictPort: true, fs: { allow: [root] } },
     build: {
-      outDir: resolve(root, 'public/spa'),
+      outDir: resolve(root, 'public', folder),
       emptyOutDir: true,
       // Next.js の既定と同じ範囲のブラウザーに合わせ、-webkit-backdrop-filter などを補う
       target: ['chrome111', 'edge111', 'firefox111', 'safari16.4'],

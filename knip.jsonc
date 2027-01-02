@@ -5,6 +5,8 @@
 
   // vitest.integration.config.ts は専用の環境変数が無いと読み込めない。設定を読むプラグインを切り、入口を entry に書く。
   "vitest": false,
+  // 環境変数が無いと読み込めない。入口は entry に書く。
+  "vite": false,
   // プラグインに任せると、--production でトークンとレシピをたどらない。入口を entry に書く。
   "panda-css": false,
   // プラグインに任せると、.git/hooks に lefthook が入っているかどうか（CI には無い）で結果が変わる。

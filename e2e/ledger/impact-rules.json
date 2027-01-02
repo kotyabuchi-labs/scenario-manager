@@ -143,7 +143,7 @@
         { "kind": "file", "path": "pnpm-lock.yaml" },
         { "kind": "file", "path": "tsconfig.json" },
         { "kind": "file", "path": "next.config.ts" },
-        { "kind": "file", "path": "vite.config.ts" },
+        { "kind": "file", "path": "src/spa/vite.config.ts" },
         { "kind": "file", "path": "playwright.isolated.config.ts" },
         { "kind": "file", "path": "vitest.config.ts" },
         { "kind": "file", "path": "vitest.integration.collect.config.ts" },

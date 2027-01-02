@@ -5,7 +5,7 @@ import {
   getScenarioImageBaseUrl,
   SCENARIO_IMAGE_PREFIX,
 } from './src/lib/storage/scenarioImages';
-import { toScreenPath } from './src/spa/screenPath';
+import { listScreenPaths, toBuildFolder } from './src/spa/screenPath';
 
 import { readdirSync } from 'node:fs';
 
@@ -17,18 +17,19 @@ if (!isNil(isolatedBuildId) && !/^[a-f0-9]{12}$/.test(isolatedBuildId)) {
 }
 const isE2eBuild = process.env.SCENARIO_E2E_BUILD === '1';
 
-/** 開発中は Vite の開発サーバー（pnpm dev が一緒に起動する）、それ以外は public/spa に作ったファイルを返す */
+/** 開発中は Vite の開発サーバー（pnpm dev が一緒に起動する）、それ以外は public に作ったファイルを返す */
 const SPA_ORIGIN =
   process.env.NODE_ENV === 'development' ? 'http://localhost:3001' : '';
 
 /** Vite + Hono に移した画面（src/app の page.spa.tsx）。URL を変えずに、静的な HTML を返す */
 const movedScreenRewrites = () =>
-  readdirSync('src/app', { recursive: true, encoding: 'utf8' })
-    .filter((file) => file.endsWith('page.spa.tsx'))
-    .map((file) => ({
-      source: toScreenPath(file.replaceAll('\\', '/')),
-      destination: `${SPA_ORIGIN}/spa/index.html`,
-    }));
+  listScreenPaths(
+    readdirSync('src/app', { recursive: true, encoding: 'utf8' }),
+    'page.spa.tsx',
+  ).map((source) => ({
+    source,
+    destination: `${SPA_ORIGIN}/${toBuildFolder(isolatedBuildId)}/index.html`,
+  }));
 
 const nextConfig: NextConfig = {
   typedRoutes: true,

@@ -125,9 +125,12 @@ describe('所有Next production process', () => {
       SCENARIO_E2E_RUN_ID: fixture.connection.manifest.runId,
     });
     expect(calls).toEqual([
-      ...[fixture.viteCLI, fixture.nextCLI].map((cli) => [
+      ...[
+        [fixture.viteCLI, 'build', '--config', 'src/spa/vite.config.ts'],
+        [fixture.nextCLI, 'build'],
+      ].map((args) => [
         'node',
-        [cli, 'build'],
+        args,
         expect.objectContaining({
           cwd: fixture.root,
           env,

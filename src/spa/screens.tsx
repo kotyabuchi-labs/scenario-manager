@@ -1,22 +1,45 @@
 import { lazyRouteComponent } from '@tanstack/react-router';
 
-import type { ComponentType, PropsWithChildren } from 'react';
+import { PageFrame } from './PageFrame';
+
+import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
+import type { ScreenQuery } from '@/lib/api/screenQuery';
+
+/** URL の動的な部分と、絞り込みの条件 */
+type ScreenInput = {
+  params: Readonly<Record<string, string>>;
+  searchParams: URLSearchParams;
+};
+type Preparation = {
+  /** 画面を出す前に始める読み取り。中で useSuspenseQuery に渡すものを、ここにも並べる */
+  queries?: (input: ScreenInput) => readonly ScreenQuery[];
+};
 
 /** 画面のファイル。Next.js の page.tsx などと同じ働きをする（`.spa` は Next.js を外すときに取る）。 */
-type PageModule = {
-  default: ComponentType;
+type PageModule = Preparation & {
+  default: ComponentType<ScreenInput>;
   /** 題名と説明。`<title>` と `<meta>` を返す */
-  Metadata: ComponentType;
+  Metadata: ComponentType<ScreenInput>;
 };
-type LayoutModule = { default: ComponentType<PropsWithChildren> };
+type LayoutModule = Preparation & {
+  default: (props: PropsWithChildren) => ReactNode;
+};
 type ErrorModule = {
   default: ComponentType<{ error: unknown; retry: () => Promise<void> }>;
 };
 
+/** 開くときに読み込むファイルの部品と、その準備 */
+type PreparedPart = {
+  /** プログラムを読み込む。失敗は Component が投げる */
+  loadComponent: () => Promise<void>;
+  loadQueries: (input: ScreenInput) => Promise<readonly ScreenQuery[]>;
+};
+type ScreenPart<Props> = PreparedPart & { Component: ComponentType<Props> };
+
 /** src/app から見たフォルダーごとの、画面を組み立てる部品 */
 type ScreenFolder = {
-  Page?: ComponentType;
-  Layout?: ComponentType<PropsWithChildren>;
+  page?: ScreenPart<object>;
+  layout?: ScreenPart<PropsWithChildren>;
   Loading?: ComponentType;
   ErrorPage?: ErrorModule['default'];
 };
@@ -34,19 +57,30 @@ const errors = import.meta.glob<ErrorModule>('../app/**/error.spa.tsx', {
 
 const folderOf = (file: string) => file.split('/').slice(2, -1).join('/');
 
-// React.lazy と違い、新しい版が出てプログラムの名前が変わっていたら、ページ全体を読み込み直す
-const loadPage = (load: () => Promise<PageModule>) =>
-  lazyRouteComponent(async () => {
-    const { default: Page, Metadata } = await load();
-    return {
-      default: () => (
-        <>
-          <Metadata />
-          <Page />
-        </>
-      ),
-    };
-  });
+const createPart = <Module extends Preparation, Props extends object>(
+  load: () => Promise<Module>,
+  toComponent: (module: Module) => (props: Props) => ReactNode,
+): ScreenPart<Props> => {
+  // React.lazy と違い、新しい版が出てプログラムの名前が変わっていたら、ページ全体を読み込み直す
+  const Component = lazyRouteComponent(async () => ({
+    default: toComponent(await load()),
+  }));
+  return {
+    Component,
+    loadComponent: async () => {
+      await Component.preload?.();
+    },
+    loadQueries: async (input) => (await load()).queries?.(input) ?? [],
+  };
+};
+
+export const createPagePart = (load: () => Promise<PageModule>) =>
+  createPart(load, ({ default: Page, Metadata }) => () => (
+    <PageFrame Metadata={Metadata} Page={Page} />
+  ));
+
+export const createLayoutPart = (load: () => Promise<LayoutModule>) =>
+  createPart(load, ({ default: Layout }) => Layout);
 
 export const readScreenFolders = (): ReadonlyMap<string, ScreenFolder> => {
   const folders = new Map<string, ScreenFolder>();
@@ -55,9 +89,9 @@ export const readScreenFolders = (): ReadonlyMap<string, ScreenFolder> => {
     folders.set(folder, { ...folders.get(folder), ...part });
   };
   for (const [file, load] of Object.entries(pages))
-    add(file, { Page: loadPage(load) });
+    add(file, { page: createPagePart(load) });
   for (const [file, load] of Object.entries(layouts))
-    add(file, { Layout: lazyRouteComponent(load) });
+    add(file, { layout: createLayoutPart(load) });
   for (const [file, { default: Loading }] of Object.entries(loadings))
     add(file, { Loading });
   for (const [file, { default: ErrorPage }] of Object.entries(errors))
@@ -65,4 +99,4 @@ export const readScreenFolders = (): ReadonlyMap<string, ScreenFolder> => {
   return folders;
 };
 
-export type { ScreenFolder };
+export type { PageModule, PreparedPart, ScreenFolder, ScreenInput, ScreenPart };

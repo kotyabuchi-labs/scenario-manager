@@ -1084,7 +1084,12 @@ describe('検証内の本番ビルド共有', () => {
     expect(
       vi.mocked(runLocalCommand).mock.calls.map(([, args]) => args),
     ).toEqual([
-      [expect.stringMatching(/[\\/]vite\.js$/), 'build'],
+      [
+        expect.stringMatching(/[\\/]vite\.js$/),
+        'build',
+        '--config',
+        'src/spa/vite.config.ts',
+      ],
       [expect.stringMatching(/[\\/]next$/), 'build'],
     ]);
     expect(dispose).toHaveBeenCalledExactlyOnceWith([]);

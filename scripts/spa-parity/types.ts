@@ -6,6 +6,10 @@ type ParityScreen = {
   /** 画像のファイル名になる（英小文字とハイフン） */
   name: string;
   path: string;
+  /** 撮るときに出ているはずの文言。別の画面を撮って一致とするのを防ぐ */
+  shows: string;
+  /** 200 以外で応答する画面（見つからない画面など） */
+  status?: number;
   /** 見る人。ログインした人のデータは seed.ts が入れる */
   viewer: 'guest' | keyof typeof VIEWERS;
   /**

@@ -40,6 +40,8 @@ start_app() {
     echo $! >"${WORK}/${name}.pid"
   )
   curl -fs --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null "http://localhost:${port}/about"
+  # 同じ番号で前から動いている別のアプリが応えたのを、起動と取り違えない
+  kill -0 "$(cat "${WORK}/${name}.pid")" || { tail -5 "${WORK}/${name}.log" >&2; exit 1; }
   echo "起動しました: ${name}（http://localhost:${port}）"
 }
 

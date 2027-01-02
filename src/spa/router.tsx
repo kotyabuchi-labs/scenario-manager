@@ -1,69 +1,43 @@
 import { Suspense } from 'react';
-import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import {
   type AnyRoute,
-  CatchBoundary,
+  type AnyRouter,
   createRootRoute,
   createRoute,
   createRouter,
   Outlet,
+  type ParsedLocation,
+  type RouterHistory,
   useChildMatches,
 } from '@tanstack/react-router';
-import { isEmpty, isNil } from 'ramda';
+import { isNil } from 'ramda';
 
+import { prepareScreen } from './prepareScreen';
 import { RouteAnnouncer } from './RouteAnnouncer';
+import { ScreenErrorBoundary } from './ScreenErrorBoundary';
 import { toUrlSegment } from './screenPath';
-import { readScreenFolders, type ScreenFolder } from './screens';
+import {
+  type PreparedPart,
+  readScreenFolders,
+  type ScreenFolder,
+  type ScreenInput,
+} from './screens';
+import { type RawSearch, rawSearch } from './shownLocation';
 
 import { DevTools } from '@/app/_components/DevTools';
 import { InteractionModalityTracker } from '@/app/_components/InteractionModalityTracker';
-import { RouteError } from '@/components/blocks/RouteError';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 
-import type { PropsWithChildren } from 'react';
-
-const DefaultErrorPage = ({ retry }: { retry: () => Promise<void> }) => (
-  <RouteError message="画面を読み込めませんでした" onRetry={retry} />
-);
-
-type ErrorBoundaryProps = PropsWithChildren<{
-  /** 変わったら、失敗の表示をやめて描き直す */
-  resetKey: string;
-  ErrorPage?: ScreenFolder['ErrorPage'];
-}>;
-
-/** 読み取りと描画の失敗を受ける。再試行は、失敗した読み取りを送り直してから描き直す。 */
-const ErrorBoundary = ({
-  resetKey,
-  ErrorPage = DefaultErrorPage,
-  children,
-}: ErrorBoundaryProps) => {
-  const queries = useQueryErrorResetBoundary();
-  return (
-    <CatchBoundary
-      getResetKey={() => resetKey}
-      errorComponent={({ error, reset }) => (
-        <ErrorPage
-          error={error}
-          retry={async () => {
-            queries.reset();
-            reset();
-          }}
-        />
-      )}
-    >
-      {children}
-    </CatchBoundary>
-  );
-};
-
 /** フォルダーの layout・error・loading を、Next.js と同じ順番（layout が外、loading が内）で重ねる。 */
-const createFolderView = ({ Layout, ErrorPage, Loading }: ScreenFolder) => {
+const createFolderView = ({ layout, ErrorPage, Loading }: ScreenFolder) => {
+  const Layout = layout?.Component;
   const FolderView = () => {
-    // 中の画面が替わったら、読み込み中と失敗の表示を新しく始める
-    const child = useChildMatches({ select: ([match]) => match?.id ?? '' });
+    // 中の画面が替わったら、読み込み中の表示を新しく始める
+    const child = useChildMatches({
+      select: ([match]) => `${match?.routeId} ${match?.pathname}`,
+    });
     const screen = isNil(Loading) ? (
       <Outlet />
     ) : (
@@ -74,83 +48,138 @@ const createFolderView = ({ Layout, ErrorPage, Loading }: ScreenFolder) => {
     const caught = isNil(ErrorPage) ? (
       screen
     ) : (
-      <ErrorBoundary resetKey={child} ErrorPage={ErrorPage}>
-        {screen}
-      </ErrorBoundary>
+      <ScreenErrorBoundary ErrorPage={ErrorPage}>{screen}</ScreenErrorBoundary>
     );
     return isNil(Layout) ? caught : <Layout>{caught}</Layout>;
   };
   return FolderView;
 };
 
-const rootRoute = createRootRoute({
-  component: () => (
-    <>
-      <JotaiProvider>
-        <QueryProvider>
-          <SystemMessage />
-          <ErrorBoundary resetKey="">
-            <Suspense>
-              <Outlet />
-            </Suspense>
-          </ErrorBoundary>
-        </QueryProvider>
-      </JotaiProvider>
-      <InteractionModalityTracker />
-      <RouteAnnouncer />
-      <DevTools />
-    </>
-  ),
-});
-
-/** フォルダーの並びから、画面の移動の一覧を作る。 */
-const createRoutes = () => {
-  const folders = readScreenFolders();
-  const names = new Set(
-    [...folders.keys()].flatMap((folder) => {
-      const segments = folder.split('/');
-      return segments.map((_, index) => segments.slice(0, index + 1).join('/'));
-    }),
-  );
-  const childrenOf = (parent: string, parentRoute: AnyRoute): AnyRoute[] =>
-    [...names]
-      .filter(
-        (name) =>
-          name.slice(0, Math.max(name.lastIndexOf('/'), 0)) === parent &&
-          !isEmpty(name),
-      )
-      .map((name) => {
-        const segment = name.slice(name.lastIndexOf('/') + 1);
-        const url = toUrlSegment(segment);
-        const folder = folders.get(name) ?? {};
-        const { Page } = folder;
-        const parameter = url?.startsWith(':') ? url.slice(1) : null;
-        const route: AnyRoute = createRoute({
-          getParentRoute: () => parentRoute,
-          ...(isNil(url) ? { id: segment } : { path: url.replace(':', '$') }),
-          component: createFolderView(folder),
-          // 別の詳細へ移ったら、Next.js と同じく前の詳細の状態を引き継がない
-          remountDeps: ({ params }: { params: Record<string, string> }) =>
-            isNil(parameter) ? null : params[parameter],
-        });
-        const page = isNil(Page)
-          ? []
-          : [
-              createRoute({
-                getParentRoute: () => route,
-                path: '/',
-                component: () => <Page />,
-              }),
-            ];
-        return route.addChildren([...page, ...childrenOf(name, route)]);
-      });
-  return childrenOf('', rootRoute);
+type Folders = ReadonlyMap<string, ScreenFolder>;
+type WithLoader = (
+  part: PreparedPart | undefined,
+  /** いちばん近い読み込み中の表示の、すぐ下の段 */
+  getLoadingChildId: () => string | undefined,
+) => {
+  loader?: (context: {
+    location: ParsedLocation<RawSearch>;
+    params: ScreenInput['params'];
+  }) => Promise<void>;
 };
 
-export const createScreenRouter = () =>
-  createRouter({
-    routeTree: rootRoute.addChildren(createRoutes()),
+/** フォルダーの並びから、画面の移動の一覧を作る。 */
+const createRoutes = (
+  folders: Folders,
+  rootRoute: AnyRoute,
+  withLoader: WithLoader,
+) => {
+  const names = new Set(
+    [...folders.keys()]
+      .filter((folder) => folder !== '')
+      .flatMap((folder) => {
+        const segments = folder.split('/');
+        return segments.map((_, index) =>
+          segments.slice(0, index + 1).join('/'),
+        );
+      }),
+  );
+
+  const createChildren = (
+    name: string,
+    parent: AnyRoute,
+    getLoadingChildId: () => string | undefined,
+  ): AnyRoute[] => {
+    const { page, Loading } = folders.get(name) ?? {};
+    const childLoadingId = (getChild: () => AnyRoute) =>
+      isNil(Loading) ? getLoadingChildId : () => getChild().id;
+    const children = [...names]
+      .filter(
+        (child) => child.slice(0, Math.max(child.lastIndexOf('/'), 0)) === name,
+      )
+      .map((child) => createFolderRoute(child, parent, childLoadingId));
+    if (isNil(page)) return children;
+    const pageRoute: AnyRoute = createRoute({
+      getParentRoute: () => parent,
+      path: '/',
+      component: () => <page.Component />,
+      loaderDeps: ({ search }) => search,
+      ...withLoader(
+        page,
+        childLoadingId(() => pageRoute),
+      ),
+    });
+    return [pageRoute, ...children];
+  };
+
+  const createFolderRoute = (
+    name: string,
+    parent: AnyRoute,
+    childLoadingId: (getChild: () => AnyRoute) => () => string | undefined,
+  ): AnyRoute => {
+    const segment = name.slice(name.lastIndexOf('/') + 1);
+    const url = toUrlSegment(segment);
+    const folder = folders.get(name) ?? {};
+    const parameter = url?.startsWith(':') ? url.slice(1) : null;
+    const getLoadingChildId = childLoadingId(() => route);
+    const route: AnyRoute = createRoute({
+      getParentRoute: () => parent,
+      ...(isNil(url) ? { id: segment } : { path: url.replace(':', '$') }),
+      component: createFolderView(folder),
+      ...withLoader(folder.layout, getLoadingChildId),
+      // 別の詳細へ移ったら、Next.js と同じく前の詳細の状態を引き継がない
+      remountDeps: ({ params }: { params: Record<string, string> }) =>
+        isNil(parameter) ? null : params[parameter],
+    });
+    return route.addChildren(createChildren(name, route, getLoadingChildId));
+  };
+  return createChildren('', rootRoute, () => undefined);
+};
+
+export const createScreenRouter = (folders: Folders = readScreenFolders()) => {
+  const RootView = createFolderView(folders.get('') ?? {});
+  const rootRoute = createRootRoute({
+    component: () => (
+      <>
+        <JotaiProvider>
+          <QueryProvider>
+            <SystemMessage />
+            <RootView />
+            <RouteAnnouncer />
+          </QueryProvider>
+        </JotaiProvider>
+        <InteractionModalityTracker />
+        <DevTools />
+      </>
+    ),
+  });
+  let isHistoryMove = false;
+  const withLoader: WithLoader = (part, getLoadingChildId) =>
+    isNil(part)
+      ? {}
+      : {
+          loader: ({ location, params }) =>
+            prepareScreen(part, {
+              router,
+              location,
+              params,
+              isHistoryMove,
+              loadingChildId: getLoadingChildId(),
+            }),
+        };
+  const router: AnyRouter = createRouter({
+    routeTree: rootRoute.addChildren(
+      createRoutes(folders, rootRoute, withLoader),
+    ),
+    ...rawSearch,
+    // 内容を使い回すかどうかは、読み取りの側（screenQuery）が決める
+    defaultStaleReloadMode: 'blocking',
     scrollRestoration: true,
     // html の scroll-behavior: smooth に従うと、移った直後の画面が上へ流れて見える
     scrollRestorationBehavior: 'instant',
   });
+  const { history }: { history: RouterHistory } = router;
+  history.subscribe(({ action }) => {
+    isHistoryMove = action.type !== 'PUSH' && action.type !== 'REPLACE';
+  });
+  return router;
+};

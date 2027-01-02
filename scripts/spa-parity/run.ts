@@ -6,7 +6,7 @@
  *
  * 結果は test-results/spa-parity/ に置く。差があるか、撮れない画面があれば、終了コード 1 で終わる。
  */
-import { type Browser, chromium } from '@playwright/test';
+import { type Browser, chromium, expect, type Page } from '@playwright/test';
 import { createServerClient } from '@supabase/ssr';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
@@ -17,7 +17,6 @@ import { MEMBER_PASSWORD, userEmail, VIEWERS } from './seeded';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { setTimeout } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
 import type { ParityScreen } from './types';
@@ -26,8 +25,6 @@ process.loadEnvFile('/tmp/spa-parity/env');
 
 /** up.sh が作る、API から DB への入口 */
 const REST_CONTAINER = 'supabase_rest_spa-parity';
-/** DB への入口が、設定を読み直すまで待つ時間 */
-const CONFIG_RELOAD_MS = 1_000;
 /** 読み込み中の表示に替わるまで待つ時間 */
 const LOADING_SETTLE_MS = 2_000;
 const OUTPUT = resolve('test-results/spa-parity');
@@ -75,11 +72,9 @@ const login = async (viewer: keyof typeof VIEWERS): Promise<Cookie[]> => {
   return cookies;
 };
 
-/** 読み込み中の通信と絵が無くなるまで待ってから、ページ全体を撮る。 */
-const shoot = async (
+const openPage = async (
   browser: Browser,
   origin: string,
-  screen: ParityScreen,
   device: Device,
   cookies: Cookie[],
   now: Date,
@@ -92,22 +87,51 @@ const shoot = async (
     timezoneId: 'Asia/Tokyo',
     reducedMotion: 'reduce',
   });
+  await context.addCookies(
+    cookies.map((cookie) => ({ ...cookie, url: origin })),
+  );
+  const page = await context.newPage();
+  await page.clock.setFixedTime(now);
+  return page;
+};
+
+/** 撮りたいものが出ているかを確かめる。別の画面どうしが一致しても、合格にしないため。 */
+const expectShown = async (
+  page: Page,
+  { shows, viewer, state }: ParityScreen,
+) => {
+  await expect(
+    page.getByText(shows).filter({ visible: true }).first(),
+  ).toBeVisible();
+  // PC=サイドメニュー / スマホ=ヘッダーのアバター。障害の間は出ない
+  if (viewer !== 'guest' && state !== 'failed')
+    await expect(
+      page
+        .getByRole('link', { name: 'マイページ', exact: true })
+        .filter({ visible: true }),
+    ).toBeVisible();
+};
+
+/** 読み込み中の通信と絵が無くなるまで待ってから、ページ全体を撮る。 */
+const shoot = async (page: Page, origin: string, screen: ParityScreen) => {
+  let isPaused = false;
   try {
-    await context.addCookies(
-      cookies.map((cookie) => ({ ...cookie, url: origin })),
-    );
-    const page = await context.newPage();
-    await page.clock.setFixedTime(now);
-    await page.goto(`${origin}${screen.path}`, { waitUntil: 'networkidle' });
+    const response = await page.goto(`${origin}${screen.path}`, {
+      waitUntil: 'networkidle',
+    });
+    if (response?.status() !== (screen.status ?? 200))
+      throw new Error(`${origin}${screen.path} が ${response?.status()} です`);
     if (screen.state === 'loading') {
-      // 入口を応答しないままにして移る。撮り終えたら戻す
-      execFileSync('docker', ['pause', REST_CONTAINER], { stdio: 'ignore' });
+      // DB を応答しないままにして移る。撮り終えたら戻す
+      docker('pause');
+      isPaused = true;
       await screen.prepare?.(page);
       await page.waitForTimeout(LOADING_SETTLE_MS);
     } else {
       await screen.prepare?.(page);
       await page.waitForLoadState('networkidle');
     }
+    await expectShown(page, screen);
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all(
@@ -122,9 +146,8 @@ const shoot = async (
       caret: 'hide',
     });
   } finally {
-    if (screen.state === 'loading')
-      execFileSync('docker', ['unpause', REST_CONTAINER], { stdio: 'ignore' });
-    await context.close();
+    if (isPaused) docker('unpause');
+    await page.context().close();
   }
 };
 
@@ -168,6 +191,11 @@ const loadScreens = async () => {
     .filter(({ name }) => name.includes(options.only));
 };
 
+const docker = (command: string, ...options: string[]) =>
+  execFileSync('docker', [command, ...options, REST_CONTAINER], {
+    encoding: 'utf8',
+  });
+
 const runSql = (sql: string) =>
   execFileSync(
     'docker',
@@ -180,35 +208,43 @@ const runSql = (sql: string) =>
     { input: sql, stdio: ['pipe', 'ignore', 'inherit'] },
   );
 
-/** すべての読み書きが 503 で失敗する間に処理を行い、必ず戻す。 */
-const duringOutage = async (run: () => Promise<void>) => {
-  runSql(`
-    CREATE OR REPLACE FUNCTION public.parity_outage() RETURNS void
-      LANGUAGE plpgsql AS $$ BEGIN RAISE SQLSTATE 'PT503'; END $$;
-    ALTER ROLE authenticator SET pgrst.db_pre_request = 'public.parity_outage';
-    NOTIFY pgrst, 'reload config';
-  `);
-  await setTimeout(CONFIG_RELOAD_MS);
-  try {
-    await run();
-  } finally {
-    runSql(`
-      ALTER ROLE authenticator RESET pgrst.db_pre_request;
-      NOTIFY pgrst, 'reload config';
-    `);
-  }
+/** すべての読み書きを失敗させるか、元に戻す。効き始めるまで待つ。 */
+const setOutage = async (isOutage: boolean) => {
+  runSql(
+    isOutage
+      ? `
+        CREATE OR REPLACE FUNCTION public.parity_outage() RETURNS void
+          LANGUAGE plpgsql AS $$ BEGIN RAISE SQLSTATE 'PT503'; END $$;
+        ALTER ROLE authenticator SET pgrst.db_pre_request = 'public.parity_outage';
+        NOTIFY pgrst, 'reload config';`
+      : `
+        ALTER ROLE authenticator RESET pgrst.db_pre_request;
+        NOTIFY pgrst, 'reload config';`,
+  );
+  await expect
+    .poll(async () => {
+      const response = await fetch(
+        `${required('NEXT_PUBLIC_SUPABASE_URL')}/rest/v1/tags?limit=1`,
+        { headers: { apikey: required('NEXT_PUBLIC_SUPABASE_ANON_KEY') } },
+      );
+      return response.status;
+    })
+    .toBe(isOutage ? 503 : 200);
+};
+
+/** 前の実行が途中で止まっていても、DB を普通の状態に戻す。 */
+const resetDatabase = async () => {
+  if (docker('inspect', '-f', '{{.State.Paused}}').trim() === 'true')
+    docker('unpause');
+  await setOutage(false);
 };
 
 const main = async () => {
   rmSync(OUTPUT, { recursive: true, force: true });
   mkdirSync(OUTPUT, { recursive: true });
+  await resetDatabase();
   const screens = await loadScreens();
   if (screens.length === 0) throw new Error('見比べる画面がありません');
-  const cookies = {
-    guest: [],
-    member: await login('member'),
-    moderator: await login('moderator'),
-  };
   const now = new Date();
   const browser = await chromium.launch();
   let failures = 0;
@@ -216,8 +252,13 @@ const main = async () => {
   const check = async (targets: ParityScreen[]) => {
     for (const screen of targets)
       for (const device of ['pc', 'phone'] as const) {
-        const take = (origin: string) =>
-          shoot(browser, origin, screen, device, cookies[screen.viewer], now);
+        const take = async (origin: string) => {
+          // ログインの期限が切れないよう、撮るたびにログインする
+          const cookies =
+            screen.viewer === 'guest' ? [] : await login(screen.viewer);
+          const page = await openPage(browser, origin, device, cookies, now);
+          return shoot(page, origin, screen);
+        };
         const before = await take(options.before);
         const again = compare(before, await take(options.before)).count;
         const { count, sheet } = compare(before, await take(options.after));
@@ -232,8 +273,12 @@ const main = async () => {
   try {
     await check(screens.filter(({ state }) => state !== 'failed'));
     const failed = screens.filter(({ state }) => state === 'failed');
-    if (failed.length > 0) await duringOutage(() => check(failed));
+    if (failed.length > 0) {
+      await setOutage(true);
+      await check(failed);
+    }
   } finally {
+    await setOutage(false);
     await browser.close();
   }
   process.exitCode = failures > 0 ? 1 : 0;

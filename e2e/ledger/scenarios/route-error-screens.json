@@ -135,6 +135,11 @@
             "target": "surface:b7c58e67d1290485cde03fa378492707290c979ea1db0a46f68d1da59525bdc4",
             "aspect": "render",
             "layer": "storybook"
+          },
+          {
+            "target": "error:src/app/error.tsx",
+            "aspect": "render",
+            "layer": "storybook"
           }
         ],
         "executions": [

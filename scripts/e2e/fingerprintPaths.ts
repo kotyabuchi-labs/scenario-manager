@@ -25,12 +25,9 @@ const SCOPED_DIRECTORY_CHILDREN = new Map([
   [TEMPLATE_DIRECTORY, [posix.basename(TEMPLATE_PATH)]],
 ]);
 // nested build/dist等はfixtureや実sourceになり得るので名前だけでは除外しない。
-const EXCLUDED_INPUT_DIRECTORIES = new Set([
-  'e2e/.auth',
-  'supabase/.temp',
-  // vite build の生成物。元になる src は入力に入っている
-  'public/spa',
-]);
+const EXCLUDED_INPUT_DIRECTORIES = new Set(['e2e/.auth', 'supabase/.temp']);
+// vite build の生成物（src/spa/screenPath.ts の toBuildFolder）。元になる src は入力に入っている
+const SCREEN_BUILD = /^public\/spa(?:-[0-9a-f]+)?$/;
 const ROOT_SPECIAL_FILES = new Set([
   '.gitignore',
   '.gitattributes',
@@ -87,6 +84,7 @@ export const scanInputFiles = async (root: string) => {
         isSecretOrOutput(entry.name) ||
         ['node_modules', '.git'].includes(entry.name.toLowerCase()) ||
         EXCLUDED_INPUT_DIRECTORIES.has(path.toLowerCase()) ||
+        SCREEN_BUILD.test(path) ||
         SCOPED_DIRECTORY_CHILDREN.get(prefix)?.includes(entry.name) === false
       )
         continue;

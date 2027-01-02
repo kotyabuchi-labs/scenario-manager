@@ -82,24 +82,42 @@ describe('extractRoutes', () => {
     ]);
   });
 
-  it('まだ移していない画面が下に残っている外枠は、新旧を並べてよく、Next.jsの側だけを入口にする', () => {
-    const shells = [
-      'src/app/(main)/sessions/error.tsx',
-      'src/app/(main)/sessions/error.spa.tsx',
-    ];
-    const { nodes, diagnostics } = extractRoutes([
-      ...shells,
-      'src/app/(main)/sessions/new/page.tsx',
-    ]);
-    expect(diagnostics).toEqual([]);
-    expect(nodes.map(({ source }) => source.file)).toEqual([
-      'src/app/(main)/sessions/error.tsx',
-      'src/app/(main)/sessions/new/page.tsx',
-    ]);
+  describe('移す途中の layout・loading・error', () => {
+    const codes = (files: string[]) =>
+      extractRoutes(files).diagnostics.map(({ code }) => code);
+    const error = 'src/app/sessions/error.tsx';
+    const movedError = 'src/app/sessions/error.spa.tsx';
+    const page = 'src/app/sessions/new/page.tsx';
+    const movedPage = 'src/app/sessions/page.spa.tsx';
 
-    expect(
-      extractRoutes([...shells, 'src/app/(main)/home/page.tsx']).diagnostics,
-    ).toEqual([expect.objectContaining({ code: 'route.duplicate-screen' })]);
+    it('新旧の画面が下にある間は両方を置き、Next.jsの側だけを入口にする', () => {
+      const { nodes, diagnostics } = extractRoutes([
+        error,
+        movedError,
+        page,
+        movedPage,
+      ]);
+      expect(diagnostics).toEqual([]);
+      expect(nodes.map(({ source }) => source.file)).toEqual([
+        error,
+        page,
+        movedPage,
+      ]);
+    });
+
+    it('使う画面が残っているのに片方が無ければ失敗にする', () => {
+      expect(codes([error, page, movedPage])).toEqual(['route.missing-shell']);
+      expect(codes([movedError, page, movedPage])).toEqual([
+        'route.missing-shell',
+      ]);
+    });
+
+    it('使う画面がもう無いのに残っていれば失敗にする', () => {
+      expect(codes([error, movedError, movedPage])).toEqual([
+        'route.unused-shell',
+      ]);
+      expect(codes([movedError, movedPage])).toEqual([]);
+    });
   });
 
   it('dotを含むgroupとcatch-allの後のgroupはURL segmentとして数えない', () => {

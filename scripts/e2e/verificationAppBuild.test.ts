@@ -79,7 +79,9 @@ describe('検証用Nextビルドの所有者', () => {
 
   it('移した画面を Next.js より先に作り、破棄のときに消す', async () => {
     const { root, owner, connection, options, nextCLI, viteCLI } = setup();
-    const screens = join(root, 'public', 'spa');
+    const screens = join(root, 'public', `spa-${owner.buildId}`);
+    const other = join(root, 'public', 'spa');
+    mkdirSync(other, { recursive: true });
     vi.mocked(runLocalCommand).mockImplementation(async (_command, [cli]) => {
       if (cli === viteCLI) mkdirSync(screens, { recursive: true });
       else expect(existsSync(screens)).toBe(true);
@@ -89,12 +91,14 @@ describe('検証用Nextビルドの所有者', () => {
     expect(
       vi.mocked(runLocalCommand).mock.calls.map(([, args]) => args),
     ).toEqual([
-      [viteCLI, 'build'],
+      [viteCLI, 'build', '--config', 'src/spa/vite.config.ts'],
       [nextCLI, 'build'],
     ]);
 
     await owner.dispose();
     expect(existsSync(screens)).toBe(false);
+    // 手元のビルドは消さない
+    expect(existsSync(other)).toBe(true);
   });
 
   it.each([

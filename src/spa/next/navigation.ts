@@ -1,11 +1,12 @@
 import { startTransition, useMemo } from 'react';
 import {
-  useLocation,
+  useMatches,
   useRouter as useScreenRouter,
 } from '@tanstack/react-router';
 
 import { isMovedScreen } from '../movedScreens';
 import { refreshScreen } from '../refreshScreen';
+import { toPathname, toSearchString } from '../shownLocation';
 
 type NavigateOptions = { scroll?: boolean };
 
@@ -19,18 +20,22 @@ export const useRouter = () => {
     const move =
       (isReplacing: boolean) =>
       (href: string, { scroll = true }: NavigateOptions = {}) => {
-        const { pathname } = new URL(href, window.location.href);
-        if (isMovedScreen(pathname))
+        // `#…` や `?…` だけの行き先も、今の画面の URL から決める
+        const url = new URL(href, window.location.href);
+        if (
+          url.origin === window.location.origin &&
+          isMovedScreen(url.pathname)
+        )
           // 呼んだ操作の送信中の表示を、移り終わるまで保つ
           startTransition(() =>
             router.navigate({
-              href,
+              href: `${url.pathname}${url.search}${url.hash}`,
               replace: isReplacing,
               resetScroll: scroll,
             }),
           );
-        else if (isReplacing) window.location.replace(href);
-        else window.location.assign(href);
+        else if (isReplacing) window.location.replace(url);
+        else window.location.assign(url);
       };
     return {
       push: move(false),
@@ -41,10 +46,9 @@ export const useRouter = () => {
   }, [router]);
 };
 
-export const usePathname = () =>
-  useLocation({ select: ({ pathname }) => pathname });
+export const usePathname = () => useMatches({ select: toPathname });
 
 export const useSearchParams = () => {
-  const search = useLocation({ select: ({ searchStr }) => searchStr });
+  const search = useMatches({ select: toSearchString });
   return useMemo(() => new URLSearchParams(search), [search]);
 };

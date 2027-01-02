@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 import { z } from 'zod';
 
+import { toBuildFolder } from '../../src/spa/screenPath';
 import { runLocalCommand } from './environmentCommands';
 import { assertFixtureConnection } from './environmentCredentials';
 import { readArtifact } from './ledgerArtifacts';
@@ -102,7 +103,7 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
     'builds',
   );
   const configDirectory = join(buildsRoot, buildId);
-  const screensDirectory = join(worktreeRoot, 'public', 'spa');
+  const screensDirectory = join(worktreeRoot, 'public', toBuildFolder(buildId));
   const tsconfigPath = join(configDirectory, 'tsconfig.json');
   const ownedDirectories = new Set<string>();
   let nextEnvChanged: boolean | null = null;
@@ -175,8 +176,11 @@ export const createVerificationAppBuild = (worktreeRoot: string) => {
       signal.throwIfAborted();
       // Next.js から移した画面。next start は起動したときの public を配るので、先に作る
       ownedDirectories.add(screensDirectory);
-      for (const cli of [viteCLI, nextCLI]) {
-        await runLocalCommand('node', [cli, 'build'], {
+      for (const args of [
+        [viteCLI, 'build', '--config', 'src/spa/vite.config.ts'],
+        [nextCLI, 'build'],
+      ]) {
+        await runLocalCommand('node', args, {
           cwd: worktreeRoot,
           env,
           signal,

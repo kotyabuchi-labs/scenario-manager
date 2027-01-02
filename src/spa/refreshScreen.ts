@@ -1,6 +1,9 @@
 import { startTransition } from 'react';
 
-import { getQueryClient } from '@/lib/queryClient';
+import {
+  forgetHiddenScreens,
+  refetchShownScreens,
+} from '@/lib/api/screenQuery';
 
 /**
  * 画面に出ている内容を取り直す（next/navigation の router.refresh の代わり）。
@@ -8,5 +11,6 @@ import { getQueryClient } from '@/lib/queryClient';
  */
 export const refreshScreen = () =>
   startTransition(async () => {
-    await getQueryClient().invalidateQueries();
+    forgetHiddenScreens();
+    await refetchShownScreens();
   });

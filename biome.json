@@ -194,25 +194,7 @@
         "!src/spa/next/link.tsx",
         "!**/*.test.tsx"
       ],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noRestrictedElements": {
-              "level": "error",
-              "options": {
-                "elements": {
-                  "a": "src/spa は台帳が操作を探さない場所です。操作のある部品は src/app か src/components に置いてください",
-                  "button": "src/spa は台帳が操作を探さない場所です。操作のある部品は src/app か src/components に置いてください",
-                  "form": "src/spa は台帳が操作を探さない場所です。操作のある部品は src/app か src/components に置いてください",
-                  "input": "src/spa は台帳が操作を探さない場所です。操作のある部品は src/app か src/components に置いてください",
-                  "Button": "src/spa は台帳が操作を探さない場所です。操作のある部品は src/app か src/components に置いてください",
-                  "Link": "src/spa は台帳が操作を探さない場所です。操作のある部品は src/app か src/components に置いてください"
-                }
-              }
-            }
-          }
-        }
-      }
+      "plugins": ["./biome-plugins/no-operation-in-spa.grit"]
     },
     {
       "includes": ["docs/designs/mocks/**"],
