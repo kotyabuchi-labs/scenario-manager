@@ -126,16 +126,29 @@ describe('移した画面の土台', () => {
     expect(await screen.findByText('ログイン中')).toBeInTheDocument();
   });
 
-  it('読み取りに失敗したら知らせを出し、再試行で画面が出る', async () => {
-    vi.mocked(getMainLayoutViewModel).mockRejectedValue(new Error('失敗'));
-    openTerms();
-    expect(
-      await screen.findByText('画面を読み込めませんでした'),
-    ).toBeInTheDocument();
-    vi.mocked(getMainLayoutViewModel).mockResolvedValue(GUEST);
+  it(
+    '外枠の読み取りに失敗したら、原因を出さずに失敗したことだけを知らせ、「再試行」で取り直す',
+    { meta: { commonEvidence: ['root-error-retry'] } },
+    async () => {
+      vi.mocked(getMainLayoutViewModel).mockRejectedValue(
+        new Error('connection to 10.0.0.5 failed'),
+      );
+      openTerms();
+      expect(
+        await screen.findByText('画面を読み込めませんでした'),
+      ).toBeVisible();
+      expect(
+        screen
+          .getAllByRole('alert')
+          .map((alert) => alert.textContent)
+          .join(''),
+      ).toBe('画面を読み込めませんでした再試行');
+      expect(screen.queryByText('未ログイン')).toBeNull();
+      vi.mocked(getMainLayoutViewModel).mockResolvedValue(GUEST);
 
-    await userEvent.click(screen.getByRole('button', { name: /再試行/ }));
+      await userEvent.click(screen.getByRole('button', { name: '再試行' }));
 
-    expect(await findTitle('利用規約')).toBeInTheDocument();
-  });
+      expect(await findTitle('利用規約')).toBeInTheDocument();
+    },
+  );
 });

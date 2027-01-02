@@ -24,14 +24,15 @@
 | develop の取り込み | develop に新しい変更があれば、次の Batch を始める前に取り込む PR を `vite-hono` に入れる。移し終えた画面を develop の側が変えていたら、その変更を新しい画面に書き写し、取り込みの PR の本文に対応を書く | ためるほど、衝突と書き写し漏れが増える |
 | v0.5.0 との関係 | v0.5.0 を先に本番へ出す。大元のブランチに入れるのは待たない。v0.5.0 の途中の直しは develop から取り込む | v0.5.0 はログインと DB の変更を含む。不具合が出たときに、移行が原因かを分けられるようにする |
 | 並行する新機能 | 今までどおり develop に Next.js で作る。画面を移す前に、その画面を変える開いている PR が無いかを確かめ、あれば入るのを待つか、ほかの画面を先に移す | 移した画面への変更は書き写しになり、漏れやすい |
-| 画面のファイル | 移した画面は、今と同じ場所に `page.spa.tsx`・`layout.spa.tsx`・`loading.spa.tsx`・`error.spa.tsx` として置き、同じ変更で Next.js の `page.tsx` などを消す。Batch 13 で `.spa` を外す。画面の URL との対応は `src/spa/router.tsx` に書く | Next.js はこの名前を画面として扱わない。台帳の抽出器が今と同じ ID（`page:…/page.tsx`）を付けられるので、契約とテストの結び付きが切れない |
+| 画面のファイル | 移した画面は、今と同じ場所に `page.spa.tsx`・`layout.spa.tsx`・`loading.spa.tsx`・`error.spa.tsx` として置き、同じ変更で Next.js の `page.tsx` などを消す。Batch 13 で `.spa` を外す。画面の URL との対応はフォルダーの並びから決まり、登録は書かない | Next.js はこの名前を画面として扱わない。台帳の抽出器が今と同じ ID（`page:…/page.tsx`）を付けられるので、契約とテストの結び付きが切れない |
 | API のファイル | `src/server/` に Hono の登録を置く。保存の処理は今の `actions.ts` の関数のまま使い、`'use server'` と `revalidatePath` を外す。読み取りは `viewModel.ts` を呼ぶ。今の Route Handler は、標準の `Request`・`Response` だけを使う形に直して Hono に載せる | 業務の処理を書き直さない。台帳の `action:` の ID も変わらない |
 | 画面からの呼び出し | `hono/client` で、URL を文字列で書いた形だけを使う。API を呼ぶだけの関数を間に挟まない | 型が画面まで届き、抽出器が URL から API の処理をたどれる |
-| 保存のあとの更新 | `revalidatePath` の代わりに、保存が変えるデータの取り直しを `invalidateQueries` で指定する。今の指定1つずつに、どのキーの取り直しに当たるかを PR の本文に表で書く | 漏れると古い表示が残る |
+| 保存のあとの更新 | `save` が、出ていない画面の読み取りを消し、出ている画面を `router.refresh()` で取り直す。今の `revalidatePath` 1つずつに、どの取り直しに当たるかを PR の本文に表で書く | 漏れると古い表示が残る |
 | 書き漏れを防ぐ | 失敗の扱い・ログインの確認・保存のあとの取り直しは、共通の形に入れて、書かなくても効くか、書かないと型か lint で止まるようにする。画面を移す前に Batch 2 で形を決め、後の Batch は使うだけにする（Step 2-2） | ユーザーの言葉（2027-01-02）:「共通的な書き方・繰り返し同じ形を書く場合は共通ラッパーや汎用化、リンターなどを活用してエラーハンドリングなど必要な記述漏れがないようにして。」。前からの「内部で共通関数を呼ぶだけのラッパーは無駄だからいらない」とは両立する。必要な処理を受け持つものだけを共通にし、呼び出しを渡すだけの関数は作らない |
 | 画面の移動の書き方 | Batch 13 までは、移した画面も `next/link`・`next/navigation` の import を残し、Vite のビルドで TanStack Router の部品に差し替える。`@tanstack/react-router` を import してよいのは `src/spa/` だけにし、lint で止める。Batch 13 で全部をまとめて書き換え、差し替えを消す | 共通の部品は新旧の両方が使う。画面だけ先に書き換えると、台帳の抽出器・テスト・Story が2通りの `Link` を扱うことになる。抽出器は知らない `Link` の操作を黙って落とすので、混ざらないようにする |
 | `next/*` を戻さない | dependency-cruiser に、`src/server/` から `next/*`・`@opennextjs/*` への import を止める規則を足す。画面の側は、`next/link`・`next/navigation`・`next/image` だけを Batch 13 まで許す。理由はエラーの文に書く | 文書で縛ると漏れる |
 | 途中の動かし方 | Batch 13 までは、手元も E2E も Next.js のサーバーが窓口。移したパスは `next.config.ts` の `rewrites` で Vite の成果物に、移した API は1つの受け口から Hono に渡す | 途中の構成は本番に出さないので、OpenNext の Worker と静的な配信を並べる仕組みは作らない。E2E の起動・ログインの準備・順番待ちの仕組みも途中で変えない |
+| Vite の版 | Vite 8（Rolldown）で進める。Vitest・Storybook も同じ版を使う。`vite-tsconfig-paths` は、Vite が持つ `resolve.tsconfigPaths` に替えて外した | ユーザーの決定（2027-01-02）:「8で進めるようにして」 |
 | 本番の配り方（Batch 13 で入れる） | 静的ファイルの `_redirects` の 200（書き換え）で、画面のパスを HTML に向ける。Worker が受けるのは `/api/*` など決まったパスだけにする。知らないパスは今と同じ静的な 404。Worker の入口は `src/server/worker.ts` で、回数の制限をかけてから Hono に渡す | 画面も知らない URL も Worker を動かさない。`wrangler dev` で、画面のパス・動的なパス・知らないパス・API の4通りが動くことは確かめてある |
 | 見た目の確認 | 画面を移す PR ごとに、動いているアプリの移す前と後を撮り、ピクセルで比べる（下の「移す前と後のピクセルの比較」） | Storybook の見比べ（Visual Diff）は部品を直接描くので、外枠・画面の移動・フォントと CSS の順番・データの読み込みの違いが出ない |
 | 戻し方 | 本番で壊れたら、`wrangler rollback` で移行前の版に戻す。移行の PR（Batch 14 を除く）には DB の変更を入れず、移行を出すリリースにはほかの機能を混ぜない | 全部の画面が一度に替わるので、戻すのも一度でできるようにしておく。DB が変わらなければ画面だけを戻せる。切り戻し用の旧画面は残さない |
@@ -139,6 +140,27 @@ await expect(option).toBeVisible();
 - 比べる処理と撮影の準備は、Visual Diff（`scripts/e2e/pr-artifacts/visual-diff/`）と Playwright の今の仕組みから使えるものを使う
 - 比べる相手の Next.js の画面が無くなったら役目を終えるので、develop に入れる PR で消す
 
+## 画面を1つ移す手順
+
+初めて読む人が、この順に進められるようにしてある。書き方の正本は `.claude/rules/api-rules.md`。
+
+1. `origin/vite-hono` からブランチを切り、共有メモと、その画面を変える開いている PR が無いかを見る。移す前の件数（操作・API・選ばれるテスト）を控える。
+2. 読み取りを移す。`viewModel.ts` の関数を呼ぶ GET を `src/server/routes/<機能>.ts` に登録し、`src/server/api.ts` に1行足す。ログインの要る登録は、処理の中で登録済みの利用者かを確かめる。
+3. 保存を移す。`actions.ts` から `'use server'` と `revalidatePath` を外して登録し、呼ぶ側を `save(api.…, { refetch: … })` にする。
+4. 画面を移す。`page.tsx` を `git mv` で `page.spa.tsx` にし、`queries`・`Metadata`・中身を書く。`layout`・`loading`・`error` も同じ。まだ移していない画面が下に残るなら、そのファイルだけは Next.js の側も残す（足りない・余ると台帳の検査が止める）。中の部品の JSX は変えない（操作の ID が変わる）。
+5. `pnpm e2e:ledger:update` → `pnpm e2e:ledger:check --base $(git merge-base origin/vite-hono HEAD)`。足した読み取りの契約と共通要件を書く。
+6. `scripts/spa-parity/screens/<まとまり>.ts` に撮る画面を書き、比べる。
+7. 手元の検査（`plan-mode.md`）・その画面の共有 seed の E2E・わざと壊す確認のあと、PR を出す。
+
+並行して移すときは、次を守る。
+
+| ファイル | 決まり |
+|------|------|
+| `src/spa/`・`src/lib/api/`・`src/components/`・`src/hooks/`・`scripts/spa-parity/` の共通のファイル・lint と依存の規則 | 土台の担当だけが変える。足りないものは共有メモに書いて知らせる |
+| `src/server/api.ts` | 自分の機能の `.route()` を1行足すだけ |
+| 台帳の生成物・`migrations.json`・`AGENTS.md` | 衝突したら手で混ぜず、`vite-hono` を取り込んでから `pnpm e2e:ledger:update`・`pnpm gen:agents` で作り直す |
+| ほかのまとまりの画面の部品 | import はしてよい。変えるときは、その担当に知らせる |
+
 ## 画面を1つ移すときの「終わり」
 
 - [ ] Next.js の `page.tsx`・`layout.tsx`・`loading.tsx`・`error.tsx` と、その画面だけが使っていた Next.js 用のコードが消えている
@@ -233,9 +255,11 @@ await expect(option).toBeVisible();
 - [x] 完了
 
 - 満たす criteria: なし（準備）
-- 変更内容: `vite.config.ts`・`src/spa/`（画面の移動、ログインの状態、失敗の画面、配色の先読み、フォントと CSS）。まだ移していない画面への移動は、ページ全体の読み込みにする
+- 変更内容: `src/spa/`（ビルドの設定 `vite.config.ts`、画面の移動、ログインの状態、失敗の画面、配色の先読み、フォントと CSS）。まだ移していない画面への移動は、ページ全体の読み込みにする
 - 画面ごとの登録は作らない。`src/app` に `page.spa.tsx` などを置くと、画面の移動（`src/spa/screens.tsx` の `import.meta.glob`）・Next.js の書き換え（`next.config.ts`）・台帳が、同じファイルの並びから読む。並行して移しても、同じファイルを直さずに済む
 - 画面と共通の部品は `next/link`・`next/navigation` を import したまま使う。Vite のビルドでは `src/spa/next/` が代わりをする。`router.refresh()` は、画面に出ている読み取りをすべて取り直す
+- 画面の移動と読み直しは Next.js と同じにする。読み込み中の表示がある画面へはすぐ移り、無ければ次の画面がそろうまで前の画面を残す。リンクで開くと読み直し、「戻る」では前の内容を出す。失敗の表示はほかの画面へ移ると消え、「再試行」で読み直す（`src/spa/screens.test.tsx`）
+- どの画面の失敗の表示も受けなかったときは `src/app/error.spa.tsx` を出す。Next.js の英語の失敗の画面に当たる
 - 「見つからない」画面・`redirect`・絞り込みの URL（nuqs）・画像（`next/image`）は、使う画面が出る Batch 3 で足す
 
 ### Step 2-4. 開発・CI（2b）
@@ -243,7 +267,7 @@ await expect(option).toBeVisible();
 - [x] 完了
 
 - 満たす criteria: なし（準備）
-- 変更内容: `next.config.ts` の `rewrites`・E2E のビルド（`verificationAppBuild.ts`）・`workerRoutes.test.ts`・knip・`e2e/ledger/impact-rules.json`（`vite.config.ts`・`src/spa/` の共通のファイルをテスト環境の規則に入れる）・検査（移した画面で Next.js のサーバーの機能と DB を使わない、`@tanstack/react-router` と `src/spa/` を `src/spa/` の外で使わない、`src/spa/` に操作のある部品を直接書かない。わざと書いて、4つとも止まることを確かめた）
+- 変更内容: `next.config.ts` の `rewrites`・E2E のビルド（`verificationAppBuild.ts`）・`workerRoutes.test.ts`・knip・`e2e/ledger/impact-rules.json`（`src/spa/` の共通のファイルをテスト環境の規則に入れる）・検査（移した画面で Next.js のサーバーの機能と DB を使わない、`@tanstack/react-router` と `src/spa/` を `src/spa/` の外で使わない、`src/spa/` に操作のある部品を直接書かない。わざと書いて、4つとも止まることを確かめた）
 
 ### Step 2-5. 移す前と後のピクセルの比較（2b）
 
@@ -294,7 +318,7 @@ Server Action の読み取り7件（利用者・招待の候補・シナリオ�
 | `src/server/` | Hono の API と Worker の入口 |
 | `src/spa/` | 画面の登録・外枠・起動 |
 | `src/app/**/*.spa.tsx` | 移した画面 |
-| `vite.config.ts` | 画面と API のビルド |
+| `src/spa/vite.config.ts` | 画面のビルド |
 
 ### 変更ファイル
 

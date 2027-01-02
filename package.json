@@ -105,7 +105,7 @@
     "@types/ramda": "^0.30.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "5.1.4",
+    "@vitejs/plugin-react": "6.4.0",
     "@vitest/coverage-v8": "4.1.12",
     "@vitest/runner": "4.1.12",
     "agentation": "^2.1.1",
@@ -124,8 +124,7 @@
     "tsrs": "7.1.0",
     "tsx": "^4.21.0",
     "typescript": "^5",
-    "vite": "7.3.8",
-    "vite-tsconfig-paths": "^6.0.4",
+    "vite": "8.4.6",
     "vitest": "4.1.12",
     "wrangler": "^4.173.1",
     "yaml": "2.9.1"

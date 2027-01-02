@@ -1,4 +1,3 @@
-import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 
 import { assertIntegrationEnvironment } from './scripts/e2e/integrationEnvironment';
@@ -16,8 +15,8 @@ assertIntegrationEnvironment(process.env);
 
 export default defineConfig({
   root,
-  plugins: [tsconfigPaths()],
-  esbuild: { jsx: 'automatic' },
+  resolve: { tsconfigPaths: true },
+  oxc: { jsx: { runtime: 'automatic' } },
   test: {
     name: 'integration-legacy',
     include: getTestProjects(root).integration.map(escapeTestPathForGlob),

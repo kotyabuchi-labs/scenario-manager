@@ -2,7 +2,6 @@ import react from '@vitejs/plugin-react';
 import { imageConfigDefault } from 'next/dist/shared/lib/image-config';
 import { isNil } from 'ramda';
 import { defineConfig, loadEnv, type Plugin, runnerImport } from 'vite';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
 import { listScreenPaths, toBuildFolder } from './screenPath';
 
@@ -25,7 +24,7 @@ const documentHead = (): Plugin => ({
   async transformIndexHtml(html) {
     const { module } = await runnerImport<typeof import('./document')>(
       resolve(import.meta.dirname, 'document.ts'),
-      { configFile: false, plugins: [tsconfigPaths({ root })] },
+      { configFile: false, root, resolve: { tsconfigPaths: true } },
     );
     const { toneInitScript, bodyClass } = module.documentHead;
     return {
@@ -59,7 +58,7 @@ export default defineConfig(({ mode, command }) => {
     root: import.meta.dirname,
     base: `/${folder}/`,
     publicDir: false,
-    plugins: [react(), tsconfigPaths({ root }), documentHead()],
+    plugins: [react(), documentHead()],
     define: {
       ...Object.fromEntries(
         [...REQUIRED_ENV, ...OPTIONAL_ENV].map((name) => [
@@ -87,6 +86,7 @@ export default defineConfig(({ mode, command }) => {
         : {}),
     },
     resolve: {
+      tsconfigPaths: true,
       alias: {
         'next/link': resolve(import.meta.dirname, 'next/link.tsx'),
         'next/navigation': resolve(import.meta.dirname, 'next/navigation.ts'),
@@ -99,7 +99,6 @@ export default defineConfig(({ mode, command }) => {
       emptyOutDir: true,
       // Next.js の既定と同じ範囲のブラウザーに合わせ、-webkit-backdrop-filter などを補う
       target: ['chrome111', 'edge111', 'firefox111', 'safari16.4'],
-      cssMinify: 'lightningcss',
       assetsInlineLimit: 0,
     },
   };

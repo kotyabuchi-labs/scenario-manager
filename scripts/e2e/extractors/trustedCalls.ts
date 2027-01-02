@@ -144,10 +144,14 @@ const PURE_LIBRARY_TYPES = [
 /** 作成しても操作の到達先（Action・遷移）を持たない TanStack Query のクラス。 */
 const QUERY_CLASSES = ['QueryClient', 'QueryCache'];
 /**
- * 到達先を持たない QueryClient のメソッド。無効化は表示中の取得をやり直すだけで、
+ * 到達先を持たない QueryClient のメソッド。無効化は表示中の取得をやり直すだけ、破棄は消すだけで、
  * 取得処理を直接呼ぶ fetchQuery などは queryFn を走らせうるので含めない。
  */
-const QUERY_CACHE_METHODS = ['invalidateQueries', 'cancelQueries'];
+const QUERY_CACHE_METHODS = [
+  'invalidateQueries',
+  'cancelQueries',
+  'removeQueries',
+];
 /** 画面に出している取得を表す TanStack Query の hook。 */
 const QUERY_HOOKS = ['useQuery', 'useInfiniteQuery'];
 /** hook が返す、表示中の取得をやり直す・続けるだけの関数。無効化と同じく到達先を持たない。 */

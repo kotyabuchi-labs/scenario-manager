@@ -13,6 +13,7 @@ export declare class QueryCache {
 export declare class QueryClient {
   constructor(config?: { queryCache?: QueryCache; defaultOptions?: unknown });
   invalidateQueries(filters?: { queryKey?: readonly unknown[] }): Promise<void>;
+  removeQueries(filters?: { queryKey?: readonly unknown[] }): void;
   fetchQuery(options: unknown): Promise<unknown>;
 }
 export declare const environmentManager: { isServer(): boolean };
@@ -32,7 +33,7 @@ const resolutionOf = (source: string, extra: Record<string, string> = {}) => {
 };
 
 describe('TanStack Queryのキャッシュ操作', () => {
-  it('QueryClientの作成と取得済みデータの無効化を、到達先のない処理として通す', () => {
+  it('QueryClientの作成と取得済みデータの無効化・破棄を、到達先のない処理として通す', () => {
     const resolution = resolutionOf(`
 import { environmentManager, QueryCache, QueryClient } from '@tanstack/react-query';
 import { save } from './actions';
@@ -46,6 +47,7 @@ const getClient = () => {
 };
 const markDirty = () => {
   void getClient().invalidateQueries({ queryKey: ['sessions'] });
+  getClient().removeQueries({ queryKey: ['users'] });
 };
 const handler = async () => {
   await save();
@@ -55,7 +57,7 @@ const observed = [handler];`);
     expect(resolution).toEqual({ kind: 'resolved', targetIds: [SAVE] });
   });
 
-  it('無効化以外のQueryClientのメソッドは、取得処理を走らせうるので確定しない', () => {
+  it('無効化・破棄以外のQueryClientのメソッドは、取得処理を走らせうるので確定しない', () => {
     const resolution = resolutionOf(`
 import { QueryClient } from '@tanstack/react-query';
 const client = new QueryClient();
