@@ -31,9 +31,8 @@ export const about_logo = css({
   placeItems: 'center',
   boxSize: '14',
   borderRadius: '2xl-plus',
-  bg: 'bg.selectedStrong',
-  color: 'text.white',
-  '& svg': { boxSize: '7' },
+  bg: 'primary.default',
+  color: 'primary.textOnPrimary',
 });
 
 export const about_featureList = css({

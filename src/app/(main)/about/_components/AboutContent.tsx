@@ -1,5 +1,3 @@
-import { BookOpen } from '@phosphor-icons/react/ssr';
-
 import { AboutFeatureCard } from './AboutFeatureCard';
 import {
   ABOUT_FEATURES,
@@ -14,6 +12,7 @@ import * as styles from './styles';
 
 import { SectionToc } from '@/components/blocks/SectionToc';
 import { LinkButton } from '@/components/elements/link-button';
+import { Mascot } from '@/components/elements/Mascot';
 import * as documentPage from '@/styles/documentPage';
 
 type AboutContentProps = {
@@ -29,7 +28,7 @@ export const AboutContent = ({ years }: AboutContentProps) => {
         <article className={styles.about_article}>
           <header className={documentPage.document_header}>
             <span className={styles.about_logo} aria-hidden="true">
-              <BookOpen />
+              <Mascot size={36} />
             </span>
             <h1 className={documentPage.document_title}>シナプレ管理くん</h1>
             <p className={documentPage.document_intro}>{ABOUT_INTRO}</p>
