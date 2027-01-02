@@ -260,7 +260,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 - [x] 指摘修正
 - [x] レビュー通過後にコミット作成
 
-後回しにしたもの（2026-12-17 ユーザーの決定）: React 19 の `<Context value>` を子を描く部品として読むと、`(main)/layout.tsx` の entry の中身が見えて契約の無い surface が 39 件出た。既存の case に結べたのは 4 件だけ（PC とスマホで部品が違うのに case が両方を流している、またはテストが無い）だったので、この読み取りを外し、layout の外枠のテストを Issue にした。`X.Provider` の形の祖先の Provider は frame に載せて値をたどる。
+後回しにしたもの（2026-12-17 ユーザーの決定）: React 19 の `<Context value>` を子を描く部品として読むと、`(main)/layout.tsx` の entry の中身が見えて契約の無い surface が 39 件出た。既存の case に結べたのは 4 件だけ（PC とスマホで部品が違うのに case が両方を流している、またはテストが無い）だったので、この読み取りを外し、layout の外枠のテストを Issue にした（#105。2027-01 に、外枠の操作のテストを PC とスマホに分けて足し、`<Context value>` も `X.Provider` と同じ ID で読むようにした）。`X.Provider` の形の祖先の Provider は frame に載せて値をたどる。
 
 見込み: core −14、UI −1〜−5（page と layout をまたぐ分は残る。残りは解けない保留ではなく、entry をまたいで祖先をたどる仕組みが要る。Issue 候補）。Provider の value の関数の中が見えて増えうる。
 
@@ -865,7 +865,7 @@ B で見逃す差し替えは、「同じ場所に同じ形の未解決が残る
 
 - `React.lazy` は `DevTools` の Agentation の1か所だけで、行き先は中を読めない外部パッケージの開発用の部品なので解かない（解いても保留は減らない）。
 - 一般の `cloneElement` は製品のコード（`src/` のテストと Story を除く）に無い。asChild で `<Link>` 以外を子にする形は `ImportSourceAside` の `<a target="_blank">` の1件で、既存のテストが `<span>` を子にする形を確定しないと決めているので、そのまま残す。
-- 棚卸しのときの「effect の中の描画関数 1件」は、今の保留に当たるものが無かった。effect のすぐ後ろにある描画の診断は `AuthPromptProvider` の `<AuthPromptContext value>` の1件だけで、これは #105（`<Context value>`）で扱う。
+- 棚卸しのときの「effect の中の描画関数 1件」は、今の保留に当たるものが無かった。effect のすぐ後ろにある描画の診断は `AuthPromptProvider` の `<AuthPromptContext value>` の1件だけで、これは #105（`<Context value>`）で解消した。
 - 受け入れ基準の「消える診断: UI 約40〜44」に対し、診断は UNSUPPORTED_EVENT −115・BUTTON_SLOT −13・RECURSION −5・NAVIGATION_UNKNOWN −4 が消えた。既存の surface の ID は変わっていない（既存の契約待ちは1件も消えていない）。本物の再帰（自分を描画する部品、互いに描画し合う部品）は今のまま診断する。
 
 ### Step 27-3. 台帳の書き直しと契約

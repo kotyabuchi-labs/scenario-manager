@@ -26,6 +26,7 @@ import {
 import { containsFilter, quoteFilterValue } from '@/lib/supabase/filterValue';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
+import { userNickname, WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
 import { err, ok, type Result } from '@/types/result';
 
 import type { QueryData } from '@supabase/supabase-js';
@@ -291,7 +292,8 @@ export const searchPublicSessions = async (
         ),
         schedulePhase: session.schedule_phase ?? null,
         organizerName:
-          (isNil(keeper) ? session.creator : keeper.user)?.nickname ?? null,
+          (isNil(keeper) ? session.creator : keeper.user)?.nickname ??
+          WITHDRAWN_USER_NAME,
         isKeeperUndecided: isNil(keeper),
         participantCount:
           session.max_participant_count === 0
@@ -805,7 +807,7 @@ const getHistoryParticipants = async (
         const participants = bySession.get(session_id) ?? [];
         participants.push({
           userId: user_id,
-          nickname: user?.nickname ?? '不明',
+          nickname: userNickname(user),
           image: user?.image ?? null,
         });
         bySession.set(session_id, participants);

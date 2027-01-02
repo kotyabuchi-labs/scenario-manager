@@ -48,7 +48,7 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
     close();
   };
 
-  // 離れる前の確認を取りやめたときに戻れるよう、閉じて隠れる項目からフォーカスを移しておく
+  // 続けて開くダイアログや離れる前の確認を閉じたときに戻れるよう、閉じて隠れる項目からフォーカスを移しておく
   const handleLeave = () => {
     toggleRef.current?.focus();
     handleActionClose();
@@ -60,7 +60,7 @@ export const SpeedDialFAB = ({ isAuthenticated }: SpeedDialFABProps) => {
   };
 
   const handleFeedbackOpen = () => {
-    handleActionClose();
+    handleLeave();
     setIsFeedbackOpen(true);
   };
 

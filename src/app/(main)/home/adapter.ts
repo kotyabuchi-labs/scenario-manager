@@ -18,6 +18,7 @@ import {
   toSessionSchedule,
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
+import { userLabel } from '@/lib/withdrawnUser';
 import { err, ok, type Result } from '@/types/result';
 
 import type { ScenarioCardData } from '../scenarios/interface';
@@ -309,7 +310,7 @@ export const getRecentActivity = async (
     // 参加者アクティビティ
     for (const p of participantResult.data ?? []) {
       if (!p.applied_at) continue;
-      const actorName = p.user?.nickname ?? '不明';
+      const actorName = userLabel(p.user);
       const targetName = p.session.session_name;
       const action =
         p.participant_status === ParticipantStatuses.CONFIRMED.value
@@ -318,7 +319,7 @@ export const getRecentActivity = async (
       activities.push({
         id: `participant-${p.session_id}-${p.user_id}`,
         type: 'participant_joined',
-        description: `${actorName}さんが「${targetName}」に${action}`,
+        description: `${actorName}が「${targetName}」に${action}`,
         actorName,
         targetName,
         timestamp: p.applied_at,

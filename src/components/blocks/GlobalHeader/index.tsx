@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Plus, SignIn } from '@phosphor-icons/react/ssr';
+import { Plus, SignIn } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { isNil } from 'ramda';
@@ -13,6 +13,7 @@ import { ViewerUnavailable } from '@/components/blocks/ViewerUnavailable';
 import { Avatar } from '@/components/elements/avatar';
 import { Button } from '@/components/elements/button/button';
 import { LinkButton } from '@/components/elements/link-button';
+import { Mascot } from '@/components/elements/Mascot';
 import { useAuth } from '@/context';
 
 import type { Route } from 'next';
@@ -72,7 +73,7 @@ export const GlobalHeader = () => {
       {/* ロゴ */}
       <Link href="/home" className={styles.logo} onClick={handleHomeClick}>
         <div className={styles.logoIconFrame}>
-          <BookOpen size={18} weight="fill" className={styles.logoIcon} />
+          <Mascot size={20} />
         </div>
         <span className={styles.logoText}>シナプレ管理くん</span>
       </Link>

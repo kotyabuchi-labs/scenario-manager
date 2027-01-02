@@ -255,6 +255,10 @@ Discord Bot がセッション用に作るチャンネルを、GM が選んだ�
   status: accepted
   decision: 同期と削除は、1回の処理でできるところまで進め、残りを次の処理で続ける
   reason: 全部を1回で行えるときだけ動く作りでは、チャンネルと参加者が多いと、いつまでも始まらない
+- id: discord.decision.channels-closed-revoke-only
+  status: accepted
+  decision: 終了・中止したあとは、見られる人でなくなった人の権限を外すだけにし、残っている人の権限の変更・権限の追加・カテゴリの名前の変更はしない
+  reason: チャンネルは削除まで7日以上残り、退会した人（settings.withdrawal.rule.discord-stops）がその間も読めてしまうため。残っている人には、ログを保存できる状態を変えずに残す
 ```
 
 ## 10. 未決定事項

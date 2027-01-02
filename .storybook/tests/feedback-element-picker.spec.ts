@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { chooseQuickAction } from './appShell';
+
 import type { Locator, Page } from '@playwright/test';
 
 const desktop = { width: 1920, height: 1080 };
@@ -69,17 +71,6 @@ const expectDraftKept = async (page: Page) => {
   await expect(
     dialog.getByRole('img', { name: '添付するスクリーンショット' }),
   ).toBeVisible();
-};
-
-/** 画面のどこからでも開けるメニューから、フィードバックのダイアログを開く */
-const openDialogFromMenu = async (page: Page) => {
-  await page
-    .getByRole('button', { name: 'メニューを開く' })
-    .click({ timeout: 30_000 });
-  await page
-    .getByRole('region', { name: 'クイック操作' })
-    .getByRole('button', { name: 'フィードバック', exact: true })
-    .click();
 };
 
 const startPicking = async (page: Page) => {
@@ -651,7 +642,7 @@ test(
     };
     const screen = await readScreenshot(page, range);
 
-    await openDialogFromMenu(page);
+    await chooseQuickAction(page, 'フィードバック');
     await startPicking(page);
     await heading.click();
 
@@ -887,7 +878,7 @@ test.describe('スマホ', () => {
       const headingBox = await getBox(heading);
       const screen = await readScreenshot(page);
 
-      await openDialogFromMenu(page);
+      await chooseQuickAction(page, 'フィードバック');
       await startPicking(page);
       await heading.tap();
       await getGuide(page)
@@ -920,7 +911,7 @@ test.describe('スマホ', () => {
     },
     async ({ page }) => {
       await openStory(page, smartphone, 'pages-sessions-一覧--mobile');
-      await openDialogFromMenu(page);
+      await chooseQuickAction(page, 'フィードバック');
       await startPicking(page);
 
       const guide = getGuide(page);

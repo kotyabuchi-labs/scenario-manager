@@ -7,6 +7,7 @@ import {
 } from '../../../scenarios/[id]/adapter';
 import { getSessionDetail } from '../../[id]/adapter';
 import { resolveSessionViewer } from '../../[id]/viewModel';
+import { participantName } from '../../participantName';
 import { getSessionRecap } from './adapter';
 import { isEmptyRecap } from './schema';
 
@@ -19,6 +20,7 @@ import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 import { getAppLogger } from '@/lib/logger';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { getFirstSessionSchedule } from '@/lib/sessionSchedule';
+import { WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
 import { ok } from '@/types/result';
 
 import type { Result } from '@/types/result';
@@ -112,11 +114,11 @@ export const loadEndedSessionView = async (
       ({ participantStatus }) =>
         participantStatus === ParticipantStatuses.CONFIRMED.value,
     )
-    .map(({ userId, participantType, user }) => ({
-      userId,
-      participantType,
-      nickname: user.nickname || user.userName,
-      image: user.image,
+    .map((participant) => ({
+      userId: participant.userId,
+      participantType: participant.participantType,
+      nickname: participantName(participant),
+      image: participant.user?.image ?? null,
     }));
   const gm = session.keeper ?? session.creator;
   const gmParticipant = participants.find(({ userId }) => userId === gm.userId);
@@ -175,7 +177,8 @@ export const loadEndedSessionView = async (
       gm: {
         userId: gm.userId,
         userName: gm.userName,
-        displayName: gmParticipant?.nickname ?? gm.userName,
+        displayName:
+          gmParticipant?.nickname ?? gm.userName ?? WITHDRAWN_USER_NAME,
         image: gmParticipant?.image ?? null,
       },
       participants,

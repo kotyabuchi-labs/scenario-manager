@@ -20,22 +20,20 @@ vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
 vi.setConfig({ testTimeout: 15_000 });
 
-const createReview = (
-  nickname: string,
-  values: Partial<ReviewWithUser> = {},
-): ReviewWithUser => ({
-  ...reviewFixture,
-  userReviewId: `review-${nickname}`,
-  userId: `user-${nickname}`,
-  openComment: `${nickname}の公開コメント`,
-  spoilerComment: null,
-  ...values,
-  user: {
-    ...reviewFixture.user,
+const createReview = (nickname: string, values: Partial<ReviewWithUser> = {}) =>
+  ({
+    ...reviewFixture,
+    userReviewId: `review-${nickname}`,
     userId: `user-${nickname}`,
-    nickname,
-  },
-});
+    openComment: `${nickname}の公開コメント`,
+    spoilerComment: null,
+    ...values,
+    user: {
+      ...reviewFixture.user,
+      userId: `user-${nickname}`,
+      nickname,
+    },
+  }) satisfies ReviewWithUser;
 
 const aoi = createReview('あおい', { createdAt: '2026-06-03T12:00:00Z' });
 const itsuki = createReview('いつき', { createdAt: '2026-06-02T12:00:00Z' });

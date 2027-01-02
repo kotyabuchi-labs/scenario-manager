@@ -65,13 +65,19 @@ export const BottomNav = () => {
     close();
   };
 
+  // 続けて開くダイアログや離れる前の確認を閉じたときに戻れるよう、閉じて隠れる項目からフォーカスを移しておく
+  const handleLeave = () => {
+    toggleRef.current?.focus();
+    handleActionClose();
+  };
+
   const handleScenarioSearch = () => {
     handleActionClose();
     openQuickSearch(toggleRef);
   };
 
   const handleFeedbackOpen = () => {
-    handleActionClose();
+    handleLeave();
     setIsFeedbackOpen(true);
   };
 
@@ -223,7 +229,7 @@ export const BottomNav = () => {
           >
             <SpeedDialPanel
               isAuthenticated={isAuthenticatedNow}
-              onClose={handleActionClose}
+              onClose={handleLeave}
               onFeedbackOpen={handleFeedbackOpen}
               onShare={handleShare}
               onScenarioSearch={handleScenarioSearch}

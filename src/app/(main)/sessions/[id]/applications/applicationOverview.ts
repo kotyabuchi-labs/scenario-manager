@@ -1,3 +1,5 @@
+import { participantName } from '../../participantName';
+
 import type {
   ApplicationSessionSummary,
   ApplicationWithUser,
@@ -14,9 +16,6 @@ type ApplicationListItem = {
   isVisible: boolean;
 };
 
-const getDisplayName = ({ user }: ApplicationWithUser) =>
-  user.nickname || user.userName;
-
 const matchesStatus = (
   status: ApplicationSearchParams['status'],
   participantStatus: EffectiveStatus,
@@ -26,9 +25,9 @@ const matchesStatus = (
     : (status === 'pending' && participantStatus === 'PENDING') ||
       (status === 'confirmed' && participantStatus === 'CONFIRMED');
 
-const matchesQuery = ({ user }: ApplicationWithUser, query: string) =>
-  user.userName.toLowerCase().includes(query) ||
-  (user.nickname ?? '').toLowerCase().includes(query);
+const matchesQuery = (application: ApplicationWithUser, query: string) =>
+  participantName(application).toLowerCase().includes(query) ||
+  (application.user?.userName ?? '').toLowerCase().includes(query);
 
 type SeatSummary = Pick<
   ApplicationSessionSummary,
@@ -84,7 +83,7 @@ export const getApplicationOverview = (
 
   items.sort(({ application: a }, { application: b }) => {
     if (sort === 'name') {
-      return getDisplayName(a).localeCompare(getDisplayName(b), 'ja');
+      return participantName(a).localeCompare(participantName(b), 'ja');
     }
     const aTime = a.appliedAt ?? '';
     const bTime = b.appliedAt ?? '';

@@ -555,6 +555,13 @@ export const createTrustedCalls = (
         ))
     );
   };
+  const isUseStateSetter = (value: ts.Expression) => {
+    const initialized = tupleSetter(value);
+    return (
+      !isNil(initialized) &&
+      callsPackageExport(initialized, 'react', 'useState')
+    );
+  };
   const isDefaultLibrary = (node: ts.Node) =>
     program.isSourceFileDefaultLibrary(node.getSourceFile());
   const reactTypesPath = (node: ts.Node) => {
@@ -1896,6 +1903,7 @@ export const createTrustedCalls = (
     isRhfRegisterCall,
     isReactMemo,
     isTrustedPropCallback,
+    isUseStateSetter,
     rawDeclaration,
     sole,
     staticName,

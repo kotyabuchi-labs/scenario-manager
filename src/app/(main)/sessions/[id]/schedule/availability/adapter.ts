@@ -12,10 +12,7 @@ import {
 
 import { ParticipantStatuses } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
-import {
-  buildScheduleMembers,
-  DELETED_USER_NAME,
-} from '@/lib/availability/scheduleMembers';
+import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 import {
   hasNewPastTimeBlock,
   PAST_TIME_BLOCK_MESSAGE,
@@ -28,6 +25,7 @@ import {
   toRecord,
   toRecordArray,
 } from '@/lib/supabase/transform';
+import { WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
@@ -193,7 +191,7 @@ export const getAvailabilityWorkspaceData = async (
       .filter(({ user_id }) => !membersById.has(user_id))
       .map(({ user_id }) => ({
         userId: user_id,
-        userName: userNames.get(user_id) ?? DELETED_USER_NAME,
+        userName: userNames.get(user_id) ?? WITHDRAWN_USER_NAME,
         image: userImages.get(user_id) ?? null,
         timeBlocks: timeBlocks
           .filter((timeBlock) => timeBlock.user_id === user_id)

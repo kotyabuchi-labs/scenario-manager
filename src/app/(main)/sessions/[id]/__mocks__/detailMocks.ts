@@ -17,7 +17,7 @@ const mockCreator = {
   userName: '作成者花子',
 };
 
-const mockParticipants: ParticipantWithUser[] = [
+const mockParticipants = [
   {
     sessionId: '01HSESSION0000000000000001',
     userId: '01HKEEPER00000000000000001',
@@ -75,7 +75,7 @@ const mockParticipants: ParticipantWithUser[] = [
       image: null,
     },
   },
-];
+] satisfies ParticipantWithUser[];
 
 const mockLinks: SessionLink[] = [
   {
@@ -95,19 +95,19 @@ const mockTimeline: TimelineEvent[] = [
   {
     type: 'approved',
     date: '2026-02-04T09:00:00Z',
-    actor: { userId: '01HPLAYER000000000000000002', userName: 'プレイヤーB' },
+    actor: { userId: '01HPLAYER000000000000000002' },
     description: 'プレイヤーBさんの参加を承認',
   },
   {
     type: 'applied',
     date: '2026-02-03T09:00:00Z',
-    actor: { userId: '01HPLAYER000000000000000002', userName: 'プレイヤーB' },
+    actor: { userId: '01HPLAYER000000000000000002' },
     description: 'プレイヤーBさんが参加を申請',
   },
   {
     type: 'applied',
     date: '2026-02-02T12:00:00Z',
-    actor: { userId: '01HPLAYER000000000000000001', userName: 'プレイヤーA' },
+    actor: { userId: '01HPLAYER000000000000000001' },
     description: 'プレイヤーAさんが参加を申請',
   },
   {

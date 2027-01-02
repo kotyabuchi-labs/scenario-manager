@@ -56,6 +56,8 @@ const userRow: UserRow = {
   lastloginAt: null,
   createdAt: '2026-04-11T15:00:00+00:00',
   updatedAt: '2026-04-11T15:00:00+00:00',
+  withdrawalId: null,
+  withdrawnAt: null,
 };
 
 type OpenOptions = {

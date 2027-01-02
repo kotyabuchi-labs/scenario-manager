@@ -5312,7 +5312,72 @@
       ]
     },
     {
-      "base": "0ae28903eed4f7edf5867ecdc7dda14d856f3570",
+      "base": "58ae04c2d35ee198ad14a2c9bf8554d74b13b7a4",
+      "policy": [
+        {
+          "deltaId": "0ec6e6893b505afc85476d57386f5ae3fcc64daab39b42ae89045be3ee5c83f3",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/app/(main)/sessions/history/[id]/_components/EndedSessionHeader.tsx"
+        },
+        {
+          "deltaId": "3898979b8642c739158435d5fda3266188696037610cc6a85791a10784cb3734",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-applications-stories.json#storybook-session-applications-review"
+        },
+        {
+          "deltaId": "3ac38797978a64cbed91f72e6e14042399beee30dccc3d2f54040214a5dedec1",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "4cd6bdb1e767af26286df53356cc6c8f77ff7cfdfe8a1233f249d8f3a7ed230b",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/scenario-detail-operation-stories.json#storybook-scenario-detail-reviews"
+        },
+        {
+          "deltaId": "4d8f669d1fd29c39c0e89f1b839039972305dfd44996c5d9090569b62f9a0598",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-review-write-stories.json#storybook-session-review-post"
+        },
+        {
+          "deltaId": "5e6e7fd92fc3b25c9cef76f49ecddbce9396f83d9b90be456eb7df19ea1236dd",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+        },
+        {
+          "deltaId": "7e4afbd545253cfa9000b40dc1c20215b925b3122322758d28cc18d9f02c4dad",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+        },
+        {
+          "deltaId": "7eec5637fdf1c63bedfd029f1f47f439c503727f86a57c9ab52a9eb505fc794b",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+        },
+        {
+          "deltaId": "a8db980e7b9cf215ca543ede6a7f94aa88decfb66ea5e8d430ed884f98b42050",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/scenario-detail-operation-stories.json#storybook-scenario-detail-related"
+        },
+        {
+          "deltaId": "d550d756b7f4045134ffb9122276cea48e8130fd0911031cbe7e29ad1403e105",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/scenario-detail-operation-stories.json#storybook-user-detail-reviews"
+        },
+        {
+          "deltaId": "e7c136b7c4d6c66064e56e725e3f94e36512078dcc284a185b9f1f4e754fdfdb",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-history-detail-stories.json#storybook-session-history-detail-links"
+        },
+        {
+          "deltaId": "e915e8d133752dd4e749ac28699104fce89af083392fc6250f7f02d1d69c69d1",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/app/(main)/sessions/[id]/applications/_components/ApplicationCard.tsx"
+        }
+      ]
+    },
+    {
+      "base": "aa6bc281763cb5e02ca4ac63f1446bd717c71a05",
       "policy": [
         {
           "deltaId": "99760bd97e169a63fa0993b613cc7c37bd59678207722cfbae7edbf924cd95d3",

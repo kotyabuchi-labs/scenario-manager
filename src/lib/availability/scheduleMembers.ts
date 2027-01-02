@@ -1,4 +1,5 @@
 import { ParticipantTypes } from '@/db/enum';
+import { WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
 
 import type { ScheduleMember } from '@/app/(main)/sessions/[id]/schedule/availability/interface';
 import type { Tables } from '@/db/types';
@@ -16,8 +17,6 @@ type BuildScheduleMembersInput = {
   submittedUserIds: ReadonlySet<ScheduleMember['userId']>;
   currentUserId: ScheduleMember['userId'] | null;
 };
-
-export const DELETED_USER_NAME = '退会済みユーザー';
 
 const PARTICIPANT_TYPE_ORDER = {
   KEEPER: 0,
@@ -50,7 +49,7 @@ export const buildScheduleMembers = ({
 
   return Array.from(participantTypes, ([userId, participantType]) => ({
     userId,
-    userName: userNames.get(userId) ?? DELETED_USER_NAME,
+    userName: userNames.get(userId) ?? WITHDRAWN_USER_NAME,
     participantType,
     isHost: userId === hostUserId,
     isCurrentUser: userId === currentUserId,

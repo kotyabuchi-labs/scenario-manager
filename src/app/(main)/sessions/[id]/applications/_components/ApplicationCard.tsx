@@ -5,6 +5,7 @@ import { Check } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { isNil } from 'ramda';
 
+import { participantName } from '../../../participantName';
 import { approveApplicationAction, rejectApplicationAction } from '../actions';
 import { formatAppliedAt } from '../formatAppliedAt';
 import * as styles from '../styles';
@@ -68,7 +69,8 @@ export const ApplicationCard = ({
   const { user, userId, participantType, appliedAt, applicationMessage } =
     application;
   const currentStatus = optimisticStatus ?? application.participantStatus;
-  const displayName = user.nickname || user.userName;
+  const displayName = participantName(application);
+  const personLabel = isNil(user) ? displayName : `${displayName}さん`;
   const isApproveBlocked = participantType === 'PLAYER' && isPlayerSeatFull;
 
   const replacedKeeper =
@@ -135,24 +137,28 @@ export const ApplicationCard = ({
       <article
         ref={cardRef}
         tabIndex={-1}
-        aria-label={`${displayName}さんの申請`}
+        aria-label={`${personLabel}の申請`}
         aria-describedby={isNil(error) ? undefined : errorId}
       >
         <div className={styles.card_header}>
           <Avatar
-            {...(user.image ? { src: user.image } : {})}
+            {...(user?.image ? { src: user.image } : {})}
             aria-hidden="true"
             size="lg"
             tone="neutral"
             initial={Array.from(displayName)[0] ?? ''}
           />
           <div className={styles.card_userInfo}>
-            <Link
-              href={`/users/@${user.userName}`}
-              className={`group ${styles.card_userName}`}
-            >
-              <span className={underlineLabel}>{displayName}</span>
-            </Link>
+            {isNil(user) ? (
+              <span className={styles.card_userName}>{displayName}</span>
+            ) : (
+              <Link
+                href={`/users/@${user.userName}`}
+                className={`group ${styles.card_userName}`}
+              >
+                <span className={underlineLabel}>{displayName}</span>
+              </Link>
+            )}
             {isNil(appliedAt) ? null : (
               <span className={styles.card_appliedAt}>
                 <time dateTime={appliedAt}>{formatAppliedAt(appliedAt)}</time>

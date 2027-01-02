@@ -20,6 +20,7 @@
     "scripts/**/*.{js,mjs,cjs}",
     "scripts/e2e/vitest.setup.ts",
     // パスの文字列で起動・指定するもの
+    ".storybook/mocks/link.tsx",
     "scripts/e2e/reporters/*.ts",
     "scripts/e2e/fixtures/gateQueueChild.ts"
   ],

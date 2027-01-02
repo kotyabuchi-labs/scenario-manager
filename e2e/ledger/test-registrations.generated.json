@@ -7340,6 +7340,489 @@
       "binding": "main"
     },
     {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "PCのクイック操作",
+        "PCのクイック操作から開いたフィードバックに、種類・画像・画面の要素を付け外しでき、書いた内容が残る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"PCのクイック操作\",\"PCのクイック操作から開いたフィードバックに、種類・画像・画面の要素を付け外しでき、書いた内容が残る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "81df2f6b5c2f681da11e11400041121af15d757ddebaf527d3e8ac8821270d59",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-attach-menu-desktop",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "PCのクイック操作から開いたフィードバックが送れないとき、上限か直前の投稿を示す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"PCのクイック操作から開いたフィードバックが送れないとき、上限か直前の投稿を示す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ae9c48a785ef884e89ac67dd0d064a110470cf74e13ae82d11c8ee3840a684e3",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-rejected-menu-desktop",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "PCのクイック操作から開いたフィードバックは、どの閉じ方でも次に開くと空に戻る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"PCのクイック操作から開いたフィードバックは、どの閉じ方でも次に開くと空に戻る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "90695af5f53318b7bb9accb36feb6973a4c2e4ca73dbb20090310fa928da5b7e",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-close-menu-desktop",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "PCのクイック操作から開いたフィードバックを送ると、送った投稿へ移れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"PCのクイック操作から開いたフィードバックを送ると、送った投稿へ移れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "0ddcfc467b1d534960097dde43d67179c39c794500a4780e4e57d2fb5ec6641c",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-send-menu-desktop",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "PCのクイック操作から開いたフィードバックを送れなかったとき、理由を知らせて入力を残し、もう一度送れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"PCのクイック操作から開いたフィードバックを送れなかったとき、理由を知らせて入力を残し、もう一度送れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2066a47964a4f5b24c202db1963a8e81b6f81fc72c7c9d2a5c070428ed957d92",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-failures-menu-desktop",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "PCのヘッダー",
+        "PCのヘッダーから開いたフィードバックに、種類・画像・画面の要素を付け外しでき、書いた内容が残る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"PCのヘッダー\",\"PCのヘッダーから開いたフィードバックに、種類・画像・画面の要素を付け外しでき、書いた内容が残る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "81df2f6b5c2f681da11e11400041121af15d757ddebaf527d3e8ac8821270d59",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-attach-header",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "PCのヘッダーから開いたフィードバックが送れないとき、上限か直前の投稿を示す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"PCのヘッダーから開いたフィードバックが送れないとき、上限か直前の投稿を示す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ae9c48a785ef884e89ac67dd0d064a110470cf74e13ae82d11c8ee3840a684e3",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-rejected-header",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "PCのヘッダーから開いたフィードバックは、どの閉じ方でも次に開くと空に戻る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"PCのヘッダーから開いたフィードバックは、どの閉じ方でも次に開くと空に戻る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "90695af5f53318b7bb9accb36feb6973a4c2e4ca73dbb20090310fa928da5b7e",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-close-header",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "PCのヘッダーから開いたフィードバックを送ると、送った投稿へ移れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"PCのヘッダーから開いたフィードバックを送ると、送った投稿へ移れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "0ddcfc467b1d534960097dde43d67179c39c794500a4780e4e57d2fb5ec6641c",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-send-header",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "PCのヘッダーから開いたフィードバックを送れなかったとき、理由を知らせて入力を残し、もう一度送れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"PCのヘッダーから開いたフィードバックを送れなかったとき、理由を知らせて入力を残し、もう一度送れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2066a47964a4f5b24c202db1963a8e81b6f81fc72c7c9d2a5c070428ed957d92",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-failures-header",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "スマホのクイック操作",
+        "スマホのクイック操作から開いたフィードバックに、種類・画像・画面の要素を付け外しでき、書いた内容が残る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"スマホのクイック操作\",\"スマホのクイック操作から開いたフィードバックに、種類・画像・画面の要素を付け外しでき、書いた内容が残る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "81df2f6b5c2f681da11e11400041121af15d757ddebaf527d3e8ac8821270d59",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-attach-menu-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "スマホのクイック操作から開いたフィードバックが送れないとき、上限か直前の投稿を示す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"スマホのクイック操作から開いたフィードバックが送れないとき、上限か直前の投稿を示す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ae9c48a785ef884e89ac67dd0d064a110470cf74e13ae82d11c8ee3840a684e3",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-rejected-menu-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "スマホのクイック操作から開いたフィードバックは、どの閉じ方でも次に開くと空に戻る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"スマホのクイック操作から開いたフィードバックは、どの閉じ方でも次に開くと空に戻る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "90695af5f53318b7bb9accb36feb6973a4c2e4ca73dbb20090310fa928da5b7e",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-close-menu-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "スマホのクイック操作から開いたフィードバックを送ると、送った投稿へ移れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"スマホのクイック操作から開いたフィードバックを送ると、送った投稿へ移れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "0ddcfc467b1d534960097dde43d67179c39c794500a4780e4e57d2fb5ec6641c",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-send-menu-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell-feedback.spec.ts",
+      "titlePath": [
+        "スマホのクイック操作から開いたフィードバックを送れなかったとき、理由を知らせて入力を残し、もう一度送れる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell-feedback.spec.ts\",[\"スマホのクイック操作から開いたフィードバックを送れなかったとき、理由を知らせて入力を残し、もう一度送れる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "2066a47964a4f5b24c202db1963a8e81b6f81fc72c7c9d2a5c070428ed957d92",
+      "serialGroup": null,
+      "caseId": "storybook-shell-feedback-failures-menu-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "Discordの通知の回答を保存できないと、理由を知らせて確認を残し、もう一度答えられる"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"Discordの通知の回答を保存できないと、理由を知らせて確認を残し、もう一度答えられる\"],0]",
+      "profile": "storybook",
+      "fingerprint": "a3751dcc2026fe2d883243c96d6891ef3336fe0bc3b7678d7cc9ab22e8105313",
+      "serialGroup": null,
+      "caseId": "storybook-shell-discord-dm-failures",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "Discordの通知の確認は、答えるか、回答済みと分かって閉じるまで残る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"Discordの通知の確認は、答えるか、回答済みと分かって閉じるまで残る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "0d0fc2693de25172c385e7e093e147a1e90d6df00aec43f20004da75f67fdce1",
+      "serialGroup": null,
+      "caseId": "storybook-shell-discord-dm-prompt",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "PCで利用者を確認できないとき、ヘッダーの再試行でページを読み直す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"PCで利用者を確認できないとき、ヘッダーの再試行でページを読み直す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "bb0e73062a6dc8cdaad229eac2d40da66ee7122be10772dd71266c5a6ec18ea1",
+      "serialGroup": null,
+      "caseId": "storybook-shell-viewer-retry-desktop",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "PCのヘッダーから、見ている区分の作成画面へ進み、未ログインならログインの案内を開く"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"PCのヘッダーから、見ている区分の作成画面へ進み、未ログインならログインの案内を開く\"],0]",
+      "profile": "storybook",
+      "fingerprint": "ded5a3019681c928b6b4d83dececde9fd9d52ca2b8a9b46e8dd4faa92c2a48c6",
+      "serialGroup": null,
+      "caseId": "storybook-shell-desktop-header",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "PCのメニューのロゴから、ホームかログインの案内へ進む"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"PCのメニューのロゴから、ホームかログインの案内へ進む\"],0]",
+      "profile": "storybook",
+      "fingerprint": "c24fa94c10e47ac75d752b59c0e951eae7750b651c24a4dd37f941728c9c0d5c",
+      "serialGroup": null,
+      "caseId": "storybook-shell-side-menu-brand",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "desktop",
+        "ログインしていない人が、クイック操作から検索・共有・ログインへ進む（1920px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"desktop\",\"ログインしていない人が、クイック操作から検索・共有・ログインへ進む（1920px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f2d89283d1c2c801cd0c36f01de2d9b005b066096dd8eb6fdca29b16f362f283",
+      "serialGroup": null,
+      "caseId": "storybook-shell-guest-quick-actions-desktop",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "desktop",
+        "ログインしている人が、クイック操作から登録・募集・検索・共有・一覧へ進む（1920px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"desktop\",\"ログインしている人が、クイック操作から登録・募集・検索・共有・一覧へ進む（1920px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "4dca2f62185a555ee9b5fd9ddddce99a80952914b1383c893799fa6c17d0062f",
+      "serialGroup": null,
+      "caseId": "storybook-shell-quick-actions-desktop",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "mobile",
+        "ログインしていない人が、クイック操作から検索・共有・ログインへ進む（390px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"mobile\",\"ログインしていない人が、クイック操作から検索・共有・ログインへ進む（390px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f2d89283d1c2c801cd0c36f01de2d9b005b066096dd8eb6fdca29b16f362f283",
+      "serialGroup": null,
+      "caseId": "storybook-shell-guest-quick-actions-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "mobile",
+        "ログインしている人が、クイック操作から登録・募集・検索・共有・一覧へ進む（390px）"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"mobile\",\"ログインしている人が、クイック操作から登録・募集・検索・共有・一覧へ進む（390px）\"],0]",
+      "profile": "storybook",
+      "fingerprint": "4dca2f62185a555ee9b5fd9ddddce99a80952914b1383c893799fa6c17d0062f",
+      "serialGroup": null,
+      "caseId": "storybook-shell-quick-actions-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "スマホで利用者を確認できないとき、ヘッダーの再試行でページを読み直す"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"スマホで利用者を確認できないとき、ヘッダーの再試行でページを読み直す\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f073d374ab01a7199128f168429ece82b239b90fdbc556e52f3d53424a448419",
+      "serialGroup": null,
+      "caseId": "storybook-shell-viewer-retry-mobile",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "スマホのヘッダーから、ホーム・通知・マイページへ進み、未ログインならログインの案内を開く"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"スマホのヘッダーから、ホーム・通知・マイページへ進み、未ログインならログインの案内を開く\"],0]",
+      "profile": "storybook",
+      "fingerprint": "627fc8d60061ba9b9130395728a80af5b14535fdbf40d9a4c860360181745dd3",
+      "serialGroup": null,
+      "caseId": "storybook-shell-mobile-header",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "タブレットのヘッダーから、見ている区分の作成画面へ進む"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"タブレットのヘッダーから、見ている区分の作成画面へ進む\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f3954d3279376c4b6466cbaac9d7a6bff3708604f64383fc52108e7e07fd2031",
+      "serialGroup": null,
+      "caseId": "storybook-shell-tablet-header",
+      "variant": "tablet",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/app-shell.spec.ts",
+      "titlePath": [
+        "初回登録の画面は、Escでも画面の外を押しても閉じない"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/app-shell.spec.ts\",[\"初回登録の画面は、Escでも画面の外を押しても閉じない\"],0]",
+      "profile": "storybook",
+      "fingerprint": "f5e08738809e7ea4cd91d665c0a6dd6f950ce7bdaf77f52e76d02d4557324931",
+      "serialGroup": null,
+      "caseId": "storybook-shell-signup-required",
+      "variant": "desktop",
+      "binding": "main"
+    },
+    {
       "file": ".storybook/tests/bottom-nav-layout.spec.ts",
       "titlePath": [
         "下のナビは幅320pxで、どのタブを選んでも左右の余白をそろえて収まる"
@@ -8251,7 +8734,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"PC で「案内を上へ移す」を押すと案内が上に移り、隠れていた要素をクリックで選べる\"],0]",
       "profile": "storybook",
-      "fingerprint": "538a329da01709019bdf9ccd14c9c761a444e32ab1ef821006736eb4f8b19a1d",
+      "fingerprint": "4f3c8d9b2fc064f22f9a829fcbe8c88865fc7389f0232d528540d44417c71481",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-guide-move-desktop",
       "variant": "pick-1920",
@@ -8268,7 +8751,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"「画面の要素を選ぶ」で元の画面と案内が出て、キャンセルか Esc で書きかけのままダイアログに戻る\"],0]",
       "profile": "storybook",
-      "fingerprint": "4a553775b4fe172cdcd5b214061e8850a3940eca5f1e8b32ea0b23b401bf4640",
+      "fingerprint": "98bf10eed290110ff0c3c8ad3c6594465ce58cd1abe39d4ed5d78a7e582baf73",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-start-cancel",
       "variant": "pick-1920",
@@ -8285,7 +8768,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"キーボードだけで、Tab で移った要素に枠が付き、Enter でその要素が選ばれる\"],0]",
       "profile": "storybook",
-      "fingerprint": "e868965ece61cd1b2f77698bf522cc0bc7ea7472fe0b0799eb90ad40f545302c",
+      "fingerprint": "02c5ac14968ba06168b4a7be7ca65854f376eb8dee098cfa67cea9de7465f512",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-keyboard",
       "variant": "pick-1920",
@@ -8303,7 +8786,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"スマホ\",\"「案内を上へ移す」を押すと案内が上に移り、隠れていた下のナビの項目を選べる\"],0]",
       "profile": "storybook",
-      "fingerprint": "95e78bb2b70b439a56a2dd055e50128b75dd9f2b21512976c2a9e63bdf126340",
+      "fingerprint": "dc32908d4f5262dbf7e70a8ae36dcde7f7cee088f805736fd32b5996a2eb4e78",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-guide-move",
       "variant": "pick-390",
@@ -8321,7 +8804,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"スマホ\",\"スクロールした画面でも、固定された部品と本文が、見えていた位置のまま画像に写る\"],0]",
       "profile": "storybook",
-      "fingerprint": "753856bbf90cbe66389351fd2c42adb266c60ae18eebe92ed992449baf2d3680",
+      "fingerprint": "4c36fc4000093807653dc9c7fb4ffeb416506def74de457e9fc66b5eefaf114c",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-scrolled",
       "variant": "pick-390",
@@ -8339,7 +8822,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"スマホ\",\"タップした要素に枠が付き、別の要素をタップすると枠が移り、「この要素を選ぶ」で決まる\"],0]",
       "profile": "storybook",
-      "fingerprint": "6b5244836034924860f2829bbdc4645434111f1f4d763e9d4f9dc8c744ae6e33",
+      "fingerprint": "8217ab696c617e13ab474d9a7d6479f01f8bbc847755428a03979fffc78893cc",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-touch",
       "variant": "pick-390",
@@ -8356,7 +8839,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"マウスを重ねた要素に枠と文言か種類が出て、スクロールしても枠が要素に付いていく\"],0]",
       "profile": "storybook",
-      "fingerprint": "00dcdc5270eba3efa3c1cf2d9f6b37f695f0be25dd720f0c12b62854ce00af72",
+      "fingerprint": "ea683f31fc690453473960feed6cb066a3eeb3be34b159f205f63abb078fbab8",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-hover",
       "variant": "pick-1920",
@@ -8373,7 +8856,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"一覧や本文の中だけをスクロールしても、張り付いた目次と本文が、見えていた位置のまま画像に写る\"],0]",
       "profile": "storybook",
-      "fingerprint": "51682df6f864befce317a2786bee2ab84f19845fe0de9e080766c30e91abe221",
+      "fingerprint": "de5852b22fb6ef9422fdbadc4075e11733f1d1df5940bd6a7b4388d090dc8ab9",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-scrolled",
       "variant": "pick-1920",
@@ -8390,7 +8873,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"入力欄に書いた文字と選択欄で選んだ値は、入力欄の隣の要素を選んでも、文言にも画像にも含まれない\"],0]",
       "profile": "storybook",
-      "fingerprint": "a9426e7caea0de5c2050eba5108475562ae24b0f1c29b4c74c89e99d99beb809",
+      "fingerprint": "a1b7f7576ec6d5ac2c4b4eb4669c3299ca2f12e4425320c93f324f517556cc65",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-privacy",
       "variant": "pick-1920",
@@ -8407,7 +8890,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"画面に収まらない要素を選んでも、見えている部分だけが、枠に収まる大きさの画像で出る\"],0]",
       "profile": "storybook",
-      "fingerprint": "d88fa9bc0f986e002e0c80d66779850a621e20284f2c463f56ef35e62ef37f4e",
+      "fingerprint": "2cd0e087ba05f19d6ae15511db249be2583cd436e2bc2d002fea0c0d755d76ef",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-large",
       "variant": "pick-1920",
@@ -8424,7 +8907,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"要素をクリックすると選ばれ、画面の移動もボタンの操作も起きずに書きかけのダイアログへ戻る\"],0]",
       "profile": "storybook",
-      "fingerprint": "546f53896c679ad30528c926cf930a8db731f500aca1f8e1b695d729c9df198b",
+      "fingerprint": "225796033d0a36b7b893b61f93608ec1e3506722677f11c748910a1ed34f0f48",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-click",
       "variant": "pick-1920",
@@ -8441,7 +8924,7 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/feedback-element-picker.spec.ts\",[\"選んだ要素と周りの画面が破線つきの画像で出て、文言と種類が添えられ、長い文言は80文字までが出る\"],0]",
       "profile": "storybook",
-      "fingerprint": "b8bf7c964ff6c3ff9dd017d5e7ed2e89d88478f9cea78989b7a95e4325907f8b",
+      "fingerprint": "415b873ff791f0fb987f5d4c03d2337645428af29698e76584b01d6304e29617",
       "serialGroup": null,
       "caseId": "storybook-feedback-element-selected",
       "variant": "pick-1920",

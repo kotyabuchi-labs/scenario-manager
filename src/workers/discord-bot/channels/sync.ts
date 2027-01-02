@@ -87,4 +87,33 @@ export const planChannelSync = ({
   };
 };
 
+/** セッションからいなくなった人（退会した人など）の権限を外す操作。残っている人の権限は変えない */
+export const planDepartedRevocations = (
+  state: ChannelState,
+  viewers: SessionViewers,
+): PermissionAction[] => {
+  const remaining = [
+    ...viewers.keepers,
+    ...viewers.players,
+    ...viewers.spectators,
+  ];
+  const revokeDeparted = (channel: StoredChannel | null, ids: string[]) =>
+    ids
+      .filter((discordUserId) => !remaining.includes(discordUserId))
+      .map((discordUserId) => ({
+        kind: 'revoke' as const,
+        channel,
+        discordUserId,
+      }));
+  return [
+    ...revokeDeparted(null, state.synced.keepers),
+    ...state.channels.flatMap((channel) =>
+      revokeDeparted(
+        channel,
+        channel.granted.map(({ discord_user_id }) => discord_user_id),
+      ),
+    ),
+  ];
+};
+
 export type { PermissionAction, SyncPlan };

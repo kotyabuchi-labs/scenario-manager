@@ -3,7 +3,7 @@ import { expect, mocked, waitFor, within } from 'storybook/test';
 import { mockUserSummaries } from '../../../memberSearch/__mocks__/userSummaries';
 import { searchUsersAction } from '../../../memberSearch/actions';
 import { MEMBER_SEARCH_FAILED_MESSAGE } from '../../../memberSearch/messages';
-import { mockSession } from '../../__mocks__/detailMocks';
+import { mockParticipants, mockSession } from '../../__mocks__/detailMocks';
 import { addParticipantAction } from '../../actions';
 import { ADD_PARTICIPANT_FAILED_MESSAGE } from '../../messages';
 import { AddParticipantDialog } from './AddParticipantDialog';
@@ -73,7 +73,7 @@ export const Selected: Story = {
     mocked(searchUsersAction).mockResolvedValue(
       ok([
         ...mockUserSummaries,
-        ...mockSession.participants.map(({ user }) => ({
+        ...mockParticipants.map(({ user }) => ({
           user_id: user.userId,
           user_name: user.userName,
           nickname: user.nickname || user.userName,
