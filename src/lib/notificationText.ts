@@ -8,6 +8,7 @@ import {
   getFirstSessionSchedule,
   getNewlyConfirmedTimeBlocks,
 } from '@/lib/sessionSchedule';
+import { userLabel } from '@/lib/withdrawnUser';
 
 import type { Tables } from '@/db/types';
 
@@ -65,10 +66,6 @@ const isSessionNotificationType = (
 ): type is SessionNotificationType =>
   NotificationTypes[type].category === 'session';
 
-// 操作した人が退会していると actor は null になる（notifications.display.actor-deleted）
-const actorName = (actor: NotificationTextSource['actor']) =>
-  isNil(actor) ? '退会したユーザー' : `${actor.nickname}さん`;
-
 /** いちばん早い日程を「12月5日（土） 13:00〜18:00」にする。日程が無ければ null */
 export const formatFirstSchedule = (
   blocks: { startAt: string; endAt: string }[],
@@ -109,7 +106,7 @@ const sessionLines = (
   switch (type) {
     case 'APPLICATION_RECEIVED':
       return {
-        title: `${actorName(actor)}が${name}に参加を申請しました`,
+        title: `${userLabel(actor)}が${name}に参加を申請しました`,
         detail: null,
       };
     case 'APPLICATION_APPROVED':
@@ -118,7 +115,7 @@ const sessionLines = (
       return { title: `${name}の参加者に追加されました`, detail: null };
     case 'PARTICIPANT_WITHDRAWN':
       return {
-        title: `${actorName(actor)}が${name}を辞退しました`,
+        title: `${userLabel(actor)}が${name}を辞退しました`,
         detail: null,
       };
     case 'SCHEDULE_REQUESTED_ON_APPROVAL':
@@ -147,7 +144,7 @@ const sessionLines = (
       return { title: `${name}のキャラシを登録してください`, detail: null };
     case 'VIDEO_REGISTERED':
       return {
-        title: `${actorName(actor)}が${name}のプレイ動画を登録しました`,
+        title: `${userLabel(actor)}が${name}のプレイ動画を登録しました`,
         detail: null,
       };
     default: {
@@ -167,7 +164,7 @@ const nonMemberLines = (
   switch (type) {
     case 'SESSION_INVITED':
       return {
-        title: `${actorName(actor)}から「${name}」に招待されました`,
+        title: `${userLabel(actor)}から「${name}」に招待されました`,
         detail: null,
       };
     case 'KEEPER_REPLACED':

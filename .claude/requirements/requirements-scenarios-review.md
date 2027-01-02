@@ -115,7 +115,7 @@
   statement: レビューが0件のシナリオでは、レビューがまだ無いことと「レビューを書く」が表示される
 - id: scenarios.review.list.withdrawn-user
   kind: behavior
-  status: planned
+  status: active
   statement: レビューを書いた人が退会したあとにシナリオの詳細を開くと、そのレビューは残り、投稿者の名前の代わりに「退会した利用者」と表示される
 - id: scenarios.review.list.first-page
   kind: behavior

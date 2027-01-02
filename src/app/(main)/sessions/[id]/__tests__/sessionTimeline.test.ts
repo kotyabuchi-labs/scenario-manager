@@ -122,4 +122,51 @@ describe('セッションのタイムライン', () => {
       data: { scheduleConfirmedAt: confirmedAt },
     });
   });
+
+  it('作成者・GM・参加者が退会していても詳細を読み、タイムラインの名前を「退会した利用者」にする', async () => {
+    const participant = {
+      user_id: 'withdrawn-gm',
+      participant_type: 'KEEPER',
+      participant_status: 'CONFIRMED',
+      applied_at: confirmedAt,
+      approved_at: confirmedAt,
+      users: null,
+    };
+    const maybeSingle = vi.fn().mockResolvedValue({
+      data: {
+        game_session_id: session.gameSessionId,
+        created_at: confirmedAt,
+        created_by_id: 'withdrawn-creator',
+        keeper_id: 'withdrawn-gm',
+        keeper: null,
+        creator: null,
+        session_participants: [participant],
+      },
+      error: null,
+    });
+    createDbClient.mockResolvedValue({
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({ maybeSingle }),
+        }),
+      }),
+    });
+
+    const result = await getSessionDetail(session.gameSessionId, false);
+
+    if (!result.success) throw result.error;
+    expect(result.data).toMatchObject({
+      creator: { userId: 'withdrawn-creator', userName: null },
+      keeper: { userId: 'withdrawn-gm', userName: null },
+      participants: [{ userId: 'withdrawn-gm', user: null }],
+    });
+    expect(
+      buildSessionTimeline(result.data).map(({ description }) => description),
+    ).toEqual(
+      expect.arrayContaining([
+        '退会した利用者が参加を申請',
+        '退会した利用者の参加を承認',
+      ]),
+    );
+  });
 });

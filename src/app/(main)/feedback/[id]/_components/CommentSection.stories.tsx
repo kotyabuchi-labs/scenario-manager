@@ -58,6 +58,15 @@ export const NotLoggedIn: Story = {
   args: { isLoggedIn: false },
 };
 
+export const WithdrawnUser: Story = {
+  name: '退会した利用者のコメント',
+  args: {
+    comments: mockComments.map((comment) =>
+      comment.isOfficial ? comment : { ...comment, user: null },
+    ),
+  },
+};
+
 export const Empty: Story = { name: '空', args: { comments: [] } };
 
 export const Sending: Story = {

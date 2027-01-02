@@ -24,6 +24,7 @@ import {
 } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { formatDateJst } from '@/lib/formatters';
+import { WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ReactNode } from 'react';
@@ -142,7 +143,11 @@ export const BasicInfoSection = ({
     ['公開範囲', SessionVisibilities[optimisticInfo.visibility].label],
     [
       ParticipantTypes.KEEPER.shortLabel,
-      keeperParticipant?.user.nickname ?? keeper?.userName ?? '未設定',
+      isNil(keeper)
+        ? '未設定'
+        : (keeperParticipant?.user?.nickname ??
+          keeper.userName ??
+          WITHDRAWN_USER_NAME),
     ],
     ['作成日', formatDateJst(session.createdAt)],
   ];

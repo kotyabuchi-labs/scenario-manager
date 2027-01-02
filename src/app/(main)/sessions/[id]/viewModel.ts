@@ -79,12 +79,14 @@ export const toSessionDetailView = (
           : null,
       hasCharacterSheet: participant.hasCharacterSheet,
       playerSlot: participant.playerSlot,
-      user: {
-        userId: participant.user.userId,
-        userName: participant.user.userName,
-        nickname: participant.user.nickname,
-        image: participant.user.image,
-      },
+      user: participant.user
+        ? {
+            userId: participant.user.userId,
+            userName: participant.user.userName,
+            nickname: participant.user.nickname,
+            image: participant.user.image,
+          }
+        : null,
     })),
   links: canViewSessionLinks(userRole, session.participants, currentUserId)
     ? session.links.map(

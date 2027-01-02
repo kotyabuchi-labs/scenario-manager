@@ -52,9 +52,8 @@ type EndedSessionView = Pick<
         Pick<HistorySession, 'durationMinutes'>)
     | null;
   scenario: PlayedScenario | null;
-  gm: Pick<User, 'userId' | 'userName' | 'image'> & {
-    displayName: User['userName'];
-  };
+  gm: SessionDetail['creator'] &
+    Pick<User, 'image'> & { displayName: User['nickname'] };
   participants: ConfirmedParticipant[];
   viewerRole: ParticipantRole | null;
   currentUserId: User['userId'] | null;

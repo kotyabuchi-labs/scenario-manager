@@ -55,6 +55,15 @@ export const endedHeader_link = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
+/** 退会した GM。利用者のページが無いのでリンクにしない */
+export const endedHeader_person = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '2',
+  minW: '0',
+  color: 'text.body',
+});
+
 export const section_root = css({
   display: 'grid',
   gap: '3',

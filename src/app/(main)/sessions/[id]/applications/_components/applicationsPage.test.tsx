@@ -91,23 +91,24 @@ const createApplication = (
   userName: string,
   appliedAt: string,
   overrides: Partial<ApplicationWithUser> = {},
-): ApplicationWithUser => ({
-  sessionId: id,
-  userId: `id-${userName}`,
-  participantType: 'PLAYER',
-  participantStatus: 'PENDING',
-  applicationMessage: null,
-  appliedAt,
-  approvedAt: null,
-  ...overrides,
-  user: {
+) =>
+  ({
+    sessionId: id,
     userId: `id-${userName}`,
-    userName,
-    nickname,
-    image: null,
-    bio: null,
-  },
-});
+    participantType: 'PLAYER',
+    participantStatus: 'PENDING',
+    applicationMessage: null,
+    appliedAt,
+    approvedAt: null,
+    ...overrides,
+    user: {
+      userId: `id-${userName}`,
+      userName,
+      nickname,
+      image: null,
+      bio: null,
+    },
+  }) satisfies ApplicationWithUser;
 
 // 申請日時の順・表示名の順・ユーザー名の順が、どれも互いに違うように並べる
 const kasumi = createApplication('かすみ', 'zoe', '2026-03-01T10:00:00Z', {

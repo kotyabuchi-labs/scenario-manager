@@ -606,7 +606,7 @@ describe('getRecentActivity', () => {
           return Response.json(
             indices.map((index) => ({
               user_id: `user-${index}`,
-              user: { nickname: 'みなと' },
+              user: index === 2 ? null : { nickname: 'みなと' },
               session_id: 'session',
               session: { session_name: '深海卓' },
               applied_at: timestamp(20 - index),
@@ -689,6 +689,9 @@ describe('getRecentActivity', () => {
     expect(data[5]?.description).toBe('みなとさんが「深海卓」に参加しました');
     expect(data[6]?.description).toBe(
       'みなとさんが「深海卓」に参加を申請しました',
+    );
+    expect(data[7]?.description).toBe(
+      '退会した利用者が「深海卓」に参加しました',
     );
     expect(data[10]?.description).toBe(
       'あなたの「ひだまり喫茶の七不思議」が更新されました',

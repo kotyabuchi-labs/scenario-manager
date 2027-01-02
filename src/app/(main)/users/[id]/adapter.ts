@@ -15,6 +15,7 @@ import { getReviewRole } from '@/lib/reviewRole';
 import { quoteFilterValue } from '@/lib/supabase/filterValue';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
+import { userNickname } from '@/lib/withdrawnUser';
 import { err, ok, type Result } from '@/types/result';
 
 import type { PublicSession } from '@/app/(main)/sessions/interface';
@@ -167,7 +168,7 @@ export const getUserPlayRecords = async (
           ),
           participants: participants.map(({ user_id, user }) => ({
             userId: user_id,
-            nickname: user?.nickname ?? null,
+            nickname: userNickname(user),
             image: user?.image ?? null,
           })),
         };

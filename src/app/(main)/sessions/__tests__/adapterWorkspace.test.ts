@@ -750,7 +750,7 @@ describe('セッション一覧の取得契約', () => {
       {
         ...participant('history', 'SPECTATOR'),
         user_id: 'spectator',
-        user: { nickname: '観戦者', image: null },
+        user: null,
       },
       {
         ...participant('history', 'PLAYER', 'WITHDRAWN'),
@@ -782,7 +782,7 @@ describe('セッション一覧の取得契約', () => {
           maxParticipantCount: 0,
           scenario: { minPlaytime: null, maxPlaytime: null },
           participants: [
-            { userId: 'spectator', nickname: '観戦者', image: null },
+            { userId: 'spectator', nickname: '退会した利用者', image: null },
             { userId: 'viewer', nickname: 'PL', image: null },
           ],
           durationMinutes: null,

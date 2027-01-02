@@ -325,7 +325,7 @@ GM（募集したセッションの作成者）:
 - id: notifications.display.actor-deleted
   kind: behavior
   status: active
-  statement: 参加を申請した人が退会したあとの、参加申請が届いた通知は、1行目に「退会したユーザーが「夜明けのない図書館」に参加を申請しました」と表示される
+  statement: 参加を申請した人が退会したあとの、参加申請が届いた通知は、1行目に「退会した利用者が「夜明けのない図書館」に参加を申請しました」と表示される
 - id: notifications.display.unread-label
   kind: behavior
   status: retired
@@ -780,7 +780,7 @@ GM（募集したセッションの作成者）:
   reason: text-built-on-display と矛盾する。書き込む処理が無いので行は無く、後方互換も残さない
 - id: notifications.decision.actor-deleted
   status: accepted
-  decision: 出来事を起こした人が退会しても通知は残し、名前の代わりに「退会したユーザー」と表示する
+  decision: 出来事を起こした人が退会しても通知は残し、名前の代わりに「退会した利用者」と表示する
   reason: 申請や辞退があったこと自体は、受け手にとって意味が残る。2026-12-12 に利用者が決めた
 - id: notifications.decision.no-trigger-operation-yet
   status: accepted

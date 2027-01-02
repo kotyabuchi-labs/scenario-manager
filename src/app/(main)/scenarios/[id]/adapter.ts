@@ -17,6 +17,7 @@ import {
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
+import { userNickname } from '@/lib/withdrawnUser';
 import { err, ok, type Result } from '@/types/result';
 
 import type {
@@ -227,7 +228,7 @@ export const getScenarioSessions = async (
         game_session_id, session_name, session_phase,
         schedule_date, scheduled_at, max_participant_count, remaining_seat_count,
         participants:session_participants(
-          participant_type, participant_status, user:users(user_id, nickname, image)
+          user_id, participant_type, participant_status, user:users(nickname, image)
         ),
         viewer:session_participants(user_id)
       `)
@@ -258,7 +259,7 @@ export const getScenarioSessions = async (
       const keeper = participants.find(
         ({ participant_type, participant_status }) =>
           participant_type === 'KEEPER' && participant_status === 'CONFIRMED',
-      )?.user;
+      );
 
       return {
         gameSessionId: session.game_session_id,
@@ -268,8 +269,8 @@ export const getScenarioSessions = async (
           ? null
           : {
               userId: keeper.user_id,
-              nickname: keeper.nickname ?? '',
-              image: keeper.image,
+              nickname: userNickname(keeper.user),
+              image: keeper.user?.image ?? null,
             },
         participantCount:
           maxCount === 0

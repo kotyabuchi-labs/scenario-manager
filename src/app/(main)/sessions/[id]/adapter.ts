@@ -37,6 +37,7 @@ import {
   toRecord,
   toRecordArray,
 } from '@/lib/supabase/transform';
+import { userLabel } from '@/lib/withdrawnUser';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
@@ -65,15 +66,6 @@ const STALE_SESSION_MESSAGE =
 // プライベートヘルパー: DB結果の変換関数
 // ========================================
 
-/** ユーザー参照（user_id, user_name）をキャメルケースに変換する */
-const transformUserRef = (
-  raw: unknown,
-): Pick<User, 'userId' | 'userName'> | null => {
-  if (isNil(raw)) return null;
-  const obj = toRecord(raw);
-  return { userId: obj.user_id as string, userName: obj.user_name as string };
-};
-
 /** 参加者リストを変換する（WITHDRAWN除外済み前提） */
 const transformParticipants = (
   rawParticipants: Array<Record<string, unknown>>,
@@ -83,7 +75,7 @@ const transformParticipants = (
     ...camelCaseKeys(p),
     characterSheetUrl: sheetUrlByUserId.get(String(p.user_id)) ?? null,
     playerSlot: slotByUserId.get(String(p.user_id)) ?? null,
-    user: camelCaseKeys(toRecord(p.users)),
+    user: isNil(p.users) ? null : camelCaseKeys(toRecord(p.users)),
   }));
 
 /** シナリオ（+system）を変換する */
@@ -193,8 +185,8 @@ export const getSessionDetail = cache(
           is_beginner_friendly, visibility, completed_at, created_by_id,
           max_participant_count, remaining_seat_count, schedule_date, schedule_phase,
           schedule_confirmed_at, manager_ids,
-          keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name),
-          creator:users!game_sessions_created_by_id_fkey(user_id, user_name),
+          keeper:users!game_sessions_keeper_id_users_user_id_fk(user_name),
+          creator:users!game_sessions_created_by_id_fkey(user_name),
           scenarios(*, scenario_systems(*)),
           session_participants(
             session_id, user_id, participant_type, participant_status, created_at,
@@ -224,11 +216,6 @@ export const getSessionDetail = cache(
         return err(new SessionNotFoundError());
       }
 
-      const creator = transformUserRef(data.creator);
-      if (isNil(creator)) {
-        return err(new Error('作成者情報が見つかりません'));
-      }
-
       const rawParticipants = toRecordArray(data.session_participants).filter(
         (p) => p.participant_status !== 'WITHDRAWN',
       );
@@ -251,8 +238,16 @@ export const getSessionDetail = cache(
           privateFields.data,
         ),
         links: transformLinks(data.session_links),
-        keeper: transformUserRef(data.keeper),
-        creator,
+        keeper: isNil(data.keeper_id)
+          ? null
+          : {
+              userId: data.keeper_id,
+              userName: data.keeper?.user_name ?? null,
+            },
+        creator: {
+          userId: data.created_by_id,
+          userName: data.creator?.user_name ?? null,
+        },
       } as SessionDetail;
 
       return ok(sessionDetail);
@@ -281,19 +276,15 @@ export const buildSessionTimeline = (
 
   // 参加申請・承認イベント
   for (const participant of session.participants) {
-    const actor: Pick<User, 'userId' | 'userName'> = {
-      userId: participant.user.userId,
-      userName: participant.user.userName,
-    };
-
-    const name = participant.user.nickname ?? actor.userName;
+    const actor: Pick<User, 'userId'> = { userId: participant.userId };
+    const name = userLabel(participant.user);
 
     if (!isNil(participant.appliedAt)) {
       events.push({
         type: 'applied',
         date: participant.appliedAt,
         actor,
-        description: `${name}さんが参加を申請`,
+        description: `${name}が参加を申請`,
       });
     }
 
@@ -302,7 +293,7 @@ export const buildSessionTimeline = (
         type: 'approved',
         date: participant.approvedAt,
         actor,
-        description: `${name}さんの参加を承認`,
+        description: `${name}の参加を承認`,
       });
     }
   }

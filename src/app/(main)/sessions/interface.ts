@@ -35,6 +35,17 @@ type NextUpcomingSession = Pick<
   today: string;
 };
 
+/** 詳細の作成者と GM。退会した人は userName が null */
+type SessionUserRef = Pick<User, 'userId'> & {
+  userName: User['userName'] | null;
+};
+
+/** 参加者の表示に使う利用者の情報。退会した人は null */
+type ParticipantUser = Pick<
+  User,
+  'userId' | 'userName' | 'nickname' | 'image'
+> | null;
+
 // 参加者（ユーザー情報付き）
 type ParticipantWithUser = Omit<
   SessionParticipant,
@@ -42,14 +53,14 @@ type ParticipantWithUser = Omit<
 > & {
   /** 担当する PC 番号。進行役と本人以外には、割り当てがあっても null */
   playerSlot: number | null;
-  user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
+  user: ParticipantUser;
 };
 
 // タイムラインイベント。date は出来事が発生した日時。
 type TimelineEvent = {
   type: 'created' | 'applied' | 'approved' | 'date_confirmed' | 'completed';
   date: string;
-  actor?: Pick<User, 'userId' | 'userName'>;
+  actor?: Pick<User, 'userId'>;
   description: string;
 };
 
@@ -70,8 +81,8 @@ type SessionDetail = Omit<
   scheduleTimeBlocks: GameScheduleTimeBlock[];
   participants: ParticipantWithUser[];
   links: SessionLink[];
-  keeper: Pick<User, 'userId' | 'userName'> | null;
-  creator: Pick<User, 'userId' | 'userName'>;
+  keeper: SessionUserRef | null;
+  creator: SessionUserRef;
 };
 
 // セッション（リレーション込み）
@@ -106,8 +117,8 @@ type SessionDetailView = Pick<
   >[];
   participants: SessionParticipantView[];
   links: SessionLink[];
-  keeper: Pick<User, 'userId' | 'userName'> | null;
-  creator: Pick<User, 'userId' | 'userName'>;
+  keeper: SessionUserRef | null;
+  creator: SessionUserRef;
 };
 
 type SessionParticipantView = Pick<
@@ -119,7 +130,7 @@ type SessionParticipantView = Pick<
   | 'hasCharacterSheet'
 > & {
   playerSlot: number | null;
-  user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
+  user: ParticipantUser;
 };
 
 type CalendarScenario = Pick<Scenario, 'name'> & {

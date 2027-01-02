@@ -22,7 +22,8 @@ type VideoLink = VideoLinkRow;
 // レビュー（ユーザー情報付き）
 type ReviewWithUser = UserReview & {
   role: ReviewRole;
-  user: Pick<User, 'userId' | 'nickname' | 'userName' | 'image'>;
+  /** 退会した人は null */
+  user: Pick<User, 'userId' | 'nickname' | 'userName' | 'image'> | null;
 };
 
 // セッション（GM情報・参加者数付き）
@@ -39,7 +40,8 @@ type SessionWithKeeper = Pick<
 // 動画リンク（セッション情報付き）
 type VideoLinkWithSession = VideoLink & {
   session: Pick<GameSession, 'gameSessionId'>;
-  user: Pick<User, 'userId' | 'userName' | 'nickname'>;
+  /** 登録した人。退会した人は null */
+  user: Pick<User, 'userId' | 'userName' | 'nickname'> | null;
 };
 
 /** 動画を紐づけられる、閲覧者が関わって完了したセッション */

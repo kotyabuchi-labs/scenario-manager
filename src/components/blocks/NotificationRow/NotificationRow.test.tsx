@@ -197,12 +197,19 @@ describe('通知の行の文言', () => {
   );
 
   it(
-    '操作した人が退会した参加申請の通知は、1行目に「退会したユーザーが「夜明けのない図書館」に参加を申請しました」を出す',
-    { meta: { criteria: ['notifications.display.actor-deleted'] } },
+    '操作した人が退会した参加申請の通知は、1行目に「退会した利用者が「夜明けのない図書館」に参加を申請しました」を出す',
+    {
+      meta: {
+        criteria: [
+          'notifications.display.actor-deleted',
+          'settings.withdrawal.done.name#notification',
+        ],
+      },
+    },
     () => {
       render(<ActorDeleted />);
       expect(readLines().title).toBe(
-        '退会したユーザーが「夜明けのない図書館」に参加を申請しました',
+        '退会した利用者が「夜明けのない図書館」に参加を申請しました',
       );
     },
   );

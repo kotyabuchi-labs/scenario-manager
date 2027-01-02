@@ -411,7 +411,7 @@
     ]
   },
   {
-    "target": "surface:93f75b0fbcf0cc5e5899e3e47dac49b7baee1cf4d5266d1614a85f8002146099",
+    "target": "surface:c4c03b23621652a05598f638c4a6a06ef7f35ef4155580e559c75834f5efd09c",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/sessions/history/[id]/_components/EndedSessionHeader.tsx"
@@ -1039,7 +1039,7 @@
     }
   },
   {
-    "target": "surface:6123b296938046262a0b477a4fba65d0a02de73f345f579865624bee0f6f48ee",
+    "target": "surface:7f5bc59f1e88a65445c3a66393128b78bcb52a47cba549ca9b482a326b2e36f5",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"

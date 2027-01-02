@@ -50,36 +50,28 @@ const logger = getAppLogger(['app', 'feedback']);
 const FEEDBACK_COLUMNS =
   'feedback_id, user_id, category, title, description, screenshot_url, status, priority, vote_count, comment_count, merged_into_id, resolved_at, created_at, updated_at, app_version';
 
-// --- 型安全マッピング関数 ---
-// Supabase join クエリの結果は正確な型が付くが、camelCaseKeys 変換後の
-// キー名変換を TypeScript が追跡できないため、アプリケーション型
-// （FeedbackWithUser 等）への変換に as unknown as キャストを使用している。
-// トレードオフ: 型安全性は犠牲になるが、各マッピング関数が変換の境界を
-// 1箇所に集約しており、フィールド追加時の修正箇所が明確になっている。
+/** 書いた人。退会した人の行は読めず null になる */
+type FeedbackUserRow = Pick<
+  Tables<'users'>,
+  'user_id' | 'nickname' | 'image'
+> | null;
 
 /** `FEEDBACK_COLUMNS` で取得する行。列を足して一覧に入れ忘れると、変換関数に渡す所で型が合わなくなる */
 type FeedbackPublicRow = Omit<
   FeedbackTableRow,
   'admin_note' | 'page_url' | 'browser_info'
->;
+> & { user: FeedbackUserRow };
 
 /** Supabase行をキャメルケースに変換しFeedbackWithUserとして返す */
 const toFeedbackWithUser = (
-  row: FeedbackPublicRow & Record<string, unknown>,
+  row: FeedbackPublicRow,
   hasVoted: boolean,
-): FeedbackWithUser => {
-  const camel = camelCaseKeys(row) as Record<string, unknown>;
-  return {
-    ...camel,
-    commentCount: Number(camel.commentCount) || 0,
-    hasVoted,
-  } as unknown as FeedbackWithUser;
-};
+): FeedbackWithUser => ({ ...camelCaseKeys(row), hasVoted });
 
 /** Supabase行をキャメルケースに変換しCommentWithUserとして返す */
-const toCommentWithUser = <T extends Record<string, unknown>>(
-  row: T,
-): CommentWithUser => camelCaseKeys(row) as unknown as CommentWithUser;
+const toCommentWithUser = (
+  row: Tables<'feedback_comments'> & { user: FeedbackUserRow },
+): CommentWithUser => camelCaseKeys(row);
 
 const toScreenshotUrl = (
   key: FeedbackTableRow['screenshot_url'],
@@ -102,24 +94,21 @@ const toElementDetail = ({
 
 /** Supabase行をキャメルケースに変換しFeedbackPublicDetailとして返す */
 const toFeedbackDetail = (
-  row: FeedbackPublicRow & Record<string, unknown>,
+  row: FeedbackPublicRow,
   comments: FeedbackPublicDetail['comments'],
   hasVoted: FeedbackPublicDetail['hasVoted'],
   mergedFeedbacks: FeedbackPublicDetail['mergedFeedbacks'],
   statusHistory: FeedbackPublicDetail['statusHistory'],
   element: FeedbackPublicDetail['element'],
-): FeedbackPublicDetail => {
-  const camel = camelCaseKeys(row) as Record<string, unknown>;
-  return {
-    ...camel,
-    screenshotUrl: toScreenshotUrl(row.screenshot_url),
-    comments,
-    hasVoted,
-    mergedFeedbacks,
-    statusHistory,
-    element,
-  } as unknown as FeedbackPublicDetail;
-};
+): FeedbackPublicDetail => ({
+  ...camelCaseKeys(row),
+  screenshotUrl: toScreenshotUrl(row.screenshot_url),
+  comments,
+  hasVoted,
+  mergedFeedbacks,
+  statusHistory,
+  element,
+});
 
 type FeedbackCountRow = Omit<
   Database['public']['Functions']['count_feedbacks_by_category_and_status']['Returns'][number],

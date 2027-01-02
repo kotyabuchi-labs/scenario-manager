@@ -72,6 +72,7 @@
 | フィードバック（`feedback/adapter.ts`・`FeedbackCard`・`FeedbackDetailHeader`・`CommentSection`） | 型の言い切りで、null だと落ちる | 型を nullable にして同じ表示。「運営チーム」は変えない |
 | セッションの詳細（`sessions/[id]/adapter.ts`・`viewModel.ts`・`BasicInfoSection.tsx`） | 作成者が null だと画面ごと失敗 | null を通す |
 | 募集の詳細（`RecruitmentDetailContent`・`RecruitmentMembers`） | 利用者が前提 | 型に合わせる |
+| 参加申請の管理（`sessions/[id]/applications/`） | 型の言い切りで、null だと画面ごと失敗 | null を通し、リンク・画像なし |
 | 終わったセッション（`history/[id]/viewModel.ts`・`EndedSessionHeader`・`CompanionsSection`） | リンクが必ず付く | リンク・画像なし、役割は残す。**#35 と重なるので始めるときに見直す** |
 | 履歴の一覧・セッション検索・カレンダー（`sessions/adapter.ts`・`users/[id]/adapter.ts`） | 「不明」か null | 定数 |
 | 提出スケジュール（`scheduleMembers.ts`） | 「退会済みユーザー」 | 定数 |
@@ -94,32 +95,32 @@
 
 ### Step 1-1. 定数と、名前だけを出す所
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.withdrawal.done.name`（notification）
 - 対象ファイル: `src/lib/withdrawnUser.ts`（新規）、`src/lib/notificationText.ts`、`src/lib/availability/scheduleMembers.ts`、`src/app/(main)/home/adapter.ts`、`FeedbackDeletionCard.tsx`、`NotificationRow` のテストと Story、`scheduleMembers.test.ts`
 
 ### Step 1-2. 要件定義書の呼び方
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `requirements-notifications.md`（`notifications.display.actor-deleted`）、`requirements-feedback.md`・`requirements-scenarios-review.md`（`feedback.detail.withdrawn-user`・`scenarios.review.list.withdrawn-user` は Batch 2 でテストを結ぶときに active にする）
 
 ### Review Checkpoint: Batch 1
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過。区切りでまとめる（区切り: Batch 3）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過。区切りでまとめる（区切り: Batch 3）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 2: シナリオとフィードバックの表示
 
 ### Step 2-1. レビュー・プレイ動画・シナリオの詳細のセッション
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.withdrawal.done.name`（review）、`scenarios.review.list.withdrawn-user`
 - 対象ファイル: `src/app/(main)/scenarios/[id]/` の `adapter.ts`・`interface.ts`・`SessionRow.tsx`・`VideoRow.tsx`、`src/components/blocks/ReviewCard/` とテスト
@@ -127,7 +128,7 @@
 
 ### Step 2-2. フィードバック
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.withdrawal.done.name`（feedback）、`feedback.detail.withdrawn-user`
 - 対象ファイル: `src/app/(main)/feedback/` の `adapter.ts`・`interface.ts`・`FeedbackCard.tsx`・`FeedbackDetailHeader.tsx`・`CommentSection.tsx` とテスト
@@ -135,25 +136,25 @@
 
 ### Review Checkpoint: Batch 2
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過。区切りでまとめる（区切り: Batch 3）
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過。区切りでまとめる（区切り: Batch 3）
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 
 ## Batch 3: セッションの表示
 
 ### Step 3-1. 終わったセッションの詳細と履歴
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: `settings.withdrawal.done.name`（session）
 - 対象ファイル: `sessions/history/[id]/` の `viewModel.ts`・`interface.ts`・`EndedSessionHeader.tsx`・`CompanionsSection.tsx`、`sessions/adapter.ts`、`users/[id]/adapter.ts` とテスト（#35 のあとに見直す）
 
 ### Step 3-2. セッションの詳細と募集の詳細
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（3-1 と同じ約束を、中止したセッションの詳細でも守る）
 - 対象ファイル: `sessions/[id]/` の `adapter.ts`・`viewModel.ts`・`BasicInfoSection.tsx`、`sessions/interface.ts`、`RecruitmentDetailContent.tsx`・`RecruitmentMembers.tsx` とテスト
@@ -161,12 +162,12 @@
 
 ### Review Checkpoint: Batch 3
 
-- [ ] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
-- [ ] `pnpm check` 通過
-- [ ] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過
-- [ ] `/review-diff` 実行
-- [ ] 指摘修正
-- [ ] レビュー通過後にコミット作成
+- [x] この Batch の criteria の受け入れテストがすべて通る（isolated は PR の CI で確かめる）
+- [x] `pnpm check` 通過
+- [x] `pnpm typecheck`・`pnpm check:deps`・`pnpm check:unused`・`pnpm check:unused-prod`、変えたところのテスト、（台帳の入力を変えたら）`pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が通過
+- [x] `/review-diff` 実行
+- [x] 指摘修正
+- [x] レビュー通過後にコミット作成
 - [ ] push して PR の CI が通過（区切り）
 
 ## Batch 4: 退会した行の形（DB）
