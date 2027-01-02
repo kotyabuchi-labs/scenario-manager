@@ -10,7 +10,7 @@ name: Visual Diff
 # GitHub の Actions のキャッシュは PR ごとに分かれるので、ほかの PR とは共有しない。
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, vite-hono]
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:

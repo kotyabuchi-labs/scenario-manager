@@ -48,7 +48,8 @@ export const githubPullRequestSchema = z.object({
   pull_request: z.object({
     base: z.object({
       sha: gitShaSchema,
-      ref: z.literal('develop'),
+      // vite-hono は、Vite + Hono への移行の PR を集める大元のブランチ。
+      ref: z.enum(['develop', 'vite-hono']),
       repo: repoPayload,
     }),
     head: z.object({ sha: gitShaSchema }),

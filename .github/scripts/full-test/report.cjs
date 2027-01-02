@@ -1,8 +1,18 @@
-// develop の全件テストの結果を Issue で知らせる（落ちたら1件にまとめ、通ったら閉じる）
+// 全件テストの結果を Issue で知らせる（落ちたらブランチごとに1件にまとめ、通ったら閉じる）
 
-const { isFinished, listFullTestRuns } = require('./runs.cjs');
+const { currentBranch, isFinished, listFullTestRuns } = require('./runs.cjs');
 
-const LABEL = '全件テスト失敗';
+// ラベルを分け、develop の失敗（本番に出せない）と取り違えないようにする。
+const TARGETS = {
+  develop: {
+    label: '全件テスト失敗',
+    untilFixed: '直すまで、このあとのコミットは本番に出せません。',
+  },
+  'vite-hono': {
+    label: '全件テスト失敗（vite-hono）',
+    untilFixed: '直すまで、次の移行の PR を入れないでください。',
+  },
+};
 const MERGE_PATTERN = /^Merge pull request #(\d+) from /;
 
 /** runs は新しい順。知らせるのは最新の結果だけで、古い run の流し直しでは動かさない。 */
@@ -34,9 +44,16 @@ const listMergedPulls = async ({ github, context, base, head }) => {
 };
 
 /** PR の題名は GitHub が番号から表示する。題名の文字列は載せない（@ での通知などを避ける）。 */
-const describeFailure = ({ latest, lastSuccess, pulls, serverUrl, repo }) => {
+const describeFailure = ({
+  branch,
+  latest,
+  lastSuccess,
+  pulls,
+  serverUrl,
+  repo,
+}) => {
   const lines = [
-    `develop の全件テストが落ちました: ${latest.url}`,
+    `${branch} の全件テストが落ちました: ${latest.url}`,
     '',
     `- 落ちたコミット: ${latest.headSha}`,
   ];
@@ -51,18 +68,18 @@ const describeFailure = ({ latest, lastSuccess, pulls, serverUrl, repo }) => {
     lines.push('', 'その間に入った PR:', ...pulls.map((n) => `- #${n}`));
   lines.push(
     '',
-    '直すまで、このあとのコミットは本番に出せません。揺れと判断したときは、run の「Re-run all jobs」で流し直してください。通るとこの Issue は自動で閉じます。',
+    `${TARGETS[branch].untilFixed}揺れと判断したときは、run の「Re-run all jobs」で流し直してください。通るとこの Issue は自動で閉じます。`,
   );
   return lines.join('\n');
 };
 
-const ensureLabel = async ({ github, context }) => {
+const ensureLabel = async ({ github, context, branch }) => {
   try {
     await github.rest.issues.createLabel({
       ...context.repo,
-      name: LABEL,
+      name: TARGETS[branch].label,
       color: 'b60205',
-      description: 'develop の全件テストが落ちている（自動で付け外しする）',
+      description: `${branch} の全件テストが落ちている（自動で付け外しする）`,
     });
   } catch (error) {
     // 422 は既にあるとき
@@ -73,13 +90,15 @@ const ensureLabel = async ({ github, context }) => {
 /** 全件の run の中の最後の job から呼ぶ。自分の run はまだ終わっていないので、最終ゲートの結果を成否として使う。 */
 const report = async ({ github, context, core, conclusion }) => {
   const { runId } = context;
+  const branch = currentBranch(context);
+  const { label } = TARGETS[branch];
   const runs = (await listFullTestRuns({ github, context })).map((run) =>
     run.id === runId ? { ...run, status: 'completed', conclusion } : run,
   );
   const { data: issues } = await github.rest.issues.listForRepo({
     ...context.repo,
     state: 'open',
-    labels: LABEL,
+    labels: label,
   });
   const openIssue = issues[0];
   const { action, latest, lastSuccess } = decideReport({
@@ -114,6 +133,7 @@ const report = async ({ github, context, core, conclusion }) => {
           head: latest.headSha,
         });
   const body = describeFailure({
+    branch,
     latest,
     lastSuccess,
     pulls,
@@ -128,11 +148,11 @@ const report = async ({ github, context, core, conclusion }) => {
     });
     return;
   }
-  await ensureLabel({ github, context });
+  await ensureLabel({ github, context, branch });
   await github.rest.issues.create({
     ...context.repo,
-    title: 'develop の全件テストが落ちている',
-    labels: [LABEL],
+    title: `${branch} の全件テストが落ちている`,
+    labels: [label],
     body,
   });
 };

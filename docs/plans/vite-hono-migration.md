@@ -10,15 +10,18 @@
 - データの取得と保存: TanStack Query から、`hono/client` で API を呼ぶ
 - API: Worker の上の Hono。ログインの確認・回数の制限・入力の検査をして JSON を返す。今の `viewModel.ts`・`adapter.ts` を使い、DB には本人のログイン情報（RLS）でつなぐ
 
-ユーザーの言葉（2027-01-02）: 「機能はそのままに」「テスト対象の抽出が出来るかとかの、今の仕組みが動くかどうかも随時確認必要かもね。Playwrightのコードがどう変わるかも」
+ユーザーの言葉（2027-01-02）: 「vite + hono構成用の大元ブランチを用意して、そこに入るようにして。で、そこに入れる時もci動くようにして」「前後でキャプチャ撮ってピクセル差分見た方がいいかもね」「機能はそのままに」「テスト対象の抽出が出来るかとかの、今の仕組みが動くかどうかも随時確認必要かもね。Playwrightのコードがどう変わるかも」
 
 ## 決定事項
 
 | 項目 | 方針 | 理由 |
 |------|------|------|
-| 進め方 | 画面のまとまりごとに移し、新旧を1つの Worker に並べる。1つの Batch を1つの PR にする | 全部を一度に替えると、崩れたときに原因を絞れない |
-| v0.5.0 との関係 | Batch 1（検査の道具だけ）は先に develop に入れてよい。Batch 2 からは、v0.5.0 が本番に出てから develop に入れる。それまでは PR のまま develop に合わせておく | v0.5.0 はログインと DB の変更を含む。不具合が出たときに、移行が原因かを分けられるようにする |
-| 並行する新機能 | まだ移していない画面は今までどおり Next.js で作る。移した画面は新しい構成で作る。移している最中の画面には、同時に別の PR を出さない（始める前に開いている PR を確かめる） | 同じ画面を2つの PR が触ると、片方の変更を落としやすい |
+| 進め方 | 画面のまとまりごとに移す。移し終えるまでは、大元のブランチの中で Next.js の画面と並べて動かす。1つの Batch を1つの PR にする | 全部を一度に替えると、崩れたときに原因を絞れない |
+| 大元のブランチ | `vite-hono` を develop から切り、移行の PR は全部ここに入れる。Batch 13 まで終えて全部の画面を見比べてから、まとめて1回で develop に入れる。入れる前にユーザーに確かめる | ユーザーの決定。移している途中の構成を、ふだんの開発と本番に出さない |
+| 大元の CI | develop への PR と同じ検査を流す。`vite-hono` に入るたびに全件も流し、落ちたら専用の Issue に出す | PR では、変更に関係しないと判断したテストを流さないため |
+| develop の取り込み | develop に新しい変更があれば、次の Batch を始める前に取り込む PR を `vite-hono` に入れる。移し終えた画面を develop の側が変えていたら、その変更を新しい画面に書き写し、取り込みの PR の本文に対応を書く | ためるほど、衝突と書き写し漏れが増える |
+| v0.5.0 との関係 | v0.5.0 を先に本番へ出す。大元のブランチに入れるのは待たない。v0.5.0 の途中の直しは develop から取り込む | v0.5.0 はログインと DB の変更を含む。不具合が出たときに、移行が原因かを分けられるようにする |
+| 並行する新機能 | 今までどおり develop に Next.js で作る。画面を移す前に、その画面を変える開いている PR が無いかを確かめ、あれば入るのを待つか、ほかの画面を先に移す | 移した画面への変更は書き写しになり、漏れやすい |
 | 画面のファイル | 移した画面は、今と同じ場所に `page.spa.tsx`・`layout.spa.tsx`・`loading.spa.tsx`・`error.spa.tsx` として置き、同じ変更で Next.js の `page.tsx` などを消す。Batch 13 で `.spa` を外す。画面の URL との対応は `src/spa/router.tsx` に書く | Next.js はこの名前を画面として扱わない。台帳の抽出器が今と同じ ID（`page:…/page.tsx`）を付けられるので、契約とテストの結び付きが切れない |
 | API のファイル | `src/server/` に Hono の登録を置く。保存の処理は今の `actions.ts` の関数のまま使い、`'use server'` と `revalidatePath` を外す。読み取りは `viewModel.ts` を呼ぶ。今の Route Handler は、標準の `Request`・`Response` だけを使う形に直して Hono に載せる | 業務の処理を書き直さない。台帳の `action:` の ID も変わらない |
 | 画面からの呼び出し | `hono/client` で、URL を文字列で書いた形だけを使う。API を呼ぶだけの関数を間に挟まない | 型が画面まで届き、抽出器が URL から API の処理をたどれる |
@@ -26,19 +29,19 @@
 | 書き漏れを防ぐ | 失敗の扱い・ログインの確認・保存のあとの取り直しは、共通の形に入れて、書かなくても効くか、書かないと型か lint で止まるようにする。画面を移す前に Batch 2 で形を決め、後の Batch は使うだけにする（Step 2-2） | ユーザーの言葉（2027-01-02）:「共通的な書き方・繰り返し同じ形を書く場合は共通ラッパーや汎用化、リンターなどを活用してエラーハンドリングなど必要な記述漏れがないようにして。」。前からの「内部で共通関数を呼ぶだけのラッパーは無駄だからいらない」とは両立する。必要な処理を受け持つものだけを共通にし、呼び出しを渡すだけの関数は作らない |
 | 画面の移動の書き方 | Batch 13 までは、移した画面も `next/link`・`next/navigation` の import を残し、Vite のビルドで TanStack Router の部品に差し替える。`@tanstack/react-router` を import してよいのは `src/spa/` だけにし、lint で止める。Batch 13 で全部をまとめて書き換え、差し替えを消す | 共通の部品は新旧の両方が使う。画面だけ先に書き換えると、台帳の抽出器・テスト・Story が2通りの `Link` を扱うことになる。抽出器は知らない `Link` の操作を黙って落とすので、混ざらないようにする |
 | `next/*` を戻さない | dependency-cruiser に、`src/server/` から `next/*`・`@opennextjs/*` への import を止める規則を足す。画面の側は、`next/link`・`next/navigation`・`next/image` だけを Batch 13 まで許す。理由はエラーの文に書く | 文書で縛ると漏れる |
-| 移した URL の配信 | 静的ファイルの `_redirects` の 200（書き換え）で、移したパスを画面の HTML に向ける。`wrangler.jsonc` の `run_worker_first` からは外す。知らないパスは今と同じ静的な 404 | 移した画面も知らない URL も Worker を動かさない。`wrangler dev` で、移したパス・動的なパス・知らないパス・API の4通りを確かめた |
-| Worker の入口 | `src/server/worker.ts`。回数の制限をかけてから、`/api/*` の移した分は Hono へ、残りは OpenNext へ渡す | 制限を1か所にし、Next.js を外すときは「残り」を消すだけにする |
-| 手元と E2E での動かし方 | Batch 13 までは Next.js のサーバーが窓口のまま。移したパスは `rewrites` で Vite の成果物に、移した API は1つの受け口から Hono に渡す | E2E の起動・ログインの準備・順番待ちの仕組みを、途中で作り替えない |
-| 戻し方 | 本番で移した画面が壊れたら、`wrangler rollback` で1つ前の版に戻し、その PR を打ち消す PR を出す。移行の PR（Batch 14 を除く）には DB の変更を入れない。1回のリリースに入れる画面のまとまりは、一度に確かめられる数にする | DB が変わらなければ、画面だけを戻せる。切り戻し用の旧画面は残さない |
+| 途中の動かし方 | Batch 13 までは、手元も E2E も Next.js のサーバーが窓口。移したパスは `next.config.ts` の `rewrites` で Vite の成果物に、移した API は1つの受け口から Hono に渡す | 途中の構成は本番に出さないので、OpenNext の Worker と静的な配信を並べる仕組みは作らない。E2E の起動・ログインの準備・順番待ちの仕組みも途中で変えない |
+| 本番の配り方（Batch 13 で入れる） | 静的ファイルの `_redirects` の 200（書き換え）で、画面のパスを HTML に向ける。Worker が受けるのは `/api/*` など決まったパスだけにする。知らないパスは今と同じ静的な 404。Worker の入口は `src/server/worker.ts` で、回数の制限をかけてから Hono に渡す | 画面も知らない URL も Worker を動かさない。`wrangler dev` で、画面のパス・動的なパス・知らないパス・API の4通りが動くことは確かめてある |
+| 見た目の確認 | 画面を移す PR ごとに、動いているアプリの移す前と後を撮り、ピクセルで比べる（下の「移す前と後のピクセルの比較」） | Storybook の見比べ（Visual Diff）は部品を直接描くので、外枠・画面の移動・フォントと CSS の順番・データの読み込みの違いが出ない |
+| 戻し方 | 本番で壊れたら、`wrangler rollback` で移行前の版に戻す。移行の PR（Batch 14 を除く）には DB の変更を入れず、移行を出すリリースにはほかの機能を混ぜない | 全部の画面が一度に替わるので、戻すのも一度でできるようにしておく。DB が変わらなければ画面だけを戻せる。切り戻し用の旧画面は残さない |
 | 検索エンジン | 画面の題名と説明は今と同じ内容をブラウザーで入れる。サーバーで描く画面は作らない | 下の「ユーザーが決めたこと」 |
 
 ## ユーザーが決めたこと（2027-01-02）
 
-次の3つを示し、「3つともそれで進めて」と返事をもらった。develop に入れる前には、PR ごとに確かめる。
-
-1. v0.5.0 を先に本番へ出し、そのあとで移行（Batch 2 から）を develop に入れる
+1. v0.5.0 を先に本番へ出す
 2. 検索からの集客のための作り込み（サーバーで描く画面）はしない
 3. PR ごとにブランチを分ける
+4. 移行の PR は大元のブランチに集め、そこへの PR でも CI を動かす。CI が通った PR は、そのまま大元に入れてよい（「通ったら入れていい」）。develop と本番に出すのは、そのときに確かめる
+5. 移す前と後の画面を撮り、ピクセルの差で確かめる
 
 ## 今の仕組みが移した画面でも働くか（2027-01-02 に試した結果）
 
@@ -55,7 +58,7 @@
 | Visual Diff・Storybook | Story のファイルと import | Story は部品を直接描くので働く。`next/*` の代わりは Storybook の別名が入れている | Batch 3 で TanStack Router の代わりを足す |
 | lint（Biome のプラグイン） | `src/**` | そのまま働く | なし |
 | 依存の向き・未使用の検査 | `src` 全体、Next.js の入口 | `src/spa/`・`src/server/` を全部「未使用」と数える。`next/*` を止める規則は無い | Batch 2 |
-| CI の起動条件 | develop への PR すべて | パスで絞っていないので、そのまま働く | なし |
+| CI の起動条件 | develop への PR すべて | 大元のブランチへの PR では何も動かない | Batch 1（Step 1-4） |
 
 ### 黙って抜けないための決まり
 
@@ -121,11 +124,23 @@ await expect(option).toBeVisible();
 - 依存の追加: `hono`・`@tanstack/react-router`・`@vitejs/plugin-react`（Vite は入っている）
 - CI の区切り: すべての Batch が区切り（1 Batch = 1 PR）
 
+## 移す前と後のピクセルの比較
+
+1つのスクリプト（`scripts/spa-parity/`）を全部の画面の Batch で使う。画面を最初に移す前（Batch 2）に入れる。移す前の版と後の版を、それぞれ本番と同じビルドで起動して撮る。
+
+- そろえる条件: 同じ手元のデータとログイン、止めた時計、止めたアニメーション、読み込み終えたフォントと画像。幅は PC とスマホ
+- 撮る状態: 一覧・詳細・空・読み込み中・失敗（読み込み中と失敗は、データの応答を止めるか失敗にして作る）
+- 先に、移す前の版どうしを2回撮って比べ、差が0になるまで条件をそろえる。0にならない場所は、場所と理由を記録する
+- 小さくわざと壊した版（余白を1px ずらすなど）を撮り、差として出ることを確かめる
+- 目標は差0ピクセル。残った差は、直すか、理由を PR の本文に書く。差の画像は手元のデータで撮ったものだけを使う
+- 比べる処理と撮影の準備は、Visual Diff（`scripts/e2e/pr-artifacts/visual-diff/`）と Playwright の今の仕組みから使えるものを使う
+- 比べる相手の Next.js の画面が無くなったら役目を終えるので、develop に入れる PR で消す
+
 ## 画面を1つ移すときの「終わり」
 
 - [ ] Next.js の `page.tsx`・`layout.tsx`・`loading.tsx`・`error.tsx` と、その画面だけが使っていた Next.js 用のコードが消えている
 - [ ] 表示・操作・権限の差・空の状態・失敗・ログイン切れ・応答が届かないときが、移す前と同じ（既存の E2E・Storybook・部品のテストの確かめている内容を変えずに通る）
-- [ ] PC とスマホの、移す前と後の画像を並べたものをユーザーに見せた（一覧・詳細・空・読み込み中・失敗）
+- [ ] PC とスマホの、移す前と後のピクセルの比較が差0（残った差は理由を書いた）。並べた画像をユーザーに見せた（一覧・詳細・空・読み込み中・失敗）
 - [ ] 上の「黙って抜けないための決まり」の件数の比較と、わざと壊した確認が PR の本文にある
 - [ ] 共有 seed の E2E（PR の CI では流れない）のうち、その画面の spec を流した
 - [ ] `revalidatePath` の指定の対応表が PR の本文にある
@@ -161,6 +176,14 @@ await expect(option).toBeVisible();
 - 対象ファイル: `scripts/e2e/movedScreens.ts`・`scripts/e2e/staticGate.ts`
 - 変更内容: 上の「黙って抜けないための決まり」の1つ目
 
+### Step 1-4. 大元のブランチへの PR でも CI を動かす
+
+- [x] 完了
+
+- 満たす criteria: なし（準備）
+- 対象ファイル: `.github/workflows/`（`test.yml`・`pr-visual-diff.yml`・`duplicates.yml`・`full-test-kick.yml`）・`.github/scripts/full-test/`・`scripts/e2e/githubEventSchema.ts`・`scripts/pre-push-check.mjs`
+- 変更内容: `vite-hono` への PR で develop と同じ検査を流す。`vite-hono` に入るたびに全件を流し、落ちたら develop とは別の Issue に出す。develop の全件と、本番に出す前の証拠の照合（`release-gate.yml`）は変えない
+
 ### 試した結果
 
 本物の Hono（5.0.8）で、シナリオの一覧と詳細をこの計画の形に仮に移した作業ツリーで確かめた（仮の移行はコミットしない）。
@@ -175,20 +198,20 @@ await expect(option).toBeVisible();
 ### Review Checkpoint: Batch 1
 
 - [ ] 道具のテストが通過
-- [ ] `pnpm e2e:ledger:check --base $(git merge-base origin/develop HEAD)` が、今の台帳を変えずに通過
+- [ ] `pnpm e2e:ledger:check --base $(git merge-base origin/vite-hono HEAD)` が、今の台帳を変えずに通過
 - [ ] サンプルの形で、操作の件数が移す前と同じになり、わざと壊すと落ちる
 - [ ] `/review-diff` 実行・指摘修正・コミット・push（区切り）
 
 ## Batch 2: 土台と、サービス紹介・利用規約・プライバシーポリシー
 
-書き込みの無い3画面で、配り方・外枠・ログインの状態・CI を通す。
+書き込みの無い3画面で、画面の出し方・外枠・ログインの状態・CI を通す。
 
-### Step 2-1. Hono の API と Worker の入口
+### Step 2-1. Hono の API
 
 - [ ] 完了
 
 - 満たす criteria: なし（準備）
-- 変更内容: `src/server/`（入口、回数の制限、ログインの Cookie の読み書き、`/api/me`、応答を使い回させないヘッダー）。`createDbClient` などを、Hono と Next.js のどちらから呼んでも動くようにする。Cloudflare の bindings（R2・Bot・回数の制限）の受け取りを1か所にする
+- 変更内容: `src/server/`（API の登録、ログインの Cookie の読み書き、`/api/viewer`、応答を使い回させないヘッダー）と、Next.js から Hono へ渡す受け口。`createDbClient` などを、Hono と Next.js のどちらから呼んでも動くようにする。Cloudflare の bindings（R2・Bot・回数の制限）の受け取りを1か所にする
 
 ### Step 2-2. 書き漏れを防ぐ共通の形
 
@@ -217,14 +240,21 @@ await expect(option).toBeVisible();
 - 満たす criteria: なし（準備）
 - 変更内容: `vite.config.ts`・`src/spa/`（外枠、ログインの状態、「見つからない」画面、失敗の画面、配色の先読み、フォントと CSS）。まだ移していない画面への移動は、ページ全体の読み込みにする
 
-### Step 2-4. 配り方・開発・CI
+### Step 2-4. 開発・CI
 
 - [ ] 完了
 
 - 満たす criteria: なし（準備）
-- 変更内容: `_redirects`・`wrangler.jsonc`・`next.config.ts` の `rewrites`・E2E のビルド（`verificationAppBuild.ts`）・デプロイの後の確認・`workerRoutes.test.ts`（画面と API の登録の一覧を正本にする）・knip・`e2e/ledger/impact-rules.json`（`vite.config.ts`・`src/spa/` の共通のファイルをテスト環境の規則に入れる）・lint（`next/*` を戻さない、`@tanstack/react-router` を `src/spa/` の外で使わない、`src/spa/` に操作のある部品を直接書かない）
+- 変更内容: `next.config.ts` の `rewrites`・E2E のビルド（`verificationAppBuild.ts`）・`workerRoutes.test.ts`（画面と API の登録の一覧を正本にする）・knip・`e2e/ledger/impact-rules.json`（`vite.config.ts`・`src/spa/` の共通のファイルをテスト環境の規則に入れる）・lint（`next/*` を戻さない、`@tanstack/react-router` を `src/spa/` の外で使わない、`src/spa/` に操作のある部品を直接書かない）
 
-### Step 2-5. 3画面を移す
+### Step 2-5. 移す前と後のピクセルの比較
+
+- [ ] 完了
+
+- 満たす criteria: なし（準備）
+- 変更内容: 上の「移す前と後のピクセルの比較」のスクリプト。移す前の版どうしの差と、わざと壊した版が差として出ることを確かめ、結果を PR の本文に書く
+
+### Step 2-6. 3画面を移す
 
 - [ ] 完了
 
@@ -250,8 +280,10 @@ await expect(option).toBeVisible();
 | 10 | セッションの作成・申請の確認・日程 | 候補の検索（今は Server Action の読み取り）を API の読み取りにする |
 | 11 | 利用者・プロフィール・アプリ設定・チャンネル構成 | プッシュ通知の登録（`sw.js` は今のまま）、ログイン方法の連携、退会 |
 | 12 | ログインの受け口・ログアウト・アイコンと画像の配信・`robots.txt`・マニフェスト | Discord と Google のログインの戻り先の URL を変えない。Cookie の更新。安全のためのヘッダー |
-| 13 | Next.js と OpenNext を外す | 共通の部品の `next/*` を書き換え、差し替えを消す。Storybook を `react-vite` に、E2E のサーバーを Vite と Worker に替える。`.spa` を外す。下のナビとクイック操作の重複もここでまとめる |
-| 14 | DB の読み書きを API だけに限る | マイグレーションを含む。API と Bot が出たあとに適用する順番を守る |
+| 13 | Next.js と OpenNext を外す | 本番の配り方（`_redirects`・`wrangler.jsonc`・`src/server/worker.ts`・デプロイの後の確認）を入れる。共通の部品の `next/*` を書き換え、差し替えを消す。Storybook を `react-vite` に、E2E のサーバーを Vite と Worker に替える。`.spa` を外す。下のナビとクイック操作の重複もここでまとめる |
+| 14 | DB の読み書きを API だけに限る | マイグレーションを含むので、移行が本番に出たあとに、develop への別の PR で出す |
+
+Batch 13 のあと、`vite-hono` を develop に入れる PR で、大元のブランチのための指定（`test.yml`・`pr-visual-diff.yml`・`duplicates.yml`・`full-test-kick.yml`・`full-test/`・`githubEventSchema.ts`・`pre-push-check.mjs`・`coding-standards.md` の `vite-hono`）と、ピクセルの比較のスクリプト・この計画書を消す。
 
 Server Action の読み取り7件（利用者・招待の候補・シナリオの検索、回数の確認、チャンネルの削除中の確認、ユーザー ID の空き、共有テンプレートの確認）は、使う画面の Batch で API の読み取り（GET）に替える。
 
@@ -281,7 +313,7 @@ Server Action の読み取り7件（利用者・招待の候補・シナリオ�
 
 - 手元: `pnpm check`・`pnpm typecheck`・変えたところのテスト
 - 手元に残す検査: その画面の共有 seed の E2E
-- 全体: PR の CI と、develop の6時間ごとの全件
+- 全体: PR の CI と、`vite-hono` に入るたびの全件
 
 ### 手動テスト
 

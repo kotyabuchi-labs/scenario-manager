@@ -127,6 +127,14 @@ develop のルールセットはマージキューを必須にしている（Mer
 4. 台帳の移行記録（`migrations.json` の `base`）は PR の分岐点（`git merge-base origin/develop HEAD`。hotfix は `origin/main`）で書く。develop を取り込んだら書き直す（`docs/testing/e2e-ledger-howto.md`）
 5. 対応した Issue は、develop に入った時点で閉じる（PR の本文の `Closes #…` もこのとき効く）。本番に出るのは次のリリース
 
+### Vite + Hono への移行の PR（vite-hono）
+移行（`docs/plans/vite-hono-migration.md`）の PR は、develop ではなく大元のブランチ `vite-hono` に集める。全部の画面を移し終えたら、まとめて develop に入れる。移行に関係しない変更は、今までどおり develop に出す。
+
+- `origin/vite-hono` から切り、`vite-hono` に PR を出す。CI は develop への PR と同じものが流れ、入るたびに全件も流れる（落ちたら Issue「全件テスト失敗（vite-hono）」に出る）
+- マージキューは無い。PR の CI（E2E verification gate）が通ったことを確かめてから Merge commit で入れる
+- PR の分岐点は `git merge-base origin/vite-hono HEAD`。ほかの規約の `origin/develop` は `origin/vite-hono` と読み替える
+- 移行の PR を始める前に、develop に新しい変更があれば `vite-hono` に取り込む PR を先に入れる（rebase・force-push はしない）
+
 lefthook の pre-push（`scripts/pre-push-check.mjs`）は、`src`・`e2e`・`scripts/e2e`・`supabase` を変えたブランチで、CI の E2E plan と同じ台帳の静的検査（`pnpm e2e:ledger:check --base <分岐点>`、1〜2分）を流し、台帳の更新忘れなどを push の前に止める（承認値の食い違いだけのときは警告にとどめる）。
 
 ### develop に入ったらリリース Issue に書き足す

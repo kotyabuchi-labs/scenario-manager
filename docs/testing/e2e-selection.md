@@ -36,7 +36,7 @@ pnpm e2e:verify:changed --base HEAD --all
 
 ### PRのCI
 
-PRのCI（baseはdevelop）だけは、判断できない変更を全件へ広げず、6時間ごとの全件に回す（選択の `mode` は `direct`）。手元の `quality:changed`・`e2e:verify:changed` は、上の手順のまま。
+PRのCI（baseはdevelopか`vite-hono`）だけは、判断できない変更を全件へ広げず、後の全件（developは6時間ごと、`vite-hono`は入るたび）に回す（選択の `mode` は `direct`）。手元の `quality:changed`・`e2e:verify:changed` は、上の手順のまま。
 
 - 流すのは、依存の追跡・機能の対応表・テストのファイルから選んだケースと固定smoke。appの登録（共有 seed E2E）は流さない。
 - 広げなかった理由は `coverageGaps` に残り、`coverageStatus` は `insufficient` になる。appのケースに関係するときは `APP_DEFERRED` が付く。
