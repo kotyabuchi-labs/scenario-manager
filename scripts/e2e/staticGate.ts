@@ -289,16 +289,17 @@ export const checkStaticState = async ({
     throw issues.length ? new StaticCoreIssuesError(issues, error) : error;
   }
 
-  const baseSurface = readSurfaceStateAtRevision(root, revisions.base);
-  if (!isNil(baseSurface))
-    issues.push(
-      ...checkMovedScreens({
-        inventory: state.inventory,
-        isInBase: (file) =>
-          !isNil(readRevisionFile(root, revisions.base, file)),
-        basePending: { core: baseline, surface: baseSurface.pending },
-      }),
-    );
+  issues.push(
+    ...checkMovedScreens({
+      inventory: state.inventory,
+      isInBase: (file) => !isNil(readRevisionFile(root, revisions.base, file)),
+      basePending: [
+        ...baseline.items,
+        ...(readSurfaceStateAtRevision(root, revisions.base)?.pending.items ??
+          []),
+      ],
+    }),
+  );
 
   const previousMigrations = isNil(baseMigrationText)
     ? { schemaVersion: 1 as const, entries: [] }

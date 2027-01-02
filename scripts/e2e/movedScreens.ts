@@ -3,9 +3,9 @@ import { isNil } from 'ramda';
 import { routeFileName } from './extractors/routes';
 
 import type { LedgerIssue } from '../../e2e/ledger/schema';
-import type { PendingBaseline } from './baseline';
+import type { PendingItem } from './baseline';
 import type { Inventory } from './inventorySchema';
-import type { SurfacePending } from './surfaceMigrationSchema';
+import type { SurfacePendingItem } from './surfaceMigrationSchema';
 
 // API の入口は、移すときに URL で呼ぶ ID へ変わる。新しい入口は契約が要るので、増えた側で止まる。
 const RENAMED_TARGET = /^(?:api|route):/u;
@@ -21,7 +21,7 @@ export const checkMovedScreens = ({
 }: {
   inventory: Inventory;
   isInBase: (file: string) => boolean;
-  basePending: { core: PendingBaseline; surface: SurfacePending };
+  basePending: readonly (PendingItem | SurfacePendingItem)[];
 }): LedgerIssue[] => {
   const moved = inventory.nodes.some(
     ({ source: { file } }) =>
@@ -32,13 +32,12 @@ export const checkMovedScreens = ({
     ...inventory.nodes.map(({ id }) => id),
     ...inventory.surfaceAnalysis.bindings.map(({ id }) => id),
   ]);
-  const targets = [...basePending.core.items, ...basePending.surface.items].map(
-    (item) =>
-      item.category === 'deficiency'
-        ? item.deficiency.target
-        : item.category === 'unresolved-binding'
-          ? item.surfaceId
-          : undefined,
+  const targets = basePending.map((item) =>
+    item.category === 'deficiency'
+      ? item.deficiency.target
+      : item.category === 'unresolved-binding'
+        ? item.surfaceId
+        : undefined,
   );
   return [...new Set(targets)].flatMap((target) =>
     isNil(target) || current.has(target) || RENAMED_TARGET.test(target)
