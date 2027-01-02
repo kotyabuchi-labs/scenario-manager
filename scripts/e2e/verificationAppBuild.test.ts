@@ -82,7 +82,10 @@ describe('検証用Nextビルドの所有者', () => {
     const screens = join(root, 'public', `spa-${owner.buildId}`);
     const other = join(root, 'public', 'spa');
     mkdirSync(other, { recursive: true });
-    vi.mocked(runLocalCommand).mockImplementation(async (_command, [cli]) => {
+    mkdirSync(dirname(options.log), { recursive: true });
+    vi.mocked(runLocalCommand).mockImplementation(async (_, [cli], { log }) => {
+      // 本物と同じく、もうあるログには書けない
+      await fs.writeFile(log ?? '', '', { flag: 'wx' });
       if (cli === viteCLI) mkdirSync(screens, { recursive: true });
       else expect(existsSync(screens)).toBe(true);
       return '';
