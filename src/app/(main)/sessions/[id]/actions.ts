@@ -84,6 +84,7 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
 import type { SessionRecapValues } from '../history/[id]/schema';
+import type { ChannelProgress } from '../interface';
 import type {
   AddParticipantValues,
   CancelApplicationValues,
@@ -761,17 +762,21 @@ export const requestChannelDeletionAction = async (
 };
 
 /**
- * チャンネルを削除している途中か。主催者でなくなっていたら false を返し、画面に取り直させる
+ * チャンネルの作成・削除が、いまどこまで進んでいるか。
+ * 主催者でなくなっていたら none を返し、画面に取り直させる
  */
-export const isDeletingChannelsAction = async (
+export const getChannelProgressAction = async (
   sessionId: string,
-): Promise<Result<boolean>> => {
+): Promise<Result<ChannelProgress>> => {
   if (!isValidUlid(sessionId)) {
     return err(new Error(INVALID_SESSION_ID_MESSAGE));
   }
   const template = await getSessionChannelTemplate(sessionId);
   if (!template.success) return err(template.error);
-  return ok(template.data?.created?.isDeleting ?? false);
+  if (isNil(template.data)) return ok('none');
+  const { created, isCreating } = template.data;
+  if (!isNil(created)) return ok(created.isDeleting ? 'deleting' : 'created');
+  return ok(isCreating ? 'creating' : 'none');
 };
 
 /**

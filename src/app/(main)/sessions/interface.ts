@@ -311,7 +311,12 @@ type CreatedSessionChannels = {
   isDeleting: boolean;
   /** 直前の削除が、途中で止まったか */
   isDeletionFailed: boolean;
+  /** 最初のテキストチャンネルを Discord で開く URL。テキストチャンネルが無ければ null */
+  channelUrl: string | null;
 };
+
+/** チャンネルの作成・削除が、いまどこまで進んでいるか */
+type ChannelProgress = 'none' | 'creating' | 'created' | 'deleting';
 
 /** セッションに選ばれているチャンネル構成 */
 type SessionChannelTemplate = {
@@ -322,6 +327,8 @@ type SessionChannelTemplate = {
   ownerName: string | null;
   /** Discord を連携していない、確定した参加者 */
   unlinkedUserIds: string[];
+  /** チャンネルを作っている途中か */
+  isCreating: boolean;
   /** 作成済みのチャンネル。まだ作っていなければ null */
   created: CreatedSessionChannels | null;
 };
@@ -336,6 +343,7 @@ type SessionChannelTemplateView =
       status: 'created';
       unlinkedParticipants: UnlinkedParticipant[];
     } & CreatedSessionChannels)
+  | { status: 'creating'; unlinkedParticipants: UnlinkedParticipant[] }
   | {
       status: 'selectable';
       templateId: string;
@@ -358,6 +366,7 @@ export type {
   SessionDetail,
   SessionDetailView,
   CreatedSessionChannels,
+  ChannelProgress,
   SessionChannelTemplate,
   SessionChannelTemplateView,
   UnlinkedParticipant,

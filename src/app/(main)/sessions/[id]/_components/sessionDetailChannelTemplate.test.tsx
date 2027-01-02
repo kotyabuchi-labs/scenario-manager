@@ -71,6 +71,7 @@ const STANDARD: SessionChannelTemplate = {
   name: '標準',
   ownerName: null,
   unlinkedUserIds: [],
+  isCreating: false,
   created: null,
 };
 const CREATED = {
@@ -78,6 +79,8 @@ const CREATED = {
   channelCount: 7,
   isDeleting: false,
   isDeletionFailed: false,
+  channelUrl:
+    'https://discord.com/channels/900000000000000001/900000000000000002',
 };
 const OWN = {
   templateId: '01J00000000000000000000001',

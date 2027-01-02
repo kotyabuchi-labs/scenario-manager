@@ -5318,6 +5318,26 @@
           "deltaId": "99760bd97e169a63fa0993b613cc7c37bd59678207722cfbae7edbf924cd95d3",
           "reason": "アプリからの作成では頼んだ画面が先に閉じられるので、返事を待つ相手が切れても作り終えることと、打ち切られた分が片付くことを期待に足した。元の約束は変えていない",
           "reference": ".claude/requirements/requirements-sessions-channel-create.md"
+        },
+        {
+          "deltaId": "7899776acd2b3411ba2833541b89a6fac53d2c7f0e26158f3ba6e850dc28f6f1",
+          "reason": "削除中かを返す Action を、作成と削除の進み具合を返す getChannelProgressAction に置き換えた。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-channel-deletion.json#session-channel-deletion-denied"
+        },
+        {
+          "deltaId": "8c49fd16889cdc72a8928ef9c71b4b885735ca2e2c5b22cc1244afbff0cb25ad",
+          "reason": "削除中かを返す Action を、作成と削除の進み具合を返す getChannelProgressAction に置き換えた。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-channel-deletion.json#session-channel-deletion-request"
+        },
+        {
+          "deltaId": "d838629e8d91a991d6f275c52b0157f6071c5155f2d01e19e7826cc620e2005a",
+          "reason": "削除中かを返す Action を、作成と削除の進み具合を返す getChannelProgressAction に置き換えた。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/contracts/session-channel-deletion.json"
+        },
+        {
+          "deltaId": "b82ce60a5b264d4f3d46742498e12c230ff1fbe6f4c5c4d9552488fed055a788",
+          "reason": "チャンネルを作成中かと、Discord で開くチャンネルも返すようになったので、その約束を期待に足した。元の約束は変えていない",
+          "reference": "supabase/migrations/20270102110000_return_session_channel_progress.sql"
         }
       ]
     }

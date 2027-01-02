@@ -24,7 +24,7 @@ export const loadChannelTemplateView = async (
   // 開いてから主催者でなくなったとき
   if (isNil(selected.data)) return undefined;
 
-  const { templateId, name, ownerName, unlinkedUserIds, created } =
+  const { templateId, name, ownerName, unlinkedUserIds, isCreating, created } =
     selected.data;
   const isEnded = isEndedPhase(sessionPhase);
   // 終わったセッションではチャンネルを使い終えているので、連携を促さない
@@ -40,6 +40,7 @@ export const loadChannelTemplateView = async (
   if (!isNil(created))
     return { status: 'created', ...created, unlinkedParticipants };
   if (isEnded) return undefined;
+  if (isCreating) return { status: 'creating', unlinkedParticipants };
   if (!own.success) return { status: 'unavailable' };
 
   return {

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mockSession } from '../__mocks__/detailMocks';
 import {
-  isDeletingChannelsAction,
+  getChannelProgressAction,
   requestChannelDeletionAction,
 } from '../actions';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
@@ -69,6 +69,8 @@ const CREATED: CreatedSessionChannels = {
   channelCount: 9,
   isDeleting: false,
   isDeletionFailed: false,
+  channelUrl:
+    'https://discord.com/channels/900000000000000001/900000000000000002',
 };
 const DELETING = { ...CREATED, isDeleting: true };
 
@@ -80,6 +82,7 @@ const channels = (created: CreatedSessionChannels | null) =>
       name: 'シンプル',
       ownerName: null,
       unlinkedUserIds: [],
+      isCreating: false,
       created,
     }),
   );
@@ -134,7 +137,9 @@ beforeEach(() => {
   vi.mocked(requestChannelDeletionAction)
     .mockReset()
     .mockResolvedValue(ok(undefined));
-  vi.mocked(isDeletingChannelsAction).mockReset().mockResolvedValue(ok(true));
+  vi.mocked(getChannelProgressAction)
+    .mockReset()
+    .mockResolvedValue(ok('deleting'));
 });
 
 describe('チャンネルの削除を頼む', () => {
@@ -319,7 +324,7 @@ describe('削除の終わり', () => {
     refresh.mockReset();
     const { refresh: receive } = await open(phase);
     await waitFor(() =>
-      expect(isDeletingChannelsAction).toHaveBeenCalledWith(
+      expect(getChannelProgressAction).toHaveBeenCalledWith(
         mockSession.gameSessionId,
       ),
     );
@@ -328,7 +333,7 @@ describe('削除の終わり', () => {
     );
     expect(refresh).not.toHaveBeenCalled();
 
-    vi.mocked(isDeletingChannelsAction).mockResolvedValue(ok(false));
+    vi.mocked(getChannelProgressAction).mockResolvedValue(ok('none'));
     window.dispatchEvent(new Event('visibilitychange'));
     await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
     channels(result);
@@ -402,7 +407,7 @@ describe('削除の終わり', () => {
           warning: 'この操作は取り消せません。',
         },
       ]) {
-        vi.mocked(isDeletingChannelsAction).mockResolvedValue(ok(true));
+        vi.mocked(getChannelProgressAction).mockResolvedValue(ok('deleting'));
         await finish('RECRUITING', {
           ...CREATED,
           channelCount,

@@ -166,7 +166,7 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### Step 3-1. 状態を返す DB の関数
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: なし（準備）
 - 対象ファイル: `supabase/migrations/<最新より後>_return_session_channel_progress.sql`（新規）・`src/db/types.ts`・`scripts/e2e/environmentCatalogExpected.ts`・`sessionChannelTemplate.integration.test.ts`（作成中・20分を過ぎた記録・開くチャンネル）・`contracts/session-channel-template.json`・`migrations.json`
 - 変更内容: `open_channel_id` は最初の `kind = 'text'` の `channel_id`。無ければ NULL にし、ボタンを出さない
@@ -174,15 +174,15 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### Step 3-2. 状態を読む Action と、確かめ直しの部品の統一
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: なし（準備。`sessions.channel-delete.*` のテストが通り続けること）
 - 対象ファイル: `sessions/interface.ts`・`channelTemplateAdapter.ts`・`channelTemplateViewModel.ts`（`status: 'creating'` と `channelUrl`）・`actions.ts`・`ChannelProgressWatcher.tsx`（改名）とテスト・`__mocks__/actions.ts`・`sessionDetailActions.ts`・`sessionDetailIntegration.ts`・`DeletionFlowPreview.tsx`・既存の削除のテスト・台帳
 - `git grep isDeletingChannels` で残りを探す
 
 ### Review Checkpoint: Batch 3
 
-- [ ] Batch 1 と同じ手元の検査。区切りでまとめる（区切り: Batch 4）
-- [ ] `/review-diff` → 指摘修正 → Step ごとにコミット（機械的な付け替えでファイル数が上限に近いため）
+- [x] Batch 1 と同じ手元の検査。区切りでまとめる（区切り: Batch 4）
+- [x] `/review-diff` → 指摘修正 → Step ごとにコミット（機械的な付け替えでファイル数が上限に近いため）
 
 ## Batch 4: 「作成中」の札と「Discordで開く」
 

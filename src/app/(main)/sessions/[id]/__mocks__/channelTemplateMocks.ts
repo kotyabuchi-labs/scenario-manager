@@ -21,6 +21,8 @@ export const mockCreatedTemplate = {
   channelCount: 9,
   isDeleting: false,
   isDeletionFailed: false,
+  channelUrl:
+    'https://discord.com/channels/900000000000000001/900000000000000002',
   unlinkedParticipants: [],
 } satisfies SessionChannelTemplateView;
 

@@ -5,7 +5,7 @@ import { isNil } from 'ramda';
 
 import * as pageStyles from '../../styles';
 import { ManagerOnlyBadge } from '../ManagerOnlyBadge';
-import { ChannelDeletionWatcher } from './ChannelDeletionWatcher';
+import { ChannelProgressWatcher } from './ChannelProgressWatcher';
 import { ChannelStateBadge } from './ChannelStateBadge';
 import { ChannelTemplateCard } from './ChannelTemplateCard';
 import { ChannelTemplatePicker } from './ChannelTemplatePicker';
@@ -109,7 +109,9 @@ export const ChannelTemplateSection = ({
           isDeleted={isDeleted}
         />
       )}
-      {created?.isDeleting && <ChannelDeletionWatcher sessionId={sessionId} />}
+      {created?.isDeleting && (
+        <ChannelProgressWatcher sessionId={sessionId} waitingFor="deleting" />
+      )}
       <DeleteChannelsDialog
         sessionId={sessionId}
         sessionName={sessionName}

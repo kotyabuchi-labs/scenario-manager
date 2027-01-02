@@ -61,11 +61,11 @@ export const requestChannelDeletionAction = fn<
   return ok(undefined);
 });
 
-export const isDeletingChannelsAction = fn<
-  typeof Actions.isDeletingChannelsAction
+export const getChannelProgressAction = fn<
+  typeof Actions.getChannelProgressAction
 >(async () => {
   await waitForMockAction();
-  return ok(true);
+  return ok('deleting');
 });
 
 export const applyToSessionAction = fn<typeof Actions.applyToSessionAction>(
