@@ -7,7 +7,7 @@ export const TERMS_INTRO =
   'この利用規約（以下「本規約」といいます）は、シナプレ管理くん（ウェブサイトおよびDiscord Botを含み、以下「本サービス」といいます）の運営者（以下「運営者」といいます）と利用者との間の、本サービスの利用条件を定めるものです。';
 
 export const TERMS_ENACTED_ON = '2026年12月25日';
-export const TERMS_REVISED_ON = '2027年1月1日';
+export const TERMS_REVISED_ON = '2027年1月3日';
 
 export const TERMS_SECTIONS = [
   {
