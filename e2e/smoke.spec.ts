@@ -64,18 +64,24 @@ test.describe('アクセシビリティ', () => {
   // デザイン上の意図的な選択のため、カラーコントラストは除外して他の違反を検証
   const disabledRules = ['color-contrast'];
 
-  const a11yScope = (page: import('@playwright/test').Page) =>
-    new AxeBuilder({ page })
+  const scanScreen = async (page: import('@playwright/test').Page) => {
+    // 中身が出る前の、空の画面を調べない
+    await expect(
+      page.getByRole('main').getByRole('heading').first(),
+    ).toBeVisible();
+    return new AxeBuilder({ page })
       .include('header')
       .include('main')
-      .disableRules(disabledRules);
+      .disableRules(disabledRules)
+      .analyze();
+  };
 
   test(
     'ランディングページにa11y違反がない',
     { tag: ['@case:app-smoke', '@variant:a11y-landing', '@binding:main'] },
     async ({ page }) => {
       await page.goto('/');
-      const results = await a11yScope(page).analyze();
+      const results = await scanScreen(page);
       expect(results.violations).toEqual([]);
     },
   );
@@ -87,7 +93,7 @@ test.describe('アクセシビリティ', () => {
     },
     async ({ page }) => {
       await page.goto('/scenarios');
-      const results = await a11yScope(page).analyze();
+      const results = await scanScreen(page);
       expect(results.violations).toEqual([]);
     },
   );
@@ -97,8 +103,7 @@ test.describe('アクセシビリティ', () => {
     { tag: ['@case:app-smoke', '@variant:a11y-session-list', '@binding:main'] },
     async ({ page }) => {
       await page.goto('/sessions');
-      await page.waitForLoadState('domcontentloaded');
-      const results = await a11yScope(page).analyze();
+      const results = await scanScreen(page);
       expect(results.violations).toEqual([]);
     },
   );
@@ -120,7 +125,7 @@ test.describe('アクセシビリティ', () => {
       await page.waitForURL(/\/scenarios\/01[A-Za-z0-9]{24}/);
       // 読み込み中のスケルトンではなく、表示し終えた詳細を検査する
       await expect(new ScenarioDetailPage(page).title).toBeVisible();
-      const results = await a11yScope(page).analyze();
+      const results = await scanScreen(page);
       expect(results.violations).toEqual([]);
     },
   );
