@@ -7,11 +7,8 @@ import NewSessionPage from './sessions/new/page';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { ViewerUnavailablePage } from '@/components/blocks/ViewerUnavailable';
-import { getCurrentUser } from '@/db/currentUser';
-import { err, ok } from '@/types/result';
 
 import type { ReactNode } from 'react';
-import type { UserRow } from '@/db/helpers';
 
 const { logError, getUser, maybeSingle, refresh } = vi.hoisted(() => ({
   logError: vi.fn(),
@@ -22,7 +19,7 @@ const { logError, getUser, maybeSingle, refresh } = vi.hoisted(() => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser },
-    rpc: () => ({ select: () => ({ maybeSingle }) }),
+    rpc: () => ({ maybeSingle }),
   }),
 }));
 vi.mock('./scenarios/adapter', () => ({
@@ -32,7 +29,6 @@ vi.mock('./scenarios/adapter', () => ({
 vi.mock('./settings/channel-templates/adapter', () => ({
   getOwnChannelTemplates: async () => ({ success: true, data: [] }),
 }));
-vi.mock('@/db/currentUser');
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => ({ refresh }),
@@ -48,9 +44,6 @@ beforeEach(() => {
   vi.resetAllMocks();
   getUser.mockResolvedValue(signedIn);
   maybeSingle.mockResolvedValue(registered);
-  vi.mocked(getCurrentUser).mockResolvedValue(
-    ok({ userId: 'user-1' } as UserRow),
-  );
 });
 
 const expectUnavailable = async (title: string) => {
@@ -108,18 +101,8 @@ it(
   () => expectUnavailableOnFailure('新規セッション', NewSessionPage),
 );
 
-it('セッションの作成ページは、作成者の情報を取れなかったときも同じ表示にする', async () => {
-  vi.mocked(getCurrentUser).mockResolvedValue(err(new Error('db')));
-
-  render(await NewSessionPage());
-
-  await expectUnavailable('新規セッション');
-  expect(logError).toHaveBeenCalledOnce();
-});
-
 it('初回の登録を終えていない人には、確認できなかったとは出さず、これまでどおり入力欄を出す', async () => {
   maybeSingle.mockResolvedValue({ data: null, error: null });
-  vi.mocked(getCurrentUser).mockResolvedValue(ok(null));
 
   for (const open of [ScenarioNewPage, NewSessionPage]) {
     // 画面の枠が渡すものは要らないので、中身の要素の種類だけを見る

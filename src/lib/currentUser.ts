@@ -1,11 +1,11 @@
 import { unstable_rethrow } from 'next/navigation';
-import { isNil } from 'ramda';
 
-import { type CurrentAppUser, resolveCurrentAppUser } from '@/db/helpers';
-import { isSignedOut, VIEWER_UNAVAILABLE_MESSAGE } from '@/lib/authError';
+import { VIEWER_UNAVAILABLE_MESSAGE } from '@/lib/authError';
 import { getAppLogger } from '@/lib/logger';
-import { createClient } from '@/lib/supabase/server';
+import { getOwnProfile } from '@/lib/ownProfile';
 import { err, ok, type Result } from '@/types/result';
+
+import type { CurrentAppUser } from '@/db/helpers';
 
 const logger = getAppLogger(['app', 'auth']);
 
@@ -50,23 +50,15 @@ export const getCurrentViewer = async (): Promise<
   Result<CurrentAppUser, CurrentUserFailure>
 > => {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-    if (isNil(user)) {
-      if (isSignedOut(error)) return fail('unauthenticated');
-      logger.error`認証の問い合わせに失敗しました: ${error}`;
-      return fail('unavailable');
+    const profile = await getOwnProfile();
+    switch (profile.status) {
+      case 'guest':
+        return fail('unauthenticated');
+      case 'registered':
+        return ok({ userId: profile.user.userId, role: profile.user.role });
+      default:
+        return fail(profile.status);
     }
-
-    const result = await resolveCurrentAppUser(supabase);
-    if (!result.success) {
-      logger.error`利用者情報の取得に失敗しました: ${result.error}`;
-      return fail('unavailable');
-    }
-    return isNil(result.data) ? fail('unregistered') : ok(result.data);
   } catch (error) {
     // cookies() などが投げる Next.js の合図は、障害ではないので投げ直す
     unstable_rethrow(error);

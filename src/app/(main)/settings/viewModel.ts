@@ -22,6 +22,8 @@ const checkPushRegistration = async () => {
 /** アプリ設定に出す、通知の設定・テンプレートの数・アカウントの情報を取得する。 */
 export const getSettingsViewModel = async () => {
   const profile = await getOwnProfile();
+  // 取得の失敗の画面を出す
+  if (profile.status === 'unavailable') throw profile.error;
   if (profile.status !== 'registered') return profile;
 
   const { user, authUser } = profile;

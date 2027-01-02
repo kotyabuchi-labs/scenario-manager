@@ -61,7 +61,7 @@ vi.mock('next/navigation', async (importActual) => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser },
-    rpc: () => ({ select: () => ({ maybeSingle }) }),
+    rpc: () => ({ maybeSingle }),
   }),
 }));
 vi.mock('@/lib/supabase/client', () => ({

@@ -23,7 +23,7 @@ vi.mock('@/lib/supabase/server', () => {
     auth: { getUser },
     rpc: (name: string, args?: unknown) =>
       name === 'get_current_user'
-        ? { select: () => ({ maybeSingle: lookup }) }
+        ? { maybeSingle: lookup, select: () => ({ maybeSingle: lookup }) }
         : save(name, args),
   };
   return {

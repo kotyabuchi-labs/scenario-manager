@@ -1,7 +1,3 @@
-import { isNil } from 'ramda';
-
-import { err, ok, type Result } from '@/types/result';
-
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { CamelCaseKeys } from '@/lib/supabase/transform';
 import type { Database } from './types';
@@ -96,7 +92,7 @@ export const isUniqueViolation = (error: DbError, constraint: string) =>
 export const isUserNameTakenError = (error: DbError) =>
   isUniqueViolation(error, USER_NAME_UNIQUE_CONSTRAINT);
 
-type DbClientLike = Pick<SupabaseClient<Database>, 'rpc'>;
+export type DbClientLike = Pick<SupabaseClient<Database>, 'rpc'>;
 
 /**
  * ログイン中の本人の行を、公開しない列も含めて問い合わせる。
@@ -108,15 +104,3 @@ export const selectCurrentUser = (supabase: DbClientLike) =>
 
 /** ログイン中の本人の、アプリ内部の user_id（ULID）と役割。 */
 export type CurrentAppUser = Pick<UserRow, 'userId' | 'role'>;
-
-/** ログイン中の本人の、アプリ内部の利用者を解決する。未登録なら null。 */
-export const resolveCurrentAppUser = async (
-  supabase: DbClientLike,
-): Promise<Result<CurrentAppUser | null>> => {
-  const { data, error } = await selectCurrentUser(supabase)
-    .select('user_id, role')
-    .maybeSingle();
-
-  if (!isNil(error)) return err(new Error(error.message));
-  return ok(isNil(data) ? null : { userId: data.user_id, role: data.role });
-};

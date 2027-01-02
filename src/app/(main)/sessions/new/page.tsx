@@ -1,12 +1,13 @@
+import { isNil } from 'ramda';
+
 import { getAllSystems } from '../../scenarios/adapter';
 import { SessionFormContainer } from './_components/SessionFormContainer';
 
 import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
 import { ViewerUnavailablePage } from '@/components/blocks/ViewerUnavailable';
-import { getCurrentUser } from '@/db/currentUser';
-import { getCurrentUserId } from '@/lib/currentUser';
 import { getAppLogger } from '@/lib/logger';
+import { getOwnProfile } from '@/lib/ownProfile';
 import { ok } from '@/types/result';
 
 const logger = getAppLogger(['app', 'sessions']);
@@ -18,8 +19,8 @@ export const metadata = {
 
 export default async function NewSessionPage() {
   // 認証チェック
-  const viewer = await getCurrentUserId();
-  if (!viewer.success && viewer.error.reason === 'unauthenticated') {
+  const profile = await getOwnProfile();
+  if (profile.status === 'guest') {
     return (
       <LoginRequired
         title={metadata.title}
@@ -27,26 +28,20 @@ export default async function NewSessionPage() {
       />
     );
   }
-
-  const [userResult, systemsResult, templatesResult] = await Promise.all([
-    getCurrentUser(),
-    getAllSystems(),
-    viewer.success ? getOwnChannelTemplates(viewer.data) : ok([]),
-  ]);
-  if (!userResult.success) {
-    logger.error`作成者の情報の取得に失敗しました: ${userResult.error}`;
-  }
-  const isViewerUnavailable =
-    !viewer.success && viewer.error.reason === 'unavailable';
-  if (isViewerUnavailable || !userResult.success) {
+  if (profile.status === 'unavailable') {
     return <ViewerUnavailablePage title={metadata.title} />;
   }
+
+  const user = profile.status === 'registered' ? profile.user : null;
+  const [systemsResult, templatesResult] = await Promise.all([
+    getAllSystems(),
+    isNil(user) ? ok([]) : getOwnChannelTemplates(user.userId),
+  ]);
   if (!systemsResult.success) {
     logger.error`システムの一覧の取得に失敗しました: ${systemsResult.error}`;
     // システムが無いのと取り違えないよう、フォームを出さずに sessions/error.tsx で再試行できるようにする
     throw systemsResult.error;
   }
-  const user = userResult.data;
   const systems = systemsResult.data.map((s) => ({
     systemId: s.systemId,
     name: s.name,

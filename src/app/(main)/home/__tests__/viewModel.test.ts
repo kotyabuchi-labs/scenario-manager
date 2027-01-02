@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { withScenarioFavorites } from '../../scenarios/adapter';
 import { mockNewScenarios } from '../_components/_mocks';
 import {
-  getDashboardUser,
   getHomeTodos,
   getNewScenarios,
   getRecentActivity,
@@ -12,8 +11,11 @@ import {
 } from '../adapter';
 import { getHomeViewModel, getNextSessionView } from '../viewModel';
 
+import { getCurrentUser } from '@/db/currentUser';
 import { getUpcomingSessionSchedule } from '@/lib/sessionSchedule';
 import { err, ok } from '@/types/result';
+
+import type { UserRow } from '@/db/helpers';
 
 const { getUser, logError } = vi.hoisted(() => ({
   getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'auth-id' } } }),
@@ -26,13 +28,13 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
 vi.mock('../adapter', () => ({
-  getDashboardUser: vi.fn(),
   getHomeTodos: vi.fn(),
   getUpcomingSessions: vi.fn(),
   getRecentActivity: vi.fn(),
   getNewScenarios: vi.fn(),
   getSessionDatesForRange: vi.fn(),
 }));
+vi.mock('@/db/currentUser');
 vi.mock('../../scenarios/adapter', () => ({
   withScenarioFavorites: vi.fn(),
 }));
@@ -103,8 +105,8 @@ describe('getHomeViewModel', () => {
     }));
     vi.mocked(withScenarioFavorites).mockReset();
     vi.mocked(withScenarioFavorites).mockResolvedValue(scenariosWithFavorites);
-    vi.mocked(getDashboardUser).mockResolvedValueOnce(
-      ok({ nickname: 'テスト', image: null, userId: 'viewer' }),
+    vi.mocked(getCurrentUser).mockResolvedValueOnce(
+      ok({ nickname: 'テスト', userId: 'viewer' } as UserRow),
     );
     vi.mocked(getHomeTodos).mockResolvedValueOnce(
       section === 'todos' ? err(error) : ok([]),
