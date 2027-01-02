@@ -1,7 +1,8 @@
 /**
  * 画面を移す前と後を、動いているアプリで撮り、1画素ずつ比べる（docs/plans/vite-hono-migration.md）。
  *
- *   pnpm exec tsx scripts/spa-parity/run.ts --before http://localhost:3100 --after http://localhost:3200 [--only about]
+ *   bash scripts/spa-parity/up.sh && bash scripts/spa-parity/up.sh after
+ *   pnpm exec tsx scripts/spa-parity/run.ts [--only about]
  *
  * 結果は test-results/spa-parity/ に置く。差があるか、撮れない画面があれば、終了コード 1 で終わる。
  */
@@ -11,15 +12,24 @@ import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { isNil } from 'ramda';
 
-import { MEMBER_EMAIL, MEMBER_PASSWORD } from './member';
+import { MEMBER_PASSWORD, userEmail, VIEWERS } from './seeded';
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
 import type { ParityScreen } from './types';
 
+process.loadEnvFile('/tmp/spa-parity/env');
+
+/** up.sh が作る、API から DB への入口 */
+const REST_CONTAINER = 'supabase_rest_spa-parity';
+/** DB への入口が、設定を読み直すまで待つ時間 */
+const CONFIG_RELOAD_MS = 1_000;
+/** 読み込み中の表示に替わるまで待つ時間 */
+const LOADING_SETTLE_MS = 2_000;
 const OUTPUT = resolve('test-results/spa-parity');
 const VIEWPORTS = {
   pc: { width: 1440, height: 900 },
@@ -33,7 +43,6 @@ const { values: options } = parseArgs({
     before: { type: 'string', default: 'http://localhost:3100' },
     after: { type: 'string', default: 'http://localhost:3200' },
     only: { type: 'string', default: '' },
-    'rest-container': { type: 'string', default: 'supabase_rest_spa-parity' },
   },
 });
 
@@ -44,7 +53,7 @@ const required = (name: string) => {
 };
 
 /** 手元のデータの利用者でログインした Cookie を作る。 */
-const login = async (): Promise<Cookie[]> => {
+const login = async (viewer: keyof typeof VIEWERS): Promise<Cookie[]> => {
   const cookies: Cookie[] = [];
   const supabase = createServerClient(
     required('NEXT_PUBLIC_SUPABASE_URL'),
@@ -59,7 +68,7 @@ const login = async (): Promise<Cookie[]> => {
     },
   );
   const { error } = await supabase.auth.signInWithPassword({
-    email: MEMBER_EMAIL,
+    email: userEmail(VIEWERS[viewer]),
     password: MEMBER_PASSWORD,
   });
   if (!isNil(error)) throw error;
@@ -72,7 +81,7 @@ const shoot = async (
   origin: string,
   screen: ParityScreen,
   device: Device,
-  memberCookies: Cookie[],
+  cookies: Cookie[],
   now: Date,
 ) => {
   const context = await browser.newContext({
@@ -84,15 +93,21 @@ const shoot = async (
     reducedMotion: 'reduce',
   });
   try {
-    if (screen.viewer === 'member')
-      await context.addCookies(
-        memberCookies.map((cookie) => ({ ...cookie, url: origin })),
-      );
+    await context.addCookies(
+      cookies.map((cookie) => ({ ...cookie, url: origin })),
+    );
     const page = await context.newPage();
     await page.clock.setFixedTime(now);
     await page.goto(`${origin}${screen.path}`, { waitUntil: 'networkidle' });
-    await screen.prepare?.(page);
-    await page.waitForLoadState('networkidle');
+    if (screen.state === 'loading') {
+      // 入口を応答しないままにして移る。撮り終えたら戻す
+      execFileSync('docker', ['pause', REST_CONTAINER], { stdio: 'ignore' });
+      await screen.prepare?.(page);
+      await page.waitForTimeout(LOADING_SETTLE_MS);
+    } else {
+      await screen.prepare?.(page);
+      await page.waitForLoadState('networkidle');
+    }
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all(
@@ -107,6 +122,8 @@ const shoot = async (
       caret: 'hide',
     });
   } finally {
+    if (screen.state === 'loading')
+      execFileSync('docker', ['unpause', REST_CONTAINER], { stdio: 'ignore' });
     await context.close();
   }
 };
@@ -151,14 +168,34 @@ const loadScreens = async () => {
     .filter(({ name }) => name.includes(options.only));
 };
 
-/** DB の入口を止めてから処理を行い、必ず戻す。 */
+const runSql = (sql: string) =>
+  execFileSync(
+    'docker',
+    [
+      ...['exec', '-i', '-e', 'PGPASSWORD=postgres'],
+      required('DB_CONTAINER'),
+      ...['psql', '-U', 'supabase_admin', '-d', 'postgres'],
+      ...['-v', 'ON_ERROR_STOP=1', '-q'],
+    ],
+    { input: sql, stdio: ['pipe', 'ignore', 'inherit'] },
+  );
+
+/** すべての読み書きが 503 で失敗する間に処理を行い、必ず戻す。 */
 const duringOutage = async (run: () => Promise<void>) => {
-  const container = options['rest-container'];
-  execFileSync('docker', ['stop', container], { stdio: 'ignore' });
+  runSql(`
+    CREATE OR REPLACE FUNCTION public.parity_outage() RETURNS void
+      LANGUAGE plpgsql AS $$ BEGIN RAISE SQLSTATE 'PT503'; END $$;
+    ALTER ROLE authenticator SET pgrst.db_pre_request = 'public.parity_outage';
+    NOTIFY pgrst, 'reload config';
+  `);
+  await setTimeout(CONFIG_RELOAD_MS);
   try {
     await run();
   } finally {
-    execFileSync('docker', ['start', container], { stdio: 'ignore' });
+    runSql(`
+      ALTER ROLE authenticator RESET pgrst.db_pre_request;
+      NOTIFY pgrst, 'reload config';
+    `);
   }
 };
 
@@ -167,7 +204,11 @@ const main = async () => {
   mkdirSync(OUTPUT, { recursive: true });
   const screens = await loadScreens();
   if (screens.length === 0) throw new Error('見比べる画面がありません');
-  const memberCookies = await login();
+  const cookies = {
+    guest: [],
+    member: await login('member'),
+    moderator: await login('moderator'),
+  };
   const now = new Date();
   const browser = await chromium.launch();
   let failures = 0;
@@ -176,7 +217,7 @@ const main = async () => {
     for (const screen of targets)
       for (const device of ['pc', 'phone'] as const) {
         const take = (origin: string) =>
-          shoot(browser, origin, screen, device, memberCookies, now);
+          shoot(browser, origin, screen, device, cookies[screen.viewer], now);
         const before = await take(options.before);
         const again = compare(before, await take(options.before)).count;
         const { count, sheet } = compare(before, await take(options.after));
@@ -189,9 +230,9 @@ const main = async () => {
       }
   };
   try {
-    await check(screens.filter(({ isOutage }) => !isOutage));
-    const outages = screens.filter(({ isOutage }) => isOutage);
-    if (outages.length > 0) await duringOutage(() => check(outages));
+    await check(screens.filter(({ state }) => state !== 'failed'));
+    const failed = screens.filter(({ state }) => state === 'failed');
+    if (failed.length > 0) await duringOutage(() => check(failed));
   } finally {
     await browser.close();
   }

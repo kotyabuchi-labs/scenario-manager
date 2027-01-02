@@ -82,15 +82,24 @@ describe('extractRoutes', () => {
     ]);
   });
 
-  it('新旧が並ぶ外枠は、Next.jsの側だけを入口にする', () => {
+  it('まだ移していない画面が下に残っている外枠は、新旧を並べてよく、Next.jsの側だけを入口にする', () => {
+    const shells = [
+      'src/app/(main)/sessions/error.tsx',
+      'src/app/(main)/sessions/error.spa.tsx',
+    ];
     const { nodes, diagnostics } = extractRoutes([
-      'src/app/(main)/layout.tsx',
-      'src/app/(main)/layout.spa.tsx',
+      ...shells,
+      'src/app/(main)/sessions/new/page.tsx',
     ]);
     expect(diagnostics).toEqual([]);
     expect(nodes.map(({ source }) => source.file)).toEqual([
-      'src/app/(main)/layout.tsx',
+      'src/app/(main)/sessions/error.tsx',
+      'src/app/(main)/sessions/new/page.tsx',
     ]);
+
+    expect(
+      extractRoutes([...shells, 'src/app/(main)/home/page.tsx']).diagnostics,
+    ).toEqual([expect.objectContaining({ code: 'route.duplicate-screen' })]);
   });
 
   it('dotを含むgroupとcatch-allの後のgroupはURL segmentとして数えない', () => {

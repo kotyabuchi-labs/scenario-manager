@@ -1,14 +1,18 @@
 import type { Page } from '@playwright/test';
+import type { VIEWERS } from './seeded';
 
 /** 見比べる画面の状態1つ。screens/ の下に、まとまりごとのファイルで置く。 */
 type ParityScreen = {
   /** 画像のファイル名になる（英小文字とハイフン） */
   name: string;
   path: string;
-  /** 未ログインか、手元のデータの利用者（seed.ts の1人目）か */
-  viewer: 'guest' | 'member';
-  /** DB の入口を止めて、読み取りの失敗を撮る */
-  isOutage?: boolean;
+  /** 見る人。ログインした人のデータは seed.ts が入れる */
+  viewer: 'guest' | keyof typeof VIEWERS;
+  /**
+   * failed は、DB の読み書きがすべて失敗する間に撮る。
+   * loading は、path を開いてから DB の応答を止め、prepare でほかの画面へ移った直後を撮る。
+   */
+  state?: 'failed' | 'loading';
   /** 開いたあと、撮る前に行う操作（タブを替える、ダイアログを開くなど） */
   prepare?: (page: Page) => Promise<void>;
 };

@@ -27,10 +27,18 @@ const HONO_RECEIVER = 'src/app/api/[...path]/route.ts';
 const MOVED_SCREEN =
   /^(src\/app\/(?:.+\/)?(?:page|layout|loading|error))\.spa\.tsx$/u;
 /**
- * 移行の間だけ新旧の両方に置く外枠。操作は Next.js の側で1回だけ数える。
- * ほかの画面は、移した PR で Next.js の側を消す。
+ * layout・loading・error は、まだ移していない画面が同じフォルダーの下に残っている間だけ、新旧の両方に置ける。
+ * 操作は Next.js の側で1回だけ数える。画面そのもの（page）は、移した PR で Next.js の側を消す。
  */
-const SHARED_SHELL = 'src/app/(main)/layout.tsx';
+const isStillUsed = (original: string, files: ReadonlySet<string>) => {
+  const folder = original.slice(0, original.lastIndexOf('/') + 1);
+  return (
+    original !== `${folder}page.tsx` &&
+    [...files].some(
+      (file) => file.startsWith(folder) && file.endsWith('/page.tsx'),
+    )
+  );
+};
 
 /**
  * Next.js から移した画面（`page.spa.tsx` など）を、移す前のファイル名で呼ぶ。ID を変えないため。
@@ -57,7 +65,7 @@ export const extractRoutes = (files: readonly string[]): RouteExtraction => {
     if (!file.startsWith(APP_PREFIX) || file === HONO_RECEIVER) continue;
     if (MOVED_SCREEN.test(file)) {
       const original = file.replace(MOVED_SCREEN, '$1.tsx');
-      if (original !== SHARED_SHELL)
+      if (!isStillUsed(original, inputs))
         diagnostics.push({
           code: 'route.duplicate-screen',
           message: `移した画面は、同じ変更で ${original} を消してください。`,

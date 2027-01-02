@@ -130,6 +130,7 @@ await expect(option).toBeVisible();
 
 1つのスクリプト（`scripts/spa-parity/`）を全部の画面の Batch で使う。画面を最初に移す前（Batch 2）に入れる。移す前の版と後の版を、それぞれ本番と同じビルドで起動して撮る。
 
+- 準備と撮影: `bash scripts/spa-parity/up.sh`（専用の DB とデータ、移す前のアプリ）→ `bash scripts/spa-parity/up.sh after`（いまの作業ツリー。直すたびに流す）→ `pnpm exec tsx scripts/spa-parity/run.ts --only <画面>`。撮る画面は `scripts/spa-parity/screens/<まとまり>.ts` に書く
 - そろえる条件: 同じ手元のデータとログイン、止めた時計、止めたアニメーション、読み込み終えたフォントと画像。幅は PC とスマホ
 - 撮る状態: 一覧・詳細・空・読み込み中・失敗（読み込み中と失敗は、データの応答を止めるか失敗にして作る）
 - 先に、移す前の版どうしを2回撮って比べ、差が0になるまで条件をそろえる。0にならない場所は、場所と理由を記録する
@@ -160,7 +161,7 @@ await expect(option).toBeVisible();
 
 - 満たす criteria: なし（準備）
 - 対象ファイル: `scripts/e2e/extractors/routes.ts`・`scripts/e2e/sourceIndex.ts`
-- 変更内容: `page.spa.tsx` などを `page.tsx` と同じ ID の入口にする。同じ場所に両方があれば失敗にする。外枠（`src/app/(main)/layout.tsx`）だけは Batch 13 まで新旧が並ぶので、操作は Next.js の側で数える
+- 変更内容: `page.spa.tsx` などを `page.tsx` と同じ ID の入口にする。同じ場所に両方があれば失敗にする。`layout`・`loading`・`error` だけは、移していない画面が下に残っている間は新旧が並ぶので、操作は Next.js の側で数える
 
 ### Step 1-2. Hono の登録と、画面からの呼び出しをたどる
 
@@ -227,30 +228,33 @@ await expect(option).toBeVisible();
 - 取得したデータを `useState` の初期値や `useEffect` で写す書き方を止める lint は、読み取りの最初の画面を移す Batch 3 で足す（今の画面は props で受けているので、先に足すと直す先が無い）
 - 保存の行き先を台帳が最後までたどれるようにし、保存の書き方を変えても「新しい不足」にならないようにする（追えない操作が 330件から 260件に減り、手での承認が要る変更は 0件）
 
-### Step 2-3. Vite の画面の土台
+### Step 2-3. Vite の画面の土台（2b）
 
-- [ ] 完了
-
-- 満たす criteria: なし（準備）
-- 変更内容: `vite.config.ts`・`src/spa/`（外枠、ログインの状態、「見つからない」画面、失敗の画面、配色の先読み、フォントと CSS）。まだ移していない画面への移動は、ページ全体の読み込みにする
-
-### Step 2-4. 開発・CI
-
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: なし（準備）
-- 変更内容: `next.config.ts` の `rewrites`・E2E のビルド（`verificationAppBuild.ts`）・`workerRoutes.test.ts`（画面と API の登録の一覧を正本にする）・knip・`e2e/ledger/impact-rules.json`（`vite.config.ts`・`src/spa/` の共通のファイルをテスト環境の規則に入れる）・lint（`next/*` を戻さない、`@tanstack/react-router` を `src/spa/` の外で使わない、`src/spa/` に操作のある部品を直接書かない）
+- 変更内容: `vite.config.ts`・`src/spa/`（画面の移動、ログインの状態、失敗の画面、配色の先読み、フォントと CSS）。まだ移していない画面への移動は、ページ全体の読み込みにする
+- 画面ごとの登録は作らない。`src/app` に `page.spa.tsx` などを置くと、画面の移動（`src/spa/screens.tsx` の `import.meta.glob`）・Next.js の書き換え（`next.config.ts`）・台帳が、同じファイルの並びから読む。並行して移しても、同じファイルを直さずに済む
+- 画面と共通の部品は `next/link`・`next/navigation` を import したまま使う。Vite のビルドでは `src/spa/next/` が代わりをする。`router.refresh()` は、画面に出ている読み取りをすべて取り直す
+- 「見つからない」画面・`redirect`・絞り込みの URL（nuqs）・画像（`next/image`）は、使う画面が出る Batch 3 で足す
 
-### Step 2-5. 移す前と後のピクセルの比較
+### Step 2-4. 開発・CI（2b）
 
-- [ ] 完了
+- [x] 完了
+
+- 満たす criteria: なし（準備）
+- 変更内容: `next.config.ts` の `rewrites`・E2E のビルド（`verificationAppBuild.ts`）・`workerRoutes.test.ts`・knip・`e2e/ledger/impact-rules.json`（`vite.config.ts`・`src/spa/` の共通のファイルをテスト環境の規則に入れる）・検査（移した画面で Next.js のサーバーの機能と DB を使わない、`@tanstack/react-router` と `src/spa/` を `src/spa/` の外で使わない、`src/spa/` に操作のある部品を直接書かない。わざと書いて、4つとも止まることを確かめた）
+
+### Step 2-5. 移す前と後のピクセルの比較（2b）
+
+- [x] 完了
 
 - 満たす criteria: なし（準備）
 - 変更内容: 上の「移す前と後のピクセルの比較」のスクリプト。移す前の版どうしの差と、わざと壊した版が差として出ることを確かめ、結果を PR の本文に書く
 
-### Step 2-6. 3画面を移す
+### Step 2-6. 3画面を移す（2b）
 
-- [ ] 完了
+- [x] 完了
 
 - 満たす criteria: 既存の criteria のまま（テストの確かめている内容を変えない）
 
