@@ -26,7 +26,7 @@ import {
   toRecordArray,
 } from '@/lib/supabase/transform';
 import { WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type {
   AvailabilityTimeBlockRow,
@@ -225,7 +225,7 @@ export const getAvailabilityWorkspaceData = async (
     });
   } catch (e) {
     logger.error`getAvailabilityWorkspaceData 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -253,7 +253,7 @@ export const hasUserAvailabilitySubmission = async (
     return ok((count ?? 0) > 0);
   } catch (e) {
     logger.error`hasUserAvailabilitySubmission 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -334,6 +334,6 @@ export const replaceAvailabilityTimeBlocks = async (
     );
   } catch (e) {
     logger.error`replaceAvailabilityTimeBlocks 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

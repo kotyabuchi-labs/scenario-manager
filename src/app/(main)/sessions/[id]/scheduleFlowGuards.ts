@@ -3,7 +3,7 @@ import { isNil } from 'ramda';
 import { SchedulePhases, SessionPhases } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
 import { createDbClient } from '@/lib/supabase/server';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { Database } from '@/db/types';
 
@@ -39,7 +39,7 @@ export const getSchedulingPhases = async (
       schedulePhase: session.schedule_phase,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 

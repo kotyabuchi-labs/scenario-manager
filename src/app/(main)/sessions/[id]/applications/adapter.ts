@@ -4,7 +4,7 @@ import { getAppLogger } from '@/lib/logger';
 import { getConfirmedTimeBlocks } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type {
   ApplicationSessionSummary,
@@ -67,7 +67,7 @@ export const getApplications = async (
     return ok(applications);
   } catch (e) {
     logger.error`getApplications 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -134,6 +134,6 @@ export const getApplicationSessionSummary = async (
     });
   } catch (e) {
     logger.error`getApplicationSessionSummary 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

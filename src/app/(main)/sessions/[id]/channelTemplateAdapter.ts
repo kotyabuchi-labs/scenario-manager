@@ -15,7 +15,7 @@ import {
 } from '@/lib/channelTemplates/presets';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { SessionChannelTemplate } from '../interface';
 
@@ -97,6 +97,6 @@ export const updateSessionChannelTemplate = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

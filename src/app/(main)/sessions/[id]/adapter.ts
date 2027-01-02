@@ -38,7 +38,7 @@ import {
   toRecordArray,
 } from '@/lib/supabase/transform';
 import { userLabel } from '@/lib/withdrawnUser';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { Database } from '@/db/types';
 import type { SessionRecapValues } from '../history/[id]/schema';
@@ -253,7 +253,7 @@ export const getSessionDetail = cache(
       return ok(sessionDetail);
     } catch (e) {
       logger.error`getSessionDetail 予期しないエラー: ${e}`;
-      return err(e instanceof Error ? e : new Error('Unknown error'));
+      return err(toError(e));
     }
   },
 );
@@ -369,7 +369,7 @@ export const getSessionPhase = async (
     return ok(data.session_phase);
   } catch (e) {
     logger.error`getSessionPhase 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -403,7 +403,7 @@ export const updateSessionPhase = async (
     return ok(undefined);
   } catch (e) {
     logger.error`updateSessionPhase 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -442,7 +442,7 @@ export const completeSession = async (
     return ok(undefined);
   } catch (e) {
     logger.error`completeSession 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -522,7 +522,7 @@ export const rescheduleSession = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -583,7 +583,7 @@ export const savePlayerSlots = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -611,7 +611,7 @@ export const updateSessionMemo = async (
     return ok(undefined);
   } catch (e) {
     logger.error`updateSessionMemo 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -688,7 +688,7 @@ export const updateSessionBasicInfo = async (
     return ok(undefined);
   } catch (e) {
     logger.error`updateSessionBasicInfo 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -735,7 +735,7 @@ export const upsertSessionLink = async (
     if (!isNil(sentError)) return err(new Error(sentError.message));
     return isNil(sent) ? err(idTakenError()) : ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -763,7 +763,7 @@ export const deleteSessionLink = async (
     return ok(undefined);
   } catch (e) {
     logger.error`deleteSessionLink 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -792,7 +792,7 @@ export const updateCharacterSheetUrl = async (
     return ok(undefined);
   } catch (e) {
     logger.error`updateCharacterSheetUrl 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 

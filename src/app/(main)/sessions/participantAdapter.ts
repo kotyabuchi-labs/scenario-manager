@@ -7,7 +7,7 @@ import { ParticipantStatuses, SessionPhases } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { SessionParticipantRow } from '@/db/helpers';
 import type { Enums } from '@/db/types';
@@ -185,7 +185,7 @@ export const applyToSession = async (
       participantStatus: ParticipantStatuses.PENDING.value,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -304,7 +304,7 @@ export const approveApplication = async (
       participantStatus: ParticipantStatuses.CONFIRMED.value,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -353,7 +353,7 @@ export const rejectApplication = async (
 
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -380,7 +380,7 @@ export const rejectPendingApplications = async (
     }
     return ok(rejectedCount);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -429,7 +429,7 @@ export const addParticipant = async (
         );
     }
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -466,7 +466,7 @@ export const removeParticipant = async (
     }
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -536,7 +536,7 @@ export const withdrawFromSession = async (
 
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -596,7 +596,7 @@ export const cancelApplication = async (
 
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -652,6 +652,6 @@ export const cancelSession = async (
       sessionPhase: SessionPhases.CANCELLED.value,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

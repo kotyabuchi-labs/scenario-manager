@@ -15,7 +15,7 @@ import {
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { userLabel } from '@/lib/withdrawnUser';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { ScenarioCardData } from '../scenarios/interface';
 import type {
@@ -110,7 +110,7 @@ export const getUpcomingSessions = async (
       sessions: sessions.slice(0, 4),
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -173,7 +173,7 @@ export const getHomeTodos = async (
         })),
     ]);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -207,7 +207,7 @@ export const getNewScenarios = async (): Promise<
 
     return ok(data);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -337,7 +337,7 @@ export const getRecentActivity = async (
       ),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -395,6 +395,6 @@ export const getSessionDatesForRange = async (
       ),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

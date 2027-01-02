@@ -18,7 +18,7 @@ import {
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { userNickname } from '@/lib/withdrawnUser';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type {
   RegistrableSession,
@@ -66,7 +66,7 @@ export const getScenarioReviewStats = async (
         : null;
     return ok({ reviewCount: reviews.length, avgRating });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -118,7 +118,7 @@ export const getScenarioDetail = async (
       reviewCount,
     } as ScenarioDetail);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -191,7 +191,7 @@ export const getScenarioReviews = async (
       hasMore: data.length > REVIEW_PAGE_SIZE,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -211,7 +211,7 @@ export const getOwnReview = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok(isNil(data) ? null : camelCaseKeys(data));
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -293,7 +293,7 @@ export const getScenarioSessions = async (
 
     return ok(sessions);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -327,7 +327,7 @@ export const getScenarioVideoLinks = async (
       ),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -369,7 +369,7 @@ export const getRegistrableSessions = async (
         }),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -396,7 +396,7 @@ export const getScenarioPlayedCount = async (
     // プレイ済みの利用者がいないシナリオは行が返らない
     return ok(data?.[0]?.played_count ?? 0);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -433,7 +433,7 @@ export const getUserScenarioPreference = async (
       hadScenario: preference.had_scenario,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -475,7 +475,7 @@ const savePreference = async (
 
     return error ? err(new Error(error.message)) : ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -550,7 +550,7 @@ export const createReview = async ({
     if (!isPlayedMarked) return ok(undefined);
     return await savePreference(scenarioId, userId, { is_played: true });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -587,7 +587,7 @@ export const updateReview = async (
 
     return ok(camelCaseKeys(updated as Record<string, unknown>) as UserReview);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -614,7 +614,7 @@ export const deleteReview = async (
 
     return ok((data ?? []).length > 0);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -664,7 +664,7 @@ export const createVideo = async ({
         : userFacingError(VIDEO_ALREADY_REGISTERED_MESSAGE),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -684,6 +684,6 @@ export const deleteVideo = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok((data ?? []).length > 0);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
