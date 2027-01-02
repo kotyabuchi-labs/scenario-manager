@@ -22,7 +22,7 @@ import { isScreenshotKey } from '@/lib/storage/feedbackScreenshotRules';
 import { isLimitExceeded } from '@/lib/supabase/limitExceeded';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys, camelCaseRows } from '@/lib/supabase/transform';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { PostgrestError } from '@supabase/supabase-js';
 import type { Database, Tables } from '@/db/types';
@@ -151,7 +151,7 @@ export const getFeedbackCounts = async (): Promise<Result<FeedbackCounts>> => {
 
     return ok(aggregateFeedbackCounts(data ?? []));
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -252,7 +252,7 @@ export const searchFeedbacks = async (
       totalCount: count ?? 0,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -335,7 +335,7 @@ export const getFeedbackById = async (
       ),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 

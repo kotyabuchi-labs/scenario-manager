@@ -35,7 +35,7 @@ import {
   camelCaseRows,
   toRecordArray,
 } from '@/lib/supabase/transform';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type {
   ConfirmedScheduleTimeBlockRow,
@@ -162,7 +162,7 @@ export const replaceConfirmedScheduleTimeBlocks = async (
     );
   } catch (e) {
     logger.error`replaceConfirmedScheduleTimeBlocks 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -254,6 +254,6 @@ export const getScheduleRecommendations = async (
     return ok(recommendations);
   } catch (e) {
     logger.error`getScheduleRecommendations 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

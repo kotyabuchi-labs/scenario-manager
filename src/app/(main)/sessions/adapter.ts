@@ -34,7 +34,7 @@ import {
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { userNickname, WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { QueryData } from '@supabase/supabase-js';
 import type { Database } from '@/db/types';
@@ -336,7 +336,7 @@ export const searchPublicSessions = async (
       ...(isNil(undated) ? {} : { undatedCount: undated.count ?? 0 }),
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -490,7 +490,7 @@ export const getNextUpcomingSession = async (
       today,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -702,7 +702,7 @@ export const getUpcomingSessions = async (
 
     return ok({ sessions, ...counts });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -888,7 +888,7 @@ export const getHistoryOverview = async (
     );
     return ok(aggregateHistoryOverview(entries.data, details, userId, today));
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -973,7 +973,7 @@ export const getHistorySessions = async (
 
     return ok({ sessions, totalCount });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -1083,7 +1083,7 @@ export const getCalendarSessions = async (
     });
     return ok({ sessions });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -1140,7 +1140,7 @@ export const getCalendarAvailability = async (
       })),
     });
   } catch (e) {
-    const error = e instanceof Error ? e : new Error('Unknown error');
+    const error = toError(e);
     logger.error`カレンダー用のスケジュール取得に失敗: ${error}`;
     return err(error);
   }

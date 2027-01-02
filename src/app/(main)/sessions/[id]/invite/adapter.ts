@@ -6,7 +6,7 @@ import { PHASE_DENIED_MESSAGE } from '../../sessionPhase';
 
 import { userFacingError } from '@/lib/actionFailure';
 import { createDbClient } from '@/lib/supabase/server';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 /**
  * 選んだ利用者に招待の通知を届け、届けた人数を返す。
@@ -34,7 +34,7 @@ export const inviteToSession = async (
     }
     return ok(invited);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -50,6 +50,6 @@ export const getInvitedUserIds = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok(data ?? []);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
