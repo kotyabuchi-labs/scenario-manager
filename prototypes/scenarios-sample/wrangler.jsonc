@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // 手元で動かすためだけの設定。デプロイはしない
+  "name": "scenarios-sample",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "dist/worker/index.js",
+  "no_bundle": true,
+  "assets": {
+    "directory": "dist/client",
+    // 画面は静的ファイルのまま配り、Worker を動かすのは API だけ
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // 本番と同じ、IP ごとの回数の制限
+  "ratelimits": [
+    {
+      "name": "REQUEST_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 600, "period": 60 }
+    }
+  ],
+  "dev": { "port": 3100 }
+}

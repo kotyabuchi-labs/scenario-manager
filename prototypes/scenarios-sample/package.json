@@ -1,0 +1,17 @@
+{
+  "name": "scenarios-sample",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && vite build --mode worker",
+    "start": "node ../../node_modules/wrangler/bin/wrangler.js dev"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "1.172.1",
+    "hono": "5.0.8"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.1.4",
+    "vite": "7.3.8"
+  }
+}
