@@ -14,6 +14,7 @@ import type {
   OwnChannelTemplate,
 } from '@/lib/channelTemplates/templateChoices';
 import type { RecruitmentCardSession } from '@/lib/recruitmentCard';
+import type { GuildChoicesPage } from '@/workers/discord-bot/channels/types';
 import type { PublicSearchPhase } from './publicSearchPhases';
 
 // 基本型
@@ -318,6 +319,11 @@ type CreatedSessionChannels = {
 /** チャンネルの作成・削除が、いまどこまで進んでいるか */
 type ChannelProgress = 'none' | 'creating' | 'created' | 'deleting';
 
+/** チャンネルの作成先の候補。unlinked なら、頼んだ人が Discord を連携していない */
+type ChannelGuilds =
+  | { status: 'unlinked' }
+  | ({ status: 'linked' } & Pick<GuildChoicesPage, 'guilds' | 'botInvite'>);
+
 /** セッションに選ばれているチャンネル構成 */
 type SessionChannelTemplate = {
   /** 既定のテンプレートの ID か、利用者が作ったテンプレートの ID */
@@ -367,6 +373,7 @@ export type {
   SessionDetailView,
   CreatedSessionChannels,
   ChannelProgress,
+  ChannelGuilds,
   SessionChannelTemplate,
   SessionChannelTemplateView,
   UnlinkedParticipant,

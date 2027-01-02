@@ -23,8 +23,8 @@
 | 最後まで進める | RPC の中で作成の Promise を `waitUntil` に渡し、同じ Promise を返す | 呼び出し元が切れると RPC も打ち切られる。切断後は最大30秒続き、それでも切れた分は今の定期処理が片付ける |
 
 ```ts
-listGuildChoices(appUserId, cursor) → { guilds: { guildId, guildName, canManage }[], nextCursor, botInviteUrl }
-checkBotPermissions(appUserId, guildId) → { missing: string[], addPermissionsUrl } // DB 1 + Discord 3
+listGuildChoices(appUserId, cursor) → { guilds: { guildId, guildName, canManage }[], nextCursor, botInvite }
+checkBotPermissions(appUserId, guildId) → { missing: string[], botInvite } // DB 1 + Discord 3
 findMissingMembers(input, offset) → { notInGuild: string[], notLinked: string[], nextOffset }
 createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil を足す
 ```
@@ -45,7 +45,7 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 | 項目 | 方針 |
 |---|---|
-| Bot と権限の追加 | Bot が `DISCORD_APPLICATION_ID` から組み立てて返す（アプリに環境変数を足さない）。`https://discord.com/oauth2/authorize?client_id=…&scope=bot+applications.commands&permissions=<11個の合計>`。権限の追加は `&guild_id=…&disable_guild_select=true` も |
+| Bot と権限の追加 | Bot が `botInvite`（`DISCORD_APPLICATION_ID` と権限の合計）を返し、アプリの `botAuthorizationUrl(botInvite, guildId)` が URL にする（環境変数を足さず、行き先のホストはアプリのコードで決まる）。`https://discord.com/oauth2/authorize?client_id=…&scope=bot+applications.commands&permissions=<11個の合計>`。権限の追加は `&guild_id=…&disable_guild_select=true` も |
 | 「Discordで開く」 | DB の関数がサーバーと最初のテキストチャンネルの ID を返し、`channelTemplateAdapter.ts` が `https://discord.com/channels/<guild>/<channel>` にする |
 | 置き場所 | `src/lib/discordUrls.ts`。`DISCORD_CHANNEL_URL_BASE` も移す |
 
@@ -195,35 +195,35 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### Review Checkpoint: Batch 4（区切り）
 
-- [ ] 受け入れテスト・手元の検査・`/review-diff`（必須）・コミット
-- [ ] push してドラフトの PR を作り、CI が通過
+- [x] 受け入れテスト・手元の検査・`/review-diff`（必須）・コミット
+- [x] push してドラフトの PR を作り、CI が通過
 
 ## Batch 5: 作成先の選択
 
 ### Step 5-1. 一覧の Action
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.access.own-guilds`
 - 対象ファイル: `src/lib/discordBot.ts` とテスト・`channelCreationAdapter.ts`（新規）・`actions.ts`・モック3か所・`__tests__/sessionChannelCreate.integration.test.ts`（新規）・`db-test-files.json`・`notificationIntegrationPolicy.ts`・台帳（`session-channel-create.json` を新規）
 - 変更内容: 4つの Action で使う確認（ID の形 → ログイン → 主催者か）を1つにまとめる。未参加のサーバーと、503 を返すサーバーの名前・ID が応答全体に含まれないことを確かめる
 
 ### Step 5-2. ボタンと一覧
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.open.button`, `sessions.channel-create.guild.choices`, `sessions.channel-create.guild.preselected`
 - 対象ファイル: `ChannelTemplatePicker.tsx`・`ChannelTemplateSection.tsx`・`CreateChannelsDialog.tsx`・`GuildChoices.tsx`・`RadioGroup`・`styles.ts`・Story
 
 ### Step 5-3. サーバーが無い・未連携・取得できない
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.guild.none`, `sessions.channel-create.guild.other`, `sessions.channel-create.guild.unlinked`, `sessions.channel-create.error.guilds`
 - 対象ファイル: `BotSetupSteps.tsx`・`CreateChannelsDialog.tsx`・Story・spec・台帳
 - 変更内容: 未連携のときは `/settings#discord` へ移る操作を出す
 
 ### Review Checkpoint: Batch 5
 
-- [ ] 受け入れテスト・手元の検査（新しい操作の契約も同じ Batch で書く）。区切りでまとめる（区切り: Batch 7）
-- [ ] `/review-diff` → 指摘修正 → Step ごとにコミット
+- [x] 受け入れテスト・手元の検査（新しい操作の契約も同じ Batch で書く）。区切りでまとめる（区切り: Batch 7）
+- [x] `/review-diff` → 指摘修正 → Step ごとにコミット
 
 ## Batch 6: Bot の権限の事前の確認
 

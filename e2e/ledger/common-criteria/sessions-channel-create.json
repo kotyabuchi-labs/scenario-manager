@@ -1,0 +1,484 @@
+[
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#listChannelGuildsAction",
+    "criteria": [
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "viewer-reason",
+            "expectation": "未ログイン・未登録・確認の障害を、それぞれの理由のまま返す",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-viewer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "not-manager",
+            "expectation": "主催者と確かめられなければ Bot に問い合わせず、作成先を返さない",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-viewer"
+              },
+              {
+                "unit": "session-channel-guilds-manager-check"
+              },
+              {
+                "case": "session-channel-create-denied",
+                "variants": ["anonymous", "confirmed-player", "outsider"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "主催者の確認の失敗と、Bot を呼び出せなかった原因をログに残す",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-manager-check"
+              },
+              {
+                "unit": "session-channel-guilds-bot-call"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "途中のページで失敗しても、取れた分だけを作成先として返さず、失敗として返す",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-bot-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "失敗の結果には、DB と Bot のエラー文を含まない決まった文言だけを入れる",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-manager-check"
+              },
+              {
+                "unit": "session-channel-guilds-bot-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "guild-unknown",
+            "expectation": "参加しているかを確かめられないサーバーがあると、その名前も ID も返さず、全体を失敗にする",
+            "evidence": [
+              {
+                "case": "session-channel-create-guilds",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:fdb69fb27484ebcc0a2c1e9d18d3f9b0a729e6111c153cd7d3e933ae7514cf29",
+    "exempt": {
+      "reason": "ダイアログを開くだけで、保存しない。作成先の取得の失敗は、ダイアログの中の操作で確かめる",
+      "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+    }
+  },
+  {
+    "target": "surface:4db72109c04012e42451674cc991f1d11b42f36e93e0b3ea6d835fcbabe54643",
+    "exempt": {
+      "reason": "ダイアログの開閉と表示の切り替えだけで、保存も取得もしない",
+      "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:069ebe021704bb921d1340398c9e15b0a95b5dd5bd1eb8946f95e0531b695720",
+    "exempt": {
+      "reason": "ダイアログの開閉と表示の切り替えだけで、保存も取得もしない",
+      "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:ab071004ff70de3235f60e36a1a37b0f2093b2c513f37d7492210f01baa56768",
+    "exempt": {
+      "reason": "ダイアログの開閉と表示の切り替えだけで、保存も取得もしない",
+      "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+    }
+  },
+  {
+    "target": "surface:a6620ebc97562fef8b2b9452d0c32cc575eddcfb795a096ff9eb30050507e8d6",
+    "exempt": {
+      "reason": "ダイアログの開閉と表示の切り替えだけで、保存も取得もしない",
+      "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/GuildChoices.tsx"
+    }
+  },
+  {
+    "target": "surface:e7a6883c0937eae362d3015675137aaaea0d4e171a31d5d22ac67d587c22c210",
+    "exempt": {
+      "reason": "ダイアログの開閉と表示の切り替えだけで、保存も取得もしない",
+      "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/GuildChoices.tsx"
+    }
+  },
+  {
+    "target": "surface:67383ced14ee7461b0b51f6d215227adcee9f8b519d11005f4c4c9b50877a43c",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "取得に失敗すると、失敗の文が支援技術に読み上げられる領域に出る",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-reload-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "作成先を取得できなかったことだけを出し、内部のエラー文は出さない",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-reload-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "作成先を取得できなかったことと、取得し直す操作を出す",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-reload-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "取得し直しに失敗しても、先に出していた内容を残して失敗を知らせる",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-reload-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "先に取れた内容を残すので、失敗したときに空の表示にならない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の案内は、セッション詳細の画面が扱う",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の案内は、セッション詳細の画面が扱う",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:c42bab0c19d0215e0ad729fc2d3fe675cbc2e24361197ddd781aefeb96bd5acf",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "取得に失敗すると、失敗の文が支援技術に読み上げられる領域に出る",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-empty-reload-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "作成先を取得できなかったことだけを出し、内部のエラー文は出さない",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-empty-reload-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "作成先を取得できなかったことと、取得し直す操作を出す",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-empty-reload-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "取得し直しに失敗しても、先に出していた内容を残して失敗を知らせる",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-empty-reload-failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "先に取れた内容を残すので、失敗したときに空の表示にならない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の案内は、セッション詳細の画面が扱う",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の案内は、セッション詳細の画面が扱う",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:a6dcf8e48a7199de9932845fc3d0401fb1c7245d7e1f906fc6c9b11a3933d4c1",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "取得に失敗すると、失敗の文が支援技術に読み上げられる領域に出る",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "作成先を取得できなかったことだけを出し、内部のエラー文は出さない",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-retry",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "作成先を取得できなかったことと、取得し直す操作を出す",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "取得に失敗したときは、作成先が無いときの文と手順を出さない",
+            "evidence": [
+              {
+                "unit": "session-channel-guilds-retry"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "最初の取得に失敗したときの操作で、残す一覧がまだ無い",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "notApplicable": {
+          "reason": "作成先を取得するだけで、保存も入力もしない",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の案内は、セッション詳細の画面が扱う",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        }
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "notApplicable": {
+          "reason": "ログインと登録の案内は、セッション詳細の画面が扱う",
+          "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:0d5d92afe2bd078fe045a34cab8239957ec764c9d4bd2e7c479eefd5263c5b47",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+    }
+  }
+]

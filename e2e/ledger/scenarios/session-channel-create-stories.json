@@ -27,6 +27,106 @@
             "layer": "storybook"
           }
         ]
+      },
+      {
+        "caseId": "storybook-session-channel-guilds",
+        "title": "作成先のサーバーをキーボードだけで選べ、閉じると開いたボタンに戻る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-channel-template-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:fdb69fb27484ebcc0a2c1e9d18d3f9b0a729e6111c153cd7d3e933ae7514cf29",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4db72109c04012e42451674cc991f1d11b42f36e93e0b3ea6d835fcbabe54643",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:069ebe021704bb921d1340398c9e15b0a95b5dd5bd1eb8946f95e0531b695720",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ab071004ff70de3235f60e36a1a37b0f2093b2c513f37d7492210f01baa56768",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:a6620ebc97562fef8b2b9452d0c32cc575eddcfb795a096ff9eb30050507e8d6",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:e7a6883c0937eae362d3015675137aaaea0d4e171a31d5d22ac67d587c22c210",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:67383ced14ee7461b0b51f6d215227adcee9f8b519d11005f4c4c9b50877a43c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0c7960c118b20247e282f1348af224f8fe8536f5bef165c9b46b2497aa7e4bb8",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
+        "caseId": "storybook-session-channel-guilds-empty",
+        "title": "作成先が無いときと取得できないときに、次の操作へキーボードで進める",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-channel-template-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:c42bab0c19d0215e0ad729fc2d3fe675cbc2e24361197ddd781aefeb96bd5acf",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:cab74497fdd8120abd6ceb5dcbc26e9900b760015c82f6e6a7407aa0df9f5569",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:a6dcf8e48a7199de9932845fc3d0401fb1c7245d7e1f906fc6c9b11a3933d4c1",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0d5d92afe2bd078fe045a34cab8239957ec764c9d4bd2e7c479eefd5263c5b47",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
       }
     ]
   }

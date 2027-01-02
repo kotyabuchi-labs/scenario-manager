@@ -27,6 +27,7 @@ export const CHANNELS_NOT_DELETED_MESSAGE = 'チャンネルを削除できま�
 /** 頼み直しても返事が届かず、頼めたか分からないとき */
 export const CHANNEL_DELETION_UNCONFIRMED_MESSAGE =
   'サーバーに接続できず、チャンネルを削除できたか確認できませんでした';
+export const CHANNEL_GUILDS_FAILED_MESSAGE = 'サーバーを取得できませんでした';
 export const RESCHEDULE_FAILED_MESSAGE = '日程の再調整を始められませんでした';
 export const APPLICATION_FAILED_MESSAGE = '参加を申請できませんでした';
 

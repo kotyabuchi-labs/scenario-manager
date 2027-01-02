@@ -1,6 +1,7 @@
 import { mockOwnTemplates } from '../../__mocks__/ownTemplates';
 
 import type {
+  ChannelGuilds,
   SessionChannelTemplateView,
   UnlinkedParticipant,
 } from '../../interface';
@@ -47,3 +48,29 @@ export const mockUnlinkedParticipants: UnlinkedParticipant[] = [
     image: null,
   },
 ];
+
+/** 作成できるサーバー2つと、権限の無いサーバー1つ */
+export const mockChannelGuilds = {
+  status: 'linked',
+  guilds: [
+    {
+      guildId: '900000000000000001',
+      guildName: '週末TRPG部',
+      canManage: true,
+    },
+    {
+      guildId: '900000000000000002',
+      guildName: '夜更かし卓の集い',
+      canManage: true,
+    },
+    {
+      guildId: '900000000000000003',
+      guildName: 'シナリオ交換所',
+      canManage: false,
+    },
+  ],
+  botInvite: {
+    applicationId: '200000000000000001',
+    permissions: '378228772368',
+  },
+} satisfies ChannelGuilds;

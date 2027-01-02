@@ -1,4 +1,5 @@
 import type { Database } from '@/db/types';
+import type { BotInvite } from '@/lib/discordUrls';
 
 type Tables = Database['public']['Tables'];
 
@@ -92,16 +93,16 @@ type GuildChoicesPage = {
    * 頼んだ人が参加していないサーバーの ID のこともあるので、画面には返さない
    */
   nextCursor: string | null;
-  /** Bot をほかのサーバーに追加する URL */
-  botInviteUrl: string;
+  /** Bot をほかのサーバーに追加するときに使うもの */
+  botInvite: BotInvite;
 };
 
 /** サーバーで Bot に足りない権限 */
 type BotPermissionCheck = {
   /** 足りない権限の、Discord の画面での名前。足りていれば空 */
   missing: string[];
-  /** そのサーバーで、Bot に権限を足す URL */
-  addPermissionsUrl: string;
+  /** そのサーバーで、Bot に権限を足すときに使うもの */
+  botInvite: BotInvite;
 };
 
 /** まだチャンネルに入れない人の名前 */

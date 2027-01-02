@@ -11178,9 +11178,43 @@
       "annotations": [],
       "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"作ったチャンネルへのリンクにキーボードで届き、Discord を新しいタブで開く\"],0]",
       "profile": "storybook",
-      "fingerprint": "e354c44454618f803c1a49dafc775a1fe0ce45a8807c893c26efe05e83da9d13",
+      "fingerprint": "1bd95d9a40e9aaa6438c03655026cc823c30b5170217d6b8aaa512ddb1138ecf",
       "serialGroup": null,
       "caseId": "storybook-session-channel-open",
+      "variant": "manager-1920",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "作成先が無いときと取得できないときに、次の操作へキーボードで進める"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"作成先が無いときと取得できないときに、次の操作へキーボードで進める\"],0]",
+      "profile": "storybook",
+      "fingerprint": "26d2d34a70377a6ec1184fb03be0cd341b5384580b62b87abffa7c3592212c86",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-guilds-empty",
+      "variant": "mobile",
+      "binding": "main"
+    },
+    {
+      "file": ".storybook/tests/session-channel-create.spec.ts",
+      "titlePath": [
+        "作成先のサーバーをキーボードだけで選べ、閉じると開いたボタンに戻る"
+      ],
+      "project": "",
+      "repeatEachIndex": 0,
+      "expectedStatus": "passed",
+      "annotations": [],
+      "key": "[\"storybook\",\"\",\".storybook/tests/session-channel-create.spec.ts\",[\"作成先のサーバーをキーボードだけで選べ、閉じると開いたボタンに戻る\"],0]",
+      "profile": "storybook",
+      "fingerprint": "1625f30231e14a9b85d5c9bde920b18c87f9c503859d778964ed6135b2308a32",
+      "serialGroup": null,
+      "caseId": "storybook-session-channel-guilds",
       "variant": "manager-1920",
       "binding": "main"
     },

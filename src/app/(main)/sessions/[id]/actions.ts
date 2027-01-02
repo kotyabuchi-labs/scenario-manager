@@ -31,6 +31,7 @@ import {
   updateSessionPhase,
   upsertSessionLink,
 } from './adapter';
+import { getChannelGuilds } from './channelCreationAdapter';
 import { requestChannelDeletion } from './channelDeletionAdapter';
 import {
   getSessionChannelTemplate,
@@ -40,6 +41,7 @@ import {
   ADD_PARTICIPANT_FAILED_MESSAGE,
   APPLICATION_FAILED_MESSAGE,
   BASIC_INFO_FAILED_MESSAGE,
+  CHANNEL_GUILDS_FAILED_MESSAGE,
   CHANNEL_TEMPLATE_FAILED_MESSAGE,
   CHANNELS_NOT_DELETED_MESSAGE,
   CHARACTER_SHEET_FAILED_MESSAGE,
@@ -84,7 +86,7 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
 import type { SessionRecapValues } from '../history/[id]/schema';
-import type { ChannelProgress } from '../interface';
+import type { ChannelGuilds, ChannelProgress } from '../interface';
 import type {
   AddParticipantValues,
   CancelApplicationValues,
@@ -777,6 +779,42 @@ export const getChannelProgressAction = async (
   const { created, isCreating } = template.data;
   if (!isNil(created)) return ok(created.isDeleting ? 'deleting' : 'created');
   return ok(isCreating ? 'creating' : 'none');
+};
+
+/**
+ * チャンネルの作成を頼める人（ログインしている主催者）の ID。
+ * Bot は主催者かを確かめずに答えるものがあるので、Bot を呼ぶ前に必ず通す
+ */
+const findChannelCreator = async (
+  sessionId: string,
+): Promise<Result<string, SaveFailure>> => {
+  if (!isValidUlid(sessionId)) {
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
+  }
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return err(viewer.error);
+  return (await isSessionManager(sessionId, viewer.data))
+    ? ok(viewer.data)
+    : err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
+};
+
+/**
+ * チャンネルの作成先の候補（主催者のみ）。本人が参加しているサーバーだけを返す
+ */
+export const listChannelGuildsAction = async (
+  sessionId: string,
+): Promise<Result<ChannelGuilds, SaveFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await getChannelGuilds(creator.data);
+    return result.success
+      ? ok(result.data)
+      : err(toActionFailure(result.error, CHANNEL_GUILDS_FAILED_MESSAGE));
+  } catch (e) {
+    logger.error`作成先のサーバーの取得エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: CHANNEL_GUILDS_FAILED_MESSAGE });
+  }
 };
 
 /**

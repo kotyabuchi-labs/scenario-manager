@@ -12,7 +12,6 @@ import { fetchBotPermissions, fetchGuildAccess } from './guildAccess';
 import { fetchSetupGuildIds, fetchUserDiscordId } from './repository';
 import { appIdSchema, snowflakeSchema } from './schema';
 
-import { botAuthorizationUrl } from '@/lib/discordUrls';
 import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
@@ -39,15 +38,13 @@ const PERMISSIONS_UNAVAILABLE = fail(
 const isGuildInaccessible = (error: Error): boolean =>
   isForbidden(error) || isNotFound(error);
 
-const authorizationUrl = (env: DiscordBotEnv, guildId: string | null) =>
-  botAuthorizationUrl({
-    applicationId: env.DISCORD_APPLICATION_ID,
-    permissions: REQUIRED_BOT_PERMISSIONS.reduce(
-      (bits, { bit }) => bits | bit,
-      BigInt(0),
-    ),
-    guildId,
-  });
+const botInvite = (env: DiscordBotEnv) => ({
+  applicationId: env.DISCORD_APPLICATION_ID,
+  permissions: REQUIRED_BOT_PERMISSIONS.reduce(
+    (bits, { bit }) => bits | bit,
+    BigInt(0),
+  ).toString(),
+});
 
 /**
  * /setup 済みのサーバーのうち、頼んだ人が参加しているものを1ページ分返す。
@@ -103,7 +100,7 @@ export const listGuildChoices = async (
   return ok({
     guilds,
     nextCursor: page.data.nextCursor,
-    botInviteUrl: authorizationUrl(env, null),
+    botInvite: botInvite(env),
   });
 };
 
@@ -140,6 +137,6 @@ export const checkBotPermissions = async (
     missing: REQUIRED_BOT_PERMISSIONS.filter(
       ({ bit }) => (bits & bit) === BigInt(0),
     ).map(({ name }) => name),
-    addPermissionsUrl: authorizationUrl(env, guildId),
+    botInvite: botInvite(env),
   });
 };

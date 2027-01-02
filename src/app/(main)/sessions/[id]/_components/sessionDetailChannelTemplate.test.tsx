@@ -31,6 +31,7 @@ import { TEMPLATE_MISSING_MESSAGE } from '@/lib/channelTemplates/missingTemplate
 import { CHANNEL_TEMPLATE_PRESETS } from '@/lib/channelTemplates/presets';
 import { err, ok } from '@/types/result';
 
+import type { PropsWithChildren } from 'react';
 import type { SessionChannelTemplate, SessionDetail } from '../../interface';
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
@@ -98,8 +99,17 @@ const selecting = (overrides: Partial<SessionChannelTemplate> = {}) =>
     .mocked(getSessionChannelTemplate)
     .mockResolvedValue(ok({ ...STANDARD, ...overrides }));
 
+const QueryWrapper = createQueryTestWrapper({
+  queryClient: createTestQueryClient(),
+});
+const Wrapper = ({ children }: PropsWithChildren) => (
+  <QueryWrapper>
+    <AuthPromptProvider>{children}</AuthPromptProvider>
+  </QueryWrapper>
+);
+
 const open = (viewerId: string | null = CREATOR_ID) =>
-  openSessionDetail({ viewerId, Wrapper: AuthPromptProvider });
+  openSessionDetail({ viewerId, Wrapper });
 
 const select = () =>
   region(SECTION).getByRole('combobox', { name: 'チャンネル構成' });
@@ -153,6 +163,7 @@ describe('「Discordのチャンネル」の節を出す人と状態', () => {
           openSessionDetail({
             viewerId: CREATOR_ID,
             session: createDetail({ sessionPhase }),
+            Wrapper,
           });
         selecting();
         await openEnded();
@@ -258,20 +269,12 @@ describe('Discord未連携の参加者への注意', () => {
   const NOTICE = 'Discord未連携でチャンネルに入れない参加者';
   const spectator = createMember('観戦の人', { participantType: 'SPECTATOR' });
   const unnamed = createMember('', { participantType: 'SPECTATOR' });
-  // 削除している間は、終わったかを裏で確かめる
-  const QueryWrapper = createQueryTestWrapper({
-    queryClient: createTestQueryClient(),
-  });
   const unlinkedUserIds = [spectator.userId, player.userId];
   const openIn = (sessionPhase: SessionDetail['sessionPhase']) => {
     const detail = createDetail({ sessionPhase });
     return openSessionDetail({
       viewerId: CREATOR_ID,
-      Wrapper: ({ children }) => (
-        <QueryWrapper>
-          <AuthPromptProvider>{children}</AuthPromptProvider>
-        </QueryWrapper>
-      ),
+      Wrapper,
       session: {
         ...detail,
         participants: [...detail.participants, spectator, unnamed],

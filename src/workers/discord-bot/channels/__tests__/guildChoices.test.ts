@@ -102,7 +102,10 @@ describe('listGuildChoices', () => {
           { guildId: guildIdOf(1), guildName: '見学の館', canManage: false },
         ],
         nextCursor: null,
-        botInviteUrl: `https://discord.com/oauth2/authorize?client_id=${env.DISCORD_APPLICATION_ID}&scope=bot+applications.commands&permissions=378228772368`,
+        botInvite: {
+          applicationId: env.DISCORD_APPLICATION_ID,
+          permissions: '378228772368',
+        },
       },
     });
   });
@@ -221,7 +224,7 @@ describe('checkBotPermissions', () => {
   );
   const check = () => checkBotPermissions(env, APP_USER, guildIdOf(0));
 
-  it('Bot に足りない権限の名前と、そのサーバーで権限を足す URL を返す', async () => {
+  it('Bot に足りない権限の名前と、権限を足すときに使うものを返す', async () => {
     const world = install([
       {
         name: '夜霧卓',
@@ -233,7 +236,10 @@ describe('checkBotPermissions', () => {
       success: true,
       data: {
         missing: ['動画', 'チャンネルの管理'],
-        addPermissionsUrl: `https://discord.com/oauth2/authorize?client_id=${env.DISCORD_APPLICATION_ID}&scope=bot+applications.commands&permissions=378228772368&guild_id=${guildIdOf(0)}&disable_guild_select=true`,
+        botInvite: {
+          applicationId: env.DISCORD_APPLICATION_ID,
+          permissions: '378228772368',
+        },
       },
     });
     expect(world.calls).toHaveLength(4);

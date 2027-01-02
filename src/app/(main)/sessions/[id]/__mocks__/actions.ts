@@ -1,6 +1,8 @@
 import { waitForMockAction } from '@storybook-mocks/actionDelay';
 import { fn } from 'storybook/test';
 
+// Storybook は元の actions.ts の位置で読むので、相対パスでは見つからない
+import { mockChannelGuilds } from '@/app/(main)/sessions/[id]/__mocks__/channelTemplateMocks';
 import { ok } from '@/types/result';
 
 import type * as Actions from '../actions';
@@ -66,6 +68,13 @@ export const getChannelProgressAction = fn<
 >(async () => {
   await waitForMockAction();
   return ok('deleting');
+});
+
+export const listChannelGuildsAction = fn<
+  typeof Actions.listChannelGuildsAction
+>(async () => {
+  await waitForMockAction();
+  return ok(mockChannelGuilds);
 });
 
 export const applyToSessionAction = fn<typeof Actions.applyToSessionAction>(

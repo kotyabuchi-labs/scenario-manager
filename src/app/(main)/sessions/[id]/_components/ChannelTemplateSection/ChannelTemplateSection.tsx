@@ -1,7 +1,6 @@
 'use client';
 
 import { useId, useOptimistic, useRef, useState } from 'react';
-import { ArrowSquareOut } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
 import * as pageStyles from '../../styles';
@@ -11,8 +10,10 @@ import { ChannelProgressWatcher } from './ChannelProgressWatcher';
 import { ChannelStateBadge } from './ChannelStateBadge';
 import { ChannelTemplateCard } from './ChannelTemplateCard';
 import { ChannelTemplatePicker } from './ChannelTemplatePicker';
+import { CreateChannelsDialog } from './CreateChannelsDialog';
 import { DeleteChannelsDialog } from './DeleteChannelsDialog';
 import { DeletionNotice } from './DeletionNotice';
+import { NewTabLabel } from './NewTabLabel';
 import * as styles from './styles';
 
 import { SectionLoadError } from '@/components/blocks/SectionLoadError';
@@ -32,7 +33,7 @@ type ChannelTemplateSectionProps = {
   onDeletionRequested: () => void;
 };
 
-/** `/channels` で作るチャンネルの構成と、作ったチャンネルの削除（主催者向け） */
+/** セッションのチャンネルの構成と、チャンネルの作成・削除（主催者向け） */
 export const ChannelTemplateSection = ({
   sessionId,
   sessionName,
@@ -43,7 +44,9 @@ export const ChannelTemplateSection = ({
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const deleteRef = useRef<HTMLButtonElement>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const createRef = useRef<HTMLButtonElement>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // 閉じるまでの間に記録が消えても、確認の文を変えない
   const [targetCount, setTargetCount] = useState(0);
   const created = template?.status === 'created' ? template : undefined;
@@ -100,11 +103,7 @@ export const ChannelTemplateSection = ({
                 size="sm"
                 className={styles.templateCard_action}
               >
-                Discordで開く
-                <span className={styles.templateCard_newTab}>
-                  （新しいタブで開く）
-                </span>
-                <ArrowSquareOut aria-hidden="true" />
+                <NewTabLabel>Discordで開く</NewTabLabel>
               </LinkButton>
             )}
           {!isNil(created) && !isDeleting && (
@@ -117,7 +116,7 @@ export const ChannelTemplateSection = ({
               className={styles.templateCard_action}
               onClick={() => {
                 setTargetCount(created.channelCount);
-                setIsDialogOpen(true);
+                setIsDeleteOpen(true);
               }}
             >
               {created.isDeletionFailed ? '残りを削除' : 'チャンネルを削除'}
@@ -132,7 +131,17 @@ export const ChannelTemplateSection = ({
           ownTemplates={template.ownTemplates}
           othersTemplate={template.othersTemplate}
           unlinkedParticipants={template.unlinkedParticipants}
-        />
+        >
+          <Button
+            ref={createRef}
+            type="button"
+            size="md"
+            className={styles.templateCard_action}
+            onClick={() => setIsCreateOpen(true)}
+          >
+            チャンネルを作成
+          </Button>
+        </ChannelTemplatePicker>
       )}
       {template?.status !== 'unavailable' && (
         <DeletionNotice
@@ -147,12 +156,18 @@ export const ChannelTemplateSection = ({
       {created?.isDeleting && (
         <ChannelProgressWatcher sessionId={sessionId} waitingFor="deleting" />
       )}
+      <CreateChannelsDialog
+        sessionId={sessionId}
+        open={isCreateOpen}
+        onOpenChange={({ open }) => setIsCreateOpen(open)}
+        finalFocus={() => createRef.current ?? titleRef.current}
+      />
       <DeleteChannelsDialog
         sessionId={sessionId}
         sessionName={sessionName}
         channelCount={targetCount}
-        open={isDialogOpen}
-        onOpenChange={({ open }) => setIsDialogOpen(open)}
+        open={isDeleteOpen}
+        onOpenChange={({ open }) => setIsDeleteOpen(open)}
         onSubmit={() => showDeleting(true)}
         onRequested={onDeletionRequested}
         // 削除が始まると開いたボタンは無くなるので、見出しに移す

@@ -8,6 +8,7 @@ export const cancelSessionAction = vi.fn();
 export const completeSessionAction = vi.fn();
 export const deleteLinkAction = vi.fn();
 export const getChannelProgressAction = vi.fn();
+export const listChannelGuildsAction = vi.fn();
 export const removeParticipantAction = vi.fn();
 export const requestChannelDeletionAction = vi.fn();
 export const requestCharacterSheetsAction = vi.fn();

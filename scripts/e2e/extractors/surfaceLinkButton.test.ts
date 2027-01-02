@@ -79,6 +79,21 @@ export default function Page() {
     });
   });
 
+  it('ページの中の位置（#）が付いたhrefを、そのページへの遷移として追う', () => {
+    const { bindings } = inspect(
+      render(`<>
+        <LinkButton href="/scenarios#reviews">レビュー</LinkButton>
+        <LinkButton href="#reviews">同じページの位置</LinkButton>
+      </>`),
+    );
+    expect(
+      bindings.map(({ branches }) => branches.map((b) => b.resolution)),
+    ).toMatchObject([
+      [{ kind: 'resolved', targetIds: ['page:src/app/scenarios/page.tsx'] }],
+      [{ kind: 'unresolved' }],
+    ]);
+  });
+
   it('動的hrefを固定経路の成功扱いにしない', () => {
     const observed = inspect(render('<LinkButton href={getHref()} />'));
     expect(

@@ -26,6 +26,7 @@ export const DETAIL_ACTIONS = {
   playerSlots: `${ACTIONS}#savePlayerSlotsAction`,
   channelTemplate: `${ACTIONS}#updateSessionChannelTemplateAction`,
   channelDeletion: `${ACTIONS}#requestChannelDeletionAction`,
+  channelGuilds: `${ACTIONS}#listChannelGuildsAction`,
   channelProgress: `${ACTIONS}#getChannelProgressAction`,
 } as const;
 
