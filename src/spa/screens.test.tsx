@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { act, render, screen } from '@testing-library/react';
@@ -27,20 +27,26 @@ vi.mock('@/app/_components/DevTools', () => ({ DevTools: () => null }));
 const read = vi.fn<(name: string) => Promise<string>>();
 const itemQuery = (id = '') => screenQuery(['item', id], () => read(id));
 
-const Shell = ({ children }: PropsWithChildren) => (
-  <>
-    <nav>
-      <Link href={'/items' as Route}>一覧</Link>
-      <Link href={'/items/a' as Route}>Aの詳細</Link>
-      <Link href={'/items/b' as Route}>Bの詳細</Link>
-      <Link href={'/plain/a' as Route}>待つA</Link>
-      <Link href="?q=1.0&q=2">絞り込む</Link>
-    </nav>
-    <p>場所 {usePathname()}</p>
-    <p>条件 {useSearchParams().getAll('q').join('、')}</p>
-    {children}
-  </>
-);
+const Shell = ({ children }: PropsWithChildren) => {
+  const [count, setCount] = useState(0);
+  return (
+    <>
+      <button type="button" onClick={() => setCount(count + 1)}>
+        描き直し {count}
+      </button>
+      <nav>
+        <Link href={'/items' as Route}>一覧</Link>
+        <Link href={'/items/a' as Route}>Aの詳細</Link>
+        <Link href={'/items/b' as Route}>Bの詳細</Link>
+        <Link href={'/plain/a' as Route}>待つA</Link>
+        <Link href="?q=1.0&q=2">絞り込む</Link>
+      </nav>
+      <p>場所 {usePathname()}</p>
+      <p>条件 {useSearchParams().getAll('q').join('、')}</p>
+      {children}
+    </>
+  );
+};
 const Item = ({ params: { id } }: ScreenInput) => (
   <h1>内容 {useSuspenseQuery(itemQuery(id)).data}</h1>
 );
@@ -123,6 +129,9 @@ describe('画面を移るときの表示', () => {
 
     await vi.waitFor(() => expect(read).toHaveBeenCalled());
     expect(screen.getByText('一覧の画面')).toBeVisible();
+    // 待つ間に描き直しても、次の画面の場所にしない
+    await userEvent.click(screen.getByText('描き直し 0'));
+    expect(screen.getByText('描き直し 1')).toBeVisible();
     expect(screen.getByText('場所 /items')).toBeInTheDocument();
     await answer('A');
     expect(await screen.findByText('内容 A')).toBeInTheDocument();

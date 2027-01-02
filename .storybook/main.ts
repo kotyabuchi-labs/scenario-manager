@@ -52,6 +52,17 @@ const config: StorybookConfig = {
           }),
         },
       ],
+      build: {
+        ...config.build,
+        rolldownOptions: {
+          ...config.build?.rolldownOptions,
+          // 'use client' はブラウザーでは意味を持たない。1,000件を超える警告に、ほかの知らせが埋もれないようにする
+          checks: {
+            ...config.build?.rolldownOptions?.checks,
+            moduleLevelDirective: false,
+          },
+        },
+      },
       // Ark UI の個別 import を事前バンドルし、実行時の再最適化リロードを防ぐ
       optimizeDeps: {
         ...config.optimizeDeps,

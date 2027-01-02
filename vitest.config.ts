@@ -32,14 +32,7 @@ const unitProject = (
 // DBテストは専用configへ分離する。.envを自動読込しない。
 export default defineConfig({
   root,
-  // Vite の tsconfigPaths は、tsconfig の include に入らない .storybook の import をたどらない
-  resolve: {
-    alias: {
-      '@/styled-system': `${root}styled-system`,
-      '@storybook-mocks': `${root}.storybook/mocks`,
-      '@': `${root}src`,
-    },
-  },
+  resolve: { tsconfigPaths: true },
   oxc: { jsx: { runtime: 'automatic' } },
   test: {
     projects: [

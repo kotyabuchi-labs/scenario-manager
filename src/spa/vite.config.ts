@@ -3,7 +3,7 @@ import { imageConfigDefault } from 'next/dist/shared/lib/image-config';
 import { isNil } from 'ramda';
 import { defineConfig, loadEnv, type Plugin, runnerImport } from 'vite';
 
-import { listScreenPaths, toBuildFolder } from './screenPath';
+import { listScreenPaths, toBuildFolder } from './screenPath.ts';
 
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -100,6 +100,8 @@ export default defineConfig(({ mode, command }) => {
       // Next.js の既定と同じ範囲のブラウザーに合わせ、-webkit-backdrop-filter などを補う
       target: ['chrome111', 'edge111', 'firefox111', 'safari16.4'],
       assetsInlineLimit: 0,
+      // next/image が持つ Next.js 向けの指定は、ここでは意味を持たない
+      rolldownOptions: { checks: { moduleLevelDirective: false } },
     },
   };
 });
