@@ -124,6 +124,37 @@
         "satisfies": ["feedback.element.admin.image"]
       },
       {
+        "caseId": "storybook-feedback-element-image-open",
+        "title": "運営が画像か「拡大」を押すと、その画像だけが新しいタブで開く",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "feedback-page-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:5cb3033c3559d28a6154be6c5eb0cbbac97d717a6c3def09f4fd3e2c38d5801e",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:4729244f26e0876ad42aa4e2b20e3fa99aa6ec5daa84907902ad669c0aee066d",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "moderator-1920",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["feedback.element.admin.image-open"]
+      },
+      {
         "caseId": "storybook-feedback-element-copy",
         "title": "運営は、選ばれた要素の CSS セレクタをコピーできる",
         "status": "implemented",
@@ -158,7 +189,7 @@
         "roles": [],
         "checks": [
           {
-            "target": "surface:1f754e9f950409dbc77caf097ab186f3dd61bb1201fcae6c9eaf8de9da5dc734",
+            "target": "surface:8ea55b38a391edc650007e8f4490ae6233e6b3017258f78ffc815be0c2d8965d",
             "aspect": "render",
             "layer": "storybook"
           }

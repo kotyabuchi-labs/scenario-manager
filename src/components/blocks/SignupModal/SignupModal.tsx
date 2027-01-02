@@ -6,25 +6,33 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
-import { registerUser } from './actions';
+import { leaveSignup, registerUser } from './actions';
+import { SignupAccountRow } from './SignupAccountRow';
 import { SignupBasicForm } from './SignupBasicForm';
 import { SignupCompletion } from './SignupCompletion';
 import { SignupCompletionFooter } from './SignupCompletionFooter';
 import { SignupDetailsFooter } from './SignupDetailsFooter';
 import { SignupDetailsForm } from './SignupDetailsForm';
+import { SignupFinalDetailsFooter } from './SignupFinalDetailsFooter';
 import { SignupNotificationFooter } from './SignupNotificationFooter';
 import { SignupSteps } from './SignupSteps';
-import { signupFormSchema, signupStep2Schema } from './schema';
+import {
+  LEAVE_SIGNUP_FAILED_MESSAGE,
+  signupFormSchema,
+  signupStep2Schema,
+} from './schema';
 import * as styles from './styles';
 
 import { DiscordDmExplanation } from '@/components/blocks/DiscordDmConsent';
 import { PolicyNote } from '@/components/blocks/PolicyNote';
+import { Avatar } from '@/components/elements/avatar';
 import { Button } from '@/components/elements/button/button';
 import { Modal } from '@/components/elements/modal';
 import { confirmSave } from '@/lib/confirmSave';
 import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
 import type { AuthUser } from '@/context';
+import type { LoginProvider } from '@/lib/loginProvider';
 import type {
   SignupFormValues,
   SignupStep2Input,
@@ -37,6 +45,11 @@ type SignupModalProps = {
   isOpen: boolean;
   /** 「はじめる」で呼ぶ。登録した内容は、登録を経ずに完了の画面を開いたとき（Story など）だけ null になる */
   onComplete: (registeredUser: RegisteredUser | null) => void;
+  /** 「別の方法でログイン」で、ログインしていない状態に戻ったあとに呼ぶ */
+  onLeave: () => void;
+  provider: LoginProvider;
+  /** いま使っているアカウントの名前 */
+  accountName: string | null;
   defaultUserName?: string;
   defaultNickname?: string;
   avatarUrl?: string;
@@ -70,6 +83,9 @@ export const SignupModal = ({
   defaultBio = '',
   defaultFavoriteScenarios = '',
   onComplete,
+  onLeave,
+  provider,
+  accountName,
 }: SignupModalProps) => {
   const [step, setStep] = useState(initialStep);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -80,6 +96,8 @@ export const SignupModal = ({
   );
   const [answer, setAnswer] = useState<boolean | null>(null);
   const [isSubmitting, startTransition] = useTransition();
+  const [isLeaving, startLeaving] = useTransition();
+  const hasDmStep = provider === 'discord';
   const unconfirmedKey = useRef<string | null>(null);
   const previousStep = useRef(step);
   const notificationHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -114,24 +132,36 @@ export const SignupModal = ({
   }, [focusStep1, focusStep2, isOpen, step]);
 
   const handleStep1Submit = step1Form.handleSubmit(() => {
+    // ログインをやめている途中で先の手順に進ませない
+    if (isLeaving) return;
+    setServerError(null);
     setStep(2);
   });
 
-  const handleStep2Submit = step2Form.handleSubmit(() => {
-    setAnnouncement('');
-    setStep(3);
-  });
+  const handleLeave = () => {
+    setServerError(null);
+    startLeaving(async () => {
+      try {
+        const result = await leaveSignup();
+        if (result.success) onLeave();
+        else setServerError(result.error.message);
+      } catch {
+        // 応答が届かなくても、もう一度押せば続きから片付く
+        setServerError(LEAVE_SIGNUP_FAILED_MESSAGE);
+      }
+    });
+  };
+
   const handleSkip = () => {
     step2Form.reset({ bio: '', favoriteScenarios: '' });
     setAnnouncement('追加情報をスキップしました');
     setStep(3);
   };
 
-  const handleAnswer = (discordDmEnabled: boolean) => {
+  const submit = (discordDmEnabled: boolean) => {
     if (isSubmitting) return;
     setServerError(null);
     setAnnouncement('');
-    setAnswer(discordDmEnabled);
 
     startTransition(async () => {
       const input = {
@@ -168,10 +198,25 @@ export const SignupModal = ({
     });
   };
 
-  const handleNotificationBack = () => {
+  const handleAnswer = (discordDmEnabled: boolean) => {
+    if (isSubmitting) return;
+    setAnswer(discordDmEnabled);
+    submit(discordDmEnabled);
+  };
+
+  const handleStep2Submit = step2Form.handleSubmit(() => {
+    if (!hasDmStep) {
+      submit(false);
+      return;
+    }
+    setAnnouncement('');
+    setStep(3);
+  });
+
+  const handleBack = (previous: 1 | 2) => {
     setServerError(null);
     setAnnouncement('');
-    setStep(2);
+    setStep(previous);
   };
 
   const getInitialFocus = () => {
@@ -184,12 +229,29 @@ export const SignupModal = ({
     switch (step) {
       case 1:
         return (
-          <SignupBasicForm
-            form={step1Form}
-            formId={formId}
-            onSubmit={handleStep1Submit}
-            avatarUrl={avatarUrl}
-          />
+          <>
+            <SignupAccountRow
+              provider={provider}
+              accountName={accountName}
+              isRestarting={isLeaving}
+              onRestart={handleLeave}
+            />
+            <SignupBasicForm
+              form={step1Form}
+              formId={formId}
+              onSubmit={handleStep1Submit}
+              avatar={
+                // Google の画像はプロフィールに写さないので、見せない
+                provider === 'discord' ? (
+                  <Avatar
+                    {...(avatarUrl ? { src: avatarUrl } : {})}
+                    alt="アバター"
+                    size="xl-plus"
+                  />
+                ) : null
+              }
+            />
+          </>
         );
       case 2:
         return (
@@ -211,18 +273,24 @@ export const SignupModal = ({
       case 1:
         return renderBasicFooter(formId, policyNoteId);
       case 2:
-        return (
+        return hasDmStep ? (
           <SignupDetailsFooter
             formId={formId}
-            onBack={() => setStep(1)}
+            onBack={() => handleBack(1)}
             onSkip={handleSkip}
+          />
+        ) : (
+          <SignupFinalDetailsFooter
+            formId={formId}
+            isSubmitting={isSubmitting}
+            onBack={() => handleBack(1)}
           />
         );
       case 3:
         return (
           <SignupNotificationFooter
             submittingAnswer={isSubmitting ? answer : null}
-            onBack={handleNotificationBack}
+            onBack={() => handleBack(2)}
             onAnswer={handleAnswer}
           />
         );
@@ -253,7 +321,7 @@ export const SignupModal = ({
       footer={renderFooter()}
     >
       <output className={styles.visuallyHidden}>{announcement}</output>
-      {step !== 4 && <SignupSteps step={step} />}
+      {step !== 4 && <SignupSteps step={step} hasDmStep={hasDmStep} />}
       {renderContent()}
     </Modal>
   );

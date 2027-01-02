@@ -21,8 +21,8 @@ import type {
   SessionChannelsRow,
 } from './types';
 
-/** 作成先候補として権限を確認するサーバー数の上限（1サーバーあたり Discord API 1〜2回） */
-export const MAX_CANDIDATE_GUILDS = 20;
+/** 作成先の候補として、1回に確かめるサーバーの数（1サーバーあたり Discord API 1〜2回） */
+const GUILD_PAGE_SIZE = 20;
 /** 作成中のまま残った記録を再試行で上書きできるまでの時間 */
 const STALE_LOCK_MS = 10 * 60 * 1000;
 /** PostgreSQL の一意制約違反・外部キー違反 */
@@ -43,10 +43,10 @@ export const fetchUserDiscordId = async (
   userId: string,
 ): Promise<Result<string | null>> => {
   const user = await toSingle(
-    toResult<ChannelUserRow>(
+    toResult<Pick<ChannelUserRow, 'discord_account_id'>>(
       createBotDbClient(env)
         .from('users')
-        .select('user_id, discord_account_id')
+        .select('discord_account_id')
         .eq('user_id', userId)
         .limit(1),
     ),
@@ -54,18 +54,29 @@ export const fetchUserDiscordId = async (
   return user.success ? ok(user.data?.discord_account_id ?? null) : user;
 };
 
-/** /setup 済みのサーバー（新しく設定した順） */
+type SetupGuildPage = { guildIds: string[]; nextCursor: string | null };
+
+/** /setup 済みのサーバーの1ページ分（ID 順）。cursor は前のページの最後の ID */
 export const fetchSetupGuildIds = async (
   env: DiscordBotEnv,
-): Promise<Result<string[]>> => {
+  cursor: string | null,
+): Promise<Result<SetupGuildPage>> => {
   const guilds = await toResult<{ guild_id: string }>(
     createBotDbClient(env)
       .from('discord_guilds')
       .select('guild_id')
-      .order('updated_at', { ascending: false })
-      .limit(MAX_CANDIDATE_GUILDS),
+      .gt('guild_id', cursor ?? '')
+      .order('guild_id')
+      // 続きがあるかを見るため、1件多く取る
+      .limit(GUILD_PAGE_SIZE + 1),
   );
-  return guilds.success ? ok(guilds.data.map((g) => g.guild_id)) : guilds;
+  if (!guilds.success) return guilds;
+  const guildIds = guilds.data.slice(0, GUILD_PAGE_SIZE).map((g) => g.guild_id);
+  return ok({
+    guildIds,
+    nextCursor:
+      guilds.data.length > GUILD_PAGE_SIZE ? (guildIds.at(-1) ?? null) : null,
+  });
 };
 
 /** チャンネルの作成と同期で使うセッションの列 */
@@ -108,16 +119,17 @@ export const fetchRequester = (
   );
 
 /** 作成するセッションと、確定した日程（日程の調整中なら前回の日程が残ることがある） */
-type CreationSessionRow = ChannelSessionRow & {
-  game_schedule_time_blocks: { start_at: string }[];
-  /** セッションに選ばれている構成。標準なら null */
-  session_channel_templates:
-    | (Pick<
-        Tables['session_channel_templates']['Row'],
-        'preset_id' | 'template_id'
-      > & { discord_channel_templates: TemplateRow | null })
-    | null;
-};
+type CreationSessionRow = ChannelSessionRow &
+  Pick<Tables['game_sessions']['Row'], 'schedule_date'> & {
+    game_schedule_time_blocks: { start_at: string }[];
+    /** セッションに選ばれている構成。標準なら null */
+    session_channel_templates:
+      | (Pick<
+          Tables['session_channel_templates']['Row'],
+          'preset_id' | 'template_id'
+        > & { discord_channel_templates: TemplateRow | null })
+      | null;
+  };
 
 /** チャンネル作成に必要なセッション情報 */
 export const fetchCreationSession = (env: DiscordBotEnv, sessionId: string) =>
@@ -126,7 +138,7 @@ export const fetchCreationSession = (env: DiscordBotEnv, sessionId: string) =>
       createBotDbClient(env)
         .from('game_sessions')
         .select(
-          `${SESSION_COLUMNS}, game_schedule_time_blocks(start_at), session_channel_templates(preset_id, template_id, discord_channel_templates(name, channels))`,
+          `${SESSION_COLUMNS}, schedule_date, game_schedule_time_blocks(start_at), session_channel_templates(preset_id, template_id, discord_channel_templates(name, channels))`,
         )
         .eq('game_session_id', sessionId)
         .limit(1),
@@ -146,12 +158,12 @@ export const fetchConfirmedMembers = (env: DiscordBotEnv, sessionId: string) =>
       .limit(MAX_DETAIL_ROWS),
   );
 
-/** ユーザーの Discord ID。上限件数に達したら欠落の恐れがあるため失敗にする */
+/** ユーザーの Discord ID と表示名。上限件数に達したら欠落の恐れがあるため失敗にする */
 export const fetchDiscordIds = (env: DiscordBotEnv, userIds: string[]) =>
   toCompleteResult<ChannelUserRow>(
     createBotDbClient(env)
       .from('users')
-      .select('user_id, discord_account_id')
+      .select('user_id, discord_account_id, nickname')
       .in('user_id', userIds)
       .limit(MAX_DETAIL_ROWS),
   );

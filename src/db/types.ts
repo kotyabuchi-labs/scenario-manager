@@ -493,6 +493,8 @@ export type Database = {
           manager_ids: string[];
           max_participant_count: number;
           organizer_id: string;
+          recap_body: string | null;
+          recap_result: string | null;
           recruited_player_count: number | null;
           remaining_seat_count: number;
           rescheduled_at: string | null;
@@ -522,6 +524,8 @@ export type Database = {
           manager_ids?: string[];
           max_participant_count?: number;
           organizer_id?: never;
+          recap_body?: string | null;
+          recap_result?: string | null;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
           rescheduled_at?: string | null;
@@ -551,6 +555,8 @@ export type Database = {
           manager_ids?: string[];
           max_participant_count?: number;
           organizer_id?: never;
+          recap_body?: string | null;
+          recap_result?: string | null;
           recruited_player_count?: number | null;
           remaining_seat_count?: number;
           rescheduled_at?: string | null;
@@ -710,6 +716,102 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'game_sessions';
             referencedColumns: ['game_session_id'];
+          },
+        ];
+      };
+      push_deliveries: {
+        Row: {
+          available_at: string;
+          claimed_at: string | null;
+          created_at: string;
+          delivery_id: string;
+          event_key: string;
+          expires_at: string;
+          notification_id: string | null;
+          payload: Json | null;
+          subscription_id: string | null;
+          user_id: string;
+        };
+        Insert: {
+          available_at?: string;
+          claimed_at?: string | null;
+          created_at?: string;
+          delivery_id?: string;
+          event_key: string;
+          expires_at: string;
+          notification_id?: string | null;
+          payload?: Json | null;
+          subscription_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          available_at?: string;
+          claimed_at?: string | null;
+          created_at?: string;
+          delivery_id?: string;
+          event_key?: string;
+          expires_at?: string;
+          notification_id?: string | null;
+          payload?: Json | null;
+          subscription_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_deliveries_notification_id_fkey';
+            columns: ['notification_id'];
+            isOneToOne: false;
+            referencedRelation: 'notifications';
+            referencedColumns: ['notification_id'];
+          },
+          {
+            foreignKeyName: 'push_deliveries_subscription_id_fkey';
+            columns: ['subscription_id'];
+            isOneToOne: false;
+            referencedRelation: 'push_subscriptions';
+            referencedColumns: ['subscription_id'];
+          },
+          {
+            foreignKeyName: 'push_deliveries_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      push_subscriptions: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          p256dh: string;
+          subscription_id: string;
+          user_id: string;
+        };
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          p256dh: string;
+          subscription_id?: string;
+          user_id: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          p256dh?: string;
+          subscription_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'push_subscriptions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['user_id'];
           },
         ];
       };
@@ -1309,7 +1411,7 @@ export type Database = {
       };
       users: {
         Row: {
-          auth_user_id: string;
+          auth_user_id: string | null;
           bio: string | null;
           created_at: string;
           discord_account_id: string | null;
@@ -1323,9 +1425,11 @@ export type Database = {
           updated_at: string;
           user_id: string;
           user_name: string;
+          withdrawal_id: string | null;
+          withdrawn_at: string | null;
         };
         Insert: {
-          auth_user_id: string;
+          auth_user_id?: string | null;
           bio?: string | null;
           created_at?: string;
           discord_account_id?: string | null;
@@ -1339,9 +1443,11 @@ export type Database = {
           updated_at?: string;
           user_id: string;
           user_name: string;
+          withdrawal_id?: string | null;
+          withdrawn_at?: string | null;
         };
         Update: {
-          auth_user_id?: string;
+          auth_user_id?: string | null;
           bio?: string | null;
           created_at?: string;
           discord_account_id?: string | null;
@@ -1355,6 +1461,8 @@ export type Database = {
           updated_at?: string;
           user_id?: string;
           user_name?: string;
+          withdrawal_id?: string | null;
+          withdrawn_at?: string | null;
         };
         Relationships: [];
       };
@@ -1437,6 +1545,19 @@ export type Database = {
         Args: { p_enabled: boolean };
         Returns: boolean;
       };
+      claim_push_delivery: {
+        Args: never;
+        Returns: {
+          auth: string;
+          delivery_id: string;
+          endpoint: string;
+          expires_at: string;
+          notification_id: string;
+          p256dh: string;
+          payload: Json;
+          subscription_id: string;
+        }[];
+      };
       count_channel_template_sessions: {
         Args: never;
         Returns: {
@@ -1452,6 +1573,7 @@ export type Database = {
           total: number;
         }[];
       };
+      count_pending_push_deliveries: { Args: never; Returns: number };
       count_scenario_players: {
         Args: { p_scenario_ids: string[] };
         Returns: {
@@ -1538,11 +1660,24 @@ export type Database = {
         Args: { p_feedback_id: string; p_reason: string };
         Returns: undefined;
       };
+      delete_push_subscription: {
+        Args: { p_subscription_id: string };
+        Returns: undefined;
+      };
+      enqueue_push_reminders: {
+        Args: { p_reminders: Json };
+        Returns: undefined;
+      };
+      discard_current_unregistered_account: { Args: never; Returns: undefined };
       escape_like_pattern: { Args: { p_value: string }; Returns: string };
+      find_withdrawal: {
+        Args: { p_withdrawal_id: string };
+        Returns: string;
+      };
       get_current_user: {
         Args: never;
         Returns: {
-          auth_user_id: string;
+          auth_user_id: string | null;
           bio: string | null;
           created_at: string;
           discord_account_id: string | null;
@@ -1556,6 +1691,8 @@ export type Database = {
           updated_at: string;
           user_id: string;
           user_name: string;
+          withdrawal_id: string | null;
+          withdrawn_at: string | null;
         }[];
         SetofOptions: {
           from: '*';
@@ -1576,13 +1713,17 @@ export type Database = {
         Args: { p_session_id: string };
         Returns: {
           channel_count: number;
+          created_guild_id: string;
           created_template_name: string;
           is_created: boolean;
+          is_creating: boolean;
           is_deleting: boolean;
           is_deletion_failed: boolean;
+          open_channel_id: string;
           owner_name: string;
           template: string;
           template_name: string;
+          unlinked_user_ids: string[];
         }[];
       };
       get_session_invited_user_ids: {
@@ -1606,6 +1747,13 @@ export type Database = {
           withdrawal_reason: string;
         }[];
       };
+      get_session_recap: {
+        Args: { p_session_id: string };
+        Returns: {
+          recap_body: string;
+          recap_result: string;
+        }[];
+      };
       get_shared_channel_template: {
         Args: { p_share_id: string };
         Returns: {
@@ -1613,6 +1761,24 @@ export type Database = {
           name: string;
           owner_name: string;
         }[];
+      };
+      get_withdrawal_sessions: {
+        Args: never;
+        Returns: {
+          confirmed_count: number;
+          is_host: boolean;
+          is_pending: boolean;
+          participant_type: Database['public']['Enums']['participant_type'];
+          pending_count: number;
+          session_id: string;
+          session_name: string;
+          start_at: string;
+          will_cancel: boolean;
+        }[];
+      };
+      has_push_subscription: {
+        Args: { p_subscription_id: string };
+        Returns: boolean;
       };
       invite_to_session: {
         Args: { p_session_id: string; p_user_ids: string[] };
@@ -1634,6 +1800,10 @@ export type Database = {
         } & 'the function public.left_session_name with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
       normalize_search_text: { Args: { p_value: string }; Returns: string };
+      push_kind_of: {
+        Args: { p_type: Database['public']['Enums']['notification_type'] };
+        Returns: Database['public']['Enums']['notification_opt_out_kind'];
+      };
       record_current_user_login: { Args: never; Returns: undefined };
       register_current_user: {
         Args: {
@@ -1720,6 +1890,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string };
+        Returns: string;
+      };
       save_session_player_slots: {
         Args: { p_base: Json; p_session_id: string; p_slots: Json };
         Returns: undefined;
@@ -1784,6 +1958,7 @@ export type Database = {
         Args: { p_template_id: string };
         Returns: string;
       };
+      sync_current_user_discord_account: { Args: never; Returns: undefined };
       update_scenario: {
         Args: {
           p_author?: string;
@@ -1801,6 +1976,10 @@ export type Database = {
           p_scenario_system_id: string;
           p_tag_ids?: string[];
         };
+        Returns: string;
+      };
+      withdraw_current_user: {
+        Args: { p_cancelled_session_ids: string[]; p_withdrawal_id: string };
         Returns: string;
       };
       write_session_channel_deletion: {
@@ -1828,12 +2007,19 @@ export type Database = {
         | 'WONT_FIX'
         | 'DUPLICATE';
       handout_type: 'NONE' | 'PUBLIC' | 'SECRET';
-      notification_channel: 'DISCORD_DM';
+      notification_channel: 'DISCORD_DM' | 'WEB_PUSH';
       notification_opt_out_kind:
         | 'SESSION_DAY_BEFORE'
         | 'SESSION_HOUR_BEFORE'
         | 'SCHEDULE_NOT_SUBMITTED'
-        | 'DATE_NOT_CONFIRMED';
+        | 'DATE_NOT_CONFIRMED'
+        | 'PARTICIPATION'
+        | 'SESSION_REQUEST'
+        | 'DATE_DECISION'
+        | 'SESSION_CHANGE'
+        | 'VIDEO'
+        | 'APPLICATION'
+        | 'FEEDBACK';
       notification_type:
         | 'SESSION_INVITED'
         | 'APPLICATION_RECEIVED'
@@ -2010,12 +2196,19 @@ export const Constants = {
         'DUPLICATE',
       ],
       handout_type: ['NONE', 'PUBLIC', 'SECRET'],
-      notification_channel: ['DISCORD_DM'],
+      notification_channel: ['DISCORD_DM', 'WEB_PUSH'],
       notification_opt_out_kind: [
         'SESSION_DAY_BEFORE',
         'SESSION_HOUR_BEFORE',
         'SCHEDULE_NOT_SUBMITTED',
         'DATE_NOT_CONFIRMED',
+        'PARTICIPATION',
+        'SESSION_REQUEST',
+        'DATE_DECISION',
+        'SESSION_CHANGE',
+        'VIDEO',
+        'APPLICATION',
+        'FEEDBACK',
       ],
       notification_type: [
         'SESSION_INVITED',

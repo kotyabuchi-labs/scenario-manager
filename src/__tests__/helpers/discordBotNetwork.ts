@@ -4,19 +4,23 @@ import { z } from 'zod';
 
 import { readIntegrationConnection } from './integrationFixture';
 import { toSnowflake } from './snowflake';
+import { testVapidKeys } from './vapidKeys';
 
 import type { DiscordBotEnv } from '@/workers/discord-bot/env';
 
-/** Bot が送るリクエスト1件。db は専用 DB の REST、discord は Discord API */
+/** Bot が送るリクエスト1件。db は専用 DB の REST、discord は Discord API、push はプッシュ通知の配信サービス */
 type BotRequest = {
-  service: 'db' | 'discord';
+  service: 'db' | 'discord' | 'push';
   method: string;
-  /** db は「/テーブル名?条件」、discord は「/api/v10」より後ろ */
+  /** db は「/テーブル名?条件」、discord は「/api/v10」より後ろ、push は届け先の URL のホストより後ろ */
   path: string;
   body: string;
 };
-/** fail: 相手に届かず 500 が返る。lose-response: 相手は処理を終えたが応答が届かない */
-type BotRequestFault = 'fail' | 'lose-response';
+/**
+ * fail: 相手に届かず 500 が返る。lose-response: 相手は処理を終えたが応答が届かない。
+ * cut-off: Bot の処理がそこで打ち切られ、相手にも届かず、先へ進まない
+ */
+type BotRequestFault = 'fail' | 'lose-response' | 'cut-off';
 
 type GuildChannel = {
   id: string;
@@ -24,6 +28,15 @@ type GuildChannel = {
   parent_id: string | null;
   /** 作るときに付けられた権限。付けずに作ったチャンネルには無い */
   permission_overwrites?: z.infer<typeof overwriteSchema>[] | undefined;
+};
+
+/** 偽のサーバー。載せていないユーザーは参加していない */
+type FakeGuild = {
+  name: string;
+  /** ロールの ID と、そのロールのサーバー全体の権限 */
+  roles: Record<string, bigint>;
+  /** 参加している Discord ユーザー（Bot も）と、持っているロール */
+  members: Record<string, string[]>;
 };
 
 const overwriteSchema = z.object({
@@ -53,6 +66,8 @@ const commandReplySchema = z.object({
 type CommandReply = z.infer<typeof commandReplySchema>;
 
 const DISCORD_API = 'https://discord.com/api/v10';
+/** 偽の配信サービス。テストの届け先は、この下の URL にする */
+export const PUSH_SERVICE = 'https://push.example.test';
 
 const json = (value: unknown, status = 200): Response =>
   Response.json(value, { status });
@@ -60,8 +75,8 @@ const unknownChannel = () =>
   json({ message: 'Unknown Channel', code: 10003 }, 404);
 
 /**
- * Bot の通信を受ける。DB への通信は専用 DB にそのまま通し、Discord だけを、
- * チャンネルと届いた DM を覚えておく偽物に置き換える。どちらも fault で失敗させられる。
+ * Bot の通信を受ける。DB への通信は専用 DB にそのまま通し、Discord と、プッシュ通知の配信サービスを、
+ * 受け取ったものを覚えておく偽物に置き換える。どれも fault で失敗させられる。
  */
 export const installDiscordBotNetwork = (options: {
   /** 偽のサーバーの持ち主（すべての権限を持つ） */
@@ -70,6 +85,8 @@ export const installDiscordBotNetwork = (options: {
   now: Date;
   /** Bot が作る前からサーバーにあるチャンネル */
   existingChannels?: GuildChannel[];
+  /** サーバーの ID ごとの様子。省くと、どのサーバーにも全員が参加し、持ち主だけが権限を持つ */
+  guilds?: Record<string, FakeGuild>;
 }) => {
   const connection = readIntegrationConnection();
   const databaseUrl = `${connection.manifest.apiUrl}/rest/v1`;
@@ -81,18 +98,39 @@ export const installDiscordBotNetwork = (options: {
   /** 開いた DM。偽の Discord では、相手の ID をそのまま DM の ID にする */
   const openedDms = new Set<string>();
   const replies: CommandReply[] = [];
+  /** 配信サービスが受け取ったプッシュ通知。body は暗号化されたまま */
+  const pushed: { endpoint: string; body: Uint8Array }[] = [];
+  let statusOfPush: (endpoint: string) => number = () => 201;
   let commands: unknown = [];
   let sequence = 0;
   let fault: ((request: BotRequest) => BotRequestFault | null) | null = null;
 
   const respondAsDiscord = ({ method, path, body }: BotRequest): Response => {
-    const [resource, id, child] = path.slice(1).split('/');
+    const [resource, id, child, childId] = path.slice(1).split('/');
     if (resource === 'applications' && child === 'commands') {
       if (method === 'PUT') commands = JSON.parse(body);
       return json(commands);
     }
     if (method === 'GET' && resource === 'guilds') {
       if (child === 'channels') return json([...channels.values()]);
+      if (!isNil(options.guilds)) {
+        const guild = options.guilds[id ?? ''];
+        if (isNil(guild)) return json({ message: 'Unknown Guild' }, 404);
+        if (child === 'members') {
+          const roles = guild.members[childId ?? ''];
+          return isNil(roles)
+            ? json({ message: 'Unknown Member' }, 404)
+            : json({ roles });
+        }
+        return json({
+          name: guild.name,
+          owner_id: options.guildOwnerDiscordId,
+          roles: Object.entries(guild.roles).map(([roleId, permissions]) => ({
+            id: roleId,
+            permissions: permissions.toString(),
+          })),
+        });
+      }
       if (child === 'members') return json({ roles: [] });
       return json({
         name: 'E2E サーバー',
@@ -123,6 +161,17 @@ export const installDiscordBotNetwork = (options: {
       return json({});
     }
     if (method === 'DELETE' && resource === 'channels' && !isNil(id)) {
+      if (child === 'permissions') {
+        const channel = channels.get(id);
+        if (isNil(channel)) return unknownChannel();
+        channels.set(id, {
+          ...channel,
+          permission_overwrites: channel.permission_overwrites?.filter(
+            (overwrite) => overwrite.id !== childId,
+          ),
+        });
+        return json({});
+      }
       return channels.delete(id) ? json({}) : unknownChannel();
     }
     if (method === 'PATCH' && resource === 'webhooks') {
@@ -132,30 +181,38 @@ export const installDiscordBotNetwork = (options: {
     throw new Error(`偽の Discord が知らない操作です: ${method} ${path}`);
   };
 
+  const respondAsPushService = async (endpoint: string, init?: RequestInit) => {
+    const body = await new Request(endpoint, init).bytes();
+    const status = statusOfPush(endpoint);
+    if (status === 201) pushed.push({ endpoint, body });
+    return new Response(null, { status });
+  };
+
   const spy = vi
     .spyOn(globalThis, 'fetch')
     .mockImplementation(async (input, init) => {
       const url = input instanceof Request ? input.url : String(input);
-      const service = url.startsWith(DISCORD_API)
-        ? 'discord'
-        : url.startsWith(databaseUrl)
-          ? 'db'
-          : null;
-      if (isNil(service)) return originalFetch(input, init);
+      const base = [DISCORD_API, databaseUrl, PUSH_SERVICE].find((prefix) =>
+        url.startsWith(prefix),
+      );
+      if (isNil(base)) return originalFetch(input, init);
+      const service =
+        base === DISCORD_API ? 'discord' : base === databaseUrl ? 'db' : 'push';
       const request: BotRequest = {
         service,
         method: init?.method ?? 'GET',
-        path: url.slice(
-          (service === 'discord' ? DISCORD_API : databaseUrl).length,
-        ),
+        path: url.slice(base.length),
         body: typeof init?.body === 'string' ? init.body : '',
       };
       const failure = fault?.(request) ?? null;
+      if (failure === 'cut-off') return new Promise<never>(() => {});
       if (failure === 'fail') return json({ message: 'E2E の失敗' }, 500);
-      const response =
-        service === 'discord'
-          ? respondAsDiscord(request)
-          : await originalFetch(input, init);
+      const respond = {
+        discord: () => respondAsDiscord(request),
+        push: () => respondAsPushService(url, init),
+        db: () => originalFetch(input, init),
+      }[service];
+      const response = await respond();
       if (failure === 'lose-response') {
         throw new TypeError('E2E の通信断');
       }
@@ -169,6 +226,7 @@ export const installDiscordBotNetwork = (options: {
     SUPABASE_URL: connection.manifest.apiUrl,
     SUPABASE_SERVICE_ROLE_KEY: connection.serviceRoleKey,
     APP_BASE_URL: 'https://e2e.example',
+    VAPID_PRIVATE_KEY: testVapidKeys.privateKey,
   };
   return {
     env,
@@ -178,6 +236,12 @@ export const installDiscordBotNetwork = (options: {
     takeDelivered: () => deliveredTo.splice(0).toSorted(),
     /** 前に呼んでから、コマンドの返信を書き換えた内容 */
     takeReplies: () => replies.splice(0),
+    /** 前に呼んでから、配信サービスが受け取ったプッシュ通知 */
+    takePushed: () => pushed.splice(0),
+    /** 以降のプッシュ通知に、配信サービスが届け先ごとに返す応答 */
+    respondToPush: (next: (endpoint: string) => number) => {
+      statusOfPush = next;
+    },
     /** operation の間だけ、当てはまるリクエストを失敗させる */
     withFault: async <T>(
       next: (request: BotRequest) => BotRequestFault | null,

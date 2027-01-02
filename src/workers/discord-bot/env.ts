@@ -13,6 +13,14 @@ type DiscordBotEnv = {
   APP_BASE_URL: string;
   /** Cron など利用者セッションのない処理で使うため service role を使う */
   SUPABASE_SERVICE_ROLE_KEY: string;
+  /** プッシュ通知の送り主を示す秘密鍵。公開鍵は src/lib/webPush/vapidPublicKey.ts */
+  VAPID_PRIVATE_KEY: string;
 };
 
-export type { DiscordBotEnv };
+/** R2 のバインディング。渡される env ではなく、cloudflare:workers の env から取る（台帳の抽出器が追える形） */
+type DiscordBotBuckets = {
+  /** フィードバックの画像。アプリと同じバケット */
+  FEEDBACK_SCREENSHOTS: R2Bucket;
+};
+
+export type { DiscordBotBuckets, DiscordBotEnv };

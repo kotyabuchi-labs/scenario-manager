@@ -18,7 +18,7 @@ const GuestPreview = () => {
         open={request !== null}
         request={request}
         onClose={() => setRequest(null)}
-        onContinue={() => setRequest(null)}
+        onSelect={() => setRequest(null)}
       />
     </AuthPromptContext>
   );

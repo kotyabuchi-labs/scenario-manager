@@ -1,5 +1,7 @@
 import { expect, applicationTest as test } from '../fixtures/test';
+import { ApplicationsPage } from '../pages/applications-page';
 import { SessionDetailPage } from '../pages/session-detail-page';
+import { SessionsPage } from '../pages/sessions-page';
 import { DESKTOP_ONLY_TAG } from '../projectTags';
 
 test(
@@ -95,6 +97,78 @@ test(
     await creatorPage.reload();
     await expect(confirmedCard).toBeVisible();
     await expect(applicantCard).toHaveCount(0);
+    await fixtureJournal.removed(participant);
+  },
+);
+
+test(
+  '募集詳細で枠とメッセージを選んで申請し、確認してから取り消す',
+  {
+    tag: [
+      '@case:recruitment-application-round-trip',
+      '@variant:detail',
+      '@binding:main',
+    ],
+  },
+  async ({ applicationFixture, fixtureJournal, asActor }) => {
+    const { sessionId, applicantId } = applicationFixture;
+    const participant = {
+      kind: 'session_participants',
+      sessionId,
+      userId: applicantId,
+    } as const;
+    const message = `募集からの申請 ${sessionId}`;
+    const page = await (await asActor('applicant')).newPage();
+    const managerPage = await (await asActor('creator-only')).newPage();
+    const recruitment = new SessionsPage(page);
+    const applications = new ApplicationsPage(managerPage);
+    const applicationCard = applications.applicationCards.filter({
+      hasText: message,
+    });
+    const detail = recruitment.detailPane;
+    const dialog = recruitment.cancelApplicationDialog;
+
+    await recruitment.gotoRecruitment(sessionId);
+    await detail.getByText('観戦者', { exact: true }).click();
+    await expect(
+      detail.getByRole('radio', { name: '観戦者', exact: true }),
+    ).toBeChecked();
+    await detail
+      .getByRole('textbox', { name: /^GMへのメッセージ/ })
+      .fill(message);
+    // UI操作が途中で失敗しても、申請者の所有行をcleanupできるよう先に予約する。
+    await fixtureJournal.reserve(participant);
+    await detail
+      .getByRole('button', { name: '観戦者として申請する', exact: true })
+      .click();
+    await expect(recruitment.recruitmentPendingHeading).toBeVisible();
+    await expect(recruitment.cancelApplicationButton).toBeEnabled();
+    await fixtureJournal.record(participant);
+
+    await page.reload();
+    await expect(recruitment.recruitmentPendingHeading).toBeVisible();
+    await expect(recruitment.recruitmentApplyHeading).toHaveCount(0);
+    await applications.goto(sessionId);
+    await expect(applicationCard).toHaveCount(1);
+    await expect(applicationCard).toContainText('観戦');
+
+    // 確認は「戻る」と Esc のどちらでも閉じられ、申請は残る
+    await recruitment.cancelApplicationButton.click();
+    await dialog.getByRole('button', { name: '戻る', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await recruitment.cancelApplicationButton.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(recruitment.recruitmentPendingHeading).toBeVisible();
+
+    await recruitment.cancelApplication();
+    await expect(recruitment.recruitmentApplyHeading).toBeVisible();
+    await page.reload();
+    await expect(recruitment.recruitmentApplyHeading).toBeVisible();
+    await managerPage.reload();
+    await expect(applications.heading).toBeVisible();
+    await expect(applicationCard).toHaveCount(0);
     await fixtureJournal.removed(participant);
   },
 );

@@ -6,7 +6,6 @@ import {
   computeGuildPermissions,
   fetchGuildAccess,
   fetchGuildMemberIds,
-  MAX_MEMBER_CHECKS,
 } from '../guildAccess';
 
 import { err, ok } from '@/types/result';
@@ -41,7 +40,7 @@ describe('computeGuildPermissions', () => {
     const permissions = computeGuildPermissions({
       guildId: GUILD,
       guild: guild(PermissionFlagsBits.ManageChannels),
-      memberRoleIds: [ROLE],
+      member: { roles: [ROLE] },
       discordUserId: USER,
     });
     expect(canManage(permissions)).toBe(true);
@@ -51,10 +50,26 @@ describe('computeGuildPermissions', () => {
     const permissions = computeGuildPermissions({
       guildId: GUILD,
       guild: guild(PermissionFlagsBits.ManageChannels),
-      memberRoleIds: [],
+      member: { roles: [] },
       discordUserId: USER,
     });
     expect(canManage(permissions)).toBe(false);
+  });
+
+  it.each([
+    ['タイムアウト中', '2026-12-09T03:00:01Z', false],
+    ['タイムアウトが終わったあと', '2026-12-09T03:00:00Z', true],
+  ])('%sのメンバーがチャンネルを管理できるか', (_name, until, expected) => {
+    const permissions = computeGuildPermissions(
+      {
+        guildId: GUILD,
+        guild: guild(PermissionFlagsBits.ManageChannels),
+        member: { roles: [ROLE], communication_disabled_until: until },
+        discordUserId: USER,
+      },
+      new Date('2026-12-09T03:00:00Z'),
+    );
+    expect(canManage(permissions)).toBe(expected);
   });
 
   it('管理者とオーナーはすべての権限を持つ', () => {
@@ -63,7 +78,7 @@ describe('computeGuildPermissions', () => {
         computeGuildPermissions({
           guildId: GUILD,
           guild: guild(PermissionFlagsBits.Administrator),
-          memberRoleIds: [ROLE],
+          member: { roles: [ROLE] },
           discordUserId: USER,
         }),
       ),
@@ -73,7 +88,7 @@ describe('computeGuildPermissions', () => {
         computeGuildPermissions({
           guildId: GUILD,
           guild: guild(BigInt(0)),
-          memberRoleIds: [],
+          member: { roles: [] },
           discordUserId: OWNER,
         }),
       ),
@@ -115,21 +130,28 @@ describe('fetchGuildAccess', () => {
 describe('fetchGuildMemberIds', () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it('参加している人だけを返し、上限を超えた分は確認しない', async () => {
+  it('参加している人だけを返す', async () => {
     vi.mocked(getJson).mockImplementation(async (_env, path) =>
       path.endsWith('/members/u1')
         ? err(new DiscordApiError(404, 'Unknown Member'))
         : ok({ roles: [] }),
     );
-    const ids = Array.from(
-      { length: MAX_MEMBER_CHECKS + 2 },
-      (_, i) => `u${i}`,
-    );
-    const result = await fetchGuildMemberIds(env, GUILD, ids);
-    expect(getJson).toHaveBeenCalledTimes(MAX_MEMBER_CHECKS);
-    expect(result.success && [...result.data]).toEqual(
-      ids.slice(0, MAX_MEMBER_CHECKS).filter((id) => id !== 'u1'),
-    );
+    const result = await fetchGuildMemberIds(env, GUILD, ['u0', 'u1', 'u2']);
+    expect(result.success && [...result.data]).toEqual(['u0', 'u2']);
+  });
+
+  it('大人数は8人ずつ、間をあけて確かめる', async () => {
+    vi.useFakeTimers();
+    vi.mocked(getJson).mockResolvedValue(ok({ roles: [] }));
+    const ids = Array.from({ length: 20 }, (_, index) => `u${index}`);
+    const result = fetchGuildMemberIds(env, GUILD, ids);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(getJson).toHaveBeenCalledTimes(8);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(getJson).toHaveBeenCalledTimes(16);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(await result).toEqual(ok(new Set(ids)));
+    vi.useRealTimers();
   });
 
   it('404 以外の失敗は全体の失敗にする', async () => {

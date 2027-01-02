@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { confirmScheduleTimeBlocksAction } from './confirm/actions';
 
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import {
   actionBar,
   closeTab,
@@ -75,6 +76,13 @@ const open = (options?: Parameters<typeof openSchedulePage>[1]) =>
 const button = (name: RegExp) => screen.getByRole('button', { name });
 const confirmButton = () =>
   actionBar().getByRole('button', { name: '日程を確定' });
+/** 案内は保存中の表示が戻るより先に開く。戻る前に閉じると、押せないボタンにはフォーカスが戻らない */
+const waitForConfirmEnabled = () =>
+  waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: '日程を確定', hidden: true }),
+    ).toBeEnabled(),
+  );
 const region = (name: string | RegExp) =>
   within(screen.getByRole('region', { name }));
 const recommendations = () => region('おすすめ候補');
@@ -601,7 +609,8 @@ describe('日程の確定画面の操作', () => {
       expect(screen.queryByText(/ログインが必要です/)).toBeNull();
       // ログインの画面へ移るのを、保存していない変更の確認で止めない
       expect(closeTab()).toBe(true);
-      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await waitForConfirmEnabled();
+      await closeLoginPrompt(user);
       await waitFor(() => expect(selected()).toEqual(added));
       await waitFor(() => expect(confirmButton()).toHaveFocus());
 
@@ -617,7 +626,8 @@ describe('日程の確定画面の操作', () => {
         err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
       );
       await user.click(confirmButton());
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await waitForConfirmEnabled();
+      await closeLoginPrompt(user);
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(confirmButton()).toHaveFocus());
       confirmAction.mockResolvedValueOnce(ok([CONFIRMED_ROW]));

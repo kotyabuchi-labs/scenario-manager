@@ -94,6 +94,8 @@ export const speedDialFAB_menu = cva({
         // biome-ignore lint/plugin: 操作メニューを開き切った位置で項目を完全に表示する。
         opacity: '[1]',
         visibility: 'visible',
+        // 開くときは待たずに見える状態にする。遷移の始まりは隠れた扱いで、項目にフォーカスを移せない
+        transitionProperty: '[opacity,transform]',
         pointerEvents: 'auto',
         transform: 'translateY(0)',
       },

@@ -19,8 +19,8 @@ import {
 } from '../ScenarioQuickSearch';
 import * as styles from './styles';
 
+import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { useAuth } from '@/context';
-import { useDiscordAuth } from '@/hooks/useDiscordAuth';
 import { canLeave } from '@/lib/leaveGuard';
 
 import type { Route } from 'next';
@@ -41,7 +41,7 @@ export const SpeedDialPanel = ({
   onScenarioSearch,
 }: SpeedDialPanelProps) => {
   const router = useRouter();
-  const { login } = useDiscordAuth();
+  const openAuthPrompt = useAuthPrompt();
   const { isUnavailable } = useAuth();
 
   const handleNavigate = (path: Route<string>) => {
@@ -52,7 +52,7 @@ export const SpeedDialPanel = ({
 
   const handleLogin = () => {
     onClose();
-    login();
+    openAuthPrompt({});
   };
 
   const iconClass = styles.speedDialFAB_menuIcon;

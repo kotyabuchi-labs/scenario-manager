@@ -8,6 +8,7 @@ import { browseDetailTitle } from '@/components/blocks/BrowsePanel';
 import { Badge } from '@/components/elements/badge';
 import { FeedbackPriorities } from '@/db/enum';
 import { formatCompactDateJst } from '@/lib/formatters';
+import { userNickname } from '@/lib/withdrawnUser';
 
 import type { FeedbackDetail } from '../../interface';
 
@@ -66,7 +67,7 @@ export const FeedbackDetailHeader = ({
           {title}
         </h1>
         <div className={styles.detailHeader_metadata}>
-          <span>{user.nickname}</span>
+          <span>{userNickname(user)}</span>
           <span>
             <time dateTime={createdAt}>{formatCompactDateJst(createdAt)}</time>
             に投稿

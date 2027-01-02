@@ -20,9 +20,27 @@ import { SessionsPage } from '../pages/sessions-page';
 import { SignupDialog } from '../pages/signup-dialog';
 import { UserPage } from '../pages/user-page';
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 test.use({ timezoneId: 'Asia/Tokyo' });
+
+/** 完了のダイアログか「振り返り」の節の、結果と振り返りの欄に書く。 */
+const fillRecap = async (
+  container: Locator,
+  { result, body }: { result: string; body: string },
+) => {
+  await container
+    .getByRole('textbox', { name: '結果', exact: true })
+    .fill(result);
+  await container
+    .getByRole('textbox', { name: '振り返り', exact: true })
+    .fill(body);
+};
+
+const recapRegion = (page: Page) =>
+  page
+    .getByRole('region', { name: '振り返り', exact: true })
+    .filter({ visible: true });
 
 test(
   'GMが募集を出し、PLが参加して日程を決め、遊び終えた記録が2人の履歴に残る',
@@ -35,6 +53,8 @@ test(
     const { scenarioId, scenarioName, startSession } = sessionJourneyFixture;
     const sessionName = `通しの卓 ${scenarioId}`;
     const message = `はじめまして、よろしくお願いします ${scenarioId}`;
+    const recap = { result: '全員生還', body: `名場面 ${scenarioId}` };
+    const editedRecap = { result: '1名ロスト', body: `続編へ ${scenarioId}` };
     const gm = await (await asActor('creator-only')).newPage();
     const pl = await (await asActor('applicant')).newPage();
     const gmDetail = new SessionDetailPage(gm);
@@ -131,14 +151,15 @@ test(
       await expect(currentPhase).toHaveText('3進行中');
     });
 
-    await test.step('GMがセッションを完了にする', async () => {
+    await test.step('GMが結果と振り返りを書いて、セッションを完了にする', async () => {
       await gmDetail.clickCompleteButton();
       const dialog = gmDetail.completeSessionDialog;
+      await fillRecap(dialog, recap);
       await dialog
         .getByRole('button', { name: '完了する', exact: true })
         .click();
       await expect(dialog.getByText('セッションが完了しました')).toBeVisible();
-      await dialog.getByRole('button', { name: 'あとで', exact: true }).click();
+      await dialog.getByRole('button', { name: '閉じる', exact: true }).click();
       await expect(dialog).toBeHidden();
     });
 
@@ -166,7 +187,36 @@ test(
         await expect(
           companions.filter({ hasText: `${self}（あなた）` }),
         ).toHaveCount(1);
+        const written = recapRegion(page);
+        await expect(
+          written.getByText(recap.result, { exact: true }),
+        ).toBeVisible();
+        await expect(
+          written.getByText(recap.body, { exact: true }),
+        ).toBeVisible();
       });
+
+    await test.step('GMが結果と振り返りを直すと、読み込み直しても残る', async () => {
+      const section = recapRegion(gm);
+      const editButton = section.getByRole('button', {
+        name: '振り返りを編集',
+        exact: true,
+      });
+      await editButton.click();
+      await fillRecap(section, editedRecap);
+      await section
+        .getByRole('button', { name: '保存する', exact: true })
+        .click();
+      // 保存の返事を待つ間は、編集のボタンは出ない。
+      await expect(editButton).toBeVisible();
+      await gm.reload();
+      await expect(
+        section.getByText(editedRecap.result, { exact: true }),
+      ).toBeVisible();
+      await expect(
+        section.getByText(editedRecap.body, { exact: true }),
+      ).toBeVisible();
+    });
   },
 );
 
@@ -349,8 +399,6 @@ test(
         nickname,
       });
       await signup.fillDetails(bio);
-      await expect(signup.notificationHeading).toBeVisible();
-      await signup.button('受け取らない').click();
       await expect(signup.completedMessage).toBeVisible();
       await signup.startButton.click();
       await expect(signup.dialog).toBeHidden();

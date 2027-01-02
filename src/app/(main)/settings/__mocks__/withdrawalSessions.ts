@@ -1,0 +1,55 @@
+import type { WithdrawalSession } from '../interface';
+
+/** 中止になる2件と、外れる3件 */
+export const withdrawalSessions: WithdrawalSession[] = [
+  {
+    sessionId: '01KC0000000000000000000001',
+    sessionName: '夜明けのない図書館 タイマン',
+    date: '2026-12-05',
+    willCancel: true,
+    roles: ['host', 'KEEPER'],
+    isPending: false,
+    confirmedCount: 0,
+    pendingCount: 2,
+  },
+  {
+    sessionId: '01KC0000000000000000000002',
+    sessionName: '霧の終着駅',
+    date: '2026-12-06',
+    willCancel: false,
+    roles: ['KEEPER'],
+    isPending: false,
+    confirmedCount: 4,
+    pendingCount: 0,
+  },
+  {
+    sessionId: '01KC0000000000000000000003',
+    sessionName: '灯台守の休日',
+    date: '2026-12-12',
+    willCancel: false,
+    roles: ['PLAYER'],
+    isPending: false,
+    confirmedCount: 3,
+    pendingCount: 1,
+  },
+  {
+    sessionId: '01KC0000000000000000000004',
+    sessionName: '冬の単発卓',
+    date: null,
+    willCancel: true,
+    roles: ['host'],
+    isPending: false,
+    confirmedCount: 1,
+    pendingCount: 2,
+  },
+  {
+    sessionId: '01KC0000000000000000000005',
+    sessionName: '硝子の庭',
+    date: null,
+    willCancel: false,
+    roles: [],
+    isPending: true,
+    confirmedCount: 2,
+    pendingCount: 0,
+  },
+];

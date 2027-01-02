@@ -8,6 +8,10 @@ import { SessionCompactRow } from './SessionCompactRow';
 import { SessionCompactRowsSkeleton } from './SessionCompactRowsSkeleton';
 import * as styles from './styles';
 
+import {
+  browseCompactNotice,
+  browseCompactRows,
+} from '@/components/blocks/BrowsePanel';
 import { RetryButton } from '@/components/elements/retry-button';
 import { getRetryState } from '@/lib/queryRetry';
 
@@ -57,7 +61,7 @@ export const SessionCompactGroup = ({
         <SessionCompactRowsSkeleton />
       ) : sessions.length > 0 || query.isFetching ? (
         <ul
-          className={styles.compactList_rows}
+          className={browseCompactRows}
           aria-busy={query.isFetching && !query.isFetchingNextPage}
         >
           {sessions.map((session) => {
@@ -83,7 +87,7 @@ export const SessionCompactGroup = ({
         />
       ) : null}
       {hasError ? (
-        <div role="alert" className={styles.compactList_notice}>
+        <div role="alert" className={browseCompactNotice}>
           <p>セッションの一覧を取得できませんでした</p>
           <RetryButton
             onClick={() => void query.refetch({ cancelRefetch: false })}
@@ -92,7 +96,7 @@ export const SessionCompactGroup = ({
         </div>
       ) : null}
       {query.isSuccess && !query.isFetching && sessions.length === 0 ? (
-        <p className={styles.compactList_notice}>
+        <p className={browseCompactNotice}>
           {group === 'scheduled'
             ? '日程が決まったセッションはありません'
             : '日程調整中・募集中のセッションはありません'}

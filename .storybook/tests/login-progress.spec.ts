@@ -5,7 +5,7 @@ const SCREENS = [
   {
     title: 'トップ',
     id: 'pages-landing-トップ--login-waiting',
-    login: 'Discordでログイン',
+    login: 'ログイン',
   },
   {
     title: 'アプリの共通の画面',

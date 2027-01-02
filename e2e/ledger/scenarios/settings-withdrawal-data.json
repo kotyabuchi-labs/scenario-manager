@@ -1,0 +1,660 @@
+[
+  {
+    "scenarioId": "settings-withdrawal-data",
+    "title": "退会の処理とデータ",
+    "cases": [
+      {
+        "caseId": "settings-withdrawal-sessions",
+        "title": "退会の確認に、関わっている終わっていないセッションだけが返る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:get_withdrawal_sessions",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "settings-withdrawal-access",
+        "title": "未ログインでは、確認の一覧も退会も拒否される",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:get_withdrawal_sessions",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.access.self-only#signed-out"]
+      },
+      {
+        "caseId": "settings-withdrawal-own-only",
+        "title": "他人のアカウントは指定できず、本人のアカウントだけが消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "rls",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.access.self-only#others"]
+      },
+      {
+        "caseId": "settings-withdrawal-cancel",
+        "title": "ほかに主催者がいないセッションが中止になり、参加者と申請中の人に1件ずつ知らせる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "settings.withdrawal.rule.cancel-notified",
+          "settings.withdrawal.rule.sole-manager-cancelled"
+        ]
+      },
+      {
+        "caseId": "settings-withdrawal-leave",
+        "title": "ほかに主催者がいるセッションから、辞退と同じ扱いで外れる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.rule.leaves-sessions"]
+      },
+      {
+        "caseId": "settings-withdrawal-pending",
+        "title": "申請中の参加申請が消え、誰にも知らせない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.rule.pending-removed"]
+      },
+      {
+        "caseId": "settings-withdrawal-unconfirmed",
+        "title": "確認に出ていなかったセッションが中止になる退会は受け付けない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "not-shown",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "concurrent",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.rule.unconfirmed-cancel"]
+      },
+      {
+        "caseId": "settings-withdrawal-private-fields",
+        "title": "参加したセッションに残る一言・辞退の理由・キャラクターシートが消える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.rule.private-session-fields-removed"]
+      },
+      {
+        "caseId": "settings-withdrawal-contents-kept",
+        "title": "レビュー・シナリオ・プレイ動画・終わったセッションの記録が残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.rule.contents-kept#scenario"]
+      },
+      {
+        "caseId": "settings-withdrawal-feedback-kept",
+        "title": "フィードバックの投稿とコメントが残る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.rule.contents-kept#feedback"]
+      },
+      {
+        "caseId": "settings-withdrawal-personal-data",
+        "title": "個人情報とログインの記録が消え、どの経路でも読めない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.rule.personal-data-removed"]
+      },
+      {
+        "caseId": "settings-withdrawal-atomic",
+        "title": "退会の途中で失敗すると、何も変わらない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.rule.atomic"]
+      },
+      {
+        "caseId": "settings-withdrawal-rejoin",
+        "title": "同じアカウントで初めての人として登録でき、前の記録は結び付かない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:withdraw_current_user",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.rule.rejoin-as-new"]
+      },
+      {
+        "caseId": "settings-withdrawal-receipt",
+        "title": "受付番号からだけ、退会が済んだことを確かめられる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "rpc:find_withdrawal",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:find_withdrawal",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "settings-withdrawal-action",
+        "title": "退会すると、画像もログインも残らずにトップへ移り、送り直しても成功になる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/withdrawalActions.ts#loadWithdrawalSessions",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/withdrawalActions.ts#withdraw",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "settings-withdrawal-action-image-failure",
+        "title": "画像を消せなくても、退会は済んでトップへ移る",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/withdrawalActions.ts#withdraw",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "settings-withdrawal-action-rejected",
+        "title": "受け付けられない退会は、画像もログインも消さない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/withdrawalActions.ts#withdraw",
+            "aspect": "validation",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/withdrawalActions.ts#withdraw",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "settings-withdrawal-action-access",
+        "title": "未ログインでは、セッションを読むことも退会することもできない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "scenario-search",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "action:src/app/(main)/settings/withdrawalActions.ts#loadWithdrawalSessions",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/settings/withdrawalActions.ts#withdraw",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "settings-withdrawal-discord-stops",
+        "title": "退会した人に DM とプッシュ通知が届かず、チャンネルを見る権限が外れる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.rule.discord-stops"]
+      }
+    ]
+  }
+]

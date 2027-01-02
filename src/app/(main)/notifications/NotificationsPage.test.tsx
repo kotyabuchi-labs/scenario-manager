@@ -16,7 +16,7 @@ const { getUser, listNotifications, maybeSingle } = vi.hoisted(() => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser },
-    rpc: () => ({ select: () => ({ maybeSingle }) }),
+    rpc: () => ({ maybeSingle }),
   }),
 }));
 vi.mock('./adapter', () => ({ listNotifications }));

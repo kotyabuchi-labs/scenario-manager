@@ -37,51 +37,254 @@
     ]
   },
   {
-    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/listManageableGuilds",
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/checkBotPermissions",
     "criteria": [
       {
         "id": "common.error.atomic-operation",
         "notApplicable": {
-          "reason": "管理可能サーバーを取得する読み取り専用サービス。保存・補償・書き込み前提条件は作成時のサービスの責務",
+          "reason": "サーバーの権限を読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/guildChoices.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "unverified",
+            "expectation": "頼んだ人の権限を確かめられなければ、Bot の権限の確認に進まない",
+            "evidence": [
+              {
+                "case": "discord-channel-create-checks",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "サーバーの権限を読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/guildChoices.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "Discord や DB に確かめられなければ、サーバーか利用者の ID と理由を記録し、Bot のトークンは残さない",
+            "evidence": [
+              {
+                "unit": "bot-permission-check-log"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "サーバーの権限を読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/guildChoices.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "サーバーの権限を読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/guildChoices.ts"
+        }
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "unverified",
+            "expectation": "頼んだ人がサーバーに参加し「チャンネルの管理」を持つと確かめられなければ、サーバーの名前も Bot に足りない権限も返さない",
+            "evidence": [
+              {
+                "case": "discord-channel-create-checks",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "サーバーの権限を読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/guildChoices.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/findMissingMembers",
+    "criteria": [
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "参加者がサーバーにいるかを読み取るだけで、何も保存しない",
           "reference": "src/workers/discord-bot/channels/service.ts"
         }
       },
       {
         "id": "common.error.authorization-unknown",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "unverified",
+            "expectation": "頼んだ人の権限を確かめられなければ、ほかの参加者の確認に進まない",
+            "evidence": [
+              {
+                "case": "discord-channel-create-checks",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.destructive-compensation",
         "notApplicable": {
-          "reason": "管理可能サーバーを取得する読み取り専用サービス。保存・補償・書き込み前提条件は作成時のサービスの責務",
+          "reason": "参加者がサーバーにいるかを読み取るだけで、何も保存しない",
           "reference": "src/workers/discord-bot/channels/service.ts"
         }
       },
       {
         "id": "common.error.diagnostic-log",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "Discord や DB に確かめられなければ、セッションの ID と理由を記録し、Bot のトークンは残さない",
+            "evidence": [
+              {
+                "unit": "bot-missing-members-log"
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.precondition-read",
         "notApplicable": {
-          "reason": "管理可能サーバーを取得する読み取り専用サービス。保存・補償・書き込み前提条件は作成時のサービスの責務",
+          "reason": "参加者がサーバーにいるかを読み取るだけで、何も保存しない",
           "reference": "src/workers/discord-bot/channels/service.ts"
         }
       },
       {
         "id": "common.error.retry-duplicate",
         "notApplicable": {
-          "reason": "管理可能サーバーを取得する読み取り専用サービス。保存・補償・書き込み前提条件は作成時のサービスの責務",
+          "reason": "参加者がサーバーにいるかを読み取るだけで、何も保存しない",
           "reference": "src/workers/discord-bot/channels/service.ts"
         }
       },
       {
         "id": "common.error.visibility-unknown",
-        "conditions": []
+        "conditions": [
+          {
+            "id": "unverified",
+            "expectation": "主催者で「チャンネルの管理」を持つと確かめられなければ、参加者の名前を返さない",
+            "evidence": [
+              {
+                "case": "discord-channel-create-checks",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "common.error.write-result",
-        "conditions": []
+        "notApplicable": {
+          "reason": "参加者がサーバーにいるかを読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/service.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/listGuildChoices",
+    "criteria": [
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "作成先の候補を読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/guildChoices.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "conditions": [
+          {
+            "id": "unverified",
+            "expectation": "頼んだ人の Discord のアカウントを確かめられなければ、サーバーへの問い合わせに進まない",
+            "evidence": [
+              {
+                "case": "discord-channel-create-checks",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "作成先の候補を読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/guildChoices.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "Discord や DB に確かめられなければ、サーバーか利用者の ID と理由を記録し、Bot のトークンは残さない",
+            "evidence": [
+              {
+                "unit": "bot-guild-choices-log"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "notApplicable": {
+          "reason": "作成先の候補を読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/guildChoices.ts"
+        }
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "作成先の候補を読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/guildChoices.ts"
+        }
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "unverified",
+            "expectation": "頼んだ人が参加していないサーバーと、参加を確かめられないサーバーの名前と ID を返さない",
+            "evidence": [
+              {
+                "case": "discord-channel-create-checks",
+                "variants": ["keeper-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "作成先の候補を読み取るだけで、何も保存しない",
+          "reference": "src/workers/discord-bot/channels/guildChoices.ts"
+        }
       }
     ]
   },

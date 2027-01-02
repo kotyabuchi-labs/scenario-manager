@@ -1,5 +1,6 @@
 import * as styles from './styles';
 
+import { participantName } from '@/app/(main)/sessions/participantName';
 import { BrowsePanelHeader } from '@/components/blocks/BrowsePanel';
 import { ParticipantCard } from '@/components/blocks/ParticipantCard';
 import { Badge } from '@/components/elements/badge';
@@ -56,13 +57,13 @@ export const RecruitmentMembers = ({
         </Card>
       ) : (
         <ul className={styles.members_list}>
-          {participants.map(({ user, userId, participantType }) => (
+          {participants.map((participant) => (
             <ParticipantCard
-              key={userId}
-              name={user.nickname || user.userName}
-              image={user.image}
-              participantType={participantType}
-              isHost={userId === session.creator.userId}
+              key={participant.userId}
+              name={participantName(participant)}
+              image={participant.user?.image ?? null}
+              participantType={participant.participantType}
+              isHost={participant.userId === session.creator.userId}
             />
           ))}
           {emptySeats.map((seat) => (

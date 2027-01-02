@@ -1,0 +1,120 @@
+[
+  {
+    "scenarioId": "login-prompt-stories",
+    "title": "ログインの案内とトップのリンク",
+    "cases": [
+      {
+        "caseId": "storybook-login-prompt",
+        "title": "ログインの案内から規約とポリシーを新しいタブで開け、Escapeで閉じて元の画面に戻れる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:ce760f7826f4dea5ac02d515e08cc26ac82815cdc8ca131d741f4ccda30facac",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:36937d7a4d829dd2dbad0ef3ae55e60dc8a06c7d045e1b590dfcc71645339951",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:78a8d4866e54f6d89997c009abb55501a2aab09035bc27c9e1f39b59f5703dd1",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:3a88b0baa9fc1b3f8ce567c08c7bbc8f3972f0c3102abdaccdebdc4a323f2fd9",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:0e1787f66f80259e5c239031e300b2eb64d54cfeb27d191f61aedf2e60ba651d",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:2190d24b925ec67f797ab79584d2280f10aaf4e5183989c14a544fb75a04ef9f",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-landing-links",
+        "title": "トップのヘッダーとフッターに、公開ページとフィードバックへのリンクを表示する",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:f926ef9e7082c9a32f5b6c88f16a052fe449865a44d7637a9456bd2ff9c2487c",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:6fe959b6fae1a286810008bc483e27b9e24d613b989e23bcf15b1ecd14c003b7",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:67a807f365147850f3a8ffa2a76229324c031bd01e7cb1d3b214822e1b0cd225",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:63fde82d6625ff025f8df60f09bd787dca5db2214c196d25866ba103394d6df1",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:db56cd5f067d4902828521a6cd4f711dc49b7203d9eb81618b2ff08a189f8680",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7870c2bff72f4970f8794214367c534a692759d2c1a8383fd5e2f9a8b05f5944",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:05f40c258b3b83ed3d57193f9ffd8a202131d123e0f999ca65a643a67a47866f",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "desktop",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

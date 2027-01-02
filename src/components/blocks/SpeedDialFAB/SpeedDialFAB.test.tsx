@@ -18,12 +18,6 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-vi.mock('@/hooks/useDiscordAuth', () => ({
-  useDiscordAuth: () => ({
-    login: vi.fn(),
-  }),
-}));
-
 vi.mock('@/lib/supabase/client');
 
 vi.mock('../FeedbackModal', () => ({

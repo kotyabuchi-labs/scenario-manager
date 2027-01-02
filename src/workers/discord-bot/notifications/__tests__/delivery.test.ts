@@ -6,6 +6,7 @@ import {
   sendChannelMessage,
   sendDirectMessage,
 } from '../../discordApi';
+import { enqueueReminders } from '../../push/repository';
 import {
   claimNotifications,
   fetchAdjustingSessions,
@@ -40,6 +41,7 @@ vi.mock('../repository', () => ({
   recordDelivered: vi.fn(),
   releaseNotifications: vi.fn(),
 }));
+vi.mock('../../push/repository', () => ({ enqueueReminders: vi.fn() }));
 vi.mock('../../discordApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../discordApi')>()),
   sendChannelMessage: vi.fn(),
@@ -63,6 +65,7 @@ const sentTo = () => [
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(enqueueReminders).mockResolvedValue(ok(undefined));
   log = new Map();
   vi.mocked(fetchSentKeys).mockImplementation(async (_env, keys) =>
     ok(new Set(keys.filter((key) => log.has(key)))),

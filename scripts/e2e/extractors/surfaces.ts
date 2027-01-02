@@ -11,6 +11,7 @@ import {
 import { changesBinding, createArrayMapReader } from './surfaceArrayMap';
 import { createConditionalArkAliasReader } from './surfaceConditionalArk';
 import { createHookFormRegisterReader } from './surfaceHookFormRegister';
+import { createImageFallbackReader } from './surfaceImageFallback';
 import { jsxAttributeName, logicalRenderOperators } from './surfaceLocator';
 import {
   createStaticConstantReader,
@@ -141,6 +142,7 @@ export const extractSurfaces = ({
     readHookFormRegister(expression) ??
     readDataSpread(context.checker, expression);
   const adapters = createSurfaceAdapters(context, index);
+  const isImageFallback = createImageFallbackReader(context, index);
   const contexts = createReactContextValues(context, index);
   const readConditionalArkAlias = createConditionalArkAliasReader(
     context.checker,
@@ -1286,7 +1288,12 @@ export const extractSurfaces = ({
           !isNil(name) &&
           ('isPassiveNext' in tag ? /^on/u : /^on[A-Z]/u).test(name) &&
           !handled.has(name) &&
-          !reported.has(source)
+          !reported.has(source) &&
+          !(
+            tag.id === 'package:next/image#default' &&
+            name === 'onError' &&
+            isImageFallback(source)
+          )
         ) {
           reported.add(source);
           diagnose(

@@ -41,6 +41,8 @@ export const FIXTURE_PARENT_REFERENCES = [
     column: 'owner_user_id',
   },
   { parent: 'users', table: 'notification_opt_outs', column: 'user_id' },
+  { parent: 'users', table: 'push_subscriptions', column: 'user_id' },
+  { parent: 'users', table: 'push_deliveries', column: 'user_id' },
   { parent: 'users', table: 'user_follows', column: 'follower_id' },
   { parent: 'users', table: 'user_follows', column: 'followee_id' },
   { parent: 'users', table: 'notifications', column: 'recipient_id' },

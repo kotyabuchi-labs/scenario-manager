@@ -29,7 +29,7 @@ test(
   async ({ page }) => {
     const element = await openElementInfo(page);
     const image = element.getByRole('img', {
-      name: '選ばれた要素の見た目',
+      name: '選ばれた要素とその周りの見た目',
       exact: true,
     });
 
@@ -65,6 +65,36 @@ test(
     });
     expect(shown).toBeCloseTo(natural, 1);
     expect(overflow).toBeLessThanOrEqual(0);
+  },
+);
+
+test(
+  '運営が画像か「拡大」を押すと、その画像だけが新しいタブで開く',
+  {
+    tag: [
+      '@case:storybook-feedback-element-image-open',
+      '@variant:moderator-1920',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    const element = await openElementInfo(page);
+    const openers = [
+      element.getByRole('link', { name: /^拡大/ }),
+      element.getByRole('img', {
+        name: '選ばれた要素とその周りの見た目',
+        exact: true,
+      }),
+    ];
+    for (const opener of openers) {
+      const opened = page.waitForEvent('popup');
+      await opener.click();
+      const tab = await opened;
+      await expect(tab).toHaveURL(
+        new RegExp(`${mockFeedbackElement.imageUrl}$`),
+      );
+      await tab.close();
+    }
   },
 );
 

@@ -19,17 +19,16 @@ import {
   unconfirmedMessage,
 } from '@/lib/saveFailureMessage';
 
+import type { PropsWithChildren } from 'react';
 import type { SessionChannelTemplateView } from '../../../interface';
 
-type ChannelTemplatePickerProps = {
+type ChannelTemplatePickerProps = PropsWithChildren<{
   sessionId: string;
-} & Omit<
-  Extract<SessionChannelTemplateView, { status: 'selectable' }>,
-  'status'
->;
+}> &
+  Omit<Extract<SessionChannelTemplateView, { status: 'selectable' }>, 'status'>;
 
 /**
- * チャンネル構成を選ぶカード。選ぶとすぐに保存し、失敗したら元の構成に戻す。
+ * チャンネル構成を選ぶカード。選ぶ欄の隣に children の操作を置く。選ぶとすぐに保存し、失敗したら元の構成に戻す。
  * 失敗は画面の上部に出す。作成済みと分かって欄が無くなっても、理由を残すため
  */
 export const ChannelTemplatePicker = ({
@@ -37,6 +36,8 @@ export const ChannelTemplatePicker = ({
   templateId,
   ownTemplates,
   othersTemplate,
+  unlinkedParticipants,
+  children,
 }: ChannelTemplatePickerProps) => {
   const [optimisticId, showOptimistic] = useOptimistic(templateId);
   const [, startTransition] = useTransition();
@@ -85,6 +86,7 @@ export const ChannelTemplatePicker = ({
   return (
     <ChannelTemplateCard
       summary={describeTemplate(optimisticId, ownTemplates, othersTemplate)}
+      unlinkedParticipants={unlinkedParticipants}
     >
       <div className={styles.templateSelect}>
         <ChannelTemplateSelect
@@ -95,6 +97,7 @@ export const ChannelTemplatePicker = ({
           onChange={handleSelect}
         />
       </div>
+      {children}
     </ChannelTemplateCard>
   );
 };

@@ -56,11 +56,19 @@ export const SESSION_DETAIL_CASES: Readonly<
     observer: 'applicant',
     hasApplicant: true,
   },
+  // 募集詳細で申請し、確認してから取り消す。取り消すまでの申請を主催者が見る
+  'recruitment-application-round-trip': {
+    operator: 'applicant',
+    observer: 'creator-only',
+    hasApplicant: true,
+  },
   // 主催者をフォローし、フォロワーのみの募集を見つけ、主催者に外される（users.follow の toggle.persists・list・recruitments.filter）
   'session-detail-follow-persist': {
     operator: 'outsider',
     observer: 'creator-only',
   },
+  // 退会の確認から、中止になるセッションを開く（settings.withdrawal.confirm.open-session）
+  'settings-withdrawal-open-session': { operator: 'creator-only' },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

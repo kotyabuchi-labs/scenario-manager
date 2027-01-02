@@ -4,29 +4,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mockSession } from '../__mocks__/detailMocks';
 import {
-  isDeletingChannelsAction,
+  getChannelProgressAction,
   requestChannelDeletionAction,
 } from '../actions';
-import { getSessionChannelTemplate } from '../channelTemplateAdapter';
 import { CHANNELS_NOT_DELETED_MESSAGE } from '../messages';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
-import {
-  createQueryTestWrapper,
-  createTestQueryClient,
-} from '@/__tests__/helpers/queryClient';
-import {
-  CREATOR_ID,
-  createDetail,
-  holdResponse,
-  openSessionDetail,
-  region,
-} from '@/__tests__/helpers/sessionDetail';
+import { openAsCreator as open } from '@/__tests__/helpers/openSessionChannels';
+import { CREATED, mockChannels } from '@/__tests__/helpers/sessionChannels';
+import { holdResponse, region } from '@/__tests__/helpers/sessionDetail';
 import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
-import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { err, ok } from '@/types/result';
 
-import type { PropsWithChildren } from 'react';
 import type { CreatedSessionChannels } from '../../interface';
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
@@ -43,8 +32,8 @@ vi.mock('../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../adapter')>()),
   getSessionDetail: vi.fn(),
 }));
-vi.mock('../../adapter', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../adapter')>()),
+vi.mock('../../../scenarios/adapter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../scenarios/adapter')>()),
   getAllSystems: vi.fn(),
 }));
 vi.mock('../channelTemplateAdapter', () => ({
@@ -62,42 +51,9 @@ vi.setConfig({ testTimeout: 15_000 });
 
 const SECTION = 'Discordのチャンネル';
 const DELETED = 'チャンネルを削除しました。';
-const DELETED_AND_RECREATABLE =
-  'チャンネルを削除しました。Discord で /channels を実行すると作り直せます。';
-const CREATED: CreatedSessionChannels = {
-  templateName: 'いつもの卓',
-  channelCount: 9,
-  isDeleting: false,
-  isDeletionFailed: false,
-};
 const DELETING = { ...CREATED, isDeleting: true };
-
-/** サーバーから届くチャンネルの状態。選んでいる構成は「シンプル」のまま変わらない */
 const channels = (created: CreatedSessionChannels | null) =>
-  vi.mocked(getSessionChannelTemplate).mockResolvedValue(
-    ok({
-      templateId: 'simple',
-      name: 'シンプル',
-      ownerName: null,
-      created,
-    }),
-  );
-
-const open = (sessionPhase: 'RECRUITING' | 'COMPLETED' = 'RECRUITING') => {
-  const QueryWrapper = createQueryTestWrapper({
-    queryClient: createTestQueryClient(),
-  });
-  const Wrapper = ({ children }: PropsWithChildren) => (
-    <QueryWrapper>
-      <AuthPromptProvider>{children}</AuthPromptProvider>
-    </QueryWrapper>
-  );
-  return openSessionDetail({
-    viewerId: CREATOR_ID,
-    session: createDetail({ sessionPhase }),
-    Wrapper,
-  });
-};
+  mockChannels({ created });
 
 const section = () => region(SECTION);
 const deleteButton = () =>
@@ -133,7 +89,9 @@ beforeEach(() => {
   vi.mocked(requestChannelDeletionAction)
     .mockReset()
     .mockResolvedValue(ok(undefined));
-  vi.mocked(isDeletingChannelsAction).mockReset().mockResolvedValue(ok(true));
+  vi.mocked(getChannelProgressAction)
+    .mockReset()
+    .mockResolvedValue(ok('deleting'));
 });
 
 describe('チャンネルの削除を頼む', () => {
@@ -213,7 +171,7 @@ describe('チャンネルの削除を頼む', () => {
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
         /^チャンネルを削除できませんでした$/,
       );
-      expect(screen.getByText('作成済み')).toBeInTheDocument();
+      expect(await screen.findByText('作成済み')).toBeInTheDocument();
       expect(within(dialog).getByRole('textbox')).toHaveValue('削除する');
 
       await userEvent.click(confirmButton(dialog));
@@ -299,7 +257,7 @@ describe('チャンネルの削除を頼む', () => {
       await closed();
       // 先に置いてあった領域に文が入るので、読み上げられる
       expect(section().getByRole('status')).toBe(status);
-      expect(status).toHaveTextContent(DELETED_AND_RECREATABLE);
+      expect(status).toHaveTextContent(DELETED);
       expect(
         section().getByRole('combobox', { name: 'チャンネル構成' }),
       ).toHaveTextContent('シンプル');
@@ -318,7 +276,7 @@ describe('削除の終わり', () => {
     refresh.mockReset();
     const { refresh: receive } = await open(phase);
     await waitFor(() =>
-      expect(isDeletingChannelsAction).toHaveBeenCalledWith(
+      expect(getChannelProgressAction).toHaveBeenCalledWith(
         mockSession.gameSessionId,
       ),
     );
@@ -327,7 +285,7 @@ describe('削除の終わり', () => {
     );
     expect(refresh).not.toHaveBeenCalled();
 
-    vi.mocked(isDeletingChannelsAction).mockResolvedValue(ok(false));
+    vi.mocked(getChannelProgressAction).mockResolvedValue(ok('none'));
     window.dispatchEvent(new Event('visibilitychange'));
     await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
     channels(result);
@@ -335,16 +293,19 @@ describe('削除の終わり', () => {
   };
 
   it(
-    '開いたまま消し終わると、消したことと作り直し方を示し、選んでいた構成のまま選ぶ欄に戻る',
-    { meta: { criteria: ['sessions.channel-delete.done.reselect'] } },
+    '開いたまま消し終わると、消したことだけを示し、選んでいた構成のまま、選ぶ欄と「チャンネルを作成」に戻る',
+    { meta: { criteria: ['sessions.channel-delete.done.create-again'] } },
     async () => {
       await finish('RECRUITING', null);
       expect(section().getByRole('status')).toHaveTextContent(
-        DELETED_AND_RECREATABLE,
+        /^チャンネルを削除しました。$/,
       );
       expect(
         section().getByRole('combobox', { name: 'チャンネル構成' }),
       ).toHaveTextContent('シンプル');
+      expect(
+        section().getByRole('button', { name: 'チャンネルを作成' }),
+      ).toBeVisible();
     },
   );
 
@@ -401,7 +362,7 @@ describe('削除の終わり', () => {
           warning: 'この操作は取り消せません。',
         },
       ]) {
-        vi.mocked(isDeletingChannelsAction).mockResolvedValue(ok(true));
+        vi.mocked(getChannelProgressAction).mockResolvedValue(ok('deleting'));
         await finish('RECRUITING', {
           ...CREATED,
           channelCount,

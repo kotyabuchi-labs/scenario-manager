@@ -4,6 +4,7 @@ import { fn } from 'storybook/test';
 import { ModalDismissButton } from './ModalDismissButton';
 import { Modal } from './modal';
 
+import { Badge } from '@/components/elements/badge';
 import { Button } from '@/components/elements/button/button';
 import { Input } from '@/components/elements/input';
 
@@ -120,4 +121,24 @@ export const MobileSheet: Story = {
     ...Default.args,
     mobileSheet: true,
   },
+};
+
+const pinnedArgs = {
+  ...LongContent.args,
+  titleAddon: (
+    <Badge size="xs" variant="error">
+      24件
+    </Badge>
+  ),
+  bodyLabel: '規約の本文',
+  pinned: <p>本文をスクロールしても、ここは動きません。</p>,
+  mobileSheet: true,
+};
+
+export const Pinned: Story = { name: '下に固定', args: pinnedArgs };
+
+export const PinnedMobile: Story = {
+  name: '下に固定（スマホ）',
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+  args: pinnedArgs,
 };

@@ -1,8 +1,6 @@
 import { isNil } from 'ramda';
 import { describe, expect, test } from 'vitest';
 
-import { getCurrentUser } from '../currentUser';
-
 import { completeIntegrationCheck } from '@/__tests__/helpers/integrationEvidence';
 import {
   createIntegrationAdminClient,
@@ -10,6 +8,7 @@ import {
 } from '@/__tests__/helpers/integrationFixture';
 import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 import { updateUserProfile } from '@/app/(main)/profile/adapter';
+import { getOwnProfile } from '@/lib/ownProfile';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
@@ -138,9 +137,9 @@ describe.sequential('利用者の公開しない列の利用者JWT境界', () =>
               fixture.journal.ownerTag,
               callback,
             );
-          expect(await asOutsider(getCurrentUser)).toEqual({
-            success: true,
-            data: camelCaseKeys(own),
+          expect(await asOutsider(getOwnProfile)).toMatchObject({
+            status: 'registered',
+            user: camelCaseKeys(own),
           });
 
           // 認証の ID で本人を絞る更新のポリシーは、その列を読めなくても効く

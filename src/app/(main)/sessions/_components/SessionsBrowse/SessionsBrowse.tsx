@@ -10,6 +10,10 @@ import { useUpcomingFilters } from '../useUpcomingFilters';
 import * as styles from './styles';
 import { useSessionsSidePanel } from './useSessionsSidePanel';
 
+import {
+  browseLayout,
+  browseSideColumn,
+} from '@/components/blocks/BrowsePanel';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 
@@ -52,9 +56,9 @@ export const SessionsBrowse = ({
   }
 
   return (
-    <div className={styles.browse_layout}>
+    <div className={browseLayout}>
       {isWide !== false ? (
-        <div className={styles.browse_sideColumn}>
+        <div className={browseSideColumn}>
           <SessionsSidePanel {...sidePanel} upcomingFilters={upcomingFilters} />
         </div>
       ) : null}

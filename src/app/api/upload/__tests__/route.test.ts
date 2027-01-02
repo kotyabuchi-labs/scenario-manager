@@ -13,7 +13,7 @@ const { getUser, maybeSingle, put } = vi.hoisted(() => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser },
-    rpc: () => ({ select: () => ({ maybeSingle }) }),
+    rpc: () => ({ maybeSingle }),
   }),
 }));
 vi.mock('@opennextjs/cloudflare', () => ({

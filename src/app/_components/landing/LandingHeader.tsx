@@ -1,8 +1,9 @@
-import { BookOpen } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 import { AuthAction } from './AuthAction';
 import * as styles from './styles';
+
+import { Mascot } from '@/components/elements/Mascot';
 
 type LandingHeaderProps = {
   isAuthenticated: boolean;
@@ -13,7 +14,7 @@ export const LandingHeader = ({ isAuthenticated }: LandingHeaderProps) => (
     <div className={styles.header_bar}>
       <Link href="/" className={styles.header_brand}>
         <span className={styles.header_logo} aria-hidden="true">
-          <BookOpen />
+          <Mascot />
         </span>
         シナプレ管理くん
       </Link>
@@ -32,7 +33,11 @@ export const LandingHeader = ({ isAuthenticated }: LandingHeaderProps) => (
         </Link>
       </nav>
       <div className={styles.header_action}>
-        <AuthAction isAuthenticated={isAuthenticated} size="md" />
+        <AuthAction
+          isAuthenticated={isAuthenticated}
+          label="ログイン"
+          size="md"
+        />
       </div>
     </div>
   </header>

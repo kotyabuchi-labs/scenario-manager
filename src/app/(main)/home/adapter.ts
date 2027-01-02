@@ -1,13 +1,9 @@
-import { cache } from 'react';
-import { isNil } from 'ramda';
-
 import {
   ParticipantStatuses,
   ParticipantTypes,
   SchedulePhases,
   SessionPhases,
 } from '@/db/enum';
-import { selectCurrentUser } from '@/db/helpers';
 import { getTokyoDayStart, parseTimestamp } from '@/lib/dateTime';
 import { getSessionActionData } from '@/lib/getSessionActionData';
 import {
@@ -18,7 +14,8 @@ import {
   toSessionSchedule,
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
-import { err, ok, type Result } from '@/types/result';
+import { userLabel } from '@/lib/withdrawnUser';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { ScenarioCardData } from '../scenarios/interface';
 import type {
@@ -27,36 +24,6 @@ import type {
   HomeTodo,
   UpcomingSessionsData,
 } from './interface';
-
-/**
- * ダッシュボード用ユーザー情報を取得
- * React cache() でリクエスト内メモ化し、layout.tsx との重複呼び出しを排除
- */
-export const getDashboardUser = cache(
-  async (): Promise<
-    Result<{ nickname: string; image: string | null; userId: string } | null>
-  > => {
-    try {
-      const supabase = await createDbClient();
-      const { data, error } = await selectCurrentUser(supabase)
-        .select('user_id, nickname, image')
-        .maybeSingle();
-
-      if (error) {
-        return err(new Error(error.message));
-      }
-      if (isNil(data)) return ok(null);
-
-      return ok({
-        nickname: data.nickname,
-        image: data.image,
-        userId: data.user_id,
-      });
-    } catch (e) {
-      return err(e instanceof Error ? e : new Error('Unknown error'));
-    }
-  },
-);
 
 // 確定ブロックの日付は取得後に絞り込むため、表示件数より多く候補を取る。
 const UPCOMING_SESSION_FETCH_LIMIT = 200;
@@ -143,7 +110,7 @@ export const getUpcomingSessions = async (
       sessions: sessions.slice(0, 4),
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -206,7 +173,7 @@ export const getHomeTodos = async (
         })),
     ]);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -240,7 +207,7 @@ export const getNewScenarios = async (): Promise<
 
     return ok(data);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -309,7 +276,7 @@ export const getRecentActivity = async (
     // 参加者アクティビティ
     for (const p of participantResult.data ?? []) {
       if (!p.applied_at) continue;
-      const actorName = p.user?.nickname ?? '不明';
+      const actorName = userLabel(p.user);
       const targetName = p.session.session_name;
       const action =
         p.participant_status === ParticipantStatuses.CONFIRMED.value
@@ -318,7 +285,7 @@ export const getRecentActivity = async (
       activities.push({
         id: `participant-${p.session_id}-${p.user_id}`,
         type: 'participant_joined',
-        description: `${actorName}さんが「${targetName}」に${action}`,
+        description: `${actorName}が「${targetName}」に${action}`,
         actorName,
         targetName,
         timestamp: p.applied_at,
@@ -370,7 +337,7 @@ export const getRecentActivity = async (
       ),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -428,6 +395,6 @@ export const getSessionDatesForRange = async (
       ),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

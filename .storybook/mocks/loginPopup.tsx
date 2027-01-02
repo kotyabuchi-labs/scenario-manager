@@ -7,7 +7,11 @@ import { setLoginPopupAtom } from '@/store/loginPopup';
 export const OpenLoginPopup = () => {
   const setPopup = useSetAtom(setLoginPopupAtom);
   useEffect(() => {
-    setPopup({ window: { closed: false, close: () => {} } });
+    setPopup({
+      window: { closed: false, close: () => {} },
+      provider: 'discord',
+      isLinking: false,
+    });
   }, [setPopup]);
   return null;
 };

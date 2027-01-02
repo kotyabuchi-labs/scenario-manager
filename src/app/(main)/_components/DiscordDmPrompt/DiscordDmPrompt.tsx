@@ -14,7 +14,11 @@ import {
   DiscordDmAnswerButtons,
   DiscordDmExplanation,
 } from '@/components/blocks/DiscordDmConsent';
-import { Modal, ModalDismissButton } from '@/components/elements/modal';
+import {
+  Modal,
+  ModalDismissButton,
+  ScreenCoverMark,
+} from '@/components/elements/modal';
 import { confirmSave } from '@/lib/confirmSave';
 import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
@@ -24,7 +28,7 @@ type DiscordDmPromptProps = {
    * 閉じたことや失敗を次の人に引き継がないよう、使う側で key にも渡す。
    */
   userId: string;
-  /** Discord でログインしたあと、まだ答えていないか。 */
+  /** Discord を連携した人がログインしたあと、まだ答えていないか。 */
   needsAnswer: boolean;
 };
 
@@ -120,6 +124,7 @@ export const DiscordDmPrompt = ({
         )
       }
     >
+      <ScreenCoverMark />
       {isUnanswerable ? null : <DiscordDmExplanation headingRef={headingRef} />}
     </Modal>
   );

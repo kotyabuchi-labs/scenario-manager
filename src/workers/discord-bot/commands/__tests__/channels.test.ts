@@ -2,13 +2,15 @@ import {
   type APIInteraction,
   ApplicationCommandOptionType,
   ApplicationCommandType,
+  ButtonStyle,
+  ComponentType,
   InteractionResponseType,
   InteractionType,
   MessageFlags,
 } from 'discord-api-types/v10';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createSessionChannels } from '../../channels/service';
+import { createChannelsIfEveryoneCanJoin } from '../../channels/service';
 import { editOriginalResponse } from '../../discordApi';
 import { routeInteraction } from '../../interactions';
 import {
@@ -22,7 +24,9 @@ import { err, ok } from '@/types/result';
 
 import type { DiscordBotEnv } from '../../env';
 
-vi.mock('../../channels/service', () => ({ createSessionChannels: vi.fn() }));
+vi.mock('../../channels/service', () => ({
+  createChannelsIfEveryoneCanJoin: vi.fn(),
+}));
 vi.mock('cloudflare:workers', () => ({ waitUntil: vi.fn() }));
 vi.mock('../channelsRepository', () => ({
   fetchAppUserIdByDiscordId: vi.fn(),
@@ -34,7 +38,9 @@ vi.mock('../../discordApi', async (importOriginal) => ({
   editOriginalResponse: vi.fn(),
 }));
 
-const env = {} as DiscordBotEnv;
+const env = {
+  APP_BASE_URL: 'https://app.example.test',
+} as DiscordBotEnv;
 const SESSION = '01J00000000000000000000001';
 const APP_USER = '01J00000000000000000000002';
 const GUILD = '100000000000000001';
@@ -102,14 +108,17 @@ beforeEach(() => {
   });
   vi.mocked(fetchAppUserIdByDiscordId).mockResolvedValue(ok(APP_USER));
   vi.mocked(editOriginalResponse).mockResolvedValue(ok(undefined));
-  vi.mocked(createSessionChannels).mockResolvedValue(
+  vi.mocked(createChannelsIfEveryoneCanJoin).mockResolvedValue(
     ok({
-      guildId: GUILD,
-      categoryId: 'cat',
-      templateName: '標準',
-      channelUrl: `https://discord.com/channels/${GUILD}/general`,
-      playerChannelCount: 3,
-      skippedMemberCount: 1,
+      status: 'CREATED',
+      created: {
+        guildId: GUILD,
+        categoryId: 'cat',
+        templateName: '標準',
+        channelUrl: `https://discord.com/channels/${GUILD}/general`,
+        playerChannelCount: 3,
+        pendingMembers: { notInGuild: [], notLinked: [], unchecked: [] },
+      },
     }),
   );
 });
@@ -122,7 +131,7 @@ describe('/channels', () => {
       data: { flags: MessageFlags.Ephemeral },
     });
     await Promise.all(pending);
-    expect(createSessionChannels).toHaveBeenCalledWith(env, {
+    expect(createChannelsIfEveryoneCanJoin).toHaveBeenCalledWith(env, {
       sessionId: SESSION,
       guildId: GUILD,
       templateId: null,
@@ -132,15 +141,15 @@ describe('/channels', () => {
       env,
       'token-1',
       expect.stringContaining(`https://discord.com/channels/${GUILD}/general`),
+      [],
     );
-    expect(vi.mocked(editOriginalResponse).mock.calls[0]?.[2]).toContain('1人');
   });
 
   it('既定のテンプレートと自分のテンプレートを指定できる', async () => {
     for (const templateId of ['simple', '01J00000000000000000000003']) {
       await routeInteraction(command(SESSION, templateId), env);
       await Promise.all(pending);
-      expect(createSessionChannels).toHaveBeenLastCalledWith(
+      expect(createChannelsIfEveryoneCanJoin).toHaveBeenLastCalledWith(
         env,
         expect.objectContaining({ templateId }),
       );
@@ -156,7 +165,7 @@ describe('/channels', () => {
   });
 
   it('作成に失敗したら理由を返す', async () => {
-    vi.mocked(createSessionChannels).mockResolvedValue(
+    vi.mocked(createChannelsIfEveryoneCanJoin).mockResolvedValue(
       err({ code: 'FORBIDDEN', message: '主催者だけです。' }),
     );
     await routeInteraction(command(), env);
@@ -165,18 +174,41 @@ describe('/channels', () => {
       env,
       'token-1',
       '主催者だけです。',
+      [],
     );
   });
 
-  it('Discord 未連携なら作成せずに案内する', async () => {
-    vi.mocked(fetchAppUserIdByDiscordId).mockResolvedValue(ok(null));
-    await routeInteraction(command(), env);
-    await Promise.all(pending);
-    expect(createSessionChannels).not.toHaveBeenCalled();
-    expect(vi.mocked(editOriginalResponse).mock.calls[0]?.[2]).toContain(
-      '連携',
-    );
-  });
+  it(
+    'Discord を連携していなければ、作成せずに、本人だけに見える返信でアプリ設定へ案内する',
+    { meta: { criteria: ['auth.providers.bot-unlinked'] } },
+    async () => {
+      vi.mocked(fetchAppUserIdByDiscordId).mockResolvedValue(ok(null));
+      const response = await routeInteraction(command(), env);
+      await Promise.all(pending);
+      expect(response).toMatchObject({
+        data: { flags: MessageFlags.Ephemeral },
+      });
+      expect(createChannelsIfEveryoneCanJoin).not.toHaveBeenCalled();
+      expect(editOriginalResponse).toHaveBeenCalledExactlyOnceWith(
+        env,
+        'token-1',
+        'シナプレ管理くんのアカウントと連携していません。',
+        [
+          {
+            type: ComponentType.ActionRow,
+            components: [
+              {
+                type: ComponentType.Button,
+                style: ButtonStyle.Link,
+                label: 'アプリ設定を開く',
+                url: 'https://app.example.test/settings#discord',
+              },
+            ],
+          },
+        ],
+      );
+    },
+  );
 
   it('サーバー外では実行できない', async () => {
     const response = await routeInteraction(
@@ -208,7 +240,13 @@ describe('/channels のオートコンプリート', () => {
     const response = await routeInteraction(autocomplete(''), env);
     expect(fetchManagedSessions).not.toHaveBeenCalled();
     expect(response).toMatchObject({
-      data: { choices: [{ name: expect.stringContaining('未連携') }] },
+      data: {
+        choices: [
+          {
+            name: 'シナプレ管理くんのアカウントと連携していません（実行すると案内が出ます）',
+          },
+        ],
+      },
     });
   });
 

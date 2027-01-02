@@ -18,7 +18,8 @@ vi.mock('@/app/(main)/sessions/revalidateSession', () => ({
 vi.mock('@/lib/currentUser', () => ({
   getCurrentUserId: dependencies.getCurrentUserId,
 }));
-vi.mock('../../../participantAdapter', () => ({
+vi.mock('../../../participantAdapter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../participantAdapter')>()),
   isSessionManager: dependencies.isSessionManager,
   approveApplication: dependencies.approveApplication,
   rejectApplication: dependencies.rejectApplication,
@@ -27,7 +28,7 @@ vi.mock('../../../participantAdapter', () => ({
 const SESSION_ID = '01K00000000000000000000001';
 const APPLICANT_ID = '01J00000000000000000000001';
 
-describe('approveApplicationActionのIDの検証', () => {
+describe('approveApplicationActionのIDと権限の検証', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     dependencies.getCurrentUserId.mockResolvedValue(
@@ -51,6 +52,18 @@ describe('approveApplicationActionのIDの検証', () => {
     expect(dependencies.approveApplication).not.toHaveBeenCalled();
   });
 
+  it('主催者でない人の承認は、送り直しでも受け付けない', async () => {
+    dependencies.isSessionManager.mockResolvedValue(false);
+
+    await expect(
+      approveApplicationAction(SESSION_ID, APPLICANT_ID, 'PLAYER', true),
+    ).resolves.toMatchObject({
+      success: false,
+      error: { message: 'この操作を行う権限がありません' },
+    });
+    expect(dependencies.approveApplication).not.toHaveBeenCalled();
+  });
+
   it('正しいIDなら承認に進む', async () => {
     await expect(
       approveApplicationAction(SESSION_ID, APPLICANT_ID, 'PLAYER'),
@@ -59,12 +72,11 @@ describe('approveApplicationActionのIDの検証', () => {
       SESSION_ID,
       APPLICANT_ID,
       'PLAYER',
-      '01J00000000000000000000009',
     );
   });
 });
 
-describe('rejectApplicationActionのIDの検証', () => {
+describe('rejectApplicationActionのIDと権限の検証', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     dependencies.getCurrentUserId.mockResolvedValue(
@@ -88,6 +100,18 @@ describe('rejectApplicationActionのIDの検証', () => {
     expect(dependencies.rejectApplication).not.toHaveBeenCalled();
   });
 
+  it('主催者でない人の拒否は、送り直しでも受け付けない', async () => {
+    dependencies.isSessionManager.mockResolvedValue(false);
+
+    await expect(
+      rejectApplicationAction(SESSION_ID, APPLICANT_ID, true),
+    ).resolves.toMatchObject({
+      success: false,
+      error: { message: 'この操作を行う権限がありません' },
+    });
+    expect(dependencies.rejectApplication).not.toHaveBeenCalled();
+  });
+
   it('正しいIDなら拒否の処理に進む', async () => {
     await expect(
       rejectApplicationAction(SESSION_ID, APPLICANT_ID),
@@ -95,7 +119,6 @@ describe('rejectApplicationActionのIDの検証', () => {
     expect(dependencies.rejectApplication).toHaveBeenCalledWith(
       SESSION_ID,
       APPLICANT_ID,
-      '01J00000000000000000000009',
     );
   });
 });

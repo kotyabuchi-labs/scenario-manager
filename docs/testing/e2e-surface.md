@@ -19,7 +19,7 @@ productとStorybookは別のTypeScript Programで解析する。Storyのmockを�
 
 扱う書き方（core と UI で同じ許可リスト `scripts/e2e/extractors/trustedCalls.ts` を使う）:
 
-- 確かめなくてよい呼び出し: 標準 lib の計算だけの型（`Math`・`URL`・`Date`・`Array` など。宣言が標準 lib にあるものだけ）、`useState`・`useOptimistic`・`setX` にその場の関数を渡す呼び出し、`preventDefault`・`stopPropagation`、`next/navigation` の `unstable_rethrow`（redirect の合図を投げ直すだけ）、`useRef` の DOM 要素の `focus`・`blur`、react-hook-form の `register('名前')` が渡す `onChange`（`register` に第2引数を渡したときは、独自の処理を足せるので未解決のまま）、react-hook-form の `useFieldArray` が返す並びの操作（`append`・`remove`・`move` など）、`@dnd-kit/react/sortable` の `isSortable`、jotai の書き込み atom のセッター（`atom(null, その場の関数)` で、相手が primitive atom のとき）。同じ名前を自作の型に置いても許さない。
+- 確かめなくてよい呼び出し: 標準 lib の計算だけの型（`Math`・`URL`・`Date`・`Array` など。宣言が標準 lib にあるものだけ）、`useState`・`useOptimistic`・`setX` にその場の関数を渡す呼び出し、`preventDefault`・`stopPropagation`、`next/navigation` の `unstable_rethrow`（redirect の合図を投げ直すだけ）、`useRef` の DOM 要素の `focus`・`blur`、react-hook-form の `register('名前')` が渡す `onChange`（`register` に第2引数を渡したときは、独自の処理を足せるので未解決のまま）、react-hook-form の `useFieldArray` が返す並びの操作（`append`・`remove`・`move` など）、`@dnd-kit/react/sortable` の `isSortable`、jotai の書き込み atom のセッター（`atom(null, その場の関数)` で、相手が primitive atom のとき）。同じ名前を自作の型に置いても許さない。`next/image` の `onError` は、`useState` のセッターに決まった値を渡すだけのその場の関数なら、代わりの表示に切り替わるだけなので操作にも診断にもしない。
 - nuqs の `useQueryState`・`useQueryStates` のセッターはローカルの状態として扱う。`shallow: false` でも同じで、URL の検索パラメーターを変えて同じページの Server Component を描き直すだけで、pathname も Action も変わらない。
 - TanStack Query の `useQuery`・`useInfiniteQuery` の戻り値から分割代入した `refetch`・`fetchNextPage` は、画面に出している取得をやり直す・続けるだけなので、`invalidateQueries` と同じく到達先を持たないものとして扱う。戻り値を変数に置いて `query.refetch()` と呼ぶ形は未解決のまま。
 - `error.tsx`・`global-error.tsx` の `retry`（`reset` はサーバーから取り直さないので扱わない）、その場の配列リテラルの `.map`、`loading` が動的な Button の子。
@@ -28,7 +28,9 @@ productとStorybookは別のTypeScript Programで解析する。Storyのmockを�
 - zod の検証（`safeParse`・`parse` など）は、schema の組み立てをたどれて、`refine`・`superRefine`・`transform` などに渡した callback をたどれるときだけ許し、callback への辺を張る（`zodConstruction.ts`）。`parseAsync`・`safeParseAsync`・`decode` はまだ確かめずに許している。
 - Supabase のクエリビルダーの鎖（`select`・`eq`・`update` など）は、受け手が `.from`・`.rpc` から始まると証明できるときだけ許す（`databaseBuilderOrigin.ts`）。`.from` の client は、引数で受けた client でも、全呼び出し元が実クライアントを渡すなら解決する。呼び出し元は、export した関数なら program 全体から集める。client の使い方は、メソッドの呼び出し、同じプロジェクトの関数へそのまま渡すこと、auth-js の `client.auth.<メソッド>()` の呼び出しに限る（`databaseParameters.ts`）。
 - react の `cache(fn)` で包んだ const の呼び出しは、包んだ関数への辺にする（`reactCache.ts`）。包んだ関数が単一の return の object literal で client を返し、全呼び出し元が const の分割代入で受けて読むだけなら、受けた client の `.from` も解決する。
-- 外部の認証: auth-js の `signInWithOAuth`（受け手が `@supabase/ssr` の `createBrowserClient` だけを返す関数から作った client のとき）と、その結果の `data.url` を開く `window.open` は外部への遷移として扱う。標準 lib の `sessionStorage`・`localStorage` の読み書きと、`onAuthStateChange` の購読の `unsubscribe` も許す。
+- 文字列の `href` は、`/settings#discord` のようにページの中の位置（#）が付いていても、そのページへの遷移として扱う。
+- 外のサイトへのリンク: 文字列の URL と、`https://ホスト/…` のようにホストまで決まった URL だけを返す関数の呼出は、外部への遷移として扱う。ホストや区切りの前が動的な URL、アプリ内の path と混ざる関数、取得したデータの URL をそのまま渡す href は未解決のまま残す
+- 外部の認証: auth-js の `signInWithOAuth`（受け手が `@supabase/ssr` の `createBrowserClient` だけを返す関数から作った client のとき）と、その結果の `data.url` を開く `window.open` は外部への遷移として扱う。標準 lib の `sessionStorage`・`localStorage` の読み書きと、`onAuthStateChange` の購読の `unsubscribe` も許す。プッシュ通知の登録は、標準 lib の `navigator.serviceWorker` からたどった `getRegistration`・`register`・`getSubscription`・`subscribe`・`unsubscribe`・`toJSON` と、関数を渡さない `Notification.requestPermission()` を許す。Service Worker からの知らせに返事をする、標準 lib の `MessageEvent` の `event.ports[0]?.postMessage(…)`（関数を渡さないもの）も許す。
 
 まだ扱わない書き方（[#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95)）: props で受けた `onChange` などの core での追跡、import した配列やデータの `.map`、Context の値、href を作る関数、const の object のメソッド、`createStyleContext` の部品。実行時のデータで決まる遷移先や、書き換えられる値（`let` の関数、`ref.current`）は静的には解けないので、未解決のまま残す。
 

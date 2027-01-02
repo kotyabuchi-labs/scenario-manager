@@ -49,7 +49,7 @@ export const scenarioFixture: ScenarioDetail = {
   reviewCount: 12,
 };
 
-export const reviewFixture: ReviewWithUser = {
+export const reviewFixture = {
   userReviewId: 'r1',
   scenarioId: 'scn_01',
   sessionId: null,
@@ -61,9 +61,9 @@ export const reviewFixture: ReviewWithUser = {
   createdAt: '2026-06-02T12:00:00Z',
   updatedAt: '2026-06-02T12:00:00Z',
   user: { userId: 'u1', nickname: 'はるか', userName: 'haruka', image: null },
-};
+} satisfies ReviewWithUser;
 
-export const reviewFixtures: ReviewWithUser[] = [
+export const reviewFixtures = [
   {
     userReviewId: 'r1',
     userId: 'u3',
@@ -101,7 +101,7 @@ export const reviewFixtures: ReviewWithUser[] = [
       image: '/storybook/avatar-mofumofu.jpg',
     },
   },
-];
+] satisfies ReviewWithUser[];
 
 /** 渡したレビューだけで、続きの無い1ページ目。 */
 export const reviewPageOf = (

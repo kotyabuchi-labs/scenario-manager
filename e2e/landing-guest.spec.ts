@@ -6,7 +6,7 @@ const AUTHORIZE_PATH = '/auth/v1/authorize';
 const isMobileWidth = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 
 test(
-  '未ログインでトップの3か所のログインからDiscordの認可へ進み、ロゴと「まずは見てみる」で移動できる',
+  '未ログインでトップの3か所からログインの案内を開いてDiscordの認可へ進み、ロゴと「まずは見てみる」で移動できる',
   {
     tag: ['@case:landing-guest-entry', '@variant:guest', '@binding:main'],
   },
@@ -20,32 +20,42 @@ test(
       }),
     );
 
-    const login = { name: 'Discordでログイン', exact: true } as const;
     const places = [
-      { label: 'ヘッダー', scope: () => page.getByRole('banner') },
+      {
+        label: 'ヘッダー',
+        button: 'ログイン',
+        scope: () => page.getByRole('banner'),
+      },
       {
         label: 'ヒーロー',
+        button: 'はじめる',
         scope: () =>
           page.getByRole('region', { name: /TRPGセッションを\s*もっと快適に/ }),
       },
       {
         label: '締めくくり',
+        button: 'はじめる',
         scope: () =>
           page.getByRole('region', { name: 'さあ、はじめよう', exact: true }),
       },
     ];
 
-    for (const { label, scope } of places) {
-      await test.step(`${label}のログインでDiscordの認可へ進む`, async () => {
+    for (const { label, button, scope } of places) {
+      await test.step(`${label}の「${button}」からDiscordの認可へ進む`, async () => {
         await page.goto('/');
-        const button = scope().getByRole('button', login);
-        await expect(button).toBeVisible();
+        await scope()
+          .getByRole('button', { name: button, exact: true })
+          .click();
+        const choice = page
+          .getByRole('dialog', { name: 'ログイン / 新規登録', exact: true })
+          .getByRole('button', { name: 'Discordで続ける', exact: true });
+        await expect(choice).toBeVisible();
 
         const request = context.waitForEvent('request', (r) =>
           r.url().includes(AUTHORIZE_PATH),
         );
         const popup = isMobileWidth(page) ? null : page.waitForEvent('popup');
-        await button.click();
+        await choice.click();
 
         const url = new URL((await request).url());
         expect(url.searchParams.get('provider')).toBe('discord');

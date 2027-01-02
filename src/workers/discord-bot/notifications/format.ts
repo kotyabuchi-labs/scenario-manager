@@ -88,4 +88,7 @@ export const escapeMarkdown = (text: string): string =>
 
 /** Discord の文字数制限に収まるよう切り詰める */
 export const truncate = (text: string, max: number): string =>
-  text.length <= max ? text : `${text.slice(0, max - 1)}…`;
+  text.length <= max
+    ? text
+    : // 絵文字の途中で切れたら、残った半分を除く
+      `${text.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/, '')}…`;

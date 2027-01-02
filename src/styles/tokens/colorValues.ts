@@ -65,6 +65,11 @@ export const colorValues = {
     500: { value: 'oklch(0.674 0.103 255)' },
   },
 
+  // Marker（画像の中で場所を示す線。どの配色の主色とも、エラーの赤とも見分けられるオレンジ。canvas に渡す値なので semantic を挟まず直接使い、縮めた画像でも見えるよう共通の彩度より強くする）
+  marker: {
+    500: { value: 'oklch(0.659 0.174 50)' },
+  },
+
   // Purple（H=312）
   purple: {
     100: { value: 'oklch(0.935 0.032 312)' },

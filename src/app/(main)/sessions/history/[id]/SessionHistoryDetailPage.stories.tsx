@@ -69,6 +69,16 @@ export const ReviewedMobile: Story = {
   globals: { viewport: { value: 'smartphone390', isRotated: false } },
 };
 
+export const RecapManager: Story = {
+  name: '振り返りを編集できる主催者',
+  args: {
+    view: {
+      ...endedSessionViews.completed,
+      recap: { ...endedSessionViews.completed.recap, canEdit: true },
+    },
+  },
+};
+
 export const ReviewUnavailable: Story = {
   name: 'レビューを読み込めない',
   args: { view: endedSessionViews.reviewUnavailable },

@@ -7,6 +7,9 @@ import {
 } from '../../../scenarios/[id]/adapter';
 import { getSessionDetail } from '../../[id]/adapter';
 import { resolveSessionViewer } from '../../[id]/viewModel';
+import { participantName } from '../../participantName';
+import { getSessionRecap } from './adapter';
+import { isEmptyRecap } from './schema';
 
 import {
   ParticipantStatuses,
@@ -17,6 +20,7 @@ import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 import { getAppLogger } from '@/lib/logger';
 import { getPageViewerId } from '@/lib/pageViewerId';
 import { getFirstSessionSchedule } from '@/lib/sessionSchedule';
+import { WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
 import { ok } from '@/types/result';
 
 import type { Result } from '@/types/result';
@@ -52,6 +56,18 @@ const loadOwnReview = async (
   };
 };
 
+/** 結果と振り返りを読み込む。何も書かれていなければ、書ける人にだけ節を出す。 */
+const loadRecap = async (
+  sessionId: string,
+  canEdit: boolean,
+): Promise<Result<EndedSessionView['recap']>> => {
+  const result = await getSessionRecap(sessionId);
+  if (!result.success) return result;
+  const recap = result.data;
+  if (isNil(recap)) return ok(null);
+  return ok(isEmptyRecap(recap) && !canEdit ? null : { ...recap, canEdit });
+};
+
 /** 完了・中止のセッションの履歴詳細を組み立てる。 */
 export const loadEndedSessionView = async (
   id: string,
@@ -70,39 +86,16 @@ export const loadEndedSessionView = async (
     return ok({ kind: 'redirect' });
   }
 
-  let scenario: EndedSessionView['scenario'] = null;
-  if (!isNil(session.scenario)) {
-    const {
-      scenarioId,
-      name,
-      scenarioImageUrl,
-      minPlaytime,
-      maxPlaytime,
-      system,
-    } = session.scenario;
-    const stats = await getScenarioReviewStats(scenarioId);
-    if (!stats.success) return stats;
-    scenario = {
-      scenarioId,
-      name,
-      scenarioImageUrl,
-      minPlaytime,
-      maxPlaytime,
-      system: system?.name ? { name: system.name, color: system.color } : null,
-      ...stats.data,
-    };
-  }
-
   const participants = session.participants
     .filter(
       ({ participantStatus }) =>
         participantStatus === ParticipantStatuses.CONFIRMED.value,
     )
-    .map(({ userId, participantType, user }) => ({
-      userId,
-      participantType,
-      nickname: user.nickname || user.userName,
-      image: user.image,
+    .map((participant) => ({
+      userId: participant.userId,
+      participantType: participant.participantType,
+      nickname: participantName(participant),
+      image: participant.user?.image ?? null,
     }));
   const gm = session.keeper ?? session.creator;
   const gmParticipant = participants.find(({ userId }) => userId === gm.userId);
@@ -120,20 +113,43 @@ export const loadEndedSessionView = async (
       ? ParticipantTypes.KEEPER.value
       : (confirmedRole ?? (userRole === 'manager' ? 'host' : null));
 
-  const ownReview =
-    sessionPhase === SessionPhases.COMPLETED.value &&
-    !isNil(scenario) &&
-    !isNil(currentUserId) &&
-    !isNil(viewerRole)
-      ? await loadOwnReview(
-          scenario.scenarioId,
+  // 完了したセッションに関わった人だけが、振り返りを読み、レビューを書ける
+  const isCompletedMember =
+    sessionPhase === SessionPhases.COMPLETED.value && !isNil(viewerRole);
+  const scenarioId = session.scenario?.scenarioId;
+  const [stats, recap, ownReview] = await Promise.all([
+    isNil(scenarioId) ? ok(null) : getScenarioReviewStats(scenarioId),
+    isCompletedMember
+      ? loadRecap(session.gameSessionId, userRole === 'manager')
+      : ok(null),
+    isCompletedMember && !isNil(scenarioId) && !isNil(currentUserId)
+      ? loadOwnReview(
+          scenarioId,
           currentUserId,
           viewerRole === ParticipantTypes.KEEPER.value ||
             viewerRole === ParticipantTypes.PLAYER.value
             ? session.gameSessionId
             : undefined,
         )
-      : null;
+      : null,
+  ]);
+  if (!stats.success) return stats;
+  if (!recap.success) return recap;
+
+  let scenario: EndedSessionView['scenario'] = null;
+  if (!isNil(session.scenario) && !isNil(stats.data)) {
+    const { name, scenarioImageUrl, minPlaytime, maxPlaytime, system } =
+      session.scenario;
+    scenario = {
+      scenarioId: session.scenario.scenarioId,
+      name,
+      scenarioImageUrl,
+      minPlaytime,
+      maxPlaytime,
+      system: system?.name ? { name: system.name, color: system.color } : null,
+      ...stats.data,
+    };
+  }
 
   const schedule = getFirstSessionSchedule(scheduleTimeBlocks, scheduleDate);
   const durationMinutes =
@@ -156,12 +172,14 @@ export const loadEndedSessionView = async (
       gm: {
         userId: gm.userId,
         userName: gm.userName,
-        displayName: gmParticipant?.nickname ?? gm.userName,
+        displayName:
+          gmParticipant?.nickname ?? gm.userName ?? WITHDRAWN_USER_NAME,
         image: gmParticipant?.image ?? null,
       },
       participants,
       viewerRole,
       currentUserId,
+      recap: recap.data,
       ownReview,
     },
   });

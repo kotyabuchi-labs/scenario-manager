@@ -42,10 +42,11 @@ export const getScenarioEditViewModel = async (
   if (!canEditScenario(viewer, scenario.createdById))
     return { status: 'denied' };
 
+  const [systems, tags] = await Promise.all([getAllSystems(), getAllTags()]);
   return {
     status: 'editable',
     defaultValues: toFormValues(scenario),
-    systems: unwrap(await getAllSystems(), 'ゲームシステム'),
-    tags: unwrap(await getAllTags(), 'タグ'),
+    systems: unwrap(systems, 'ゲームシステム'),
+    tags: unwrap(tags, 'タグ'),
   };
 };

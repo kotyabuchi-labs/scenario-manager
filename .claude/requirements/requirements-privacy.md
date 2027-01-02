@@ -28,7 +28,7 @@
 ### 範囲外
 
 - 利用規約と、権利者からの掲載の削除の求め（[requirements-terms.md](requirements-terms.md)）。問い合わせ先は同じものを使う
-- 利用者が画面から退会する操作（Issue #328）
+- 利用者が画面から退会する操作（[requirements-settings-withdrawal.md](requirements-settings-withdrawal.md)）
 
 ## 4. 利用者の流れ
 
@@ -49,11 +49,27 @@
   statement: プライバシーポリシーを開くと、「取得する情報」「利用目的」「他の利用者に表示される情報」「第三者への提供」「外部サービスの利用と外国における取扱い」「Cookie等の利用」「保存期間」「安全管理措置」「開示、訂正、削除等のご請求」「本ポリシーの変更」「お問い合わせ窓口」の節がこの順に表示される
 - id: privacy.content.email-unused
   kind: behavior
-  status: active
+  status: retired
   statement: 「取得する情報」の節に、Discord のログインでメールアドレスを受け取ることと、それをアプリの機能では使っていないことが表示される
-- id: privacy.content.withdrawal
+- id: privacy.content.email-use
   kind: behavior
   status: active
+  statement: 「取得する情報」の節に、DiscordとGoogleのどちらのログインでもメールアドレスを受け取ることと、ログイン方法をまとめるためと、請求を受けたときの本人確認のため（Googleは、本人に連携中のアカウントを見せるためにも）だけに使うことが表示される
+- id: privacy.content.google-profile-unused
+  kind: behavior
+  status: active
+  statement: 「取得する情報」の節に、Googleの氏名とプロフィール画像は受け取るが使っていないことが表示される
+- id: privacy.content.google-service
+  kind: behavior
+  status: active
+  statement: 「外部サービスの利用と外国における取扱い」の節に、ログインに使うGoogleの会社名と国が表示される
+- id: privacy.content.withdrawal-self
+  kind: behavior
+  status: active
+  statement: 「開示、訂正、削除等のご請求」の節に、アカウントの削除はアプリ設定から自分ででき、取り消せないこと、操作できない人は問い合わせ窓口に連絡できること、削除するもの、名前を「退会した利用者」に変えて残すものが表示される
+- id: privacy.content.withdrawal
+  kind: behavior
+  status: retired
   statement: 「開示、訂正、削除等のご請求」の節に、アカウントの削除は問い合わせ窓口で受け付けることと、レビューとフィードバックは名前を「退会した利用者」に変えて残すことが表示される
 - id: privacy.content.contact-mail
   kind: behavior
@@ -79,7 +95,7 @@
 - id: privacy.entry.login-prompt
   kind: behavior
   status: active
-  statement: 「ログイン / 新規登録」の案内を開くと、「Discordで続ける」を押す前に「プライバシーポリシー」のリンクが見え、押すと新しいタブでプライバシーポリシーのページが開く
+  statement: 「ログイン / 新規登録」の案内を開くと、ログイン方法を選ぶ前に「プライバシーポリシー」のリンクが見え、押すと新しいタブでプライバシーポリシーのページが開く
 - id: privacy.entry.signup
   kind: behavior
   status: active
@@ -112,14 +128,24 @@
   rejected:
     - GitHub の Issue で受ける: 公開なので、求めた人の情報がだれにでも見える
     - みんなのフィードバックで受ける: ほかの利用者に見え、ログインできない人が使えない
-- id: privacy.decision.withdrawal-by-contact
+- id: privacy.decision.withdrawal-by-self
   status: accepted
+  decision: アカウントの削除は、利用者がアプリ設定から自分で行う。ログインできないなど、操作できない人だけを問い合わせで受ける
+  reason: 画面から退会できるようになったため（settings.withdrawal.entry）。ログインに使うアカウントを失った人は画面から退会できないので、問い合わせは残す
+- id: privacy.decision.withdrawal-by-contact
+  status: superseded
+  supersededBy: privacy.decision.withdrawal-by-self
   decision: アカウントの削除は、当面は問い合わせで受けて運営が手で行う。画面からの退会は別に作る
   reason: 削除を求める方法を先に用意するため（2026-12-25 のユーザーの判断）
 - id: privacy.decision.disclose-email
-  status: accepted
+  status: superseded
+  supersededBy: privacy.decision.disclose-email-use
   decision: メールアドレスは、受け取っているがアプリの機能では使っていないと書く
   reason: Discord のログインの仕組みが既定で求めるため、受け取らない形にできると確かめられていない（2026-12-25 のユーザーの判断）
+- id: privacy.decision.disclose-email-use
+  status: accepted
+  decision: メールアドレスは、ログイン方法をまとめるため、本人に連携中のGoogleアカウントを見せるため、請求を受けたときの本人確認のためだけに使うと書く。Googleの氏名と画像は、受け取っているが使っていないと書く
+  reason: Googleでもログインできるようになり、認証の仕組みが、確かめ済みの同じメールアドレスのアカウントを同じ利用者にまとめるようになった（auth.providers.verified-email-same-user）ので、使っていないとは書けなくなったため
 - id: privacy.decision.formal-wording
   status: accepted
   decision: プライバシーポリシーの本文だけは、ほかの画面の短い言い切りにそろえず、「本サービス」「運営者」を使う改まった言葉使いで書く
@@ -136,10 +162,14 @@
   status: accepted
   decision: 「保存期間」に、運営者が削除したフィードバックの内容と削除の理由を、削除から1年間保存すると書く
   reason: 運営が削除した投稿の文面を記録として残すため（requirements-feedback.md の feedback.decision.deletion-log。2026-12-31 のユーザーの承認）。書かないと、消えたはずの内容を持ち続けることが利用者に分からない
+- id: privacy.decision.push-provider
+  status: accepted
+  decision: プッシュ通知の配信で使うブラウザの提供元を「外部サービスの利用」に、送信先の URL と鍵を「取得する情報」に、残す期間を「保存期間」に書く
+  reason: 送信先はブラウザごとに決まり、運営者は選べないが、送信の事実と相手は利用者に分かるようにするため。内容は暗号化するので、提供元は読めない（requirements-settings-push.md）
 - id: privacy.decision.no-cookie-banner
   status: accepted
   decision: Cookie の同意の画面は置かず、使う目的と外部への送信をプライバシーポリシーで示す
-  reason: Cookie とブラウザーの保存領域は、ログインと表示の設定と、ログインが切れたときの入力を本人に戻すこと（requirements-common-login-expired.md）だけに使い、広告やアクセス解析の送信が無いため。日本の外部送信規律は、対象になる送信でも通知・公表・同意・オプトアウトのどれかを求めるもので、同意だけを求めてはいない（総務省の外部送信規律の FAQ、2026-12-25 に確認）。アクセス解析や広告を足すときは、公表する項目と同意の要否を見直す
+  reason: Cookie とブラウザーの保存領域は、ログインと表示の設定と、ログインが切れたときの入力を本人に戻すこと（requirements-common-login-expired.md）と、プッシュ通知をオンにしたブラウザの判別（requirements-settings-push.md）だけに使い、広告やアクセス解析の送信が無いため。日本の外部送信規律は、対象になる送信でも通知・公表・同意・オプトアウトのどれかを求めるもので、同意だけを求めてはいない（総務省の外部送信規律の FAQ、2026-12-25 に確認）。アクセス解析や広告を足すときは、公表する項目と同意の要否を見直す
 - id: privacy.decision.operator-on-request
   status: accepted
   decision: 運営者の氏名と住所はページに載せず、請求に応じて遅滞なく回答すると書く

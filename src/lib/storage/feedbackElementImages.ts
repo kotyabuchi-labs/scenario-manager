@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import {
+  elementImageKey,
   FEEDBACK_ELEMENT_IMAGE_MAX_SIZE,
   FEEDBACK_IMAGE_TYPES,
 } from './feedbackImageRules';
@@ -11,13 +12,6 @@ import { getAppLogger } from '@/lib/logger';
 import { err, ok, type Result } from '@/types/result';
 
 const logger = getAppLogger(['app', 'feedback']);
-
-/**
- * 要素の見た目の画像のキー。
- * 投稿者は要素の行を読めないので、投稿を消すときにも決められるよう、投稿の ID だけから作る。
- */
-export const elementImageKey = (feedbackId: string): string =>
-  `feedback-elements/${feedbackId}`;
 
 /** 要素の見た目の画像を、大きさと中身の形式を確かめてから R2 に保存し、キーを返す。 */
 export const putElementImage = async (

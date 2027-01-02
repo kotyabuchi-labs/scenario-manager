@@ -16,6 +16,7 @@ import {
   searchBox,
   setupScenarioBrowse,
 } from '@/__tests__/helpers/scenarioBrowse';
+import { AUTH_FLOW_ID_KEY } from '@/lib/authReturnTo';
 import { ok, type Result } from '@/types/result';
 
 import type { SaveFailure } from '@/lib/saveFailureMessage';
@@ -815,6 +816,12 @@ describe('一覧からのログイン', () => {
         await screen.findByRole('dialog', { name: 'Discordでログイン中' });
         const channel = new BroadcastChannel('auth');
         channel.postMessage({
+          flow: {
+            provider: 'discord',
+            isPopup: true,
+            linkFrom: null,
+            id: window.sessionStorage.getItem(AUTH_FLOW_ID_KEY),
+          },
           type: 'success',
           redirectTo: '/home',
           isNewUser: false,

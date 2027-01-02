@@ -31,6 +31,8 @@ import * as styles from './styles';
 import {
   BrowsePanel,
   BrowsePanelHeader,
+  browseLayout,
+  browseSideColumn,
 } from '@/components/blocks/BrowsePanel';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { SearchField } from '@/components/blocks/SearchField';
@@ -169,9 +171,9 @@ export const FeedbackBrowse = ({
   const hasNoPosts = counts?.total === 0;
 
   return (
-    <div className={styles.layout}>
+    <div className={browseLayout}>
       {isWide !== false ? (
-        <div className={styles.filterColumn}>
+        <div className={browseSideColumn}>
           <FeedbackFilters {...filters} />
         </div>
       ) : null}

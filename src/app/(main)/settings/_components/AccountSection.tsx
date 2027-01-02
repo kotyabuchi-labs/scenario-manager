@@ -1,28 +1,40 @@
 'use client';
 
 import { SignOut } from '@phosphor-icons/react/ssr';
-import { isNil } from 'ramda';
 
+import { LinkFailure } from './LinkFailure';
+import { LoginMethodRow } from './LoginMethodRow';
 import { SETTINGS_SECTIONS } from './sections';
 import * as styles from './styles';
+import { WithdrawalDialog } from './WithdrawalDialog/WithdrawalDialog';
 
 import { Button } from '@/components/elements/button/button';
-import { DiscordIcon } from '@/components/elements/DiscordIcon';
 import { useLogout } from '@/hooks/useLogout';
+import { LOGIN_PROVIDERS, type LoginProvider } from '@/lib/loginProvider';
 import { settings_section, settings_sectionTitle } from '@/styles/settingsPage';
 
+import type { LinkResult } from '@/store/linkResult';
 import type { SettingsViewModel } from '../viewModel';
 
-type AccountSectionProps = SettingsViewModel['account'];
+type AccountSectionProps = SettingsViewModel['account'] &
+  Pick<SettingsViewModel, 'loginMethods'> & {
+    linkResult: LinkResult | null;
+    /** 認証の画面を開いている途中の方法。無ければ null */
+    startingProvider: LoginProvider | null;
+    onLink: (provider: LoginProvider) => void;
+  };
 
 const { id, label } = SETTINGS_SECTIONS.account;
 const TITLE_ID = `${id}-title`;
 
 /** ログインしているアカウントの情報とログアウト操作を表示する。 */
 export const AccountSection = ({
-  discordName,
+  loginMethods,
   roleLabel,
   registeredDate,
+  linkResult,
+  startingProvider,
+  onLink,
 }: AccountSectionProps) => {
   const { isPending, handleLogout } = useLogout();
 
@@ -34,13 +46,20 @@ export const AccountSection = ({
       <dl className={styles.account_details}>
         <div className={styles.account_row}>
           <dt>ログイン方法</dt>
-          <dd className={styles.account_login}>
-            <span className={styles.account_icon}>
-              <DiscordIcon size={22} aria-hidden />
-            </span>
-            <span>
-              {isNil(discordName) ? 'Discord' : `Discord（${discordName}）`}
-            </span>
+          <dd>
+            <ul>
+              {LOGIN_PROVIDERS.map((provider) => (
+                <LoginMethodRow
+                  key={provider}
+                  provider={provider}
+                  method={loginMethods[provider]}
+                  linkResult={linkResult}
+                  isLinkStarting={provider === startingProvider}
+                  onLink={() => onLink(provider)}
+                />
+              ))}
+            </ul>
+            <LinkFailure linkResult={linkResult} section="account" />
           </dd>
         </div>
         <div className={styles.account_row}>
@@ -52,7 +71,7 @@ export const AccountSection = ({
           <dd>{registeredDate}</dd>
         </div>
       </dl>
-      <div>
+      <div className={styles.account_actions}>
         <Button
           type="button"
           variant="subtle"
@@ -64,6 +83,7 @@ export const AccountSection = ({
         >
           ログアウト
         </Button>
+        <WithdrawalDialog />
       </div>
     </section>
   );

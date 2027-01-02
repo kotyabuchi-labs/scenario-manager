@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { equals, isNil, symmetricDifference } from 'ramda';
 
+import { getSessionRecap, toRecapColumns } from '../history/[id]/adapter';
 import { PARTICIPANT_ERROR_MESSAGES } from '../participantAdapter';
 import { isSessionInState } from '../resentState';
 import { PERMISSION_DENIED_CODE, PHASE_DENIED_CODE } from '../rpcErrorCodes';
@@ -36,9 +37,11 @@ import {
   toRecord,
   toRecordArray,
 } from '@/lib/supabase/transform';
-import { err, ok, type Result } from '@/types/result';
+import { userLabel } from '@/lib/withdrawnUser';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { Database } from '@/db/types';
+import type { SessionRecapValues } from '../history/[id]/schema';
 import type {
   SessionDetail,
   SessionLink,
@@ -63,15 +66,6 @@ const STALE_SESSION_MESSAGE =
 // プライベートヘルパー: DB結果の変換関数
 // ========================================
 
-/** ユーザー参照（user_id, user_name）をキャメルケースに変換する */
-const transformUserRef = (
-  raw: unknown,
-): Pick<User, 'userId' | 'userName'> | null => {
-  if (isNil(raw)) return null;
-  const obj = toRecord(raw);
-  return { userId: obj.user_id as string, userName: obj.user_name as string };
-};
-
 /** 参加者リストを変換する（WITHDRAWN除外済み前提） */
 const transformParticipants = (
   rawParticipants: Array<Record<string, unknown>>,
@@ -81,7 +75,7 @@ const transformParticipants = (
     ...camelCaseKeys(p),
     characterSheetUrl: sheetUrlByUserId.get(String(p.user_id)) ?? null,
     playerSlot: slotByUserId.get(String(p.user_id)) ?? null,
-    user: camelCaseKeys(toRecord(p.users)),
+    user: isNil(p.users) ? null : camelCaseKeys(toRecord(p.users)),
   }));
 
 /** シナリオ（+system）を変換する */
@@ -191,8 +185,8 @@ export const getSessionDetail = cache(
           is_beginner_friendly, visibility, completed_at, created_by_id,
           max_participant_count, remaining_seat_count, schedule_date, schedule_phase,
           schedule_confirmed_at, manager_ids,
-          keeper:users!game_sessions_keeper_id_users_user_id_fk(user_id, user_name),
-          creator:users!game_sessions_created_by_id_fkey(user_id, user_name),
+          keeper:users!game_sessions_keeper_id_users_user_id_fk(user_name),
+          creator:users!game_sessions_created_by_id_fkey(user_name),
           scenarios(*, scenario_systems(*)),
           session_participants(
             session_id, user_id, participant_type, participant_status, created_at,
@@ -222,11 +216,6 @@ export const getSessionDetail = cache(
         return err(new SessionNotFoundError());
       }
 
-      const creator = transformUserRef(data.creator);
-      if (isNil(creator)) {
-        return err(new Error('作成者情報が見つかりません'));
-      }
-
       const rawParticipants = toRecordArray(data.session_participants).filter(
         (p) => p.participant_status !== 'WITHDRAWN',
       );
@@ -249,14 +238,22 @@ export const getSessionDetail = cache(
           privateFields.data,
         ),
         links: transformLinks(data.session_links),
-        keeper: transformUserRef(data.keeper),
-        creator,
+        keeper: isNil(data.keeper_id)
+          ? null
+          : {
+              userId: data.keeper_id,
+              userName: data.keeper?.user_name ?? null,
+            },
+        creator: {
+          userId: data.created_by_id,
+          userName: data.creator?.user_name ?? null,
+        },
       } as SessionDetail;
 
       return ok(sessionDetail);
     } catch (e) {
       logger.error`getSessionDetail 予期しないエラー: ${e}`;
-      return err(e instanceof Error ? e : new Error('Unknown error'));
+      return err(toError(e));
     }
   },
 );
@@ -279,19 +276,15 @@ export const buildSessionTimeline = (
 
   // 参加申請・承認イベント
   for (const participant of session.participants) {
-    const actor: Pick<User, 'userId' | 'userName'> = {
-      userId: participant.user.userId,
-      userName: participant.user.userName,
-    };
-
-    const name = participant.user.nickname ?? actor.userName;
+    const actor: Pick<User, 'userId'> = { userId: participant.userId };
+    const name = userLabel(participant.user);
 
     if (!isNil(participant.appliedAt)) {
       events.push({
         type: 'applied',
         date: participant.appliedAt,
         actor,
-        description: `${name}さんが参加を申請`,
+        description: `${name}が参加を申請`,
       });
     }
 
@@ -300,7 +293,7 @@ export const buildSessionTimeline = (
         type: 'approved',
         date: participant.approvedAt,
         actor,
-        description: `${name}さんの参加を承認`,
+        description: `${name}の参加を承認`,
       });
     }
   }
@@ -376,7 +369,7 @@ export const getSessionPhase = async (
     return ok(data.session_phase);
   } catch (e) {
     logger.error`getSessionPhase 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -410,37 +403,29 @@ export const updateSessionPhase = async (
     return ok(undefined);
   } catch (e) {
     logger.error`updateSessionPhase 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
 /**
- * セッションを完了する（楽観的ロック付き）
+ * 結果と振り返りとともに、セッションを完了する（楽観的ロック付き）
  * 認可チェックは呼び出し元の Action 側で実施済み
  */
 export const completeSession = async (
   sessionId: string,
   expectedUpdatedAt: string,
-  note?: string,
+  recap: SessionRecapValues,
 ): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
 
-    const updatePayload: {
-      session_phase: 'COMPLETED';
-      completed_at: string;
-      completion_note?: string;
-    } = {
-      session_phase: 'COMPLETED',
-      completed_at: new Date().toISOString(),
-    };
-    if (note) {
-      updatePayload.completion_note = note;
-    }
-
     const { data: updatedSessions, error } = await supabase
       .from('game_sessions')
-      .update(updatePayload)
+      .update({
+        session_phase: SessionPhases.COMPLETED.value,
+        completed_at: new Date().toISOString(),
+        ...toRecapColumns(recap),
+      })
       .eq('game_session_id', sessionId)
       .eq('updated_at', expectedUpdatedAt)
       .select('game_session_id');
@@ -457,36 +442,24 @@ export const completeSession = async (
     return ok(undefined);
   } catch (e) {
     logger.error`completeSession 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
 /**
  * 応答が届かずに送り直された完了が断られたときに、前に送ったものが済んでいて、
- * 同じメモで完了になっているかを調べる。調べられなければ false
+ * 同じ結果と振り返りで完了になっているかを調べる。調べられなければ false
  */
-export const isCompletedWithNote = async (
+export const isCompletedWithRecap = async (
   sessionId: string,
-  note?: string,
+  recap: SessionRecapValues,
 ): Promise<boolean> => {
   const isCompleted = await isSessionInState(sessionId, {
     session_phase: SessionPhases.COMPLETED.value,
   });
   if (!isCompleted) return false;
-  const supabase = await createDbClient();
-  const { data, error } = await supabase
-    .rpc(
-      'get_session_manager_notes',
-      { p_session_id: sessionId },
-      { get: true },
-    )
-    .select('completion_note')
-    .maybeSingle();
-  if (!isNil(error)) {
-    logger.error`送り直しのあとの完了メモの取得エラー: ${error.message}`;
-    return false;
-  }
-  return (data?.completion_note ?? '') === (note ?? '');
+  const saved = await getSessionRecap(sessionId);
+  return saved.success && equals(saved.data, recap);
 };
 
 /**
@@ -549,7 +522,7 @@ export const rescheduleSession = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -610,7 +583,7 @@ export const savePlayerSlots = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -638,7 +611,7 @@ export const updateSessionMemo = async (
     return ok(undefined);
   } catch (e) {
     logger.error`updateSessionMemo 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -715,7 +688,7 @@ export const updateSessionBasicInfo = async (
     return ok(undefined);
   } catch (e) {
     logger.error`updateSessionBasicInfo 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -762,7 +735,7 @@ export const upsertSessionLink = async (
     if (!isNil(sentError)) return err(new Error(sentError.message));
     return isNil(sent) ? err(idTakenError()) : ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -790,7 +763,7 @@ export const deleteSessionLink = async (
     return ok(undefined);
   } catch (e) {
     logger.error`deleteSessionLink 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -819,7 +792,7 @@ export const updateCharacterSheetUrl = async (
     return ok(undefined);
   } catch (e) {
     logger.error`updateCharacterSheetUrl 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 

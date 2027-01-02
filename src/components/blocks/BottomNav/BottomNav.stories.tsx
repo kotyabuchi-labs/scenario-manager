@@ -33,7 +33,7 @@ const meta = {
     (Story, { parameters }) => (
       <AuthProvider
         initialUser={parameters.isSignedIn ? mockUser : null}
-        initialDiscordMeta={null}
+        initialSignupAccount={null}
       >
         <AuthPromptProvider>
           <ScenarioQuickSearchProvider>

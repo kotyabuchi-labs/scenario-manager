@@ -6,7 +6,7 @@ import { FEEDBACK_ELEMENT_IMAGE_MAX_SIZE } from '@/lib/storage/feedbackImageRule
 
 const logger = getAppLogger(['app', 'feedback']);
 
-/** 要素の、いまの見た目を画像のファイルにする。作れなければ null。 */
+/** 要素とその周りの、いまの見た目を画像のファイルにする。作れなければ null。 */
 export const captureElementImage = async (
   element: Element,
 ): Promise<File | null> => {
@@ -17,7 +17,7 @@ export const captureElementImage = async (
     // 描くライブラリは、要素を選んだ人だけが読み込む
     const { drawElement } = await import('./drawElement');
     return await encodeWithin(
-      await drawElement(element, { width, height }),
+      await drawElement(element),
       'element',
       FEEDBACK_ELEMENT_IMAGE_MAX_SIZE,
     );

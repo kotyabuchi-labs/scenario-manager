@@ -16,7 +16,8 @@ export class SessionsPage extends BasePage {
   readonly recruitmentCards: Locator;
   readonly recruitmentApplyHeading: Locator;
   readonly recruitmentPendingHeading: Locator;
-  private readonly cancelApplicationButton: Locator;
+  readonly cancelApplicationButton: Locator;
+  readonly cancelApplicationDialog: Locator;
   readonly resultCount: Locator;
   readonly sortGroup: Locator;
   readonly emptyMessage: Locator;
@@ -58,6 +59,10 @@ export class SessionsPage extends BasePage {
       name: '申請を取り消す',
       exact: true,
     });
+    this.cancelApplicationDialog = page.getByRole('alertdialog', {
+      name: '参加申請を取り消しますか？',
+      exact: true,
+    });
     this.resultCount = this.listPane
       .locator('[aria-live="polite"]')
       .and(this.listPane.getByText(/^\d+件$/))
@@ -89,6 +94,14 @@ export class SessionsPage extends BasePage {
   /** 公開募集一覧に遷移 */
   async goto() {
     await this.navigate('/recruitments');
+  }
+
+  /** まだ申請していない募集中の詳細を直接開き、申請のフォームが出るまで待つ */
+  async gotoRecruitment(sessionId: string) {
+    await this.navigate(`/recruitments/${sessionId}`);
+    // ストリーミング中は、表示用の本文と非表示のコピーが一時的に共存する。
+    await expect(this.recruitmentApplyHeading).toHaveCount(1);
+    await expect(this.recruitmentApplyHeading).toBeVisible();
   }
 
   /** 個人の一覧または履歴に遷移 */
@@ -209,13 +222,9 @@ export class SessionsPage extends BasePage {
   /** 開いている募集の、承認待ちの申請を確認のダイアログから取り消す */
   async cancelApplication() {
     await this.cancelApplicationButton.click();
-    const dialog = this.page.getByRole('alertdialog', {
-      name: '参加申請を取り消しますか？',
-      exact: true,
-    });
-    await dialog
+    await this.cancelApplicationDialog
       .getByRole('button', { name: '申請を取り消す', exact: true })
       .click();
-    await expect(dialog).toBeHidden();
+    await expect(this.cancelApplicationDialog).toBeHidden();
   }
 }

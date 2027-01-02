@@ -1,0 +1,6 @@
+[
+  "auth.providers.discord-id-sync",
+  "auth.providers.login-same-user",
+  "auth.providers.one-user-per-account",
+  "auth.providers.verified-email-same-user"
+]

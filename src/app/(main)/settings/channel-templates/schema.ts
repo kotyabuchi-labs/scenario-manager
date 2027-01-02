@@ -4,11 +4,11 @@ import { z } from 'zod';
 import { SHARED_TEMPLATE_NOT_FOUND_MESSAGE } from './messages';
 
 import { parseShareId } from '@/lib/channelTemplates/shareId';
-import { isValidUlid } from '@/lib/validateUlid';
+import { ulidSchema } from '@/lib/ulidSchema';
 
 /** 保存する先。新しく作るときは、まだ版が無いので updatedAt を null にする */
 export const templateTargetSchema = z.object({
-  templateId: z.string().refine((value) => isValidUlid(value)),
+  templateId: ulidSchema,
   updatedAt: z.string().datetime({ offset: true }).nullable(),
 });
 

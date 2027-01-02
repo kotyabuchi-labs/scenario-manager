@@ -1,5 +1,6 @@
 import { isNil } from 'ramda';
 
+import { participantName } from '../participantName';
 import { isEndedPhase } from '../sessionPhase';
 import { getSessionChannelTemplate } from './channelTemplateAdapter';
 
@@ -12,7 +13,7 @@ import type { SessionChannelTemplateView, SessionDetail } from '../interface';
  * 終わったセッションでは選んでも使えないので、作成済みのときだけ返す
  */
 export const loadChannelTemplateView = async (
-  { gameSessionId, sessionPhase }: SessionDetail,
+  { gameSessionId, sessionPhase, participants }: SessionDetail,
   managerId: string,
 ): Promise<SessionChannelTemplateView | undefined> => {
   const [selected, own] = await Promise.all([
@@ -22,12 +23,26 @@ export const loadChannelTemplateView = async (
   if (!selected.success) return { status: 'unavailable' };
   // 開いてから主催者でなくなったとき
   if (isNil(selected.data)) return undefined;
-  if (!isNil(selected.data.created))
-    return { status: 'created', ...selected.data.created };
-  if (isEndedPhase(sessionPhase)) return undefined;
+
+  const { templateId, name, ownerName, unlinkedUserIds, isCreating, created } =
+    selected.data;
+  const isEnded = isEndedPhase(sessionPhase);
+  // 終わったセッションではチャンネルを使い終えているので、連携を促さない
+  const unlinkedParticipants = isEnded
+    ? []
+    : participants
+        .filter(({ userId }) => unlinkedUserIds.includes(userId))
+        .map((participant) => ({
+          userId: participant.userId,
+          name: participantName(participant),
+          image: participant.user?.image ?? null,
+        }));
+  if (!isNil(created))
+    return { status: 'created', ...created, unlinkedParticipants };
+  if (isEnded) return undefined;
+  if (isCreating) return { status: 'creating', templateName: name };
   if (!own.success) return { status: 'unavailable' };
 
-  const { templateId, name, ownerName } = selected.data;
   return {
     status: 'selectable',
     templateId,
@@ -35,5 +50,6 @@ export const loadChannelTemplateView = async (
     othersTemplate: isNil(ownerName)
       ? undefined
       : { templateId, name, ownerName },
+    unlinkedParticipants,
   };
 };

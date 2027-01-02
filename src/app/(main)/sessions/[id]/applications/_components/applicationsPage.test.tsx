@@ -13,6 +13,7 @@ import { getApplicationSessionSummary, getApplications } from '../adapter';
 import ApplicationsPage from '../page';
 
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import {
@@ -90,23 +91,24 @@ const createApplication = (
   userName: string,
   appliedAt: string,
   overrides: Partial<ApplicationWithUser> = {},
-): ApplicationWithUser => ({
-  sessionId: id,
-  userId: `id-${userName}`,
-  participantType: 'PLAYER',
-  participantStatus: 'PENDING',
-  applicationMessage: null,
-  appliedAt,
-  approvedAt: null,
-  ...overrides,
-  user: {
+) =>
+  ({
+    sessionId: id,
     userId: `id-${userName}`,
-    userName,
-    nickname,
-    image: null,
-    bio: null,
-  },
-});
+    participantType: 'PLAYER',
+    participantStatus: 'PENDING',
+    applicationMessage: null,
+    appliedAt,
+    approvedAt: null,
+    ...overrides,
+    user: {
+      userId: `id-${userName}`,
+      userName,
+      nickname,
+      image: null,
+      bio: null,
+    },
+  }) satisfies ApplicationWithUser;
 
 // 申請日時の順・表示名の順・ユーザー名の順が、どれも互いに違うように並べる
 const kasumi = createApplication('かすみ', 'zoe', '2026-03-01T10:00:00Z', {
@@ -1102,7 +1104,7 @@ describe('承認待ちの申請の一括拒否', () => {
         ),
       ).toBeVisible();
       expect(screen.queryByText(/ログインが必要です/)).toBeNull();
-      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await closeLoginPrompt(user);
       await waitFor(() => expect(bulkButton()).toHaveFocus());
       expect(names()).toEqual(['さくら', 'あおい', 'かすみ']);
       expect(screen.queryByRole('alert')).toBeNull();
@@ -1127,7 +1129,7 @@ describe('承認待ちの申請の一括拒否', () => {
       );
 
       // もう一度切れても、同じ画面のままログインし直して拒否できれば、残した入力は消える
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await closeLoginPrompt(user);
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(bulkButton()).toHaveFocus());
       const retry = await openBulk(user);

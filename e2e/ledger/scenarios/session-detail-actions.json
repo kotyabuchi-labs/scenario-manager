@@ -305,7 +305,7 @@
       },
       {
         "caseId": "session-detail-complete",
-        "title": "主催者が進行中のセッションを完了にすると、完了と完了メモが残る",
+        "title": "主催者が進行中のセッションを完了にすると、完了と結果・振り返りが残る",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",
@@ -535,7 +535,7 @@
       },
       {
         "caseId": "session-detail-invalid-input",
-        "title": "決まりに合わないメモ・リンク・完了メモを受け付けない",
+        "title": "決まりに合わないメモ・リンク・結果・振り返りを受け付けない",
         "status": "implemented",
         "layer": "integration",
         "fixture": "scenario-search",

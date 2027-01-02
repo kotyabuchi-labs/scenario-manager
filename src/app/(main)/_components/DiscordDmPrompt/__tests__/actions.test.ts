@@ -23,7 +23,7 @@ vi.mock('@/lib/supabase/server', () => {
     auth: { getUser },
     rpc: (name: string, args?: unknown) =>
       name === 'get_current_user'
-        ? { select: () => ({ maybeSingle: lookup }) }
+        ? { maybeSingle: lookup, select: () => ({ maybeSingle: lookup }) }
         : save(name, args),
   };
   return {
@@ -76,7 +76,7 @@ describe('answerDiscordDm', () => {
         error: {
           reason: 'already-answered',
           message:
-            '別の画面ですでに回答済みのため、保存しませんでした。いまの設定は、アプリ設定の「Discord DM通知」で確認・変更できます',
+            '別の画面ですでに回答済みのため、保存しませんでした。いまの設定は、アプリ設定の「Discord連携」で確認・変更できます',
         },
       });
       expect(revalidatePath).not.toHaveBeenCalled();

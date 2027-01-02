@@ -1588,6 +1588,91 @@
       ]
     },
     {
+      "base": "bd666ac7e7168ccdcb9ff9b9dcaa6378a532c154",
+      "policy": [
+        {
+          "deltaId": "0bc3455d452d58790d2a935ede8d84162f080827f2f38ba84f317603afd2898a",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "15fb49cc9147edd655bf8b6445e73feeb56d0ee5fde2698c59d42b8d02786995",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "1839c80e4230361e937199813f5bab23f5c0da2029980755779d8c65ca051976",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "226ad1b3a3ef42dc21e1decaf8ebce678b272bbf8500f285853a62c26551be39",
+          "reason": "完了メモをやめて結果と振り返りを保存するようにしたので、期待の文の対象と上限を替えた。完了の状態・完了日時・拒否の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-recap.md の sessions.decision.recap-replaces-completion-note"
+        },
+        {
+          "deltaId": "3a23ab1116a268986100b1f8dec387aca0d4c287023be6819791b390e1284d5b",
+          "reason": "完了のダイアログの GMメモの欄をやめ、振り返りの欄に替えたので ID が変わった。入力した文字が入る期待を、新しい欄の契約に引き継いだ",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "67316974311816b8551445b8d6e70a9276c4448feccfc35dbad4aa0cbfaa8b8b",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "82182f1f546376bf9a4b0179835eb4a5baed5d2681342f789d440e1e80944db1",
+          "reason": "完了メモの欄をやめたので、完了の約束を sessions.detail.complete.confirmed に、書いた内容の約束を sessions.recap.complete.saved に分けた",
+          "reference": ".claude/requirements/requirements-sessions-detail.md の sessions.decision.detail-completion-note-removed"
+        },
+        {
+          "deltaId": "9e0849a46a69d66d12a4be12cd116492c2c4b9488d2865d5f2d80da5f62559fe",
+          "reason": "完了メモの欄をやめた。入力の上限は sessions.recap.input.limit-result と limit-body が持つ",
+          "reference": ".claude/requirements/requirements-sessions-detail.md の sessions.decision.detail-completion-note-removed"
+        },
+        {
+          "deltaId": "b689f51bd9d8f7576c469d1a7db7f23d3643db924824614d6f194a5ad33e181d",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "bafb48b265e65868385c78442d9436f2219145e8a6808a40864214ea71429f6d",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "c080c609ae6d29a52621407e8eee511914ee126f16cd6c437e19238275b41ea5",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "c4eaabce169d056335e044eae92613b1407fa4579b762fbe7c8055df12dfc31d",
+          "reason": "完了のダイアログの見出しを「セッションを完了にする」に替え、欄を結果と振り返りにしたので操作の ID が変わった。契約を新しい ID に付け替え、期待する動きは変えていない",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "d0cddd5ed6ae1cbc24c750ecd96328b042f64016fa48c0acc88adb3be0713962",
+          "reason": "完了のダイアログの GMメモの欄をやめ、振り返りの欄に替えたので ID が変わった。入力した文字が入る期待を、新しい欄の契約に引き継いだ",
+          "reference": "e2e/ledger/scenarios/session-detail-operation-stories.json#storybook-session-detail-complete"
+        },
+        {
+          "deltaId": "d13d2526e5c4d7fbeb7050cc5472d31ba957c196abf444e11ea74b70dc6449d5",
+          "reason": "振り返りの節が加わり、固定の2項目の約束を、表示している節だけを並べる sessions.history.detail.toc-sections に替えた",
+          "reference": ".claude/requirements/requirements-sessions-history.md の sessions.decision.history-toc-sections"
+        },
+        {
+          "deltaId": "dc29188df39cbdbc4cf03c727ea7fcfda7ead067014bf7cac5ab164dac20e0b1",
+          "reason": "完了のダイアログの操作の ID が変わったので、同じ操作の確かめを新しい ID に付け替えた。結果の欄の確かめを足し、減らした確かめは無い",
+          "reference": "e2e/ledger/contracts/session-detail-operation-stories.json"
+        },
+        {
+          "deltaId": "f34f7d575fffd01694fc5869ee778429e70525c7a450c32ec0755204cdfe0032",
+          "reason": "完了メモをやめて結果と振り返りを保存するようにしたので、期待の文の対象と上限を替えた。完了の状態・完了日時・拒否の確かめは変えていない",
+          "reference": ".claude/requirements/requirements-sessions-recap.md の sessions.decision.recap-replaces-completion-note"
+        }
+      ]
+    },
+    {
       "base": "4ad1f8806154472e04ea032e097bc32baf033fda",
       "policy": [
         {
@@ -4918,6 +5003,426 @@
           "deltaId": "fc15e34ae1ad5e848b6d5b866bf8d8ad4fa7d68cebe09448fc9f250fdbeab48d",
           "reason": "プレイ済みは「押すたびに反転」から「プレイ済み・そうでないの指定」に変え、Action を togglePlayedForCurrentUserAction から setPlayedForCurrentUserAction に置き換えた。同じ観点の確認を新しい Action に付け替えている",
           "reference": ".claude/requirements/requirements-common.md の common.error.answer-lost-ui"
+        }
+      ]
+    },
+    {
+      "base": "4ea8098911df05e5ff8a69120f4eea86554e5fab",
+      "policy": [
+        {
+          "deltaId": "194c74d0414cf7b332e39097f04dbc0d619a6613c2feb5215cc09ab5fbae9b27",
+          "reason": "要素の画像に周りの画面も写すようになり、ダイアログで伝える公開範囲の文言が変わったので、新しい約束に置き換えた",
+          "reference": ".claude/requirements/requirements-feedback.md の feedback.post.disclosure-surroundings"
+        },
+        {
+          "deltaId": "2a5f3a967583d033b3a0553a67422c37b48a8eb9eb683384beb519a266f1459f",
+          "reason": "要素だけでなく周りの画面も写し、要素を破線で囲む約束に変えた。文言と種類の確かめは続けている",
+          "reference": ".claude/requirements/requirements-feedback-element.md の feedback.element.selected.surroundings"
+        },
+        {
+          "deltaId": "2cbc164307e1963e4c2be52284be1a6746d12dda23c0b7cae88d184c62ca6508",
+          "reason": "画像に写る範囲が変わったので、枠に収める約束を新しい画像について書き直した",
+          "reference": ".claude/requirements/requirements-feedback-element.md の feedback.element.selected.image-fit"
+        },
+        {
+          "deltaId": "3b29e0732aa2b0c757e44b0bfa060252070eeeeecd3eeda38768d4d6619445b0",
+          "reason": "画像を拡大のリンクで包み、画像の読み込み失敗の操作の ID が変わったので付け替えた。期待する結果と確かめ方は変えていない",
+          "reference": "e2e/ledger/scenarios/feedback-element-admin.json#storybook-feedback-element-image-error"
+        },
+        {
+          "deltaId": "bf3b54cc11a3880187813dd87e0bbbdaba0b0a3550511750b9c5343898e1e288",
+          "reason": "画像を拡大のリンクで包み、画像の読み込み失敗の操作の ID が変わったので付け替えた。期待する結果と確かめ方は変えていない",
+          "reference": "e2e/ledger/scenarios/feedback-element-admin.json#storybook-feedback-element-image-error"
+        }
+      ]
+    },
+    {
+      "base": "cfecb6f7315222b6b360fa2afe66f6f911d2eb2e",
+      "policy": [
+        {
+          "deltaId": "153f37ee018a3a8b640c46678778fbd5869dbfa28a5f108239e03d350e237d15",
+          "reason": "トップの「ログイン」「はじめる」は、Discord の認証を直接始める代わりに、方法を選ぶ案内を開く。新しい約束に置き換えた",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-landing-opens-choices"
+        },
+        {
+          "deltaId": "17643de0111abfc30c993307ae921b032ba8b3d684e8f5e4499b15770b3c08c3",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/terms.json#storybook-terms-page"
+        },
+        {
+          "deltaId": "18fa91c4bcb14bffa482c5ce2521c87eb7ab857eef602fa48d289dd8f0a679af",
+          "reason": "ログインの案内から「あとで」を無くし、閉じる操作を右上の×にそろえた",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-close"
+        },
+        {
+          "deltaId": "19a104afbd9230e2be79d2c196bd70eb573dc02fc68f23a90e6198ce13c9743b",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた。「ログイン」「はじめる」は、認証を直接始める代わりに案内を開くようになった",
+          "reference": "e2e/ledger/scenarios/landing.json#landing-guest-entry"
+        },
+        {
+          "deltaId": "1ff8361001893944fb3784c15aa3daa0e2ea8b0a193e170cd6c94a6d0404a893",
+          "reason": "ログインの案内から「あとで」を無くし、閉じる操作を右上の×にそろえた",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-close"
+        },
+        {
+          "deltaId": "23605af705aeeeb53634bf78c83f293fc60f38ab5d84b65d02f5a86e6d17a069",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": "e2e/landing-guest.spec.ts"
+        },
+        {
+          "deltaId": "2c7bb8955e0543cd7403eda47d426becb7f5092ffd52b4b50a3dbe03f90ddbf4",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": ".storybook/tests/login-progress.spec.ts"
+        },
+        {
+          "deltaId": "2ec0937e954a0e4880af638c3fe22f7325b183c939dcb5a379713073d5eb8168",
+          "reason": "書き込みは auth.users の1行を消す1文だけで、途中まで保存された状態にならない",
+          "reference": "supabase/migrations/20270101123000_link_login_providers.sql"
+        },
+        {
+          "deltaId": "36b4cab5e5a33ffee9b08cf6ea6a530b234e780a8e67e8d82b167c14c100bb87",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": "e2e/landing-guest.spec.ts"
+        },
+        {
+          "deltaId": "370736b96696bb31a0aca3fbbdd3b81da2a1e69c6653841e99964c6c560ecf8b",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": ".storybook/tests/terms-page.spec.ts"
+        },
+        {
+          "deltaId": "371483a709f73868e5047a8e70980a3370f6c78dc0ed1ef518d439af6d370bc1",
+          "reason": "ログインの案内から「あとで」を無くし、閉じる操作を右上の×にそろえた",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-close"
+        },
+        {
+          "deltaId": "449321995af61d35e6ff2968a61f69d049922224ef98f04ba6d659fcc13baff2",
+          "reason": "Google で登録する人は DM 通知を尋ねられないので、Discord を連携していない人の登録（受け取らない・未回答で残る）の期待に書き換えた。Discord を連携した人の登録は pgTAP が確かめる",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.dm-off-unlinked"
+        },
+        {
+          "deltaId": "5096ce44a367a4a82f58b8106d71c55c99e43316e252f40083e00cea4db69c25",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/login-progress-stories.json#storybook-login-progress-cancel"
+        },
+        {
+          "deltaId": "5d7813a90d3a4e5ed33ea9f9733903d44a8a6d8b61d7d49f820f23f97551bbd6",
+          "reason": "ログインの案内から「あとで」を無くし、閉じる操作を右上の×にそろえた",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-close"
+        },
+        {
+          "deltaId": "5f88b9b1afb1d7f68b10d8b99996d672ef5ee1331da608227a620c823c01d842",
+          "reason": "ヘッダーの「ログイン」は、Discord の認証を直接始める代わりに、方法を選ぶ案内を開く。新しい約束に置き換えた",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-header-opens-choices"
+        },
+        {
+          "deltaId": "6160221dbb575fbecb61a10bf7439d135b3267f326250e9337d4f177373372f3",
+          "reason": "対象の利用者を引数で受け取らない。変わるのが本人の行だけであることは、identity を持つ利用者で pgTAP が確かめる",
+          "reference": "supabase/tests/login_providers.test.sql"
+        },
+        {
+          "deltaId": "663136eb70fd2af2cef259daae0016e86c3ca1599ca4b4bc3d87f933860bd6da",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": "e2e/auth/landing.spec.ts"
+        },
+        {
+          "deltaId": "68705c6274b58f9a3ce41699d6518c85fdacdba6a8bd63a7734a7b62f161f33e",
+          "reason": "ログインの案内から「あとで」を無くし、閉じる操作を右上の×にそろえた",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-close"
+        },
+        {
+          "deltaId": "7f30b11c13e072c02446487b060f07be72f10ed3b56865886d0247a615f009bf",
+          "reason": "引数が無く、検証する入力が無い",
+          "reference": "src/components/blocks/SignupModal/actions.ts"
+        },
+        {
+          "deltaId": "8884f5bd41d1f6018dd101e05aad43a27fa9518230fbac9dd00cdf3936c11434",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": "e2e/landing-guest.spec.ts"
+        },
+        {
+          "deltaId": "8da1d72117fd0359589a48627bc000e5eb98a18dda1d6a8a67a2b02b223c96f0",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": ".storybook/tests/login-progress.spec.ts"
+        },
+        {
+          "deltaId": "8e493850c921758677140420dcfe47763265757b0ea588b226b3d2c5774d6d42",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": ".storybook/tests/privacy-page.spec.ts"
+        },
+        {
+          "deltaId": "8ffe5266c13cc1c9675c132bb6536bd02f47951fd864ebaef3751fd58fdc3314",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/privacy.json#storybook-privacy-page"
+        },
+        {
+          "deltaId": "913f832103a0a16779a813557ac62c31515738905ddea4505dd8afb6fa4a3ebd",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": "e2e/landing-guest.spec.ts"
+        },
+        {
+          "deltaId": "9e23def81694886353fcfd6ba54f5043797776e23655e22b654eef75e1e43189",
+          "reason": "書き込みは本人の1行を変える1文だけで、途中まで保存された状態にならない",
+          "reference": "supabase/migrations/20270101123000_link_login_providers.sql"
+        },
+        {
+          "deltaId": "aac6aae066a1d55a99831239dec1150a8dd24d04f1300fc79a1fea86e3067c07",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": "e2e/landing-guest.spec.ts"
+        },
+        {
+          "deltaId": "b711936c330dc6ae270b2442cffd0624e187f8486eecbf3061e1b614a860a447",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/landing.json#landing-authenticated-home"
+        },
+        {
+          "deltaId": "b78697bf0fc94ab59a733bcd299f721979bfcc40ea01f59cf486cc479494d45f",
+          "reason": "案内の「あとで」を無くし、閉じる操作を×と Escape にした。新しい約束に置き換えた",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.providers.login-close"
+        },
+        {
+          "deltaId": "c1cad9e7aa2418f4f3785fc7d93cb61b4d41f8fa436271359bf74aed7c44ed6b",
+          "reason": "Discord の identity は認証基盤だけが作れて、統合テストの利用者は持てない。番号が保存されることは pgTAP が確かめる",
+          "reference": "supabase/tests/login_providers.test.sql"
+        },
+        {
+          "deltaId": "d623f427b45fdd152ac06af1bac3e971641974fadd0545b2200524d3b8796857",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": "e2e/auth/landing.spec.ts"
+        },
+        {
+          "deltaId": "e41f703c55d2feda0b1aabed69ac59f3809803952cba61c78e310a3ffbd15cac",
+          "reason": "トップの画面を、ログインの案内を開ける共通の部品（AuthPromptProvider）で包んだので、中の操作の ID が変わった。同じ確認を新しい ID に付け替えた",
+          "reference": "e2e/auth/landing.spec.ts"
+        }
+      ]
+    },
+    {
+      "base": "40b92aab6b4d295d178f2bcbf1e84eabb5b5f4e2",
+      "policy": [
+        {
+          "deltaId": "02c6d11fdb31174761a679ae1e8d35c6eda067095393ec5687b9e59e041fac7b",
+          "reason": "プッシュ通知の届け先を外す関数は1行を消すだけなので、途中の状態を確かめる観点が当てはまらない。消えるのが本人の行だけであることは rls で確かめる",
+          "reference": "supabase/migrations/20270101121000_add_push_notifications.sql"
+        },
+        {
+          "deltaId": "186fa61f3cf3afbb284633f516b3235a252398f2536733dd8416bdbe8b86df8b",
+          "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
+          "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
+        },
+        {
+          "deltaId": "420cb1e68b575ce0eeab7c048200241fcf7d3c2622357924b74c860185d5920a",
+          "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
+          "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
+        },
+        {
+          "deltaId": "78ab54af2e69e9d7271afe97b66912fcd383bd0eaeae6e6780b82184ecaee67d",
+          "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
+          "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
+        },
+        {
+          "deltaId": "92f6c6ba1073448a4a51f9b1b3c6c2e660d251f101313003d04ca57ab036a2bf",
+          "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
+          "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
+        },
+        {
+          "deltaId": "b96ffc7321893e2f94f522e8a928d35a38e631c168394d1c6c352d456f5e1c78",
+          "reason": "プッシュ通知をオフにする操作は、呼び出し側から値を受け取らないので、入力の検査が当てはまらない。他人の届け先を消せないことは authorization で確かめる",
+          "reference": "action:src/app/(main)/settings/pushActions.ts#disablePush"
+        },
+        {
+          "deltaId": "d2f6d38ffa26910021f5fba3311bb83580f30e2eb3c1445fa5e40ff11562edc9",
+          "reason": "Bot の1分ごとの処理がプッシュ通知も送るようになったので、送信・取り消し・種類の約束を persist の期待に足した。元の約束は変えていない",
+          "reference": "src/workers/discord-bot/index.ts"
+        },
+        {
+          "deltaId": "d6d655a51b3df6cad0360a0f8bb5ebdbebd6dab68bfda48de47198c7943ec43f",
+          "reason": "Discord DM と共通の部品にするため行の部品の名前を NotificationKindRow に変え、surface の ID が変わった。同じ契約と確認を新しい ID に付け替えた",
+          "reference": "src/app/(main)/settings/_components/NotificationKindRow.tsx"
+        }
+      ]
+    },
+    {
+      "base": "21f75e3447f1f05490dbf72587b9cb49c061d853",
+      "policy": [
+        {
+          "deltaId": "0c45be97bb714baf0ea23b2753e73f98051a5515e5a101b175cde35774542bf9",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
+        },
+        {
+          "deltaId": "115c261fead66a7f1a11a523496874e2cddb4d9c34d6648ec0c6f5ff208e5df0",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "46d72f143af6cc993b0019110dc5589ce1e7ee99119584e338c324abf97361a2",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "4cb95daffa4530f7d8089fab2420efc5f36b471baba0b5797ac36781bed8d5d3",
+          "reason": "ログイン方法をまとめるのにメールアドレスを使うようになり、使っていないと書けなくなったので、使い道を書く約束に置き換えた",
+          "reference": ".claude/requirements/requirements-privacy.md の privacy.content.email-use"
+        },
+        {
+          "deltaId": "6819bf0408cde943ca58dbb53b81d1fe5bff018fb3b6f881b02966c64a08cfd5",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "6c77e3f4ea389fce68aa5d5cdc5c8274b7557b7a884cb9b5d08896978686f3f1",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "7a97d0da10c2f68c7cd0592f8f71515b7c770c7ca8069cb67a4b1cd2b5b54a2e",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の1つの欄にまとめ、欄の数が変わったので、期待から数を外した。並び方と目次のリンクの確かめは変えていない",
+          "reference": ".claude/requirements/requirements-auth-providers.md の auth.decision.providers-discord-group"
+        },
+        {
+          "deltaId": "8164e6b7229f9c0aa7da31238c634c1572f77b27e50caee341c67db553933c6c",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+        },
+        {
+          "deltaId": "d7d7f2b39071e1e9f2f40e557d1aa78230fc6fc113b902915acb1b48801179a3",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/app-settings-stories.json#storybook-app-settings-dm-kinds"
+        },
+        {
+          "deltaId": "e7e6f1124dc2cd9c193f282b10af6c6092e9eb874ad95048b73d2957ff7400f0",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/channel-templates-stories.json#storybook-channel-templates-entry"
+        },
+        {
+          "deltaId": "f9be64c71360d3d8fae0f10b3b17b68eb883df49b8a3e2ffe7a76308e7d5e333",
+          "reason": "DM通知とチャンネル構成を「Discord連携」の欄の部品の中に移したので、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/settings-discord-dm.json#settings-dm-persists"
+        }
+      ]
+    },
+    {
+      "base": "7193251c3581421710e9ec8431a0ed9a97f6bd31",
+      "policy": [
+        {
+          "deltaId": "147fa7c496e5e85789fec6aa3c28b20464e67e209dcb572f689c3da860e63fac",
+          "reason": "チャンネル構成の読み取りが、Discord を連携していない確定した参加者も返すようになったので、その約束を期待に足した。元の約束は変えていない",
+          "reference": "supabase/migrations/20270101160000_return_unlinked_participants.sql"
+        }
+      ]
+    },
+    {
+      "base": "58ae04c2d35ee198ad14a2c9bf8554d74b13b7a4",
+      "policy": [
+        {
+          "deltaId": "0ec6e6893b505afc85476d57386f5ae3fcc64daab39b42ae89045be3ee5c83f3",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/app/(main)/sessions/history/[id]/_components/EndedSessionHeader.tsx"
+        },
+        {
+          "deltaId": "3898979b8642c739158435d5fda3266188696037610cc6a85791a10784cb3734",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-applications-stories.json#storybook-session-applications-review"
+        },
+        {
+          "deltaId": "3ac38797978a64cbed91f72e6e14042399beee30dccc3d2f54040214a5dedec1",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/app/(main)/scenarios/[id]/_components/VideoRow.tsx"
+        },
+        {
+          "deltaId": "4cd6bdb1e767af26286df53356cc6c8f77ff7cfdfe8a1233f249d8f3a7ed230b",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/scenario-detail-operation-stories.json#storybook-scenario-detail-reviews"
+        },
+        {
+          "deltaId": "4d8f669d1fd29c39c0e89f1b839039972305dfd44996c5d9090569b62f9a0598",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-review-write-stories.json#storybook-session-review-post"
+        },
+        {
+          "deltaId": "5e6e7fd92fc3b25c9cef76f49ecddbce9396f83d9b90be456eb7df19ea1236dd",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+        },
+        {
+          "deltaId": "7e4afbd545253cfa9000b40dc1c20215b925b3122322758d28cc18d9f02c4dad",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+        },
+        {
+          "deltaId": "7eec5637fdf1c63bedfd029f1f47f439c503727f86a57c9ab52a9eb505fc794b",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"
+        },
+        {
+          "deltaId": "a8db980e7b9cf215ca543ede6a7f94aa88decfb66ea5e8d430ed884f98b42050",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/scenario-detail-operation-stories.json#storybook-scenario-detail-related"
+        },
+        {
+          "deltaId": "d550d756b7f4045134ffb9122276cea48e8130fd0911031cbe7e29ad1403e105",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/scenario-detail-operation-stories.json#storybook-user-detail-reviews"
+        },
+        {
+          "deltaId": "e7c136b7c4d6c66064e56e725e3f94e36512078dcc284a185b9f1f4e754fdfdb",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-history-detail-stories.json#storybook-session-history-detail-links"
+        },
+        {
+          "deltaId": "e915e8d133752dd4e749ac28699104fce89af083392fc6250f7f02d1d69c69d1",
+          "reason": "退会した利用者の名前はリンクにしないので、名前のリンクを出すかの分岐が増え、操作の ID が変わった。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "src/app/(main)/sessions/[id]/applications/_components/ApplicationCard.tsx"
+        }
+      ]
+    },
+    {
+      "base": "aa6bc281763cb5e02ca4ac63f1446bd717c71a05",
+      "policy": [
+        {
+          "deltaId": "99760bd97e169a63fa0993b613cc7c37bd59678207722cfbae7edbf924cd95d3",
+          "reason": "アプリからの作成では頼んだ画面が先に閉じられるので、返事を待つ相手が切れても作り終えることと、打ち切られた分が片付くことを期待に足した。元の約束は変えていない",
+          "reference": ".claude/requirements/requirements-sessions-channel-create.md"
+        },
+        {
+          "deltaId": "7899776acd2b3411ba2833541b89a6fac53d2c7f0e26158f3ba6e850dc28f6f1",
+          "reason": "削除中かを返す Action を、作成と削除の進み具合を返す getChannelProgressAction に置き換えた。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-channel-deletion.json#session-channel-deletion-denied"
+        },
+        {
+          "deltaId": "8c49fd16889cdc72a8928ef9c71b4b885735ca2e2c5b22cc1244afbff0cb25ad",
+          "reason": "削除中かを返す Action を、作成と削除の進み具合を返す getChannelProgressAction に置き換えた。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/scenarios/session-channel-deletion.json#session-channel-deletion-request"
+        },
+        {
+          "deltaId": "d838629e8d91a991d6f275c52b0157f6071c5155f2d01e19e7826cc620e2005a",
+          "reason": "削除中かを返す Action を、作成と削除の進み具合を返す getChannelProgressAction に置き換えた。確かめる中身は減らさず、新しい ID に付け替えた",
+          "reference": "e2e/ledger/contracts/session-channel-deletion.json"
+        },
+        {
+          "deltaId": "b82ce60a5b264d4f3d46742498e12c230ff1fbe6f4c5c4d9552488fed055a788",
+          "reason": "チャンネルを作成中かと、Discord で開くチャンネルも返すようになったので、その約束を期待に足した。元の約束は変えていない",
+          "reference": "supabase/migrations/20270102110000_return_session_channel_progress.sql"
+        },
+        {
+          "deltaId": "1d68f62a3a667f09c7c0916f17d1932f45417e3564940d6a337f3a3109978020",
+          "reason": "アプリからチャンネルを作れるようになり、削除のあとに作り直し方を書かなくした。約束は done.create-again に置き換え、テストも付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-channel-delete.md"
+        }
+      ]
+    },
+    {
+      "base": "496fadde32d79f302a18a8b7ce493d437f2b5536",
+      "policy": [
+        {
+          "deltaId": "2559026280f06536336c56e8e1e552274b81307905961c35678c191872091873",
+          "reason": "退会した人に DM とプッシュ通知が届かず、チャンネルを見る権限が外れることの確かめを足した。前からあった期待は変えていない",
+          "reference": ".claude/requirements/requirements-settings-withdrawal.md の settings.withdrawal.rule.discord-stops"
+        },
+        {
+          "deltaId": "748dd64ad513012168a78ea56c969aa89345d9f55878e8d4cd00cc0d0f7c44bb",
+          "reason": "画面から退会できるようになり、問い合わせで受け付けるという約束をやめた。新しい約束は privacy.content.withdrawal-self で確かめる",
+          "reference": ".claude/requirements/requirements-privacy.md の privacy.decision.withdrawal-by-self"
         }
       ]
     }

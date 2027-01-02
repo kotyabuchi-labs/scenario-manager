@@ -2,7 +2,7 @@ import { expect, mocked } from 'storybook/test';
 
 import { updateDiscordDmKind, updateDiscordDmPreference } from '../actions';
 import { DiscordDmSection } from './DiscordDmSection';
-import { DISCORD_DM_SAVE_FAILED_MESSAGE } from './schema';
+import { NOTIFICATION_SAVE_FAILED_MESSAGE } from './schema';
 
 import { err, ok } from '@/types/result';
 
@@ -12,14 +12,18 @@ import type { DiscordDmKind } from './schema';
 const meta = {
   title: 'Pages/Settings/アプリ設定/Components/DiscordDmSection',
   component: DiscordDmSection,
-  args: { discordDmEnabled: false, discordDmOptOuts: [] as DiscordDmKind[] },
+  args: {
+    discordDmEnabled: false,
+    discordDmOptOuts: [] as DiscordDmKind[],
+    inputId: 'discord-dm',
+  },
 } satisfies Meta<typeof DiscordDmSection>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 const toggle: NonNullable<Story['play']> = async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole('switch', { name: 'Discord DM通知' }));
+  await userEvent.click(canvas.getByRole('switch', { name: 'DM通知' }));
 };
 
 export const Default: Story = { name: '既定' };
@@ -48,7 +52,7 @@ export const Saving: Story = {
   play: async (context) => {
     await toggle(context);
     await expect(
-      context.canvas.getByRole('switch', { name: 'Discord DM通知' }),
+      context.canvas.getByRole('switch', { name: 'DM通知' }),
     ).toBeChecked();
   },
 };
@@ -79,7 +83,7 @@ export const Failed: Story = {
   name: '保存失敗',
   beforeEach: () => {
     mocked(updateDiscordDmPreference).mockResolvedValue(
-      err({ message: DISCORD_DM_SAVE_FAILED_MESSAGE }),
+      err({ message: NOTIFICATION_SAVE_FAILED_MESSAGE }),
     );
   },
   play: async (context) => {
@@ -96,7 +100,7 @@ export const KindFailed: Story = {
   args: { discordDmEnabled: true },
   beforeEach: () => {
     mocked(updateDiscordDmKind).mockResolvedValue(
-      err({ message: DISCORD_DM_SAVE_FAILED_MESSAGE }),
+      err({ message: NOTIFICATION_SAVE_FAILED_MESSAGE }),
     );
   },
   play: async ({ canvas, userEvent }) => {

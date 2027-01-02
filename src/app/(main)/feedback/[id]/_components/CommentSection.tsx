@@ -30,6 +30,7 @@ import { parseTimestamp } from '@/lib/dateTime';
 import { formatCompactDateJst } from '@/lib/formatters';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { sendNewRow } from '@/lib/sendNewRow';
+import { userNickname } from '@/lib/withdrawnUser';
 
 import type { CommentWithUser } from '../../interface';
 
@@ -160,7 +161,7 @@ export const CommentSection = ({
               <li>
                 <div className={styles.commentCard_inner}>
                   <Avatar
-                    {...(!comment.isOfficial && comment.user.image
+                    {...(!comment.isOfficial && comment.user?.image
                       ? { src: comment.user.image }
                       : {})}
                     {...(comment.isOfficial ? { fallback: '運' } : {})}
@@ -174,7 +175,7 @@ export const CommentSection = ({
                         </Badge>
                       ) : (
                         <strong className={styles.commentCard_nickname}>
-                          {comment.user.nickname}
+                          {userNickname(comment.user)}
                         </strong>
                       )}
                       <time

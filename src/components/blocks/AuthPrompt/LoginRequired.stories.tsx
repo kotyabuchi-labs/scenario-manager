@@ -38,7 +38,7 @@ export const Dismissed: Story = {
       { name: 'ログイン / 新規登録' },
     );
     await userEvent.click(
-      within(dialog).getByRole('button', { name: 'あとで' }),
+      within(dialog).getByRole('button', { name: '閉じる' }),
     );
   },
 };

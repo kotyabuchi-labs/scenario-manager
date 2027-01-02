@@ -30,6 +30,8 @@ export const pill = cva({
       purple: { bg: 'purple.subtle', color: 'purple.text' },
       muted: { bg: 'bg.tint', color: 'text.title' },
       neutralSubtle: { bg: 'bg.subtle', color: 'text.body' },
+      // 色の付いた面の上に置く
+      card: { bg: 'bg.card', color: 'text.body' },
       // データ駆動の動的色（CSS変数で注入。Tag コンポーネントが使用）
       custom: {
         bg: '[var(--pill-bg, token(colors.bg.muted))]',
@@ -87,6 +89,7 @@ export const pillDot = cva({
       purple: { backgroundColor: 'purple.default' },
       muted: { backgroundColor: 'text.title' },
       neutralSubtle: { backgroundColor: 'text.body' },
+      card: { backgroundColor: 'text.body' },
       custom: {
         backgroundColor:
           '[var(--pill-dot, var(--pill-text, token(colors.icon.default)))]',

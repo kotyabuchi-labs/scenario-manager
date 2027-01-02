@@ -1,7 +1,7 @@
 [
   {
     "scenarioId": "discord-bot",
-    "title": "Discord Botの通知とチャンネル作成の失敗",
+    "title": "Discord Botの通知・チャンネル作成の失敗と、プッシュ通知の送信",
     "cases": [
       {
         "caseId": "discord-channel-recovery",
@@ -241,6 +241,37 @@
         "satisfies": ["settings.dm.kind-delivery"]
       },
       {
+        "caseId": "discord-dm-unlinked",
+        "title": "Discord を連携していない人には、受け取る設定が残っていても DM を送らない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["auth.providers.dm-off-unlinked"]
+      },
+      {
         "caseId": "discord-channel-requested-deletion",
         "title": "頼まれたチャンネルだけを消し、途中で失敗しても続きから消す",
         "status": "implemented",
@@ -323,6 +354,334 @@
           "sessions.channel-delete.rule.no-sync",
           "sessions.channel-delete.rule.starts-without-call"
         ]
+      },
+      {
+        "caseId": "push-delivery-once",
+        "title": "本人のすべてのブラウザに1回だけ届く",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#PushSender/deliverNext",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:claim_push_delivery",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:claim_push_delivery",
+            "aspect": "atomicity",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:count_pending_push_deliveries",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.deliver-event", "settings.push.once"]
+      },
+      {
+        "caseId": "push-delivery-gone",
+        "title": "無効な届け先を消し、一時的に断られた分は送り直す",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#PushSender/deliverNext",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.gone-removed"]
+      },
+      {
+        "caseId": "push-delivery-kinds",
+        "title": "オンの種類はすべて届き、オフにした種類は届かない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.kind-delivery"]
+      },
+      {
+        "caseId": "push-delivery-enqueue-failure",
+        "title": "送る予定を足せなくても、ヘッダーの通知は作られる",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "push-reminder-start",
+        "title": "DM を受け取らない人にも、セッションの開始の前日と1時間前に1回ずつ届く",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:enqueue_push_reminders",
+            "aspect": "persist",
+            "layer": "integration"
+          },
+          {
+            "target": "rpc:enqueue_push_reminders",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.deliver-reminder"]
+      },
+      {
+        "caseId": "push-reminder-schedule",
+        "title": "DM を受け取らない人にも、スケジュールの未提出と日程の確定待ちが届く",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#default/scheduled",
+            "aspect": "persist",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.push.deliver-reminder"]
+      },
+      {
+        "caseId": "feedback-image-unused",
+        "title": "どの投稿にも付いていない画像だけを数える",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#FeedbackImageCleaner/run",
+            "aspect": "response",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": [
+          "feedback.rule.unused-image-target#in-use",
+          "feedback.rule.unused-image-target#recent",
+          "feedback.rule.unused-image-target#unreadable",
+          "feedback.rule.unused-image-target#unused"
+        ]
+      },
+      {
+        "caseId": "discord-channel-create-checks",
+        "title": "参加していないサーバー・確かめられないサーバーと、参加者の名前を、権限の無い人に返さない",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/checkBotPermissions",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/findMissingMembers",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/listGuildChoices",
+            "aspect": "authorization",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": []
+      },
+      {
+        "caseId": "discord-channel-create-survives",
+        "title": "頼んだ側が切れても最後まで作り、打ち切られた分は定期処理が片付ける",
+        "status": "implemented",
+        "layer": "integration",
+        "fixture": "notification",
+        "roles": ["operator"],
+        "checks": [
+          {
+            "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/createSessionChannels",
+            "aspect": "atomicity",
+            "layer": "integration"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["sessions.channel-create.rule.survives-close"]
       }
     ]
   }

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { isScreenshotKey } from '../feedbackScreenshotRules';
 import {
   buildScreenshotKey,
   getScreenshot,
-  isScreenshotKey,
   putScreenshot,
   validateScreenshotFile,
 } from '../feedbackScreenshots';

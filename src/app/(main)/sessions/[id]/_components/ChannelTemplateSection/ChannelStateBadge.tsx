@@ -1,6 +1,6 @@
-import { SpinnerGap, Warning } from '@phosphor-icons/react/ssr';
+import { Warning } from '@phosphor-icons/react/ssr';
 
-import * as styles from './styles';
+import { ChannelProgressBadge } from './ChannelProgressBadge';
 
 import { Badge } from '@/components/elements/badge';
 
@@ -18,24 +18,7 @@ export const ChannelStateBadge = ({
   isDeletionFailed,
   channelCount,
 }: ChannelStateBadgeProps) => {
-  if (isDeleting) {
-    return (
-      <Badge
-        size="xs"
-        variant="info"
-        icon={
-          <SpinnerGap
-            size={12}
-            weight="bold"
-            className={styles.stateBadge_spinner}
-            aria-hidden="true"
-          />
-        }
-      >
-        削除中
-      </Badge>
-    );
-  }
+  if (isDeleting) return <ChannelProgressBadge>削除中</ChannelProgressBadge>;
   if (isDeletionFailed) {
     return (
       <Badge

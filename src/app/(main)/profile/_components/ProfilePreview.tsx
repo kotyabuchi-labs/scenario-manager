@@ -19,6 +19,8 @@ type ProfilePreviewProps = {
   /** 保存済みのユーザーID。入力中の値の URL は、保存するまで開けない */
   savedUserName: UserRow['userName'];
   avatar: UserRow['image'];
+  /** 画像は Discord のアイコンを写したものなので、連携していれば Discord のマークを重ねる */
+  isDiscordLinked: boolean;
   control: Control<ProfileFormValues>;
 };
 
@@ -26,6 +28,7 @@ type ProfilePreviewProps = {
 export const ProfilePreview = ({
   savedUserName,
   avatar,
+  isDiscordLinked,
   control,
 }: ProfilePreviewProps) => {
   const [nickname, userName, bio] = useWatch({
@@ -51,13 +54,15 @@ export const ProfilePreview = ({
               alt={`${displayName}のプロフィール画像`}
               initial={Array.from(nickname.trim())[0] ?? '?'}
             />
-            <span
-              role="img"
-              aria-label="Discordのアイコン"
-              className={styles.preview_avatarSource}
-            >
-              <DiscordIcon size={18} aria-hidden />
-            </span>
+            {isDiscordLinked && (
+              <span
+                role="img"
+                aria-label="Discordのアイコン"
+                className={styles.preview_avatarSource}
+              >
+                <DiscordIcon size={18} aria-hidden />
+              </span>
+            )}
           </div>
           <strong className={styles.preview_name}>{displayName}</strong>
           <span className={styles.preview_handle}>@{userName}</span>

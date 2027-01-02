@@ -1,6 +1,6 @@
+import { participantName } from '../../../participantName';
 import * as styles from '../../styles';
 import { CharacterSheetEdit } from './CharacterSheetEdit';
-import { participantName } from './playerSlotAssignments';
 
 import { ParticipantCard } from '@/components/blocks/ParticipantCard';
 import { ParticipantTypes } from '@/db/enum';
@@ -49,7 +49,7 @@ export const SessionParticipantCard = ({
   return (
     <ParticipantCard
       name={displayName}
-      image={user.image}
+      image={user?.image ?? null}
       participantType={participantType}
       isHost={isSessionCreator}
       assignment={playerSlot}

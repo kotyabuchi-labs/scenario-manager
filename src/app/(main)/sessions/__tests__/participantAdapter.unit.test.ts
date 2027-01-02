@@ -33,10 +33,6 @@ const respondInOrder = (...responses: DbResponse[]) => {
   createDbClient.mockResolvedValue({ from: () => query });
 };
 
-const managedSession: DbResponse = {
-  data: { manager_ids: [MANAGER_ID] },
-  error: null,
-};
 const reviewableSession: DbResponse = {
   data: {
     session_phase: 'RECRUITING',
@@ -78,15 +74,10 @@ describe('主催者かどうかの確認', () => {
 
 describe('確認のあとに申請の状態が変わったとき', () => {
   it('承認は、処理済みのエラーになる', async () => {
-    respondInOrder(
-      managedSession,
-      reviewableSession,
-      pendingApplication,
-      nothingChanged,
-    );
+    respondInOrder(reviewableSession, pendingApplication, nothingChanged);
 
     await expect(
-      approveApplication(SESSION_ID, APPLICANT_ID, 'PLAYER', MANAGER_ID),
+      approveApplication(SESSION_ID, APPLICANT_ID, 'PLAYER'),
     ).resolves.toMatchObject({
       success: false,
       error: { message: 'この申請は既に処理済みです' },
@@ -94,15 +85,10 @@ describe('確認のあとに申請の状態が変わったとき', () => {
   });
 
   it('拒否は、処理済みのエラーになる', async () => {
-    respondInOrder(
-      managedSession,
-      reviewableSession,
-      pendingApplication,
-      nothingChanged,
-    );
+    respondInOrder(reviewableSession, pendingApplication, nothingChanged);
 
     await expect(
-      rejectApplication(SESSION_ID, APPLICANT_ID, MANAGER_ID),
+      rejectApplication(SESSION_ID, APPLICANT_ID),
     ).resolves.toMatchObject({
       success: false,
       error: { message: 'この申請は既に処理済みです' },

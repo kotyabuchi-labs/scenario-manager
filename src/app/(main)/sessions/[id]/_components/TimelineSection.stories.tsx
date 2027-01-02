@@ -22,13 +22,13 @@ const mockEvents: TimelineEvent[] = [
   {
     type: 'applied',
     date: '2026-02-02T12:00:00Z',
-    actor: { userId: '01HPLAYER000000000000000001', userName: 'プレイヤーA' },
+    actor: { userId: '01HPLAYER000000000000000001' },
     description: 'プレイヤーAさんが参加を申請',
   },
   {
     type: 'approved',
     date: '2026-02-02T14:00:00Z',
-    actor: { userId: '01HPLAYER000000000000000001', userName: 'プレイヤーA' },
+    actor: { userId: '01HPLAYER000000000000000001' },
     description: 'プレイヤーAの参加を承認',
   },
 ];

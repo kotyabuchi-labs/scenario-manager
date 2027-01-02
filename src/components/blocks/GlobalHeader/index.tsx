@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Plus, SignIn } from '@phosphor-icons/react/ssr';
+import { Plus, SignIn } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { isNil } from 'ramda';
@@ -13,8 +13,8 @@ import { ViewerUnavailable } from '@/components/blocks/ViewerUnavailable';
 import { Avatar } from '@/components/elements/avatar';
 import { Button } from '@/components/elements/button/button';
 import { LinkButton } from '@/components/elements/link-button';
+import { Mascot } from '@/components/elements/Mascot';
 import { useAuth } from '@/context';
-import { useDiscordAuth } from '@/hooks/useDiscordAuth';
 
 import type { Route } from 'next';
 import type { MouseEvent } from 'react';
@@ -38,9 +38,8 @@ const navItems: NavItem[] = [
  */
 export const GlobalHeader = () => {
   const pathname = usePathname();
-  const { user, discordMeta, isLoading, isAuthenticated, isUnavailable } =
+  const { user, signupAccount, isLoading, isAuthenticated, isUnavailable } =
     useAuth();
-  const { login } = useDiscordAuth();
   const openAuthPrompt = useAuthPrompt();
 
   const isLoggedIn = !isLoading && isAuthenticated;
@@ -63,11 +62,7 @@ export const GlobalHeader = () => {
   const showSessionCreateButton =
     pathname.startsWith('/sessions') && pathname !== '/sessions/new';
 
-  const handleClickLogin = () => {
-    login();
-  };
-
-  const userAvatarUrl = user?.avatar ?? discordMeta?.avatarUrl;
+  const userAvatarUrl = user?.avatar ?? signupAccount?.avatarUrl;
   // マイページ（本人の公開プロフィール）。スマホでは下のナビに置かず、ヘッダーのアバターから開く
   const myPageHref = isNil(user)
     ? undefined
@@ -78,7 +73,7 @@ export const GlobalHeader = () => {
       {/* ロゴ */}
       <Link href="/home" className={styles.logo} onClick={handleHomeClick}>
         <div className={styles.logoIconFrame}>
-          <BookOpen size={18} weight="fill" className={styles.logoIcon} />
+          <Mascot size={20} />
         </div>
         <span className={styles.logoText}>シナプレ管理くん</span>
       </Link>
@@ -152,7 +147,7 @@ export const GlobalHeader = () => {
             variant="outline"
             status="secondary"
             prefix={<SignIn aria-hidden />}
-            onClick={handleClickLogin}
+            onClick={() => openAuthPrompt({})}
           >
             ログイン
           </Button>

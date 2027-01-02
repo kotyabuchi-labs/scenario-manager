@@ -214,7 +214,7 @@
       {
         "aspect": "atomicity",
         "layers": ["integration"],
-        "expectation": "利用者の行が無い本人が登録すると、入れたプロフィールとDM通知の回答（受け取る・受け取らない）・回答日時が両方残る。使われているユーザーIDでの登録と、DBを直接呼んだ回答の無い登録（23502）は失敗し、利用者の行は作られない。",
+        "expectation": "Discordを連携していない本人が登録すると、受け取ると答えた登録でも、入れたプロフィールと一緒に、Discordの番号が空で受信オフ・未回答の行が1つ残る。使われているユーザーIDでの登録は失敗し、利用者の行は作られない。連携している人の回答の保存はpgTAPが確かめる。",
         "basis": [
           ".claude/requirements/requirements-auth.md",
           "src/app/(main)/profile/__tests__/profile.integration.test.ts",

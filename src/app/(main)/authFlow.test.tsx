@@ -13,8 +13,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LandingPage } from '../_components/landing';
 import MainLayout from './layout';
 import ProfilePage from './profile/page';
+import SettingsPage from './settings/page';
 import UserProfilePage from './users/[id]/page';
 
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
   createQueryTestWrapper,
@@ -28,7 +30,17 @@ import {
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { AuthProvider } from '@/context';
-import { AUTH_RETURN_TO_KEY, AUTH_STARTED_AT_KEY } from '@/lib/authReturnTo';
+import {
+  AUTH_FLOW_COOKIE_NAME,
+  parseAuthFlow,
+  saveAuthFlow,
+} from '@/lib/authFlow';
+import {
+  AUTH_FLOW_ID_KEY,
+  AUTH_RETURN_TO_KEY,
+  AUTH_STARTED_AT_KEY,
+} from '@/lib/authReturnTo';
+import { LOGIN_PROVIDER_NAMES, type LoginProvider } from '@/lib/loginProvider';
 import { ok } from '@/types/result';
 
 import type { ReactElement } from 'react';
@@ -36,7 +48,7 @@ import type { Database } from '@/db/types';
 
 /**
  * ログインの入口から、認証のコールバック・戻り先・初回の登録までを、画面の外枠ごとつなげて確かめる。
- * 差し替えるのは Supabase・Discord・R2 と、Next.js の画面の移動だけ。
+ * 差し替えるのは Supabase・Discord・Google・R2 と、Next.js の画面の移動だけ。
  */
 
 type UserRow = Pick<
@@ -83,6 +95,7 @@ const {
   authListeners,
   bucket,
   cookieJar,
+  linkIdentity,
   reloadPage,
   router,
   server,
@@ -94,21 +107,50 @@ const {
   router: { push: vi.fn(), refresh: vi.fn() },
   reloadPage: vi.fn(),
   signInWithOAuth: vi.fn(),
+  linkIdentity: vi.fn(),
   /** 認証サーバーと users テーブルの代わり */
   server: {
     isSignedIn: false,
+    /** 利用者につながっているログイン方法。最後が、いちばん新しくログインに使った方法 */
+    providers: ['discord'] as LoginProvider[],
+    /** 登録を終えていない本人の認証の記録を消した */
+    isDiscarded: false,
     discordAvatarUrl: null as string | null,
     row: null as UserRow | null,
     /** 問い合わせを失敗させる相手 */
-    failing: null as 'auth' | 'users' | 'update' | 'exchange' | null,
+    failing: null as
+      | 'auth'
+      | 'users'
+      | 'update'
+      | 'exchange'
+      | 'discard'
+      | 'signOut'
+      | 'sync'
+      | null,
   },
   /** 画面を開いたあとの、認証状態の変化を受け取る関数 */
   authListeners: new Set<(event: string) => void>(),
 }));
 
+const GOOGLE_EMAIL = 'akane@example.com';
+/** ログイン方法ごとに、認証先から届く利用者の情報 */
+const buildIdentityData = (provider: LoginProvider) =>
+  provider === 'discord'
+    ? {
+        avatar_url: server.discordAvatarUrl,
+        full_name: 'haruka',
+        custom_claims: { global_name: 'はるか' },
+      }
+    : {
+        avatar_url: 'https://lh3.googleusercontent.com/a/photo',
+        full_name: '山田 茜',
+        email: GOOGLE_EMAIL,
+      };
+
 const buildClient = () => ({
   auth: {
     signInWithOAuth,
+    linkIdentity,
     exchangeCodeForSession: async () => {
       if (server.failing === 'exchange')
         return { error: new Error('invalid flow state') };
@@ -121,17 +163,27 @@ const buildClient = () => ({
           server.isSignedIn && server.failing !== 'auth'
             ? {
                 id: 'auth-1',
-                identities: [],
-                user_metadata: {
-                  avatar_url: server.discordAvatarUrl,
-                  full_name: 'haruka',
-                  custom_claims: { global_name: 'はるか' },
-                },
+                email: GOOGLE_EMAIL,
+                identities: server.providers.map((provider) => ({
+                  provider,
+                  id: provider === 'discord' ? '100' : 'google-1',
+                  identity_data: buildIdentityData(provider),
+                })),
+                // 最後に使った方法の値で上書きされる
+                user_metadata: buildIdentityData(
+                  server.providers.at(-1) ?? 'discord',
+                ),
               }
             : null,
       },
       error: server.failing === 'auth' ? new Error('fetch failed') : null,
     }),
+    signOut: async () => {
+      if (server.failing === 'signOut')
+        return { error: new Error('fetch failed') };
+      server.isSignedIn = false;
+      return { error: null };
+    },
     onAuthStateChange: (listener: (event: string) => void) => {
       authListeners.add(listener);
       return {
@@ -147,7 +199,7 @@ const buildClient = () => ({
         ...REGISTERED_FIELDS,
         user_id: params?.p_user_id ?? '',
         user_name: params?.p_user_name ?? '',
-        discord_account_id: '100',
+        discord_account_id: server.providers.includes('discord') ? '100' : null,
         nickname: params?.p_nickname ?? '',
         image: params?.p_image ?? null,
         role: 'MEMBER',
@@ -157,6 +209,24 @@ const buildClient = () => ({
     }
     if (name === 'record_current_user_login')
       return Promise.resolve({ error: null });
+    if (name === 'answer_current_user_discord_dm') {
+      if (!isNil(server.row))
+        server.row = { ...server.row, discord_dm_answered_at: ANSWERED_AT };
+      return Promise.resolve({ data: true, error: null });
+    }
+    if (name === 'sync_current_user_discord_account') {
+      if (server.failing === 'sync')
+        return Promise.resolve({ error: { message: 'db', code: '23505' } });
+      if (!isNil(server.row))
+        server.row = { ...server.row, discord_account_id: '100' };
+      return Promise.resolve({ error: null });
+    }
+    if (name === 'discard_current_unregistered_account') {
+      if (server.failing === 'discard')
+        return Promise.resolve({ error: { message: 'db', code: '57014' } });
+      server.isDiscarded = true;
+      return Promise.resolve({ error: null });
+    }
     const currentUser = {
       maybeSingle: async () =>
         server.failing === 'users'
@@ -211,12 +281,29 @@ vi.mock('./users/[id]/adapter', () => ({
   getCompletedPlays: async () => ok([]),
   getUserReviews: async () => ok([]),
 }));
+vi.mock('./settings/adapter', () => ({
+  getNotificationOptOuts: async () => ok({ discordDm: [], push: [] }),
+}));
+vi.mock('./settings/channel-templates/adapter', () => ({
+  countOwnChannelTemplates: async () => ok(2),
+}));
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/headers', () => ({
   cookies: async () => ({
+    getAll: () => [
+      ...readBrowserCookies().map(([name, value]) => ({ name, value })),
+      ...[...cookieJar].map(([name, value]) => ({ name, value })),
+    ],
     get: (name: string) => {
-      const value = cookieJar.get(name);
+      const value =
+        cookieJar.get(name) ??
+        readBrowserCookies().find(([key]) => key === name)?.[1];
       return isNil(value) ? undefined : { name, value };
+    },
+    delete: (name: string) => {
+      cookieJar.delete(name);
+      expireBrowserCookie(name);
     },
     set: ({ name, value }: { name: string; value: string }) =>
       cookieJar.set(name, value),
@@ -228,7 +315,18 @@ vi.mock('next/navigation', () => ({
   useRouter: () => router,
 }));
 
-/** Discord の認証を開いている別ウィンドウ */
+/** 画面が document.cookie で残した Cookie */
+const readBrowserCookies = () =>
+  document.cookie.split('; ').map((pair) => {
+    const [name = '', value = ''] = pair.split('=');
+    return [name, decodeURIComponent(value)] as const;
+  });
+const expireBrowserCookie = (name: string) => {
+  // biome-ignore lint/suspicious/noDocumentCookie: サーバーが Cookie を消す代わり
+  document.cookie = `${name}=; Path=/; Max-Age=0`;
+};
+
+/** 認証を開いている別ウィンドウ */
 const loginPopup = { closed: false, close: vi.fn() };
 
 const discordCdn = vi.fn<() => Promise<Response>>();
@@ -237,6 +335,12 @@ const discordCdn = vi.fn<() => Promise<Response>>();
 const readPage = () => (
   <p>{isNil(server.row) ? '登録前の内容' : `${server.row.nickname}の内容`}</p>
 );
+
+const loadPageContent = async () => {
+  if (window.location.pathname === '/profile') return ProfilePage();
+  if (window.location.pathname === '/settings') return SettingsPage();
+  return readPage();
+};
 
 /**
  * URL の画面を開く。Next.js と同じく、移動だけでは共通の外枠を読み直さず、
@@ -254,10 +358,7 @@ const openPage = async (url: string) => {
         <LandingPage isAuthenticated={server.isSignedIn} />
       ) : (
         await MainLayout({
-          children:
-            window.location.pathname === '/profile'
-              ? await ProfilePage()
-              : readPage(),
+          children: await loadPageContent(),
         })
       )}
     </JotaiProvider>
@@ -274,34 +375,39 @@ const openPage = async (url: string) => {
   return userEvent.setup();
 };
 
-/** 認証を終えた Discord から、アプリのコールバックに戻ってきたところの HTML を動かす。 */
-const returnFromDiscord = async (
-  windowName: 'discord-auth' | '',
-  query = 'code=code',
-) => {
+/** 認証を終えて、アプリのコールバックに戻ってきたところの HTML を動かす。 */
+const returnFromAuth = async (query = 'code=code') => {
+  const isPopup = readBrowserCookies().some(
+    ([name, value]) =>
+      name === AUTH_FLOW_COOKIE_NAME && parseAuthFlow(value)?.isPopup === true,
+  );
   const response = await authCallback(
     new Request(`http://localhost:3000/auth/callback?${query}`),
   );
-  const script = /<script>([\s\S]*?)<\/script>/.exec(
+  const page = new DOMParser().parseFromString(
     await response.text(),
-  )?.[1];
+    'text/html',
+  );
+  const script = page.querySelector('script')?.textContent;
   if (isNil(script)) throw new Error('コールバックのスクリプトがありません');
   const callbackWindow = {
-    name: windowName,
+    // 認証先のページを通ると、ウィンドウの名前は残らないことがある
+    name: '',
+    document: page,
     close: vi.fn(() => {
       loginPopup.closed = true;
     }),
     location: { replace: vi.fn<(url: string) => void>() },
     sessionStorage: window.sessionStorage,
+    localStorage: window.localStorage,
   };
   // 別ウィンドウの結果は遅れて届くので、同じチャンネルで受け取るまで待つ
   const channel = new BroadcastChannel('auth');
-  const delivered =
-    windowName === ''
-      ? Promise.resolve()
-      : new Promise<void>((resolve) => {
-          channel.onmessage = () => resolve();
-        });
+  const delivered = isPopup
+    ? new Promise<void>((resolve) => {
+        channel.onmessage = () => resolve();
+      })
+    : Promise.resolve();
   await act(async () => {
     new Function('window', script)(callbackWindow);
     await delivered;
@@ -310,10 +416,23 @@ const returnFromDiscord = async (
   return callbackWindow;
 };
 
+/** 画面の操作を通さずに、いまの画面から認証を始めたことにする。 */
+const pretendStarted = (isPopup: boolean) => {
+  const flow = {
+    id: 'flow-1',
+    provider: 'discord',
+    isPopup,
+    linkFrom: null,
+  } as const;
+  window.sessionStorage.setItem(AUTH_FLOW_ID_KEY, flow.id);
+  window.sessionStorage.setItem(AUTH_STARTED_AT_KEY, currentUrl());
+  saveAuthFlow(flow);
+};
+
 /** いまの画面から始めた認証を、別ウィンドウで終える。 */
 const completeLogin = () => {
-  window.sessionStorage.setItem(AUTH_STARTED_AT_KEY, currentUrl());
-  return returnFromDiscord('discord-auth');
+  pretendStarted(true);
+  return returnFromAuth();
 };
 
 const register = (
@@ -342,11 +461,11 @@ const signupDialog = () =>
 const authPrompt = () =>
   screen.queryByRole('dialog', { name: 'ログイン / 新規登録' });
 const loginProgress = () =>
-  screen.queryByRole('dialog', { name: 'Discordでログイン中' });
+  screen.queryByRole('dialog', { name: /でログイン中$/ });
 /** PC とスマホのヘッダー（出し分けは CSS なので、jsdom には両方ある） */
 const headers = () => screen.getAllByRole('banner');
-const userMenu = () =>
-  screen.findByRole('button', { name: 'ユーザーメニュー: はるか' });
+const userMenu = (nickname = 'はるか') =>
+  screen.findByRole('button', { name: `ユーザーメニュー: ${nickname}` });
 /** スマホのヘッダーはマイページのリンク、PC のヘッダーはユーザーメニューに、自分のアイコンが出る */
 const headerImages = () =>
   headers().map((header) => {
@@ -357,6 +476,24 @@ const headerImages = () =>
     // next/image は onError を渡すと src を絶対 URL に書き直すので、パスで比べる
     return isNil(src) ? null : new URL(src).pathname;
   });
+
+/** 開いた案内で Discord を選び、認証を始める */
+const continueWithDiscord = async (
+  user: ReturnType<typeof userEvent.setup>,
+) => {
+  signInWithOAuth.mockClear();
+  await user.click(
+    await screen.findByRole('button', { name: 'Discordで続ける' }),
+  );
+  await waitFor(() => expect(signInWithOAuth).toHaveBeenCalledOnce());
+};
+
+/** ランディングから認証を始める */
+const startLoginFromLanding = async () => {
+  const user = await openPage('/');
+  await user.click(screen.getByRole('button', { name: 'ログイン' }));
+  await continueWithDiscord(user);
+};
 
 /** ログインの要る操作を選び、ログインの案内を開く */
 const openAuthPrompt = async (url = '/scenarios') => {
@@ -380,17 +517,19 @@ beforeEach(() => {
   mockVisibleClientRects();
   Object.assign(server, {
     isSignedIn: false,
+    providers: ['discord'],
+    isDiscarded: false,
     discordAvatarUrl: null,
     row: null,
     failing: null,
   });
   authListeners.clear();
   cookieJar.clear();
+  expireBrowserCookie(AUTH_FLOW_COOKIE_NAME);
   window.sessionStorage.clear();
-  signInWithOAuth.mockResolvedValue({
-    data: { url: AUTHORIZE_URL },
-    error: null,
-  });
+  window.localStorage.clear();
+  for (const start of [signInWithOAuth, linkIdentity])
+    start.mockResolvedValue({ data: { url: AUTHORIZE_URL }, error: null });
   vi.spyOn(window, 'open').mockImplementation(() => {
     loginPopup.closed = false;
     // 別ウィンドウのうち、アプリが使うのは閉じたかと閉じる操作だけ
@@ -415,10 +554,10 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-const expectDiscordAuthStarted = () => {
+const expectAuthStarted = (provider: LoginProvider) => {
   expect(signInWithOAuth).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
-      provider: 'discord',
+      provider,
       options: expect.objectContaining({
         redirectTo: `${window.location.origin}/auth/callback`,
       }),
@@ -426,31 +565,67 @@ const expectDiscordAuthStarted = () => {
   );
   expect(window.open).toHaveBeenCalledExactlyOnceWith(
     AUTHORIZE_URL,
-    'discord-auth',
+    expect.any(String),
     expect.any(String),
   );
 };
 
 describe('ログインの入口', () => {
   it(
-    '未ログインの人がヘッダーの「ログイン」を押すと、Discord の認証が始まる',
-    { meta: { criteria: ['auth.login.header'] } },
+    '未ログインの人がヘッダーかクイック操作の「ログイン」を押すと、認証を始めずにログインの案内を開く',
+    { meta: { criteria: ['auth.providers.login-header-opens-choices'] } },
     async () => {
       const user = await openPage('/scenarios');
       expect(headers()).toHaveLength(2);
+      const quickActions = screen.getAllByRole('button', {
+        name: 'メニューを開く',
+      });
+      // PC とスマホ
+      expect(quickActions).toHaveLength(2);
+      const openFromQuickAction = async (menu: HTMLElement) => {
+        await user.click(menu);
+        return screen.findByRole('region', { name: 'クイック操作' });
+      };
 
-      for (const header of headers()) {
-        signInWithOAuth.mockClear();
-        vi.mocked(window.open).mockClear();
+      for (const open of [
+        ...headers().map((header) => async () => header),
+        ...quickActions.map((menu) => () => openFromQuickAction(menu)),
+      ]) {
         await user.click(
-          within(header).getByRole('button', { name: 'ログイン' }),
+          within(await open()).getByRole('button', { name: 'ログイン' }),
         );
 
-        await waitFor(expectDiscordAuthStarted);
-        await user.click(
-          await screen.findByRole('button', { name: 'キャンセル' }),
+        const prompt = within(
+          await screen.findByRole('dialog', { name: 'ログイン / 新規登録' }),
         );
-        await waitFor(() => expect(loginProgress()).toBeNull());
+        expect(
+          prompt.getByRole('button', { name: 'Googleで続ける' }),
+        ).toBeVisible();
+        expect(signInWithOAuth).not.toHaveBeenCalled();
+        await user.click(prompt.getByRole('button', { name: '閉じる' }));
+        await waitFor(() => expect(authPrompt()).toBeNull());
+      }
+    },
+  );
+
+  it(
+    '未ログインの人がランディングの「ログイン」か「はじめる」を押すと、ログインの案内を開く',
+    { meta: { criteria: ['auth.providers.login-landing-opens-choices'] } },
+    async () => {
+      const user = await openPage('/');
+      const entries = screen.getAllByRole('button', {
+        name: /^(ログイン|はじめる)$/,
+      });
+      expect(entries).toHaveLength(3);
+
+      for (const entry of entries) {
+        await user.click(entry);
+        const prompt = within(
+          await screen.findByRole('dialog', { name: 'ログイン / 新規登録' }),
+        );
+        expect(signInWithOAuth).not.toHaveBeenCalled();
+        await user.click(prompt.getByRole('button', { name: '閉じる' }));
+        await waitFor(() => expect(authPrompt()).toBeNull());
       }
     },
   );
@@ -498,7 +673,7 @@ describe('ログインの入口', () => {
         );
         expect(currentUrl()).toBe('/scenarios');
         await user.click(
-          within(prompt).getByRole('button', { name: 'あとで' }),
+          within(prompt).getByRole('button', { name: '閉じる' }),
         );
         await waitFor(() => expect(authPrompt()).toBeNull());
       }
@@ -514,26 +689,60 @@ describe('ログインの入口', () => {
 
       await user.click(screen.getByRole('button', { name: 'Discordで続ける' }));
 
-      await waitFor(expectDiscordAuthStarted);
+      await waitFor(() => expectAuthStarted('discord'));
     },
   );
 
   it(
-    'ログインの案内の「あとで」で閉じ、認証を始めずに元の画面を使える',
-    { meta: { criteria: ['auth.login.prompt-dismiss'] } },
+    'ログインの案内の「Googleで続ける」で、Google の認証が始まる',
+    { meta: { criteria: ['auth.providers.login-google'] } },
     async () => {
       const user = await openAuthPrompt();
 
-      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await user.click(screen.getByRole('button', { name: 'Googleで続ける' }));
 
-      await waitFor(() => expect(authPrompt()).toBeNull());
-      expect(signInWithOAuth).not.toHaveBeenCalled();
-      expect(currentUrl()).toBe('/scenarios');
-      // 案内を閉じたあとは、画面の操作を受け付ける
-      const [entry] = screen.getAllByRole('link', { name: 'ホーム' });
-      if (isNil(entry)) throw new Error('ホームのリンクがありません');
-      await user.click(entry);
-      await waitFor(() => expect(authPrompt()).toBeVisible());
+      await waitFor(() => expectAuthStarted('google'));
+    },
+  );
+
+  it(
+    'PC で認証している間の表示に、選んだログイン方法の名前を出す',
+    { meta: { criteria: ['auth.providers.login-progress-name'] } },
+    async () => {
+      for (const name of ['Discord', 'Google']) {
+        const user = await openAuthPrompt();
+        await user.click(
+          screen.getByRole('button', { name: `${name}で続ける` }),
+        );
+
+        expect(
+          await screen.findByRole('dialog', { name: `${name}でログイン中` }),
+        ).toBeVisible();
+        cleanup();
+      }
+    },
+  );
+
+  it(
+    'ログインの案内は×か Escape で閉じ、認証を始めずに元の画面を使える',
+    { meta: { criteria: ['auth.providers.login-close'] } },
+    async () => {
+      for (const way of ['×', 'Escape']) {
+        const user = await openAuthPrompt();
+
+        if (way === 'Escape') await user.keyboard('{Escape}');
+        else await closeLoginPrompt(user);
+
+        await waitFor(() => expect(authPrompt(), way).toBeNull());
+        expect(signInWithOAuth, way).not.toHaveBeenCalled();
+        expect(currentUrl(), way).toBe('/scenarios');
+        // 案内を閉じたあとは、画面の操作を受け付ける
+        const [entry] = screen.getAllByRole('link', { name: 'ホーム' });
+        if (isNil(entry)) throw new Error('ホームのリンクがありません');
+        await user.click(entry);
+        await waitFor(() => expect(authPrompt(), way).toBeVisible());
+        cleanup();
+      }
     },
   );
 
@@ -555,21 +764,20 @@ describe('認証のあと', () => {
     { meta: { criteria: ['auth.return.default-home'] } },
     async () => {
       register();
-      const user = await openPage('/');
-      const [login] = screen.getAllByRole('button', {
-        name: 'Discordでログイン',
-      });
-      if (isNil(login)) throw new Error('ログインのボタンがありません');
-      await user.click(login);
+      await startLoginFromLanding();
 
       // PC は別ウィンドウで認証し、元のウィンドウが移る
-      const popup = await returnFromDiscord('discord-auth');
+      const popup = await returnFromAuth();
       expect(popup.close).toHaveBeenCalledOnce();
       await waitFor(() => expect(currentUrl()).toBe('/home'));
       expect(await userMenu()).toBeInTheDocument();
 
       // スマホは同じタブで認証し、そのタブが移る
-      const tab = await returnFromDiscord('');
+      cleanup();
+      server.isSignedIn = false;
+      vi.stubGlobal('innerWidth', PHONE_WIDTH);
+      await startLoginFromLanding();
+      const tab = await returnFromAuth();
       expect(tab.location.replace).toHaveBeenCalledExactlyOnceWith('/home');
     },
   );
@@ -592,16 +800,18 @@ describe('認証のあと', () => {
         await completeLogin();
         await waitFor(() => expect(currentUrl(), returnTo).toBe('/home'));
 
+        pretendStarted(false);
         window.sessionStorage.setItem(AUTH_RETURN_TO_KEY, returnTo);
-        const tab = await returnFromDiscord('');
+        const tab = await returnFromAuth();
         expect(tab.location.replace, returnTo).toHaveBeenCalledExactlyOnceWith(
           '/home',
         );
 
         // キャンセル・失敗で戻る画面も、アプリの中に限る
         for (const query of ['error=access_denied', 'error=server_error']) {
+          pretendStarted(false);
           window.sessionStorage.setItem(AUTH_STARTED_AT_KEY, returnTo);
-          const failedTab = await returnFromDiscord('', query);
+          const failedTab = await returnFromAuth(query);
           expect(
             failedTab.location.replace,
             returnTo,
@@ -737,6 +947,69 @@ describe('認証のあと', () => {
     },
   );
 
+  /** Google で登録を終え、画面を取り直したところまで進める */
+  const signUpWithGoogle = async () => {
+    server.providers = ['google'];
+    signIn();
+    const user = await openPage('/scenarios');
+    const dialog = within(
+      await screen.findByRole('dialog', { name: 'プロフィール設定' }),
+    );
+    expect(dialog.getByText(GOOGLE_EMAIL)).toBeVisible();
+    await user.type(
+      dialog.getByRole('textbox', { name: /^ユーザーID/ }),
+      'akane',
+    );
+    await user.type(dialog.getByRole('textbox', { name: /^表示名/ }), '茜');
+    await user.click(dialog.getByRole('button', { name: '次へ' }));
+    await user.click(await screen.findByRole('button', { name: '登録する' }));
+    await user.click(await screen.findByRole('button', { name: 'はじめる' }));
+    await waitFor(() => expect(signupDialog()).toBeNull());
+    return user;
+  };
+
+  it(
+    'Discord を連携していない人がログインしても、DM 通知の確認は開かない',
+    { meta: { criteria: ['auth.providers.dm-no-prompt-unlinked'] } },
+    async () => {
+      await signUpWithGoogle();
+      expect(await screen.findByText('茜の内容')).toBeVisible();
+      expect(screen.queryByRole('dialog')).toBeNull();
+
+      cleanup();
+      await openPage('/scenarios');
+      expect(await userMenu('茜')).toBeVisible();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    },
+  );
+
+  it(
+    '「別の方法でログイン」を押すと、ログインしていない状態に戻り、ログインの案内が開く',
+    { meta: { criteria: ['auth.providers.signup-restart'] } },
+    async () => {
+      for (const provider of ['discord', 'google'] as const) {
+        server.providers = [provider];
+        server.isDiscarded = false;
+        signIn();
+        const user = await openPage('/sessions?view=list');
+        await screen.findByRole('dialog', { name: 'プロフィール設定' });
+
+        await user.click(
+          screen.getByRole('button', { name: '別の方法でログイン' }),
+        );
+
+        expect(
+          await screen.findByRole('dialog', { name: 'ログイン / 新規登録' }),
+        ).toBeVisible();
+        await waitFor(() => expect(signupDialog()).toBeNull());
+        expect(server.isDiscarded).toBe(true);
+        expect(server.isSignedIn).toBe(false);
+        expect(currentUrl()).toBe('/sessions?view=list');
+        cleanup();
+      }
+    },
+  );
+
   /** 表示名を Discord の名前から変えて登録を終える。画面の取り直しは終わらせない。 */
   const signUpAsAkari = async () => {
     signIn();
@@ -799,13 +1072,12 @@ describe('認証を始めた画面への戻り', () => {
     header: HTMLElement | undefined,
   ) => {
     if (isNil(header)) throw new Error('ヘッダーがありません');
-    signInWithOAuth.mockClear();
     await user.click(within(header).getByRole('button', { name: 'ログイン' }));
-    await waitFor(() => expect(signInWithOAuth).toHaveBeenCalledOnce());
+    await continueWithDiscord(user);
   };
   /** 同じタブで認証から戻った先の画面を開く */
   const followRedirect = async (
-    tab: Awaited<ReturnType<typeof returnFromDiscord>>,
+    tab: Awaited<ReturnType<typeof returnFromAuth>>,
   ) => {
     const [url] = tab.location.replace.mock.calls[0] ?? [];
     if (isNil(url)) throw new Error('アプリの画面へ移っていません');
@@ -838,11 +1110,10 @@ describe('認証を始めた画面への戻り', () => {
         const panel = await screen.findByRole('region', {
           name: 'クイック操作',
         });
-        signInWithOAuth.mockClear();
         await user.click(
           within(panel).getByRole('button', { name: 'ログイン' }),
         );
-        await waitFor(() => expect(signInWithOAuth).toHaveBeenCalledOnce());
+        await continueWithDiscord(user);
       };
       const entries = [
         (user: ReturnType<typeof userEvent.setup>) =>
@@ -853,16 +1124,17 @@ describe('認証を始めた画面への戻り', () => {
       ];
 
       for (const start of entries) {
-        for (const windowName of ['discord-auth', ''] as const) {
+        for (const width of [PC_WIDTH, PHONE_WIDTH]) {
+          vi.stubGlobal('innerWidth', width);
           server.isSignedIn = false;
           window.sessionStorage.clear();
           await start(await openPage(START));
           // 認証の間に、別のページへ移っていても戻る
           window.history.replaceState(null, '', '/sessions');
 
-          const returned = await returnFromDiscord(windowName);
+          const returned = await returnFromAuth();
 
-          if (windowName === '')
+          if (width === PHONE_WIDTH)
             expect(returned.location.replace).toHaveBeenCalledExactlyOnceWith(
               START,
             );
@@ -870,6 +1142,73 @@ describe('認証を始めた画面への戻り', () => {
           cleanup();
         }
       }
+    },
+  );
+
+  /** ログインの案内を開き、「前回」が付いたログイン方法のボタンの名前を返す */
+  const lastUsedChoices = async () => {
+    server.isSignedIn = false;
+    cleanup();
+    const user = await openPage(START);
+    const [header] = headers();
+    if (isNil(header)) throw new Error('ヘッダーがありません');
+    await user.click(within(header).getByRole('button', { name: 'ログイン' }));
+    const prompt = await screen.findByRole('dialog', {
+      name: 'ログイン / 新規登録',
+    });
+    return within(prompt)
+      .getAllByRole('button', { name: /続ける$/ })
+      .filter((choice) => within(choice).queryByText('前回'))
+      .map((choice) => choice.getAttribute('aria-label') ?? choice.textContent);
+  };
+  const authenticateWith = async (
+    provider: LoginProvider,
+    width: number,
+    query?: string,
+  ) => {
+    server.isSignedIn = false;
+    cleanup();
+    vi.stubGlobal('innerWidth', width);
+    signInWithOAuth.mockClear();
+    const user = await openAuthPrompt(START);
+    await user.click(
+      screen.getByRole('button', {
+        name: `${LOGIN_PROVIDER_NAMES[provider]}で続ける`,
+      }),
+    );
+    await waitFor(() => expect(signInWithOAuth).toHaveBeenCalledOnce());
+    await returnFromAuth(query);
+  };
+
+  it(
+    '最後にログインに成功した方法のボタンにだけ、「前回」と表示する',
+    { meta: { criteria: ['auth.providers.login-last-used'] } },
+    async () => {
+      register();
+      for (const width of [PC_WIDTH, PHONE_WIDTH]) {
+        await authenticateWith('google', width);
+        expect(await lastUsedChoices()).toEqual(['Googleで続ける前回']);
+        await authenticateWith('discord', width);
+        expect(await lastUsedChoices()).toEqual(['Discordで続ける前回']);
+        // 取り消しや失敗では変わらない
+        await authenticateWith('google', width, CANCELED);
+        await authenticateWith('google', width, 'error=server_error');
+        expect(await lastUsedChoices()).toEqual(['Discordで続ける前回']);
+      }
+      // 名前はボタンの表示のまま、「前回」は補足で伝わる
+      expect(
+        screen.getByRole('button', { name: 'Discordで続ける' }),
+      ).toHaveAccessibleDescription(/前回$/);
+    },
+  );
+
+  it(
+    'ログインに成功したことがなければ、「前回」と表示しない',
+    { meta: { criteria: ['auth.providers.login-last-used-none'] } },
+    async () => {
+      expect(await lastUsedChoices()).toEqual([]);
+      await authenticateWith('google', PC_WIDTH, CANCELED);
+      expect(await lastUsedChoices()).toEqual([]);
     },
   );
 
@@ -890,7 +1229,7 @@ describe('認証を始めた画面への戻り', () => {
       );
       expect(document.body).toHaveStyle({ pointerEvents: 'none' });
 
-      await returnFromDiscord('discord-auth');
+      await returnFromAuth();
 
       await waitFor(() => expect(loginProgress()).toBeNull());
       await user.click(await userMenu());
@@ -940,8 +1279,6 @@ describe('認証を始めた画面への戻り', () => {
       });
       expect(currentUrl()).toBe(START);
       expect(screen.queryByText(LOGIN_FAILURE)).toBeNull();
-      // 閉じた認証の行き先を、ほかのタブで終わったログインに使わない
-      expect(window.sessionStorage.getItem(AUTH_STARTED_AT_KEY)).toBeNull();
       await expectCanLoginAgain(user);
     },
   );
@@ -953,7 +1290,7 @@ describe('認証を始めた画面への戻り', () => {
       // PC は別ウィンドウが閉じ、元の画面はそのまま
       let user = await openPage(START);
       await startLoginFromHeader(user, headers()[0]);
-      const popup = await returnFromDiscord('discord-auth', CANCELED);
+      const popup = await returnFromAuth(CANCELED);
       expect(popup.close).toHaveBeenCalledOnce();
       await waitFor(() => expect(loginProgress()).toBeNull(), {
         timeout: 3000,
@@ -970,7 +1307,7 @@ describe('認証を始めた画面への戻り', () => {
       user = await openAuthPrompt(START);
       await user.click(screen.getByRole('button', { name: 'Discordで続ける' }));
       const { url, user: returnedUser } = await followRedirect(
-        await returnFromDiscord('', CANCELED),
+        await returnFromAuth(CANCELED),
       );
       expect(url).toBe(START);
       expect(screen.queryByRole('button', { name: '閉じる' })).toBeNull();
@@ -979,13 +1316,8 @@ describe('認証を始めた画面への戻り', () => {
 
       // ランディングから始めたら、ランディングへ戻る
       cleanup();
-      user = await openPage('/');
-      const [login] = screen.getAllByRole('button', {
-        name: 'Discordでログイン',
-      });
-      if (isNil(login)) throw new Error('ログインのボタンがありません');
-      await user.click(login);
-      const tab = await returnFromDiscord('', CANCELED);
+      await startLoginFromLanding();
+      const tab = await returnFromAuth(CANCELED);
       expect(tab.location.replace).toHaveBeenCalledExactlyOnceWith('/');
     },
   );
@@ -1074,14 +1406,14 @@ describe('認証を始めた画面への戻り', () => {
       for (const { label, query } of failures) {
         const popupUser = await openPage(START);
         await startLoginFromHeader(popupUser, headers()[0]);
-        await returnFromDiscord('discord-auth', query);
+        await returnFromAuth(query);
         await expectFailureShown(popupUser, `${label}（別ウィンドウ）`);
 
+        vi.stubGlobal('innerWidth', PHONE_WIDTH);
         await startLoginFromHeader(await openPage(START), headers()[0]);
-        const { user } = await followRedirect(
-          await returnFromDiscord('', query),
-        );
+        const { user } = await followRedirect(await returnFromAuth(query));
         await expectFailureShown(user, `${label}（同じタブ）`);
+        vi.stubGlobal('innerWidth', PC_WIDTH);
         // 一度知らせたら、次に開いた画面では出さない
         await openPage(START);
         expect(screen.queryByText(LOGIN_FAILURE), label).toBeNull();
@@ -1097,14 +1429,14 @@ describe('認証を始めた画面への戻り', () => {
       register();
       const user = await openPage(START);
       await startLoginFromHeader(user, headers()[0]);
-      expectDiscordAuthStarted();
+      expectAuthStarted('discord');
       expect(signInWithOAuth).toHaveBeenCalledWith(
         expect.objectContaining({
           options: expect.objectContaining({ skipBrowserRedirect: true }),
         }),
       );
 
-      const popup = await returnFromDiscord('discord-auth');
+      const popup = await returnFromAuth();
 
       expect(popup.close).toHaveBeenCalledOnce();
       expect(popup.location.replace).not.toHaveBeenCalled();
@@ -1130,7 +1462,7 @@ describe('認証を始めた画面への戻り', () => {
         options: { redirectTo: `${window.location.origin}/auth/callback` },
       });
 
-      const tab = await returnFromDiscord('');
+      const tab = await returnFromAuth();
       expect(tab.close).not.toHaveBeenCalled();
       const { url } = await followRedirect(tab);
       expect(url).toBe(START);
@@ -1400,4 +1732,450 @@ describe('Discord のアイコン', () => {
       }
     },
   );
+});
+
+describe('ログイン方法の連携', () => {
+  // プッシュ通知の欄は、失敗を読み上げられるよう空の知らせを置いている
+  const shownAlerts = () =>
+    screen
+      .queryAllByRole('alert')
+      .filter(({ textContent }) => textContent !== '');
+
+  const NAMES = { discord: 'Discord', google: 'Google' } as const;
+  const SETTINGS = '/settings';
+  /** 「連携」を押せる場所。Discord はアカウントの欄と「Discord連携」の節の2か所にある */
+  const ENTRIES = [
+    { provider: 'discord', region: 'アカウント', section: 'account' },
+    { provider: 'discord', region: 'Discord連携', section: 'discord' },
+    { provider: 'google', region: 'アカウント', section: 'account' },
+  ] as const;
+  type Entry = (typeof ENTRIES)[number];
+
+  const region = (name: string) =>
+    within(screen.getByRole('region', { name, hidden: true }));
+  const methodRow = (provider: LoginProvider) => {
+    const row = region('アカウント')
+      .getAllByRole('listitem', { hidden: true })
+      .find((item) => item.textContent?.startsWith(NAMES[provider]));
+    if (isNil(row)) throw new Error('ログイン方法の行がありません');
+    return row;
+  };
+  const linkButton = ({ provider, region: name }: Entry) =>
+    region(name).queryByRole('button', {
+      name: `${NAMES[provider]}を連携`,
+      hidden: true,
+    });
+  const linkProgress = () =>
+    screen.queryByRole('dialog', { name: /を連携中$/ });
+
+  /** その方法だけを連携していない、登録済みの人 */
+  const openSettingsWithout = async (
+    provider: LoginProvider,
+    answeredAt: string | null = ANSWERED_AT,
+  ) => {
+    register(null, answeredAt);
+    if (provider === 'discord' && !isNil(server.row))
+      server.row = { ...server.row, discord_account_id: null };
+    server.providers = [provider === 'discord' ? 'google' : 'discord'];
+    signIn();
+    return openPage(SETTINGS);
+  };
+  const startLink = async (
+    user: ReturnType<typeof userEvent.setup>,
+    entry: Entry,
+  ) => {
+    linkIdentity.mockClear();
+    const button = linkButton(entry);
+    if (isNil(button)) throw new Error('「連携」がありません');
+    await user.click(button);
+    await waitFor(() => expect(linkIdentity).toHaveBeenCalledOnce());
+  };
+  /** 認証先で承認し、認証サーバーが利用者につなげる */
+  const approve = (provider: LoginProvider) => {
+    server.providers = [...server.providers, provider];
+    return returnFromAuth();
+  };
+  /** 同じタブで認証から戻り、コールバックが移した画面を開く */
+  const reopen = async (tab: Awaited<ReturnType<typeof returnFromAuth>>) => {
+    expect(tab.location.replace).toHaveBeenCalledExactlyOnceWith(SETTINGS);
+    cleanup();
+    return openPage(SETTINGS);
+  };
+
+  it(
+    'アカウントの欄の「連携」を押すと、そのログイン方法の認証が始まる',
+    { meta: { criteria: ['auth.providers.link-start'] } },
+    async () => {
+      for (const entry of ENTRIES.filter(
+        ({ section }) => section === 'account',
+      )) {
+        const user = await openSettingsWithout(entry.provider);
+        vi.mocked(window.open).mockClear();
+
+        await startLink(user, entry);
+
+        expect(linkIdentity).toHaveBeenCalledWith(
+          expect.objectContaining({
+            provider: entry.provider,
+            options: expect.objectContaining({
+              redirectTo: `${window.location.origin}/auth/callback`,
+            }),
+          }),
+        );
+        await waitFor(() =>
+          expect(window.open).toHaveBeenLastCalledWith(
+            AUTHORIZE_URL,
+            expect.any(String),
+            expect.any(String),
+          ),
+        );
+        expect(signInWithOAuth).not.toHaveBeenCalled();
+        expect(
+          await screen.findByRole('dialog', {
+            name: `${NAMES[entry.provider]}を連携中`,
+          }),
+        ).toBeVisible();
+        cleanup();
+      }
+    },
+  );
+
+  it(
+    '「Discord連携」の節の「連携」を押すと、Discord の認証が始まる',
+    { meta: { criteria: ['auth.providers.group-link-start'] } },
+    async () => {
+      const user = await openSettingsWithout('discord');
+
+      await startLink(user, ENTRIES[1]);
+
+      expect(linkIdentity).toHaveBeenCalledWith(
+        expect.objectContaining({ provider: 'discord' }),
+      );
+      await waitFor(() =>
+        expect(window.open).toHaveBeenLastCalledWith(
+          AUTHORIZE_URL,
+          expect.any(String),
+          expect.any(String),
+        ),
+      );
+    },
+  );
+
+  it(
+    '別ウィンドウで連携している間は、どの方法かを示し、取りやめるまでアプリ設定を操作できない',
+    { meta: { criteria: ['auth.providers.link-progress'] } },
+    async () => {
+      for (const entry of ENTRIES) {
+        const user = await openSettingsWithout(entry.provider);
+        await startLink(user, entry);
+        const progress = await screen.findByRole('dialog', {
+          name: `${NAMES[entry.provider]}を連携中`,
+        });
+        const name = `${NAMES[entry.provider]}を連携`;
+        await waitFor(() =>
+          expect(screen.queryByRole('button', { name })).toBeNull(),
+        );
+
+        await user.click(
+          within(progress).getByRole('button', { name: 'キャンセル' }),
+        );
+
+        await waitFor(() => expect(linkProgress()).toBeNull());
+        expect(loginPopup.close).toHaveBeenCalled();
+        await waitFor(() => expect(linkButton(entry)).toHaveFocus());
+        cleanup();
+      }
+    },
+  );
+
+  /** 認証の画面の行き先が、まだ届いていない状態で始める */
+  const startWithoutUrl = async () => {
+    const user = await openSettingsWithout('discord');
+    const { promise, resolve } =
+      Promise.withResolvers<Awaited<ReturnType<typeof linkIdentity>>>();
+    linkIdentity.mockReturnValueOnce(promise);
+    vi.mocked(window.open).mockClear();
+    await startLink(user, ENTRIES[1]);
+    return {
+      user,
+      answer: () => resolve({ data: { url: AUTHORIZE_URL }, error: null }),
+    };
+  };
+
+  it('スマホで行き先を待つ間は、押した「連携」が処理中になり、もう一度押しても認証は増えない', async () => {
+    vi.stubGlobal('innerWidth', PHONE_WIDTH);
+    const { user, answer } = await startWithoutUrl();
+
+    expect(linkButton(ENTRIES[1])).toHaveAttribute('aria-disabled', 'true');
+    expect(linkButton(ENTRIES[0])).not.toHaveAttribute('aria-disabled');
+    for (const entry of ENTRIES.slice(0, 2))
+      await user.click(linkButton(entry) as HTMLElement);
+    expect(linkIdentity).toHaveBeenCalledOnce();
+
+    answer();
+    await waitFor(() =>
+      expect(linkButton(ENTRIES[1])).not.toHaveAttribute('aria-disabled'),
+    );
+    expect(window.open).not.toHaveBeenCalled();
+  });
+
+  it('PC では行き先を待つ前に別ウィンドウを開き、待つ間に閉じると連携をやめる', async () => {
+    const { answer } = await startWithoutUrl();
+    // 待ったあとに開くと、ブラウザーに止められる
+    expect(window.open).toHaveBeenCalledExactlyOnceWith(
+      '',
+      expect.any(String),
+      expect.any(String),
+    );
+    expect(linkProgress()).toBeVisible();
+
+    loginPopup.closed = true;
+    answer();
+
+    await waitFor(() => expect(linkProgress()).toBeNull(), { timeout: 3000 });
+    expect(window.open).toHaveBeenCalledOnce();
+    expect(shownAlerts()).toEqual([]);
+  });
+
+  it(
+    '連携に成功すると、アプリ設定のまま「連携」がアカウント名に替わる',
+    { meta: { criteria: ['auth.providers.link-done'] } },
+    async () => {
+      for (const width of [PC_WIDTH, PHONE_WIDTH])
+        for (const entry of ENTRIES) {
+          vi.stubGlobal('innerWidth', width);
+          const user = await openSettingsWithout(entry.provider);
+          await startLink(user, entry);
+
+          const returned = await approve(entry.provider);
+          if (width === PHONE_WIDTH) await reopen(returned);
+
+          const accountName =
+            entry.provider === 'discord' ? 'はるか' : GOOGLE_EMAIL;
+          await waitFor(() =>
+            expect(methodRow(entry.provider)).toHaveTextContent(
+              `${NAMES[entry.provider]}${accountName}`,
+            ),
+          );
+          await waitFor(() => expect(linkProgress()).toBeNull());
+          expect(linkButton(entry)).toBeNull();
+          expect(currentUrl()).toBe(SETTINGS);
+          expect(screen.queryByText(/おかえりなさい/)).toBeNull();
+          expect(shownAlerts()).toEqual([]);
+          cleanup();
+        }
+    },
+  );
+
+  it(
+    '連携に成功すると、Discord なら DM 通知のスイッチへ、Google ならログイン方法の行へフォーカスが移る',
+    { meta: { criteria: ['auth.providers.link-focus'] } },
+    async () => {
+      for (const width of [PC_WIDTH, PHONE_WIDTH])
+        for (const entry of ENTRIES) {
+          vi.stubGlobal('innerWidth', width);
+          const user = await openSettingsWithout(entry.provider);
+          await startLink(user, entry);
+          const returned = await approve(entry.provider);
+          if (width === PHONE_WIDTH) await reopen(returned);
+
+          await waitFor(() => expect(linkProgress()).toBeNull());
+          // 閉じたダイアログが、遅れてフォーカスを戻すことがある
+          await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+          expect(document.activeElement).toBe(
+            entry.provider === 'discord'
+              ? screen.getByRole('switch', { name: 'DM通知' })
+              : methodRow('google'),
+          );
+          cleanup();
+        }
+    },
+  );
+
+  it(
+    'DM 通知に未回答の人が Discord を連携すると、DM 通知の確認が開き、フォーカスも移る',
+    { meta: { criteria: ['auth.providers.dm-after-link'] } },
+    async () => {
+      for (const width of [PC_WIDTH, PHONE_WIDTH]) {
+        vi.stubGlobal('innerWidth', width);
+        cookieJar.clear();
+        const user = await openSettingsWithout('discord', null);
+        expect(screen.queryByRole('dialog')).toBeNull();
+        await startLink(user, ENTRIES[1]);
+
+        const returned = await approve('discord');
+        if (width === PHONE_WIDTH) await reopen(returned);
+
+        const prompt = await screen.findByRole('dialog', {
+          name: 'Discordの通知',
+        });
+        await waitFor(() =>
+          expect(prompt).toContainElement(
+            document.activeElement as HTMLElement,
+          ),
+        );
+
+        await user.click(
+          within(prompt).getByRole('button', { name: '受け取らない' }),
+        );
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        await waitFor(() =>
+          expect(screen.getByRole('switch', { name: 'DM通知' })).toHaveFocus(),
+        );
+        cleanup();
+      }
+    },
+  );
+
+  it(
+    'Discord のアイコンを持つ人が連携すると、プロフィール画像がそのアイコンに変わる',
+    { meta: { criteria: ['auth.providers.avatar-after-link'] } },
+    async () => {
+      server.discordAvatarUrl = discordAvatarUrl(NEW_HASH);
+      const user = await openSettingsWithout('discord');
+      expect(headerImages()).toEqual([null, null]);
+      await startLink(user, ENTRIES[1]);
+
+      await approve('discord');
+
+      const image = avatarPath(USER_ID, NEW_HASH);
+      await waitFor(() => expect(headerImages()).toEqual([image, image]));
+    },
+  );
+
+  it(
+    '取り消すか別ウィンドウを閉じると、エラーを出さずに、元の画面でもう一度連携を始められる',
+    { meta: { criteria: ['auth.providers.link-cancel'] } },
+    async () => {
+      for (const entry of ENTRIES)
+        for (const way of ['取り消し', '閉じる', 'スマホで取り消し']) {
+          vi.stubGlobal(
+            'innerWidth',
+            way === 'スマホで取り消し' ? PHONE_WIDTH : PC_WIDTH,
+          );
+          let user = await openSettingsWithout(entry.provider);
+          await startLink(user, entry);
+
+          if (way === '閉じる') loginPopup.closed = true;
+          else {
+            const tab = await returnFromAuth('error=access_denied');
+            if (way === 'スマホで取り消し') user = await reopen(tab);
+          }
+          await waitFor(() => expect(linkProgress(), way).toBeNull(), {
+            timeout: 3000,
+          });
+
+          expect(shownAlerts(), way).toEqual([]);
+          expect(screen.queryByText(/できませんでした/), way).toBeNull();
+          await startLink(user, entry);
+          cleanup();
+        }
+    },
+  );
+
+  /** 失敗して戻ったとき、押した節だけに文を出し、知らせて、「連携」を押し直せることを確かめる */
+  const expectLinkFailure = async (
+    query: string,
+    message: (name: string) => string,
+  ) => {
+    for (const width of [PC_WIDTH, PHONE_WIDTH])
+      for (const entry of ENTRIES) {
+        vi.stubGlobal('innerWidth', width);
+        const user = await openSettingsWithout(entry.provider);
+        await startLink(user, entry);
+
+        const returned = await returnFromAuth(query);
+        if (width === PHONE_WIDTH) await reopen(returned);
+        const alert = await region(entry.region).findByRole(
+          'alert',
+          { hidden: true },
+          { timeout: 3000 },
+        );
+        // 読み上げの対象から外れている間に出すと、知らせが届かない
+        expect(alert.closest('[aria-hidden="true"]')).toBeNull();
+        await waitFor(() => expect(linkProgress()).toBeNull());
+        expect(alert.textContent).toBe(message(NAMES[entry.provider]));
+        expect(shownAlerts()).toHaveLength(1);
+        await waitFor(() => expect(linkButton(entry)).toHaveFocus());
+        expect(server.row?.discord_account_id).toBe(
+          entry.provider === 'discord' ? null : '100',
+        );
+        cleanup();
+      }
+  };
+
+  it(
+    '別の利用者につながっているアカウントなら、押した節にその理由を表示する',
+    {
+      meta: {
+        criteria: [
+          'auth.providers.link-conflict',
+          'auth.providers.link-error-announced',
+        ],
+      },
+    },
+    () =>
+      expectLinkFailure(
+        'error=server_error&error_code=identity_already_exists&error_description=Identity+is+already+linked+to+another+user',
+        (name) =>
+          `${name}を連携できませんでした。この${name}アカウントは、別の登録で使われています。`,
+      ),
+  );
+
+  it(
+    'ほかの理由で失敗すると、押した節に連携できなかったことを表示する',
+    { meta: { criteria: ['auth.providers.link-failed'] } },
+    async () => {
+      await expectLinkFailure(
+        'error=server_error&error_code=unexpected_failure',
+        (name) => `${name}を連携できませんでした。`,
+      );
+    },
+  );
+
+  it('認証を始められないときも、押した節に表示し、押し直すと消える', async () => {
+    for (const fail of [
+      () =>
+        linkIdentity.mockResolvedValueOnce({
+          data: { url: null },
+          error: new Error('manual linking is disabled'),
+        }),
+      () => linkIdentity.mockRejectedValueOnce(new Error('Failed to fetch')),
+      () => vi.mocked(window.open).mockReturnValueOnce(null),
+    ]) {
+      const user = await openSettingsWithout('discord');
+      fail();
+      await user.click(linkButton(ENTRIES[1]) as HTMLElement);
+
+      expect(await region('Discord連携').findByRole('alert')).toHaveTextContent(
+        'Discordを連携できませんでした。',
+      );
+      await startLink(user, ENTRIES[1]);
+      await waitFor(() => expect(shownAlerts()).toEqual([]));
+      cleanup();
+    }
+  });
+
+  it('別のタブで先に連携を終えていれば、失敗ではなく連携済みとして扱う', async () => {
+    const user = await openSettingsWithout('google');
+    await startLink(user, ENTRIES[2]);
+    server.providers = ['discord', 'google'];
+
+    await returnFromAuth('error=x&error_code=identity_already_exists');
+
+    await waitFor(() =>
+      expect(methodRow('google')).toHaveTextContent(GOOGLE_EMAIL),
+    );
+    expect(shownAlerts()).toEqual([]);
+  });
+
+  it('先に連携を終えていたのが Discord なら、番号も写す', async () => {
+    const user = await openSettingsWithout('discord');
+    await startLink(user, ENTRIES[1]);
+    server.providers = ['google', 'discord'];
+
+    await returnFromAuth('error=x&error_code=identity_already_exists');
+
+    await waitFor(() => expect(server.row?.discord_account_id).toBe('100'));
+  });
 });

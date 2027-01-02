@@ -32,7 +32,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxのアプリ設定のStoryで、目次は左、設定の4つの欄は右に並び、目次の各項目がそれぞれの欄へのリンクになっている。",
+        "expectation": "1920pxのアプリ設定のStoryで、目次は左、設定の欄は右に並び、目次の各項目がそれぞれの欄へのリンクになっている。",
         "basis": [
           "src/components/blocks/SectionToc/SectionToc.tsx",
           "src/app/(main)/settings/SettingsPage.stories.tsx",
@@ -103,7 +103,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:48f3fd446a11c6cdb760d887a863e91beb044304fba5ce9d95e4f88e9b54339c",
+    "target": "surface:f23df2f57cd242ed8e603177e9f3527058b7f7ff24b874e0a32e8a3a924efc43",
     "classification": "support",
     "requirements": [
       {
@@ -111,7 +111,7 @@
         "layers": ["storybook"],
         "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
         "basis": [
-          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
           "src/app/(main)/settings/SettingsPage.stories.tsx",
           ".storybook/tests/app-settings.spec.ts"
         ],
@@ -136,7 +136,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:abd4d6ee3ea79ad11d803ddf5016ccc7984b5be2c59fbbc5d0a92513ba877f26",
+    "target": "surface:76fb1a20986aa28a20bbd89aca4480d9f02cadf28497eeb5d3119bb6232900c7",
     "classification": "support",
     "requirements": [
       {
@@ -144,7 +144,7 @@
         "layers": ["storybook"],
         "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
         "basis": [
-          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
           "src/app/(main)/settings/SettingsPage.stories.tsx",
           ".storybook/tests/app-settings.spec.ts"
         ],
@@ -169,7 +169,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:c1a60e13df8fd3c42b27f5561da891a020e94fa77fc63fc598d8441babca82f7",
+    "target": "surface:8f6c306a80eae78581bf2a466eff4257fb594779c91e46fd1f9df612f80162e8",
     "classification": "support",
     "requirements": [
       {
@@ -177,7 +177,7 @@
         "layers": ["storybook"],
         "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
         "basis": [
-          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
           "src/app/(main)/settings/SettingsPage.stories.tsx",
           ".storybook/tests/app-settings.spec.ts"
         ],
@@ -202,7 +202,7 @@
     "notApplicable": []
   },
   {
-    "target": "surface:d32cb25d5ffa7830c036c9616488de8ac6f8bd241e0afbf9865a2c203dd6bb35",
+    "target": "surface:f323a64057642348fdce0d080e1d7711743a29452b0dd6d214342587535fcb60",
     "classification": "support",
     "requirements": [
       {
@@ -210,7 +210,7 @@
         "layers": ["storybook"],
         "expectation": "DM通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
         "basis": [
-          "src/app/(main)/settings/_components/DiscordDmKindRow.tsx",
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
           "src/app/(main)/settings/SettingsPage.stories.tsx",
           ".storybook/tests/app-settings.spec.ts"
         ],
@@ -227,6 +227,501 @@
             "project": "",
             "runtime": "storybook",
             "variant": "dm-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1be2f6cd4ab74425beddb606ea8cf9e64dbf898efc469286f55dc7fc67598789",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1035e8a5c39de847f851683c77c6447863db0a525345a12c3a1e0706f3dc1ef9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c8edc3594944b5a42ad6a427ea8dbebd9700ac63744b2e1d22c268cc47196586",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:503f3e59b1a18903db645b9399f1b2c23650c8156915470bfd1a6942164e940a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cb0882244571fdf39a3fc43849fa559518cca48ce2044ab786673314d6b8232f",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c0e05f54659fb65d3410c81f07e7a8a0ada1266efcf75ec471de9b6c5cffab2c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:b8862c53db0c0cefe1eae4e27143b75949034ceba7db33cd145e3159ad59bcea",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ec8d8f44aaa66aa5faf7e2894bf33b88ba1b8b664e089a5802f93cb232848690",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:1ce3f4eaefa3d2993b52b68edcec4aa8bac3decdf82305fe8f261e4efd92d03b",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ed83562f4b30c8ac0895a3d5ff36096639241a3d578052752374d911e6676666",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:2628481879dcedb3e1c880687c7c7751928eedc7ecfe9c580234efd3df82e90e",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "プッシュ通知がオンのアプリ設定のStoryを1920pxと390pxで開くと、種類のスイッチはその種類の受信設定を示す。種類の名前を押すとそのスイッチが切り替わり、「保存しました」と出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/NotificationKindRow.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "push-kinds-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:6b8fbb9e728e83e248841734ec8f239a42c757822a7df0fd20b4d617d586460a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "Discord未連携のアプリ設定のStoryを1920pxと390pxで開くと、「Discord連携」の欄に「Discordを連携」が出る。押して認証を始められないと、その欄にだけ失敗の知らせが出て、ボタンにフォーカスが残る。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordSection.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:18033fb9c8949a23566f55daa12b9c98cb64880c9c3c2821152ba6081b70b95d",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "Discord未連携のアプリ設定のStoryを1920pxと390pxで開くと、「DM通知」のスイッチはオフで、押せない状態として示される。押しても切り替わらない。",
+        "basis": [
+          "src/app/(main)/settings/_components/DiscordDmUnlinked.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ae72ec9c307196d516b872aff79edda7bd6dc9ed64de7633bdecc952350fdec2",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "Discord未連携のアプリ設定のStoryを1920pxと390pxで開くと、「アカウント」の欄のDiscordの行に「Discordを連携」が出る。押して認証を始められないと、その欄にだけ失敗の知らせが出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/AccountSection.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-390",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:56289ccd48947c1d1a64658ac79cd0c5a997660a0998374c3f23c8a2f7bcea92",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "Google未連携のアプリ設定のStoryを1920pxと390pxで開くと、「アカウント」の欄のGoogleの行に「Googleを連携」が出る。押して認証を始められないと、その欄にだけ失敗の知らせが出る。",
+        "basis": [
+          "src/app/(main)/settings/_components/AccountSection.tsx",
+          "src/app/(main)/settings/SettingsPage.stories.tsx",
+          ".storybook/tests/app-settings.spec.ts"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-1920",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "unlinked-390",
             "actorBindings": []
           }
         ]

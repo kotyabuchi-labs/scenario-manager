@@ -118,7 +118,7 @@ PandaCSS はコンポーネント側の `css()`・`cva()`・`sva()` をビルド
 | `calc()`・`env()`・`min()`・`max()`・`clamp()`・`minmax()`・`repeat()`・`var(--…)`・割合・`vh`/`dvh`/`vw`・グラデーション・`translate`/`rotate`/`scale`/`blur` | 許す（プラグインが対象外にしている） |
 | `gridTemplateColumns`・`gridRow` などの grid、`transitionProperty`、`mask`・`filter`・`clipPath`・`content` | 許す（トークンの無いプロパティ） |
 | 上のどれにも当たらない正当な値（線の太さ `1px` など、トークンが用意されるまでのもの） | `// biome-ignore lint/plugin: 理由` を付ける。理由の無い ignore は書かない |
-| 生の色（`#hex`・`rgb()`・`rgba()`・`oklch()`・`hsl()`） | 禁止。色トークンを参照する。例外は `lib/tagColor.ts`・`lib/systemColor.ts`（DB 由来の動的色）とトークンの定義ファイル |
+| 生の色（`#hex`・`rgb()`・`rgba()`・`oklch()`・`hsl()`） | 禁止。色トークンを参照する。例外は `lib/tagColor.ts`・`lib/systemColor.ts`（DB 由来の動的色）・`GoogleIcon`（決められた色のまま使う公式のマーク）とトークンの定義ファイル |
 | `style={{…}}` | 禁止。例外は CSS 変数の注入（動的色・実行時の割合や位置）だけで、`biome-ignore` に理由を書く |
 
 ### PandaCSS MCP（トークン確認時は必ず使用）

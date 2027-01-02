@@ -34,12 +34,9 @@ export const logoIconFrame = css({
   width: '8',
   height: '8',
   borderRadius: 'md',
-  bg: 'primary.subtle',
+  bg: 'primary.default',
+  color: 'primary.textOnPrimary',
   flexShrink: '0',
-});
-
-export const logoIcon = css({
-  color: 'primary.text',
 });
 
 export const logoText = css({

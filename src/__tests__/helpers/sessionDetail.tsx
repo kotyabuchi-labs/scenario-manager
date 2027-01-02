@@ -5,11 +5,11 @@ import { onTestFinished, vi } from 'vitest';
 
 import { renderRoute } from './renderRoute';
 
+import { getAllSystems } from '@/app/(main)/scenarios/adapter';
 import { mockSession } from '@/app/(main)/sessions/[id]/__mocks__/detailMocks';
 import { SessionDetailRoute } from '@/app/(main)/sessions/[id]/_components/SessionDetailRoute';
 import { getSessionDetail } from '@/app/(main)/sessions/[id]/adapter';
 import { hasUserAvailabilitySubmission } from '@/app/(main)/sessions/[id]/schedule/availability/adapter';
-import { getAllSystems } from '@/app/(main)/sessions/adapter';
 import SessionsErrorPage from '@/app/(main)/sessions/error';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
@@ -29,26 +29,27 @@ export const TODAY = '2026-03-17';
 export const createMember = (
   nickname: string,
   overrides: Partial<ParticipantWithUser> = {},
-): ParticipantWithUser => ({
-  sessionId: mockSession.gameSessionId,
-  userId: `id-${nickname}`,
-  participantType: 'PLAYER',
-  participantStatus: 'CONFIRMED',
-  appliedAt: '2026-02-02T12:00:00Z',
-  approvedAt: '2026-02-02T14:00:00Z',
-  characterSheetUrl: null,
-  hasCharacterSheet: false,
-  playerSlot: null,
-  createdAt: '2026-02-02T12:00:00Z',
-  updatedAt: '2026-02-02T14:00:00Z',
-  ...overrides,
-  user: {
+) =>
+  ({
+    sessionId: mockSession.gameSessionId,
     userId: `id-${nickname}`,
-    userName: `user-${nickname}`,
-    nickname,
-    image: null,
-  },
-});
+    participantType: 'PLAYER',
+    participantStatus: 'CONFIRMED',
+    appliedAt: '2026-02-02T12:00:00Z',
+    approvedAt: '2026-02-02T14:00:00Z',
+    characterSheetUrl: null,
+    hasCharacterSheet: false,
+    playerSlot: null,
+    createdAt: '2026-02-02T12:00:00Z',
+    updatedAt: '2026-02-02T14:00:00Z',
+    ...overrides,
+    user: {
+      userId: `id-${nickname}`,
+      userName: `user-${nickname}`,
+      nickname,
+      image: null,
+    },
+  }) satisfies ParticipantWithUser;
 
 /** 確定した参加者（GM・キャラシを登録したプレイヤー）と、申請中の利用者 */
 export const gm = createMember('GMの人', { participantType: 'KEEPER' });

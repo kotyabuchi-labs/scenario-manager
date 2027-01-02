@@ -374,11 +374,13 @@
       {
         "aspect": "response",
         "layers": ["integration"],
-        "expectation": "主催者には選ばれている構成の名前と、自分のものでなければ作った人の名前が1行で返る。テンプレートが消えると標準が返り、参加者と部外者には0行が返る。",
+        "expectation": "主催者には選ばれている構成の名前と、自分のものでなければ作った人の名前、Discord を連携していない確定した参加者が1行で返る。テンプレートが消えると標準が返り、参加者と部外者には0行が返る。チャンネルの作成中は、始めてから20分までは作成中であることが、作成済みなら最初のテキストチャンネルの ID が主催者にだけ返る。",
         "basis": [
           ".claude/requirements/requirements-sessions-channel-template.md",
+          ".claude/requirements/requirements-sessions-channel-create.md",
           "src/app/(main)/sessions/[id]/__tests__/sessionChannelTemplate.integration.test.ts",
-          "supabase/migrations/20261231100000_add_session_channel_templates.sql"
+          "supabase/migrations/20261231100000_add_session_channel_templates.sql",
+          "supabase/migrations/20270102110000_return_session_channel_progress.sql"
         ],
         "executions": [
           {

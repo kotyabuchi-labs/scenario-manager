@@ -55,7 +55,16 @@ export const endedHeader_link = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
-export const companions_root = css({
+/** 退会した GM。利用者のページが無いのでリンクにしない */
+export const endedHeader_person = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '2',
+  minW: '0',
+  color: 'text.body',
+});
+
+export const section_root = css({
   display: 'grid',
   gap: '3',
   borderRadius: 'lg',
@@ -75,11 +84,50 @@ export const companions_list = css({
   listStyle: 'none',
 });
 
-export const review_root = css({
+export const recapFields_count = css({
+  ml: 'auto',
+  fontSize: 'xs',
+  color: 'text.secondary',
+});
+
+export const recap_card = css({
   display: 'grid',
   gap: '3',
-  borderRadius: 'lg',
-  _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+  py: '5.5',
+  px: '6',
+  fontSize: 'md',
+  color: 'text.body',
+});
+
+export const recap_result = css({
+  display: 'grid',
+  gap: '1',
+});
+
+export const recap_resultLabel = css({
+  fontSize: 'sm',
+  color: 'text.secondary',
+});
+
+export const recap_resultValue = css({
+  fontSize: 'xl',
+  fontWeight: 'semibold',
+  color: 'text.title',
+  overflowWrap: 'anywhere',
+});
+
+export const recap_body = css({
+  lineHeight: 'loose',
+  whiteSpace: 'pre-wrap',
+  overflowWrap: 'anywhere',
+});
+
+export const recap_empty = css({ color: 'text.secondary' });
+
+export const recap_form = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4',
 });
 
 export const review_form = css({

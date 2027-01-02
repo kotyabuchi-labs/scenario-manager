@@ -117,9 +117,13 @@ export const startRequestedDeletion = async (
     : deleteRequested(env, record, createBudget(FIXED_REQUESTS), now);
 };
 
-/** 頼まれてすぐに始めた処理で終わらなかった分と、始められなかった分を続ける */
+/**
+ * 頼まれてすぐに始めた処理で終わらなかった分と、始められなかった分を続ける。
+ * usedRequests は、同じ回のほかの処理が先に使ったサブリクエストの数
+ */
 export const runRequestedDeletions = async (
   env: DiscordBotEnv,
+  usedRequests: number,
   now: Date = new Date(),
 ): Promise<void> => {
   const records = await fetchRequestedDeletions(
@@ -132,7 +136,7 @@ export const runRequestedDeletions = async (
     return;
   }
   if (isEmpty(records.data)) return;
-  const budget = createBudget(FIXED_REQUESTS);
+  const budget = createBudget(FIXED_REQUESTS + usedRequests);
   for (const record of records.data) {
     const outcome = await deleteRequested(env, record, budget, now);
     logger.info`頼まれた削除: ${record.session_id} ${outcome.status}`;

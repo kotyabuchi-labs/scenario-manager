@@ -1,6 +1,7 @@
 import { exampleFeedback } from '../../__mocks__/feedbackMocks';
 import { FeedbackCompactRow } from './FeedbackCompactRow';
-import { rows } from './styles';
+
+import { browseCompactRows } from '@/components/blocks/BrowsePanel';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -9,7 +10,7 @@ const meta = {
   component: FeedbackCompactRow,
   decorators: [
     (Story) => (
-      <ul className={rows}>
+      <ul className={browseCompactRows}>
         <Story />
       </ul>
     ),

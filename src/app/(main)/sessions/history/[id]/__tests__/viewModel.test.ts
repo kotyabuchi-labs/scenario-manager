@@ -10,6 +10,7 @@ import {
 } from '../../../[id]/__mocks__/detailMocks';
 import { getSessionDetail, SessionNotFoundError } from '../../../[id]/adapter';
 import { ownReviewFixture } from '../__mocks__/endedSessionView';
+import { getSessionRecap } from '../adapter';
 import { loadEndedSessionView } from '../viewModel';
 
 import {
@@ -27,6 +28,7 @@ vi.mock('../../../[id]/adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../[id]/adapter')>()),
   getSessionDetail: vi.fn(),
 }));
+vi.mock('../adapter', () => ({ getSessionRecap: vi.fn() }));
 vi.mock('@/app/(main)/scenarios/[id]/adapter', () => ({
   getOwnReview: vi.fn(),
   getScenarioReviewStats: vi.fn(),
@@ -42,6 +44,7 @@ describe('過去のセッションの詳細', () => {
     vi.mocked(getPageViewerId).mockResolvedValue(mockCreator.userId);
     vi.mocked(getSessionDetail).mockResolvedValue(ok(completedSession));
     vi.mocked(getScenarioReviewStats).mockResolvedValue(ok(reviewStats));
+    vi.mocked(getSessionRecap).mockResolvedValue(ok(null));
     vi.mocked(getOwnReview).mockResolvedValue(ok(null));
     vi.mocked(getUserScenarioPreference).mockResolvedValue(ok(null));
   });
@@ -83,7 +86,8 @@ describe('過去のセッションの詳細', () => {
         ? {
             ...participant,
             user: {
-              ...participant.user,
+              userId: mockKeeper.userId,
+              userName: mockKeeper.userName,
               nickname: 'しおり',
               image: gmImage,
             },
@@ -287,6 +291,22 @@ describe('過去のセッションの詳細', () => {
       }
     },
   );
+
+  it('中止したセッションでは、主催者でも振り返りを読み込まず、節を出さない', async () => {
+    vi.mocked(getSessionDetail).mockResolvedValue(ok(cancelledSession));
+
+    await expect(loadEndedSessionView(id)).resolves.toMatchObject(
+      ok({ kind: 'view', view: { recap: null } }),
+    );
+    expect(getSessionRecap).not.toHaveBeenCalled();
+  });
+
+  it('振り返りを読み込めないと、書かれていないこととして出さず、取得元のエラーを返す', async () => {
+    const error = new Error('振り返りを取得できませんでした');
+    vi.mocked(getSessionRecap).mockResolvedValue(err(error));
+
+    await expect(loadEndedSessionView(id)).resolves.toEqual(err(error));
+  });
 
   it('シナリオのレビュー集計に失敗した場合は取得元のエラーを返す', async () => {
     const error = new Error('レビューを取得できませんでした');

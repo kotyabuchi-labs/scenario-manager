@@ -1125,13 +1125,13 @@
     "notApplicable": []
   },
   {
-    "target": "surface:b4ed8ae5d00f66c3d1d12755f2a2c8cdc5ae6fb403d2b396900da8f6516d6b1a",
+    "target": "surface:ef6f683ac83d71affafbfd2364fcd73b2ec23996c293ce1506cd26567f4a7559",
     "classification": "support",
     "requirements": [
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxのアプリ設定のStoryで、「チャンネル構成」の欄の「テンプレートを編集」は、チャンネル構成の画面を指す。",
+        "expectation": "1920pxのアプリ設定のStoryで、「Discord連携」の欄の「テンプレートを編集」は、チャンネル構成の画面を指す。",
         "basis": [
           "src/app/(main)/settings/SettingsPage.stories.tsx",
           ".storybook/tests/channel-templates.spec.ts"

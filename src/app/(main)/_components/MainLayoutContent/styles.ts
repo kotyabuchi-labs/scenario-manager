@@ -48,3 +48,5 @@ export const loginProgress_icon = css({
   fontSize: 'xl',
   flexShrink: '0',
 });
+
+export const pushMessageListener_notice = css({ srOnly: true });

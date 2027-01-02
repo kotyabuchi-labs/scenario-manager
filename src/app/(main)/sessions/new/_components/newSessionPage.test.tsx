@@ -7,16 +7,12 @@ import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { getAllSystems } from '@/app/(main)/scenarios/adapter';
 import SessionsErrorPage from '@/app/(main)/sessions/error';
-import { getCurrentUser } from '@/db/currentUser';
-import { getCurrentUserId } from '@/lib/currentUser';
+import { getOwnProfile } from '@/lib/ownProfile';
 import { err, ok } from '@/types/result';
-
-import type { UserRow } from '@/db/helpers';
 
 vi.mock('../actions');
 vi.mock('@/app/(main)/scenarios/adapter');
-vi.mock('@/db/currentUser');
-vi.mock('@/lib/currentUser');
+vi.mock('@/lib/ownProfile');
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
@@ -25,15 +21,15 @@ vi.mock('next/navigation', async (importOriginal) => ({
 
 const setUp = () => {
   vi.resetAllMocks();
-  vi.mocked(getCurrentUserId).mockResolvedValue(ok('user-1'));
-  vi.mocked(getCurrentUser).mockResolvedValue(
-    ok({ userId: 'user-1', userName: 'akane', nickname: 'あかね' } as UserRow),
-  );
+  vi.mocked(getOwnProfile).mockResolvedValue({
+    status: 'registered',
+    user: { userId: 'user-1', userName: 'akane', nickname: 'あかね' },
+  } as Awaited<ReturnType<typeof getOwnProfile>>);
   vi.mocked(getAllSystems).mockResolvedValue(ok([]));
 };
 beforeEach(setUp);
 const forEachCase = createForEachCase({ setUp, tearDown: () => {} });
-const down = err(new Error('relation is down'));
+const failure = new Error('relation is down');
 
 it(
   '本人の情報かシステムの一覧を取得できなければ、作成フォームを出さずに、取得に失敗したことと再試行を出す',
@@ -42,11 +38,15 @@ it(
     await forEachCase(
       [
         [
-          () => vi.mocked(getCurrentUser).mockResolvedValue(down),
+          () =>
+            vi.mocked(getOwnProfile).mockResolvedValue({
+              status: 'unavailable',
+              error: failure,
+            }),
           '利用者を確認できませんでした',
         ],
         [
-          () => vi.mocked(getAllSystems).mockResolvedValue(down),
+          () => vi.mocked(getAllSystems).mockResolvedValue(err(failure)),
           'セッションを取得できませんでした',
         ],
       ] as const,

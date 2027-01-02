@@ -12,7 +12,7 @@
         "roles": ["operator"],
         "checks": [
           {
-            "target": "surface:abb8353dcab276c62981a3ce2c34a6b932024a003485477b09dedbe99ef6b43a",
+            "target": "surface:b3f2e2c643821757ebd86115714a584ab90d651d8513341a2e9caab296cd3254",
             "aspect": "render",
             "layer": "browser"
           }

@@ -2495,7 +2495,7 @@
     }
   },
   {
-    "target": "surface:1f754e9f950409dbc77caf097ab186f3dd61bb1201fcae6c9eaf8de9da5dc734",
+    "target": "surface:8ea55b38a391edc650007e8f4490ae6233e6b3017258f78ffc815be0c2d8965d",
     "criteria": [
       {
         "id": "common.error.announce",
@@ -2575,6 +2575,20 @@
         }
       }
     ]
+  },
+  {
+    "target": "surface:4729244f26e0876ad42aa4e2b20e3fa99aa6ec5daa84907902ad669c0aee066d",
+    "exempt": {
+      "reason": "詳細に出ている画像を新しいタブで開くだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+    }
+  },
+  {
+    "target": "surface:5cb3033c3559d28a6154be6c5eb0cbbac97d717a6c3def09f4fd3e2c38d5801e",
+    "exempt": {
+      "reason": "詳細に出ている画像を新しいタブで開くだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/app/(main)/feedback/[id]/_components/FeedbackElementInfo.tsx"
+    }
   },
   {
     "target": "surface:1f91bfc647828869eb17edbe1bc95ec99f638041a48a7b752e5a458e2494e8c9",
@@ -5025,6 +5039,939 @@
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/app/(main)/(moderation)/feedback/deletions/_components/DeletionLogHeader.tsx"
+    }
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#FeedbackImageCleaner/run",
+    "criteria": [
+      {
+        "id": "common.error.atomic-operation",
+        "notApplicable": {
+          "reason": "画像と投稿を読んでログに残すだけで、データを変えない",
+          "reference": "src/workers/discord-bot/feedbackImages/findUnused.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "notApplicable": {
+          "reason": "Bot 自身の1日1回の処理からだけ呼ばれ、利用者の権限を確かめる操作が無い",
+          "reference": "src/workers/discord-bot/index.ts"
+        }
+      },
+      {
+        "id": "common.error.destructive-compensation",
+        "notApplicable": {
+          "reason": "画像と投稿を読んでログに残すだけで、データを変えない",
+          "reference": "src/workers/discord-bot/feedbackImages/findUnused.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "unread",
+            "expectation": "投稿を読めなければ、原因をログに残す",
+            "evidence": [
+              {
+                "unit": "bot-feedback-image-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.precondition-read",
+        "conditions": [
+          {
+            "id": "unread",
+            "expectation": "投稿を読めなければ、どの画像も使われていないと扱わない",
+            "evidence": [
+              {
+                "case": "feedback-image-unused",
+                "variants": ["creator-only"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.retry-duplicate",
+        "notApplicable": {
+          "reason": "画像と投稿を読んでログに残すだけで、データを変えない",
+          "reference": "src/workers/discord-bot/feedbackImages/findUnused.ts"
+        }
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "notApplicable": {
+          "reason": "呼び出し元に情報を返さない",
+          "reference": "src/workers/discord-bot/index.ts"
+        }
+      },
+      {
+        "id": "common.error.write-result",
+        "notApplicable": {
+          "reason": "画像と投稿を読んでログに残すだけで、データを変えない",
+          "reference": "src/workers/discord-bot/feedbackImages/findUnused.ts"
+        }
+      }
+    ]
+  },
+  {
+    "target": "surface:05a71bc6873e39ab671bb7cb2976ecc52df8ac2181fba6028a8b232b284ee6a6",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:05da9feca1148d1c5ba79dd34d8f1c71a670b650d796e8d7b7119261c6eafa29",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:06fc58b235d5d5b0f7c42cd0feba3949efea3a4b5392d7b151af6456d74e6de8",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:085c1d9fe4f00830e78a0a51cfe3684ef8cdc76e7c39fcb8cff5010a693cb2d9",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:1b62ecd4ab4993cf348a5bec20e4dcbc6ac3c05e64f5b77d97926bb4f7157588",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/ElementField.tsx"
+    }
+  },
+  {
+    "target": "surface:1b6a4d025f97137e5e0aa32ab1e9958d09fa739d0a5babaad9567bf80a36a4cc",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/AttachmentRemoveButton.tsx"
+    }
+  },
+  {
+    "target": "surface:1f91cf53a77fa0ebd655eff9d82c6ea7104b1e1dae65f8c068476e82acf8cc3f",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "送信に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-mobile",
+                "variants": ["mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "送信に失敗しても、入力したタイトルと詳細が残る",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-mobile",
+                "variants": ["mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で送れないと、ログインの案内ではなく理由が出て、もう一度送れる",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-mobile",
+                "variants": ["mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態と入力中の値だけで、送れたと分かってから表示を変える",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答を待つ間は、送信のボタンでも Enter でも重ねて送らない",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-mobile",
+                "variants": ["mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "送信に失敗すると、フィードバックを送れなかったことを出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-mobile",
+                "variants": ["mobile"]
+              }
+            ]
+          },
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、送れたか確認できなかったことを出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-mobile",
+                "variants": ["mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答が途切れると送信中の表示のまま裏で送り直し、それでも届かなければ、送れたか確認できなかったことが出て、もう一度送れる",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-mobile",
+                "variants": ["mobile"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "利用者の登録が無いときは、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-mobile",
+                "variants": ["mobile"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:22314406ef2999b4773c4fa03cc25ed404f12eeb2a0fdf59a6bb66c6ad8eda16",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:258d3cde8319ca8fc2f032a455da2899163baebc96953af4e9857d05b2facead",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:27f8ca054a4471c6bcd67ef7504f0170ad1c12d3472db9113cba8228ee196ef6",
+    "exempt": {
+      "reason": "ダイアログを開く操作で、開いたときの投稿の上限の確認は、失敗しても送信のときにもう一度判定する",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:2e04080b52d5d4f2b695f0d6f36cb02dd65bd93d6e07a2593c3d5ee3ec044b7b",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:350bcc5ab0e7a49d07ffa24d766fc38eafaa977515a51e9eba9361d0b7ac4b37",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:355c4da13fae573d0eb30f0246a8989007637141d44152a940a644f84654c964",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:3d46d1bca3eaac2d16cfbabc2432b8cc9d439bafa793eba199f2b14a5b0dc778",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:3e10da9e230181f204dc3566d9f87b3f3edfa8aeb5b03e18c751d4e85df09c4e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:3e964d32b818bfc4fa70a4bf729dac4319598e0ccc6686a27987ce2bedf4149e",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:41611ac224813c9dc92f1a2d8fa6ebfc00c38d28d9d5ab4c494255502d797a67",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:4521ac0ecc69ec6a98c617eb2ca92aa2a7aa584b1acba2f7e47c30871ef9a0d5",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/ElementField.tsx"
+    }
+  },
+  {
+    "target": "surface:4616ea2b37a7d102c8b02217c6d0c8222b7d3d09b1765c22c8a7440def91d469",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:498553fc780ac05d876d58b46cebf6975a09fb9f7b520ad1222c29ab1d37dbc3",
+    "exempt": {
+      "reason": "ダイアログを開く操作で、開いたときの投稿の上限の確認は、失敗しても送信のときにもう一度判定する",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:4f32b2fb4cfa7845f40f8d51163730301121bb0ffc69b6ecd82ccce138d43078",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:4f8907e68e9ee2328bcb558b62cce1956801af92357e1f1f0e6236625c9fefbe",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:52b2f0f3c6a1874bccba906519122dfddfb6109d048c031f6f312838f90838c1",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:61ffa24a4bb7df5005266738fcbaf1004604cafaccd4d701e954cf5a6066b47e",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/DuplicatePostAlert.tsx"
+    }
+  },
+  {
+    "target": "surface:62b0efed1fcf6f04ad2cf49db13ce84d8321c393405868de4f69413f22cba901",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/ElementField.tsx"
+    }
+  },
+  {
+    "target": "surface:64510a90adf077a4bb38c0eb464713873fba1183fed832618b9eb4560b5aed54",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:6977ce8f4f2f0e1a41b18c833fca3830b593e481d2415e503416990772d29a61",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:720d0946718b0e0ef67f66030b3c21295a616a7cee0cec4efe12470d11d0efa5",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:73992349ff6444ad56508b2c83cf91460406e666ae5e44c1a024d572bce12c40",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:769be4dc62f40987073be967662bb5b4a4ca4ee3ee45612351da60dab1d989d9",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "送信に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-desktop",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "送信に失敗しても、入力したタイトルと詳細が残る",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-desktop",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で送れないと、ログインの案内ではなく理由が出て、もう一度送れる",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-desktop",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態と入力中の値だけで、送れたと分かってから表示を変える",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答を待つ間は、送信のボタンでも Enter でも重ねて送らない",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-desktop",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "送信に失敗すると、フィードバックを送れなかったことを出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-desktop",
+                "variants": ["desktop"]
+              }
+            ]
+          },
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、送れたか確認できなかったことを出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-desktop",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答が途切れると送信中の表示のまま裏で送り直し、それでも届かなければ、送れたか確認できなかったことが出て、もう一度送れる",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-desktop",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "利用者の登録が無いときは、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-menu-desktop",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:7b5a13a11af7d9990053ec58e72918273820260dcda1425b49e2b4365edfa6c9",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:7e89369953fef4248323dcb08f48d7426d1b689b7a92d8c0627a99dfe0b727b4",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:82dcd774dcdb3ac0ac7090498053c71cf8efcbb9cbe8c20ae1cf7d393daa6de1",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:885bc5cbcbee4ea9cfa1969da13a6e2a3f33cdf3df906fb0aab83b6fd896bbd7",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "送信に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-header",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "送信に失敗しても、入力したタイトルと詳細が残る",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-header",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で送れないと、ログインの案内ではなく理由が出て、もう一度送れる",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-header",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存前の表示は送信中の状態と入力中の値だけで、送れたと分かってから表示を変える",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答を待つ間は、送信のボタンでも Enter でも重ねて送らない",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-header",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "送信に失敗すると、フィードバックを送れなかったことを出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-header",
+                "variants": ["desktop"]
+              }
+            ]
+          },
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、送れたか確認できなかったことを出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-header",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答が途切れると送信中の表示のまま裏で送り直し、それでも届かなければ、送れたか確認できなかったことが出て、もう一度送れる",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-header",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "unregistered",
+            "expectation": "利用者の登録が無いときは、登録をお願いする案内を出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-feedback-failures-header",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:8fb9fac5b8af53b4a77b2142e6de27976764a9831869ddb99ed9b37cd3e86a2b",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:9450f8baee532adf41ea3c0c0bfdecc8f9df4a30a56328110a0244f4ec36db2c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FeedbackModal/AttachmentRemoveButton.tsx"
+    }
+  },
+  {
+    "target": "surface:9515c04a35bcbd7735aae8e39961c7cc4ee82bf915a81446c2a4e95b2172aef5",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:9d55704a74c02f1c873fbd89439630163f8cb7fc89b20426d9299c0922908605",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/DuplicatePostAlert.tsx"
+    }
+  },
+  {
+    "target": "surface:a401b13cd8022c62fe9390f9701b2dc3924f56195a8fb471edb9fbb6c504c4fc",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/input/input.tsx"
+    }
+  },
+  {
+    "target": "surface:a5359ba8f2dee28b07acdbb584ee50eaa6e034fdf4dbca2185d19260e12400ee",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:a6fae8beaf925fcbfc342829233ea00fc99b67899abf21ca044a3700b2c935c5",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/AttachmentRemoveButton.tsx"
+    }
+  },
+  {
+    "target": "surface:aa97a8ae509332aa40224711fed59f24bb0e5509aa7078247417eb36b11b1cd4",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/DuplicatePostAlert.tsx"
+    }
+  },
+  {
+    "target": "surface:ab7a19432ac25ff6fc37b424895dce26447bea0909dcf5f3028f2a37c5504c29",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:b07e528931efe4d3444bbc168251b2e45bfad7ff64fe83857393f75c6594e6e3",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:b106eff5c892107800fffd16c795ba19f41118c1992d04012ab5bbe9bf41140b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FeedbackModal/AttachmentRemoveButton.tsx"
+    }
+  },
+  {
+    "target": "surface:b268966803814f83b1eb608a2cfc4904a3d944b75b193bbef1fb1cb3fe97ce43",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:c0de930f5c46633c5503c8cf857f320992c5a0f38b7c1e647a0556982f8f187e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:c1518ed7c51ffef275f571e8a1746632278dbe88a4454d89ef4496428aa84620",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:c7488a7d50be56a8c5f552d9deda55a8bfa015385c618c4842eab1d93e63af5b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:c955c0d89eb696c73ff0a8bc0ef1381f23a4bb7b62f8775934facd9ca37f1dd5",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:cec96ad2afa8dd8f5d0900c27af6b1a41f7fa132c5ab98b537fc584559a2d9eb",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:cfd646d847fd26d39f686df3ee62db7a949a92918f167113f2c784c094ff2edf",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/textarea/textarea.tsx"
+    }
+  },
+  {
+    "target": "surface:d44e7bdafcada2edc5c322430162d6702cb59cbfcec22a70f23d319ece95bc55",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:d88bbee60a0321fd5e1b07e9faf84afd2f7bfa43c08dbf518674834e880a48ce",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/AttachmentRemoveButton.tsx"
+    }
+  },
+  {
+    "target": "surface:e473964f7abf326c6ffe65c3a851da2fb4782aa3d9ef358378f73e4607b5405a",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:e85e9c21615166a35f9f26ba7f7dcf4bc7c25ea1f3d102708bb825894144c1c1",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/FeedbackModal/AttachmentRemoveButton.tsx"
+    }
+  },
+  {
+    "target": "surface:e8ec20cd43e1a3adef75ea1d6076a85e88ade644972d73a24efa0f9497560977",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:ea3f6f584a1da77878e210e1c7b97d3439e7890e4cb5479938b7aad2ed3f579a",
+    "exempt": {
+      "reason": "要素の選択・取り消し・案内の移動だけを行い、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/FeedbackModal/elementPicker/PickerGuide.tsx"
+    }
+  },
+  {
+    "target": "surface:eee038809d34c500197ba744e8b466c028d3da857512ef6acbea6c12876d94fe",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:ef5f8abaed7167725e2ef97930557f61448ee105a8c4c05c915992a6e7920332",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:f5256cbe50b49ba3a67136bc7aa021b528d1e696d0e87e4c6478f73505c9d4b9",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
+    }
+  },
+  {
+    "target": "surface:fb766c58134ab5c6b33f9e94e6c9d2e6d7ee512834eda794dbdb38b9e0595b9e",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/FeedbackModal/FeedbackModal.tsx"
     }
   }
 ]

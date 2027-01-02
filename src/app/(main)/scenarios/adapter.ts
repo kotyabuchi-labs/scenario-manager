@@ -14,7 +14,7 @@ import { getAppLogger } from '@/lib/logger';
 import { isLimitExceeded } from '@/lib/supabase/limitExceeded';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { Database } from '@/db/types';
 import type {
@@ -144,7 +144,7 @@ export const searchScenarios = async (
       totalCount: count ?? 0,
     });
   } catch (error) {
-    return err(error instanceof Error ? error : new Error('Unknown error'));
+    return err(toError(error));
   }
 };
 
@@ -197,7 +197,7 @@ export const getScenarioCategoryCounts = async (
     const played = playedResult.count ?? 0;
     return ok({ all, fav, played, unplayed: all - played });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -221,7 +221,7 @@ const getFavoriteScenarioIds = async (
 
     return ok((data ?? []).map((row) => row.scenario_id));
   } catch (error) {
-    return err(error instanceof Error ? error : new Error('Unknown error'));
+    return err(toError(error));
   }
 };
 
@@ -287,7 +287,7 @@ export const getScenarioById = async (
         : null,
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -312,7 +312,7 @@ export const getAllSystems = async (): Promise<Result<ScenarioSystem[]>> => {
       ),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -337,7 +337,7 @@ export const getAllTags = async (): Promise<Result<Tag[]>> => {
       ),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 

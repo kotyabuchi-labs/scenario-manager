@@ -6,10 +6,12 @@
       {
         "aspect": "atomicity",
         "layers": ["integration"],
-        "expectation": "専用DBと偽のDiscordで、チャンネルの作成を途中で失敗させる（中のチャンネルを作れない・カテゴリの応答が届かない・カテゴリを記録できない・完了の記録の応答が届かない）。その場でチャンネルと記録がすべて消えるか、作成途中の記録が残って定期処理がチャンネルと記録をすべて消し、同じセッションで作り直せる。",
+        "expectation": "専用DBと偽のDiscordで、チャンネルの作成を途中で失敗させる（中のチャンネルを作れない・カテゴリの応答が届かない・カテゴリを記録できない・完了の記録の応答が届かない）。その場でチャンネルと記録がすべて消えるか、作成途中の記録が残って定期処理がチャンネルと記録をすべて消し、同じセッションで作り直せる。作成を頼んだ側が返事を待たずに切れても、チャンネルと記録がそろうまで作る。カテゴリを作ったところで処理が打ち切られると、作成途中の記録から定期処理がカテゴリも記録も消す。",
         "basis": [
           ".claude/requirements/requirements-discord.md",
-          "src/workers/discord-bot/channels/__tests__/channelRecovery.integration.test.ts"
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/workers/discord-bot/channels/__tests__/channelRecovery.integration.test.ts",
+          "src/workers/discord-bot/channels/__tests__/createSurvives.integration.test.ts"
         ],
         "executions": [
           {
@@ -83,12 +85,14 @@
       {
         "aspect": "persist",
         "layers": ["integration"],
-        "expectation": "専用DBと偽のDiscordで、DMを送ったあとの記録の保存を失敗させる。通知のキーは送る前に記録されていて、次の実行で同じ通知を送らない。頼まれたチャンネルの削除は、Botを呼び出せなくても1回に収まらなくても、1分ごとの処理が終わらせて記録を消す。手で消したあとに中止したセッションの記録も、定期の処理が消す。",
+        "expectation": "専用DBと偽のDiscordで、DMを送ったあとの記録の保存を失敗させる。通知のキーは送る前に記録されていて、次の実行で同じ通知を送らない。頼まれたチャンネルの削除は、Botを呼び出せなくても1回に収まらなくても、1分ごとの処理が終わらせて記録を消す。手で消したあとに中止したセッションの記録も、定期の処理が消す。通知を作ってから動かすと、本人のすべてのブラウザの偽の配信サービスに1回だけ届き、もう一度動かしても増えない。オフにした種類は届かず、ヘッダーの通知だけが残る。410を返した届け先は行が消えて次から送られず、503のときと通知を読めないときは予定が残り、空けた時間がたつと届く。",
         "basis": [
           ".claude/requirements/requirements-discord.md",
           "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts",
           ".claude/requirements/requirements-sessions-channel-delete.md",
-          "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
+          "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts",
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts"
         ],
         "executions": [
           {
@@ -131,10 +135,47 @@
       {
         "aspect": "authorization",
         "layers": ["integration"],
-        "expectation": "専用DBと偽のDiscordで、ログインとサーバーの/setupをしただけのGMと未回答のプレイヤーにはDMを送らず、受信設定もオフのまま。GMが受け取る設定にするとGMにだけ送り、次のお知らせの前にオフへ戻すと送らない。",
+        "expectation": "専用DBと偽のDiscordで、ログインとサーバーの/setupをしただけのGMと未回答のプレイヤーにはDMを送らず、受信設定もオフのまま。GMが受け取る設定にするとGMにだけ送り、次のお知らせの前にオフへ戻すと送らない。参加者が退会すると、その人にだけDMもプッシュ通知も届かなくなり、チャンネルを見る権限が外れる。",
         "basis": [
           ".claude/requirements/requirements-auth.md",
-          "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts"
+          "src/workers/discord-bot/notifications/__tests__/delivery.integration.test.ts",
+          ".claude/requirements/requirements-settings-withdrawal.md",
+          "src/workers/discord-bot/channels/__tests__/withdrawal.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "atomicity",
+        "layers": ["integration"],
+        "expectation": "専用DBで、プッシュ通知の予定を足す処理を一意制約で失敗させる。ヘッダーの通知は作られ、Botを動かしても OS の通知は届かない。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts"
         ],
         "executions": [
           {
@@ -211,6 +252,156 @@
         "basis": [
           ".claude/requirements/requirements-sessions-channel-delete.md",
           "src/workers/discord-bot/channels/__tests__/requestedDeletion.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#PushSender/deliverNext",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "persist",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽の配信サービスで、2つの実行が同時に呼んでも、1件の予定はブラウザに1回だけ届き、予定は取り出し済みになる。配信サービスが410を返したら届け先の行が消え、503のときは予定が残って時間を空けて届く。",
+        "basis": [
+          ".claude/requirements/requirements-settings-push.md",
+          "src/workers/discord-bot/push/__tests__/push.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#FeedbackImageCleaner/run",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のバケットで、投稿に付いたスクリーンショットと要素の画像、置いてから24時間たっていない画像は数えず、24時間たってどの投稿にも付いていない画像だけを件数とキーでログに残す。投稿を読めないときは1つも数えない。",
+        "basis": [
+          ".claude/requirements/requirements-feedback.md",
+          "src/workers/discord-bot/feedbackImages/__tests__/unusedImages.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "creator-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/listGuildChoices",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、頼んだGMが参加しているサーバーだけを、「チャンネルの管理」を持つかと合わせて返す。参加していないサーバーの名前とIDは返さない。参加を確かめられないサーバーが1つでもあるときと、利用者のDiscordのアカウントを読めないときは、サーバーを1つも返さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/workers/discord-bot/channels/__tests__/guildChoices.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/checkBotPermissions",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、GMが「チャンネルの管理」を持つサーバーではBotに足りない権限の名前を返す。参加していないサーバーと、「チャンネルの管理」を持たないサーバーでは、断ったことだけを返し、参加を確かめられないときはBotの権限を問い合わせずに失敗を返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/workers/discord-bot/channels/__tests__/guildChoices.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/findMissingMembers",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、GMが「チャンネルの管理」を持つサーバーでは、まだ入れない参加者の名前を返し、作成中の記録を残さない。主催者でない人・参加していないサーバー・「チャンネルの管理」を持たないサーバーでは、参加者の名前を返さずに断る。GMの参加を確かめられないときは、ほかの参加者を問い合わせずに失敗を返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/workers/discord-bot/channels/__tests__/guildChoices.integration.test.ts"
         ],
         "executions": [
           {

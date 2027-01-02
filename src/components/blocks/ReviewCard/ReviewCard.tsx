@@ -13,6 +13,11 @@ import { Button } from '@/components/elements/button/button';
 import { Card } from '@/components/elements/card/card';
 import { Rating } from '@/components/elements/rating';
 import { formatCompactDateJst } from '@/lib/formatters';
+import {
+  userLabel,
+  userNickname,
+  WITHDRAWN_USER_NAME,
+} from '@/lib/withdrawnUser';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { ScenarioRow, UserReviewRow, UserRow } from '@/db/helpers';
@@ -21,7 +26,8 @@ import type { ReviewRole } from '@/lib/reviewRole';
 type ReviewCardHeader =
   | {
       kind: 'author';
-      user: Pick<UserRow, 'userName' | 'nickname' | 'image'>;
+      /** 退会した人は null */
+      user: Pick<UserRow, 'userName' | 'nickname' | 'image'> | null;
       role: ReviewRole;
     }
   | {
@@ -90,7 +96,7 @@ export const ReviewCard = ({
           ? {
               'aria-label': isHidden
                 ? '非表示中のレビュー'
-                : `${header.user.nickname}さんのレビュー`,
+                : `${userLabel(header.user)}のレビュー`,
             }
           : {})}
         {...(header.kind === 'own' ? { 'aria-label': 'あなたのレビュー' } : {})}
@@ -130,19 +136,25 @@ export const ReviewCard = ({
               ) : !isHidden ? (
                 <>
                   <Avatar
-                    src={header.user.image ?? ''}
+                    src={header.user?.image ?? ''}
                     size="md"
-                    initial={Array.from(header.user.nickname)[0] ?? ''}
+                    initial={Array.from(userNickname(header.user))[0] ?? ''}
                     aria-hidden="true"
                   />
-                  <Link
-                    href={`/users/@${header.user.userName}`}
-                    className={`group ${styles.reviewCard_title}`}
-                  >
-                    <span className={underlineLabel}>
-                      {header.user.nickname}
+                  {isNil(header.user) ? (
+                    <span className={styles.reviewCard_title}>
+                      {WITHDRAWN_USER_NAME}
                     </span>
-                  </Link>
+                  ) : (
+                    <Link
+                      href={`/users/@${header.user.userName}`}
+                      className={`group ${styles.reviewCard_title}`}
+                    >
+                      <span className={underlineLabel}>
+                        {header.user.nickname}
+                      </span>
+                    </Link>
+                  )}
                   {!isNil(header.role) ? (
                     <Badge size="xs" variant="subtle">
                       {header.role}
@@ -158,7 +170,7 @@ export const ReviewCard = ({
                   status="secondary"
                   size="xs"
                   className={`group ${styles.reviewCard_actionText}`}
-                  aria-label={`${header.user.nickname}さんのレビューを${isHidden ? '再表示' : '非表示'}`}
+                  aria-label={`${userLabel(header.user)}のレビューを${isHidden ? '再表示' : '非表示'}`}
                   onClick={onToggleHidden}
                 >
                   <span className={underlineLabel}>

@@ -15,8 +15,8 @@ import { pickNextSession, sortRelatedSessions } from './relatedSessions';
 
 import { getAppLogger } from '@/lib/logger';
 import { getPageViewer } from '@/lib/pageViewerId';
+import { ok, type Result } from '@/types/result';
 
-import type { Result } from '@/types/result';
 import type {
   RegistrableSession,
   ReviewPage,
@@ -65,7 +65,6 @@ export const getScenarioDetailViewModel = async (
   const viewer = await getPageViewer();
   const currentUserId = viewer?.userId ?? null;
 
-  // Cloudflare Workers 環境での安定性を保つため、DB への読み取りは順次実行する。
   const scenarioResult = await getScenarioDetail(id);
   if (!scenarioResult.success) {
     logger.error`シナリオを取得できませんでした: ${scenarioResult.error}`;
@@ -73,39 +72,36 @@ export const getScenarioDetailViewModel = async (
   }
   if (isNil(scenarioResult.data)) return null;
 
-  const reviewsResult = await getScenarioReviews(id);
-  const sessionsResult = await getScenarioSessions(id, currentUserId);
-  const videosResult = await getScenarioVideoLinks(id, 20);
-  const playedCountResult = await getScenarioPlayedCount(id);
+  const [
+    reviewsResult,
+    sessionsResult,
+    videosResult,
+    playedCountResult,
+    preferenceResult,
+    ownReviewResult,
+    registrableSessionsResult,
+  ] = await Promise.all([
+    getScenarioReviews(id),
+    getScenarioSessions(id, currentUserId),
+    getScenarioVideoLinks(id, 20),
+    getScenarioPlayedCount(id),
+    // 未ログインの人には、自分の記録もレビューも登録できるセッションも無い
+    isNil(currentUserId)
+      ? ok(null)
+      : getUserScenarioPreference(id, currentUserId),
+    isNil(currentUserId) ? ok(null) : getOwnReview(id, currentUserId),
+    isNil(currentUserId) ? ok([]) : getRegistrableSessions(id, currentUserId),
+  ]);
 
-  let isFavorite: boolean | null = false;
-  let isPlayed: boolean | null = false;
-  let hasOwnReview: boolean | null = false;
-  let registrableSessions: RegistrableSession[] = [];
-  if (!isNil(currentUserId)) {
-    const preferenceResult = await getUserScenarioPreference(id, currentUserId);
-    if (preferenceResult.success) {
-      isFavorite = preferenceResult.data?.isLike ?? false;
-      isPlayed = preferenceResult.data?.isPlayed ?? false;
-    } else {
-      logger.error`シナリオ詳細の自分の記録を取得できませんでした: ${preferenceResult.error}`;
-      isFavorite = null;
-      isPlayed = null;
-    }
-    const ownReviewResult = await getOwnReview(id, currentUserId);
-    if (ownReviewResult.success) {
-      hasOwnReview = !isNil(ownReviewResult.data);
-    } else {
-      logger.error`シナリオ詳細の自分のレビューを取得できませんでした: ${ownReviewResult.error}`;
-      hasOwnReview = null;
-    }
-    registrableSessions =
-      valueOrNull(
-        await getRegistrableSessions(id, currentUserId),
-        '動画を登録できるセッション',
-      ) ?? [];
-  }
-
+  const preference = valueOrNull(
+    preferenceResult.success
+      ? ok({
+          isFavorite: preferenceResult.data?.isLike ?? false,
+          isPlayed: preferenceResult.data?.isPlayed ?? false,
+        })
+      : preferenceResult,
+    '自分の記録',
+  );
   const sessions = valueOrNull(sessionsResult, '関連セッション');
   // 並び順・次回の開催・行の表示で同じ時刻を使う。
   const now = new Date();
@@ -117,12 +113,16 @@ export const getScenarioDetailViewModel = async (
     nextSession: isNil(sessions) ? null : pickNextSession(sessions, now),
     now: now.toISOString(),
     videos: valueOrNull(videosResult, 'プレイ動画'),
-    registrableSessions,
+    registrableSessions:
+      valueOrNull(registrableSessionsResult, '動画を登録できるセッション') ??
+      [],
     playedCount: valueOrNull(playedCountResult, 'プレイ済みの人数'),
     ...(isNil(currentUserId) ? {} : { currentUserId }),
-    isFavorite,
-    isPlayed,
-    hasOwnReview,
+    isFavorite: preference?.isFavorite ?? null,
+    isPlayed: preference?.isPlayed ?? null,
+    hasOwnReview: ownReviewResult.success
+      ? !isNil(ownReviewResult.data)
+      : valueOrNull(ownReviewResult, '自分のレビュー'),
     isLoggedIn: !isNil(currentUserId),
     canEdit: canEditScenario(viewer, scenarioResult.data.createdById),
   };

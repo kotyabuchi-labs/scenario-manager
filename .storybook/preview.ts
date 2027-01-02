@@ -20,6 +20,8 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   sb.mock(import('../src/app/(main)/notifications/actions.ts'));
   sb.mock(import('../src/app/(main)/profile/actions.ts'));
   sb.mock(import('../src/app/(main)/settings/actions.ts'));
+  sb.mock(import('../src/app/(main)/settings/pushActions.ts'));
+  sb.mock(import('../src/app/(main)/settings/withdrawalActions.ts'));
   sb.mock(import('../src/app/(main)/settings/channel-templates/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/[id]/actions.ts'));
   sb.mock(import('../src/app/(main)/scenarios/[id]/edit/actions.ts'));
@@ -34,6 +36,7 @@ if (typeof process === 'undefined' || process.env.VITEST !== 'true') {
   );
   sb.mock(import('../src/app/(main)/sessions/[id]/invite/actions.ts'));
   sb.mock(import('../src/app/(main)/sessions/memberSearch/actions.ts'));
+  sb.mock(import('../src/app/(main)/sessions/history/[id]/actions.ts'));
   sb.mock(import('../src/app/(main)/sessions/new/actions.ts'));
   sb.mock(import('../src/components/blocks/FeedbackModal/actions.ts'));
   sb.mock(import('../src/components/blocks/SignupModal/actions.ts'));

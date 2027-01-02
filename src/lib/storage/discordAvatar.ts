@@ -82,7 +82,7 @@ const copyToBucket = async (
 
 type SyncDiscordAvatarInput = {
   userId: string;
-  /** Supabase Auth の `user_metadata.avatar_url`（ログインのたびに Discord から取り直される） */
+  /** 連携している Discord の identity の画像（Discord でログインのたびに Discord から取り直される） */
   discordAvatarUrl: string | null;
   /** いまの `users.image`（新規登録では null） */
   currentImage: string | null;
@@ -133,6 +133,22 @@ export const deleteAvatar = async (
   } catch (error) {
     logger.error`前のアイコンを R2 から消せませんでした: ${error}`;
     return err(toError(error, '前のアイコンを消せませんでした'));
+  }
+};
+
+/** このユーザーのアイコンを、前に消し損ねたものも含めて R2 からすべて消す。 */
+export const deleteAllAvatars = async (
+  userId: string,
+): Promise<Result<void>> => {
+  try {
+    const bucket = getScenarioImageBucket();
+    const { objects } = await bucket.list({
+      prefix: `${AVATAR_KEY_PREFIX}${userId}/`,
+    });
+    if (objects.length > 0) await bucket.delete(objects.map(({ key }) => key));
+    return ok(undefined);
+  } catch (error) {
+    return err(toError(error, 'アイコンを消せませんでした'));
   }
 };
 

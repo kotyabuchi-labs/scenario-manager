@@ -44,7 +44,7 @@
 
 ### 範囲外
 
-- アプリからチャンネルを作るボタン（Issue #37）
+- アプリからチャンネルを作ること（[requirements-sessions-channel-create.md](requirements-sessions-channel-create.md)）
 - 作成済みのチャンネルに構成を当て直すこと
 - テンプレートをほかの利用者に渡すこと（[requirements-profile-channel-templates-share.md](requirements-profile-channel-templates-share.md)）
 

@@ -13,6 +13,7 @@ import {
 import { AuthPopupListener } from '@/app/(main)/_components/MainLayoutContent/AuthPopupListener';
 import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
+import { AUTH_FLOW_ID_KEY } from '@/lib/authReturnTo';
 import { err } from '@/types/result';
 
 const { push, refresh, signInWithOAuth } = vi.hoisted(() => ({
@@ -127,6 +128,12 @@ describe('未ログインで開いたセッション一覧', () => {
       // ログインのポップアップから届く、成功の知らせ
       const channel = new BroadcastChannel('auth');
       channel.postMessage({
+        flow: {
+          provider: 'discord',
+          isPopup: true,
+          linkFrom: null,
+          id: window.sessionStorage.getItem(AUTH_FLOW_ID_KEY),
+        },
         type: 'success',
         redirectTo: '/home',
         isNewUser: false,

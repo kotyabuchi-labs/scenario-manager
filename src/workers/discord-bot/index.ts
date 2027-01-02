@@ -1,33 +1,49 @@
 import { isNil } from 'ramda';
 
+import { checkBotPermissions, listGuildChoices } from './channels/guildChoices';
 import { runChannelMaintenance } from './channels/maintenance';
 import {
   runRequestedDeletions,
   startRequestedDeletion,
 } from './channels/requestedDeletion';
-import {
-  createSessionChannels,
-  listManageableGuilds,
-} from './channels/service';
+import { createSessionChannels, findMissingMembers } from './channels/service';
 import { syncCommands } from './commands/registration';
+import { reportUnusedFeedbackImages } from './feedbackImages/run';
 import { routeInteraction } from './interactions';
 import { runNotifications } from './notifications/run';
+import { deliverNextPush } from './push/deliver';
+import { runPushDeliveries } from './push/run';
 import { ephemeral } from './responses';
-import { CHANNEL_MAINTENANCE_CRON, REQUESTED_DELETION_CRON } from './schedules';
+import {
+  CHANNEL_MAINTENANCE_CRON,
+  EVERY_MINUTE_CRON,
+  isDailyRun,
+} from './schedules';
 import { verifyDiscordRequest } from './verify';
 
-import { WorkerEntrypoint, waitUntil } from 'cloudflare:workers';
+import { exports, WorkerEntrypoint, waitUntil } from 'cloudflare:workers';
 import { getAppLogger, setupLogger } from '@/lib/logger';
 
 import type { APIInteraction } from 'discord-api-types/v10';
 import type { Result } from '@/types/result';
 import type {
+  BotPermissionCheck,
   ChannelError,
   CreatedSessionChannels,
   CreateSessionChannelsInput,
-  ManageableGuild,
+  GuildChoicesPage,
+  MissingMembers,
 } from './channels/types';
 import type { DiscordBotEnv } from './env';
+
+/**
+ * この Worker 自身の名前付きエントリポイントを、別の実行として呼ぶ口。
+ * 型は全体に効く宣言（Cloudflare.GlobalProps）でも付けられるが、アプリと tsconfig を共有しているのでここに書く
+ */
+type BotExports = {
+  PushSender: PushSender;
+  FeedbackImageCleaner: FeedbackImageCleaner;
+};
 
 const INTERACTIONS_PATH = '/interactions';
 /** 署名タイムスタンプの許容ずれ（リプレイ対策） */
@@ -106,9 +122,12 @@ export default {
 
   async scheduled(controller, env): Promise<void> {
     await setupLogger();
-    if (controller.cron === REQUESTED_DELETION_CRON) {
+    if (controller.cron === EVERY_MINUTE_CRON) {
+      const usedRequests = await runPushDeliveries(env, () =>
+        (exports as BotExports).PushSender.deliverNext(),
+      );
       try {
-        await runRequestedDeletions(env);
+        await runRequestedDeletions(env, usedRequests);
       } catch (e) {
         logger.error`頼まれた削除の処理で例外: ${e}`;
       }
@@ -125,6 +144,14 @@ export default {
       if (!synced.success) {
         logger.error`コマンドを登録できませんでした（次の回でやり直す）: ${synced.error}`;
       }
+      if (isDailyRun(controller.scheduledTime)) {
+        try {
+          await (exports as BotExports).FeedbackImageCleaner.run();
+        } catch (e) {
+          // 別の実行から届いた例外は、そのまま渡すと文が消える
+          logger.error`フィードバックの画像の確認で例外: ${e instanceof Error ? e.message : e}`;
+        }
+      }
       return;
     }
     try {
@@ -137,24 +164,74 @@ export default {
 } satisfies ExportedHandler<DiscordBotEnv>;
 
 /**
+ * プッシュ通知を1件だけ送る、この Worker 自身から呼ぶ口。
+ * 暗号化に CPU を使うので、1件ごとに別の実行に分けて、CPU 時間の上限（無料プランは1回10ミリ秒）に収める
+ */
+export class PushSender extends WorkerEntrypoint<DiscordBotEnv> {
+  async deliverNext(): Promise<void> {
+    await setupLogger();
+    await deliverNextPush(this.env);
+  }
+}
+
+/**
+ * 使われていないフィードバックの画像を確かめる、この Worker 自身から呼ぶ口。
+ * チャンネルの定期処理と同じ回に動くので、別の実行に分けて、呼び出しの回数と CPU 時間の上限を分け合わないようにする
+ */
+export class FeedbackImageCleaner extends WorkerEntrypoint<DiscordBotEnv> {
+  async run(): Promise<void> {
+    await setupLogger();
+    await reportUnusedFeedbackImages(this.env);
+  }
+}
+
+/**
  * アプリ（Next.js Worker）から Service Binding の RPC で呼ぶ口。
  * 名前付きエントリポイントは公開 URL からは呼べないため、共有シークレットなしで内部 API にできる。
  */
 export class SessionChannelsService extends WorkerEntrypoint<DiscordBotEnv> {
-  /** チャンネルを作れるサーバーの一覧 */
-  async listManageableGuilds(
+  /** 頼んだ人が参加しているサーバーを、1ページ分返す */
+  async listGuildChoices(
     appUserId: string,
-  ): Promise<Result<ManageableGuild[], ChannelError>> {
+    cursor: string | null,
+  ): Promise<Result<GuildChoicesPage, ChannelError>> {
     await setupLogger();
-    return listManageableGuilds(this.env, appUserId);
+    return listGuildChoices(this.env, appUserId, cursor);
   }
 
-  /** セッション用のカテゴリとチャンネルを作成する */
+  /** 選んだサーバーで、作成に必要な Bot の権限が足りているかを確かめる */
+  async checkBotPermissions(
+    appUserId: string,
+    guildId: string,
+  ): Promise<Result<BotPermissionCheck, ChannelError>> {
+    await setupLogger();
+    return checkBotPermissions(this.env, appUserId, guildId);
+  }
+
+  /** 作る前に、まだチャンネルに入れない人を確かめる */
+  async findMissingMembers(
+    input: CreateSessionChannelsInput,
+    offset: number,
+  ): Promise<Result<MissingMembers, ChannelError>> {
+    await setupLogger();
+    return findMissingMembers(this.env, input, offset);
+  }
+
+  /**
+   * セッション用のカテゴリとチャンネルを作成する。
+   * 呼び出し元が切れるとこの実行も打ち切られるので、終わるまで続けるよう頼んでおく
+   */
   async createSessionChannels(
     input: CreateSessionChannelsInput,
   ): Promise<Result<CreatedSessionChannels, ChannelError>> {
     await setupLogger();
-    return createSessionChannels(this.env, input);
+    const creation = createSessionChannels(this.env, input);
+    waitUntil(
+      creation.catch((e: unknown) => {
+        logger.error`チャンネル作成で例外: ${input.sessionId} ${e}`;
+      }),
+    );
+    return creation;
   }
 
   /**

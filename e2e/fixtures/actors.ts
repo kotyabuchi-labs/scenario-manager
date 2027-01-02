@@ -4,11 +4,12 @@ import { ulid } from 'ulid';
 
 import { assertFixtureConnection } from '../../scripts/e2e/environmentCredentials';
 import { anonymousStorageState, signInFixtureActor } from './authState';
+import { linkFixtureDiscord } from './discordIdentity';
 import { fixtureActorSchema } from './fixtureSchema';
 import { fixtureUserName } from './fixtureUserName';
 import { createOwnedRows } from './ownedRow';
 
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 
 import type { FixtureConnection } from '../../scripts/e2e/environmentCredentials';
@@ -26,6 +27,13 @@ const allDone = async <T>(tasks: Promise<T>[]): Promise<T[]> => {
   await Promise.allSettled(tasks);
   return Promise.all(tasks);
 };
+
+/** Discord の利用者の番号（数字だけ）。利用者ごとに重ならないようにする */
+const DISCORD_ID_DIGITS = 18;
+const fixtureDiscordId = () =>
+  Array.from({ length: DISCORD_ID_DIGITS }, (_, index) =>
+    randomInt(index === 0 ? 1 : 0, 10),
+  ).join('');
 
 const prepareActorFactory = async (
   connection: FixtureConnection,
@@ -74,6 +82,7 @@ const prepareActorFactory = async (
         row: {
           user_id: appUserId,
           auth_user_id: authUserId,
+          discord_account_id: fixtureDiscordId(),
           user_name: fixtureUserName(appUserId),
           nickname: `E2E ${kind}`,
           role: kind === 'moderator' ? 'MODERATOR' : 'MEMBER',
@@ -209,13 +218,15 @@ export const createNotificationActors = async (
   };
 };
 
-/** 通知の画面とベルのisolatedのcaseで、通知の受け手と、通知を作った相手の2人を作る。 */
+/** 通知とDM設定のisolatedのcaseで、Discordを連携した通知の受け手と、通知を作った相手の2人を作る。 */
 export const createNotificationInboxActors = async (
   connection: FixtureConnection,
   journal: FixtureJournal,
 ) => {
   const { create } = await prepareActorFactory(connection, journal);
-  return create('applicant', 'keeper-only');
+  const actors = await create('applicant', 'keeper-only');
+  await linkFixtureDiscord(connection, actors.applicant.identity.authUserId);
+  return actors;
 };
 
 /** シナリオの登録のisolatedのcaseで、登録する1人を作る。 */

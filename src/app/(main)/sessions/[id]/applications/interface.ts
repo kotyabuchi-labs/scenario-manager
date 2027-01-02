@@ -14,12 +14,13 @@ type ApplicationWithUser = CamelCaseKeys<
     | 'approved_at'
   >
 > & {
+  /** 退会した人は null */
   user: CamelCaseKeys<
     Pick<
       Tables<'users'>,
       'user_id' | 'user_name' | 'nickname' | 'image' | 'bio'
     >
-  >;
+  > | null;
 };
 
 type ApplicationSessionSummary = CamelCaseKeys<

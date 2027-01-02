@@ -57,6 +57,8 @@ const packages = {
   '@supabase/ssr': /\/node_modules\/@supabase\/ssr\//u,
 };
 
+/** 外部の認証の画面へ移る auth-js の関数 */
+const OAUTH_STARTERS = ['signInWithOAuth', 'linkIdentity'];
 const REACT_STATE_HOOKS = ['useState', 'useOptimistic'];
 const NUQS_STATE_HOOKS = ['useQueryState', 'useQueryStates'];
 const EVENT_METHODS = ['preventDefault', 'stopPropagation'];
@@ -181,9 +183,19 @@ const DOM_METHOD_OWNERS = [
 const WORKERS_TYPES = /\/node_modules\/@cloudflare\/workers-types\//u;
 /** auth-js の型がある場所。 */
 export const AUTH_JS = /\/node_modules\/@supabase\/auth-js\//u;
-// 標準 lib の Storage の読み書きは、本人のブラウザーの中だけの状態。clear・key は使っていないので含めない。
-const STORAGE_METHODS = ['setItem', 'getItem', 'removeItem'];
+// 標準 lib の Storage の読み書きは、本人のブラウザーの中だけの状態。clear は使っていないので含めない。
+const STORAGE_METHODS = ['setItem', 'getItem', 'removeItem', 'key'];
 const STORAGE_RECEIVERS = ['sessionStorage', 'localStorage'];
+/** ブラウザのプッシュ通知の登録。標準 lib の interface ごとの、受け手をたどってよいメソッド。 */
+const PUSH_METHODS: Readonly<Record<string, string>> = {
+  getRegistration: 'ServiceWorkerContainer',
+  register: 'ServiceWorkerContainer',
+  getSubscription: 'PushManager',
+  subscribe: 'PushManager',
+  toJSON: 'PushSubscription',
+  unsubscribe: 'PushSubscription',
+};
+const PUSH_PROPERTIES = ['serviceWorker', 'ready', 'pushManager'];
 const NEXT_LINK_TYPES =
   /\/node_modules\/next\/dist\/client\/(?:app-dir\/)?link\.d\.ts$/u;
 
@@ -541,6 +553,13 @@ export const createTrustedCalls = (
         NUQS_STATE_HOOKS.some((name) =>
           callsPackageExport(initialized, 'nuqs', name),
         ))
+    );
+  };
+  const isUseStateSetter = (value: ts.Expression) => {
+    const initialized = tupleSetter(value);
+    return (
+      !isNil(initialized) &&
+      callsPackageExport(initialized, 'react', 'useState')
     );
   };
   const isDefaultLibrary = (node: ts.Node) =>
@@ -931,7 +950,7 @@ export const createTrustedCalls = (
   ) =>
     ts.isPropertyAccessExpression(value) &&
     isPackageClassMember(value.name, classNames, NEXT_PACKAGE);
-  /** 別の Worker が公開するクラスか。呼び出した先は、その Worker の入口として別に確かめる。 */
+  /** Worker が入口として公開するクラスか。呼び出した先は、その Worker の入口として別に確かめる。 */
   const isServiceClass = (node: ts.Declaration) =>
     ts.isClassDeclaration(node) &&
     (node.heritageClauses ?? []).some(({ token, types }) => {
@@ -964,6 +983,31 @@ export const createTrustedCalls = (
       )
     );
   };
+  const isR2Method = (name: ts.MemberName) =>
+    R2_METHODS.includes(name.text) &&
+    isPackageClassMember(name, ['R2Bucket'], WORKERS_TYPES);
+  /** `cloudflare:workers` の `exports`（自身の入口）か `env`（結んだもの）から直接取り出したものか。 */
+  const isOwnWorkerMember = (
+    input: ts.Expression,
+    exportName: 'exports' | 'env',
+  ) => {
+    const value = unwrapExpression(input);
+    if (!ts.isPropertyAccessExpression(value)) return false;
+    const source = unwrapExpression(value.expression);
+    const origins = ts.isIdentifier(source) ? declarations(source) : [];
+    return (
+      origins.length > 0 &&
+      origins.every(
+        (node) =>
+          ts.isVariableDeclaration(node) &&
+          ts.isIdentifier(node.name) &&
+          node.name.text === exportName &&
+          WORKERS_TYPES.test(
+            node.getSourceFile().fileName.replaceAll('\\', '/'),
+          ),
+      )
+    );
+  };
   const isExternalIo = (call: ts.CallExpression, value: ts.Expression) => {
     if (!ts.isPropertyAccessExpression(value) || !isDirectCall(call))
       return false;
@@ -973,10 +1017,15 @@ export const createTrustedCalls = (
         isNextClassMember(value, ['RequestCookies', 'ResponseCookies']))
     )
       return call.arguments.every(isNonFunctionArgument);
+    if (
+      isServiceMethod(value.name) &&
+      isOwnWorkerMember(value.expression, 'exports')
+    )
+      return call.arguments.every(isNonFunctionArgument);
+    if (isR2Method(value.name) && isOwnWorkerMember(value.expression, 'env'))
+      return call.arguments.every(isNonFunctionArgument);
     return (
-      ((R2_METHODS.includes(value.name.text) &&
-        isPackageClassMember(value.name, ['R2Bucket'], WORKERS_TYPES)) ||
-        isServiceMethod(value.name)) &&
+      (isR2Method(value.name) || isServiceMethod(value.name)) &&
       call.arguments.every(isNonFunctionArgument) &&
       cloudflareBindings.isBinding(value.expression)
     );
@@ -1028,6 +1077,122 @@ export const createTrustedCalls = (
     isDirectCall(call) &&
     call.arguments.every(isNonFunctionArgument) &&
     isLibraryInterfaceCall(call, value.name, ['Storage']);
+  /** navigator からたどった、プッシュ通知の登録に使うブラウザの値か。 */
+  const isBrowserPushValue = (input: ts.Expression): boolean => {
+    if (isReassigned(input)) return false;
+    const value = followAliases(input);
+    if (isNil(value)) return false;
+    if (ts.isCallExpression(value))
+      return isPushMethodCall(value, unwrapExpression(value.expression));
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      value.questionDotToken ||
+      !PUSH_PROPERTIES.includes(value.name.text)
+    )
+      return false;
+    const origins = declarations(value.name);
+    if (
+      origins.length === 0 ||
+      !origins.every(
+        (node) =>
+          isDefaultLibrary(node) &&
+          ts.isPropertySignature(node) &&
+          // 標準 lib が readonly にしているので、別の値に差し替えられない
+          (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Readonly) !== 0,
+      )
+    )
+      return false;
+    if (value.name.text !== 'serviceWorker')
+      return isBrowserPushValue(value.expression);
+    const root = unwrapExpression(value.expression);
+    const roots = declarations(root);
+    return (
+      ts.isIdentifier(root) &&
+      root.text === 'navigator' &&
+      roots.length > 0 &&
+      roots.every(isDefaultLibrary)
+    );
+  };
+  const isPushMethodCall = (
+    call: ts.CallExpression,
+    value: ts.Expression,
+  ): boolean => {
+    if (!ts.isPropertyAccessExpression(value) || value.questionDotToken)
+      return false;
+    const owner = Object.hasOwn(PUSH_METHODS, value.name.text)
+      ? PUSH_METHODS[value.name.text]
+      : undefined;
+    return (
+      !isNil(owner) &&
+      isDirectCall(call) &&
+      call.arguments.every(isNonFunctionArgument) &&
+      isLibraryInterfaceCall(call, value.name, [owner]) &&
+      isBrowserPushValue(value.expression)
+    );
+  };
+  /** Service Worker などの知らせに、`event.ports[0]?.postMessage('…')` で返事をする呼び出しか。 */
+  const isMessagePortReply = (
+    call: ts.CallExpression,
+    value: ts.Expression,
+  ) => {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      value.name.text !== 'postMessage'
+    )
+      return false;
+    const port = unwrapExpression(value.expression);
+    if (!ts.isElementAccessExpression(port)) return false;
+    const ports = unwrapExpression(port.expression);
+    if (!ts.isPropertyAccessExpression(ports)) return false;
+    const origins = declarations(ports.name);
+    const methods = declarations(value.name);
+    // Workers の型を読み込む画面では、同じ名前の MessagePort が標準 lib に併合される
+    const isPortMethod = (node: ts.Declaration) =>
+      isInterfaceMethod(node, ['MessagePort']) &&
+      (isDefaultLibrary(node) ||
+        WORKERS_TYPES.test(
+          node.getSourceFile().fileName.replaceAll('\\', '/'),
+        ));
+    return (
+      ts.isNumericLiteral(port.argumentExpression) &&
+      origins.length > 0 &&
+      origins.every(
+        (node) =>
+          isDefaultLibrary(node) &&
+          ts.isPropertySignature(node) &&
+          ts.isInterfaceDeclaration(node.parent) &&
+          node.parent.name.text === 'MessageEvent' &&
+          node.name.getText() === 'ports',
+      ) &&
+      call.arguments.every(isNonFunctionArgument) &&
+      methods.length > 0 &&
+      methods.every(isPortMethod)
+    );
+  };
+  /** `Notification.requestPermission()`。関数を渡す古い形は許さない。 */
+  const isNotificationPermissionRequest = (
+    call: ts.CallExpression,
+    value: ts.Expression,
+  ) => {
+    if (
+      !ts.isPropertyAccessExpression(value) ||
+      value.questionDotToken ||
+      value.name.text !== 'requestPermission' ||
+      !isDirectCall(call) ||
+      call.arguments.length > 0
+    )
+      return false;
+    const receiver = unwrapExpression(value.expression);
+    const isLibraryDeclared = (node: ts.Node) =>
+      declarations(node).length > 0 &&
+      declarations(node).every(isDefaultLibrary);
+    return (
+      ts.isIdentifier(receiver) &&
+      receiver.text === 'Notification' &&
+      isLibraryDeclared(receiver) &&
+      isLibraryDeclared(value.name)
+    );
+  };
   /** `@supabase/ssr` の createBrowserClient の直接の呼び出し。 */
   const isBrowserClientCall = (node: ts.Expression) => {
     const call = unwrapExpression(node);
@@ -1043,7 +1208,7 @@ export const createTrustedCalls = (
     );
   };
   /**
-   * `X.auth.signInWithOAuth(…)` で、X が const で受けた値で、
+   * `X.auth.signInWithOAuth(…)`・`X.auth.linkIdentity(…)` で、X が const で受けた値で、
    * return がすべて createBrowserClient の自作の関数から作った client のときだけ、外部の認証への遷移とみなす。
    */
   const isOAuthSignIn = (call: ts.CallExpression) => {
@@ -1051,7 +1216,7 @@ export const createTrustedCalls = (
     if (
       !ts.isPropertyAccessExpression(value) ||
       value.questionDotToken ||
-      value.name.text !== 'signInWithOAuth' ||
+      !OAUTH_STARTERS.includes(value.name.text) ||
       !isDirectCall(call) ||
       !call.arguments.every(isNonFunctionArgument) ||
       !isPackageClassMember(value.name, ['GoTrueClient'], AUTH_JS)
@@ -1080,7 +1245,7 @@ export const createTrustedCalls = (
     const returns = returnExpressions(factory);
     return returns.length > 0 && returns.every(isBrowserClientCall);
   };
-  /** `window.open(data.url, …)` で、data が const の分割代入で受けた OAuth の開始の結果のときだけ許す。 */
+  /** `window.open(data.url, …)` で、data が const の分割代入で受けた OAuth の開始の結果のときと、空の行き先のときだけ許す。 */
   const isOAuthPopup = (call: ts.CallExpression, value: ts.Expression) => {
     if (
       !ts.isPropertyAccessExpression(value) ||
@@ -1095,6 +1260,8 @@ export const createTrustedCalls = (
       return false;
     const argument = call.arguments[0];
     const url = isNil(argument) ? undefined : unwrapExpression(argument);
+    // 行き先が決まる前に、止められないよう先に開くウィンドウ
+    if (!isNil(url) && ts.isStringLiteral(url) && url.text === '') return true;
     if (
       isNil(url) ||
       !ts.isPropertyAccessExpression(url) ||
@@ -1424,6 +1591,12 @@ export const createTrustedCalls = (
       return 'external-navigation';
     if (isStorageCall(call, value)) return 'local-state';
     if (isAuthUnsubscribe(call, value)) return 'external-io';
+    if (
+      isPushMethodCall(call, value) ||
+      isMessagePortReply(call, value) ||
+      isNotificationPermissionRequest(call, value)
+    )
+      return 'external-io';
     if (isExternalIo(call, unwrapExpression(call.expression)))
       return 'external-io';
     if (isEventCall(call, value)) return 'event';
@@ -1730,6 +1903,7 @@ export const createTrustedCalls = (
     isRhfRegisterCall,
     isReactMemo,
     isTrustedPropCallback,
+    isUseStateSetter,
     rawDeclaration,
     sole,
     staticName,

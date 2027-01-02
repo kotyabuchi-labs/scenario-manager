@@ -20,6 +20,8 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
   browseCompactBackLink,
+  browseCompactNotice,
+  browseCompactRows,
 } from '@/components/blocks/BrowsePanel';
 import { FilterDialogTrigger } from '@/components/blocks/FilterDialog';
 import { Badge } from '@/components/elements/badge';
@@ -162,7 +164,7 @@ export const RecruitmentCompactList = ({
           <RecruitmentListSkeleton compact />
         ) : sessions.length > 0 || isLoading ? (
           <ul
-            className={styles.compactList_rows}
+            className={browseCompactRows}
             aria-busy={isLoading && !isLoadingMore}
           >
             {sessions.map((session) => {
@@ -188,20 +190,18 @@ export const RecruitmentCompactList = ({
           />
         ) : null}
         {onRetry ? (
-          <div role="alert" className={styles.compactList_notice}>
+          <div role="alert" className={browseCompactNotice}>
             <p>募集の一覧を取得できませんでした</p>
             <RetryButton onClick={onRetry} loading={isRetrying} />
           </div>
         ) : null}
         {isInvalidSearch ? (
-          <p role="alert" className={styles.compactList_notice}>
+          <p role="alert" className={browseCompactNotice}>
             {INVALID_SEARCH_MESSAGE}
           </p>
         ) : null}
         {!isLoading && !onRetry && !isInvalidSearch && sessions.length === 0 ? (
-          <p className={styles.compactList_notice}>
-            条件に合う募集はありません
-          </p>
+          <p className={browseCompactNotice}>条件に合う募集はありません</p>
         ) : null}
       </BrowsePanel>
     </Dialog.Root>

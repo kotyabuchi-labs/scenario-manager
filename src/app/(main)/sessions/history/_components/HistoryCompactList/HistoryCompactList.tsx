@@ -12,13 +12,15 @@ import { buildSessionListHref } from '../../../routeState';
 import { HistorySidePanel } from '../HistorySidePanel';
 import { formatHistoryFilterSummary } from './filterSummary';
 import { HistoryCompactRow } from './HistoryCompactRow';
-import { HistoryCompactRowSkeleton } from './HistoryCompactRowSkeleton';
 import * as styles from './styles';
 
 import {
+  BrowseCompactRowSkeleton,
   BrowsePanel,
   BrowsePanelHeader,
   browseCompactBackLink,
+  browseCompactNotice,
+  browseCompactRows,
 } from '@/components/blocks/BrowsePanel';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { getParticipantRoleLabel } from '@/components/blocks/ParticipantRoleBadge/labels';
@@ -180,10 +182,10 @@ export const HistoryCompactList = ({
       >
         {isPending && !isRetrying ? (
           <SkeletonStatus label="履歴を読み込み中">
-            <ul className={styles.compactList_rows}>
-              <HistoryCompactRowSkeleton />
-              <HistoryCompactRowSkeleton />
-              <HistoryCompactRowSkeleton />
+            <ul className={browseCompactRows}>
+              <BrowseCompactRowSkeleton />
+              <BrowseCompactRowSkeleton />
+              <BrowseCompactRowSkeleton />
             </ul>
           </SkeletonStatus>
         ) : null}
@@ -199,7 +201,7 @@ export const HistoryCompactList = ({
             >
               {heading}
             </h3>
-            <ul className={styles.compactList_rows}>
+            <ul className={browseCompactRows}>
               {items.map(({ session, date }) => {
                 const {
                   gameSessionId,
@@ -236,13 +238,13 @@ export const HistoryCompactList = ({
           />
         ) : null}
         {hasError ? (
-          <div role="alert" className={styles.compactList_notice}>
+          <div role="alert" className={browseCompactNotice}>
             <p>参加履歴の一覧を取得できませんでした</p>
             <RetryButton onClick={handleRetry} loading={isRetrying} />
           </div>
         ) : null}
         {!isPending && !isFetching && !hasError && months.length === 0 ? (
-          <p className={styles.compactList_notice}>
+          <p className={browseCompactNotice}>
             条件に合うセッションはありません
           </p>
         ) : null}

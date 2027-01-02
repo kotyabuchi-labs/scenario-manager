@@ -10,6 +10,7 @@ import * as styles from './styles';
 import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
 import { formatCompactDateJst } from '@/lib/formatters';
+import { userNickname } from '@/lib/withdrawnUser';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { Route } from 'next';
@@ -61,7 +62,7 @@ export const FeedbackCard = <T extends string>({
           <p className={styles.card_description}>{feedback.description}</p>
         ) : null}
         <div className={styles.card_metadata}>
-          <span>{feedback.user.nickname}</span>
+          <span>{userNickname(feedback.user)}</span>
           <time dateTime={feedback.createdAt}>
             {formatCompactDateJst(feedback.createdAt)}
           </time>

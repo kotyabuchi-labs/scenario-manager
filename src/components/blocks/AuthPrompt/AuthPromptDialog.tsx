@@ -1,29 +1,46 @@
 'use client';
 
-import { useId, useRef } from 'react';
-import { SignIn } from '@phosphor-icons/react/ssr';
+import { useId, useRef, useSyncExternalStore } from 'react';
+
+import { LastUsedMark } from './LastUsedMark';
+import * as styles from './styles';
 
 import { PolicyNote } from '@/components/blocks/PolicyNote';
 import { Button } from '@/components/elements/button/button';
-import { Modal, ModalDismissButton } from '@/components/elements/modal';
+import { LoginProviderIcon } from '@/components/elements/LoginProviderIcon';
+import { Modal } from '@/components/elements/modal';
+import {
+  getLastLoginProvider,
+  subscribeLastLoginProvider,
+} from '@/lib/lastLoginProvider';
 
+import type { LoginProvider } from '@/lib/loginProvider';
 import type { AuthPromptRequest } from './authPromptContext';
 
 type AuthPromptDialogProps = {
   open: boolean;
   request: AuthPromptRequest | null;
   onClose: () => void;
-  onContinue: () => void;
+  onSelect: (provider: LoginProvider) => void;
 };
 
+/** ログインの方法を選んで、認証を始める。 */
 export const AuthPromptDialog = ({
   open,
   request,
   onClose,
-  onContinue,
+  onSelect,
 }: AuthPromptDialogProps) => {
-  const continueRef = useRef<HTMLButtonElement>(null);
+  const firstChoiceRef = useRef<HTMLButtonElement>(null);
   const policyNoteId = useId();
+  const lastUsedId = useId();
+  const lastUsed = useSyncExternalStore(
+    subscribeLastLoginProvider,
+    getLastLoginProvider,
+    () => null,
+  );
+  const describedBy = (provider: LoginProvider) =>
+    provider === lastUsed ? `${policyNoteId} ${lastUsedId}` : policyNoteId;
 
   return (
     <Modal
@@ -36,25 +53,39 @@ export const AuthPromptDialog = ({
       mobileSheet
       closeOnInteractOutside
       description={request?.message}
-      initialFocus={() => continueRef.current}
+      initialFocus={() => firstChoiceRef.current}
       finalFocus={() => request?.finalFocusRef?.current ?? null}
-      footer={
-        <>
-          <ModalDismissButton onClick={onClose}>あとで</ModalDismissButton>
-          <Button
-            ref={continueRef}
-            type="button"
-            aria-describedby={policyNoteId}
-            status="primary"
-            onClick={onContinue}
-            prefix={<SignIn size={16} aria-hidden />}
-          >
-            Discordで続ける
-          </Button>
-        </>
-      }
     >
       <PolicyNote id={policyNoteId} />
+      <div className={styles.loginChoices}>
+        <Button
+          ref={firstChoiceRef}
+          type="button"
+          size="lg"
+          variant="subtle"
+          status="secondary"
+          aria-describedby={describedBy('discord')}
+          className={styles.loginChoices_button}
+          onClick={() => onSelect('discord')}
+        >
+          <LoginProviderIcon provider="discord" />
+          Discordで続ける
+          {lastUsed === 'discord' ? <LastUsedMark id={lastUsedId} /> : null}
+        </Button>
+        <Button
+          type="button"
+          size="lg"
+          variant="subtle"
+          status="secondary"
+          aria-describedby={describedBy('google')}
+          className={styles.loginChoices_button}
+          onClick={() => onSelect('google')}
+        >
+          <LoginProviderIcon provider="google" />
+          Googleで続ける
+          {lastUsed === 'google' ? <LastUsedMark id={lastUsedId} /> : null}
+        </Button>
+      </div>
     </Modal>
   );
 };

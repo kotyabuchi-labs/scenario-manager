@@ -108,6 +108,8 @@ const withActors = <Actors extends ActorMap>(
     ) => {
       if (isNil(baseURL)) throw new Error('専用baseURLがありません。');
       const contexts: BrowserContext[] = [];
+      // 同じ利用者の別のブラウザを開いても、使った actor の記録は1人1件にする（照合は人で数える）
+      const recorded = new Set<keyof Actors>();
       try {
         await use(async (kind: keyof Actors) => {
           const actor: ActorMap[string] | undefined = actors[kind];
@@ -124,10 +126,13 @@ const withActors = <Actors extends ActorMap>(
             storageState: actor.storageState(baseURL),
           });
           contexts.push(context);
-          await testInfo.attach('fixture-used-actor', {
-            body: Buffer.from(JSON.stringify(actor.identity)),
-            contentType: 'application/json',
-          });
+          if (!recorded.has(kind)) {
+            recorded.add(kind);
+            await testInfo.attach('fixture-used-actor', {
+              body: Buffer.from(JSON.stringify(actor.identity)),
+              contentType: 'application/json',
+            });
+          }
           return context;
         });
       } finally {

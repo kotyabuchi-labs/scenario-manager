@@ -95,7 +95,7 @@ TRPGプレイヤーが**快適にセッションを計画・実行**し、**思�
 | DBクライアント | Supabase JS Client | REST API/RPC |
 | Styling | PandaCSS | @/styled-system/* |
 | UI | Ark UI | + カスタムコンポーネント |
-| 認証 | Discord OAuth | 将来的にGoogle追加検討 |
+| 認証 | Discord OAuth | Googleの追加は requirements-auth-providers.md |
 | ID生成 | ULID | 26文字 |
 | Lint/Format | Biome | シングルクォート、2スペース |
 | Testing | Vitest + Storybook + agent-browser | - |
@@ -536,7 +536,7 @@ US-712: ユーザーとして、検索条件をURLで共有できる
 | スケジュール | /schedules | 仮ページ（中身は未実装、Issue #19） |
 | ユーザー詳細 | /users/@{ユーザーID} | プロフィール・履歴（[requirements-users.md](requirements-users.md)。一覧の /users は作らない） |
 | プロフィール設定 | /profile | 自分のプロフィールの編集（[requirements-profile.md](requirements-profile.md)） |
-| アプリ設定 | /settings | 配色・Discord DM通知・チャンネル構成の入口・アカウント（[requirements-settings.md](requirements-settings.md)） |
+| アプリ設定 | /settings | 配色・Discord連携（DM通知・チャンネル構成の入口）・アカウント（[requirements-settings.md](requirements-settings.md)） |
 | フィードバック一覧 | /feedback | 要望・不具合の一覧・投稿 |
 | フィードバック詳細 | /feedback/[id] | 詳細・投票・コメント |
 | サービスについて | /about | 概要と権利表記 |
@@ -653,7 +653,7 @@ US-712: ユーザーとして、検索条件をURLで共有できる
 
 | 項目 | 優先度 | 備考 |
 |------|--------|------|
-| Google OAuth追加 | 中 | Discord以外の選択肢 |
+| Google OAuth追加 | 中 | requirements-auth-providers.md |
 | タグ提案機能 | 低 | ユーザー提案 → 承認フロー |
 | 通知機能 | 中 | セッション招待、日程確定通知 |
 | PWA対応 | 低 | オフライン対応 |

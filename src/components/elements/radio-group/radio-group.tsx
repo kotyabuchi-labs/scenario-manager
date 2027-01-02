@@ -33,6 +33,8 @@ type RadioGroupItem = {
   count?: { value: number; unit: string };
   /** 名前の前に置く装飾（list・segment で使う）。 */
   leadingVisual?: ReactNode;
+  /** 名前の前に置く頭文字（縦並びの option で使う）。画像の無いサーバーなどの目印 */
+  initial?: string;
 };
 
 type RadioGroupVariant = 'chip' | 'list' | 'card' | 'segment' | 'option';
@@ -40,8 +42,8 @@ type RadioGroupVariant = 'chip' | 'list' | 'card' | 'segment' | 'option';
 type RadioGroupProps = {
   /** 選択肢リスト */
   items: readonly RadioGroupItem[];
-  /** 選択中の値 */
-  value?: string;
+  /** 選択中の値。null なら、まだ選んでいない */
+  value?: string | null;
   /** 値変更時のコールバック */
   onValueChange?: (details: RadioGroupValueChangeDetails) => void;
   /** 無効状態 */
@@ -126,13 +128,18 @@ export const RadioGroup = ({
             disabled={item.disabled}
             onClickCapture={item.onClickCapture}
             // list は行のホバーで名前に下線を出す（group）
-            className={`${styles.radioGroup_item({ variant, orientation, size })}${isList ? ' group' : ''}`}
+            className={`${styles.radioGroup_item({ variant, orientation, size, hasInitial: !isNil(item.initial) })}${isList ? ' group' : ''}`}
           >
             <ArkRadioGroup.ItemControl
               className={styles.radioGroup_itemControl({ variant })}
             />
             {!isPlain && !isNil(item.leadingVisual) && (
               <span aria-hidden="true">{item.leadingVisual}</span>
+            )}
+            {!isNil(item.initial) && (
+              <span aria-hidden="true" className={styles.radioGroup_initial}>
+                {item.initial}
+              </span>
             )}
             <ArkRadioGroup.ItemText
               className={styles.radioGroup_itemText({ variant })}

@@ -2,23 +2,24 @@
 
 import { isNil } from 'ramda';
 
+import { sessionRecapSchema } from '../history/[id]/schema';
 import {
   addParticipant,
   applyToSession,
   cancelApplication,
   cancelSession,
   isSessionManager,
-  PARTICIPANT_ERROR_MESSAGES,
   removeParticipant,
   withdrawFromSession,
 } from '../participantAdapter';
+import { requireSessionManager } from '../requireSessionManager';
 import { isParticipationInState, isSessionInState } from '../resentState';
 import { PHASE_DENIED_MESSAGE } from '../sessionPhase';
 import {
   completeSession,
   deleteSessionLink,
   getSessionPhase,
-  isCompletedWithNote,
+  isCompletedWithRecap,
   isRescheduledWith,
   requestCharacterSheets,
   rescheduleSession,
@@ -30,16 +31,22 @@ import {
   updateSessionPhase,
   upsertSessionLink,
 } from './adapter';
-import { requestChannelDeletion } from './channelDeletionAdapter';
 import {
-  getSessionChannelTemplate,
-  updateSessionChannelTemplate,
-} from './channelTemplateAdapter';
+  createChannels,
+  getChannelGuilds,
+  getChannelProgress,
+  getMissingMembers,
+} from './channelCreationAdapter';
+import { requestChannelDeletion } from './channelDeletionAdapter';
+import { updateSessionChannelTemplate } from './channelTemplateAdapter';
 import {
   ADD_PARTICIPANT_FAILED_MESSAGE,
   APPLICATION_FAILED_MESSAGE,
   BASIC_INFO_FAILED_MESSAGE,
+  BOT_PERMISSIONS_FAILED_MESSAGE,
+  CHANNEL_GUILDS_FAILED_MESSAGE,
   CHANNEL_TEMPLATE_FAILED_MESSAGE,
+  CHANNELS_NOT_CREATED_MESSAGE,
   CHANNELS_NOT_DELETED_MESSAGE,
   CHARACTER_SHEET_FAILED_MESSAGE,
   INVALID_SESSION_ID_MESSAGE,
@@ -54,7 +61,6 @@ import {
   cancelApplicationSchema,
   cancelSessionSchema,
   characterSheetSchema,
-  completeSessionSchema,
   participationRequestSchema,
   playerSlotsSchema,
   removeParticipantSchema,
@@ -75,7 +81,7 @@ import {
 } from '@/lib/actionFailure';
 import { channelTemplateIdSchema } from '@/lib/channelTemplates/presets';
 import { getCurrentUserId } from '@/lib/currentUser';
-import { startChannelDeletion } from '@/lib/discordBot';
+import { checkBotPermissions, startChannelDeletion } from '@/lib/discordBot';
 import { getAppLogger } from '@/lib/logger';
 import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
 import { createDbClient } from '@/lib/supabase/server';
@@ -83,12 +89,19 @@ import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
+import type { BotPermissionCheck } from '@/workers/discord-bot/channels/types';
+import type { SessionRecapValues } from '../history/[id]/schema';
+import type {
+  ChannelCreationFailure,
+  ChannelGuilds,
+  ChannelProgress,
+  MissingMemberNames,
+} from '../interface';
 import type {
   AddParticipantValues,
   CancelApplicationValues,
   CancelSessionValues,
   CharacterSheetRequestStatus,
-  CompleteSessionValues,
   ParticipationRequestValues,
   PlayerSlotsValues,
   RemoveParticipantValues,
@@ -137,14 +150,8 @@ export const updateBasicInfoAction = async (
   isResend = false,
 ): Promise<Result<void, SaveFailure>> => {
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const parsed = sessionBasicInfoSchema.safeParse(data);
     if (!parsed.success) {
@@ -157,7 +164,7 @@ export const updateBasicInfoAction = async (
     const dbClient = await createDbClient();
     const { data: currentSession, error: fetchError } = await dbClient
       .from('game_sessions')
-      .select('scenario_id')
+      .select('scenario_id, session_phase')
       .eq('game_session_id', sessionId)
       .maybeSingle();
 
@@ -173,15 +180,8 @@ export const updateBasicInfoAction = async (
     const scenarioChanged =
       currentSession.scenario_id !== parsed.data.scenarioId;
     if (scenarioChanged) {
-      const phaseResult = await getSessionPhase(sessionId);
-      if (!phaseResult.success) {
-        return err(
-          toActionFailure(phaseResult.error, BASIC_INFO_FAILED_MESSAGE),
-        );
-      }
-
       const allowedPhases: readonly string[] = ['RECRUITING', 'PREPARATION'];
-      if (!allowedPhases.includes(phaseResult.data)) {
+      if (!allowedPhases.includes(currentSession.session_phase)) {
         return err({ message: 'このフェーズではシナリオを変更できません' });
       }
     }
@@ -218,15 +218,8 @@ export const updateMemoAction = async (
   memo: string,
 ): Promise<Result<void, SaveFailure>> => {
   try {
-    // 認可チェック
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     // Zodバリデーション
     const parsed = sessionMemoSchema.safeParse({ memo });
@@ -261,15 +254,8 @@ export const upsertLinkAction = async (
 ): Promise<Result<void, SaveFailure>> => {
   const failureMessage = 'リンクを保存できませんでした';
   try {
-    // 認可チェック
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     // Zodバリデーション
     const parsed = sessionLinkSchema.safeParse(formData);
@@ -305,15 +291,8 @@ export const deleteLinkAction = async (
 ): Promise<Result<void, ActionFailure>> => {
   const failureMessage = 'リンクを削除できませんでした';
   try {
-    // 認可チェック（sessionIdで検証）
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     // リンク削除
     const result = await deleteSessionLink(sessionId, linkId);
@@ -559,13 +538,8 @@ export const addParticipantAction = async (
   }
 
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-
-    const hasPermission = await isSessionManager(sessionId, viewer.data);
-    if (!hasPermission) {
-      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const result = await addParticipant(
       sessionId,
@@ -620,13 +594,8 @@ export const removeParticipantAction = async (
   }
 
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-
-    const hasPermission = await isSessionManager(sessionId, viewer.data);
-    if (!hasPermission) {
-      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const result = await removeParticipant(
       sessionId,
@@ -761,17 +730,110 @@ export const requestChannelDeletionAction = async (
 };
 
 /**
- * チャンネルを削除している途中か。主催者でなくなっていたら false を返し、画面に取り直させる
+ * チャンネルの作成・削除が、いまどこまで進んでいるか。
+ * 主催者でなくなっていたら none を返し、画面に取り直させる
  */
-export const isDeletingChannelsAction = async (
+export const getChannelProgressAction = async (
   sessionId: string,
-): Promise<Result<boolean>> => {
+): Promise<Result<ChannelProgress>> => {
   if (!isValidUlid(sessionId)) {
     return err(new Error(INVALID_SESSION_ID_MESSAGE));
   }
-  const template = await getSessionChannelTemplate(sessionId);
-  if (!template.success) return err(template.error);
-  return ok(template.data?.created?.isDeleting ?? false);
+  return getChannelProgress(sessionId);
+};
+
+/**
+ * チャンネルの作成を頼める人（ログインしている主催者）の ID。
+ * Bot は主催者かを確かめずに答えるものがあるので、Bot を呼ぶ前に必ず通す
+ */
+const findChannelCreator = async (
+  sessionId: string,
+): Promise<Result<string, SaveFailure>> => {
+  if (!isValidUlid(sessionId)) {
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
+  }
+  return requireSessionManager(sessionId);
+};
+
+/**
+ * チャンネルの作成先の候補（主催者のみ）。本人が参加しているサーバーだけを返す
+ */
+export const listChannelGuildsAction = async (
+  sessionId: string,
+): Promise<Result<ChannelGuilds, SaveFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await getChannelGuilds(creator.data);
+    return result.success
+      ? ok(result.data)
+      : err(toActionFailure(result.error, CHANNEL_GUILDS_FAILED_MESSAGE));
+  } catch (e) {
+    logger.error`作成先のサーバーの取得エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: CHANNEL_GUILDS_FAILED_MESSAGE });
+  }
+};
+
+/**
+ * 選んだサーバーで、チャンネルの作成に必要な Bot の権限が足りているか（主催者のみ）。
+ * 本人がそのサーバーに作れるかは Bot が確かめ、作れなければサーバーの様子を返さない
+ */
+export const checkBotPermissionsAction = async (
+  sessionId: string,
+  guildId: string,
+): Promise<Result<BotPermissionCheck, SaveFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await checkBotPermissions(creator.data, guildId);
+    return result.success
+      ? ok(result.data)
+      : err({ message: BOT_PERMISSIONS_FAILED_MESSAGE });
+  } catch (e) {
+    logger.error`Bot の権限の確認エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: BOT_PERMISSIONS_FAILED_MESSAGE });
+  }
+};
+
+/**
+ * 選んだサーバーのチャンネルに、まだ入れない参加者と主催者の名前（主催者のみ）。
+ * 本人がそのサーバーに作れるかは Bot が確かめ、作れなければ誰が参加しているかを返さない
+ */
+export const findMissingMembersAction = async (
+  sessionId: string,
+  guildId: string,
+): Promise<Result<MissingMemberNames, SaveFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await getMissingMembers(creator.data, sessionId, guildId);
+    return result.success
+      ? ok(result.data)
+      : err(toActionFailure(result.error, CHANNELS_NOT_CREATED_MESSAGE));
+  } catch (e) {
+    logger.error`入れない人の確認エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: CHANNELS_NOT_CREATED_MESSAGE });
+  }
+};
+
+/**
+ * セッションに選ばれている構成で Discord のチャンネルを作り、作り終わるまで待つ（主催者のみ）。
+ * 本人がそのサーバーに作れるかは Bot が確かめる
+ */
+export const createSessionChannelsAction = async (
+  sessionId: string,
+  guildId: string,
+): Promise<Result<void, ChannelCreationFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await createChannels(creator.data, sessionId, guildId);
+    if (result.success) revalidateSession(sessionId);
+    return result;
+  } catch (e) {
+    logger.error`チャンネルの作成エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: CHANNELS_NOT_CREATED_MESSAGE });
+  }
 };
 
 /**
@@ -792,13 +854,8 @@ export const rescheduleSessionAction = async (
   }
 
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-
-    const hasPermission = await isSessionManager(sessionId, viewer.data);
-    if (!hasPermission) {
-      return err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const result = await rescheduleSession(sessionId, parsed.data);
     if (
@@ -873,14 +930,8 @@ export const cancelSessionAction = async (
 ): Promise<Result<void, SaveFailure>> => {
   const failureMessage = 'セッションを取り消せませんでした';
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const manager = await requireSessionManager(sessionId);
+    if (!manager.success) return err(manager.error);
 
     const parsed = cancelSessionSchema.safeParse(data);
     if (!parsed.success) {
@@ -889,7 +940,7 @@ export const cancelSessionAction = async (
       });
     }
 
-    const result = await cancelSession(sessionId, userId, parsed.data.reason);
+    const result = await cancelSession(sessionId, parsed.data.reason);
     if (
       !result.success &&
       !(
@@ -912,45 +963,40 @@ export const cancelSessionAction = async (
 };
 
 /**
- * セッションを完了する（楽観的ロック付き）
+ * 結果と振り返りとともに、セッションを完了する（楽観的ロック付き）
  */
 export const completeSessionAction = async (
   sessionId: string,
   expectedUpdatedAt: string,
-  data: CompleteSessionValues,
+  recap: SessionRecapValues,
   isResend = false,
 ): Promise<Result<void, SaveFailure>> => {
   const failureMessage = 'セッションを完了にできませんでした';
   try {
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
+    const [manager, phaseResult] = await Promise.all([
+      requireSessionManager(sessionId),
+      getSessionPhase(sessionId),
+    ]);
+    if (!manager.success) return err(manager.error);
 
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
-
-    const parsed = completeSessionSchema.safeParse(data);
+    const parsed = sessionRecapSchema.safeParse(recap);
     if (!parsed.success) {
       return err({
         message: parsed.error.issues[0]?.message ?? 'バリデーションエラー',
       });
     }
 
-    // 現在のフェーズを取得して遷移チェック
-    const phaseResult = await getSessionPhase(sessionId);
     if (!phaseResult.success) {
       return err(toActionFailure(phaseResult.error, failureMessage));
     }
 
     // セッション完了（adapter経由）
     const result = validatePhaseTransition(phaseResult.data, 'COMPLETED')
-      ? await completeSession(sessionId, expectedUpdatedAt, parsed.data.note)
+      ? await completeSession(sessionId, expectedUpdatedAt, parsed.data)
       : err(userFacingError(PHASE_DENIED_MESSAGE));
     if (
       !result.success &&
-      !(isResend && (await isCompletedWithNote(sessionId, parsed.data.note)))
+      !(isResend && (await isCompletedWithRecap(sessionId, parsed.data)))
     ) {
       logger.error`セッション完了処理エラー: ${result.error}`;
       return err(toActionFailure(result.error, failureMessage));
@@ -975,16 +1021,11 @@ export const updateSessionPhaseAction = async (
 ): Promise<Result<void, ActionFailure>> => {
   const failureMessage = 'セッションの状態を変更できませんでした';
   try {
-    // 認証チェック
-    const viewer = await getCurrentUserId();
-    if (!viewer.success) return err(viewer.error);
-    const userId = viewer.data;
-
-    // 認可チェック
-    const hasPermission = await isSessionManager(sessionId, userId);
-    if (!hasPermission) {
-      return err({ message: 'この操作を行う権限がありません' });
-    }
+    const [manager, phaseResult] = await Promise.all([
+      requireSessionManager(sessionId),
+      getSessionPhase(sessionId),
+    ]);
+    if (!manager.success) return err(manager.error);
 
     // フェーズ値のバリデーション
     const validPhases = [
@@ -998,8 +1039,6 @@ export const updateSessionPhaseAction = async (
       return err({ message: '無効なフェーズ値です' });
     }
 
-    // 現在のフェーズを取得して遷移チェック
-    const phaseResult = await getSessionPhase(sessionId);
     if (!phaseResult.success) {
       return err(toActionFailure(phaseResult.error, failureMessage));
     }

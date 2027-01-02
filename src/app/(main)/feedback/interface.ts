@@ -2,8 +2,8 @@ import type { FeedbackCommentRow, FeedbackRow, UserRow } from '@/db/helpers';
 import type { Enums, Tables } from '@/db/types';
 import type { CamelCaseKeys } from '@/lib/supabase/transform';
 
-// ユーザー情報（一覧・詳細で表示する最小限のフィールド）
-type FeedbackUser = Pick<UserRow, 'userId' | 'nickname' | 'image'>;
+/** 一覧・詳細で表示する最小限の利用者の情報。退会した人は null */
+type FeedbackUser = Pick<UserRow, 'userId' | 'nickname' | 'image'> | null;
 
 /** 運営だけが読む項目。DB も運営だけに返す。 */
 type FeedbackModerationInfo = Pick<

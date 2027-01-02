@@ -12,7 +12,11 @@ import { isNil } from 'ramda';
 import { fn } from 'storybook/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checkUserNameAvailability, registerUser } from './actions';
+import {
+  checkUserNameAvailability,
+  leaveSignup,
+  registerUser,
+} from './actions';
 import * as stories from './SignupModal.stories';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
@@ -20,12 +24,15 @@ import { err, ok } from '@/types/result';
 
 vi.mock('./actions', () => ({
   checkUserNameAvailability: vi.fn(),
+  leaveSignup: vi.fn(),
   registerUser: vi.fn(),
 }));
 
 const {
   Closed,
   Completion,
+  GoogleStep1,
+  GoogleStep2,
   Step1Default,
   Step1WithErrors,
   Step2Default,
@@ -828,6 +835,122 @@ describe('SignupModal', () => {
       await user.click(screen.getByRole('button', { name: '次へ' }));
       await screen.findByRole('heading', { name: QUESTION });
       await expectToStayOpen();
+    },
+  );
+
+  it(
+    'Google で初めてログインした人は、ユーザーIDと表示名が空の基本情報と追加情報の2手順で登録する',
+    {
+      meta: {
+        criteria: [
+          'auth.providers.signup-two-steps',
+          'auth.providers.signup-google-blank',
+        ],
+      },
+    },
+    async () => {
+      const user = userEvent.setup();
+      render(<GoogleStep1 />);
+
+      const steps = within(screen.getByRole('list', { name: '手順' }));
+      expect(
+        steps.getAllByRole('listitem').map((item) => item.textContent),
+      ).toEqual(['1基本情報', '2追加情報']);
+      const userName = screen.getByRole('textbox', { name: /^ユーザーID/ });
+      const nickname = screen.getByRole('textbox', { name: /^表示名/ });
+      expect(userName).toHaveValue('');
+      expect(nickname).toHaveValue('');
+      expect(screen.queryByRole('img', { name: 'アバター' })).toBeNull();
+
+      // 開いた直後のフォーカスが入力の途中に移ってこないよう、先に待つ
+      await waitFor(() => expect(userName).toHaveFocus());
+      await user.type(userName, 'akane');
+      await user.type(nickname, 'あかね');
+      await user.click(screen.getByRole('button', { name: '次へ' }));
+      await user.type(
+        await screen.findByRole('textbox', { name: /自己紹介/ }),
+        'はじめまして',
+      );
+      await user.click(screen.getByRole('button', { name: '登録する' }));
+
+      await screen.findByRole('button', { name: 'はじめる' });
+      expect(screen.queryByRole('heading', { name: QUESTION })).toBeNull();
+      expect(registerUser).toHaveBeenCalledExactlyOnceWith(
+        {
+          userName: 'akane',
+          nickname: 'あかね',
+          bio: 'はじめまして',
+          favoriteScenarios: '',
+          discordDmEnabled: false,
+        },
+        false,
+      );
+    },
+  );
+
+  it('Google の登録でも、前の手順の「次へ」を連続で押しただけでは登録しない', async () => {
+    const user = userEvent.setup();
+    render(<GoogleStep2 />);
+    const submit = screen.getByRole('button', { name: '登録する' });
+
+    fireEvent.click(submit, { detail: 2 });
+    expect(registerUser).not.toHaveBeenCalled();
+
+    await user.click(submit);
+    await screen.findByRole('button', { name: 'はじめる' });
+    expect(registerUser).toHaveBeenCalledOnce();
+  });
+
+  it(
+    '基本情報に、いま使っているログイン方法とアカウント名を表示する',
+    { meta: { criteria: ['auth.providers.signup-current-account'] } },
+    () => {
+      for (const [SignupStep1, mark, accountName] of [
+        [Step1Default, 'Discordでログイン中', 'taro_trpg'],
+        [GoogleStep1, 'Googleでログイン中', 'akane@example.com'],
+      ] as const) {
+        const { unmount } = render(<SignupStep1 />);
+        expect(screen.getByRole('img', { name: mark })).toBeVisible();
+        expect(screen.getByText(accountName)).toBeVisible();
+        unmount();
+      }
+    },
+  );
+
+  it(
+    '「別の方法でログイン」に失敗すると、失敗したことを知らせ、入力を残したまま押し直せる',
+    { meta: { criteria: ['auth.providers.restart-failed'] } },
+    async () => {
+      const user = userEvent.setup();
+      const onLeave = fn();
+      const message = 'ログイン方法を選び直せませんでした';
+      vi.mocked(leaveSignup)
+        .mockResolvedValueOnce(err({ message }))
+        .mockRejectedValueOnce(new Error('network error'))
+        .mockResolvedValueOnce(ok(undefined));
+      render(<GoogleStep1 onLeave={onLeave} />);
+      const nickname = screen.getByRole('textbox', { name: /^表示名/ });
+      await waitFor(() =>
+        expect(screen.getByLabelText(/ユーザーID/)).toHaveFocus(),
+      );
+      await user.type(nickname, 'あかね');
+
+      for (const label of ['失敗の返事', '返事が届かない']) {
+        await user.click(
+          await screen.findByRole('button', { name: '別の方法でログイン' }),
+        );
+        await waitFor(() =>
+          expect(screen.getByRole('alert'), label).toHaveTextContent(message),
+        );
+        expect(nickname, label).toHaveValue('あかね');
+        expect(onLeave, label).not.toHaveBeenCalled();
+      }
+
+      await user.click(
+        await screen.findByRole('button', { name: '別の方法でログイン' }),
+      );
+      await waitFor(() => expect(onLeave).toHaveBeenCalledOnce());
+      expect(screen.queryByRole('alert')).toBeNull();
     },
   );
 });

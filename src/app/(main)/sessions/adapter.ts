@@ -24,9 +24,17 @@ import {
   getUpcomingSessionSchedule,
 } from '@/lib/sessionSchedule';
 import { containsFilter, quoteFilterValue } from '@/lib/supabase/filterValue';
+import {
+  chunkIds,
+  QUERY_ID_CHUNK,
+  READ_PAGE_SIZE,
+  readAllRows,
+  readAllRowsByIds,
+} from '@/lib/supabase/readAllRows';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
-import { err, ok, type Result } from '@/types/result';
+import { userNickname, WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { QueryData } from '@supabase/supabase-js';
 import type { Database } from '@/db/types';
@@ -46,7 +54,6 @@ import type {
   PublicSession,
   PublicSortOption,
   RoleFilterValue,
-  ScenarioSystem,
   SearchResult,
   StatusFilterValue,
   UpcomingSession,
@@ -223,36 +230,44 @@ export const searchPublicSessions = async (
     const totalCount = count ?? 0;
 
     const sessionIds = (result ?? []).map((s) => s.game_session_id);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    const blocksResult = user
-      ? await getScheduleBlocks(supabase, sessionIds)
-      : ok(
-          new Map<string, Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[]>(),
-        );
+    // 未ログインの人は、日程の枠を読めない
+    const readBlocks = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      return user
+        ? getScheduleBlocks(supabase, sessionIds)
+        : ok(
+            new Map<
+              string,
+              Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[]
+            >(),
+          );
+    };
+    const [blocksResult, keepersResult, participantsResult] = await Promise.all(
+      [
+        readBlocks(),
+        // 作成後のGM参加も反映するため、確定済みの参加者から判定する。
+        supabase
+          .from('session_participants')
+          .select('session_id, user_id, user:users(nickname)')
+          .in('session_id', sessionIds)
+          .eq('participant_type', ParticipantTypes.KEEPER.value)
+          .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+          .order('user_id', { ascending: true }),
+        // カードの人数は定員に含まれる確定済みのGM・PLのみ数える。
+        supabase
+          .from('session_participants')
+          .select('session_id')
+          .in('session_id', sessionIds)
+          .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+          .in('participant_type', [
+            ParticipantTypes.KEEPER.value,
+            ParticipantTypes.PLAYER.value,
+          ]),
+      ],
+    );
     if (!blocksResult.success) return blocksResult;
-
-    const [keepersResult, participantsResult] = await Promise.all([
-      // 作成後のGM参加も反映するため、確定済みの参加者から判定する。
-      supabase
-        .from('session_participants')
-        .select('session_id, user_id, user:users(nickname)')
-        .in('session_id', sessionIds)
-        .eq('participant_type', ParticipantTypes.KEEPER.value)
-        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
-        .order('user_id', { ascending: true }),
-      // カードの人数は定員に含まれる確定済みのGM・PLのみ数える。
-      supabase
-        .from('session_participants')
-        .select('session_id')
-        .in('session_id', sessionIds)
-        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
-        .in('participant_type', [
-          ParticipantTypes.KEEPER.value,
-          ParticipantTypes.PLAYER.value,
-        ]),
-    ]);
     if (keepersResult.error) return err(new Error(keepersResult.error.message));
     if (participantsResult.error)
       return err(new Error(participantsResult.error.message));
@@ -291,7 +306,8 @@ export const searchPublicSessions = async (
         ),
         schedulePhase: session.schedule_phase ?? null,
         organizerName:
-          (isNil(keeper) ? session.creator : keeper.user)?.nickname ?? null,
+          (isNil(keeper) ? session.creator : keeper.user)?.nickname ??
+          WITHDRAWN_USER_NAME,
         isKeeperUndecided: isNil(keeper),
         participantCount:
           session.max_participant_count === 0
@@ -320,56 +336,48 @@ export const searchPublicSessions = async (
       ...(isNil(undated) ? {} : { undatedCount: undated.count ?? 0 }),
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
-
-/**
- * 参加予定セッションを取得
- */
-const SCOPE_PAGE_SIZE = 1000;
 
 /** 閲覧者の主催・参加関係を上限に依存せず収集する。 */
 const getSessionScope = async (
   supabase: Awaited<ReturnType<typeof createDbClient>>,
   userId: string,
 ) => {
-  const participants: Pick<
-    Database['public']['Tables']['session_participants']['Row'],
-    'session_id' | 'participant_type' | 'participant_status'
-  >[] = [];
-  const managedRoles = new Map<
-    string,
-    { isOrganizer: boolean; isKeeper: boolean }
-  >();
-  for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
-    const { data, error } = await supabase
-      .from('session_participants')
-      .select('session_id, participant_type, participant_status')
-      .eq('user_id', userId)
-      .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
-      .order('session_id', { ascending: true })
-      .range(offset, offset + SCOPE_PAGE_SIZE - 1);
-    if (error) return err(new Error(error.message));
-    participants.push(...data);
-    if (data.length < SCOPE_PAGE_SIZE) break;
-  }
-  for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
-    const { data, error } = await supabase
-      .from('game_sessions')
-      .select('game_session_id, created_by_id, keeper_id')
-      .contains('manager_ids', [userId])
-      .order('game_session_id', { ascending: true })
-      .range(offset, offset + SCOPE_PAGE_SIZE - 1);
-    if (error) return err(new Error(error.message));
-    for (const row of data) {
-      managedRoles.set(row.game_session_id, {
+  const [participations, managed] = await Promise.all([
+    readAllRows((from, to) =>
+      supabase
+        .from('session_participants')
+        .select('session_id, participant_type, participant_status')
+        .eq('user_id', userId)
+        .neq('participant_status', ParticipantStatuses.WITHDRAWN.value)
+        .order('session_id', { ascending: true })
+        .range(from, to),
+    ),
+    readAllRows((from, to) =>
+      supabase
+        .from('game_sessions')
+        .select('game_session_id, created_by_id, keeper_id')
+        .contains('manager_ids', [userId])
+        .order('game_session_id', { ascending: true })
+        .range(from, to),
+    ),
+  ]);
+  if (!participations.success)
+    return err(new Error(participations.error.message));
+  if (!managed.success) return err(new Error(managed.error.message));
+
+  const participants = participations.data;
+  const managedRoles = new Map(
+    managed.data.map((row) => [
+      row.game_session_id,
+      {
         isOrganizer: row.created_by_id === userId,
         isKeeper: row.keeper_id === userId,
-      });
-    }
-    if (data.length < SCOPE_PAGE_SIZE) break;
-  }
+      },
+    ]),
+  );
   const sessionIds = [
     ...new Set([
       ...managedRoles.keys(),
@@ -388,41 +396,29 @@ const getScheduleBlocks = async (
     string,
     Pick<GameScheduleTimeBlock, 'startAt' | 'endAt'>[]
   >();
-  for (const ids of chunkIds(sessionIds)) {
-    for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
-      const { data, error } = await supabase
-        .from('game_schedule_time_blocks')
-        .select('session_id, start_at, end_at')
-        .in('session_id', ids)
-        .order('start_at', { ascending: true })
-        .order('game_schedule_time_block_id', { ascending: true })
-        .range(offset, offset + SCOPE_PAGE_SIZE - 1);
-      if (error) return err(new Error(error.message));
-      for (const row of data) {
-        const blocks = bySession.get(row.session_id) ?? [];
-        blocks.push({ startAt: row.start_at, endAt: row.end_at });
-        bySession.set(row.session_id, blocks);
-      }
-      if (data.length < SCOPE_PAGE_SIZE) break;
-    }
+  const rows = await readAllRowsByIds(sessionIds, (ids, from, to) =>
+    supabase
+      .from('game_schedule_time_blocks')
+      .select('session_id, start_at, end_at')
+      .in('session_id', ids)
+      .order('start_at', { ascending: true })
+      .order('game_schedule_time_block_id', { ascending: true })
+      .range(from, to),
+  );
+  if (!rows.success) return err(new Error(rows.error.message));
+  for (const row of rows.data) {
+    const blocks = bySession.get(row.session_id) ?? [];
+    blocks.push({ startAt: row.start_at, endAt: row.end_at });
+    bySession.set(row.session_id, blocks);
   }
   return ok(bySession);
 };
-
-const QUERY_ID_CHUNK = 100;
 
 const upcomingSessionPhases = [
   SessionPhases.RECRUITING.value,
   SessionPhases.PREPARATION.value,
   SessionPhases.IN_PROGRESS.value,
 ];
-
-const chunkIds = (ids: string[]) => {
-  const chunks: string[][] = [];
-  for (let i = 0; i < ids.length; i += QUERY_ID_CHUNK)
-    chunks.push(ids.slice(i, i + QUERY_ID_CHUNK));
-  return chunks;
-};
 
 /** 主催または参加確定済みのセッションから、JST の今日以降の最初の確定日程を取得する。 */
 export const getNextUpcomingSession = async (
@@ -494,7 +490,7 @@ export const getNextUpcomingSession = async (
       today,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -559,10 +555,22 @@ const getScopedSessionPage = async (
   let totalCount = 0;
   let recruitingCount = 0;
   const needed = offset + limit;
+  // 求めるページまでの行を、1回に返る上限ごとに読む
+  const readRows = async (ids: string[]) => {
+    const chunkRows: Rows = [];
+    for (let start = 0; start < needed; start += READ_PAGE_SIZE) {
+      const end = Math.min(start + READ_PAGE_SIZE, needed) - 1;
+      const { data, error } = await makeQuery(ids).range(start, end);
+      if (error) return err(new Error(error.message));
+      chunkRows.push(...data);
+      if (data.length < end - start + 1) break;
+    }
+    return ok(chunkRows);
+  };
   for (const ids of chunkIds(sessionIds)) {
     const countQuery = makeCountQuery(ids);
-    // 日程未確定は募集中とそれ以外の件数をページとは独立して数える。
-    const [other, recruiting] = await Promise.all([
+    const [other, recruiting, chunkRows] = await Promise.all([
+      // 日程未確定は募集中とそれ以外の件数をページとは独立して数える。
       includeRecruitingCount
         ? countQuery.neq('session_phase', SessionPhases.RECRUITING.value)
         : countQuery,
@@ -572,19 +580,15 @@ const getScopedSessionPage = async (
             SessionPhases.RECRUITING.value,
           )
         : null,
+      readRows(ids),
     ]);
     const countError = other.error ?? recruiting?.error;
     if (countError) return err(new Error(countError.message));
+    if (!chunkRows.success) return chunkRows;
     const recruitingInChunk = recruiting?.count ?? 0;
     recruitingCount += recruitingInChunk;
     totalCount += (other.count ?? 0) + recruitingInChunk;
-    for (let start = 0; start < needed; start += SCOPE_PAGE_SIZE) {
-      const end = Math.min(start + SCOPE_PAGE_SIZE, needed) - 1;
-      const { data, error } = await makeQuery(ids).range(start, end);
-      if (error) return err(new Error(error.message));
-      rows.push(...data);
-      if (data.length < end - start + 1) break;
-    }
+    rows.push(...chunkRows.data);
   }
   const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   rows.sort((a, b) => {
@@ -698,7 +702,7 @@ export const getUpcomingSessions = async (
 
     return ok({ sessions, ...counts });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -734,50 +738,46 @@ const getHistoryEntries = async (
       membershipBySession.get(id)?.participant_status === confirmedStatus,
   );
 
-  const entries: HistoryEntry[] = [];
-  for (const ids of chunkIds(candidateIds)) {
-    for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
-      const { data, error } = await supabase
-        .from('game_sessions')
-        .select(`
-          game_session_id, session_phase, schedule_date, keeper_id,
-          scenario:scenarios(scenario_system_id, system:scenario_systems(name))
-        `)
-        .in('game_session_id', ids)
-        .in('session_phase', historyPhases)
-        .order('game_session_id', { ascending: true })
-        .range(offset, offset + SCOPE_PAGE_SIZE - 1);
-      if (!isNil(error)) return err(new Error(error.message));
+  const rows = await readAllRowsByIds(candidateIds, (ids, from, to) =>
+    supabase
+      .from('game_sessions')
+      .select(`
+        game_session_id, session_phase, schedule_date, keeper_id,
+        scenario:scenarios(scenario_system_id, system:scenario_systems(name))
+      `)
+      .in('game_session_id', ids)
+      .in('session_phase', historyPhases)
+      .order('game_session_id', { ascending: true })
+      .range(from, to),
+  );
+  if (!rows.success) return err(new Error(rows.error.message));
 
-      const rows = data ?? [];
-      for (const row of rows) {
-        const id = row.game_session_id;
-        const membership = membershipBySession.get(id);
-        const management = managedRoles.get(id);
-        const confirmedRole =
-          membership?.participant_status === confirmedStatus
-            ? membership.participant_type
-            : null;
-        entries.push({
-          id,
-          role:
-            row.keeper_id === userId
-              ? ParticipantTypes.KEEPER.value
-              : (confirmedRole ?? 'host'),
-          phase: row.session_phase,
-          systemId: row.scenario?.scenario_system_id ?? null,
-          systemName: row.scenario?.system?.name ?? null,
-          scheduleDate: row.schedule_date,
-          keeperId: row.keeper_id,
-          isHost: managedRoles.has(id),
-          isOrganizer: management?.isOrganizer ?? false,
-          myParticipantStatus: membership?.participant_status ?? null,
-        });
-      }
-      if (rows.length < SCOPE_PAGE_SIZE) break;
-    }
-  }
-  return ok(entries);
+  return ok(
+    rows.data.map((row): HistoryEntry => {
+      const id = row.game_session_id;
+      const membership = membershipBySession.get(id);
+      const management = managedRoles.get(id);
+      const confirmedRole =
+        membership?.participant_status === confirmedStatus
+          ? membership.participant_type
+          : null;
+      return {
+        id,
+        role:
+          row.keeper_id === userId
+            ? ParticipantTypes.KEEPER.value
+            : (confirmedRole ?? 'host'),
+        phase: row.session_phase,
+        systemId: row.scenario?.scenario_system_id ?? null,
+        systemName: row.scenario?.system?.name ?? null,
+        scheduleDate: row.schedule_date,
+        keeperId: row.keeper_id,
+        isHost: managedRoles.has(id),
+        isOrganizer: management?.isOrganizer ?? false,
+        myParticipantStatus: membership?.participant_status ?? null,
+      };
+    }),
+  );
 };
 
 const getHistoryParticipants = async (
@@ -785,33 +785,27 @@ const getHistoryParticipants = async (
   sessionIds: string[],
 ) => {
   const bySession = new Map<string, HistorySession['participants']>();
-  for (const ids of chunkIds(sessionIds)) {
-    // 応答上限に達した場合は、確定の参加者を取りこぼさないよう次のページを読む。
-    for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
-      const { data, error } = await supabase
-        .from('session_participants')
-        .select(
-          'session_id, user_id, participant_type, user:users(nickname, image)',
-        )
-        .in('session_id', ids)
-        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
-        .order('session_id', { ascending: true })
-        .order('user_id', { ascending: true })
-        .range(offset, offset + SCOPE_PAGE_SIZE - 1);
-      if (!isNil(error)) return err(new Error(error.message));
-
-      const rows = data ?? [];
-      for (const { session_id, user_id, user } of rows) {
-        const participants = bySession.get(session_id) ?? [];
-        participants.push({
-          userId: user_id,
-          nickname: user?.nickname ?? '不明',
-          image: user?.image ?? null,
-        });
-        bySession.set(session_id, participants);
-      }
-      if (rows.length < SCOPE_PAGE_SIZE) break;
-    }
+  const rows = await readAllRowsByIds(sessionIds, (ids, from, to) =>
+    supabase
+      .from('session_participants')
+      .select(
+        'session_id, user_id, participant_type, user:users(nickname, image)',
+      )
+      .in('session_id', ids)
+      .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+      .order('session_id', { ascending: true })
+      .order('user_id', { ascending: true })
+      .range(from, to),
+  );
+  if (!rows.success) return err(new Error(rows.error.message));
+  for (const { session_id, user_id, user } of rows.data) {
+    const participants = bySession.get(session_id) ?? [];
+    participants.push({
+      userId: user_id,
+      nickname: userNickname(user),
+      image: user?.image ?? null,
+    });
+    bySession.set(session_id, participants);
   }
   return ok(bySession);
 };
@@ -824,26 +818,21 @@ const getConfirmedHistoryParticipantIds = async (
     string,
     HistoryOverviewSessionDetails['confirmedUserIds']
   >();
-  for (const ids of chunkIds(sessionIds)) {
-    for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
-      const { data, error } = await supabase
-        .from('session_participants')
-        .select('session_id, user_id')
-        .in('session_id', ids)
-        .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
-        .order('session_id', { ascending: true })
-        .order('user_id', { ascending: true })
-        .range(offset, offset + SCOPE_PAGE_SIZE - 1);
-      if (!isNil(error)) return err(new Error(error.message));
-
-      const rows = data ?? [];
-      for (const { session_id, user_id } of rows) {
-        const userIds = bySession.get(session_id) ?? [];
-        userIds.push(user_id);
-        bySession.set(session_id, userIds);
-      }
-      if (rows.length < SCOPE_PAGE_SIZE) break;
-    }
+  const rows = await readAllRowsByIds(sessionIds, (ids, from, to) =>
+    supabase
+      .from('session_participants')
+      .select('session_id, user_id')
+      .in('session_id', ids)
+      .eq('participant_status', ParticipantStatuses.CONFIRMED.value)
+      .order('session_id', { ascending: true })
+      .order('user_id', { ascending: true })
+      .range(from, to),
+  );
+  if (!rows.success) return err(new Error(rows.error.message));
+  for (const { session_id, user_id } of rows.data) {
+    const userIds = bySession.get(session_id) ?? [];
+    userIds.push(user_id);
+    bySession.set(session_id, userIds);
   }
   return ok(bySession);
 };
@@ -899,7 +888,7 @@ export const getHistoryOverview = async (
     );
     return ok(aggregateHistoryOverview(entries.data, details, userId, today));
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -984,7 +973,7 @@ export const getHistorySessions = async (
 
     return ok({ sessions, totalCount });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -1007,56 +996,53 @@ export const getCalendarSessions = async (
     if (sessionIds.length === 0) return ok({ sessions: [] });
 
     const { instantStart, instantEnd } = getCalendarRange(year, month);
-    const candidateIds = new Set<string>();
-
-    for (const chunk of chunkIds(sessionIds)) {
-      for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
-        const { data, error } = await supabase
+    const [scheduledBlocks, datedSessions] = await Promise.all([
+      readAllRowsByIds(sessionIds, (ids, from, to) =>
+        supabase
           .from('game_schedule_time_blocks')
           .select('game_schedule_time_block_id, session_id')
-          .in('session_id', chunk)
+          .in('session_id', ids)
           .lt('start_at', instantEnd)
           .gt('end_at', instantStart)
           .order('game_schedule_time_block_id', { ascending: true })
-          .range(offset, offset + SCOPE_PAGE_SIZE - 1);
-        if (error) return err(new Error(error.message));
-        for (const block of data) candidateIds.add(block.session_id);
-        if (data.length < SCOPE_PAGE_SIZE) break;
-      }
-      for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
-        const { data, error } = await supabase
+          .range(from, to),
+      ),
+      readAllRowsByIds(sessionIds, (ids, from, to) =>
+        supabase
           .from('game_sessions')
           .select('game_session_id')
-          .in('game_session_id', chunk)
+          .in('game_session_id', ids)
           .gte('schedule_date', instantStart)
           .lt('schedule_date', instantEnd)
           .order('game_session_id', { ascending: true })
-          .range(offset, offset + SCOPE_PAGE_SIZE - 1);
-        if (error) return err(new Error(error.message));
-        for (const session of data) candidateIds.add(session.game_session_id);
-        if (data.length < SCOPE_PAGE_SIZE) break;
-      }
-    }
-    if (candidateIds.size === 0) return ok({ sessions: [] });
+          .range(from, to),
+      ),
+    ]);
+    if (!scheduledBlocks.success)
+      return err(new Error(scheduledBlocks.error.message));
+    if (!datedSessions.success)
+      return err(new Error(datedSessions.error.message));
+    const candidateIds = [
+      ...new Set([
+        ...scheduledBlocks.data.map(({ session_id }) => session_id),
+        ...datedSessions.data.map(({ game_session_id }) => game_session_id),
+      ]),
+    ];
+    if (candidateIds.length === 0) return ok({ sessions: [] });
 
-    const rows = [];
-    const candidates = [...candidateIds];
-    for (const chunk of chunkIds(candidates)) {
-      for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
-        const { data, error } = await supabase
-          .from('game_sessions')
-          .select(
-            'game_session_id, session_name, session_phase, schedule_phase, schedule_date, scenario:scenarios(name, system:scenario_systems(name))',
-          )
-          .in('game_session_id', chunk)
-          .in('session_phase', upcomingSessionPhases)
-          .order('game_session_id', { ascending: true })
-          .range(offset, offset + SCOPE_PAGE_SIZE - 1);
-        if (error) return err(new Error(error.message));
-        rows.push(...data);
-        if (data.length < SCOPE_PAGE_SIZE) break;
-      }
-    }
+    const candidates = await readAllRowsByIds(candidateIds, (ids, from, to) =>
+      supabase
+        .from('game_sessions')
+        .select(
+          'game_session_id, session_name, session_phase, schedule_phase, schedule_date, scenario:scenarios(name, system:scenario_systems(name))',
+        )
+        .in('game_session_id', ids)
+        .in('session_phase', upcomingSessionPhases)
+        .order('game_session_id', { ascending: true })
+        .range(from, to),
+    );
+    if (!candidates.success) return err(new Error(candidates.error.message));
+    const rows = candidates.data;
     const blockResult = await getScheduleBlocks(
       supabase,
       rows.map((row) => row.game_session_id),
@@ -1097,7 +1083,7 @@ export const getCalendarSessions = async (
     });
     return ok({ sessions });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -1118,32 +1104,24 @@ export const getCalendarAvailability = async (
     if (sessionIds.length === 0) return ok({ blocks: [] });
 
     const { instantStart, instantEnd } = getCalendarRange(year, month);
-    const rows = [];
-    for (const chunk of chunkIds(sessionIds)) {
-      for (let offset = 0; ; offset += SCOPE_PAGE_SIZE) {
-        const { data, error } = await supabase
-          .from('session_availability_time_blocks')
-          .select(
-            'availability_time_block_id, session_id, start_at, end_at, session:game_sessions!inner(session_name, schedule_phase, session_phase)',
-          )
-          .in('session_id', chunk)
-          .eq('user_id', userId)
-          .lt('start_at', instantEnd)
-          .gt('end_at', instantStart)
-          .eq('session.schedule_phase', SchedulePhases.ADJUSTING.value)
-          .in('session.session_phase', upcomingSessionPhases)
-          .order('start_at', { ascending: true })
-          .order('availability_time_block_id', { ascending: true })
-          .range(offset, offset + SCOPE_PAGE_SIZE - 1);
-        if (isNil(data)) {
-          throw new Error(
-            error?.message ?? 'スケジュールを取得できませんでした',
-          );
-        }
-        rows.push(...data);
-        if (data.length < SCOPE_PAGE_SIZE) break;
-      }
-    }
+    const submitted = await readAllRowsByIds(sessionIds, (ids, from, to) =>
+      supabase
+        .from('session_availability_time_blocks')
+        .select(
+          'availability_time_block_id, session_id, start_at, end_at, session:game_sessions!inner(session_name, schedule_phase, session_phase)',
+        )
+        .in('session_id', ids)
+        .eq('user_id', userId)
+        .lt('start_at', instantEnd)
+        .gt('end_at', instantStart)
+        .eq('session.schedule_phase', SchedulePhases.ADJUSTING.value)
+        .in('session.session_phase', upcomingSessionPhases)
+        .order('start_at', { ascending: true })
+        .order('availability_time_block_id', { ascending: true })
+        .range(from, to),
+    );
+    if (!submitted.success) throw new Error(submitted.error.message);
+    const rows = submitted.data;
 
     rows.sort(
       (a, b) =>
@@ -1162,33 +1140,8 @@ export const getCalendarAvailability = async (
       })),
     });
   } catch (e) {
-    const error = e instanceof Error ? e : new Error('Unknown error');
+    const error = toError(e);
     logger.error`カレンダー用のスケジュール取得に失敗: ${error}`;
     return err(error);
-  }
-};
-
-/**
- * 全システムを取得
- */
-export const getAllSystems = async (): Promise<Result<ScenarioSystem[]>> => {
-  try {
-    const supabase = await createDbClient();
-    const { data, error } = await supabase
-      .from('scenario_systems')
-      .select('*')
-      .order('name', { ascending: true });
-
-    if (error) {
-      return err(new Error(error.message));
-    }
-
-    return ok(
-      (data ?? []).map(
-        (s) => camelCaseKeys(s as Record<string, unknown>) as ScenarioSystem,
-      ),
-    );
-  } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
   }
 };

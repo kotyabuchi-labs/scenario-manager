@@ -22,7 +22,7 @@
         ],
         "checks": [
           {
-            "target": "surface:afa704f598aef5e31a98b55d690e5ccd2816192cda979f858a55835b164aafa5",
+            "target": "surface:58eecd77b25ab47690594844b9e1ca39feaed431f743ed67ad1b99999cdd5300",
             "aspect": "render",
             "layer": "storybook"
           },

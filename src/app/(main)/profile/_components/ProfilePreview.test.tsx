@@ -20,6 +20,7 @@ const TestForm = () => {
     <ProfilePreview
       savedUserName="saved_name"
       avatar={null}
+      isDiscordLinked
       control={control}
     />
   );

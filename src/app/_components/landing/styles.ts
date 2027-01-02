@@ -38,8 +38,6 @@ const textLink = {
   _focusVisible: focusRing,
 } as const;
 
-export const auth_icon = css({ display: 'inline-flex' });
-
 export const header_frame = css({
   ...frame,
   position: 'sticky',
@@ -82,9 +80,9 @@ export const header_logo = css({
   flexShrink: '0',
   boxSize: { base: '9', lg: '11' },
   borderRadius: 'control.md',
-  bg: 'bg.selectedStrong',
-  color: 'text.white',
-  fontSize: { base: 'lg', lg: 'xl' },
+  bg: 'primary.default',
+  color: 'primary.textOnPrimary',
+  fontSize: { base: '2xl', lg: '3xl' },
 });
 
 export const header_navigation = css({

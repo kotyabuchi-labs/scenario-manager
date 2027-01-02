@@ -143,6 +143,16 @@ export const SingleVideo: Story = {
 };
 
 /**
+ * 登録した人が退会した動画
+ */
+export const WithdrawnUser: Story = {
+  name: '退会した利用者の動画',
+  args: {
+    videos: mockVideos.slice(0, 1).map((video) => ({ ...video, user: null })),
+  },
+};
+
+/**
  * 動画がない状態
  */
 export const Empty: Story = {

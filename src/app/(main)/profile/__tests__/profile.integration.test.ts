@@ -15,6 +15,7 @@ import { updateDiscordDmPreference } from '@/app/(main)/settings/actions';
 import { getUserViewModel } from '@/app/(main)/users/[id]/viewModel';
 import {
   checkUserNameAvailability,
+  leaveSignup,
   registerUser,
 } from '@/components/blocks/SignupModal/actions';
 import { getOwnProfile } from '@/lib/ownProfile';
@@ -30,6 +31,9 @@ import type { Database } from '@/db/types';
 const UPDATE = 'action:src/app/(main)/profile/actions.ts#updateProfile';
 const REGISTER =
   'action:src/components/blocks/SignupModal/actions.ts#registerUser';
+const LEAVE = 'action:src/components/blocks/SignupModal/actions.ts#leaveSignup';
+const DISCARD = 'rpc:discard_current_unregistered_account';
+const SYNC = 'rpc:sync_current_user_discord_account';
 const CHECK =
   'action:src/components/blocks/SignupModal/actions.ts#checkUserNameAvailability';
 const TAKEN = 'このユーザーIDは既に使用されています';
@@ -291,6 +295,10 @@ describe.sequential('プロフィールの更新', () => {
           );
           expect(error?.code).toBe('42501');
         }
+        const others = await update(appUserId(fixture, 'creator-only'), {
+          discord_account_id: null,
+        });
+        expect(others.error?.code).toBe('42501');
 
         expect(await readUsers()).toEqual(before);
         completeIntegrationCheck(evidence, UPDATE, 'authorization');
@@ -513,7 +521,7 @@ describe.sequential('初回の登録', () => {
   );
 
   test(
-    '登録するとプロフィールとDM通知の回答が両方残り、失敗するとどちらも作られない',
+    'Discord を連携していない人の登録では、プロフィールと未回答のDM通知の設定が一緒に残り、失敗するとどちらも作られない',
     {
       meta: {
         ledger: {
@@ -525,7 +533,6 @@ describe.sequential('初回の登録', () => {
     },
     async (context) => {
       await run(context, 'outsider', async (fixture, evidence) => {
-        const { client } = fixture.actors.outsider;
         for (const discordDmEnabled of [true, false]) {
           await withoutUserRow(fixture, 'outsider', async () => {
             const before = await readUsers();
@@ -537,22 +544,13 @@ describe.sequential('初回の登録', () => {
               discordDmEnabled,
             };
 
-            // 使われているユーザーIDでは、回答だけが残ることもない
+            // 使われているユーザーIDでは、設定だけが残ることもない
             expect(
               await registerUser(
                 { ...values, userName: other.user_name },
                 false,
               ),
             ).toEqual(err({ field: 'userName', message: TAKEN }));
-            // 回答の無い登録では、プロフィールだけが残ることもない
-            const unanswered = await client.rpc('register_current_user', {
-              p_user_id: ulid(),
-              p_user_name: values.userName,
-              p_nickname: values.nickname,
-              // @ts-expect-error 受信設定の列は NULL を受け付けない
-              p_dm_enabled: null,
-            });
-            expect(unanswered.error?.code).toBe('23502');
             expect(await readUsers()).toEqual(before);
 
             const result = await registerUser(values, false);
@@ -566,8 +564,10 @@ describe.sequential('初回の登録', () => {
               nickname: values.nickname,
               bio: values.bio,
               favorite_scenarios: values.favoriteScenarios,
-              discord_dm_enabled: discordDmEnabled,
-              discord_dm_answered_at: expect.any(String),
+              // fixture の利用者はメールアドレスで認証していて、Discord を連携していない
+              discord_account_id: null,
+              discord_dm_enabled: false,
+              discord_dm_answered_at: null,
             });
           });
         }
@@ -716,6 +716,149 @@ describe.sequential('初回の登録', () => {
           expect(await readUsers()).toEqual(before);
         });
         completeIntegrationCheck(evidence, REGISTER, 'authorization');
+      });
+    },
+  );
+
+  test(
+    '登録をやめると本人の認証の記録だけが消え、使っていたアカウントを登録済みの利用者が使える',
+    {
+      meta: {
+        ledger: {
+          caseId: 'signup-leave-frees-account',
+          variant: 'outsider',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'outsider', async (fixture, evidence) => {
+        const { admin } = createIntegrationAdminClient().auth;
+        const { authUserId } = fixture.actors.outsider.identity;
+        const registeredId = fixture.actors['creator-only'].identity.authUserId;
+        const email = (await admin.getUserById(authUserId)).data.user?.email;
+        if (isNil(email)) throw new Error('認証の記録がありません');
+        // 使っていたアカウントのつながりを、メールアドレスで確かめる（Discord の identity は supabase/tests が確かめる）
+        const takeAccount = () =>
+          admin.updateUserById(registeredId, { email, email_confirm: true });
+
+        await withoutUserRow(fixture, 'outsider', async () => {
+          const before = await readUsers();
+          // 管理 API は、重複を DB の一意制約の失敗（500）として返す
+          expect((await takeAccount()).error?.status).toBe(500);
+          expect(
+            (await admin.getUserById(registeredId)).data.user?.email,
+          ).not.toBe(email);
+
+          expect(await leaveSignup()).toEqual({
+            success: true,
+            data: undefined,
+          });
+
+          expect((await admin.getUserById(authUserId)).error?.code).toBe(
+            'user_not_found',
+          );
+          expect(await readUsers()).toEqual(before);
+          // 画面の側もログアウトしている
+          expect(await getOwnProfile()).toMatchObject({
+            status: 'guest',
+          });
+          // 途中で失敗したあとの押し直しや、別のタブに残ったトークンでも、ほかの記録は消えない
+          const { client } = fixture.actors.outsider;
+          expect(
+            (await client.rpc('discard_current_unregistered_account')).error,
+          ).toBeNull();
+          // 残ったトークンでは、ログインできない利用者を作れない
+          const late = await client.rpc('register_current_user', {
+            p_user_id: ulid(),
+            p_user_name: uniqueUserName(),
+            p_nickname: '名前',
+            p_dm_enabled: false,
+          });
+          expect(late.error?.code).toBe('42501');
+          expect(await readUsers()).toEqual(before);
+
+          expect((await takeAccount()).data.user?.email).toBe(email);
+        });
+        completeIntegrationCheck(evidence, LEAVE, 'persist');
+        completeIntegrationCheck(evidence, DISCARD, 'persist');
+      });
+    },
+  );
+
+  test(
+    '登録済みの利用者が登録をやめる処理を呼んでも拒否され、認証の記録も利用者も消えない',
+    {
+      meta: {
+        ledger: {
+          caseId: 'signup-leave-registered-deny',
+          variant: 'creator-only',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'creator-only', async (fixture, evidence) => {
+        const { client, identity } = fixture.actors['creator-only'];
+        const before = await readUsers();
+
+        await asUser(fixture, 'creator-only', async () => {
+          expect(await leaveSignup()).toMatchObject({ success: false });
+          expect(await getOwnProfile()).toMatchObject({ status: 'registered' });
+        });
+        const direct = await client.rpc('discard_current_unregistered_account');
+        expect(direct.error?.code).toBe('42501');
+        // ほかの人を指す口は無い
+        const named = await client.rpc(
+          'discard_current_unregistered_account',
+          // @ts-expect-error 対象の利用者は引数で渡せない
+          { p_auth_user_id: fixture.actors.outsider.identity.authUserId },
+        );
+        expect(named.error?.code).toBe('PGRST202');
+
+        expect(await readUsers()).toEqual(before);
+        const { admin } = createIntegrationAdminClient().auth;
+        for (const id of [
+          identity.authUserId,
+          fixture.actors.outsider.identity.authUserId,
+        ])
+          expect((await admin.getUserById(id)).data.user?.id).toBe(id);
+        completeIntegrationCheck(evidence, LEAVE, 'authorization');
+        completeIntegrationCheck(evidence, DISCARD, 'authorization');
+        completeIntegrationCheck(evidence, DISCARD, 'rls');
+      });
+    },
+  );
+
+  test(
+    '未ログインでは、登録をやめる処理も Discord の番号を写す処理も拒否される',
+    {
+      meta: {
+        ledger: {
+          caseId: 'signup-leave-guest-deny',
+          variant: 'anonymous',
+          binding: 'main',
+        },
+      },
+    },
+    async (context) => {
+      await run(context, 'anonymous', async (fixture, evidence) => {
+        const { client } = fixture.actors.anonymous;
+        const before = await readUsers();
+
+        expect(
+          await asUser(fixture, 'anonymous', () => leaveSignup()),
+        ).toMatchObject({ success: false });
+        for (const name of [
+          'discard_current_unregistered_account',
+          'sync_current_user_discord_account',
+        ] as const)
+          expect((await client.rpc(name)).error?.code).toBe('42501');
+
+        expect(await readUsers()).toEqual(before);
+        completeIntegrationCheck(evidence, LEAVE, 'authorization');
+        completeIntegrationCheck(evidence, DISCARD, 'authorization');
+        completeIntegrationCheck(evidence, SYNC, 'authorization');
       });
     },
   );

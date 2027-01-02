@@ -2,6 +2,10 @@ import {
   PageStoryFrame,
   pageStoryUser,
 } from '../../../../.storybook/components/PageStoryFrame';
+import {
+  mockPushClient,
+  PUSH_USER_AGENTS,
+} from '../../../../.storybook/mocks/pushClient';
 import { appSettingsArgs } from './__mocks__/settings';
 import { AppSettings } from './_components/AppSettings';
 import SettingsLoading from './loading';
@@ -12,6 +16,7 @@ const meta = {
   title: 'Pages/Settings/アプリ設定',
   component: AppSettings,
   args: appSettingsArgs,
+  beforeEach: () => mockPushClient().restore,
   parameters: {
     layout: 'fullscreen',
     nextjs: { appDirectory: true, navigation: { pathname: '/settings' } },
@@ -45,6 +50,63 @@ export const DmOnMobile: Story = {
   ...DmOn,
   name: 'DM通知オン（スマホ）',
   globals: mobile,
+};
+
+export const DiscordUnlinked: Story = {
+  name: 'Discord未連携',
+  args: {
+    loginMethods: { ...appSettingsArgs.loginMethods, discord: null },
+  },
+};
+export const DiscordUnlinkedMobile: Story = {
+  ...DiscordUnlinked,
+  name: 'Discord未連携（スマホ）',
+  globals: mobile,
+};
+
+export const GoogleUnlinked: Story = {
+  name: 'Google未連携',
+  args: {
+    loginMethods: { ...appSettingsArgs.loginMethods, google: null },
+  },
+};
+export const GoogleUnlinkedMobile: Story = {
+  ...GoogleUnlinked,
+  name: 'Google未連携（スマホ）',
+  globals: mobile,
+};
+
+export const PushOn: Story = {
+  name: 'プッシュ通知オン',
+  args: { isPushRegistered: true },
+  beforeEach: () =>
+    mockPushClient({ permission: 'granted', isSubscribed: true }).restore,
+};
+export const PushOnMobile: Story = {
+  ...PushOn,
+  name: 'プッシュ通知オン（スマホ）',
+  globals: mobile,
+  beforeEach: () =>
+    mockPushClient({
+      permission: 'granted',
+      isSubscribed: true,
+      userAgent: PUSH_USER_AGENTS.android,
+    }).restore,
+};
+
+export const PushBlocked: Story = {
+  name: 'プッシュ通知がブロック中',
+  beforeEach: () => mockPushClient({ permission: 'denied' }).restore,
+};
+export const PushBlockedMobile: Story = {
+  ...PushBlocked,
+  name: 'プッシュ通知がブロック中（スマホ）',
+  globals: mobile,
+  beforeEach: () =>
+    mockPushClient({
+      permission: 'denied',
+      userAgent: PUSH_USER_AGENTS.android,
+    }).restore,
 };
 
 export const Loading: Story = {

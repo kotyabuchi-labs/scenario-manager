@@ -8,6 +8,7 @@ import {
 } from '@/lib/profileFields';
 
 export const REGISTRATION_FAILED_MESSAGE = 'ユーザー登録を完了できませんでした';
+export const LEAVE_SIGNUP_FAILED_MESSAGE = 'ログイン方法を選び直せませんでした';
 
 export const signupFormSchema = z.object({
   userName: userNameSchema,

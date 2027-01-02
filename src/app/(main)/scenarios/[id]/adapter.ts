@@ -17,7 +17,8 @@ import {
 } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
-import { err, ok, type Result } from '@/types/result';
+import { userNickname } from '@/lib/withdrawnUser';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type {
   RegistrableSession,
@@ -65,7 +66,7 @@ export const getScenarioReviewStats = async (
         : null;
     return ok({ reviewCount: reviews.length, avgRating });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -78,14 +79,16 @@ export const getScenarioDetail = async (
   try {
     const supabase = await createDbClient();
 
-    // シナリオ基本情報取得
-    const { data: scenario, error } = await supabase
-      .from('scenarios')
-      .select(
-        '*, system:scenario_systems(*), scenarioTags:scenario_tags(tag:tags(*))',
-      )
-      .eq('scenario_id', id)
-      .maybeSingle();
+    const [{ data: scenario, error }, stats] = await Promise.all([
+      supabase
+        .from('scenarios')
+        .select(
+          '*, system:scenario_systems(*), scenarioTags:scenario_tags(tag:tags(*))',
+        )
+        .eq('scenario_id', id)
+        .maybeSingle(),
+      getScenarioReviewStats(id),
+    ]);
 
     if (error) {
       return err(new Error(error.message));
@@ -95,7 +98,6 @@ export const getScenarioDetail = async (
       return ok(null);
     }
 
-    const stats = await getScenarioReviewStats(id);
     const { reviewCount, avgRating } = stats.success
       ? stats.data
       : { reviewCount: 0, avgRating: null };
@@ -116,7 +118,7 @@ export const getScenarioDetail = async (
       reviewCount,
     } as ScenarioDetail);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -148,15 +150,6 @@ export const getScenarioReviews = async (
   try {
     const supabase = await createDbClient();
 
-    const { count, error: countError } = await supabase
-      .from('user_reviews')
-      .select('user_review_id', { count: 'exact' })
-      .limit(0)
-      .eq('scenario_id', scenarioId);
-    if (!isNil(countError)) {
-      logger.error`レビューの件数を取得できませんでした（scenarioId: ${scenarioId}）: ${countError}`;
-    }
-
     const query = supabase
       .from('user_reviews')
       .select(
@@ -170,11 +163,21 @@ export const getScenarioReviews = async (
       });
     }
     if (!isNil(cursor)) query.or(afterCursor(sort, cursor));
-    // 続きがあるかを件数に頼らず知るため、1件多く取る。
-    const { data, error } = await query
-      .order('created_at', { ascending: false })
-      .order('user_review_id')
-      .limit(REVIEW_PAGE_SIZE + 1);
+    const [{ count, error: countError }, { data, error }] = await Promise.all([
+      supabase
+        .from('user_reviews')
+        .select('user_review_id', { count: 'exact' })
+        .limit(0)
+        .eq('scenario_id', scenarioId),
+      // 続きがあるかを件数に頼らず知るため、1件多く取る。
+      query
+        .order('created_at', { ascending: false })
+        .order('user_review_id')
+        .limit(REVIEW_PAGE_SIZE + 1),
+    ]);
+    if (!isNil(countError)) {
+      logger.error`レビューの件数を取得できませんでした（scenarioId: ${scenarioId}）: ${countError}`;
+    }
     if (error) return err(new Error(error.message));
 
     return ok({
@@ -188,7 +191,7 @@ export const getScenarioReviews = async (
       hasMore: data.length > REVIEW_PAGE_SIZE,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -208,7 +211,7 @@ export const getOwnReview = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok(isNil(data) ? null : camelCaseKeys(data));
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -227,7 +230,7 @@ export const getScenarioSessions = async (
         game_session_id, session_name, session_phase,
         schedule_date, scheduled_at, max_participant_count, remaining_seat_count,
         participants:session_participants(
-          participant_type, participant_status, user:users(user_id, nickname, image)
+          user_id, participant_type, participant_status, user:users(nickname, image)
         ),
         viewer:session_participants(user_id)
       `)
@@ -258,7 +261,7 @@ export const getScenarioSessions = async (
       const keeper = participants.find(
         ({ participant_type, participant_status }) =>
           participant_type === 'KEEPER' && participant_status === 'CONFIRMED',
-      )?.user;
+      );
 
       return {
         gameSessionId: session.game_session_id,
@@ -268,8 +271,8 @@ export const getScenarioSessions = async (
           ? null
           : {
               userId: keeper.user_id,
-              nickname: keeper.nickname ?? '',
-              image: keeper.image,
+              nickname: userNickname(keeper.user),
+              image: keeper.user?.image ?? null,
             },
         participantCount:
           maxCount === 0
@@ -290,7 +293,7 @@ export const getScenarioSessions = async (
 
     return ok(sessions);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -324,7 +327,7 @@ export const getScenarioVideoLinks = async (
       ),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -366,7 +369,7 @@ export const getRegistrableSessions = async (
         }),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -393,7 +396,7 @@ export const getScenarioPlayedCount = async (
     // プレイ済みの利用者がいないシナリオは行が返らない
     return ok(data?.[0]?.played_count ?? 0);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -430,7 +433,7 @@ export const getUserScenarioPreference = async (
       hadScenario: preference.had_scenario,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -472,7 +475,7 @@ const savePreference = async (
 
     return error ? err(new Error(error.message)) : ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -547,7 +550,7 @@ export const createReview = async ({
     if (!isPlayedMarked) return ok(undefined);
     return await savePreference(scenarioId, userId, { is_played: true });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -584,7 +587,7 @@ export const updateReview = async (
 
     return ok(camelCaseKeys(updated as Record<string, unknown>) as UserReview);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -611,7 +614,7 @@ export const deleteReview = async (
 
     return ok((data ?? []).length > 0);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -661,7 +664,7 @@ export const createVideo = async ({
         : userFacingError(VIDEO_ALREADY_REGISTERED_MESSAGE),
     );
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -681,6 +684,6 @@ export const deleteVideo = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok((data ?? []).length > 0);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

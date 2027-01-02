@@ -360,7 +360,7 @@
     }
   },
   {
-    "target": "surface:1a05e2f67f3703e9050a6e520d73096dd6537478040b5952e04f8e3e0e85ba3d",
+    "target": "surface:7b74c64a4caa666faffd5011881bbb15431ff2ef44410b50ffe969bb333cf170",
     "exempt": {
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/ReviewCard/ReviewCard.tsx"

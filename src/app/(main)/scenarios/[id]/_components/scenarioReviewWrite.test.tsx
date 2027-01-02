@@ -16,6 +16,7 @@ import {
 } from './ScenarioDetailPanel/fixtures';
 
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import {
   createQueryTestWrapper,
   createTestQueryClient,
@@ -690,7 +691,7 @@ describe('レビューの投稿', () => {
       const expiredAgain = hold(createReviewAction);
       await press(user, '投稿する');
       await expiredAgain.fail(EXPIRED);
-      await press(user, 'あとで');
+      await closeLoginPrompt(user);
       expect(window.localStorage.length).toBeGreaterThan(0);
       await expectFilled();
       const retry = hold(createReviewAction);
@@ -1064,7 +1065,7 @@ describe('自分のレビューの編集と削除', () => {
       expect(
         document.querySelector('[aria-live="polite"]'),
       ).toBeEmptyDOMElement();
-      await press(user, 'あとで');
+      await closeLoginPrompt(user);
       await waitFor(() =>
         expect(screen.getByRole('button', { name: '保存する' })).toHaveFocus(),
       );
@@ -1081,7 +1082,7 @@ describe('自分のレビューの編集と削除', () => {
       const expiredAgain = hold(updateReviewAction);
       await press(user, '保存する');
       await expiredAgain.fail(EXPIRED);
-      await press(user, 'あとで');
+      await closeLoginPrompt(user);
       expect(window.localStorage.length).toBeGreaterThan(0);
       await expectFilled('レビューを編集');
       const retry = hold(updateReviewAction);

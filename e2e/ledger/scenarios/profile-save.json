@@ -131,7 +131,8 @@
         "testBindings": ["main"],
         "satisfies": [
           "profile.access.update-own-only",
-          "profile.access.account-fields-locked"
+          "profile.access.account-fields-locked",
+          "auth.providers.access-own-only"
         ]
       },
       {
@@ -241,7 +242,7 @@
       },
       {
         "caseId": "signup-atomic",
-        "title": "登録するとプロフィールとDM通知の回答が両方残り、失敗するとどちらも作られない",
+        "title": "Discord を連携していない人の登録では、プロフィールと未回答のDM通知の設定が一緒に残り、失敗するとどちらも作られない",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -270,8 +271,7 @@
         "testBindings": ["main"],
         "satisfies": [
           "auth.signup.atomic-registration",
-          "auth.dm.save-accept",
-          "auth.dm.save-decline"
+          "auth.providers.discord-id-source"
         ]
       },
       {

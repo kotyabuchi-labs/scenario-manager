@@ -80,6 +80,31 @@ describe('募集詳細の本文', () => {
     },
   );
 
+  it('GM が退会したあとは「GM 未定」ではなく「退会した利用者」と表示し、リンクにしない', () => {
+    const keeperId = mockSession.keeper?.userId;
+    render(
+      <Default
+        session={{
+          ...mockSession,
+          keeper: { userId: keeperId ?? '', userName: null },
+          participants: mockSession.participants.map((participant) =>
+            participant.userId === keeperId
+              ? { ...participant, user: null }
+              : participant,
+          ),
+        }}
+      />,
+    );
+
+    const intro = screen.getByRole('heading', { level: 1 }).closest('header');
+    if (isNil(intro)) throw new Error('募集の見出しがありません');
+    expect(within(intro).getByText('退会した利用者')).toBeVisible();
+    expect(within(intro).queryByText('GM 未定')).toBeNull();
+    expect(
+      within(intro).queryByRole('link', { name: /退会した利用者/ }),
+    ).toBeNull();
+  });
+
   it('GM が辞退しても、PL の定員は変わらない', () => {
     render(
       <Default

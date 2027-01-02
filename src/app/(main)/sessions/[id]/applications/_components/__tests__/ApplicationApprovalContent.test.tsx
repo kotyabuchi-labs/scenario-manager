@@ -124,6 +124,24 @@ const getSeatMeter = () =>
 const getApplicationList = () =>
   within(screen.getByRole('region', { name: '参加申請' }));
 
+it('参加していた人が退会したあとも一覧を表示し、「退会した利用者」の名前をリンクにせず、検索と名前順でも扱える', () => {
+  const withdrawn = {
+    ...createApplication('dave', '', '2026-11-26T10:00:00Z', 'CONFIRMED'),
+    user: null,
+  };
+  setup('?status=all&sort=name&q=退会', [...applications, withdrawn], {
+    ...summary,
+    sessionPhase: 'COMPLETED',
+  });
+
+  const card = screen.getByRole('article', {
+    name: '退会した利用者の申請',
+  });
+  expect(within(card).getByText('退会した利用者')).toBeVisible();
+  expect(within(card).queryByRole('link')).toBeNull();
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+});
+
 describe('ApplicationApprovalContent', () => {
   it('初期表示は承認待ちの申請だけを新しい順に並べ、件数を表示する', () => {
     setup();

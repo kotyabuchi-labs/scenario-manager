@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { vi } from 'vitest';
 
 import { fixtureOwnerTag } from '../../../../e2e/fixtures/fixtureManifest';
@@ -191,6 +192,7 @@ export const createCleanupFixture = (caseId = 'schedule.main') => {
     },
     from: (table: string) => {
       let filters: Record<string, unknown> = {};
+      let anyOf: string[] = [];
       let deleting = false;
       const finish = (): QueryResult => {
         observed.push({ table, filters: { ...filters }, deleting });
@@ -207,7 +209,14 @@ export const createCleanupFixture = (caseId = 'schedule.main') => {
             Array.isArray(expected)
               ? expected.includes(value[key])
               : value[key] === expected,
-          );
+          ) &&
+          (anyOf.length === 0 ||
+            anyOf.some((condition) => {
+              const [key = '', operator, ...rest] = condition.split('.');
+              return operator === 'eq'
+                ? value[key] === rest.join('.')
+                : !isNil(value[key]);
+            }));
         const matching = current.filter(matches);
         if (deleting) {
           deleted.push(table);
@@ -234,6 +243,11 @@ export const createCleanupFixture = (caseId = 'schedule.main') => {
         },
         match: (value: Record<string, unknown>) => {
           filters = { ...filters, ...value };
+          return query;
+        },
+        // 「列.eq.値」と「列.not.is.null」だけを再現する。
+        or: (conditions: string) => {
+          anyOf = conditions.split(',');
           return query;
         },
         in: (key: string, values: unknown[]) => {

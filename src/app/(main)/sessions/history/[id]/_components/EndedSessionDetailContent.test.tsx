@@ -46,6 +46,7 @@ const view = {
   ],
   viewerRole: 'PLAYER',
   currentUserId: 'player',
+  recap: null,
   ownReview: null,
 } satisfies EndedSessionView;
 
@@ -127,7 +128,7 @@ describe('EndedSessionDetailContent', () => {
     expect(statFor('プレイ時間').getByText('—', { exact: true })).toBeVisible();
   });
 
-  it('作成だけした閲覧者に主催を表示し、履歴に無い項目や操作を出さない', () => {
+  it('作成だけした閲覧者に主催を表示する', () => {
     render(
       <EndedSessionDetailContent
         view={{ ...view, viewerRole: 'host', currentUserId: 'host' }}
@@ -136,9 +137,6 @@ describe('EndedSessionDetailContent', () => {
 
     expect(screen.getByText('あなたが主催')).toBeVisible();
     expect(screen.queryByText(/あなたは/)).not.toBeInTheDocument();
-    expect(
-      screen.queryByText(/振り返りメモ|^結果$|GMメモ/),
-    ).not.toBeInTheDocument();
   });
 
   it(

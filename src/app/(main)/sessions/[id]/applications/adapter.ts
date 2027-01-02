@@ -3,8 +3,8 @@ import { isNil } from 'ramda';
 import { getAppLogger } from '@/lib/logger';
 import { getConfirmedTimeBlocks } from '@/lib/sessionSchedule';
 import { createDbClient } from '@/lib/supabase/server';
-import { camelCaseKeys, toRecord } from '@/lib/supabase/transform';
-import { err, ok, type Result } from '@/types/result';
+import { camelCaseKeys } from '@/lib/supabase/transform';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type {
   ApplicationSessionSummary,
@@ -53,26 +53,21 @@ export const getApplications = async (
       (messages ?? []).map((row) => [row.user_id, row.application_message]),
     );
 
-    // Supabase の型付きデータから直接マッピング（camelCaseKeys 不要）
-    const applications: ApplicationWithUser[] = (data ?? []).map((p) => {
-      const userRecord = toRecord(p.users);
-      const user = camelCaseKeys(userRecord) as ApplicationWithUser['user'];
-      return {
-        sessionId: p.session_id,
-        userId: p.user_id,
-        participantType: p.participant_type,
-        participantStatus: p.participant_status,
-        applicationMessage: messageByUserId.get(p.user_id) ?? null,
-        appliedAt: p.applied_at,
-        approvedAt: p.approved_at,
-        user,
-      };
-    });
+    const applications: ApplicationWithUser[] = (data ?? []).map((p) => ({
+      sessionId: p.session_id,
+      userId: p.user_id,
+      participantType: p.participant_type,
+      participantStatus: p.participant_status,
+      applicationMessage: messageByUserId.get(p.user_id) ?? null,
+      appliedAt: p.applied_at,
+      approvedAt: p.approved_at,
+      user: isNil(p.users) ? null : camelCaseKeys(p.users),
+    }));
 
     return ok(applications);
   } catch (e) {
     logger.error`getApplications 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -139,6 +134,6 @@ export const getApplicationSessionSummary = async (
     });
   } catch (e) {
     logger.error`getApplicationSessionSummary 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

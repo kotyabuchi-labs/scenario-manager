@@ -7,7 +7,7 @@ import { ParticipantStatuses, SessionPhases } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { SessionParticipantRow } from '@/db/helpers';
 import type { Enums } from '@/db/types';
@@ -100,13 +100,22 @@ export const applyToSession = async (
   try {
     const supabase = await createDbClient({ sessionId });
 
-    // セッションの存在確認
-    const { data: session } = await supabase
-      .from('game_sessions')
-      .select('game_session_id, session_phase')
-      .eq('game_session_id', sessionId)
-      .maybeSingle();
+    const [{ data: session }, { data: existingParticipant }] =
+      await Promise.all([
+        supabase
+          .from('game_sessions')
+          .select('game_session_id, session_phase')
+          .eq('game_session_id', sessionId)
+          .maybeSingle(),
+        supabase
+          .from('session_participants')
+          .select('session_id, participant_status')
+          .eq('session_id', sessionId)
+          .eq('user_id', userId)
+          .maybeSingle(),
+      ]);
 
+    // セッションの存在確認
     if (isNil(session)) {
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.SESSION_NOT_FOUND));
     }
@@ -119,13 +128,6 @@ export const applyToSession = async (
     }
 
     // 既に申請済みかどうか確認
-    const { data: existingParticipant } = await supabase
-      .from('session_participants')
-      .select('session_id, participant_status')
-      .eq('session_id', sessionId)
-      .eq('user_id', userId)
-      .maybeSingle();
-
     if (!isNil(existingParticipant)) {
       // 辞退済みの場合は再申請を許可（WITHDRAWN → PENDING に復帰）
       if (
@@ -183,18 +185,29 @@ export const applyToSession = async (
       participantStatus: ParticipantStatuses.PENDING.value,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
-/** 承認・拒否を受け付けるセッションか確かめ、承認に要る席の情報を返す。 */
-const getReviewableSession = async (sessionId: string) => {
-  const supabase = await createDbClient();
-  const { data: session, error } = await supabase
-    .from('game_sessions')
-    .select('session_phase, max_participant_count, remaining_seat_count')
-    .eq('game_session_id', sessionId)
-    .maybeSingle();
+/** 承認・拒否を受け付けるセッションか確かめ、承認に要る席の情報と、参加の申請を返す。 */
+const getReviewableApplication = async (
+  supabase: Awaited<ReturnType<typeof createDbClient>>,
+  sessionId: string,
+  applicantUserId: string,
+) => {
+  const [{ data: session, error }, { data: participant }] = await Promise.all([
+    supabase
+      .from('game_sessions')
+      .select('session_phase, max_participant_count, remaining_seat_count')
+      .eq('game_session_id', sessionId)
+      .maybeSingle(),
+    supabase
+      .from('session_participants')
+      .select('participant_type, participant_status')
+      .eq('session_id', sessionId)
+      .eq('user_id', applicantUserId)
+      .maybeSingle(),
+  ]);
 
   if (!isNil(error)) {
     logger.error`申請を受け付けるセッションの取得エラー: ${error.message}`;
@@ -206,43 +219,33 @@ const getReviewableSession = async (sessionId: string) => {
   if (isEndedPhase(session.session_phase)) {
     return err(userFacingError(PHASE_DENIED_MESSAGE));
   }
-  return ok(session);
+  if (isNil(participant)) {
+    return err(
+      userFacingError(PARTICIPANT_ERROR_MESSAGES.PARTICIPANT_NOT_FOUND),
+    );
+  }
+  return ok({ session, participant });
 };
 
 /**
  * 参加申請を承認する。participantType は、主催者が画面で見ていた申請の枠。
+ * 主催者かどうかは、呼び出し元の Action（isSessionManager）が確かめる
  */
 export const approveApplication = async (
   sessionId: string,
   applicantUserId: string,
   participantType: Enums<'participant_type'>,
-  gmUserId: string,
 ): Promise<Result<ParticipantResult>> => {
   try {
     const supabase = await createDbClient();
 
-    // GMかどうか確認（参加申請データの取得より先に認可チェック）
-    const isGM = await isSessionManager(sessionId, gmUserId);
-    if (!isGM) {
-      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
-    }
-
-    const session = await getReviewableSession(sessionId);
-    if (!session.success) return session;
-
-    // 参加申請の存在確認
-    const { data: participant } = await supabase
-      .from('session_participants')
-      .select('participant_type, participant_status')
-      .eq('session_id', sessionId)
-      .eq('user_id', applicantUserId)
-      .maybeSingle();
-
-    if (isNil(participant)) {
-      return err(
-        userFacingError(PARTICIPANT_ERROR_MESSAGES.PARTICIPANT_NOT_FOUND),
-      );
-    }
+    const application = await getReviewableApplication(
+      supabase,
+      sessionId,
+      applicantUserId,
+    );
+    if (!application.success) return application;
+    const { session, participant } = application.data;
 
     // 辞退済みの場合は承認不可
     if (
@@ -266,8 +269,8 @@ export const approveApplication = async (
     // 上限のあるセッションでは、プレイヤーの承認に残りの席が要る（上限 0 は制限なし）
     if (
       participant.participant_type === 'PLAYER' &&
-      session.data.max_participant_count > 0 &&
-      session.data.remaining_seat_count <= 0
+      session.max_participant_count > 0 &&
+      session.remaining_seat_count <= 0
     ) {
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_SEATS_LEFT));
     }
@@ -301,43 +304,27 @@ export const approveApplication = async (
       participantStatus: ParticipantStatuses.CONFIRMED.value,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
 /**
- * 参加申請を拒否する
+ * 参加申請を拒否する。主催者かどうかは、呼び出し元の Action（isSessionManager）が確かめる
  */
 export const rejectApplication = async (
   sessionId: string,
   applicantUserId: string,
-  gmUserId: string,
 ): Promise<Result<void>> => {
   try {
     const supabase = await createDbClient();
 
-    // GMかどうか確認（認可チェックをデータアクセスより先に実施）
-    const isGM = await isSessionManager(sessionId, gmUserId);
-    if (!isGM) {
-      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
-    }
-
-    const session = await getReviewableSession(sessionId);
-    if (!session.success) return session;
-
-    // 参加申請の存在確認
-    const { data: participant } = await supabase
-      .from('session_participants')
-      .select('session_id, participant_status')
-      .eq('session_id', sessionId)
-      .eq('user_id', applicantUserId)
-      .maybeSingle();
-
-    if (isNil(participant)) {
-      return err(
-        userFacingError(PARTICIPANT_ERROR_MESSAGES.PARTICIPANT_NOT_FOUND),
-      );
-    }
+    const application = await getReviewableApplication(
+      supabase,
+      sessionId,
+      applicantUserId,
+    );
+    if (!application.success) return application;
+    const { participant } = application.data;
 
     // 承認済み参加者は拒否できない（辞退フローを案内）
     if (
@@ -366,7 +353,7 @@ export const rejectApplication = async (
 
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -393,7 +380,7 @@ export const rejectPendingApplications = async (
     }
     return ok(rejectedCount);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -442,7 +429,7 @@ export const addParticipant = async (
         );
     }
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -479,7 +466,7 @@ export const removeParticipant = async (
     }
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -494,13 +481,21 @@ export const withdrawFromSession = async (
   try {
     const supabase = await createDbClient();
 
-    // セッションの存在確認
-    const { data: session } = await supabase
-      .from('game_sessions')
-      .select('game_session_id, session_phase')
-      .eq('game_session_id', sessionId)
-      .maybeSingle();
+    const [{ data: session }, { data: participant }] = await Promise.all([
+      supabase
+        .from('game_sessions')
+        .select('game_session_id, session_phase')
+        .eq('game_session_id', sessionId)
+        .maybeSingle(),
+      supabase
+        .from('session_participants')
+        .select('session_id, participant_status')
+        .eq('session_id', sessionId)
+        .eq('user_id', userId)
+        .maybeSingle(),
+    ]);
 
+    // セッションの存在確認
     if (isNil(session)) {
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.SESSION_NOT_FOUND));
     }
@@ -511,13 +506,6 @@ export const withdrawFromSession = async (
     }
 
     // 参加者かどうか確認
-    const { data: participant } = await supabase
-      .from('session_participants')
-      .select('session_id, participant_status')
-      .eq('session_id', sessionId)
-      .eq('user_id', userId)
-      .maybeSingle();
-
     if (isNil(participant)) {
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NOT_PARTICIPANT));
     }
@@ -548,7 +536,7 @@ export const withdrawFromSession = async (
 
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -608,16 +596,15 @@ export const cancelApplication = async (
 
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
 /**
- * セッションをキャンセルする
+ * セッションをキャンセルする。主催者かどうかは、呼び出し元の Action（isSessionManager）が確かめる
  */
 export const cancelSession = async (
   sessionId: string,
-  gmUserId: string,
   reason?: string,
 ): Promise<Result<CancelSessionResult>> => {
   try {
@@ -632,12 +619,6 @@ export const cancelSession = async (
 
     if (isNil(session)) {
       return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.SESSION_NOT_FOUND));
-    }
-
-    // GMかどうか確認
-    const isGM = await isSessionManager(sessionId, gmUserId);
-    if (!isGM) {
-      return err(userFacingError(PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION));
     }
 
     // 完了済みはキャンセルできない
@@ -671,6 +652,6 @@ export const cancelSession = async (
       sessionPhase: SessionPhases.CANCELLED.value,
     });
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

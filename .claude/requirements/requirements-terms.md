@@ -36,7 +36,7 @@
 
 1. ログインの案内・初回の登録・シナリオの登録で、続けると利用規約に同意したものとみなされると知り、必要なら新しいタブで読む
 2. 「サービスについて」（どの画面でもクイック操作から開ける）・アプリ設定・トップのフッターから、いつでも開ける
-3. 退会や掲載の削除を求めたいときは、ページの問い合わせ先にメールを送る
+3. 退会したいときは、アプリ設定から退会する（[requirements-settings-withdrawal.md](requirements-settings-withdrawal.md)）。掲載の削除を求めたいときと、自分で退会の操作ができないときは、ページの問い合わせ先にメールを送る
 
 ## 5. 機能要件
 
@@ -53,6 +53,10 @@
   kind: behavior
   status: active
   statement: 「本規約への同意」の節に、ログイン、利用登録またはシナリオの登録の画面で手続を続けると、規約に同意することになると表示される
+- id: terms.content.login-accounts
+  kind: behavior
+  status: active
+  statement: 「利用資格およびアカウント」の節に、DiscordかGoogleのアカウントでログインして利用登録を行うと使えることが表示される
 - id: terms.content.age
   kind: behavior
   status: active
@@ -69,6 +73,10 @@
   kind: behavior
   status: active
   statement: 「権利侵害のお申し出」の節に、掲載の削除などを問い合わせ窓口に申し出られることと、申し出に書く内容が表示される
+- id: terms.content.withdrawal
+  kind: behavior
+  status: active
+  statement: 「退会」の節に、アプリ設定からいつでも退会できること、取り消せないこと、ほかに主催者がいない終わっていないセッションは中止になり、ほかのセッションからは外れること、操作できない人は問い合わせ窓口に連絡できることが表示される
 - id: terms.content.liability
   kind: behavior
   status: active
@@ -101,7 +109,7 @@
 - id: terms.entry.login-prompt
   kind: behavior
   status: active
-  statement: 「ログイン / 新規登録」の案内を開くと、「Discordで続ける」を押す前に、続けると利用規約に同意したものとみなされる旨と「利用規約」のリンクが見え、押すと新しいタブで利用規約のページが開く
+  statement: 「ログイン / 新規登録」の案内を開くと、ログイン方法を選ぶ前に、続けると利用規約に同意したものとみなされる旨と「利用規約」のリンクが見え、押すと新しいタブで利用規約のページが開く
 - id: terms.entry.signup
   kind: behavior
   status: active

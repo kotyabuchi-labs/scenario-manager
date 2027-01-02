@@ -60,7 +60,7 @@ export const ElementField = ({
 
   return (
     <section aria-label="選んだ要素" className={styles.selectedElement}>
-      <div className={elementStyles.elementFrame}>
+      <div className={elementStyles.elementFrame({ isHeightKept: true })}>
         {/* 中身だけを差し替えて読み上げられるよう、枠は常に置く */}
         <output id={statusId} className={styles.elementStatus}>
           {isPreparing ? (
@@ -80,7 +80,7 @@ export const ElementField = ({
           <img
             className={elementStyles.elementPreview}
             src={previewUrl}
-            alt="選んだ要素の見た目"
+            alt="選んだ要素とその周りの見た目"
           />
         )}
         <AttachmentRemoveButton

@@ -34,7 +34,24 @@ const config: StorybookConfig = {
     return {
       ...config,
       ...(isNil(workspace) ? {} : { envDir: workspace.envDir }),
-      plugins: [...(config.plugins ?? []), storybookAgentationPaths()],
+      plugins: [
+        ...(config.plugins ?? []),
+        storybookAgentationPaths(),
+        {
+          name: 'scenario-manager-link-mock',
+          // フレームワークのプラグインが足す別名より優先させるため、設定ではなくプラグインで足す
+          config: () => ({
+            resolve: {
+              alias: [
+                {
+                  find: /^next\/link$/,
+                  replacement: path.resolve(__dirname, 'mocks/link.tsx'),
+                },
+              ],
+            },
+          }),
+        },
+      ],
       // Ark UI の個別 import を事前バンドルし、実行時の再最適化リロードを防ぐ
       optimizeDeps: {
         ...config.optimizeDeps,

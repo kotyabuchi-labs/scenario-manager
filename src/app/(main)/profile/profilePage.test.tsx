@@ -12,6 +12,7 @@ import ErrorPage from './error';
 import ProfilePage, { metadata } from './page';
 
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { renderRoute } from '@/__tests__/helpers/renderRoute';
 import { submitFromField } from '@/__tests__/helpers/submitFromField';
@@ -55,6 +56,8 @@ const userRow: UserRow = {
   lastloginAt: null,
   createdAt: '2026-04-11T15:00:00+00:00',
   updatedAt: '2026-04-11T15:00:00+00:00',
+  withdrawalId: null,
+  withdrawnAt: null,
 };
 
 type OpenOptions = {
@@ -190,6 +193,21 @@ describe('プロフィール設定を開く', () => {
           .getAllByRole('textbox')
           .map(({ id }) => id),
       ).toEqual(['nickname', 'userName', 'bio']);
+    },
+  );
+
+  it(
+    'Discord を連携していない人のプロフィール画像は表示名の頭文字で、Discord のマークは重ならない',
+    { meta: { criteria: ['auth.providers.avatar-initial'] } },
+    async () => {
+      await openPage({ user: { discordAccountId: null, image: null } });
+
+      expect(
+        preview().getByRole('img', { name: 'あかねのプロフィール画像' }),
+      ).toHaveTextContent('あ');
+      expect(
+        preview().queryByRole('img', { name: 'Discordのアイコン' }),
+      ).toBeNull();
     },
   );
 });
@@ -572,7 +590,7 @@ describe('更新', () => {
         'ログインが切れたため、プロフィールを更新できませんでした。入力した内容は残っています。ログインしてから、もう一度お試しください。',
       );
       expect(screen.queryByText(/ログインが必要です/)).toBeNull();
-      await user.click(screen.getByRole('button', { name: 'あとで' }));
+      await closeLoginPrompt(user);
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       await waitFor(() => expect(save()).toHaveFocus());
       expect(nickname()).toHaveValue('ゆず');
@@ -588,7 +606,11 @@ describe('更新', () => {
       // もう一度切れても、同じ画面のままログインし直して更新できれば、残した入力は消える
       vi.mocked(updateProfile).mockResolvedValueOnce(expired);
       submitFromField(nickname());
-      await user.click(await screen.findByRole('button', { name: 'あとで' }));
+      await user.click(
+        within(await screen.findByRole('dialog')).getByRole('button', {
+          name: '閉じる',
+        }),
+      );
       expect(window.localStorage.length).toBeGreaterThan(0);
       await waitFor(() => expect(save()).toHaveFocus());
       vi.mocked(updateProfile).mockResolvedValueOnce(ok(undefined));

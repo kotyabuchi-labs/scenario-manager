@@ -46,7 +46,7 @@ describe('React Context.Providerの宣言位置', () => {
     );
   });
 
-  it('React 19の<Context value>はまだ子を描く部品として読まず、既存Providerのtagは別名でも安定する', () => {
+  it('React 19の<Context value>を<Context.Provider value>と同じtagで読み、別名でも安定する', () => {
     const render = (alias: string) =>
       extract(`import { A as ${alias} } from '../contexts';
       export default function Page() {
@@ -57,14 +57,13 @@ describe('React Context.Providerの宣言位置', () => {
       }`);
     const original = render('First');
     const renamed = render('Renamed');
-    // <Context value>の読み取りはlayoutの外枠のテストがそろうまで後回しにする（#95の計画のBatch 11）。
-    expect(original.diagnostics.map(({ code }) => code)).toEqual([
-      'SURFACE_UNRESOLVED_COMPONENT',
-    ]);
-    expect(original.candidates).toHaveLength(1);
-    expect(original.candidates[0]?.site.locator).toContain(
-      'package:react#Context.Provider:module:src/contexts.ts:A:0',
-    );
+    expect(original.diagnostics).toEqual([]);
+    expect(original.candidates).toHaveLength(2);
+    for (const { site } of original.candidates) {
+      expect(site.locator).toContain(
+        'package:react#Context.Provider:module:src/contexts.ts:A:0',
+      );
+    }
     expect(renamed.candidates.map(({ site }) => site.id)).toEqual(
       original.candidates.map(({ site }) => site.id),
     );
@@ -102,6 +101,7 @@ describe('React Context.Providerの宣言位置', () => {
           return <>
             <Runtime.Provider value={null}><button id="runtime" onClick={save}/></Runtime.Provider>
             <TypesOnly.Provider value={null}><button id="not-a-value" onClick={save}/></TypesOnly.Provider>
+            <TypesOnly value={null}><button id="not-a-value-direct" onClick={save}/></TypesOnly>
           </>;
         }`,
       {
@@ -112,6 +112,7 @@ describe('React Context.Providerの宣言位置', () => {
       'id=runtime',
     ]);
     expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'SURFACE_UNRESOLVED_COMPONENT',
       'SURFACE_UNRESOLVED_COMPONENT',
     ]);
   });

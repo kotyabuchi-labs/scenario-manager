@@ -18,3 +18,7 @@ export const err = <E = Error>(error: E): Result<never, E> => ({
   success: false,
   error,
 });
+
+/** catch で受けたものを Error にそろえる。Error でないものが投げられるのは想定外なので、決まった文言に替える */
+export const toError = (thrown: unknown): Error =>
+  thrown instanceof Error ? thrown : new Error('Unknown error');

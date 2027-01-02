@@ -1,0 +1,130 @@
+[
+  {
+    "scenarioId": "settings-withdrawal-stories",
+    "title": "退会の確認のダイアログ",
+    "cases": [
+      {
+        "caseId": "storybook-settings-withdrawal-scroll",
+        "title": "退会の確認は、セッションが多くても本文だけがスクロールする",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:d9b1befd8583852870e5adb2b3dc0cc6987d1177034fe503bdd6182c2ee7e7b0",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "layout-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"],
+        "satisfies": ["settings.withdrawal.a11y.scroll"]
+      },
+      {
+        "caseId": "storybook-settings-withdrawal-operate",
+        "title": "退会に失敗しても入力を保ち、閉じて開き直すと空に戻る",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:d9b1befd8583852870e5adb2b3dc0cc6987d1177034fe503bdd6182c2ee7e7b0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:7fdb565a59138864723b79340df417aa149c6e16a5c0c75f901bc4276bdbb1a0",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:eed70d0516549c630fdec2a1853ca606ee47ac84233f53eb3f9f3c6ab1e5efd4",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:acd18cefba5c939809d1ebf6be989342870ef0d1ed0c41892d3faebd844f43da",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:738254f857a313e611c9be61a1c8371f11fdea9f8e15c85160d8d3e5ab631563",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      },
+      {
+        "caseId": "storybook-settings-withdrawal-load",
+        "title": "セッションを読み込めないと、閉じることも読み込み直すこともできる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "page-shell-stories",
+        "roles": [],
+        "checks": [
+          {
+            "target": "surface:d7d7d35571b24b48aa8edbb76e56117071e4aa636f5c79cbbf655c2f3395f434",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:a7649e03c83e4f6aac0cb6596b8a42cdfbf81ef9b1d9e5b1581b871ab200daae",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-1280",
+            "actorBindings": []
+          },
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "operate-390",
+            "actorBindings": []
+          }
+        ],
+        "testBindings": ["main"]
+      }
+    ]
+  }
+]

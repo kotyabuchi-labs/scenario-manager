@@ -11,6 +11,7 @@ import { MEMBER_SEARCH_FAILED_MESSAGE } from '../memberSearch/messages';
 import { searchScenariosForSessionAction } from '../new/actions';
 import { SCENARIO_SEARCH_FAILED_MESSAGE } from '../new/searchFailedMessages';
 import sessionsMeta from '../SessionsPage.stories';
+import { mockCreatingTemplate } from './__mocks__/channelTemplateMocks';
 import { SessionDetailContent } from './_components/SessionDetailContent';
 import contentMeta, {
   Cancelled as CancelledContent,
@@ -27,6 +28,7 @@ import { SessionDetailSkeleton } from './_components/SessionDetailSkeleton';
 import {
   cancelApplicationAction,
   deleteLinkAction,
+  getChannelProgressAction,
   rescheduleSessionAction,
   updateSessionPhaseAction,
   upsertLinkAction,
@@ -35,7 +37,7 @@ import { getInviteCandidatesAction } from './invite/actions';
 import { INVITE_CANDIDATES_FAILED } from './invite/messages';
 import { RESCHEDULE_FAILED_MESSAGE } from './messages';
 
-import { err } from '@/types/result';
+import { err, ok } from '@/types/result';
 
 import type { Meta, StoryObj } from '@storybook/react';
 
@@ -240,6 +242,17 @@ export const InviteSearchFailed: Story = {
 };
 export const Empty: Story = { ...EmptyContent, name: '空' };
 export const Preparation: Story = { ...PreparationContent, name: '準備中' };
+/** ほかの主催者がチャンネルを作っている途中に開いた主催者。 */
+export const ChannelsCreating: Story = {
+  name: '準備中（チャンネルの作成中）',
+  args: {
+    ...PreparationContent.args,
+    channelTemplate: mockCreatingTemplate,
+  },
+  beforeEach: () => {
+    mocked(getChannelProgressAction).mockResolvedValue(ok('creating'));
+  },
+};
 export const PreparationSeatsFull: Story = {
   name: '準備中（満席）',
   args: {

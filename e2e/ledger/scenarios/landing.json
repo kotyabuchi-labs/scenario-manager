@@ -5,35 +5,40 @@
     "cases": [
       {
         "caseId": "landing-guest-entry",
-        "title": "未ログインでトップの3か所のログインからDiscordの認可へ進み、ロゴと「まずは見てみる」で移動できる",
+        "title": "未ログインでトップの3か所からログインの案内を開いてDiscordの認可へ進み、ロゴと「まずは見てみる」で移動できる",
         "status": "implemented",
         "layer": "browser",
         "fixture": "legacy-guest-seed",
         "roles": ["visitor"],
-        "satisfies": ["auth.login.landing"],
+        "satisfies": ["auth.providers.login-landing-opens-choices"],
         "checks": [
           {
-            "target": "surface:840da5a33f34f378ba2fcdd355abcaf87a6303c3a0634fe72cbe6172e2c8b752",
+            "target": "surface:08b3a43e6e5169402f5abc6725be3d3a922cb5e412b8e32b07ee9dfadc039e4f",
             "aspect": "render",
             "layer": "browser"
           },
           {
-            "target": "surface:78ad72d84998f6fcfec0c0cbc3c94e2c4de03867deb89a9a5907b2285b25866b",
+            "target": "surface:98b6c9a319cfbc50ac10cb93c6770341b2a9975d021c53a0d1f2d6fa508f662a",
             "aspect": "render",
             "layer": "browser"
           },
           {
-            "target": "surface:ff14673c76bd68a1913209d14d7700ce978172c515a7681fe48b657ad79c0ba8",
+            "target": "surface:4164e271d1a55758aa0f305db2c4de737d281f95ae070ca55aae01b7cefaac84",
             "aspect": "render",
             "layer": "browser"
           },
           {
-            "target": "surface:2bde6a0029eb486cc22c09ee009153f336ca20f26cd85d9b3a3e62a9fb751749",
+            "target": "surface:76ed7b427256c9849278793e38aa47037e0973d5d144d38246aa7fa55621399d",
             "aspect": "render",
             "layer": "browser"
           },
           {
-            "target": "surface:a8bd6f4fc3f20a77c954bfbe07d7758de1db3e03df882c9e3e992ed0f1a4b7e4",
+            "target": "surface:0857c87e00d0a101778ca1b70eb40656e812a66970fd4e4c6a593c5ca94a75a1",
+            "aspect": "render",
+            "layer": "browser"
+          },
+          {
+            "target": "surface:8a8a4c2a5b5027a6e0c14e49aedd07942a2a5903a1189fcceb8c77af57b1a775",
             "aspect": "render",
             "layer": "browser"
           }
@@ -118,17 +123,17 @@
         "satisfies": ["auth.login.landing-signed-in"],
         "checks": [
           {
-            "target": "surface:06c722c1bbef59dbba09a6bfb6e7030be59ec9451ea778994b1b6067c7b3f1c8",
+            "target": "surface:d838b887afbc3bb394a329a5966914ce90261655cfc8f12dccd3bdbc6d9846cf",
             "aspect": "render",
             "layer": "browser"
           },
           {
-            "target": "surface:29b7000bc16101ed3a43b48df8716f3827f7ef5a57e3120d7bc9d50d8bbf0149",
+            "target": "surface:1a7cf8d7a476dc49ce0c5f140df977ebb04ef066b59982fb6a93a5a059c1064c",
             "aspect": "render",
             "layer": "browser"
           },
           {
-            "target": "surface:c522142964b9dd43be174566c54074ab8514a2bf97cbe3e78cf7af6d305cb578",
+            "target": "surface:129a8190efdc49d8f825b59fa3a8cd1ad2d700b075980c7b9ce6cc23baaf6cd1",
             "aspect": "render",
             "layer": "browser"
           }

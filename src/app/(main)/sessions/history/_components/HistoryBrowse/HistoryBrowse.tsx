@@ -16,6 +16,10 @@ import { HistorySidePanel } from '../HistorySidePanel';
 import { useHistoryFilters } from '../useHistoryFilters';
 import * as styles from './styles';
 
+import {
+  browseLayout,
+  browseSideColumn,
+} from '@/components/blocks/BrowsePanel';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
@@ -84,9 +88,9 @@ export const HistoryBrowse = ({ viewerId, fetcher }: HistoryBrowseProps) => {
     filters.roles.length + filters.statuses.length + filters.systems.length;
 
   return (
-    <div className={styles.browse_layout}>
+    <div className={browseLayout}>
       {isWide !== false ? (
-        <div className={styles.browse_sideColumn}>
+        <div className={browseSideColumn}>
           <HistorySidePanel {...sidePanel} variant="panel" />
         </div>
       ) : null}

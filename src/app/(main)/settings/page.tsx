@@ -26,13 +26,23 @@ export default async function SettingsPage() {
     return <h1 className={settings_unregisteredTitle}>{metadata.title}</h1>;
   }
 
-  const { discordDmEnabled, discordDmOptOuts, channelTemplateCount, account } =
-    settings;
+  const {
+    isPushRegistered,
+    pushOptOuts,
+    discordDmEnabled,
+    discordDmOptOuts,
+    channelTemplateCount,
+    loginMethods,
+    account,
+  } = settings;
   return (
     <AppSettings
+      isPushRegistered={isPushRegistered}
+      pushOptOuts={pushOptOuts}
       discordDmEnabled={discordDmEnabled}
       discordDmOptOuts={discordDmOptOuts}
       channelTemplateCount={channelTemplateCount}
+      loginMethods={loginMethods}
       account={account}
     />
   );

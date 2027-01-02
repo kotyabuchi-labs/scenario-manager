@@ -12,10 +12,7 @@ import {
 
 import { ParticipantStatuses } from '@/db/enum';
 import { userFacingError } from '@/lib/actionFailure';
-import {
-  buildScheduleMembers,
-  DELETED_USER_NAME,
-} from '@/lib/availability/scheduleMembers';
+import { buildScheduleMembers } from '@/lib/availability/scheduleMembers';
 import {
   hasNewPastTimeBlock,
   PAST_TIME_BLOCK_MESSAGE,
@@ -28,7 +25,8 @@ import {
   toRecord,
   toRecordArray,
 } from '@/lib/supabase/transform';
-import { err, ok, type Result } from '@/types/result';
+import { WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type {
   AvailabilityTimeBlockRow,
@@ -193,7 +191,7 @@ export const getAvailabilityWorkspaceData = async (
       .filter(({ user_id }) => !membersById.has(user_id))
       .map(({ user_id }) => ({
         userId: user_id,
-        userName: userNames.get(user_id) ?? DELETED_USER_NAME,
+        userName: userNames.get(user_id) ?? WITHDRAWN_USER_NAME,
         image: userImages.get(user_id) ?? null,
         timeBlocks: timeBlocks
           .filter((timeBlock) => timeBlock.user_id === user_id)
@@ -227,7 +225,7 @@ export const getAvailabilityWorkspaceData = async (
     });
   } catch (e) {
     logger.error`getAvailabilityWorkspaceData 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -255,7 +253,7 @@ export const hasUserAvailabilitySubmission = async (
     return ok((count ?? 0) > 0);
   } catch (e) {
     logger.error`hasUserAvailabilitySubmission 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };
 
@@ -336,6 +334,6 @@ export const replaceAvailabilityTimeBlocks = async (
     );
   } catch (e) {
     logger.error`replaceAvailabilityTimeBlocks 予期しないエラー: ${e}`;
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

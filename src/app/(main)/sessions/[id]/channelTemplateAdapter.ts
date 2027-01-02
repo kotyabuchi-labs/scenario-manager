@@ -15,7 +15,7 @@ import {
 } from '@/lib/channelTemplates/presets';
 import { getAppLogger } from '@/lib/logger';
 import { createDbClient } from '@/lib/supabase/server';
-import { err, ok, type Result } from '@/types/result';
+import { err, ok, type Result, toError } from '@/types/result';
 
 import type { SessionChannelTemplate } from '../interface';
 
@@ -47,12 +47,20 @@ export const getSessionChannelTemplate = async (
         ? CHANNEL_TEMPLATE_PRESETS[preset.data].name
         : data.template_name,
       ownerName: data.owner_name,
+      unlinkedUserIds: data.unlinked_user_ids,
+      isCreating: data.is_creating,
       created: data.is_created
         ? {
             templateName: data.created_template_name,
             channelCount: data.channel_count,
             isDeleting: data.is_deleting,
             isDeletionFailed: data.is_deletion_failed,
+            openChannel: isNil(data.open_channel_id)
+              ? null
+              : {
+                  guildId: data.created_guild_id,
+                  channelId: data.open_channel_id,
+                },
           }
         : null,
     });
@@ -89,6 +97,6 @@ export const updateSessionChannelTemplate = async (
     if (!isNil(error)) return err(new Error(error.message));
     return ok(undefined);
   } catch (e) {
-    return err(e instanceof Error ? e : new Error('Unknown error'));
+    return err(toError(e));
   }
 };

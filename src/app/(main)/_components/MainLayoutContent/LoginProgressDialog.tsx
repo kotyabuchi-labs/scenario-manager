@@ -1,28 +1,47 @@
 import { useState } from 'react';
 import { SpinnerGapIcon } from '@phosphor-icons/react/ssr';
+import { isNil } from 'ramda';
 
 import * as styles from './styles';
 
-import { Modal, ModalDismissButton } from '@/components/elements/modal';
+import {
+  Modal,
+  ModalDismissButton,
+  ScreenCoverMark,
+} from '@/components/elements/modal';
+import { LOGIN_PROVIDER_NAMES, type LoginProvider } from '@/lib/loginProvider';
 
 type LoginProgressDialogProps = {
-  /** 別ウィンドウでの認証を待っている */
-  isWaiting: boolean;
+  /** 途中の認証。無ければ null */
+  auth: {
+    provider: LoginProvider;
+    /** ログインではなく、ログイン中の利用者への連携 */
+    isLinking: boolean;
+  } | null;
   /** 認証が終わり、戻り先の画面へ切り替えている */
   isMoving: boolean;
   onCancel: () => void;
 };
 
-/** ログインが終わるまで、後ろの画面をぼかして操作させない。 */
+/** ログインや連携が終わるまで、後ろの画面をぼかして操作させない。 */
 export const LoginProgressDialog = ({
-  isWaiting,
+  auth,
   isMoving,
   onCancel,
 }: LoginProgressDialogProps) => {
-  const isOpen = isWaiting || isMoving;
-  // 閉じる動きの間に文言とボタンが変わらないよう、開いていたときの段階を残す
+  const isOpen = !isNil(auth);
+  // 閉じる動きの間に文言とボタンが変わらないよう、開いていたときの方法と段階を残す
   const [isMovingShown, setIsMovingShown] = useState(isMoving);
+  const [authShown, setAuthShown] = useState(auth);
   if (isOpen && isMovingShown !== isMoving) setIsMovingShown(isMoving);
+  if (
+    isOpen &&
+    (authShown?.provider !== auth.provider ||
+      authShown.isLinking !== auth.isLinking)
+  )
+    setAuthShown(auth);
+  const isLinking = authShown?.isLinking ?? false;
+  const name = LOGIN_PROVIDER_NAMES[authShown?.provider ?? 'discord'];
 
   return (
     <Modal
@@ -30,9 +49,9 @@ export const LoginProgressDialog = ({
       onOpenChange={({ open }) => {
         if (!open) onCancel();
       }}
-      title="Discordでログイン中"
+      title={isLinking ? `${name}を連携中` : `${name}でログイン中`}
       size="sm"
-      dismissible={isWaiting}
+      dismissible={!isMoving}
       showCloseButton={false}
       description={
         <output className={styles.loginProgress_status}>
@@ -45,7 +64,7 @@ export const LoginProgressDialog = ({
           <span>
             {isMovingShown
               ? '画面を切り替えています。'
-              : '開いたウィンドウでログインを続けてください。'}
+              : `開いたウィンドウで${isLinking ? '' : 'ログインを'}続けてください。`}
           </span>
         </output>
       }
@@ -57,7 +76,7 @@ export const LoginProgressDialog = ({
         )
       }
     >
-      {null}
+      <ScreenCoverMark />
     </Modal>
   );
 };

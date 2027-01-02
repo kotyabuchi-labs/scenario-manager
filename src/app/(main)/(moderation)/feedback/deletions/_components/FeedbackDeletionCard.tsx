@@ -1,20 +1,16 @@
-import { isNil } from 'ramda';
-
 import * as styles from './styles';
 
 import { categoryMarker } from '@/app/(main)/feedback/_components/feedbackCategoryStyles';
 import { getCategoryLabel } from '@/app/(main)/feedback/helpers';
 import { Card } from '@/components/elements/card/card';
 import { formatCompactDateTimeJst } from '@/lib/formatters';
+import { userLabel } from '@/lib/withdrawnUser';
 
 import type { FeedbackDeletion } from '../interface';
 
 type FeedbackDeletionCardProps = {
   deletion: FeedbackDeletion;
 };
-
-const userLabel = (user: FeedbackDeletion['author']) =>
-  isNil(user) ? '退会した利用者' : `${user.nickname}さん`;
 
 /** 削除した投稿の元の内容と、削除の理由。 */
 export const FeedbackDeletionCard = ({

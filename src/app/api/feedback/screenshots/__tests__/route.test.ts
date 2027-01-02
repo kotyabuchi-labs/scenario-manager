@@ -17,9 +17,7 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     auth: { getUser },
     rpc: () => ({
-      select: () => ({
-        maybeSingle: async () => ({ data: { user_id: 'user-1' }, error: null }),
-      }),
+      maybeSingle: async () => ({ data: { user_id: 'user-1' }, error: null }),
     }),
   }),
 }));

@@ -27,6 +27,172 @@ export const section_heading = css({
   gap: '2',
 });
 
+/** 見出しと札の組と、スイッチの段。幅が足りなければ札だけを次の行へ送る */
+export const push_header = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto',
+  alignItems: 'center',
+  columnGap: '4',
+  '& label': { cursor: 'pointer' },
+});
+
+export const push_heading = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
+});
+
+export const push_note = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '2',
+  ms: 'auto',
+});
+
+/** 切り替わる対象の札。狭い幅では、保存した直後は「保存しました」に場所を譲る */
+export const push_target = cva({
+  base: { display: 'inline-flex' },
+  variants: {
+    isSaved: { true: { display: { base: 'none', md: 'inline-flex' } } },
+  },
+});
+
+export const push_spinner = css({
+  animation: 'spin',
+  animationDuration: 'loading',
+});
+
+export const push_failure = css({ _empty: { display: 'none' } });
+
+export const pushGuide_steps = css({
+  display: 'grid',
+  gap: '3',
+  counterReset: 'step',
+});
+
+/** 番号を前に付けた1つの手順 */
+export const pushGuide_step = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
+  color: 'text.body',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  counterIncrement: 'step',
+  _before: {
+    content: 'counter(step)',
+    display: 'grid',
+    placeItems: 'center',
+    flexShrink: '0',
+    w: '6',
+    h: '6',
+    mr: '1',
+    borderRadius: 'full',
+    bg: 'bg.subtle',
+    fontSize: 'xs',
+  },
+});
+
+/** 押していく項目の並び */
+export const pushGuide_path = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '2',
+  color: 'text.body',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+});
+
+export const pushGuide_next = css({ color: 'text.secondary' });
+
+/** アドレスバーの絵 */
+export const pushGuide_addressBar = css({
+  display: 'flex',
+  alignItems: 'center',
+  flex: '1',
+  minW: '0',
+  gap: '2',
+  p: '1',
+  pr: '3',
+  borderRadius: 'full',
+  bg: 'bg.field',
+  color: 'text.secondary',
+  fontWeight: 'normal',
+});
+
+export const pushGuide_host = css({ truncate: true });
+
+/** オンになったスイッチの絵 */
+export const pushGuide_switch = css({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  w: '9',
+  h: '5',
+  p: '0.5',
+  borderRadius: 'full',
+  bg: 'button.primaryBg',
+  _before: {
+    content: '""',
+    w: '4',
+    h: '4',
+    borderRadius: 'full',
+    bg: 'white',
+  },
+});
+
+export const pushGuide_siteIcon = css({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: '0',
+  w: '8',
+  h: '8',
+  borderRadius: 'full',
+  bg: 'button.primaryBg',
+  color: 'icon.white',
+});
+
+export const pushGuide_app = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '2',
+});
+
+export const pushGuide_appIcon = css({ borderRadius: 'md' });
+export const discord_header = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '3',
+  minW: '0',
+  minH: '11',
+  '& > h2': { flexShrink: '0' },
+});
+
+/** 長い名前は省略する。アカウントの欄では折り返して全部を出す */
+export const discord_account = css({
+  minW: '0',
+  color: 'text.secondary',
+  fontSize: 'sm',
+  truncate: true,
+});
+
+/** 「Discord連携」の節の中の、設定ごとの見出し */
+export const discord_itemTitle = css({
+  color: 'text.title',
+  fontSize: 'md',
+  fontWeight: 'semibold',
+});
+
+export const discordDm = css({ display: 'grid', gap: '4' });
+
+/** 見出しの横に保存の結果を出す段と、スイッチの位置をそろえる */
+export const discordDm_unlinkedSwitch = css({ md: { gridColumn: '3' } });
+
+export const hiddenText = css({ srOnly: true });
+
 /** 見出しとスイッチの段。保存の結果は、幅があれば見出しの横、狭ければ下に出す */
 export const discordDm_header = css({
   display: 'grid',
@@ -47,21 +213,28 @@ export const discordDm_result = css({
   },
 });
 
-/** 種類ごとの行の並び。幅があれば、受け取る立場ごとに左右へ分ける */
-export const discordDm_groups = css({
+/** 種類ごとの行の並び。幅があれば左右へ分ける */
+export const notificationKind_groups = css({
   display: 'grid',
   columnGap: '12',
   rowGap: '3',
   md: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
 });
 
-export const discordDm_groupTitle = css({
+/** 片側に続けて並べる見出しと行の組 */
+export const notificationKind_column = css({
+  display: 'grid',
+  alignContent: 'start',
+  rowGap: '4',
+});
+
+export const notificationKind_groupTitle = css({
   color: 'text.secondary',
   fontSize: 'sm',
   fontWeight: 'semibold',
 });
 
-export const discordDmKind_row = css({
+export const notificationKind_row = css({
   display: 'grid',
   gridTemplateColumns: 'auto minmax(0, 1fr) auto',
   alignItems: 'center',
@@ -70,7 +243,7 @@ export const discordDmKind_row = css({
 });
 
 /** 地の色は、通知の一覧のアイコンにそろえる */
-export const discordDmKind_icon = cva({
+export const notificationKind_icon = cva({
   base: {
     display: 'grid',
     placeItems: 'center',
@@ -83,11 +256,12 @@ export const discordDmKind_icon = cva({
     tone: {
       info: { bg: 'info.subtle' },
       success: { bg: 'success.subtle' },
+      neutral: { bg: 'bg.subtle' },
     },
   },
 });
 
-export const discordDmKind_label = css({
+export const notificationKind_label = css({
   display: 'flex',
   alignItems: 'center',
   flexWrap: 'wrap',
@@ -98,7 +272,15 @@ export const discordDmKind_label = css({
   cursor: 'pointer',
 });
 
-export const discordDmKind_failure = css({ gridColumn: '1 / -1', mb: '2' });
+export const notificationKind_failure = css({ gridColumn: '1 / -1', mb: '2' });
+
+export const account_actions = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '2.5',
+});
 
 export const account_details = css({
   fontSize: 'sm',
@@ -123,24 +305,24 @@ export const account_row = css({
   '& > dt': { color: 'text.secondary' },
 });
 
-export const account_login = css({
+/** 連携が済むと「連携」が消えるので、行でもフォーカスを受け取る */
+export const loginMethod_row = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '2',
+  gap: '3',
+  minH: '11',
+  borderRadius: 'sm',
+  _focusVisible: { outline: 'focusRing' },
 });
 
-export const account_icon = css({
-  display: 'grid',
-  placeItems: 'center',
-  flexShrink: '0',
-  w: '8',
-  h: '8',
-  borderRadius: 'xl',
-  bg: 'brand.discord',
-  color: 'icon.white',
+export const loginMethod_text = css({ flex: '1', display: 'grid', minW: '0' });
+
+export const loginMethod_account = css({
+  color: 'text.secondary',
+  fontSize: 'xs',
 });
 
-export const discordDm_status = cva({
+export const status = cva({
   base: {
     display: 'inline-flex',
     alignItems: 'center',

@@ -240,32 +240,11 @@ describe('Session Participant Adapter', () => {
         recruitingSessionId,
         pendingApplicantUserId,
         'PLAYER',
-        gmUserId,
       );
 
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.participantStatus).toBe('CONFIRMED');
-      }
-    });
-
-    // T-AA-002: GM以外が承認しようとするとエラー
-    it('GM以外が承認しようとするとエラー', async () => {
-      const otherUser = await createTestUser();
-      createdUserIds.push(otherUser.user_id);
-
-      const result = await approveApplication(
-        recruitingSessionId,
-        pendingApplicantUserId,
-        'PLAYER',
-        otherUser.user_id,
-      );
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.message).toBe(
-          PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION,
-        );
       }
     });
 
@@ -276,7 +255,6 @@ describe('Session Participant Adapter', () => {
         recruitingSessionId,
         pendingApplicantUserId,
         'PLAYER',
-        gmUserId,
       );
 
       // 再度承認しようとする
@@ -284,7 +262,6 @@ describe('Session Participant Adapter', () => {
         recruitingSessionId,
         pendingApplicantUserId,
         'PLAYER',
-        gmUserId,
       );
 
       expect(result.success).toBe(false);
@@ -318,29 +295,9 @@ describe('Session Participant Adapter', () => {
       const result = await rejectApplication(
         recruitingSessionId,
         pendingApplicantUserId,
-        gmUserId,
       );
 
       expect(result.success).toBe(true);
-    });
-
-    // T-RA-002: GM以外が拒否しようとするとエラー
-    it('GM以外が拒否しようとするとエラー', async () => {
-      const otherUser = await createTestUser();
-      createdUserIds.push(otherUser.user_id);
-
-      const result = await rejectApplication(
-        recruitingSessionId,
-        pendingApplicantUserId,
-        otherUser.user_id,
-      );
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.message).toBe(
-          PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION,
-        );
-      }
     });
   });
 
@@ -480,7 +437,6 @@ describe('Session Participant Adapter', () => {
 
       const result = await cancelSession(
         cancelTargetSession.game_session_id,
-        gmUserId,
         reason,
       );
 
@@ -493,34 +449,9 @@ describe('Session Participant Adapter', () => {
       await cleanupSessions([cancelTargetSession.game_session_id]);
     });
 
-    // T-CSS-002: GM以外がキャンセルしようとするとエラー
-    it('GM以外がキャンセルしようとするとエラー', async () => {
-      const otherUser = await createTestUser();
-      createdUserIds.push(otherUser.user_id);
-
-      // キャンセル用セッション
-      const cancelTargetSession = await createTestSession({
-        keeperUserId: gmUserId,
-      });
-
-      const result = await cancelSession(
-        cancelTargetSession.game_session_id,
-        otherUser.user_id,
-      );
-
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.message).toBe(
-          PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION,
-        );
-      }
-
-      await cleanupSessions([cancelTargetSession.game_session_id]);
-    });
-
     // T-CSS-003: 完了済みセッションはキャンセルできない
     it('完了済みセッションはキャンセルできない', async () => {
-      const result = await cancelSession(completedSessionId, gmUserId);
+      const result = await cancelSession(completedSessionId);
 
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -532,7 +463,7 @@ describe('Session Participant Adapter', () => {
 
     // T-CSS-004: 既にキャンセル済みのセッションをキャンセルしようとするとエラー
     it('既にキャンセル済みのセッションをキャンセルしようとするとエラー', async () => {
-      const result = await cancelSession(cancelledSessionId, gmUserId);
+      const result = await cancelSession(cancelledSessionId);
 
       expect(result.success).toBe(false);
       if (!result.success) {

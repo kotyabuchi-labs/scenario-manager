@@ -25,6 +25,15 @@ export const Scenario: Story = {
   },
 };
 
+export const WithdrawnAuthor: Story = {
+  name: 'シナリオ詳細（退会した利用者）',
+  args: {
+    ...reviewByAuthor,
+    header: { ...reviewByAuthor.header, user: null },
+    onToggleHidden: fn(),
+  },
+};
+
 export const Own: Story = {
   name: 'シナリオ詳細（自分のレビュー）',
   args: { ...reviewByAuthor, isOwn: true, onEdit: fn(), onDelete: fn() },

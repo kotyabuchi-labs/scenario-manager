@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { ProfileSettings } from './_components/ProfileSettings';
 
 import { LoginRequired } from '@/components/blocks/AuthPrompt';
@@ -12,6 +14,8 @@ export const metadata = {
 export default async function ProfilePage() {
   const profile = await getOwnProfile();
 
+  // 取得の失敗の画面を出す
+  if (profile.status === 'unavailable') throw profile.error;
   if (profile.status === 'guest') {
     return (
       <LoginRequired
@@ -30,6 +34,7 @@ export default async function ProfilePage() {
   return (
     <ProfileSettings
       avatar={user.image}
+      isDiscordLinked={!isNil(user.discordAccountId)}
       initialValues={{
         nickname: user.nickname,
         userName: user.userName,

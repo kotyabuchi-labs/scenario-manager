@@ -57,6 +57,27 @@ describe('TermsContent', () => {
   );
 
   it(
+    'DiscordとGoogleのどちらのアカウントでもログインできることを表示する',
+    { meta: { criteria: ['terms.content.login-accounts'] } },
+    () => {
+      render(<TermsContent />);
+
+      expect(
+        getSection('利用資格およびアカウント').getByText(
+          /DiscordまたはGoogleのアカウントでログインし、利用登録を行う/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it('制定日と改定日を表示する', () => {
+    render(<TermsContent />);
+
+    expect(screen.getByText('制定日：2026年12月25日')).toBeVisible();
+    expect(screen.getByText('改定日：2027年1月3日')).toBeVisible();
+  });
+
+  it(
     'ログイン・利用登録・シナリオの登録の手続を続けると、同意したことになると表示する',
     { meta: { criteria: ['terms.content.consent-scenes'] } },
     () => {
@@ -121,6 +142,27 @@ describe('TermsContent', () => {
       expect(
         getSection('Discord Botの利用').getByText(
           /終了または中止したセッション用のチャンネルを、.*お知らせから7日が経過した後に自動で削除します/,
+        ),
+      ).toBeVisible();
+    },
+  );
+
+  it(
+    '退会をアプリ設定から行えること、取り消せないこと、終わっていないセッションの扱いを表示する',
+    { meta: { criteria: ['terms.content.withdrawal'] } },
+    () => {
+      render(<TermsContent />);
+
+      const withdrawal = getSection('退会');
+      expect(
+        withdrawal.getByText(
+          /アプリ設定の画面から、いつでも退会できます。.*操作できない方は.*お問い合わせ窓口/,
+        ),
+      ).toBeVisible();
+      expect(withdrawal.getByText(/取り消すことはできません/)).toBeVisible();
+      expect(
+        withdrawal.getByText(
+          /ほかに主催者またはGMがいないものは、退会により中止となり.*その他のセッションについては.*参加申請を取り消します/,
         ),
       ).toBeVisible();
     },

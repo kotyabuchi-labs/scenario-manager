@@ -6,6 +6,7 @@ import { mockSession } from '../__mocks__/detailMocks';
 import { updateBasicInfoAction, upsertLinkAction } from '../actions';
 
 import { blurDisabledElements } from '@/__tests__/helpers/blurDisabledElements';
+import { closeLoginPrompt } from '@/__tests__/helpers/closeLoginPrompt';
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import {
@@ -45,8 +46,8 @@ vi.mock('../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../adapter')>()),
   getSessionDetail: vi.fn(),
 }));
-vi.mock('../../adapter', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../adapter')>()),
+vi.mock('../../../scenarios/adapter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../scenarios/adapter')>()),
   getAllSystems: vi.fn(),
 }));
 vi.mock('../channelTemplateViewModel', () => ({
@@ -109,7 +110,7 @@ const failByLoginExpired = async ({
     `ログインが切れたため、${summary}。入力した内容は残っています。ログインしてから、もう一度お試しください。`,
   );
   expect(prompt).toBeVisible();
-  await user.click(button('あとで'));
+  await closeLoginPrompt(user);
   await waitFor(() => expect(prompt).not.toBeInTheDocument());
   return { user, save };
 };

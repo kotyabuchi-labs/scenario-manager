@@ -33,3 +33,24 @@ export const loginRequired_actions = css({
   gap: '2',
   mt: '3',
 });
+
+export const loginChoices = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2.5',
+});
+
+export const loginChoices_button = css({
+  w: 'full',
+  gap: '2.5',
+  fontSize: 'sm-plus',
+  fontWeight: 'semibold',
+  color: 'text.title',
+  '& svg': { boxSize: '5' },
+});
+
+export const lastUsedMark = css({
+  position: 'absolute',
+  right: '3.5',
+  display: 'inline-flex',
+});

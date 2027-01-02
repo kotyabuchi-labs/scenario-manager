@@ -1,6 +1,10 @@
 import { expect, fn, mocked, userEvent, within } from 'storybook/test';
 
-import { checkUserNameAvailability, registerUser } from './actions';
+import {
+  checkUserNameAvailability,
+  leaveSignup,
+  registerUser,
+} from './actions';
 import { SignupModal } from './SignupModal';
 
 import { err, ok } from '@/types/result';
@@ -15,7 +19,11 @@ const meta = {
   },
   tags: ['autodocs'],
   args: {
+    isOpen: true,
+    provider: 'discord',
+    accountName: 'taro_trpg',
     onComplete: fn(),
+    onLeave: fn(),
   },
 } satisfies Meta<typeof SignupModal>;
 
@@ -250,6 +258,52 @@ export const SubmitUnconfirmed: Story = {
       await canvas.findByRole('alert', {}, { timeout: 10_000 }),
     ).toHaveTextContent(
       'サーバーに接続できず、ユーザー登録を完了できたか確認できませんでした',
+    );
+  },
+};
+
+const GOOGLE_ARGS = {
+  provider: 'google',
+  accountName: 'akane@example.com',
+} as const;
+
+/** Google で登録する人。名前と画像は出さず、DM 通知の手順も無い。 */
+export const GoogleStep1: Story = {
+  name: 'Google・手順1',
+  args: GOOGLE_ARGS,
+};
+
+export const GoogleStep1Mobile: Story = {
+  name: 'Google・手順1（スマホ）',
+  args: GOOGLE_ARGS,
+  globals: { viewport: { value: 'smartphone390', isRotated: false } },
+};
+
+export const GoogleStep2: Story = {
+  name: 'Google・手順2',
+  args: {
+    ...GOOGLE_ARGS,
+    initialStep: 2,
+    defaultUserName: 'akane',
+    defaultNickname: 'あかね',
+  },
+};
+
+export const LeaveError: Story = {
+  name: '「別の方法でログイン」の失敗',
+  args: { ...GOOGLE_ARGS, defaultNickname: 'あかね' },
+  beforeEach: () => {
+    mocked(leaveSignup).mockResolvedValueOnce(
+      err({ message: 'ログイン方法を選び直せませんでした' }),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      canvas.getByRole('button', { name: '別の方法でログイン' }),
+    );
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'ログイン方法を選び直せませんでした',
     );
   },
 };

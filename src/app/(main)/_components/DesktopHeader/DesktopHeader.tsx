@@ -7,12 +7,12 @@ import { FeedbackPostAction } from './FeedbackPostAction';
 import * as styles from './styles';
 import { UserMenu } from './UserMenu';
 
+import { useAuthPrompt } from '@/components/blocks/AuthPrompt';
 import { NotificationBell } from '@/components/blocks/NotificationBell';
 import { ViewerUnavailable } from '@/components/blocks/ViewerUnavailable';
 import { Button } from '@/components/elements/button/button';
 import { LinkButton } from '@/components/elements/link-button';
 import { useAuth } from '@/context';
-import { useDiscordAuth } from '@/hooks/useDiscordAuth';
 
 const SECTION_LABELS = new Map([
   ['home', 'ホーム'],
@@ -33,9 +33,9 @@ const SECTION_LABELS = new Map([
  */
 export const DesktopHeader = () => {
   const pathname = usePathname();
-  const { user, discordMeta, isLoading, isAuthenticated, isUnavailable } =
+  const { user, signupAccount, isLoading, isAuthenticated, isUnavailable } =
     useAuth();
-  const { login } = useDiscordAuth();
+  const openAuthPrompt = useAuthPrompt();
 
   const [section = '', page, ...subpages] = pathname.split('/').filter(Boolean);
   const title = SECTION_LABELS.get(section);
@@ -72,8 +72,10 @@ export const DesktopHeader = () => {
         {isLoggedIn ? <NotificationBell /> : null}
         {isLoggedIn ? (
           <UserMenu
-            displayName={user?.nickname ?? discordMeta?.displayName ?? 'ゲスト'}
-            avatarUrl={user?.avatar ?? discordMeta?.avatarUrl ?? null}
+            displayName={
+              user?.nickname ?? (signupAccount?.displayName || 'ゲスト')
+            }
+            avatarUrl={user?.avatar ?? signupAccount?.avatarUrl ?? null}
           />
         ) : isUnavailable ? (
           <ViewerUnavailable />
@@ -82,7 +84,7 @@ export const DesktopHeader = () => {
             variant="solid"
             status="primary"
             prefix={<SignIn size={16} aria-hidden="true" />}
-            onClick={() => login()}
+            onClick={() => openAuthPrompt({})}
           >
             ログイン
           </Button>

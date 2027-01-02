@@ -31,6 +31,14 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
   },
   // アプリ設定で切り替えた Discord DM通知が、開き直しても残る（settings.dm.persists）
   'settings-dm-persists': { variant: 'recipient' },
+  // プッシュ通知のオン・オフが、切り替えたブラウザだけに残る（settings.push.per-browser・settings.push.persists）
+  'settings-push-per-browser': { variant: 'recipient' },
+  // プッシュ通知の種類の設定が、開き直しても、別のブラウザでも残る（settings.push.kind-persists）
+  'settings-push-kind-persists': { variant: 'recipient' },
+  // 届いた OS の通知から、対象の画面を開く（settings.push.icon・settings.push.open）
+  'push-receive-open': { variant: 'recipient' },
+  // 見ている間に届いた通知は、ヘッダーの件数にだけ出る（settings.push.while-viewing）
+  'push-receive-while-viewing': { variant: 'recipient' },
   // 自分のログインだけを消すので、共有のログイン状態を使わずに確かめる（profile.account.logout）
   'settings-logout': { variant: 'recipient' },
   // ヘッダーのユーザーメニューは PC の幅だけで出す
@@ -43,6 +51,8 @@ export const NOTIFICATION_INBOX_CASES: Readonly<
   'dm-prompt-decline': { variant: 'recipient' },
   // 別のタブでログアウトしてから答えると、保存しなかったと知らせる（auth.dm.existing-viewer-changed）
   'dm-prompt-signed-out': { variant: 'recipient' },
+  // 退会したあとの、本人のブラウザーと、ログインしたままだった別のブラウザー（settings.withdrawal.done など）
+  'settings-withdrawal': { variant: 'recipient' },
 };
 
 /** 表にある case の定義を返す。Object の既定の名前（constructor など）を case と取り違えない。 */

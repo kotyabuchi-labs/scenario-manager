@@ -14,6 +14,12 @@ import type {
   OwnChannelTemplate,
 } from '@/lib/channelTemplates/templateChoices';
 import type { RecruitmentCardSession } from '@/lib/recruitmentCard';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
+import type {
+  BotPermissionCheck,
+  GuildChoicesPage,
+  MissingMembers,
+} from '@/workers/discord-bot/channels/types';
 import type { PublicSearchPhase } from './publicSearchPhases';
 
 // 基本型
@@ -35,6 +41,17 @@ type NextUpcomingSession = Pick<
   today: string;
 };
 
+/** 詳細の作成者と GM。退会した人は userName が null */
+type SessionUserRef = Pick<User, 'userId'> & {
+  userName: User['userName'] | null;
+};
+
+/** 参加者の表示に使う利用者の情報。退会した人は null */
+type ParticipantUser = Pick<
+  User,
+  'userId' | 'userName' | 'nickname' | 'image'
+> | null;
+
 // 参加者（ユーザー情報付き）
 type ParticipantWithUser = Omit<
   SessionParticipant,
@@ -42,21 +59,25 @@ type ParticipantWithUser = Omit<
 > & {
   /** 担当する PC 番号。進行役と本人以外には、割り当てがあっても null */
   playerSlot: number | null;
-  user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
+  user: ParticipantUser;
 };
 
 // タイムラインイベント。date は出来事が発生した日時。
 type TimelineEvent = {
   type: 'created' | 'applied' | 'approved' | 'date_confirmed' | 'completed';
   date: string;
-  actor?: Pick<User, 'userId' | 'userName'>;
+  actor?: Pick<User, 'userId'>;
   description: string;
 };
 
-// セッション詳細ページ用の統合型。GMメモは主催者以外には null、キャラシの URL は主催者と本人以外には null。
+// セッション詳細ページ用の統合型。GMメモは主催者以外には null、キャラシの URL は主催者と本人以外には null。結果と振り返りは履歴の詳細だけが読む。
 type SessionDetail = Omit<
   GameSession,
-  'completionNote' | 'cancelReason' | 'creatorRemovedAt'
+  | 'completionNote'
+  | 'cancelReason'
+  | 'creatorRemovedAt'
+  | 'recapResult'
+  | 'recapBody'
 > & {
   scenario:
     | (Scenario & {
@@ -66,8 +87,8 @@ type SessionDetail = Omit<
   scheduleTimeBlocks: GameScheduleTimeBlock[];
   participants: ParticipantWithUser[];
   links: SessionLink[];
-  keeper: Pick<User, 'userId' | 'userName'> | null;
-  creator: Pick<User, 'userId' | 'userName'>;
+  keeper: SessionUserRef | null;
+  creator: SessionUserRef;
 };
 
 // セッション（リレーション込み）
@@ -102,8 +123,8 @@ type SessionDetailView = Pick<
   >[];
   participants: SessionParticipantView[];
   links: SessionLink[];
-  keeper: Pick<User, 'userId' | 'userName'> | null;
-  creator: Pick<User, 'userId' | 'userName'>;
+  keeper: SessionUserRef | null;
+  creator: SessionUserRef;
 };
 
 type SessionParticipantView = Pick<
@@ -115,7 +136,7 @@ type SessionParticipantView = Pick<
   | 'hasCharacterSheet'
 > & {
   playerSlot: number | null;
-  user: Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
+  user: ParticipantUser;
 };
 
 type CalendarScenario = Pick<Scenario, 'name'> & {
@@ -307,6 +328,25 @@ type CreatedSessionChannels = {
   isDeleting: boolean;
   /** 直前の削除が、途中で止まったか */
   isDeletionFailed: boolean;
+  /** Discord で開く、最初のテキストチャンネル。テキストチャンネルが無ければ null */
+  openChannel: { guildId: string; channelId: string } | null;
+};
+
+/** チャンネルの作成・削除が、いまどこまで進んでいるか */
+type ChannelProgress = 'none' | 'creating' | 'created' | 'deleting';
+
+/** チャンネルの作成先の候補。unlinked なら、頼んだ人が Discord を連携していない */
+type ChannelGuilds =
+  | { status: 'unlinked' }
+  | ({ status: 'linked' } & Pick<GuildChoicesPage, 'guilds' | 'botInvite'>);
+
+/** 確かめ終えた、まだチャンネルに入れない人の名前 */
+type MissingMemberNames = Omit<MissingMembers, 'nextOffset'>;
+
+/** チャンネルを作れなかった理由 */
+type ChannelCreationFailure = SaveFailure & {
+  /** 権限が足りなかったときに、確かめ直した足りない権限 */
+  botPermissions?: BotPermissionCheck;
 };
 
 /** セッションに選ばれているチャンネル構成 */
@@ -316,20 +356,32 @@ type SessionChannelTemplate = {
   name: string;
   /** 作った人の名前。自分のテンプレートと既定のテンプレートでは null */
   ownerName: string | null;
+  /** Discord を連携していない、確定した参加者 */
+  unlinkedUserIds: string[];
+  /** チャンネルを作っている途中か */
+  isCreating: boolean;
   /** 作成済みのチャンネル。まだ作っていなければ null */
   created: CreatedSessionChannels | null;
 };
 
+/** Discord を連携していないため、チャンネルに入れない参加者 */
+type UnlinkedParticipant = Pick<User, 'userId' | 'image'> & { name: string };
+
 /** 詳細の「Discordのチャンネル」に出すもの */
 type SessionChannelTemplateView =
   | { status: 'unavailable' }
-  | ({ status: 'created' } & CreatedSessionChannels)
+  | ({
+      status: 'created';
+      unlinkedParticipants: UnlinkedParticipant[];
+    } & CreatedSessionChannels)
+  | { status: 'creating'; templateName: string }
   | {
       status: 'selectable';
       templateId: string;
       ownTemplates: OwnChannelTemplate[];
       /** ほかの主催者のテンプレートが選ばれているときだけ持つ */
       othersTemplate: OthersChannelTemplate | undefined;
+      unlinkedParticipants: UnlinkedParticipant[];
     };
 
 export type {
@@ -345,8 +397,13 @@ export type {
   SessionDetail,
   SessionDetailView,
   CreatedSessionChannels,
+  ChannelProgress,
+  ChannelCreationFailure,
+  ChannelGuilds,
+  MissingMemberNames,
   SessionChannelTemplate,
   SessionChannelTemplateView,
+  UnlinkedParticipant,
   SessionParticipantView,
   MySessionWithRole,
   HistorySession,
