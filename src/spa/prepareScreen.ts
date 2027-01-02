@@ -1,3 +1,4 @@
+import { preload } from 'react-dom';
 import { isNil } from 'ramda';
 
 import { getQueryClient } from '@/lib/queryClient';
@@ -55,6 +56,15 @@ const runQueries = async (
   );
 };
 
+/**
+ * 最初に開く画面の一覧を、プログラムがそろう前から読み始める。
+ * 画面の中の移動で先読みすると、一覧が取得済みのときに応答が使われずに残り、あとで取り直したときに古い応答が返る。
+ */
+const preloadInitialUrls = async (part: PreparedPart, input: ScreenInput) => {
+  for (const url of await part.loadInitialUrls(input))
+    preload(url, { as: 'fetch', crossOrigin: 'anonymous' });
+};
+
 type PrepareOptions = {
   router: AnyRouter;
   location: ParsedLocation<RawSearch>;
@@ -69,10 +79,14 @@ export const prepareScreen = async (
   part: PreparedPart,
   { router, location, params, isHistoryMove, loadingChildId }: PrepareOptions,
 ) => {
-  const searchParams = new URLSearchParams(location.search.raw);
+  const input = {
+    params,
+    searchParams: new URLSearchParams(location.search.raw),
+  };
   const ready = Promise.all([
     part.loadComponent(),
-    runQueries(part, { params, searchParams }, isHistoryMove),
+    runQueries(part, input, isHistoryMove),
+    isNil(router.state.resolvedLocation) && preloadInitialUrls(part, input),
     // プログラムを読めなかったときは、Component が投げる
   ]).catch(() => undefined);
   if (!startsLoading(router, location, loadingChildId)) await ready;

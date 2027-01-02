@@ -184,7 +184,7 @@ test(
     await test.step('カードのシナリオ名は、そのシナリオの詳細へのリンク', async () => {
       await expect(cards.first()).toHaveAttribute(
         'href',
-        /^\/scenarios\/scenario-seaside(\?|$)/,
+        /^\/scenarios\/01K00000000000000000000SEA(\?|$)/,
       );
     });
 

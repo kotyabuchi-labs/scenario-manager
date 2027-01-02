@@ -30,13 +30,16 @@ import type { ComponentProps } from 'react';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { ReviewWithUser } from '../interface';
 
-const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
+const { refresh, useAuth } = vi.hoisted(() => ({
+  refresh: vi.fn(),
+  useAuth: vi.fn(),
+}));
 vi.mock('../actions');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ refresh }),
 }));
 
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
@@ -58,7 +61,7 @@ const EXPIRED: SaveFailure = {
 const others: ReviewWithUser = { ...reviewFixture, openComment: '人の感想' };
 const older: ReviewWithUser = {
   ...reviewFixture,
-  userReviewId: 'r-old',
+  userReviewId: '01K0000000000000000000REV4',
   userId: 'u-old',
   openComment: '古い感想',
   spoilerComment: null,
@@ -67,7 +70,7 @@ const older: ReviewWithUser = {
 };
 const own: ReviewWithUser = {
   ...reviewFixture,
-  userReviewId: 'r-own',
+  userReviewId: '01K0000000000000000000REV3',
   userId: VIEWER.userId,
   rating: 3,
   openComment: '前の感想',
@@ -209,6 +212,7 @@ beforeEach(() => {
     deleteReviewAction,
   ])
     vi.mocked(action).mockReset();
+  refresh.mockReset();
   localStorage.clear();
   sessionStorage.clear();
 });
@@ -585,6 +589,8 @@ describe('レビューの投稿', () => {
       expect(await formAlert()).toHaveTextContent(
         'このシナリオのレビューは投稿済みです',
       );
+      // 応答の届かなかった前の投稿が済んでいれば、取り直した一覧に出る
+      expect(refresh).toHaveBeenCalledOnce();
     },
   );
 
@@ -710,7 +716,10 @@ describe('自分のレビューの編集と削除', () => {
   it('ログインする前に隠していても、自分のレビューは表示され、編集できる', async () => {
     localStorage.setItem(
       `hiddenReviews_${scenarioFixture.scenarioId}`,
-      JSON.stringify(['r-own', 'r-old']),
+      JSON.stringify([
+        '01K0000000000000000000REV3',
+        '01K0000000000000000000REV4',
+      ]),
     );
     const { user } = open({ reviews: [others, own, older] });
     await waitFor(() => expect(comments()).toEqual(['人の感想', '前の感想']));
@@ -757,7 +766,7 @@ describe('自分のレビューの編集と削除', () => {
       await user.dblClick(screen.getByRole('button', { name: '保存する' }));
       await closed();
       expect(updateReviewAction).toHaveBeenCalledExactlyOnceWith(
-        { scenarioId: scenarioFixture.scenarioId, userReviewId: 'r-own' },
+        { userReviewId: own.userReviewId },
         { rating: null, openComment: '直した感想', spoilerComment: '前の結末' },
       );
       expect(comments()).toEqual(['人の感想', '直した感想']);
@@ -895,7 +904,7 @@ describe('自分のレビューの編集と削除', () => {
       );
       await response.succeed();
       expect(deleteReviewAction).toHaveBeenCalledExactlyOnceWith(
-        { scenarioId: scenarioFixture.scenarioId, userReviewId: 'r-own' },
+        { userReviewId: own.userReviewId },
         false,
       );
       expect(comments()).toEqual(['人の感想', '古い感想']);
@@ -910,8 +919,7 @@ describe('自分のレビューの編集と削除', () => {
     { meta: { criteria: ['scenarios.review.error.answer-lost#delete'] } },
     async () => {
       const target = {
-        scenarioId: scenarioFixture.scenarioId,
-        userReviewId: 'r-own',
+        userReviewId: '01K0000000000000000000REV3',
       };
       const pressDelete = async (user: User) => {
         const dialog = await confirmDelete(user);
@@ -982,6 +990,8 @@ describe('自分のレビューの編集と削除', () => {
         expect(count()).toBe('3件');
         expect(writeButton()).toBeNull();
       }
+      // 別の画面で削除済みなら、取り直した一覧から消える
+      expect(refresh).toHaveBeenCalledOnce();
     },
   );
 
@@ -1092,7 +1102,7 @@ describe('自分のレビューの編集と削除', () => {
       expect(window.localStorage).toHaveLength(0);
       expect(updateReviewAction).toHaveBeenCalledTimes(3);
       expect(updateReviewAction).toHaveBeenLastCalledWith(
-        { scenarioId: scenarioFixture.scenarioId, userReviewId: 'r-own' },
+        { userReviewId: own.userReviewId },
         WRITTEN,
       );
       expect(createReviewAction).not.toHaveBeenCalled();

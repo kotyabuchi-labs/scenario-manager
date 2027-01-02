@@ -26,7 +26,7 @@ vi.mock('../../[id]/actions', () => ({
   setFavoriteForCurrentUserAction: vi.fn(),
 }));
 
-const scenarioId = 'scenario-seaside';
+const scenarioId = '01K00000000000000000000SEA';
 const scenarioName = '海辺のあいまいな約束';
 const buttonName = '「海辺のあいまいな約束」をお気に入り';
 const saveErrorMessage = 'お気に入りを保存できませんでした';

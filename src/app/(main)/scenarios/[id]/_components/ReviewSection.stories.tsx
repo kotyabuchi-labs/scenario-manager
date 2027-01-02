@@ -36,7 +36,7 @@ const meta = {
   args: {
     headingId: 'review-section-story-heading',
     firstPage: reviewPageOf(reviewFixtures),
-    scenarioId: 'review-section-story',
+    scenarioId: '01K0000000000000000000SCN3',
     scenarioName: '海辺の町の怪奇譚',
     currentUserId: pageStoryUser.userId,
     isPlayed: true,

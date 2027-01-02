@@ -9,7 +9,7 @@ import type {
 
 /** Storybookとテストで使う、DB由来の必須フィールドを満たした詳細データ。 */
 export const scenarioFixture: ScenarioDetail = {
-  scenarioId: 'scn_01',
+  scenarioId: '01K0000000000000000000SCN1',
   scenarioSystemId: 'sys_01',
   name: '海辺の町の怪奇譚',
   author: '名無しのGM',
@@ -50,8 +50,8 @@ export const scenarioFixture: ScenarioDetail = {
 };
 
 export const reviewFixture = {
-  userReviewId: 'r1',
-  scenarioId: 'scn_01',
+  userReviewId: '01K0000000000000000000REV1',
+  scenarioId: '01K0000000000000000000SCN1',
   sessionId: null,
   role: null,
   userId: 'u1',
@@ -65,9 +65,9 @@ export const reviewFixture = {
 
 export const reviewFixtures = [
   {
-    userReviewId: 'r1',
+    userReviewId: '01K0000000000000000000REV1',
     userId: 'u3',
-    scenarioId: 'scn_01',
+    scenarioId: '01K0000000000000000000SCN1',
     sessionId: 'gs_02',
     role: 'PL',
     rating: 5,
@@ -83,9 +83,9 @@ export const reviewFixtures = [
     },
   },
   {
-    userReviewId: 'r2',
+    userReviewId: '01K0000000000000000000REV2',
     userId: 'u2',
-    scenarioId: 'scn_01',
+    scenarioId: '01K0000000000000000000SCN1',
     sessionId: 'gs_02',
     role: 'GM',
     rating: 4,
@@ -181,8 +181,8 @@ export const registrableSessionFixtures: RegistrableSession[] = [
 ];
 
 export const videoFixture: VideoLinkWithSession = {
-  videoLinkId: 'v1',
-  scenarioId: 'scn_01',
+  videoLinkId: '01K00000000000000000000VD1',
+  scenarioId: '01K0000000000000000000SCN1',
   sessionId: 'gs_01',
   createdById: 'u1',
   createdAt: '2026-06-02T12:00:00Z',

@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import FeedbackPage from '@/app/(main)/feedback/page';
 import RecruitmentsPage from '@/app/(main)/recruitments/page';
-import ScenariosPage from '@/app/(main)/scenarios/(browse)/page';
 import SessionsPage from '@/app/(main)/sessions/(browse)/page';
 import SessionHistoryPage from '@/app/(main)/sessions/history/page';
 import { ok } from '@/types/result';
@@ -26,7 +25,6 @@ const PAGES = [
     apis: ['/api/sessions/history', '/api/sessions/history/overview'],
   },
   { name: '募集', Page: RecruitmentsPage, apis: ['/api/sessions/search'] },
-  { name: 'シナリオ', Page: ScenariosPage, apis: ['/api/scenarios/search'] },
   {
     name: 'フィードバック',
     Page: FeedbackPage,

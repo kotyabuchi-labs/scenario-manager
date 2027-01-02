@@ -1,6 +1,3 @@
-'use server';
-
-import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
 import {
@@ -50,8 +47,6 @@ export const setFavoriteForCurrentUserAction = async (
     return err({ message: FAVORITE_ERROR_MESSAGE });
   }
 
-  revalidatePath(`/scenarios/${scenarioId}`);
-  revalidatePath('/home');
   return ok(undefined);
 };
 
@@ -70,7 +65,6 @@ export const setPlayedForCurrentUserAction = async (
     return err({ message: PLAYED_ERROR_MESSAGE });
   }
 
-  revalidatePath(`/scenarios/${scenarioId}`);
   return ok(undefined);
 };
 
@@ -82,13 +76,6 @@ type ReviewTarget = {
 type NewReviewTarget = ReviewTarget & {
   /** 遊んだセッション。結び付けられるかは DB が確かめる */
   sessionId?: string | undefined;
-};
-
-/** シナリオの詳細・書いた人のページ・過去のセッションに出ているレビューを読み直す。 */
-const revalidateReviewPages = (scenarioId: string) => {
-  revalidatePath(`/scenarios/${scenarioId}`);
-  revalidatePath('/(main)/users/[id]', 'page');
-  revalidatePath('/(main)/sessions/history/[id]', 'page');
 };
 
 /** 評価の範囲と文字数を確かめる。画面の検証を通らない入力は、直せる理由を返す。 */
@@ -130,21 +117,18 @@ export const createReviewAction = async (
   if (!result.success) {
     const failure = toActionFailure(result.error, REVIEW_SAVE_ERROR_MESSAGE);
     if (failure.message === REVIEW_ALREADY_POSTED_MESSAGE) {
-      // 結果の分からなかった前の投稿が済んでいれば、読み直した一覧に出る
-      revalidateReviewPages(scenarioId);
       return err(failure);
     }
     logger.error`レビューを投稿できませんでした: ${result.error}`;
     return err(failure);
   }
 
-  revalidateReviewPages(scenarioId);
   return ok(undefined);
 };
 
 /** 操作した利用者が投稿したレビューの内容を置き換える。 */
 export const updateReviewAction = async (
-  { scenarioId, userReviewId }: ReviewTarget,
+  { userReviewId }: Pick<ReviewTarget, 'userReviewId'>,
   input: ReviewFormInput,
 ): Promise<Result<void, SaveFailure>> => {
   const viewer = await getCurrentUserId();
@@ -158,7 +142,6 @@ export const updateReviewAction = async (
     return err({ message: REVIEW_SAVE_ERROR_MESSAGE });
   }
 
-  revalidateReviewPages(scenarioId);
   return ok(undefined);
 };
 
@@ -167,7 +150,7 @@ export const updateReviewAction = async (
  * 応答が届かずに送り直したとき（isResend）は、もう無ければ前の削除が済んでいるので成功とする。
  */
 export const deleteReviewAction = async (
-  { scenarioId, userReviewId }: ReviewTarget,
+  { userReviewId }: Pick<ReviewTarget, 'userReviewId'>,
   isResend: boolean,
 ): Promise<Result<void, SaveFailure>> => {
   const viewer = await getCurrentUserId();
@@ -176,12 +159,9 @@ export const deleteReviewAction = async (
   const result = await deleteReview(userReviewId, viewer.data);
   if (!result.success || !(result.data || isResend)) {
     logger.error`レビューを削除できませんでした（userReviewId: ${userReviewId}）: ${result.success ? '対象のレビューがありません' : result.error}`;
-    // 別の画面で削除済みなら、読み直した一覧から消える
-    if (result.success) revalidateReviewPages(scenarioId);
     return err({ message: REVIEW_DELETE_ERROR_MESSAGE });
   }
 
-  revalidateReviewPages(scenarioId);
   return ok(undefined);
 };
 
@@ -219,15 +199,12 @@ export const createVideoAction = async (
   if (!result.success) {
     const failure = toActionFailure(result.error, VIDEO_SAVE_ERROR_MESSAGE);
     if (failure.message === VIDEO_ALREADY_REGISTERED_MESSAGE) {
-      // 結果の分からなかった前の登録が済んでいれば、読み直した一覧に出る
-      revalidatePath(`/scenarios/${scenarioId}`);
       return err({ ...failure, field: 'videoUrl' });
     }
     logger.error`動画を登録できませんでした: ${result.error}`;
     return err(failure);
   }
 
-  revalidatePath(`/scenarios/${scenarioId}`);
   return ok(undefined);
 };
 
@@ -236,7 +213,7 @@ export const createVideoAction = async (
  * 応答が届かずに送り直したとき（isResend）は、もう無ければ前の削除が済んでいるので成功とする。
  */
 export const deleteVideoAction = async (
-  { scenarioId, videoLinkId }: VideoTarget,
+  { videoLinkId }: Pick<VideoTarget, 'videoLinkId'>,
   isResend: boolean,
 ): Promise<Result<void, SaveFailure>> => {
   const viewer = await getCurrentUserId();
@@ -245,11 +222,8 @@ export const deleteVideoAction = async (
   const result = await deleteVideo(videoLinkId, viewer.data);
   if (!result.success || !(result.data || isResend)) {
     logger.error`動画を削除できませんでした（videoLinkId: ${videoLinkId}）: ${result.success ? '対象の動画がありません' : result.error}`;
-    // 別の画面で削除済みなら、読み直した一覧から行が消える
-    if (result.success) revalidatePath(`/scenarios/${scenarioId}`);
     return err({ message: VIDEO_DELETE_ERROR_MESSAGE });
   }
 
-  revalidatePath(`/scenarios/${scenarioId}`);
   return ok(undefined);
 };

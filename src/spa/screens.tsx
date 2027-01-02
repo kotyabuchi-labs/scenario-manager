@@ -5,14 +5,16 @@ import { PageFrame } from './PageFrame';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import type { ScreenQuery } from '@/lib/api/screenQuery';
 
-/** URL の動的な部分と、絞り込みの条件 */
-type ScreenInput = {
-  params: Readonly<Record<string, string>>;
+/** URL の動的な部分と、絞り込みの条件。`[id]` の画面は `ScreenInput<'id'>` と書く */
+type ScreenInput<Name extends string = string> = {
+  params: Readonly<Record<Name, string>>;
   searchParams: URLSearchParams;
 };
 type Preparation = {
   /** 画面を出す前に始める読み取り。中で useSuspenseQuery に渡すものを、ここにも並べる */
   queries?: (input: ScreenInput) => readonly ScreenQuery[];
+  /** 一覧のように画面を出してから読む API の URL。URL を直接開いたときだけ、画面を出す前に読み始める */
+  initialUrls?: (input: ScreenInput) => readonly string[];
 };
 
 /** 画面のファイル。Next.js の page.tsx などと同じ働きをする（`.spa` は Next.js を外すときに取る）。 */
@@ -33,6 +35,7 @@ type PreparedPart = {
   /** プログラムを読み込む。失敗は Component が投げる */
   loadComponent: () => Promise<void>;
   loadQueries: (input: ScreenInput) => Promise<readonly ScreenQuery[]>;
+  loadInitialUrls: (input: ScreenInput) => Promise<readonly string[]>;
 };
 type ScreenPart<Props> = PreparedPart & { Component: ComponentType<Props> };
 
@@ -71,6 +74,7 @@ const createPart = <Module extends Preparation, Props extends object>(
       await Component.preload?.();
     },
     loadQueries: async (input) => (await load()).queries?.(input) ?? [],
+    loadInitialUrls: async (input) => (await load()).initialUrls?.(input) ?? [],
   };
 };
 

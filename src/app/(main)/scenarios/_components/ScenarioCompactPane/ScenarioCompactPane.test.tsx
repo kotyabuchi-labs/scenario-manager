@@ -96,7 +96,7 @@ describe('ScenarioCompactPane', () => {
       },
     },
     () => {
-      setup('', 'scenario-twilight');
+      setup('', '01K0000000000000000000DYSK');
       const selected = screen.getByRole('link', {
         name: /黄昏の街で、きみに問う/,
       });
@@ -108,7 +108,7 @@ describe('ScenarioCompactPane', () => {
       expect(other).not.toHaveAttribute('aria-current');
       expect(other).toHaveAttribute(
         'href',
-        '/scenarios/scenario-seaside?systems=coc7',
+        '/scenarios/01K00000000000000000000SEA?systems=coc7',
       );
     },
   );

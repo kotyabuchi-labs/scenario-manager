@@ -88,6 +88,7 @@ const FOLDERS = new Map<string, ScreenFolder>([
       page: createPagePart(async () => ({
         default: () => <h1>一覧の画面</h1>,
         Metadata: () => <title>一覧</title>,
+        initialUrls: ({ searchParams }) => [`/api/items?${searchParams}`],
       })),
       ErrorPage: ({ retry }) => (
         <button type="button" onClick={retry}>

@@ -10,7 +10,7 @@ const meta = {
     layout: 'fullscreen',
     nextjs: {
       appDirectory: true,
-      navigation: { pathname: '/scenarios/scenario-seaside/edit' },
+      navigation: { pathname: '/scenarios/01K00000000000000000000SEA/edit' },
     },
   },
   decorators: [

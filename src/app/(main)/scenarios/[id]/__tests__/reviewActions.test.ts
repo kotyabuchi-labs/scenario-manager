@@ -1,4 +1,3 @@
-import { revalidatePath } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -20,7 +19,6 @@ const { createClient } = await vi.importActual<
 
 const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
 
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/currentUser', () => ({ getCurrentUserId: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
 vi.mock('@/lib/logger', () => ({
@@ -84,7 +82,6 @@ const ACTIONS = [
 describe('レビューを保存できないとき', () => {
   beforeEach(() => {
     logError.mockClear();
-    vi.mocked(revalidatePath).mockClear();
     vi.mocked(getCurrentUserId).mockResolvedValue(ok('viewer'));
   });
 
@@ -147,7 +144,6 @@ describe('レビューを保存できないとき', () => {
         expect(requests).toEqual([request]);
         expect(logError).toHaveBeenCalledExactlyOnceWith(log);
       }
-      expect(revalidatePath).not.toHaveBeenCalled();
     },
   );
 });
@@ -174,7 +170,6 @@ describe('レビューの投稿が一意制約に反したとき', () => {
   beforeEach(() => {
     vi.mocked(getCurrentUserId).mockResolvedValue(ok('viewer'));
     logError.mockClear();
-    vi.mocked(revalidatePath).mockClear();
   });
 
   it('断られた相手が、同じ ID で本人が投稿した行なら、送った内容に合わせて成功を返す', async () => {
@@ -203,9 +198,6 @@ describe('レビューの投稿が一意制約に反したとき', () => {
       err({ message: 'このシナリオのレビューは投稿済みです' }),
     );
     expect(logError).not.toHaveBeenCalled();
-    expect(revalidatePath).toHaveBeenCalledWith(
-      `/scenarios/${TARGET.scenarioId}`,
-    );
     connect(ID_TAKEN, NO_ROW);
     expect(await post()).toStrictEqual(
       err({ message: SAVE_FAILED, isIdTaken: true }),
@@ -226,12 +218,8 @@ describe('レビューの削除を送り直したとき', () => {
     connect({ body: [], status: 200 });
     expect(await deleteReviewAction(TARGET, true)).toStrictEqual(ok(undefined));
     connect({ body: [], status: 200 });
-    vi.mocked(revalidatePath).mockClear();
     expect(await deleteReviewAction(TARGET, false)).toStrictEqual(
       err({ message: 'レビューを削除できませんでした' }),
-    );
-    expect(revalidatePath).toHaveBeenCalledWith(
-      `/scenarios/${TARGET.scenarioId}`,
     );
   });
 });

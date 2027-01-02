@@ -58,7 +58,7 @@
       {
         "aspect": "render",
         "layers": ["storybook"],
-        "expectation": "1920pxのシナリオ一覧Storyでカードのシナリオ名のリンクの行き先が、そのシナリオの詳細（/scenarios/scenario-seaside）になっている。",
+        "expectation": "1920pxのシナリオ一覧Storyでカードのシナリオ名のリンクの行き先が、そのシナリオの詳細（/scenarios/01K00000000000000000000SEA）になっている。",
         "basis": [
           "src/app/(main)/scenarios/ScenariosPage.stories.tsx",
           ".storybook/tests/scenarios-browse.spec.ts",

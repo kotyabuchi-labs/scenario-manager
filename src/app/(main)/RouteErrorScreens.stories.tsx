@@ -6,7 +6,7 @@ import FeedbackError from './feedback/[id]/error';
 import ProfileError from './profile/error';
 import RecruitmentError from './recruitments/error';
 import { ScenarioMasterError } from './scenarios/_components/ScenarioMasterError';
-import ScenarioError from './scenarios/(browse)/[id]/error';
+import ScenarioError from './scenarios/(browse)/[id]/error.spa';
 import ScenarioEditError from './scenarios/[id]/edit/error';
 import ScenarioNewError from './scenarios/new/error';
 import SessionError from './sessions/error';

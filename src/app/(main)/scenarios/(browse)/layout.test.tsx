@@ -1,4 +1,5 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { Suspense } from 'react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,13 +10,12 @@ import {
   tags,
 } from '../_components/ScenarioListPanel/fixtures';
 import { getAllSystems, getAllTags } from '../adapter';
-import ScenarioBrowseLayout from './layout';
+import ScenarioBrowseLayout from './layout.spa';
 
-import {
-  createQueryTestWrapper,
-  createTestQueryClient,
-} from '@/__tests__/helpers/queryClient';
+import { createQueryTestWrapper } from '@/__tests__/helpers/queryClient';
 import { cardNames, filterPanel } from '@/__tests__/helpers/scenarioBrowse';
+import { refetchShownScreens } from '@/lib/api/screenQuery';
+import { getQueryClient } from '@/lib/queryClient';
 import { err, ok } from '@/types/result';
 
 import type * as Navigation from 'next/navigation';
@@ -53,16 +53,18 @@ beforeEach(() => {
   );
 });
 
-/** 一覧の外枠を開く。ルーターの取り直しでは、サーバーの layout の結果で描き直す */
+/** 一覧の外枠を開く。ルーターの取り直しでは、画面の読み取りをやり直す */
 const openLayout = async () => {
-  const { rerender } = render(await ScenarioBrowseLayout({ children: null }), {
-    wrapper: createQueryTestWrapper({ queryClient: createTestQueryClient() }),
-  });
-  refresh.mockImplementation(async () => {
-    const layout = await ScenarioBrowseLayout({ children: null });
-    await act(async () => rerender(layout));
-  });
-  return userEvent.setup();
+  getQueryClient().clear();
+  refresh.mockImplementation(refetchShownScreens);
+  const { unmount } = render(
+    <Suspense>
+      <ScenarioBrowseLayout />
+    </Suspense>,
+    { wrapper: createQueryTestWrapper({ queryClient: getQueryClient() }) },
+  );
+  await screen.findByRole('region', { name: 'シナリオ一覧' });
+  return { user: userEvent.setup(), unmount };
 };
 
 const alert = () => within(screen.getByRole('alert'));
@@ -79,14 +81,7 @@ describe('システムとタグの一覧の取得に失敗したとき', () => {
     async () => {
       for (const load of [getAllSystems, getAllTags]) {
         vi.mocked(load).mockResolvedValueOnce(failure);
-        const { unmount } = render(
-          await ScenarioBrowseLayout({ children: null }),
-          {
-            wrapper: createQueryTestWrapper({
-              queryClient: createTestQueryClient(),
-            }),
-          },
-        );
+        const { unmount } = await openLayout();
         expect(alert().getByText(FAILURE)).toBeVisible();
         expect(alert().getByRole('button', { name: '再試行' })).toBeVisible();
         // 空の一覧も絞り込みも出さず、内部のエラー文も出さない
@@ -110,7 +105,7 @@ describe('システムとタグの一覧の取得に失敗したとき', () => {
       vi.mocked(getAllTags)
         .mockResolvedValueOnce(failure)
         .mockResolvedValueOnce(failure);
-      const user = await openLayout();
+      const { user } = await openLayout();
       const retry = () =>
         user.click(alert().getByRole('button', { name: '再試行' }));
 

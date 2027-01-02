@@ -7,14 +7,10 @@ import {
   useTransition,
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import {
-  createReviewAction,
-  deleteReviewAction,
-  updateReviewAction,
-} from '@/app/(main)/scenarios/[id]/actions';
 import {
   REVIEW_DELETE_ERROR_MESSAGE,
   REVIEW_DELETE_UNKNOWN_MESSAGE,
@@ -34,6 +30,8 @@ import {
 import { useAuth } from '@/context';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { api } from '@/lib/api/client';
+import { save } from '@/lib/api/save';
 import { confirmSave } from '@/lib/confirmSave';
 import { isLoginExpired, saveFailureMessage } from '@/lib/saveFailureMessage';
 import { sendNewRow } from '@/lib/sendNewRow';
@@ -98,6 +96,7 @@ export const useOwnReview = ({
   onMarkPlayed,
 }: OwnReviewOptions) => {
   const { user } = useAuth();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const openAuthPrompt = useAuthPrompt();
   const { addMessage, clearOperation } = useSystemMessageActions();
@@ -194,7 +193,7 @@ export const useOwnReview = ({
     };
   };
 
-  const save = (values: ReviewFormValues, isPlayedMarked: boolean) => {
+  const submitReview = (values: ReviewFormValues, isPlayedMarked: boolean) => {
     if (isPending || isNil(currentUserId)) return;
     const isEditing = !isNil(form.userReviewId);
     const userReviewId = form.userReviewId ?? form.newReviewId;
@@ -207,14 +206,24 @@ export const useOwnReview = ({
       previewChange(change);
       if (isPlayedMarked) onMarkPlayed();
       const { id, result } = await sendNewRow(userReviewId, (sentId) => {
-        const target = { scenarioId, userReviewId: sentId };
         return confirmSave(unconfirmedKey, sentId, () =>
           isEditing
-            ? updateReviewAction(target, values)
-            : createReviewAction(
-                { ...target, sessionId },
-                values,
-                isPlayedMarked,
+            ? save(
+                api.reviews[':userReviewId'].$put({
+                  param: { userReviewId: sentId },
+                  json: values,
+                }),
+                { refetch: router },
+              )
+            : save(
+                api.reviews.$post({
+                  json: {
+                    target: { scenarioId, userReviewId: sentId, sessionId },
+                    input: values,
+                    isPlayedMarked,
+                  },
+                }),
+                { refetch: router },
               ),
         );
       });
@@ -239,6 +248,8 @@ export const useOwnReview = ({
         return;
       }
       setError(result.error.message);
+      // 結果の分からなかった前の投稿が済んでいれば、読み直した一覧に出る
+      router.refresh();
     });
   };
 
@@ -261,7 +272,13 @@ export const useOwnReview = ({
         unconfirmedKey,
         `delete:${userReviewId}`,
         (isResend) =>
-          deleteReviewAction({ scenarioId, userReviewId }, isResend),
+          save(
+            api.reviews[':userReviewId'].$delete({
+              param: { userReviewId },
+              json: { isResend },
+            }),
+            { refetch: router },
+          ),
       );
       if (result?.success) {
         saveChange(change);
@@ -277,6 +294,8 @@ export const useOwnReview = ({
           saveFailureMessage(REVIEW_DELETE_ERROR_MESSAGE, result.error),
           deleteOperation,
         );
+        // 別の画面で削除済みなら、読み直した一覧から消える
+        router.refresh();
       }
     });
   };
@@ -315,10 +334,11 @@ export const useOwnReview = ({
         setDialog({ type: 'played', values });
         return;
       }
-      save(values, false);
+      submitReview(values, false);
     },
     post: (isPlayedMarked: boolean) => {
-      if (dialog?.type === 'played') save(dialog.values, isPlayedMarked);
+      if (dialog?.type === 'played')
+        submitReview(dialog.values, isPlayedMarked);
     },
     remove,
     closeDialog: () => setDialog(null),

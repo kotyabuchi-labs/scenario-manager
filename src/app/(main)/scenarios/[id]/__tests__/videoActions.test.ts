@@ -1,4 +1,3 @@
-import { revalidatePath } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createVideoAction, deleteVideoAction } from '../actions';
@@ -16,7 +15,6 @@ const { createClient } = await vi.importActual<
 
 const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
 
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/currentUser', () => ({ getCurrentUserId: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createDbClient: vi.fn() }));
 vi.mock('@/lib/logger', () => ({
@@ -79,7 +77,6 @@ const ACTIONS = [
 describe('プレイ動画を保存できないとき', () => {
   beforeEach(() => {
     logError.mockClear();
-    vi.mocked(revalidatePath).mockClear();
     vi.mocked(getCurrentUserId).mockResolvedValue(ok('viewer'));
   });
 
@@ -135,7 +132,6 @@ describe('プレイ動画を保存できないとき', () => {
         expect(requests).toEqual([request]);
         expect(logError).toHaveBeenCalledExactlyOnceWith(log);
       }
-      expect(revalidatePath).not.toHaveBeenCalled();
     },
   );
 
@@ -161,20 +157,15 @@ describe('プレイ動画を保存できないとき', () => {
       err({ message: 'この動画は既に登録されています', field: 'videoUrl' }),
     );
     expect(logError).not.toHaveBeenCalled();
-    expect(revalidatePath).toHaveBeenCalledExactlyOnceWith(
-      `/scenarios/${TARGET.scenarioId}`,
-    );
   });
 
   it('断られた相手が、同じ ID で本人が登録した行なら、送り直しとみて成功を返す', async () => {
     for (const refusal of [ID_TAKEN, URL_TAKEN]) {
-      vi.mocked(revalidatePath).mockClear();
       const requests = connect(refusal, OWN_ROW);
       expect(await createVideoAction(TARGET, INPUT)).toStrictEqual(
         ok(undefined),
       );
       expect(requests).toEqual(['POST /video_links', 'GET /video_links']);
-      expect(revalidatePath).toHaveBeenCalledOnce();
     }
   });
 
@@ -197,13 +188,10 @@ describe('プレイ動画を保存できないとき', () => {
     }
   });
 
-  it('消えていた動画の削除は、失敗を返したうえで一覧を読み直させる', async () => {
+  it('消えていた動画の削除は、失敗を返す', async () => {
     connect(NO_ROW);
     expect(await deleteVideoAction(TARGET, false)).toStrictEqual(
       err({ message: '動画を削除できませんでした' }),
-    );
-    expect(revalidatePath).toHaveBeenCalledExactlyOnceWith(
-      `/scenarios/${TARGET.scenarioId}`,
     );
   });
 

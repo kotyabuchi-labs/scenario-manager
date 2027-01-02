@@ -13,7 +13,8 @@ const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
-  usePathname: () => '/scenarios/scenario-seaside',
+  usePathname: () => '/scenarios/01K00000000000000000000SEA',
+  useRouter: () => ({ refresh: vi.fn() }),
 }));
 
 beforeEach(() => {

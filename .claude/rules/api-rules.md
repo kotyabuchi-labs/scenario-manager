@@ -45,9 +45,9 @@ export const scenarioQuery = (scenarioId: string) =>
   );
 
 // scenarios/[id]/page.spa.tsx
-export const queries = ({ params }: ScreenInput) => [scenarioQuery(params.id)];
+export const queries = ({ params }: ScreenInput<'id'>) => [scenarioQuery(params.id)];
 
-export default function ScenarioPage({ params }: ScreenInput) {
+export default function ScenarioPage({ params }: ScreenInput<'id'>) {
   const { data } = useSuspenseQuery(scenarioQuery(params.id));
 ```
 

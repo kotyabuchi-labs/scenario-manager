@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import {
   act,
   render,
@@ -95,8 +95,8 @@ type OpenOptions = {
   videos?: VideoLinkWithSession[];
 };
 
-/** DB の読み取りだけを差し替えて、詳細の画面を組み立てる。 */
-const buildDetail = ({
+/** DB の読み取りだけを差し替える。 */
+const mockDetail = ({
   scenario = {},
   isLoggedIn = true,
   role = Roles.MEMBER.value,
@@ -138,8 +138,6 @@ const buildDetail = ({
       hadScenario: false,
     }),
   );
-
-  return ScenarioDetailView({ id: SCENARIO_ID });
 };
 
 const Providers = ({ children }: PropsWithChildren) => {
@@ -150,17 +148,27 @@ const Providers = ({ children }: PropsWithChildren) => {
     <QueryWrapper>
       <JotaiProvider>
         <SystemMessage />
-        <AuthPromptProvider>{children}</AuthPromptProvider>
+        <AuthPromptProvider>
+          <Suspense>{children}</Suspense>
+        </AuthPromptProvider>
       </JotaiProvider>
     </QueryWrapper>
   );
 };
 
-const openDetail = async (options?: OpenOptions) => {
-  const view = await buildDetail(options);
-  const user = userEvent.setup();
-  const { unmount } = render(<Providers>{view}</Providers>);
-  return { user, unmount };
+const renderDetail = async () => {
+  const { unmount } = render(
+    <Providers>
+      <ScenarioDetailView id={SCENARIO_ID} />
+    </Providers>,
+  );
+  await screen.findByRole('heading', { level: 1 });
+  return { user: userEvent.setup(), unmount };
+};
+
+const openDetail = (options?: OpenOptions) => {
+  mockDetail(options);
+  return renderDetail();
 };
 
 /** 詳細の本文。レビューのカードも article なので、見出し（h1）のある方を返す */
@@ -278,7 +286,7 @@ describe('詳細の表示', () => {
     async () => {
       const second = {
         ...reviewFixture,
-        userReviewId: 'r2',
+        userReviewId: '01K0000000000000000000REV2',
         userId: 'u2',
         rating: 3,
         openComment: '準備が少なく始めやすいです。',
@@ -804,7 +812,7 @@ describe('お気に入りとプレイ済み', () => {
           saved = value;
           return ok(undefined);
         });
-        const detail = await buildDetail({
+        mockDetail({
           scenario: { name: '詳細で開いたシナリオ' },
           isFavorite: !next,
         });
@@ -813,7 +821,7 @@ describe('お気に入りとプレイ済み', () => {
             { ...listed, scenarioId: SCENARIO_ID, isFavorite: saved },
             { ...other, isFavorite: !next },
           ],
-          beside: detail,
+          beside: <ScenarioDetailView id={SCENARIO_ID} />,
         });
         const card = (name: string) =>
           screen.findByRole('button', { name: `「${name}」をお気に入り` });
@@ -842,7 +850,7 @@ describe('お気に入りとプレイ済み', () => {
         { viewer: '未ログイン', isLoggedIn: false },
       ],
       async ({ isLoggedIn }) => {
-        const view = buildDetail({ isLoggedIn, playedCount: 3 });
+        mockDetail({ isLoggedIn, playedCount: 3 });
         const others = { isLike: true, isPlayed: true };
         vi.mocked(adapter.getUserScenarioPreference).mockImplementation(
           async (_, userId) =>
@@ -857,7 +865,7 @@ describe('お気に入りとプレイ済み', () => {
                   },
             ),
         );
-        render(<Providers>{await view}</Providers>);
+        await renderDetail();
         expect(isPressed('お気に入り')).toBe('false');
         expect(isPressed('プレイ済み')).toBe('false');
         expect(definitionOf(article(), 'プレイ済み')).toBe('3人');
@@ -1194,12 +1202,12 @@ describe('節ごとの読み込みの失敗', () => {
       | 'getScenarioPlayedCount'
       | 'getUserScenarioPreference',
   ) => {
-    const view = buildDetail({
+    mockDetail({
       playedCount: 3,
       sessions: [createSession('近い卓', { date: '2026-12-15' })],
     });
     vi.mocked(adapter[target]).mockResolvedValue(failure);
-    render(<Providers>{await view}</Providers>);
+    await renderDetail();
   };
   const failedNotices = () => screen.queryAllByText(/を読み込めませんでした$/);
 

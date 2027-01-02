@@ -1,12 +1,14 @@
 'use client';
 
 import { Heart } from '@phosphor-icons/react/ssr';
+import { useRouter } from 'next/navigation';
 
-import { setFavoriteForCurrentUserAction } from '../../[id]/actions';
 import { useScenarioFavorite } from '../useScenarioFavorite';
 import * as styles from './styles';
 
 import { useAuth } from '@/context';
+import { api } from '@/lib/api/client';
+import { save } from '@/lib/api/save';
 
 import type { ScenarioCardData } from '../../interface';
 
@@ -22,12 +24,19 @@ export const ScenarioFavoriteButton = ({
   isFavorite,
 }: ScenarioFavoriteButtonProps) => {
   const { isAuthenticated } = useAuth();
+  const router = useRouter();
   const favorite = useScenarioFavorite({
     scenarioId,
     isFavorite,
     isLoggedIn: isAuthenticated,
     onSetFavorite: (nextValue) =>
-      setFavoriteForCurrentUserAction(scenarioId, nextValue),
+      save(
+        api.scenarios[':scenarioId'].favorite.$put({
+          param: { scenarioId },
+          json: { isFavorite: nextValue },
+        }),
+        { refetch: router },
+      ),
   });
 
   return (

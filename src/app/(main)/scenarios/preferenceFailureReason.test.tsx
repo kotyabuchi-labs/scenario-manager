@@ -19,13 +19,17 @@ import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { err } from '@/types/result';
 
 import type { ReactNode } from 'react';
+import type * as CurrentUser from '@/lib/currentUser';
 
 const { getCurrentUserId } = vi.hoisted(() => ({ getCurrentUserId: vi.fn() }));
 // 部品と本物の Action をつなぎ、利用者の確認だけを失敗させる
-vi.mock('@/lib/currentUser', () => ({ getCurrentUserId }));
+vi.mock('@/lib/currentUser', async (importOriginal) => ({
+  ...(await importOriginal<typeof CurrentUser>()),
+  getCurrentUserId,
+}));
 vi.mock('@/context', () => ({ useAuth: () => ({ isAuthenticated: true }) }));
 
-const scenarioId = 'scenario-seaside';
+const scenarioId = '01K00000000000000000000SEA';
 const actions = (
   <ScenarioDetailActions
     scenarioId={scenarioId}

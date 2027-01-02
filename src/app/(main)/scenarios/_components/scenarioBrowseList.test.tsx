@@ -43,7 +43,7 @@ const FETCH_ERROR_MESSAGE = 'シナリオの一覧を取得できませんでし
 
 const manyScenarios = Array.from({ length: 45 }, (_, index) =>
   createScenario({
-    scenarioId: `many-${index + 1}`,
+    scenarioId: `01K${String(index + 1).padStart(23, '0')}`,
     name: `シナリオ${index + 1}番`,
   }),
 );
@@ -413,7 +413,7 @@ describe('シナリオ一覧の表示', () => {
         link.getAttribute('href') ?? '',
         'http://localhost',
       );
-      expect(pathname).toBe('/scenarios/scenario-seaside');
+      expect(pathname).toBe('/scenarios/01K00000000000000000000SEA');
       expect(Object.fromEntries(searchParams)).toEqual(
         Object.fromEntries(new URLSearchParams(conditions)),
       );

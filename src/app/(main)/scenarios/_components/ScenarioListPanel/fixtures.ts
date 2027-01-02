@@ -64,7 +64,7 @@ export const tags = [
 export const createScenario = (
   overrides: Partial<ScenarioListItem> = {},
 ): ScenarioListItem => ({
-  scenarioId: 'scenario-seaside',
+  scenarioId: '01K00000000000000000000SEA',
   isFavorite: false,
   name: '海辺のあいまいな約束',
   description: '夏の海辺の町を舞台にした、探索とRPを中心としたシナリオです。',
@@ -99,7 +99,7 @@ export const createScenario = (
 export const scenarios = [
   createScenario(),
   createScenario({
-    scenarioId: 'scenario-twilight',
+    scenarioId: '01K0000000000000000000DYSK',
     isFavorite: true,
     name: '黄昏の街で、きみに問う',
     scenarioSystemId: 'coc7',
@@ -120,7 +120,7 @@ export const scenarios = [
     tags: tags.slice(3, 5),
   }),
   createScenario({
-    scenarioId: 'scenario-flowers',
+    scenarioId: '01K000000000000000000000FW',
     name: '夢のつづきは、花のあとで',
     scenarioSystemId: 'emo',
     system: {
@@ -138,18 +138,18 @@ export const scenarios = [
     tags: tags.slice(5),
   }),
   createScenario({
-    scenarioId: 'scenario-rain',
+    scenarioId: '01K00000000000000000000RAN',
     scenarioImageUrl: '/storybook/scenario-umibe.jpg',
     name: '雨上がりに君と',
     createdAt: '2026-07-04T00:00:00.000Z',
   }),
   createScenario({
-    scenarioId: 'scenario-garden',
+    scenarioId: '01K00000000000000000GARDEN',
     name: '箱庭の観測者',
     createdAt: '2026-07-05T00:00:00.000Z',
   }),
   createScenario({
-    scenarioId: 'scenario-end',
+    scenarioId: '01K00000000000000000000END',
     scenarioImageUrl: '/storybook/scenario-umibe.jpg',
     name: '終末にさよなら',
     createdAt: '2026-07-06T00:00:00.000Z',
