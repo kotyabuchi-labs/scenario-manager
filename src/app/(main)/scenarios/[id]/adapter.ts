@@ -79,14 +79,16 @@ export const getScenarioDetail = async (
   try {
     const supabase = await createDbClient();
 
-    // シナリオ基本情報取得
-    const { data: scenario, error } = await supabase
-      .from('scenarios')
-      .select(
-        '*, system:scenario_systems(*), scenarioTags:scenario_tags(tag:tags(*))',
-      )
-      .eq('scenario_id', id)
-      .maybeSingle();
+    const [{ data: scenario, error }, stats] = await Promise.all([
+      supabase
+        .from('scenarios')
+        .select(
+          '*, system:scenario_systems(*), scenarioTags:scenario_tags(tag:tags(*))',
+        )
+        .eq('scenario_id', id)
+        .maybeSingle(),
+      getScenarioReviewStats(id),
+    ]);
 
     if (error) {
       return err(new Error(error.message));
@@ -96,7 +98,6 @@ export const getScenarioDetail = async (
       return ok(null);
     }
 
-    const stats = await getScenarioReviewStats(id);
     const { reviewCount, avgRating } = stats.success
       ? stats.data
       : { reviewCount: 0, avgRating: null };
@@ -149,15 +150,6 @@ export const getScenarioReviews = async (
   try {
     const supabase = await createDbClient();
 
-    const { count, error: countError } = await supabase
-      .from('user_reviews')
-      .select('user_review_id', { count: 'exact' })
-      .limit(0)
-      .eq('scenario_id', scenarioId);
-    if (!isNil(countError)) {
-      logger.error`レビューの件数を取得できませんでした（scenarioId: ${scenarioId}）: ${countError}`;
-    }
-
     const query = supabase
       .from('user_reviews')
       .select(
@@ -171,11 +163,21 @@ export const getScenarioReviews = async (
       });
     }
     if (!isNil(cursor)) query.or(afterCursor(sort, cursor));
-    // 続きがあるかを件数に頼らず知るため、1件多く取る。
-    const { data, error } = await query
-      .order('created_at', { ascending: false })
-      .order('user_review_id')
-      .limit(REVIEW_PAGE_SIZE + 1);
+    const [{ count, error: countError }, { data, error }] = await Promise.all([
+      supabase
+        .from('user_reviews')
+        .select('user_review_id', { count: 'exact' })
+        .limit(0)
+        .eq('scenario_id', scenarioId),
+      // 続きがあるかを件数に頼らず知るため、1件多く取る。
+      query
+        .order('created_at', { ascending: false })
+        .order('user_review_id')
+        .limit(REVIEW_PAGE_SIZE + 1),
+    ]);
+    if (!isNil(countError)) {
+      logger.error`レビューの件数を取得できませんでした（scenarioId: ${scenarioId}）: ${countError}`;
+    }
     if (error) return err(new Error(error.message));
 
     return ok({
