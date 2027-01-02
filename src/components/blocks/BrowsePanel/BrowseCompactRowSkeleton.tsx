@@ -1,12 +1,11 @@
-import {
-  BrowseCompactRowContent,
-  browseCompactRow,
-} from '@/components/blocks/BrowsePanel';
+import { BrowseCompactRowContent } from './BrowseCompactRowContent';
+import { browseCompactRow } from './styles';
+
 import { DateBlock } from '@/components/elements/DateBlock';
 import { Skeleton } from '@/components/elements/skeleton';
 
-/** 縮めた履歴を初めて取得するときに使う行のプレースホルダー。 */
-export const HistoryCompactRowSkeleton = () => (
+/** 左に日付を出す縮めた一覧で、初めて取得するときに出す行のプレースホルダー。 */
+export const BrowseCompactRowSkeleton = () => (
   <li className={browseCompactRow} aria-hidden="true">
     <BrowseCompactRowContent
       leading={<DateBlock size="small" isLoading />}

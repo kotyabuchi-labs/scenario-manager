@@ -1,8 +1,8 @@
 import { cards } from './FeedbackBrowse/styles';
 import { FeedbackCardSkeleton } from './FeedbackCard/FeedbackCardSkeleton';
 import { FeedbackCompactRowSkeleton } from './FeedbackCompactList/FeedbackCompactRowSkeleton';
-import { rows } from './FeedbackCompactList/styles';
 
+import { browseCompactRows } from '@/components/blocks/BrowsePanel';
 import { SkeletonStatus } from '@/components/elements/skeleton';
 
 const CARD_COUNT = 4;
@@ -15,7 +15,7 @@ export const FeedbackListSkeleton = ({
 }) => (
   <SkeletonStatus label="フィードバックを読み込み中">
     {compact ? (
-      <ul className={rows}>
+      <ul className={browseCompactRows}>
         {Array.from({ length: ROW_COUNT }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: 固定件数のプレースホルダー
           <FeedbackCompactRowSkeleton key={index} />

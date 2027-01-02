@@ -1,12 +1,5 @@
 import { css } from '@/styled-system/css';
 
-export const rows = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '1',
-  listStyle: 'none',
-});
-
 export const notice = css({
   display: 'flex',
   flexDirection: 'column',

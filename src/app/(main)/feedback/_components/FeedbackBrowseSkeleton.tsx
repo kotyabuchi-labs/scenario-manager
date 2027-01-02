@@ -11,6 +11,8 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
   browseCompactBackLink,
+  browseLayout,
+  browseSideColumn,
 } from '@/components/blocks/BrowsePanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Skeleton } from '@/components/elements/skeleton';
@@ -62,9 +64,9 @@ export const FeedbackBrowseSkeleton = () => {
   }
 
   return (
-    <div className={browseStyles.layout}>
+    <div className={browseLayout}>
       {isWide !== false ? (
-        <div className={browseStyles.filterColumn} aria-hidden="true">
+        <div className={browseSideColumn} aria-hidden="true">
           <BrowsePanel layout="filter">
             <div className={filterStyles.stack}>
               <Skeleton width={72} height={20} withA11y={false} />
