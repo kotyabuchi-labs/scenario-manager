@@ -2,7 +2,7 @@
 
 - 状態: 確定
 - 画面モック: https://claude.ai/artifact/SUeUkT6LwHbRTaAxPzee92 （SessionChannelCreate・SessionChannelCreateStates・SessionChannelCreateMobile・SessionChannelCreateBot）
-- 関連する計画: なし
+- 関連する計画: session-channel-create（777ca9ff）
 
 ## 1. 目的
 
