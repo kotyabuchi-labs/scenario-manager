@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { mockFeedbackDetail } from '../../__mocks__/feedbackDetailMocks';
+import { exampleFeedback } from '../../__mocks__/feedbackMocks';
 import { FeedbackDetailHeader } from './FeedbackDetailHeader';
 
 vi.mock('../../hooks/useVoteToggle', () => ({
@@ -29,7 +30,7 @@ describe('フィードバック詳細の見出し', () => {
     ).toHaveAttribute('id', 'feedback-title');
     expect(screen.getByText('機能要望')).toBeVisible();
     expect(screen.getByText('対応予定')).toBeVisible();
-    expect(screen.getByText(mockFeedbackDetail.user.nickname)).toBeVisible();
+    expect(screen.getByText(exampleFeedback.user.nickname)).toBeVisible();
     expect(screen.getByRole('button', { name: '投票する' })).toHaveTextContent(
       '42',
     );

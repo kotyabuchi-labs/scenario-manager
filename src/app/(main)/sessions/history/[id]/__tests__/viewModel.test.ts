@@ -86,7 +86,8 @@ describe('過去のセッションの詳細', () => {
         ? {
             ...participant,
             user: {
-              ...participant.user,
+              userId: mockKeeper.userId,
+              userName: mockKeeper.userName,
               nickname: 'しおり',
               image: gmImage,
             },

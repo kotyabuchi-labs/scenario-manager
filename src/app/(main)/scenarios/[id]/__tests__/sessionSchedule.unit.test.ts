@@ -91,3 +91,39 @@ it('関連セッションの人数は、定員があれば残りの席から、�
     ],
   });
 });
+
+it('関連セッションの GM が退会しているときは、名前の代わりに「退会した利用者」を返す', async () => {
+  mockSessions([
+    {
+      game_session_id: 'session',
+      session_name: '深海卓',
+      session_phase: 'COMPLETED',
+      max_participant_count: 4,
+      remaining_seat_count: 2,
+      schedule_date: null,
+      scheduled_at: null,
+      participants: [
+        {
+          user_id: 'withdrawn-keeper',
+          participant_type: 'KEEPER',
+          participant_status: 'CONFIRMED',
+          user: null,
+        },
+      ],
+      viewer: [],
+    },
+  ]);
+
+  expect(await getScenarioSessions('scenario', null)).toMatchObject({
+    success: true,
+    data: [
+      {
+        keeper: {
+          userId: 'withdrawn-keeper',
+          nickname: '退会した利用者',
+          image: null,
+        },
+      },
+    ],
+  });
+});

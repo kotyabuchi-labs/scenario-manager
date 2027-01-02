@@ -1,12 +1,9 @@
+import { participantName } from '../../../participantName';
+
 import { ParticipantStatuses, ParticipantTypes } from '@/db/enum';
 
 import type { SessionParticipantView } from '../../../interface';
 import type { PlayerSlotAssignment } from '../../schema';
-
-export const participantName = ({
-  user,
-}: Pick<SessionParticipantView, 'user'>): string =>
-  user.nickname || user.userName;
 
 /** PC 番号を持てる人（確定したプレイヤー） */
 export const listSlotHolders = (participants: SessionParticipantView[]) =>

@@ -166,6 +166,41 @@ describe('パッケージの描画部品', () => {
     ]);
     expect(result.bindings).toEqual([]);
   });
+
+  describe('next/imageのonError', () => {
+    const failing = (handler: string) =>
+      inspect(
+        `
+          import { useState } from 'react';
+          import Image from 'next/image';
+          export default function Page() {
+            const [failed, setFailed] = useState(false);
+            return <Image src="/file" onError={${handler}} />;
+          }
+        `,
+        {
+          ...packages,
+          'node_modules/react/index.d.ts':
+            'export declare function useState<T>(value: T): [T, (next: T) => void];',
+        },
+      );
+
+    it('useStateに決まった値を入れるだけなら、利用者の操作ではないので診断しない', () => {
+      const result = failing('() => setFailed(true)');
+      expect(result.diagnostics).toEqual([]);
+      expect(result.bindings).toEqual([]);
+    });
+
+    it.each([
+      ['Actionを呼ぶ', '() => confirm()'],
+      ['入れる値が式', '() => setFailed(confirm())'],
+      ['複数の文がある', '() => { setFailed(true); confirm(); }'],
+    ])('%sなら診断を残す', (_, handler) => {
+      expect(failing(handler).diagnostics.map(({ code }) => code)).toEqual([
+        'SURFACE_UNSUPPORTED_EVENT',
+      ]);
+    });
+  });
 });
 
 describe('描画箇所をentryとmountへ結び付ける', () => {

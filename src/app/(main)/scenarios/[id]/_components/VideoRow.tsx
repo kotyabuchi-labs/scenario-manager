@@ -1,11 +1,13 @@
 import { EyeSlash, PlayCircle } from '@phosphor-icons/react/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
+import { isNil } from 'ramda';
 
 import { describeVideo } from '../videoUrl';
 import * as styles from './styles';
 
 import { Card } from '@/components/elements/card/card';
+import { userNickname, WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
 import { underlineLabel } from '@/styles/interaction';
 
 import type { VideoLinkWithSession } from '../interface';
@@ -35,7 +37,7 @@ export const VideoRow = ({
 }: VideoRowProps) => {
   const { title } = video;
   const { siteName, thumbnailUrl } = describeVideo(video.videoUrl);
-  const labelContext = `${video.user.nickname}の登録、${position}件目`;
+  const labelContext = `${userNickname(video.user)}の登録、${position}件目`;
 
   return (
     <Card asChild className={styles.videoRow} padding="sm" radius="md">
@@ -98,12 +100,16 @@ export const VideoRow = ({
           <div className={styles.videoRow_meta}>
             <span>
               {siteName}・登録:{' '}
-              <Link
-                href={`/users/@${video.user.userName}`}
-                className={`group ${styles.userLink}`}
-              >
-                <span className={underlineLabel}>{video.user.nickname}</span>
-              </Link>
+              {isNil(video.user) ? (
+                WITHDRAWN_USER_NAME
+              ) : (
+                <Link
+                  href={`/users/@${video.user.userName}`}
+                  className={`group ${styles.userLink}`}
+                >
+                  <span className={underlineLabel}>{video.user.nickname}</span>
+                </Link>
+              )}
             </span>
             {isOwn ? (
               <button

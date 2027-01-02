@@ -372,7 +372,7 @@
   statement: ほかの投稿が統合された投稿の詳細には「統合された投稿」が表示され、統合された投稿が古い順に並び、押すとその投稿の詳細に移る
 - id: feedback.detail.withdrawn-user
   kind: behavior
-  status: planned
+  status: active
   statement: 投稿者やコメントを書いた人が退会したあとに詳細を開くと、その投稿とコメントは残り、書いた人の名前の代わりに「退会した利用者」と表示される
 - id: feedback.detail.not-found
   kind: behavior

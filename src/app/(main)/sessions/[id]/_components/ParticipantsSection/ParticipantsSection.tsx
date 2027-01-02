@@ -5,6 +5,7 @@ import { LockSimple, Users } from '@phosphor-icons/react/ssr';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { countConfirmedParticipants } from '../../../participantCount';
+import { participantName } from '../../../participantName';
 import { sessionSubpageHref } from '../../../routeState';
 import { isEndedPhase } from '../../../sessionPhase';
 import { isLastKeeper } from '../../lastKeeper';
@@ -13,11 +14,7 @@ import { AddParticipantDialog } from './AddParticipantDialog';
 import { ParticipantMenu } from './ParticipantMenu';
 import { PlayerSlotSelect } from './PlayerSlotSelect';
 import { countPendingCharacterSheets } from './pendingCharacterSheets';
-import {
-  describeSlot,
-  listSlotHolders,
-  participantName,
-} from './playerSlotAssignments';
+import { describeSlot, listSlotHolders } from './playerSlotAssignments';
 import {
   RemoveParticipantDialog,
   type RemoveParticipantTarget,

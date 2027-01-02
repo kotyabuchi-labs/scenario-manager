@@ -75,7 +75,7 @@ describe('スケジュールの対象者', () => {
       isRequired: true,
     });
     expect(members[4]).toMatchObject({
-      userName: '退会済みユーザー',
+      userName: '退会した利用者',
       hasSubmitted: true,
       isRequired: false,
     });

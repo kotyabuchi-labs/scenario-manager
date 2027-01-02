@@ -25,19 +25,20 @@ vi.setConfig({ testTimeout: 15_000 });
 const createVideo = (
   nickname: string,
   values: Partial<VideoLinkWithSession> = {},
-): VideoLinkWithSession => ({
-  ...videoFixture,
-  videoLinkId: `video-${nickname}`,
-  videoUrl: `https://www.youtube.com/watch?v=${nickname.padEnd(11, '_')}`,
-  title: `${nickname}の動画`,
-  spoiler: false,
-  ...values,
-  user: {
-    userId: `user-${nickname}`,
-    userName: `name-${nickname}`,
-    nickname,
-  },
-});
+) =>
+  ({
+    ...videoFixture,
+    videoLinkId: `video-${nickname}`,
+    videoUrl: `https://www.youtube.com/watch?v=${nickname.padEnd(11, '_')}`,
+    title: `${nickname}の動画`,
+    spoiler: false,
+    ...values,
+    user: {
+      userId: `user-${nickname}`,
+      userName: `name-${nickname}`,
+      nickname,
+    },
+  }) satisfies VideoLinkWithSession;
 
 const open = (videos: VideoLinkWithSession[]) => {
   const user = userEvent.setup();
@@ -72,6 +73,20 @@ const revealAll = () =>
   screen.queryByRole('checkbox', { name: 'ネタバレ表示' });
 
 describe('動画の一覧', () => {
+  it('登録した人が退会した動画は、名前の代わりに「退会した利用者」をリンクにせずに出す', () => {
+    open([{ ...createVideo('登録者'), user: null }]);
+
+    expect(inRow(1).getByText(/登録: 退会した利用者$/)).toBeVisible();
+    expect(
+      inRow(1)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('aria-label') ?? link.textContent),
+    ).toEqual([
+      '登録者の動画を開く（退会した利用者の登録、1件目）',
+      '登録者の動画（退会した利用者の登録、1件目）',
+    ]);
+  });
+
   it(
     '行に、YouTube ならその動画のサムネイル、それ以外は再生の印と、登録した人へのリンクを出す',
     {

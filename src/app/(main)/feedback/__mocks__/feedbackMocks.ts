@@ -8,7 +8,7 @@ import type {
 
 export const feedbackViewerId = '01HKEEPER00000000000000001';
 
-export const exampleFeedback: FeedbackWithUser = {
+export const exampleFeedback = {
   feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
   title: 'ダークモードに対応してほしい',
   description:
@@ -27,7 +27,7 @@ export const exampleFeedback: FeedbackWithUser = {
   resolvedAt: null,
   screenshotUrl: null,
   mergedIntoId: null,
-};
+} satisfies FeedbackWithUser;
 
 export const authorFeedback: FeedbackWithUser = {
   ...exampleFeedback,

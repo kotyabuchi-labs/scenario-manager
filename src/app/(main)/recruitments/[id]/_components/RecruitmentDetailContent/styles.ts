@@ -71,6 +71,15 @@ export const intro_link = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
 });
 
+/** 退会した GM。利用者のページが無いのでリンクにしない */
+export const intro_person = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  minH: '8',
+  gap: '1.5',
+  '& strong': { color: 'text.title', fontWeight: 'semibold' },
+});
+
 export const summary = css({
   display: 'grid',
   gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',

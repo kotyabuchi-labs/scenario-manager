@@ -8,7 +8,7 @@ import type {
   MergedFeedback,
 } from '../interface';
 
-export const mockComments: CommentWithUser[] = [
+export const mockComments = [
   {
     commentId: 'comment-1',
     content:
@@ -40,7 +40,7 @@ export const mockComments: CommentWithUser[] = [
     updatedAt: '2026-11-25T07:30:00Z',
     user: { userId: 'user-3', nickname: 'じろう', image: null },
   },
-];
+] satisfies CommentWithUser[];
 
 export const mockDuplicateFeedback = {
   feedbackId: '01ARZ3NDEKTSV4RRFFQ69G5FB1',

@@ -5,7 +5,7 @@ import { BrowsePanel } from '@/components/blocks/BrowsePanel';
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ParticipantWithUser } from '../../../interface';
 
-const baseParticipant: ParticipantWithUser = {
+const baseParticipant = {
   sessionId: '01HSESSION0000000000000001',
   userId: '01HUSER0000000000000000001',
   participantType: 'PLAYER',
@@ -23,10 +23,10 @@ const baseParticipant: ParticipantWithUser = {
     nickname: 'サンプル',
     image: null,
   },
-};
+} satisfies ParticipantWithUser;
 
 type ParticipantOverrides = Partial<Omit<ParticipantWithUser, 'user'>> & {
-  user?: Partial<ParticipantWithUser['user']>;
+  user?: Partial<NonNullable<ParticipantWithUser['user']>>;
 };
 
 const createParticipant = (

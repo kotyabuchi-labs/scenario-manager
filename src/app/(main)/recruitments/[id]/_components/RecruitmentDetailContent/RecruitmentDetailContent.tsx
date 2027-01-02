@@ -26,6 +26,7 @@ import { Badge } from '@/components/elements/badge';
 import { Card } from '@/components/elements/card/card';
 import { ParticipantTypes } from '@/db/enum';
 import { parseTimestamp } from '@/lib/dateTime';
+import { WITHDRAWN_USER_NAME } from '@/lib/withdrawnUser';
 
 import type { SessionDetailView } from '@/app/(main)/sessions/interface';
 import type {
@@ -104,7 +105,7 @@ export const RecruitmentDetailContent = ({
             </div>
             <h1 className={browseDetailTitle}>{session.sessionName}</h1>
             <div className={styles.intro_metadata}>
-              {keeper && keeperName ? (
+              {keeper && !isNil(keeper.userName) && keeperName ? (
                 <Link
                   href={`/users/@${keeper.userName}`}
                   className={styles.intro_link}
@@ -120,8 +121,20 @@ export const RecruitmentDetailContent = ({
                   />
                   <strong>{keeperName}</strong>
                 </Link>
-              ) : (
+              ) : isNil(keeper) ? (
                 <span>{ParticipantTypes.KEEPER.shortLabel} 未定</span>
+              ) : (
+                <span className={styles.intro_person}>
+                  <Avatar
+                    size="md"
+                    shape="square"
+                    initial={Array.from(WITHDRAWN_USER_NAME)[0] ?? ''}
+                  />
+                  <ParticipantRoleBadge
+                    participant={ParticipantTypes.KEEPER.value}
+                  />
+                  <strong>{WITHDRAWN_USER_NAME}</strong>
+                </span>
               )}
               {scenario ? (
                 <Link
