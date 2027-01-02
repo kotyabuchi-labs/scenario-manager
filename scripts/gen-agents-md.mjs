@@ -61,6 +61,10 @@ const RULES = [
     when: 'エラーや null/undefined を扱うとき、DB の件数を取るとき。Result 型、ramda の isNil',
   },
   {
+    file: 'api-rules.md',
+    when: '画面から呼ぶ保存・読み取り（Hono の API）を足す・直すとき。登録、save・readResult、書き忘れを止めるもの',
+  },
+  {
     file: 'logging.md',
     when: 'ログを出すとき。LogTape を使う（console 禁止）',
   },

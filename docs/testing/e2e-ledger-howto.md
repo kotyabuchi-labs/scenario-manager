@@ -440,6 +440,7 @@ it(
 | `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 比較元より増えた保留があり、承認が無い・形が不正・一致しない（`reason`） | 証跡の `approvalRequest.entry` を管理者に変数の配列へ足してもらう（手順4） |
 | `MISSING_TARGET` | 契約の対象がコードから消えた | 新しい ID に付け替える（縮める場合は手順3） |
 | `MOVED_SCREEN_LOST_TARGET` | 画面を Next.js から移す変更（`*.spa.tsx` を足した変更）で、契約待ちだった操作か保存の処理が台帳から消えた | 画面の JSX の入れ子を移す前と同じにし、保存は Hono の登録から `actions.ts` の関数を直接呼ぶ。操作を減らす変更は別の PR にする |
+| `HONO_UNCHECKED_VIEWER` | API の登録が、登録済みの利用者かを確かめていない | 処理の中で `getCurrentUserId` か `getCurrentViewer` を呼び、確かめられなければ失敗を返す。誰が呼んでもよい API なら、登録に `allowGuest` を付ける |
 | `INVALID_CLASSIFICATION` | `support` を付けられない入口 | `read` / `write` にする |
 | `ALL_DEFAULT_ASPECTS_EXEMPT` | 最低限の観点を全部対象外にした | 1つ以上を実際に確かめる |
 | `INVALID_REQUIREMENT_LAYER` | profile と `layers` が合わない | `layers` に profile の layer を入れる |

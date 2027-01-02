@@ -6,7 +6,7 @@ import { createSurfaceCallbackFixture } from '../fixtures/surfaceCallbacks';
 import { createSourceIndex } from '../sourceIndex';
 import { extractActions } from './actions';
 import { extractDependencies } from './dependencies';
-import { extractHonoApis } from './honoRoutes';
+import { diagnoseUncheckedApis, extractHonoApis } from './honoRoutes';
 
 const SERVER = {
   ...HONO_LIBRARY,
@@ -167,6 +167,75 @@ export const scenarioRoutes = new Hono()
         : []),
       expect.objectContaining({ code, severity: 'error' }),
     ]);
+  });
+});
+
+describe('利用者の確認', () => {
+  const uncheckedOf = (route: string) => {
+    const context = createSourceFixture({
+      ...HONO_LIBRARY,
+      'src/lib/currentUser.ts': `
+export async function getCurrentViewer() {}
+export async function getCurrentUserId() { await getCurrentViewer(); }`,
+      'src/server/allowGuest.ts': `
+import type { Context, Next } from 'hono';
+export async function allowGuest(_c: Context, next: Next) { await next(); }`,
+      'src/app/notes/actions.ts': `
+import { getCurrentUserId } from '../../lib/currentUser';
+export async function saveNote() { await getCurrentUserId(); }`,
+      'src/server/requireViewer.ts': `
+import type { Context, Next } from 'hono';
+import { getCurrentUserId } from '../lib/currentUser';
+export async function requireViewer(_c: Context, next: Next) { await getCurrentUserId(); await next(); }`,
+      'src/app/notes/viewModel.ts': 'export async function getNotes() {}',
+      'src/server/api.ts': `
+import { Hono } from 'hono';
+import { getNotes } from '../app/notes/viewModel';
+import { saveNote } from '../app/notes/actions';
+import { allowGuest } from './allowGuest';
+import { requireViewer } from './requireViewer';
+export const api = new Hono().basePath('/api')${route};`,
+    });
+    const index = createSourceIndex(context);
+    const { edges } = extractDependencies(context, index);
+    return diagnoseUncheckedApis(context, index, edges).map(
+      ({ code, message }) => [code, message.split(' は、')[0]],
+    );
+  };
+
+  it.each([
+    [
+      '読み取り',
+      ".get('/notes', async (c) => c.json(await getNotes()))",
+      'GET',
+    ],
+    ['保存', ".post('/notes', async (c) => c.json(await getNotes()))", 'POST'],
+    [
+      'ほかの登録のために宣言しただけ',
+      ".use('/public', allowGuest).post('/notes', async (c) => c.json(await getNotes()))",
+      'POST',
+    ],
+  ])('確かめずに答える登録を失敗にする（%s）', (_kind, route, method) => {
+    expect(uncheckedOf(route)).toEqual([
+      ['HONO_UNCHECKED_VIEWER', `${method} /api/notes`],
+    ]);
+  });
+
+  it.each([
+    [
+      '処理が呼ぶ関数の中で確かめている',
+      ".post('/notes', async (c) => c.json(await saveNote()))",
+    ],
+    [
+      '処理の前に確かめている',
+      ".post('/notes', requireViewer, async (c) => c.json(await getNotes()))",
+    ],
+    [
+      '誰が呼んでもよいと宣言している',
+      ".get('/notes', allowGuest, async (c) => c.json(await getNotes()))",
+    ],
+  ])('%s登録は通す', (_case, route) => {
+    expect(uncheckedOf(route)).toEqual([]);
   });
 });
 

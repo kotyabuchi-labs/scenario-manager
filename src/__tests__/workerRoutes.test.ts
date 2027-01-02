@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { api } from '@/server/api';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const APP_DIR = path.join(ROOT, 'src/app');
@@ -34,10 +35,20 @@ const readAssetsConfig = () => {
   return wranglerSchema.parse(config).assets;
 };
 
+/** Hono の API を受ける、Next.js の側の口。URL は Hono の登録から数える */
+const HONO_RECEIVER = path.join('api', '[...path]', 'route.ts');
+
+/** Hono に登録した API のパスを、動的な部分に見本の値を入れて並べる */
+const listApiPaths = (): string[] =>
+  api.routes.map(({ path: pathname }) => pathname.replace(/:[^/]+/g, 'sample'));
+
 /** src/app の画面と API のパスを、動的な部分に見本の値を入れて並べる */
 const listAppPaths = (): string[] =>
   readdirSync(APP_DIR, { recursive: true, encoding: 'utf8' })
-    .filter((file) => ROUTE_FILE_PATTERN.test(path.basename(file)))
+    .filter(
+      (file) =>
+        ROUTE_FILE_PATTERN.test(path.basename(file)) && file !== HONO_RECEIVER,
+    )
     .map((file) => {
       const segments = path
         .dirname(file)
@@ -58,13 +69,14 @@ const matchesPattern = (pattern: string, pathname: string): boolean => {
 
 describe('Worker に届けるパスの一覧（wrangler.jsonc の run_worker_first）', () => {
   const { run_worker_first: patterns } = readAssetsConfig();
-  const realPaths = [...listAppPaths(), ...GENERATED_PATHS];
+  const realPaths = [...listAppPaths(), ...listApiPaths(), ...GENERATED_PATHS];
   const reachesWorker = (pathname: string) =>
     patterns.some((pattern) => matchesPattern(pattern, pathname));
 
   it('すべての画面と API が Worker に届く', () => {
     expect(realPaths).toContain('/');
     expect(realPaths).toContain('/sessions/sample/schedule/confirm');
+    expect(realPaths).toContain('/api/notifications/sample/read');
     expect(realPaths.filter((pathname) => !reachesWorker(pathname))).toEqual(
       [],
     );

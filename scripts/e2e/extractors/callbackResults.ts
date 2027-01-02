@@ -34,6 +34,8 @@ type Trace = {
   omitted: boolean;
   external: boolean;
   visits: number;
+  /** どの保存も通る共通の処理で使った分 */
+  sharedVisits: number;
 };
 type Draft = {
   candidate: Candidate;

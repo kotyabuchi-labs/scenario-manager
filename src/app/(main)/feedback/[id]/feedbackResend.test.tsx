@@ -538,7 +538,7 @@ it('ほかの行と ID が重なったら、画面に出さずに ID を振り�
     await user.click(operation.submit());
 
     await operation.expectDone();
-    const ids = actionOf(operation.name).mock.calls.map((args) => args[2]);
+    const ids = actionOf(operation.name).mock.calls.map((args) => args.at(-1));
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
     expect(screen.queryByText('重なり')).toBeNull();

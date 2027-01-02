@@ -21,8 +21,8 @@ export const idTakenError = (): Error => {
 };
 
 /**
- * Server Action が返す失敗。
- * Error を返すと本番では文言が画面に届かないので、素のオブジェクトだけを受け付ける。
+ * 保存の処理が返す失敗。
+ * Error は応答にすると文言が消えるので、素のオブジェクトだけを受け付ける。
  */
 type ActionFailure = {
   message: string;

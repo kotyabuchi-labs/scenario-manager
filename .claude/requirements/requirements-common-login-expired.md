@@ -315,8 +315,8 @@
   reason: 残したままにすると、送信をやめたあとも、フォームを開くたびに古い入力が現れるため。ログインし直す前に消すと、そのあとログインしても戻せない
 - id: common.decision.login-expired-keep-screen
   status: accepted
-  decision: 開いている画面での操作でログインが切れたと分かったときは、その応答でブラウザーの Cookie を消さず、次に画面を開いたときに消す
-  reason: 操作の応答で Cookie を変えると Next.js が画面を描き直し、入力中のフォームがログインの案内に替わって消えるため
+  decision: 開いている画面での操作でログインが切れたと分かったときは、画面を描き直さない。Server Action の応答では Cookie を消さず、次に画面を開いたときに消す。API（Hono）の応答では Cookie を消してよい
+  reason: Server Action の応答で Cookie を変えると Next.js が画面を描き直し、入力中のフォームがログインの案内に替わって消えるため。API の応答では描き直しが起きない
 - id: common.decision.login-expired-prompt-over-notice
   status: accepted
   decision: ログインが切れていたときは、画面の上部に「ログインが必要です」と知らせるのではなく、ログインの案内を開く

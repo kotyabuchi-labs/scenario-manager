@@ -101,6 +101,8 @@ export const createZodConstructionReader = (
   index: SourceIndex,
   provenance: DependencyProvenance,
   trustedCalls: ReturnType<typeof createTrustedCalls>,
+  /** 検証の中から呼ぶ、行き先の分からない外部の関数を通すか。画面の操作では、遷移などを見落とすので通さない。 */
+  { allowExternal = true }: { allowExternal?: boolean } = {},
 ) => {
   const { checker, program } = context;
   const results = new WeakMap<
@@ -578,10 +580,16 @@ export const createZodConstructionReader = (
             } else if (
               isValidation(node) ||
               (isNil(trustedCalls.trustedKind(node)) &&
-                !provenance.externalImplementation(node.expression))
+                !(
+                  allowExternal &&
+                  provenance.externalImplementation(node.expression)
+                ))
             )
               return true;
-          } else if (!provenance.externalImplementation(node.expression))
+          } else if (
+            !allowExternal ||
+            !provenance.externalImplementation(node.expression)
+          )
             return true;
         }
         return ts.forEachChild(node, visit);

@@ -1,0 +1,12 @@
+language js
+
+// src/server では、送られてきた内容を input（src/server/input.ts）を通さずに読まない。
+or {
+  `$_.req.$reader($...)` where {
+    $reader <: r"^(?:json|text|formData|parseBody|query|queries|param|arrayBuffer|blob)$"
+  },
+  `$_.req.raw`,
+  `$_.req.url`
+} as $read where {
+  register_diagnostic(span=$read, message="送られてきた内容は、登録に input('json', スキーマ) などを付けて c.req.valid('json') で受け取ってください（src/server/input.ts）。検査していない値が処理に届かず、画面の側の型も付きます。", severity="error")
+}

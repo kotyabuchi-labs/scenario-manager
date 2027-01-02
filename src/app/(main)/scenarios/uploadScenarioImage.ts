@@ -15,6 +15,7 @@ export const uploadScenarioImage = async (
     const formData = new FormData();
     formData.append('file', file);
 
+    // biome-ignore lint/plugin: まだ Hono に移していない API（シナリオの画面と一緒に移す）
     const response = await fetch('/api/upload', {
       method: 'POST',
       body: formData,

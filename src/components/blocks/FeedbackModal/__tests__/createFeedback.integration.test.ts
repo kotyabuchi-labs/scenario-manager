@@ -1,10 +1,9 @@
-import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { createFeedbackAction } from '../actions';
-import { toFeedbackFormData } from '../feedbackFormData';
+import { toFeedbackPostForm } from '../toFeedbackPostForm';
 
 import {
   readElementsAsModerator,
@@ -25,7 +24,7 @@ import { withIntegrationRequest } from '@/__tests__/helpers/integrationRequest';
 import { getTokyoDate } from '@/lib/sessionSchedule';
 
 import type { NotificationIntegrationFixture } from '@/__tests__/helpers/integrationFixture';
-import type { FeedbackElement } from '../schema';
+import type { FeedbackElement, FeedbackPost } from '../schema';
 
 const TARGET =
   'action:src/components/blocks/FeedbackModal/actions.ts#createFeedbackAction';
@@ -51,20 +50,15 @@ const POST = {
   description: 'よく使う条件を、次に開いたときも使いたいです。',
 } as const;
 
-type Fields = Record<string, string | File>;
-
 /** 画面を通さずに送る値を作る。直接呼ばれたときの検査を確かめるため、画面の部品は使わない。 */
-const formDataOf = (fields: Fields = {}) => {
-  const formData = new FormData();
-  const values: Fields = {
-    category: 'BUG',
-    title: '申請のボタンが押せない',
-    description: '押しても何も起きません。',
-    ...fields,
-  };
-  for (const [name, value] of Object.entries(values)) formData.set(name, value);
-  return formData;
-};
+const postOf = (fields: Partial<FeedbackPost> = {}): FeedbackPost => ({
+  category: 'BUG',
+  title: '申請のボタンが押せない',
+  description: '押しても何も起きません。',
+  pageUrl: 'https://example.com/scenarios',
+  browserInfo: 'テストブラウザー',
+  ...fields,
+});
 
 const elementOf = (
   override: Partial<FeedbackElement> = {},
@@ -72,13 +66,13 @@ const elementOf = (
 
 const send = (
   { actors, journal }: NotificationIntegrationFixture,
-  formData: FormData,
+  post: FeedbackPost,
   element: FeedbackElement | null = null,
   author: 'creator-only' | 'moderator' = 'creator-only',
   feedbackId = ulid(),
 ) =>
   withIntegrationRequest(actors[author], journal.ownerTag, () =>
-    createFeedbackAction(formData, element, feedbackId),
+    createFeedbackAction({ ...post, element }, feedbackId),
   );
 
 /** 投稿・要素・画像のどれも保存されていないことを確かめる。 */
@@ -87,7 +81,6 @@ const expectNothingSaved = async ({
 }: NotificationIntegrationFixture) => {
   expect(await readOwnPosts(actors['creator-only'])).toEqual([]);
   expect(storedObjects()).toEqual([]);
-  expect(revalidatePath).not.toHaveBeenCalled();
 };
 
 /** 保存された投稿を1件だけ取り出す。 */
@@ -151,7 +144,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
           // 1枚目（スクリーンショット）を置けない
           failNextBucketOperation('put');
           expect(
-            await send(fixture, formDataOf({ screenshot }), element),
+            await send(fixture, postOf({ screenshot }), element),
           ).toMatchObject({
             success: false,
           });
@@ -160,7 +153,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
           // 2枚目（要素の画像）を置けない。先に置いた1枚目も残さない
           failNextBucketOperation('put', 1);
           expect(
-            await send(fixture, formDataOf({ screenshot }), element),
+            await send(fixture, postOf({ screenshot }), element),
           ).toMatchObject({
             success: false,
           });
@@ -170,7 +163,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
           expect(
             await send(
               fixture,
-              formDataOf({ screenshot, title: '題名\u0000' }),
+              postOf({ screenshot, title: '題名\u0000' }),
               element,
             ),
           ).toMatchObject({ success: false });
@@ -178,13 +171,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
 
           const feedbackId = ulid();
           const sendAs = (author: 'creator-only' | 'moderator') =>
-            send(
-              fixture,
-              formDataOf({ screenshot }),
-              element,
-              author,
-              feedbackId,
-            );
+            send(fixture, postOf({ screenshot }), element, author, feedbackId);
           expect((await sendAs('creator-only')).success).toBe(true);
           const images = storedObjects();
           // 応答が途切れて同じ ID で送り直しても、似た投稿として断られず、投稿も画像も増えない
@@ -230,10 +217,6 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
               contentType: 'image/png',
             },
           ]);
-          expect(vi.mocked(revalidatePath).mock.calls).toEqual([
-            ['/feedback', 'layout'],
-            ['/feedback', 'layout'],
-          ]);
           completeIntegrationCheck(evidence, TARGET, 'persist');
           completeIntegrationCheck(evidence, TARGET, 'authorization');
         },
@@ -262,7 +245,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             { selector: 'a'.repeat(1001) },
           ]) {
             expect(
-              await send(fixture, formDataOf(), elementOf(override)),
+              await send(fixture, postOf(), elementOf(override)),
             ).toMatchObject({
               success: false,
               error: { message: '選んだ要素の情報を送れません' },
@@ -276,7 +259,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             selector: 'a'.repeat(1000),
           };
           expect(
-            await send(fixture, formDataOf(), elementOf(longest)),
+            await send(fixture, postOf(), elementOf(longest)),
           ).toMatchObject({ success: true });
           const post = await savedPost(fixture);
           expect(
@@ -313,7 +296,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             imageFile('image/png', IMAGE_LIMIT + 1),
           ]) {
             expect(
-              await send(fixture, formDataOf(), elementOf({ image })),
+              await send(fixture, postOf(), elementOf({ image })),
             ).toMatchObject({ success: false });
             await expectNothingSaved(fixture);
           }
@@ -323,7 +306,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             expect(
               await send(
                 fixture,
-                formDataOf(),
+                postOf(),
                 elementOf({ image: imageFile(type, IMAGE_LIMIT) }),
               ),
             ).toMatchObject({ success: true });
@@ -366,16 +349,20 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
           });
           // 送る人の画面に埋め込まれた版で、送る値を組み立てる
           vi.stubEnv('NEXT_PUBLIC_APP_VERSION', APP_VERSION);
-          const formData = toFeedbackFormData({
-            category: 'BUG',
-            title: '申請のボタンが押せない',
-            description: '押しても何も起きません。',
-          });
+          const { feedbackId, element, elementImage, ...post } =
+            toFeedbackPostForm(
+              {
+                category: 'BUG',
+                title: '申請のボタンが押せない',
+                description: '押しても何も起きません。',
+              },
+              ulid(),
+            );
           vi.unstubAllGlobals();
           // 受け取るサーバーは、もう新しい版になっている
           vi.stubEnv('NEXT_PUBLIC_APP_VERSION', 'f'.repeat(40));
 
-          expect(await send(fixture, formData)).toMatchObject({
+          expect(await send(fixture, post)).toMatchObject({
             success: true,
           });
           expect((await savedPost(fixture)).app_version).toBe(APP_VERSION);
@@ -408,15 +395,15 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             'g'.repeat(40),
             `${APP_VERSION}\n`,
           ]) {
-            expect(
-              await send(fixture, formDataOf({ appVersion })),
-            ).toMatchObject({ success: true });
+            expect(await send(fixture, postOf({ appVersion }))).toMatchObject({
+              success: true,
+            });
             const post = await savedPost(fixture);
             expect(post.app_version).toBeNull();
             await removePost(fixture, post.feedback_id);
           }
           expect(
-            await send(fixture, formDataOf({ appVersion: APP_VERSION })),
+            await send(fixture, postOf({ appVersion: APP_VERSION })),
           ).toMatchObject({ success: true });
           expect((await savedPost(fixture)).app_version).toBe(APP_VERSION);
           completeIntegrationCheck(evidence, TARGET, 'validation');
@@ -446,8 +433,9 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             fixture.journal.ownerTag,
             () =>
               createFeedbackAction(
-                formDataOf(),
-                elementOf({ image: imageFile('image/png') }),
+                postOf({
+                  element: elementOf({ image: imageFile('image/png') }),
+                }),
                 ulid(),
               ),
           );
@@ -482,7 +470,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
           expect(
             await send(
               fixture,
-              formDataOf({
+              Object.assign(postOf(), {
                 status: 'DONE',
                 priority: 'HIGH',
                 admin_note: '自分で書いたメモ',
@@ -535,7 +523,7 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
               '詳細は2000文字以内で入力してください',
             ],
           ] as const) {
-            expect(await send(fixture, formDataOf(fields))).toEqual({
+            expect(await send(fixture, postOf(fields))).toEqual({
               success: false,
               error: { message },
             });
@@ -766,13 +754,11 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
 
           try {
             // 少し変えた文面は、種類を変えても受け付けない。画像も残さない
-            expect(await send(fixture, formDataOf(first))).toMatchObject(
-              accepted,
-            );
+            expect(await send(fixture, postOf(first))).toMatchObject(accepted);
             expect(
               await send(
                 fixture,
-                formDataOf({
+                postOf({
                   ...similar,
                   category: 'OTHER',
                   screenshot: imageFile('image/png'),
@@ -784,36 +770,32 @@ describe.sequential('フィードバックの作成Actionの利用者JWT境界',
             expect(await readOwnPosts(creator)).toHaveLength(1);
 
             // 別の要望は受け付け、直前でなくなった投稿とは比べない
-            expect(await send(fixture, formDataOf(different))).toMatchObject(
+            expect(await send(fixture, postOf(different))).toMatchObject(
               accepted,
             );
-            expect(await send(fixture, formDataOf(first))).toMatchObject(
-              accepted,
-            );
+            expect(await send(fixture, postOf(first))).toMatchObject(accepted);
             expect(await readOwnPosts(creator)).toHaveLength(3);
             await clear();
 
             // ほかの利用者の投稿とは比べない。運営も自分の直前の投稿とは比べる
             await seed(outsider, first, 0);
             expect(
-              await send(fixture, formDataOf(first), null, 'moderator'),
+              await send(fixture, postOf(first), null, 'moderator'),
             ).toMatchObject(accepted);
             expect(
-              await send(fixture, formDataOf(similar), null, 'moderator'),
+              await send(fixture, postOf(similar), null, 'moderator'),
             ).toEqual(await rejectedBy(moderator));
             expect(await readOwnPosts(moderator)).toHaveLength(1);
             await clear();
 
             // 24時間の前と後
             await seed(creator, first, 23.9);
-            expect(await send(fixture, formDataOf(first))).toEqual(
+            expect(await send(fixture, postOf(first))).toEqual(
               await rejectedBy(creator),
             );
             await clear();
             await seed(creator, first, 24.1);
-            expect(await send(fixture, formDataOf(first))).toMatchObject(
-              accepted,
-            );
+            expect(await send(fixture, postOf(first))).toMatchObject(accepted);
             await clear();
 
             const together = await Promise.all([

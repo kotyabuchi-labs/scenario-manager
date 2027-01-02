@@ -40,6 +40,7 @@ export const updateSession = async (request: NextRequest) => {
   // 開いている画面での操作（Server Action）でログインが切れたと分かったとき、Cookie を消す応答を付けると、
   // Next が画面を描き直してログインの案内に替え、入力中のフォームが消える。
   // 操作には未ログインとして伝え、ブラウザーの Cookie は次に画面を開いたときに消す。
+  // Hono の API の応答では Next が描き直さないので、ここで分けなくてよい。
   const isServerAction = request.headers.has('next-action');
   if (isServerAction && !user && !isAuthUnavailable(error)) {
     return NextResponse.next({ request });

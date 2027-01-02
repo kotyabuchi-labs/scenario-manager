@@ -78,7 +78,7 @@ src/app/(auth)/login/
 ### 状態とイベント処理
 
 - 状態・副作用・イベント処理が表示の見通しを悪くするほど増えたら、カスタムフック（`useXxx.ts`）に切り出す。1か所でしか使わないフックはそのコンポーネントと同じ階層に置き、複数画面で使うものだけ `src/hooks/` に置く。
-- 表示コンポーネントは props を受け取って描画することに専念させる。ただし Server Action は、Storybook でモックするためだけに props や引数で外から渡す形にしない。部品の中で `actions.ts` から import してよい（モックは下の「Server Actionsのモック」の `sb.mock` で行う）。
+- 表示コンポーネントは props を受け取って描画することに専念させる。ただし Server Action は、Storybook でモックするためだけに props や引数で外から渡す形にしない。部品の中で `actions.ts` から import してよい（モックは下の「保存の処理（`actions.ts`）のモック」の `sb.mock` で行う）。
 
 ### 置き場所
 
@@ -171,7 +171,9 @@ Knip（設定は `knip.jsonc`）が、使われていないファイル・export
 - インタラクション状態（入力中、送信中、エラー等）
 - エッジケース（データなし、長文テキスト等）
 
-### Server Actionsのモック（`sb.mock` で統一）
+### 保存の処理（`actions.ts`）のモック（`sb.mock` で統一）
+
+Hono の API に移した処理も、同じく `actions.ts` の関数を差し替える。API の呼び出し（`src/lib/api/client.ts`）は、`preview.ts` が本物の登録につなぐので、Story ごとの用意は要らない（`api-rules.md`）。
 
 Server Action は、部品を props 化せずに、Storybook 10 の **`sb.mock`** でモジュールごと差し替える（Vitest の `vi.mock` と同じ考え方）。ボタンを押したときの挙動を、全 Story で揃えるため。
 

@@ -3,10 +3,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { isNil } from 'ramda';
 
 import {
-  markAllNotificationsReadAction,
-  markNotificationReadAction,
-} from '@/app/(main)/notifications/actions';
-import {
   READ_ERROR_MESSAGE,
   READ_UNCONFIRMED_MESSAGE,
   readOperation,
@@ -17,6 +13,8 @@ import {
   useAuthPrompt,
 } from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { api } from '@/lib/api/client';
+import { save } from '@/lib/api/save';
 import { confirmRepeatableSave } from '@/lib/confirmSave';
 import {
   isLoginExpired,
@@ -46,7 +44,7 @@ export const useSummaryRead = () => {
   const markRead = (
     operation: string,
     toRead: (summary: NotificationSummary) => NotificationSummary,
-    save: () => Promise<Result<void, SaveFailure>>,
+    send: () => Promise<Result<void, SaveFailure>>,
   ) => {
     const previous = queryClient.getQueryData<NotificationSummary>(
       notificationKeys.summary,
@@ -60,7 +58,7 @@ export const useSummaryRead = () => {
     queryClient.setQueryData(notificationKeys.summary, next);
     clearOperation(operation);
     startTransition(async () => {
-      const result = await confirmRepeatableSave(save);
+      const result = await confirmRepeatableSave(send);
       if (!result?.success) {
         queryClient.setQueryData(notificationKeys.summary, previous);
         if (isNil(result))
@@ -94,7 +92,10 @@ export const useSummaryRead = () => {
           unreadCount: 0,
           latest: latest.map((n) => ({ ...n, is_read: true })),
         }),
-        () => markAllNotificationsReadAction({ category: 'all' }),
+        () =>
+          save(api.notifications.read.$put({ json: { category: 'all' } }), {
+            refetch: 'none',
+          }),
       ),
     markOneRead: (notification: NotificationItem) => {
       if (notification.is_read) return;
@@ -108,7 +109,13 @@ export const useSummaryRead = () => {
               : n,
           ),
         }),
-        () => markNotificationReadAction(notification.notification_id),
+        () =>
+          save(
+            api.notifications[':notificationId'].read.$put({
+              param: { notificationId: notification.notification_id },
+            }),
+            { refetch: 'none' },
+          ),
       );
     },
   };

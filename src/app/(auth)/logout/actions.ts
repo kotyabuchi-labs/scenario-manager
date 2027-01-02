@@ -1,7 +1,4 @@
-'use server';
-
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import { isNil } from 'ramda';
 
 import { deletePushSubscription } from '@/app/(main)/settings/pushAdapter';
@@ -35,7 +32,7 @@ const removePushSubscription = async (): Promise<Result<void>> => {
   return deletePushSubscription(subscriptionId);
 };
 
-/** 使っているブラウザだけをログアウトしてトップへ移る。戻り値があるのは失敗したときだけ。 */
+/** 使っているブラウザだけをログアウトする。トップへ移るのは、呼ぶ側で行う。 */
 export const logout = async (): Promise<Result<void, ActionFailure>> => {
   // サインアウトすると本人の届け先を消せなくなるので、先に消す
   const removed = await removePushSubscription();
@@ -57,5 +54,5 @@ export const logout = async (): Promise<Result<void, ActionFailure>> => {
     // /logout を直接開いたときは画面の描画中で、Cookie を書き換えられない。
     // どちらも、残っても本人がログインしている間しか使われない
   }
-  redirect('/');
+  return ok(undefined);
 };

@@ -1,5 +1,3 @@
-'use server';
-
 import { cookies } from 'next/headers';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';

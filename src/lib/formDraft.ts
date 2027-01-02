@@ -1,4 +1,4 @@
-import { isNil, isNotNil } from 'ramda';
+import { isNil } from 'ramda';
 import { z } from 'zod';
 
 /** ログインが切れて保存できなかった入力を、ログインし直すまでブラウザーに残す（requirements-common-login-expired.md）。 */
@@ -38,8 +38,8 @@ const readStoredDraft = (key: string) => {
 const removeKeys = (keys: string[]) => {
   for (const key of keys) window.localStorage.removeItem(key);
   const [latest] = draftKeys()
-    .map(readStoredDraft)
-    .filter(isNotNil)
+    .map((key) => readStoredDraft(key))
+    .filter((draft) => !isNil(draft))
     .sort((a, b) => b.savedAt - a.savedAt);
   if (isNil(latest)) window.localStorage.removeItem(DRAFT_RETURN_TO_KEY);
   else window.localStorage.setItem(DRAFT_RETURN_TO_KEY, latest.returnTo);

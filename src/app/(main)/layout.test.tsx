@@ -59,7 +59,7 @@ vi.mock('@/lib/supabase/client', () => ({
 }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/home',
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
 vi.mock('next/headers', () => ({

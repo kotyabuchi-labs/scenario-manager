@@ -51,22 +51,22 @@ if (!result.success) return
 const user = result.data
 ```
 
-## Server Actionsでのエラー
+## 保存の処理での失敗
+
+画面に返す失敗は `Error` にせず、`{ message: '…' }` の形にする。`Error` は応答にすると文言が消える。`Error` のまま返すと、`sendResult` の型が止める。画面とのやりとりは `api-rules.md`。
 
 ```typescript
-'use server'
+// actions.ts
+export const saveScenario = async (
+  input: ScenarioFormValues,
+): Promise<Result<void, SaveFailure>> => {
+  const userId = await getCurrentUserId()
+  if (!userId.success) return userId // 理由が付いたまま返すと、API が 401 などにする
 
-import { type Result, ok, err } from '@/types/result'
-
-const createScenario = async (data: FormData): Promise<Result<Scenario>> => {
-  // バリデーション
-  const parsed = scenarioSchema.safeParse(data)
-  if (!parsed.success) {
-    return err(new Error(parsed.error.message))
-  }
-
-  // DB操作
-  // ...
+  const saved = await updateScenario(userId.data, input)
+  return saved.success
+    ? ok(undefined)
+    : err(toActionFailure(saved.error, SAVE_FAILED_MESSAGE))
 }
 ```
 

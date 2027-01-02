@@ -161,7 +161,13 @@ src/
 
 - ファイル: `.claude/rules/error-handling.md`
 - 読むとき: エラーや null/undefined を扱うとき、DB の件数を取るとき。Result 型、ramda の isNil
-- 節: Result型パターン ／ 使用例 ／ Server Actionsでのエラー ／ 件数の取得 ／ Null/Undefinedチェック
+- 節: Result型パターン ／ 使用例 ／ 保存の処理での失敗 ／ 件数の取得 ／ Null/Undefinedチェック
+
+## API（Hono）
+
+- ファイル: `.claude/rules/api-rules.md`
+- 読むとき: 画面から呼ぶ保存・読み取り（Hono の API）を足す・直すとき。登録、save・readResult、書き忘れを止めるもの
+- 節: 保存 ／ 読み取り ／ 書き忘れたときに止めるもの ／ テストと Storybook
 
 ## Logging（ログ出力）
 

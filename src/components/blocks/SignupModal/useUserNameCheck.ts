@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { isNil } from 'ramda';
 
-import { checkUserNameAvailability } from './actions';
-
+import { api } from '@/lib/api/client';
+import { readResult } from '@/lib/api/readResult';
 import { userNameSchema } from '@/lib/profileFields';
 
 type UserNameStatus = 'checking' | 'available' | 'taken';
@@ -25,7 +25,9 @@ export const useUserNameCheck = (userName: string) => {
 
     let next: UserNameCheck = { userName };
     try {
-      const result = await checkUserNameAvailability(userName);
+      const result = await readResult(
+        api.signup['user-name'].$get({ query: { userName } }),
+      );
       if (result.success)
         next = { userName, status: result.data ? 'available' : 'taken' };
     } catch {

@@ -28,6 +28,8 @@ import { submitFromField } from '@/__tests__/helpers/submitFromField';
 import { GET as getScreenshotApi } from '@/app/api/feedback/screenshots/[...key]/route';
 import { createFeedbackAction } from '@/components/blocks/FeedbackModal/actions';
 
+import type { FeedbackPost } from '@/components/blocks/FeedbackModal/schema';
+
 const { bucket } = vi.hoisted(() => ({
   bucket: new Map<string, { body: ArrayBuffer; httpMetadata: unknown }>(),
 }));
@@ -670,20 +672,19 @@ describe('スクリーンショットの添付', () => {
 
 describe('サーバーでの検証', () => {
   /** 画面を通さずに送り、受け付けられたかと、一覧にある投稿の数を返す */
-  const send = async (fields: Record<string, string | File>) => {
+  const send = async (fields: Partial<FeedbackPost>) => {
     const { reload } = await setupFeedback();
-    const formData = new FormData();
-    for (const [name, value] of Object.entries({
+    const post = {
       category: 'BUG',
       title: '題名',
       description: '詳細',
+      pageUrl: window.location.href,
+      browserInfo: navigator.userAgent,
       ...fields,
-    })) {
-      formData.set(name, value);
-    }
+    };
     let isAccepted: boolean | undefined;
     await act(async () => {
-      isAccepted = (await createFeedbackAction(formData, null, ulid())).success;
+      isAccepted = (await createFeedbackAction(post, ulid())).success;
     });
     await reload();
     await screen.findByText(isAccepted ? '1件' : '0件', {

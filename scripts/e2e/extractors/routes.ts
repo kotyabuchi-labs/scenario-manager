@@ -22,6 +22,8 @@ const INTERCEPTION_MARKERS = [
   { prefix: '(...)', levels: null },
 ];
 
+/** Next.js の側で Hono の API を受ける口。API の入口は Hono の登録（honoRoutes.ts）から数える。 */
+const HONO_RECEIVER = 'src/app/api/[...path]/route.ts';
 const MOVED_SCREEN =
   /^(src\/app\/(?:.+\/)?(?:page|layout|loading|error))\.spa\.tsx$/u;
 /**
@@ -52,7 +54,7 @@ export const extractRoutes = (files: readonly string[]): RouteExtraction => {
   const inputs = new Set(files);
   for (const actual of [...inputs].sort()) {
     const file = routeFileName(actual, inputs);
-    if (!file.startsWith(APP_PREFIX)) continue;
+    if (!file.startsWith(APP_PREFIX) || file === HONO_RECEIVER) continue;
     if (MOVED_SCREEN.test(file)) {
       const original = file.replace(MOVED_SCREEN, '$1.tsx');
       if (original !== SHARED_SHELL)

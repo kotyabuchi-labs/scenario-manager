@@ -44,8 +44,8 @@ const isFilledUpTo = (value: string, maxLength: number) => {
   return length > 0 && length <= maxLength;
 };
 
-/** 画面から選んだ要素と、選んだ時点の見た目の画像 */
-const feedbackElementSchema = z.object({
+/** 画面から選んだ要素。画像のほかの項目 */
+const feedbackElementFieldsSchema = z.object({
   label: z
     .string()
     .refine((value) => isFilledUpTo(value, FEEDBACK_ELEMENT_LABEL_MAX_LENGTH))
@@ -60,6 +60,10 @@ const feedbackElementSchema = z.object({
   positionY: z.number().int(),
   width: z.number().int().min(0),
   height: z.number().int().min(0),
+});
+
+/** 画面から選んだ要素と、選んだ時点の見た目の画像 */
+const feedbackElementSchema = feedbackElementFieldsSchema.extend({
   image: z
     .instanceof(File)
     .refine(
@@ -69,6 +73,15 @@ const feedbackElementSchema = z.object({
     )
     .nullable(),
 });
+
+/** JSON として読めなければ undefined にし、続けて確かめるスキーマに断らせる */
+const parseJson = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+};
 
 export type FeedbackElement = z.infer<typeof feedbackElementSchema>;
 
@@ -102,6 +115,29 @@ export const feedbackFormSchema = feedbackTextSchema
   });
 
 export type FeedbackFormValues = z.infer<typeof feedbackFormSchema>;
+
+/** 投稿の API が受け取る項目。要素は、画像だけを別のファイルで受け取る。 */
+export const feedbackPostFormSchema = z.object({
+  feedbackId: z.string(),
+  category: z.string(),
+  title: z.string(),
+  description: z.string(),
+  pageUrl: z.string(),
+  browserInfo: z.string(),
+  appVersion: z.string().optional(),
+  screenshot: z.instanceof(File).optional(),
+  element: z
+    .string()
+    .transform(parseJson)
+    .pipe(feedbackElementFieldsSchema.nullable()),
+  elementImage: z.instanceof(File).optional(),
+});
+
+/** 投稿の内容。文章と画像の決まりは、保存の処理が feedbackFormSchema で確かめる。 */
+export type FeedbackPost = Omit<
+  z.infer<typeof feedbackPostFormSchema>,
+  'feedbackId' | 'element' | 'elementImage'
+> & { element?: FeedbackElement | null | undefined };
 
 /** 送信元のページの URL の上限（ブラウザが扱う URL の実用上の長さ） */
 const PAGE_URL_MAX_LENGTH = 2048;

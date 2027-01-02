@@ -100,6 +100,28 @@
       "includes": [
         "src/**/*.ts",
         "src/**/*.tsx",
+        "!**/*.stories.tsx",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/__tests__/**",
+        "!src/app/api/**",
+        "!src/lib/storage/**",
+        "!src/workers/**"
+      ],
+      "plugins": ["./biome-plugins/no-bare-api-call.grit"]
+    },
+    {
+      "includes": [
+        "src/server/**/*.ts",
+        "!src/server/input.ts",
+        "!**/*.test.ts"
+      ],
+      "plugins": ["./biome-plugins/no-raw-request-input.grit"]
+    },
+    {
+      "includes": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
         "e2e/**/*.ts",
         "scripts/**/*.ts"
       ],

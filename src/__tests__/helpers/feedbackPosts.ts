@@ -48,25 +48,26 @@ export const sendPostWithImages = async (
   { actors, journal }: NotificationIntegrationFixture,
   elementImage = imageFile('image/webp'),
 ) => {
-  const formData = new FormData();
-  formData.set('category', 'BUG');
-  for (const [name, value] of Object.entries(uniquePostText()))
-    formData.set(name, value);
-  formData.set('screenshot', imageFile('image/png'));
   const feedbackId = ulid();
   const author = actors['creator-only'];
   const result = await withIntegrationRequest(author, journal.ownerTag, () =>
     createFeedbackAction(
-      formData,
       {
-        label: '申請する',
-        kind: 'BUTTON',
-        selector: 'main > button',
-        positionX: 120,
-        positionY: 340,
-        width: 160,
-        height: 44,
-        image: elementImage,
+        category: 'BUG',
+        ...uniquePostText(),
+        pageUrl: 'https://example.com/',
+        browserInfo: 'テストブラウザー',
+        screenshot: imageFile('image/png'),
+        element: {
+          label: '申請する',
+          kind: 'BUTTON',
+          selector: 'main > button',
+          positionX: 120,
+          positionY: 340,
+          width: 160,
+          height: 44,
+          image: elementImage,
+        },
       },
       feedbackId,
     ),

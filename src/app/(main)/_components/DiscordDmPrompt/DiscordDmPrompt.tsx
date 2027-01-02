@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import { answerDiscordDm } from './actions';
 import {
   DISCORD_DM_ANSWER_FAILURE_MESSAGES,
   type DiscordDmAnswerFailure,
@@ -19,6 +18,8 @@ import {
   ModalDismissButton,
   ScreenCoverMark,
 } from '@/components/elements/modal';
+import { api } from '@/lib/api/client';
+import { save } from '@/lib/api/save';
 import { confirmSave } from '@/lib/confirmSave';
 import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
@@ -75,7 +76,13 @@ export const DiscordDmPrompt = ({
       const result = await confirmSave(
         unconfirmedKey,
         String(enabled),
-        (isResend) => answerDiscordDm({ viewerId: userId, enabled }, isResend),
+        (isResend) =>
+          save(
+            api.viewer['discord-dm'].$put({
+              json: { answer: { viewerId: userId, enabled }, isResend },
+            }),
+            { refetch: router },
+          ),
       );
       if (isNil(result)) {
         setFailure({

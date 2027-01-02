@@ -108,6 +108,7 @@ export const scenarioListQueryOptions = (
   infiniteQueryOptions({
     queryKey: scenarioListKeys.list(viewerId, filter, sort),
     queryFn: async ({ pageParam, signal }): Promise<SearchResult> => {
+      // biome-ignore lint/plugin: まだ Hono に移していない API（シナリオの画面と一緒に移す）
       const response = await fetch(
         buildScenarioSearchUrl(filter, sort, pageParam),
         { signal },

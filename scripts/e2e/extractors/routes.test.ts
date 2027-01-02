@@ -56,6 +56,16 @@ describe('extractRoutes', () => {
     ]);
   });
 
+  it('Next.js の側で Hono の API を受ける口は、API の入口に数えない', () => {
+    const { nodes } = extractRoutes([
+      'src/app/api/[...path]/route.ts',
+      'src/app/api/other/[...path]/route.ts',
+    ]);
+    expect(nodes.map(({ id }) => id)).toEqual([
+      'route:src/app/api/other/[...path]/route.ts',
+    ]);
+  });
+
   it('移す前の画面が残っていれば失敗にする', () => {
     const { nodes, diagnostics } = extractRoutes([
       'src/app/terms/page.tsx',

@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight } from '@phosphor-icons/react/ssr';
 import { isNil } from 'ramda';
 
-import { leaveSignup, registerUser } from './actions';
 import { SignupAccountRow } from './SignupAccountRow';
 import { SignupBasicForm } from './SignupBasicForm';
 import { SignupCompletion } from './SignupCompletion';
@@ -28,6 +27,8 @@ import { PolicyNote } from '@/components/blocks/PolicyNote';
 import { Avatar } from '@/components/elements/avatar';
 import { Button } from '@/components/elements/button/button';
 import { Modal } from '@/components/elements/modal';
+import { api } from '@/lib/api/client';
+import { save } from '@/lib/api/save';
 import { confirmSave } from '@/lib/confirmSave';
 import { unconfirmedMessage } from '@/lib/saveFailureMessage';
 
@@ -142,7 +143,7 @@ export const SignupModal = ({
     setServerError(null);
     startLeaving(async () => {
       try {
-        const result = await leaveSignup();
+        const result = await save(api.signup.$delete(), { refetch: 'none' });
         if (result.success) onLeave();
         else setServerError(result.error.message);
       } catch {
@@ -172,7 +173,10 @@ export const SignupModal = ({
       const result = await confirmSave(
         unconfirmedKey,
         JSON.stringify(input),
-        (isResend) => registerUser(input, isResend),
+        (isResend) =>
+          save(api.signup.$post({ json: { input, isResend } }), {
+            refetch: 'none',
+          }),
       );
       if (isNil(result)) {
         setServerError(unconfirmedMessage('ユーザー登録を完了できた'));

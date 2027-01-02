@@ -16,7 +16,7 @@ type CurrentUserFailureReason =
 
 /**
  * 利用者を確認できなかった理由。
- * Server Action が Error を返すと本番では文言が画面に届かないので、素のオブジェクトにする。
+ * Error は応答にすると文言が消えるので、素のオブジェクトにする。
  */
 type CurrentUserFailure = {
   reason: CurrentUserFailureReason;
@@ -74,6 +74,13 @@ export const getCurrentUserId = async (): Promise<
   const viewer = await getCurrentViewer();
   return viewer.success ? ok(viewer.data.userId) : viewer;
 };
+
+const isFailureReason = (value: unknown): value is CurrentUserFailureReason =>
+  typeof value === 'string' && value in FAILURE_STATUSES;
+
+/** 失敗の理由が、利用者を確認できなかったことなら、そのステータス。ほかの理由なら undefined。 */
+export const currentUserFailureStatus = (reason: unknown) =>
+  isFailureReason(reason) ? FAILURE_STATUSES[reason] : undefined;
 
 /** Route Handler で、利用者を確認できなかった理由に応じたステータスを返す。 */
 export const currentUserFailureResponse = ({

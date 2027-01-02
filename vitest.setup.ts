@@ -39,6 +39,9 @@ vi.mock('@/lib/resendTiming', () => ({
   RESEND_LIMIT_MS: 10_000,
 }));
 
+// 画面からの API の呼び出しを、本物の登録にその場でつなぐ（src/lib/api/__mocks__/client.ts）
+vi.mock('@/lib/api/client');
+
 vi.mock('next/headers', () => ({
   cookies: () => ({ getAll: () => [], set: () => undefined }),
 }));

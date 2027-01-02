@@ -35,6 +35,7 @@ export const reviewListQueryOptions = (
   infiniteQueryOptions({
     queryKey: [...reviewListsKey(scenarioId), sort],
     queryFn: async ({ pageParam, signal }): Promise<ReviewPage> => {
+      // biome-ignore lint/plugin: まだ Hono に移していない API（シナリオの画面と一緒に移す）
       const response = await fetch(
         buildReviewsUrl(scenarioId, sort, pageParam),
         { signal, cache: 'no-store' },

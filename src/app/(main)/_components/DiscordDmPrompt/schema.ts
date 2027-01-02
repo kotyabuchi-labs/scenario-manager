@@ -22,7 +22,6 @@ export const DISCORD_DM_ANSWER_FAILURE_MESSAGES = {
 type DiscordDmAnswerFailureReason =
   keyof typeof DISCORD_DM_ANSWER_FAILURE_MESSAGES;
 
-/** Server Action が Error を返すと本番では文言が画面に届かないので、素のオブジェクトにする。 */
 type DiscordDmAnswerFailure = {
   reason: DiscordDmAnswerFailureReason;
   message: string;
