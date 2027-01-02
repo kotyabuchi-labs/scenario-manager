@@ -999,7 +999,7 @@ export const cancelSessionAction = async (
       });
     }
 
-    const result = await cancelSession(sessionId, userId, parsed.data.reason);
+    const result = await cancelSession(sessionId, parsed.data.reason);
     if (
       !result.success &&
       !(

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   addParticipantAction,
+  cancelSessionAction,
   removeParticipantAction,
   requestChannelDeletionAction,
   rescheduleSessionAction,
@@ -513,4 +514,18 @@ describe('招待の候補を読めないとき', () => {
       }
     },
   );
+});
+
+it('主催者でない人のセッションの取り消しは、送り直しでも受け付けず、セッションを変えない', async () => {
+  vi.mocked(getCurrentUserId).mockResolvedValue(ok(PARTICIPANT_ID));
+  const paths = connect({
+    session: () => Response.json(MANAGED),
+    rpc: failure,
+  });
+
+  expect(
+    await cancelSessionAction(SESSION_ID, { reason: '急用のため' }, true),
+  ).toEqual(err({ message: 'この操作を行う権限がありません' }));
+  // 主催者の確認のほかは、読み書きしない
+  expect(paths).toEqual(['/game_sessions']);
 });
