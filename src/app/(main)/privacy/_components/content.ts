@@ -7,7 +7,7 @@ export const PRIVACY_INTRO =
   'シナプレ管理くん（以下「本サービス」といいます）の運営者（以下「運営者」といいます）は、本サービスにおける利用者の情報の取扱いについて、次のとおりプライバシーポリシー（以下「本ポリシー」といいます）を定めます。';
 
 export const PRIVACY_ENACTED_ON = '2026年12月25日';
-export const PRIVACY_REVISED_ON = '2027年1月1日';
+export const PRIVACY_REVISED_ON = '2027年1月3日';
 
 export const PRIVACY_SECTIONS = [
   {
