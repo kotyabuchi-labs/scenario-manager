@@ -15,7 +15,7 @@ const meta = {
   args: {
     headingId: 'video-section-story-heading',
     videos: [],
-    scenarioId: 'scenario-1',
+    scenarioId: '01K0000000000000000000SCN1',
     scenarioName: '深海より還る声',
     registrableSessions: [],
   },
@@ -35,9 +35,9 @@ type Story = StoryObj<typeof meta>;
 // モックデータ
 const mockVideos: VideoLinkWithSession[] = [
   {
-    videoLinkId: 'video-1',
+    videoLinkId: '01K0000000000000000000VD11',
     title: '【CoC】深海より還る声 前編',
-    scenarioId: 'scenario-1',
+    scenarioId: '01K0000000000000000000SCN1',
     sessionId: 'session-1',
     videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     spoiler: false,
@@ -54,9 +54,9 @@ const mockVideos: VideoLinkWithSession[] = [
     },
   },
   {
-    videoLinkId: 'video-2',
+    videoLinkId: '01K0000000000000000000VD12',
     title: '【CoC】深海より還る声 後編',
-    scenarioId: 'scenario-1',
+    scenarioId: '01K0000000000000000000SCN1',
     sessionId: 'session-2',
     videoUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
     spoiler: true,
@@ -73,9 +73,9 @@ const mockVideos: VideoLinkWithSession[] = [
     },
   },
   {
-    videoLinkId: 'video-3',
+    videoLinkId: '01K0000000000000000000VD13',
     title: '深海卓 感想戦',
-    scenarioId: 'scenario-1',
+    scenarioId: '01K0000000000000000000SCN1',
     sessionId: 'session-3',
     videoUrl: 'https://www.youtube.com/watch?v=9bZkp7q19f0',
     spoiler: false,
@@ -92,9 +92,9 @@ const mockVideos: VideoLinkWithSession[] = [
     },
   },
   {
-    videoLinkId: 'video-4',
+    videoLinkId: '01K0000000000000000000VD14',
     title: '深海卓 第1回 録画',
-    scenarioId: 'scenario-1',
+    scenarioId: '01K0000000000000000000SCN1',
     sessionId: 'session-4',
     videoUrl: 'https://www.nicovideo.jp/watch/sm9',
     spoiler: true,
@@ -169,9 +169,9 @@ export const ManyVideos: Story = {
     videos: [
       ...mockVideos,
       {
-        videoLinkId: 'video-5',
+        videoLinkId: '01K0000000000000000000VD15',
         title: '深海卓 第2回 録画',
-        scenarioId: 'scenario-1',
+        scenarioId: '01K0000000000000000000SCN1',
         sessionId: 'session-5',
         videoUrl: 'https://www.youtube.com/watch?v=kJQP7kiw5Fk',
         spoiler: false,
@@ -182,9 +182,9 @@ export const ManyVideos: Story = {
         user: { userId: 'user-5', userName: 'shiro', nickname: 'しろう' },
       },
       {
-        videoLinkId: 'video-6',
+        videoLinkId: '01K0000000000000000000VD16',
         title: '深海卓 第3回 録画',
-        scenarioId: 'scenario-1',
+        scenarioId: '01K0000000000000000000SCN1',
         sessionId: 'session-6',
         videoUrl: 'https://www.youtube.com/watch?v=fJ9rUzIMcZQ',
         spoiler: false,

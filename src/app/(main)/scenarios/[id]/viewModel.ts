@@ -56,8 +56,8 @@ const valueOrNull = <T>(result: Result<T>, target: string): T | null => {
 };
 
 /**
- * 単独ページとインターセプト詳細で同じ表示データを組み立てる。
- * シナリオが無ければ null を返し、シナリオを読み込めなければ投げて error.tsx に再試行の画面を出させる。
+ * 詳細の画面の表示データを組み立てる。
+ * シナリオが無ければ null を返し、シナリオを読み込めなければ投げて error.spa.tsx に再試行の画面を出させる。
  */
 export const getScenarioDetailViewModel = async (
   id: string,

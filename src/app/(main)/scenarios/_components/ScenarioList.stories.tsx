@@ -27,7 +27,7 @@ const mk = (
   }>,
 ): ScenarioListItem =>
   ({
-    scenarioId: 's',
+    scenarioId: '01K0000000000000000000SCNS',
     isFavorite: false,
     name: 'シナリオ',
     description: '夏の海辺の町を舞台にした、探索とRPを中心としたシナリオです。',
@@ -43,7 +43,7 @@ const mk = (
 
 const scenarios: ScenarioListItem[] = [
   mk({
-    scenarioId: '1',
+    scenarioId: '01K0000000000000000000SCN1',
     name: '海辺のあいまいな約束',
     tags: [
       tag('a', 'クローズド', 20),
@@ -52,7 +52,7 @@ const scenarios: ScenarioListItem[] = [
     ],
   }),
   mk({
-    scenarioId: '2',
+    scenarioId: '01K0000000000000000000SCN2',
     isFavorite: true,
     name: '黄昏の街で、きみに問う',
     system: { systemId: 'coc7', name: 'クトゥルフ神話TRPG' },
@@ -61,25 +61,25 @@ const scenarios: ScenarioListItem[] = [
     maxPlayer: 3,
   }),
   mk({
-    scenarioId: '3',
+    scenarioId: '01K0000000000000000000SCN3',
     name: '夢のつづきは、花のあとで',
     system: { systemId: 'emo', name: 'エモクロアTRPG' },
     tags: [tag('f', '和風', 140), tag('g', '感情RP', 312)],
   }),
   mk({
-    scenarioId: '4',
+    scenarioId: '01K0000000000000000000SCN4',
     name: '雨上がりに君と',
     system: { systemId: 'coc7', name: 'CoC 7版' },
     tags: [],
   }),
   mk({
-    scenarioId: '5',
+    scenarioId: '01K0000000000000000000SCN5',
     name: '箱庭の観測者',
     system: { systemId: 'ins', name: 'インセイン' },
     tags: [tag('h', 'シリアス', 282), tag('i', '考察', 255)],
   }),
   mk({
-    scenarioId: '6',
+    scenarioId: '01K0000000000000000000SCN6',
     name: '終末にさよなら',
     system: { systemId: 'dx', name: 'ダブルクロス The 3rd' },
     tags: [tag('j', '戦闘', 20)],

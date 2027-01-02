@@ -82,10 +82,10 @@ describe('ScenarioListPanel', () => {
     expect(getCardTitles()).toHaveLength(2);
     expect(
       screen.getByRole('link', { name: /海辺のあいまいな約束/ }),
-    ).toHaveAttribute('href', '/scenarios/scenario-seaside');
+    ).toHaveAttribute('href', '/scenarios/01K00000000000000000000SEA');
     expect(
       screen.getByRole('link', { name: /黄昏の街で、きみに問う/ }),
-    ).toHaveAttribute('href', '/scenarios/scenario-twilight');
+    ).toHaveAttribute('href', '/scenarios/01K0000000000000000000DYSK');
     expect(
       screen.queryByRole('button', { name: 'もっと見る' }),
     ).not.toBeInTheDocument();
@@ -312,7 +312,7 @@ describe('ScenarioListPanel', () => {
     expect(screen.getByRole('heading', { name })).toBeVisible();
     expect(screen.getByRole('link')).toHaveAttribute(
       'href',
-      '/scenarios/scenario-seaside',
+      '/scenarios/01K00000000000000000000SEA',
     );
     expect(screen.getByText('No Image')).toBeVisible();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();

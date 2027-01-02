@@ -4,6 +4,7 @@ import { isNil } from 'ramda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createVideoAction, deleteVideoAction } from '../actions';
+import { toVideoUrl } from '../videoUrl';
 import {
   registrableSessionFixtures,
   videoFixture,
@@ -21,13 +22,16 @@ import type { ComponentProps } from 'react';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type { VideoLinkWithSession } from '../interface';
 
-const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
+const { refresh, useAuth } = vi.hoisted(() => ({
+  refresh: vi.fn(),
+  useAuth: vi.fn(),
+}));
 vi.mock('../actions');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ refresh }),
 }));
 
 // Ark UI の部品を jsdom で操作するため、並列実行の負荷で既定の 5 秒を超えることがある。
@@ -39,7 +43,7 @@ const VIEWER = {
   nickname: 'わたし',
   avatar: null,
 };
-const SCENARIO_ID = 'scenario';
+const SCENARIO_ID = '01K0000000000000000000SCN1';
 const SAVE_ERROR = '動画を登録できませんでした';
 const SAVE_UNKNOWN =
   'サーバーに接続できず、動画を登録できたか確認できませんでした';
@@ -63,7 +67,7 @@ const other: VideoLinkWithSession = {
 };
 const own: VideoLinkWithSession = {
   ...videoFixture,
-  videoLinkId: 'v-own',
+  videoLinkId: '01K00000000000000000000VD3',
   title: '自分の動画',
   spoiler: false,
   createdById: VIEWER.userId,
@@ -71,7 +75,7 @@ const own: VideoLinkWithSession = {
 };
 const older: VideoLinkWithSession = {
   ...other,
-  videoLinkId: 'v-old',
+  videoLinkId: '01K00000000000000000000VD4',
   title: '古い動画',
 };
 
@@ -102,7 +106,7 @@ const open = (props: Partial<Props> = {}) => {
   return {
     user: userEvent.setup(),
     unmount: view.unmount,
-    /** revalidatePath で読み直した一覧を渡す。 */
+    /** 保存のあとに取り直した一覧を渡す。 */
     reload: (videos: VideoLinkWithSession[]) => view.rerender(ui({ videos })),
   };
 };
@@ -178,6 +182,9 @@ const WRITTEN = {
   spoiler: true,
 };
 
+/** API が確かめて、書き方をそろえた内容 */
+const SAVED = { ...WRITTEN, videoUrl: toVideoUrl(WRITTEN.videoUrl) };
+
 const fill = async (user: User, { videoUrl, title } = WRITTEN) => {
   await press(user, '動画を登録');
   await form();
@@ -202,6 +209,7 @@ beforeEach(() => {
   // __mocks__ の関数は Storybook のもので、vi.clearAllMocks では消えない。
   vi.mocked(createVideoAction).mockReset();
   vi.mocked(deleteVideoAction).mockReset();
+  refresh.mockReset();
   localStorage.clear();
   sessionStorage.clear();
   useAuth.mockReturnValue({ user: VIEWER });
@@ -285,11 +293,20 @@ describe('プレイ動画の登録', () => {
           scenarioId: SCENARIO_ID,
           videoLinkId: expect.stringMatching(/^[0-9A-Z]{26}$/),
         },
-        WRITTEN,
+        SAVED,
       );
 
-      reload([{ ...own, videoLinkId: 'v-new', title: '振り返り雑談' }, own]);
+      reload([
+        {
+          ...own,
+          videoLinkId: '01K00000000000000000000VD5',
+          title: '振り返り雑談',
+        },
+        own,
+      ]);
       await response.succeed();
+      // 保存した内容を、サーバーから取り直す
+      expect(refresh).toHaveBeenCalledOnce();
       await waitFor(() =>
         expect(titles()).toEqual(['振り返り雑談', '自分の動画']),
       );
@@ -313,7 +330,7 @@ describe('プレイ動画の登録', () => {
     await press(user, '登録する');
     expect(createVideoAction).toHaveBeenCalledExactlyOnceWith(
       expect.anything(),
-      { ...WRITTEN, sessionId: undated.gameSessionId },
+      { ...SAVED, sessionId: undated.gameSessionId },
     );
     await response.succeed();
   });
@@ -375,6 +392,8 @@ describe('プレイ動画の登録', () => {
       await response.fail({ message: DUPLICATED, field: 'videoUrl' });
 
       await expectFilled();
+      // 応答の届かなかった前の登録が済んでいれば、取り直した一覧に出る
+      expect(refresh).toHaveBeenCalledOnce();
       await waitFor(() => expect(urlField()).toBeInvalid());
       expect(urlField()).toHaveAccessibleDescription(DUPLICATED);
       expect(titleField()).toBeValid();
@@ -702,6 +721,7 @@ describe('自分のプレイ動画の削除', () => {
         { videos: [other, own], rest: [other] },
       ]) {
         vi.mocked(deleteVideoAction).mockReset();
+        refresh.mockClear();
         const { user, reload, unmount } = open({ videos });
         const response = hold(deleteVideoAction);
         const dialog = await confirmDelete(user);
@@ -718,8 +738,9 @@ describe('自分のプレイ動画の削除', () => {
         );
         reload(rest);
         await response.succeed();
+        expect(refresh).toHaveBeenCalledOnce();
         expect(deleteVideoAction).toHaveBeenCalledExactlyOnceWith(
-          { scenarioId: SCENARIO_ID, videoLinkId: 'v-own' },
+          { videoLinkId: own.videoLinkId },
           false,
         );
         expect(titles()).toEqual(remaining);
@@ -760,6 +781,8 @@ describe('自分のプレイ動画の削除', () => {
           expect(titles()).toEqual(['人の動画', '自分の動画', '古い動画']),
         );
       }
+      // 別の画面で削除済みなら、取り直した一覧から消える
+      expect(refresh).toHaveBeenCalledOnce();
     },
   );
 
@@ -767,7 +790,7 @@ describe('自分のプレイ動画の削除', () => {
     '削除の応答が途切れたら送り直しと伝えて裏で送り、分からないままなら、次の削除も送り直しとして送る',
     { meta: { criteria: ['scenarios.video.error.answer-lost#delete'] } },
     async () => {
-      const target = { scenarioId: SCENARIO_ID, videoLinkId: 'v-own' };
+      const target = { videoLinkId: own.videoLinkId };
       const pressDelete = async (user: User) => {
         const dialog = await confirmDelete(user);
         await user.click(dialog.getByRole('button', { name: '一覧から削除' }));

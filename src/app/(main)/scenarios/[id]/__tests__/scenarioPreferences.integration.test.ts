@@ -1,4 +1,3 @@
-import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
@@ -133,10 +132,6 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
             row(playerId, { is_like: true }),
           ]);
           await journal.record(resource);
-          expect(revalidatePath).toHaveBeenCalledWith(
-            `/scenarios/${scenarioId}`,
-          );
-          expect(revalidatePath).toHaveBeenCalledWith('/home');
 
           // 既存の行では、お気に入り以外の設定を書き換えない。
           await withIntegrationRequest(operator, journal.ownerTag, () =>
@@ -183,9 +178,6 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
             row(playerId, { is_played: true }),
           ]);
           await journal.record(resource);
-          expect(revalidatePath).toHaveBeenCalledExactlyOnceWith(
-            `/scenarios/${scenarioId}`,
-          );
 
           await withIntegrationRequest(operator, journal.ownerTag, () =>
             setFavoriteForCurrentUserAction(scenarioId, true),
@@ -241,7 +233,6 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
             expect(created.error?.code).toBe('42501');
           }
           expect(await readPreferences(scenarioId)).toEqual([]);
-          expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, FAVORITE, 'authorization');
           completeIntegrationCheck(evidence, PLAYED, 'authorization');
         },
@@ -292,7 +283,6 @@ describe.sequential('シナリオのお気に入り・遊んだActionの利用�
           }
           expect(await readPreferences(unknownScenarioId)).toEqual([]);
           expect(await readPreferences(session.scenarioId)).toEqual([]);
-          expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, FAVORITE, 'validation');
           completeIntegrationCheck(evidence, PLAYED, 'validation');
         },

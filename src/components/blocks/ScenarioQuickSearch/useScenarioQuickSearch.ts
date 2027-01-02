@@ -30,7 +30,7 @@ const fetchQuickSearch = async (
     sort: 'newest',
     limit: String(QUICK_SEARCH_LIMIT),
   });
-  // biome-ignore lint/plugin: まだ Hono に移していない API（シナリオの画面と一緒に移す）
+  // biome-ignore lint/plugin: まだ Hono に移していない API（ほかの route.ts とまとめて移す）
   const response = await fetch(`/api/scenarios/search?${query}`, { signal });
   if (!response.ok) {
     throw new Error(`シナリオを検索できませんでした (${response.status})`);

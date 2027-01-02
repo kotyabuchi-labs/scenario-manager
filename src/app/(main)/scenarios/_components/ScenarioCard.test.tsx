@@ -55,7 +55,7 @@ it('タイトルから詳細へリンクし、お気に入りボタンはリン�
     card.getByRole('link', { name: '海辺のあいまいな約束' }),
   ).toHaveAttribute(
     'href',
-    `/scenarios/s1?${new URLSearchParams({ q: '海辺' })}`,
+    `/scenarios/01K0000000000000000000SCN1?${new URLSearchParams({ q: '海辺' })}`,
   );
   expect(
     card
@@ -79,7 +79,7 @@ it('画像付きのカードでも見出しのシナリオ名を一度だけ読�
   render(
     <Default
       scenario={{
-        scenarioId: 's1',
+        scenarioId: '01K0000000000000000000SCN1',
         isFavorite: false,
         name: '海辺のあいまいな約束',
         scenarioImageUrl: '/scenario-cover.png',

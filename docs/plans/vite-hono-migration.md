@@ -25,7 +25,7 @@
 | v0.5.0 との関係 | v0.5.0 を先に本番へ出す。大元のブランチに入れるのは待たない。v0.5.0 の途中の直しは develop から取り込む | v0.5.0 はログインと DB の変更を含む。不具合が出たときに、移行が原因かを分けられるようにする |
 | 並行する新機能 | 今までどおり develop に Next.js で作る。画面を移す前に、その画面を変える開いている PR が無いかを確かめ、あれば入るのを待つか、ほかの画面を先に移す | 移した画面への変更は書き写しになり、漏れやすい |
 | 画面のファイル | 移した画面は、今と同じ場所に `page.spa.tsx`・`layout.spa.tsx`・`loading.spa.tsx`・`error.spa.tsx` として置き、同じ変更で Next.js の `page.tsx` などを消す。Batch 13 で `.spa` を外す。画面の URL との対応はフォルダーの並びから決まり、登録は書かない | Next.js はこの名前を画面として扱わない。台帳の抽出器が今と同じ ID（`page:…/page.tsx`）を付けられるので、契約とテストの結び付きが切れない |
-| API のファイル | `src/server/` に Hono の登録を置く。保存の処理は今の `actions.ts` の関数のまま使い、`'use server'` と `revalidatePath` を外す。読み取りは `viewModel.ts` を呼ぶ。今の Route Handler は、標準の `Request`・`Response` だけを使う形に直して Hono に載せる | 業務の処理を書き直さない。台帳の `action:` の ID も変わらない |
+| API のファイル | `src/server/` に Hono の登録を置く。保存の処理は今の `actions.ts` の関数のまま使い、`'use server'` と `revalidatePath` を外す。読み取りは `viewModel.ts` を呼ぶ。今の Route Handler は、画面を移す間は Next.js に残し、Batch 12 でまとめて標準の `Request`・`Response` だけを使う形に直して Hono に載せる | 業務の処理を書き直さない。台帳の `action:` の ID も変わらない |
 | 画面からの呼び出し | `hono/client` で、URL を文字列で書いた形だけを使う。API を呼ぶだけの関数を間に挟まない | 型が画面まで届き、抽出器が URL から API の処理をたどれる |
 | 保存のあとの更新 | `save` が、出ていない画面の読み取りを消し、出ている画面を `router.refresh()` で取り直す。今の `revalidatePath` 1つずつに、どの取り直しに当たるかを PR の本文に表で書く | 漏れると古い表示が残る |
 | 書き漏れを防ぐ | 失敗の扱い・ログインの確認・保存のあとの取り直しは、共通の形に入れて、書かなくても効くか、書かないと型か lint で止まるようにする。画面を移す前に Batch 2 で形を決め、後の Batch は使うだけにする（Step 2-2） | ユーザーの言葉（2027-01-02）:「共通的な書き方・繰り返し同じ形を書く場合は共通ラッパーや汎用化、リンターなどを活用してエラーハンドリングなど必要な記述漏れがないようにして。」。前からの「内部で共通関数を呼ぶだけのラッパーは無駄だからいらない」とは両立する。必要な処理を受け持つものだけを共通にし、呼び出しを渡すだけの関数は作らない |
@@ -146,8 +146,8 @@ await expect(option).toBeVisible();
 
 1. `origin/vite-hono` からブランチを切り、共有メモと、その画面を変える開いている PR が無いかを見る。移す前の件数（操作・API・選ばれるテスト）を控える。
 2. 読み取りを移す。`viewModel.ts` の関数を呼ぶ GET を `src/server/routes/<機能>.ts` に登録し、`src/server/api.ts` に1行足す。ログインの要る登録は、処理の中で登録済みの利用者かを確かめる。
-3. 保存を移す。`actions.ts` から `'use server'` と `revalidatePath` を外して登録し、呼ぶ側を `save(api.…, { refetch: … })` にする。
-4. 画面を移す。`page.tsx` を `git mv` で `page.spa.tsx` にし、`queries`・`Metadata`・中身を書く。`layout`・`loading`・`error` も同じ。まだ移していない画面が下に残るなら、そのファイルだけは Next.js の側も残す（足りない・余ると台帳の検査が止める）。中の部品の JSX は変えない（操作の ID が変わる）。
+3. 保存を移す。`actions.ts` から `'use server'` と `revalidatePath` を外して登録し、呼ぶ側を `save(api.…, { refetch: … })` にする。失敗したときにも `revalidatePath` していた Action は、呼ぶ側で失敗を出したあとに `router.refresh()` を呼ぶ（`useOwnReview.ts`）。
+4. 画面を移す。`page.tsx` を `git mv` で `page.spa.tsx` にし、`queries`・`Metadata`・中身を書く。`InitialFetchPreload` で一覧の API を先読みしていた画面は、`initialUrls` に書き換える。`layout`・`loading`・`error` も同じ。まだ移していない画面が下に残るなら、そのファイルだけは Next.js の側も残す（足りない・余ると台帳の検査が止める）。中の部品の JSX は変えない（操作の ID が変わる）。
 5. `pnpm e2e:ledger:update` → `pnpm e2e:ledger:check --base $(git merge-base origin/vite-hono HEAD)`。足した読み取りの契約と共通要件を書く。
 6. `scripts/spa-parity/screens/<まとまり>.ts` に撮る画面を書き、比べる。
 7. 手元の検査（`plan-mode.md`）・その画面の共有 seed の E2E・わざと壊す確認のあと、PR を出す。
@@ -160,6 +160,10 @@ await expect(option).toBeVisible();
 | `src/server/api.ts` | 自分の機能の `.route()` を1行足すだけ |
 | 台帳の生成物・`migrations.json`・`AGENTS.md` | 衝突したら手で混ぜず、`vite-hono` を取り込んでから `pnpm e2e:ledger:update`・`pnpm gen:agents` で作り直す |
 | ほかのまとまりの画面の部品 | import はしてよい。変えるときは、その担当に知らせる |
+
+移している間だけ起きること（全部移し終えると無くなるので、直さない）。
+
+- 新旧の画面をまたぐ移動はページ全体の読み込みになるので、移る前に出したお知らせ（「シナリオを登録しました」など）が消える
 
 ## 画面を1つ移すときの「終わり」
 
@@ -260,7 +264,7 @@ await expect(option).toBeVisible();
 - 画面と共通の部品は `next/link`・`next/navigation` を import したまま使う。Vite のビルドでは `src/spa/next/` が代わりをする。`router.refresh()` は、画面に出ている読み取りをすべて取り直す
 - 画面の移動と読み直しは Next.js と同じにする。読み込み中の表示がある画面へはすぐ移り、無ければ次の画面がそろうまで前の画面を残す。リンクで開くと読み直し、「戻る」では前の内容を出す。失敗の表示はほかの画面へ移ると消え、「再試行」で読み直す（`src/spa/screens.test.tsx`）
 - どの画面の失敗の表示も受けなかったときは `src/app/error.spa.tsx` を出す。Next.js の英語の失敗の画面に当たる
-- 「見つからない」画面・`redirect`・絞り込みの URL（nuqs）・画像（`next/image`）は、使う画面が出る Batch 3 で足す
+- 「見つからない」画面・`redirect`・絞り込みの URL（nuqs）・画像（`next/image`）は、並行して移す前に Step 3-1 で足す
 
 ### Step 2-4. 開発・CI（2b）
 
@@ -284,12 +288,48 @@ await expect(option).toBeVisible();
 
 ## Batch 3: シナリオの一覧と詳細
 
-- サンプルの「一覧で分かっている分を先に出し、残りを埋める」形を入れる
-- 詳細を URL で開いたときの表示を速くする（画面ごとに JavaScript を分け、最初の API を HTML から先に呼ぶ）。移す前の時間と比べ、届かなければ PR の前に直す
-- お気に入り・プレイ済み・レビュー・動画の保存（Action 7件）
-- 画像の縮小（`next/image`）の代わり: 表示の大きさに合わせた画像を出す方法を、R2 の画像と YouTube の画像で決める
+PR は1本。ほかの画面も使う部分（Step 3-1）も、データのある画面で確かめてから入れる。データのある画面の移し方をここで決めてから、ほかのまとまりを並行して始める。
+
+### Step 3-1. ほかの画面も使う部分
+
+- [x] 完了
+
+- 満たす criteria: なし（準備）
+- 変更内容（どれも `src/spa/`）
+  - `notFound()`: ヘッダーや下のナビなど、いちばん外の外枠だけを残して、Next.js と同じ 404 の表示に替える。見た目を変えるかは移し終えてから決める（#532）
+  - `redirect()`: 外枠を残したまま、履歴に残さず移る。画面を描く前に転送する必要があるもの（ログインの受け口など）は Batch 12 で Worker の側に置く
+  - 絞り込みの URL: nuqs をそのまま使い、画面の移動と同じ仕組みで書く。nuqs に付いている TanStack Router 用のものは `1.0` を `1` に変えるので使わない
+  - 画像: 元の画像をそのまま出す `<img>` にする。本番の OpenNext は、画像を縮める仕組み（`IMAGES`）をつないでいないので、今も元の画像を Worker が中継しているだけ。中継をやめ、ブラウザーが直接読む。見比べるときは、移す前の版も縮めない設定で作る
+
+### Step 3-2. シナリオの一覧と詳細
+
+- [x] 完了
+
+- 一覧と詳細の画面、読み取り2本（`/api/scenarios/masters`・`/api/scenarios/:scenarioId`）、お気に入り・プレイ済み・レビュー・動画の保存7件
+- URL を直接開いたときは、その画面のプログラムと最初の API を HTML から読み始める（`src/spa/startEarly.ts`）。画面の `queries` と `initialUrls` をビルドのときに動かして集めるので、画面ごとに書くものは無い
+- 表示までの時間（手元の計測。スマホの大きさ・4G 相当・CPU を4倍遅くした5回の中央値）
+  - 一覧から詳細へ移る: 808ms → 549ms
+  - 詳細を URL で直接開く: 1.4秒 → 2.2〜2.7秒。通信は並行になり、残りは画面をブラウザーで組み立てる時間。CPU を遅くしなければ1秒ほど。さらに縮める方法（外枠を HTML に書いておく、最初に読むプログラムを減らす）は、全部の画面を移してから選ぶ（#532）
+- 単体・部品のテストでは `useRouter` が外枠なしでも動く（`vitest.setup.ts`）。統合テストでも `api` が本物の登録をその場で呼ぶ
+- やらないと決めたもの
+  - 詳細を開いた瞬間に、一覧で分かっている分だけを先に出す形: 今の読み込み中の表示と見た目が変わるので、移し終えてから選ぶ（#532）
+  - 取得したデータを `useState` に写す書き方の lint: 部品は今までどおり props で受け取り、移しても取り直しの範囲は変わらない
+  - スクロールの位置を戻す処理: 読み込み直しても、今の仕組みだけで前と同じ位置に戻ることを確かめた
 
 ## Batch 4 から 14
+
+Batch 3 が `vite-hono` に入ったら、次のまとまりを並行して移す。一覧と詳細は同じ外枠（`(browse)/layout.tsx`）に並んで出るので、同じ PR で移す。
+
+| まとまり | Batch | 変えてよい場所 | 先に要るもの |
+|------|------|------|------|
+| A | 4 | `scenarios/new`・`scenarios/[id]/edit` と、登録と編集だけが使う部品 | Batch 3 |
+| B | 5 | `home`・`src/app/page.tsx`・`notifications` | Batch 3（ホームがシナリオの部品を使う） |
+| C | 6 | `feedback`・`(moderation)/feedback/deletions` | なし |
+| D1 | 7・8 | `recruitments`・`sessions` の一覧と詳細（`(browse)`）・`history` | なし。募集は `sessions` の部品を 26か所で使うので、同じ担当が続けて移す |
+| D2 | 9・10 | `sessions/new`・`sessions/[id]/applications`・`sessions/[id]/schedule` | `sessions/error.tsx`・`loading.tsx` は D1 と両方が使うので、先に入ったほうが `.spa.tsx` を足し、あとのほうが Next.js の側を消す |
+| E | 11 | `users`・`profile`・`settings` | なし |
+
+12 から 14 は、全部のまとまりが入ってから土台の担当が行う。
 
 | Batch | 内容 | 気を付けること |
 |------|------|------|
@@ -297,11 +337,11 @@ await expect(option).toBeVisible();
 | 5 | ホーム・トップ・お知らせ | 未ログインのホームからトップへの移動、ベルの件数、通知から開くときの既読 |
 | 6 | フィードバック（一覧・詳細・削除の記録） | 要素の画像、運営だけの画面 |
 | 7 | 募集 | 未ログインの人が見る画面、申請 |
-| 8 | セッションの一覧・履歴 | カレンダー、検索 |
-| 9 | セッションの詳細 | 操作が 217件と最も多い。URL を知る人だけのセッションは検索に載せない指定をそのまま付ける。Discord のチャンネルの作成・削除（Bot への依頼） |
-| 10 | セッションの作成・申請の確認・日程 | 候補の検索（今は Server Action の読み取り）を API の読み取りにする |
+| 8 | セッションの一覧・詳細・履歴 | カレンダー、検索。操作が 217件と最も多い。URL を知る人だけのセッションは検索に載せない指定をそのまま付ける。Discord のチャンネルの作成・削除（Bot への依頼） |
+| 9 | セッションの作成 | 候補の検索（今は Server Action の読み取り）を API の読み取りにする |
+| 10 | 申請の確認・日程 | 入力の途中で離れるときの確認、締め切りと確定の権限 |
 | 11 | 利用者・プロフィール・アプリ設定・チャンネル構成 | プッシュ通知の登録（`sw.js` は今のまま）、ログイン方法の連携、退会 |
-| 12 | ログインの受け口・ログアウト・アイコンと画像の配信・`robots.txt`・マニフェスト | Discord と Google のログインの戻り先の URL を変えない。Cookie の更新。安全のためのヘッダー |
+| 12 | 残りの Route Handler（一覧の検索・レビュー・画像のアップロードなど）・ログインの受け口・ログアウト・アイコンと画像の配信・`robots.txt`・マニフェスト | Discord と Google のログインの戻り先の URL を変えない。Cookie の更新。安全のためのヘッダー |
 | 13 | Next.js と OpenNext を外す | 本番の配り方（`_redirects`・`wrangler.jsonc`・`src/server/worker.ts`・デプロイの後の確認）を入れる。共通の部品の `next/*` を書き換え、差し替えを消す。Storybook を `react-vite` に、E2E のサーバーを Vite と Worker に替える。`.spa` を外す。下のナビとクイック操作の重複もここでまとめる |
 | 14 | DB の読み書きを API だけに限る | マイグレーションを含むので、移行が本番に出たあとに、develop への別の PR で出す |
 

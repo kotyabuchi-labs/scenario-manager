@@ -1,36 +1,28 @@
 import { Suspense } from 'react';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { isNil } from 'ramda';
 
 import { ScenarioCardSkeletonGrid } from '../_components/ScenarioCardSkeletonGrid';
 import { ScenarioMasterError } from '../_components/ScenarioMasterError';
 import { ScenarioShell } from '../_components/ScenarioShell';
 import { ScenariosContent } from '../_components/ScenariosContent';
 import * as styles from '../_components/styles';
-import { getAllSystems, getAllTags } from '../adapter';
-
-import { getAppLogger } from '@/lib/logger';
+import { scenarioMastersQuery } from '../mastersQuery';
 
 import type { PropsWithChildren } from 'react';
 
-export default async function ScenarioBrowseLayout({
-  children,
-}: PropsWithChildren) {
-  const [systems, tags] = await Promise.all([getAllSystems(), getAllTags()]);
-  const logger = getAppLogger(['app', 'scenarios']);
+export const queries = () => [scenarioMastersQuery];
 
-  if (!systems.success) {
-    logger.error`Systems fetch error: ${systems.error}`;
-  }
-  if (!tags.success) {
-    logger.error`Tags fetch error: ${tags.error}`;
-  }
+export default function ScenarioBrowseLayout({ children }: PropsWithChildren) {
+  const { data: masters } = useSuspenseQuery(scenarioMastersQuery);
 
   return (
     <ScenarioShell
       list={
         <div className={styles.pageContainer}>
-          {systems.success && tags.success ? (
+          {!isNil(masters) ? (
             <Suspense fallback={<ScenarioCardSkeletonGrid />}>
-              <ScenariosContent systems={systems.data} tags={tags.data} />
+              <ScenariosContent systems={masters.systems} tags={masters.tags} />
             </Suspense>
           ) : (
             <ScenarioMasterError />

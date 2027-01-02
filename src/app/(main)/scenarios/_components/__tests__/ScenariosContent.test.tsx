@@ -23,6 +23,7 @@ import type { SearchResult } from '../../interface';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => window.location.pathname,
+  useRouter: () => ({ refresh: vi.fn() }),
 }));
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 

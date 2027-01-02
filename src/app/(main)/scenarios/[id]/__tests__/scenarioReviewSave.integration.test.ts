@@ -1,4 +1,3 @@
-import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
@@ -243,13 +242,6 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
             expect(preferences).toEqual([
               { user_id: playerId, is_like: true, is_played: isPlayedMarked },
             ]);
-            expect(revalidatePath).toHaveBeenCalledWith(
-              `/scenarios/${unposted}`,
-            );
-            expect(revalidatePath).toHaveBeenCalledWith(
-              '/(main)/users/[id]',
-              'page',
-            );
 
             const detail = await open();
             expect(detail).toMatchObject({
@@ -422,10 +414,6 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
             error: { message: 'このシナリオのレビューは投稿済みです' },
           });
           expect(await readSaved(posted.scenarioId)).toEqual(before);
-          // 送った人の画面の一覧が古いので、読み直させる
-          expect(revalidatePath).toHaveBeenCalledWith(
-            `/scenarios/${posted.scenarioId}`,
-          );
           completeIntegrationCheck(evidence, CREATE, 'atomicity');
           completeIntegrationCheck(evidence, RPC, 'atomicity');
         },
@@ -485,7 +473,6 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
             expect(error?.code).toBe('42501');
           }
           expect(await readSaved(unposted)).toEqual(before);
-          expect(revalidatePath).not.toHaveBeenCalled();
 
           for (const [name, role] of [
             ['PLで遊んだ卓', 'PL'],
@@ -504,10 +491,6 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
               ),
             ).toEqual(SAVED);
             await record();
-            expect(revalidatePath).toHaveBeenCalledWith(
-              '/(main)/sessions/history/[id]',
-              'page',
-            );
             const { reviewPage } = await openDetail(
               fixture,
               'confirmed-player',
@@ -596,13 +579,6 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
           expect(await ownReviews()).toEqual([]);
           expect(await open()).toMatchObject({ hasOwnReview: false });
           expect((await readSaved(posted.scenarioId)).reviews).toEqual(others);
-          expect(revalidatePath).toHaveBeenCalledWith(
-            `/scenarios/${posted.scenarioId}`,
-          );
-          expect(revalidatePath).toHaveBeenCalledWith(
-            '/(main)/users/[id]',
-            'page',
-          );
 
           // もう無いレビューは、編集も削除もできない。
           expect(
@@ -696,7 +672,6 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
             }
           expect(await readSaved(posted.scenarioId)).toEqual(before.posted);
           expect(await readSaved(unposted)).toEqual(before.unposted);
-          expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, CREATE, 'validation');
           completeIntegrationCheck(evidence, UPDATE, 'validation');
         },
@@ -749,7 +724,6 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
 
           expect(await readSaved(posted.scenarioId)).toEqual(before.posted);
           expect(await readSaved(unposted)).toEqual(before.unposted);
-          expect(revalidatePath).not.toHaveBeenCalled();
           for (const target of [CREATE, UPDATE, DELETE, RPC])
             completeIntegrationCheck(evidence, target, 'authorization');
         },
@@ -783,10 +757,6 @@ describe.sequential('シナリオのレビューを保存する Action と DB �
             DELETE_FAILED,
           );
           expect(await readSaved(posted.scenarioId)).toEqual(before);
-          // 送った人の画面の一覧が古いので、読み直させる
-          expect(revalidatePath).toHaveBeenCalledWith(
-            `/scenarios/${posted.scenarioId}`,
-          );
 
           const outsiderId = fixture.actors.outsider.identity.appUserId;
           const resource = {

@@ -108,7 +108,7 @@ describe('ScenarioDetailPanel', () => {
 
     const nextScenario = {
       ...scenarioFixture,
-      scenarioId: 'scn_02',
+      scenarioId: '01K0000000000000000000SCN2',
       name: '次のシナリオ',
     };
     rerender(showDetail(true, nextScenario));
@@ -137,7 +137,7 @@ describe('ScenarioDetailPanel', () => {
     expect(openAuthPrompt).toHaveBeenCalledTimes(2);
     expect(openAuthPrompt).toHaveBeenCalledWith({
       message: 'セッションを作成するにはログインが必要です。',
-      returnTo: '/sessions/new?scenarioId=scn_01',
+      returnTo: '/sessions/new?scenarioId=01K0000000000000000000SCN1',
     });
   });
 
@@ -158,7 +158,10 @@ describe('ScenarioDetailPanel', () => {
     ).toBeInTheDocument();
     expect(
       within(sessions).getByRole('link', { name: 'セッションを作成する' }),
-    ).toHaveAttribute('href', '/sessions/new?scenarioId=scn_01');
+    ).toHaveAttribute(
+      'href',
+      '/sessions/new?scenarioId=01K0000000000000000000SCN1',
+    );
     expect(
       within(videos).getByRole('heading', { level: 2, name: 'プレイ動画' }),
     ).toBeInTheDocument();

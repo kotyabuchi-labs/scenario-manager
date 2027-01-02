@@ -1,4 +1,5 @@
 import { usePathname } from './next/navigation';
+import { RedirectBoundary } from './RedirectBoundary';
 import { useTitleAnnouncement } from './titleAnnouncement';
 import { useScreenInput } from './useScreenInput';
 
@@ -13,9 +14,9 @@ export const PageFrame = ({ Metadata, Page }: PageFrameProps) => {
   const input = useScreenInput();
   useTitleAnnouncement(usePathname());
   return (
-    <>
+    <RedirectBoundary>
       <Metadata {...input} />
       <Page {...input} />
-    </>
+    </RedirectBoundary>
   );
 };

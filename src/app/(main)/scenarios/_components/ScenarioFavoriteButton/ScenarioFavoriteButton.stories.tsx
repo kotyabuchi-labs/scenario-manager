@@ -19,7 +19,7 @@ const meta = {
   tags: ['autodocs'],
   parameters: { layout: 'centered' },
   args: {
-    scenarioId: 'scenario-seaside',
+    scenarioId: '01K00000000000000000000SEA',
     name: '海辺のあいまいな約束',
     isFavorite: false,
   },

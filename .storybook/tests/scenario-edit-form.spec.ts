@@ -8,7 +8,7 @@ import type { Page } from '@playwright/test';
 const desktop = { width: 1920, height: 1080 };
 const mobile = { width: 390, height: 844 };
 const PAGE_STORY = 'pages-scenarios-編集';
-const DETAIL_PATH = '/scenarios/scenario-seaside';
+const DETAIL_PATH = '/scenarios/01K00000000000000000000SEA';
 
 const openStory = async (page: Page, story: string, viewport = desktop) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

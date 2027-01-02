@@ -6,7 +6,7 @@ const meta = {
   title: 'Pages/Scenarios/編集/Components/ScenarioEditDenied',
   component: ScenarioEditDenied,
   parameters: { nextjs: { appDirectory: true } },
-  args: { scenarioId: 'scenario-seaside' },
+  args: { scenarioId: '01K00000000000000000000SEA' },
 } satisfies Meta<typeof ScenarioEditDenied>;
 
 export default meta;

@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ScenarioCardData } from '../interface';
 
 const baseScenario: ScenarioCardData = {
-  scenarioId: 's1',
+  scenarioId: '01K0000000000000000000SCN1',
   isFavorite: false,
   name: '海辺のあいまいな約束',
   description:

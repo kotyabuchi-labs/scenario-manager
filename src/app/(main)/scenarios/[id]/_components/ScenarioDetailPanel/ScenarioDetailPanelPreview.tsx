@@ -54,7 +54,7 @@ export const detailStoryArgs = {
     },
     {
       ...videoFixture,
-      videoLinkId: 'v2',
+      videoLinkId: '01K00000000000000000000VD2',
       scenarioId: scenario.scenarioId,
       videoUrl: 'https://www.nicovideo.jp/watch/sm9',
       title: '【CoC】深海より還る声 後編',

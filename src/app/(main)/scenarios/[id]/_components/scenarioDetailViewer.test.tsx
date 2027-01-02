@@ -1,15 +1,17 @@
+import { Suspense } from 'react';
 import { AuthSessionMissingError } from '@supabase/supabase-js';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { ErrorBoundary } from 'next/dist/client/components/error-boundary';
-import { isHTTPAccessFallbackError } from 'next/dist/client/components/http-access-fallback/http-access-fallback';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import ScenarioDetailError from '../../(browse)/[id]/error';
+import ScenarioDetailError from '../../(browse)/[id]/error.spa';
 import * as adapter from '../adapter';
 import { ScenarioDetailView } from './ScenarioDetailView';
 
 import { createForEachCase } from '@/__tests__/helpers/forEachCase';
+import { createTestQueryClient } from '@/__tests__/helpers/queryClient';
 import { err } from '@/types/result';
 
 import type { ErrorComponent } from 'next/dist/client/components/error-boundary';
@@ -50,23 +52,18 @@ const profileFailure = () => {
 
 /** 詳細を開き、取得の失敗と再試行だけが出ることを確かめる。 */
 const expectLoadError = async () => {
-  const opened = await ScenarioDetailView({ id: 'scenario-1' }).then(
-    () => null,
-    (error: unknown) => error,
-  );
-  // 「見つからない」の画面へ進む例外は、エラー境界ではなく not-found が受ける。
-  expect(isHTTPAccessFallbackError(opened)).toBe(false);
-  const Page = () => {
-    if (opened) throw opened;
-    return null;
-  };
   render(
-    <AppRouterContext value={{} as never}>
-      <ErrorBoundary errorComponent={ScenarioDetailError as ErrorComponent}>
-        <Page />
-      </ErrorBoundary>
-    </AppRouterContext>,
+    <QueryClientProvider client={createTestQueryClient()}>
+      <AppRouterContext value={{} as never}>
+        <ErrorBoundary errorComponent={ScenarioDetailError as ErrorComponent}>
+          <Suspense>
+            <ScenarioDetailView id="01K0000000000000000000SCN1" />
+          </Suspense>
+        </ErrorBoundary>
+      </AppRouterContext>
+    </QueryClientProvider>,
   );
+  await screen.findByRole('alert');
 
   expect(screen.getByRole('alert')).toHaveTextContent(
     'シナリオを読み込めませんでした',

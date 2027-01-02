@@ -42,6 +42,21 @@ vi.mock('@/lib/resendTiming', () => ({
 // 画面からの API の呼び出しを、本物の登録にその場でつなぐ（src/lib/api/__mocks__/client.ts）
 vi.mock('@/lib/api/client');
 
+// 保存のあとに画面を取り直す部品（save の refetch）を、ルーターの外枠なしで描けるようにする。
+// 取り直しを確かめるテストは、自分で next/navigation を差し替えるか、AppRouterContext を渡す
+vi.mock('next/navigation', async (importOriginal) => {
+  const [navigation, { AppRouterContext }, { useContext }] = await Promise.all([
+    importOriginal<typeof import('next/navigation')>(),
+    import('next/dist/shared/lib/app-router-context.shared-runtime'),
+    import('react'),
+  ]);
+  const router = { refresh: () => undefined };
+  return {
+    ...navigation,
+    useRouter: () => useContext(AppRouterContext) ?? router,
+  };
+});
+
 vi.mock('next/headers', () => ({
   cookies: () => ({ getAll: () => [], set: () => undefined }),
 }));

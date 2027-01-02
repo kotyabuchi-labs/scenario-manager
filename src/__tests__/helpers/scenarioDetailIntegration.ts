@@ -4,7 +4,8 @@ import { expect } from 'vitest';
 import { createIntegrationAdminClient } from './integrationFixture';
 import { withIntegrationRequest } from './integrationRequest';
 
-import { getScenarioDetailViewModel } from '@/app/(main)/scenarios/[id]/viewModel';
+import { api } from '@/lib/api/client';
+import { readData } from '@/lib/api/readData';
 
 import type { ScenarioSearchIntegrationFixture } from './integrationFixture';
 
@@ -37,7 +38,7 @@ export const becomeModerator = async (
   expect(error).toBeNull();
 };
 
-/** 詳細ページが使う表示データを、利用者の cookie で組み立てる。 */
+/** 詳細ページが使う表示データを、利用者の cookie で API から読む。 */
 export const openDetail = async (
   fixture: ScenarioSearchIntegrationFixture,
   actor: keyof ScenarioSearchIntegrationFixture['actors'],
@@ -46,7 +47,12 @@ export const openDetail = async (
   const detail = await withIntegrationRequest(
     fixture.actors[actor],
     fixture.journal.ownerTag,
-    () => getScenarioDetailViewModel(scenarioIdOf(fixture, name)),
+    () =>
+      readData(
+        api.scenarios[':scenarioId'].$get({
+          param: { scenarioId: scenarioIdOf(fixture, name) },
+        }),
+      ),
   );
   if (isNil(detail)) throw new Error('シナリオの詳細を組み立てられません。');
   expect(detail.scenario.name).toBe(name);

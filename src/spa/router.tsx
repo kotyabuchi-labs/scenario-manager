@@ -12,7 +12,9 @@ import {
 } from '@tanstack/react-router';
 import { isNil } from 'ramda';
 
+import { NotFoundBoundary } from './NotFoundBoundary';
 import { prepareScreen } from './prepareScreen';
+import { QueryStateAdapter } from './QueryStateAdapter';
 import { RouteAnnouncer } from './RouteAnnouncer';
 import { ScreenErrorBoundary } from './ScreenErrorBoundary';
 import { toUrlSegment } from './screenPath';
@@ -20,7 +22,6 @@ import {
   type PreparedPart,
   readScreenFolders,
   type ScreenFolder,
-  type ScreenInput,
 } from './screens';
 import { type RawSearch, rawSearch } from './shownLocation';
 
@@ -30,19 +31,35 @@ import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { QueryProvider } from '@/components/providers/QueryProvider';
 
+import type { ScreenInput } from '@/types/screenInput';
+
+/** 404 の表示を受け持つ段。Next.js と同じく、いちばん外の (main) などの外枠だけを残し、その中を丸ごと替える。 */
+const catchesNotFound = (name: string) =>
+  name.startsWith('(') && !name.includes('/');
+
 /** フォルダーの layout・error・loading を、Next.js と同じ順番（layout が外、loading が内）で重ねる。 */
-const createFolderView = ({ layout, ErrorPage, Loading }: ScreenFolder) => {
+const createFolderView = (
+  name: string,
+  { layout, ErrorPage, Loading }: ScreenFolder,
+) => {
   const Layout = layout?.Component;
   const FolderView = () => {
     // 中の画面が替わったら、読み込み中の表示を新しく始める
     const child = useChildMatches({
       select: ([match]) => `${match?.routeId} ${match?.pathname}`,
     });
-    const screen = isNil(Loading) ? (
+    const outlet = catchesNotFound(name) ? (
+      <NotFoundBoundary>
+        <Outlet />
+      </NotFoundBoundary>
+    ) : (
       <Outlet />
+    );
+    const screen = isNil(Loading) ? (
+      outlet
     ) : (
       <Suspense key={child} fallback={<Loading />}>
-        <Outlet />
+        {outlet}
       </Suspense>
     );
     const caught = isNil(ErrorPage) ? (
@@ -124,7 +141,7 @@ const createRoutes = (
     const route: AnyRoute = createRoute({
       getParentRoute: () => parent,
       ...(isNil(url) ? { id: segment } : { path: url.replace(':', '$') }),
-      component: createFolderView(folder),
+      component: createFolderView(name, folder),
       ...withLoader(folder.layout, getLoadingChildId),
       // 別の詳細へ移ったら、Next.js と同じく前の詳細の状態を引き継がない
       remountDeps: ({ params }: { params: Record<string, string> }) =>
@@ -136,15 +153,17 @@ const createRoutes = (
 };
 
 export const createScreenRouter = (folders: Folders = readScreenFolders()) => {
-  const RootView = createFolderView(folders.get('') ?? {});
+  const RootView = createFolderView('', folders.get('') ?? {});
   const rootRoute = createRootRoute({
     component: () => (
       <>
         <JotaiProvider>
           <QueryProvider>
-            <SystemMessage />
-            <RootView />
-            <RouteAnnouncer />
+            <QueryStateAdapter>
+              <SystemMessage />
+              <RootView />
+              <RouteAnnouncer />
+            </QueryStateAdapter>
           </QueryProvider>
         </JotaiProvider>
         <InteractionModalityTracker />

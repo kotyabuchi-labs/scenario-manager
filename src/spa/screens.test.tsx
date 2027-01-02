@@ -4,7 +4,13 @@ import { RouterProvider } from '@tanstack/react-router';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import {
+  notFound,
+  redirect,
+  usePathname,
+  useSearchParams,
+} from 'next/navigation';
+import { parseAsString, useQueryState } from 'nuqs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isMovedScreen } from './movedScreens';
@@ -16,7 +22,8 @@ import { getQueryClient } from '@/lib/queryClient';
 
 import type { Route } from 'next';
 import type { PropsWithChildren } from 'react';
-import type { ScreenFolder, ScreenInput } from './screens';
+import type { ScreenInput } from '@/types/screenInput';
+import type { ScreenFolder } from './screens';
 
 // 画面のビルド（vite.config.ts）と同じ差し替え
 vi.mock('next/link', () => import('./next/link'));
@@ -40,6 +47,8 @@ const Shell = ({ children }: PropsWithChildren) => {
         <Link href={'/items/b' as Route}>Bの詳細</Link>
         <Link href={'/plain/a' as Route}>待つA</Link>
         <Link href="?q=1.0&q=2">絞り込む</Link>
+        <Link href={'/gone' as Route}>無い画面</Link>
+        <Link href={'/old' as Route}>移す画面</Link>
       </nav>
       <p>場所 {usePathname()}</p>
       <p>条件 {useSearchParams().getAll('q').join('、')}</p>
@@ -50,6 +59,22 @@ const Shell = ({ children }: PropsWithChildren) => {
 const Item = ({ params: { id } }: ScreenInput) => (
   <h1>内容 {useSuspenseQuery(itemQuery(id)).data}</h1>
 );
+const SearchPage = () => {
+  const [word, setWord] = useQueryState(
+    'w',
+    parseAsString
+      .withDefault('')
+      .withOptions({ history: 'push', shallow: true }),
+  );
+  return (
+    <>
+      <h1>検索 {word}</h1>
+      <button type="button" onClick={() => setWord('1.0')}>
+        1.0で探す
+      </button>
+    </>
+  );
+};
 const itemPage = createPagePart(async () => ({
   default: Item,
   Metadata: ({ params }) => <title>{`題名 ${params.id}`}</title>,
@@ -57,13 +82,14 @@ const itemPage = createPagePart(async () => ({
 }));
 
 const FOLDERS = new Map<string, ScreenFolder>([
-  ['', { layout: createLayoutPart(async () => ({ default: Shell })) }],
+  ['(main)', { layout: createLayoutPart(async () => ({ default: Shell })) }],
   [
-    'items',
+    '(main)/items',
     {
       page: createPagePart(async () => ({
         default: () => <h1>一覧の画面</h1>,
         Metadata: () => <title>一覧</title>,
+        initialUrls: ({ searchParams }) => [`/api/items?${searchParams}`],
       })),
       ErrorPage: ({ retry }) => (
         <button type="button" onClick={retry}>
@@ -72,8 +98,54 @@ const FOLDERS = new Map<string, ScreenFolder>([
       ),
     },
   ],
-  ['items/[id]', { page: itemPage, Loading: () => <p>読み込み中</p> }],
-  ['plain/[id]', { page: itemPage }],
+  ['(main)/items/[id]', { page: itemPage, Loading: () => <p>読み込み中</p> }],
+  ['(main)/plain/[id]', { page: itemPage }],
+  [
+    '(main)/gone',
+    {
+      page: createPagePart(async () => ({
+        default: () => notFound(),
+        Metadata: () => <title>無い画面</title>,
+      })),
+      // 失敗の表示や内側の外枠では受けない
+      ErrorPage: () => <p>失敗</p>,
+      layout: createLayoutPart(async () => ({
+        default: ({ children }) => <section>内側の外枠{children}</section>,
+      })),
+    },
+  ],
+  [
+    '(main)/old',
+    {
+      page: createPagePart(async () => ({
+        default: () => redirect('/items/a' as Route),
+        Metadata: () => <title>移る前</title>,
+      })),
+    },
+  ],
+  [
+    '(main)/tabs',
+    {
+      page: createPagePart(async () => ({
+        default: ({ searchParams }) =>
+          searchParams.has('tab') ? (
+            <h1>{searchParams.get('tab')}のタブ</h1>
+          ) : (
+            redirect('/tabs?tab=1' as Route)
+          ),
+        Metadata: () => <title>タブ</title>,
+      })),
+    },
+  ],
+  [
+    '(main)/search',
+    {
+      page: createPagePart(async () => ({
+        default: SearchPage,
+        Metadata: () => <title>検索</title>,
+      })),
+    },
+  ],
 ]);
 
 const open = (path: string) => {
@@ -168,6 +240,18 @@ describe('画面を移るときの表示', () => {
     expect(await screen.findByText('内容 A')).toBeInTheDocument();
   });
 
+  it('一覧の API は、URL を直接開いたときだけ先に読み始める', async () => {
+    const preload = (url: string) =>
+      document.querySelector(`link[rel="preload"][href="${url}"]`);
+    open('/items?q=3');
+    await screen.findByText('条件 3');
+    expect(preload('/api/items?q=3')).toBeInTheDocument();
+
+    await follow('絞り込む');
+    await screen.findByText('条件 1.0、2');
+    expect(preload('/api/items?q=1.0&q=2')).toBeNull();
+  });
+
   it('絞り込みの条件は書かれたまま持ち、条件だけのリンクは今の画面に付ける', async () => {
     open('/items');
     await screen.findByText('一覧の画面');
@@ -178,6 +262,51 @@ describe('画面を移るときの表示', () => {
     expect(window.location.pathname + window.location.search).toBe(
       '/items?q=1.0&q=2',
     );
+  });
+
+  it('画面の中で変えた絞り込みの条件を、ほかの条件を残して URL に書き、「戻る」で元に戻す', async () => {
+    open('/search?q=2.50');
+    await screen.findByText('検索');
+
+    await userEvent.click(screen.getByText('1.0で探す'));
+
+    expect(await screen.findByText('検索 1.0')).toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(window.location.search).toBe('?q=2.50&w=1.0'),
+    );
+    act(() => window.history.back());
+    await vi.waitFor(() =>
+      expect(screen.getByRole('heading')).toHaveTextContent(/^検索$/),
+    );
+    expect(window.location.search).toBe('?q=2.50');
+  });
+
+  it('見つからない画面では、いちばん外の外枠だけを残して 404 の表示に替え、「戻る」で元の画面に戻る', async () => {
+    open('/items');
+    await screen.findByText('一覧の画面');
+
+    await follow('無い画面');
+
+    expect(
+      await screen.findByText('This page could not be found.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('navigation')).toBeVisible();
+    expect(screen.queryByText(/内側の外枠/)).toBeNull();
+    expect(screen.queryByText('失敗')).toBeNull();
+    act(() => window.history.back());
+    expect(await screen.findByText('一覧の画面')).toBeInTheDocument();
+  });
+
+  it('別の画面へ移す画面を開くと、履歴に残さず移る', async () => {
+    open('/items');
+    await screen.findByText('一覧の画面');
+
+    await follow('移す画面');
+
+    expect(await screen.findByText('内容 aの1回目')).toBeInTheDocument();
+    expect(screen.getByText('場所 /items/a')).toBeInTheDocument();
+    act(() => window.history.back());
+    expect(await screen.findByText('一覧の画面')).toBeInTheDocument();
   });
 
   it('移った先の題名を読み上げで伝える。最初の画面は伝えない', async () => {
@@ -192,5 +321,12 @@ describe('画面を移るときの表示', () => {
     await screen.findByText('内容 aの1回目');
 
     expect(announcer).toHaveTextContent('題名 a');
+  });
+
+  it('redirect() で同じ画面の別の条件へ移っても、移った先の内容を出す', async () => {
+    open('/tabs');
+    expect(
+      await screen.findByRole('heading', { name: '1のタブ' }),
+    ).toBeInTheDocument();
   });
 });

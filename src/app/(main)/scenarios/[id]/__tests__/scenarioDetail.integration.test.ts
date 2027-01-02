@@ -15,6 +15,7 @@ import type {
 } from '../../../../../../e2e/fixtures/scenarioSearch';
 
 const PAGE = 'page:src/app/(main)/scenarios/(browse)/[id]/page.tsx';
+const DETAIL_API = 'api:GET /api/scenarios/:scenarioId';
 const PLAYED_COUNT = 'rpc:count_scenario_players';
 
 /**
@@ -121,7 +122,8 @@ describe.sequential('シナリオ詳細の DB の結果', () => {
                 ?.filter(({ keeper }) => isNil(keeper))
                 .map(({ sessionName }) => sessionName),
             ).toEqual(variant === 'confirmed-player' ? ['限定で申請中'] : []);
-            completeIntegrationCheck(evidence, PAGE, 'authorization');
+            for (const target of [PAGE, DETAIL_API])
+              completeIntegrationCheck(evidence, target, 'authorization');
           },
         );
       },
@@ -182,7 +184,8 @@ describe.sequential('シナリオ詳細の DB の結果', () => {
             expect(
               await readRecord(fixture, variant, '他人だけの記録'),
             ).toEqual({ isFavorite: false, isPlayed: false, playedCount: 1 });
-            completeIntegrationCheck(evidence, PLAYED_COUNT, 'response');
+            for (const target of [PLAYED_COUNT, DETAIL_API])
+              completeIntegrationCheck(evidence, target, 'response');
           },
         );
       },

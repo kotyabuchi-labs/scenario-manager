@@ -43,7 +43,7 @@ const render = (ui: Parameters<typeof renderComponent>[0]) => {
 };
 
 const defaultProps = {
-  scenarioId: 'scn_01',
+  scenarioId: '01K0000000000000000000SCN1',
   isLoggedIn: true,
   canEdit: false,
   isFavorite: false,

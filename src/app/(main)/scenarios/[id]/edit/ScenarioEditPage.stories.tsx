@@ -25,7 +25,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ScenarioDraft } from '../../new/_components/scenarioDraft';
 import type { ScenarioFormInput } from '../../new/_components/schema';
 
-const SCENARIO_ID = 'scenario-seaside';
+const SCENARIO_ID = '01K00000000000000000000SEA';
 const values = {
   name: '潮騒の向こうへ',
   scenarioSystemId: 'coc7',

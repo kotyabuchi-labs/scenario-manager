@@ -7,10 +7,10 @@ import {
   useState,
   useTransition,
 } from 'react';
+import { useRouter } from 'next/navigation';
 import { equals, isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import { createVideoAction, deleteVideoAction } from '../actions';
 import {
   VIDEO_DELETE_ERROR_MESSAGE,
   VIDEO_DELETE_UNKNOWN_MESSAGE,
@@ -24,6 +24,8 @@ import { useLoginExpiredPrompt } from '@/components/blocks/AuthPrompt';
 import { useAuth } from '@/context';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { api } from '@/lib/api/client';
+import { save } from '@/lib/api/save';
 import { confirmSave } from '@/lib/confirmSave';
 import { isLoginExpired, saveFailureMessage } from '@/lib/saveFailureMessage';
 import { sendNewRow } from '@/lib/sendNewRow';
@@ -68,6 +70,7 @@ export const useVideoChanges = ({
   registrableSessions,
 }: VideoChangesOptions) => {
   const { user } = useAuth();
+  const router = useRouter();
   const { showLoginExpired } = useLoginExpiredPrompt();
   const { addMessage, clearOperation } = useSystemMessageActions();
   /** 送ったが、結果の分からないままの操作 */
@@ -150,7 +153,12 @@ export const useVideoChanges = ({
       });
       const { id, result } = await sendNewRow(videoLinkId, (sentId) =>
         confirmSave(unconfirmedKey, sentId, () =>
-          createVideoAction({ scenarioId, videoLinkId: sentId }, input),
+          save(
+            api.videos.$post({
+              json: { target: { scenarioId, videoLinkId: sentId }, input },
+            }),
+            { refetch: router },
+          ),
         ),
       );
       setForm((current) => ({ ...current, sentId: id }));
@@ -161,7 +169,11 @@ export const useVideoChanges = ({
       setDialog('form');
       if (isNil(result)) setFailure({ message: VIDEO_SAVE_UNKNOWN_MESSAGE });
       else if (isLoginExpired(result.error)) setExpiredInput({ ...input });
-      else setFailure(result.error);
+      else {
+        setFailure(result.error);
+        // 結果の分からなかった前の登録が済んでいれば、読み直した一覧に出る
+        router.refresh();
+      }
     });
   };
 
@@ -175,7 +187,14 @@ export const useVideoChanges = ({
       const result = await confirmSave(
         unconfirmedKey,
         `delete:${videoLinkId}`,
-        (isResend) => deleteVideoAction({ scenarioId, videoLinkId }, isResend),
+        (isResend) =>
+          save(
+            api.videos[':videoLinkId'].$delete({
+              param: { videoLinkId },
+              json: { isResend },
+            }),
+            { refetch: router },
+          ),
       );
       if (result?.success) return;
       if (isNil(result)) {
@@ -188,6 +207,8 @@ export const useVideoChanges = ({
           saveFailureMessage(VIDEO_DELETE_ERROR_MESSAGE, result.error),
           deleteOperation,
         );
+        // 別の画面で削除済みなら、読み直した一覧から行が消える
+        router.refresh();
       }
     });
   };

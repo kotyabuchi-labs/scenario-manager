@@ -1,4 +1,3 @@
-import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { describe, expect, test } from 'vitest';
@@ -259,9 +258,6 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
               createdById: userIdOf(kind),
             });
           }
-          expect(revalidatePath).toHaveBeenCalledWith(
-            `/scenarios/${scenarioId}`,
-          );
           completeIntegrationCheck(evidence, CREATE, 'persist');
         },
       );
@@ -452,7 +448,6 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
             }),
           ).toBe(INSUFFICIENT_PRIVILEGE);
           expect(await readVideos(scenarioId)).toEqual(before);
-          expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, CREATE, 'rls');
         },
       );
@@ -611,16 +606,10 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
             await openSeeds(fixture);
           const remove = () =>
             run('confirmed-player', () =>
-              deleteVideoAction(
-                { scenarioId, videoLinkId: ownVideo.video_link_id },
-                false,
-              ),
+              deleteVideoAction({ videoLinkId: ownVideo.video_link_id }, false),
             );
           expect(await remove()).toEqual(SAVED);
           expect(await readVideos(scenarioId)).toEqual([keeperVideo]);
-          expect(revalidatePath).toHaveBeenCalledWith(
-            `/scenarios/${scenarioId}`,
-          );
           const { videos } = await openDetail(
             fixture,
             'confirmed-player',
@@ -696,7 +685,7 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
           for (const isResend of [false, true]) {
             expect(
               await run('confirmed-player', () =>
-                deleteVideoAction({ scenarioId, videoLinkId }, isResend),
+                deleteVideoAction({ videoLinkId }, isResend),
               ),
             ).toEqual(SAVED);
           }
@@ -734,9 +723,7 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
             'outsider',
           ] as const) {
             expect(
-              await run(kind, () =>
-                deleteVideoAction({ scenarioId, videoLinkId }, false),
-              ),
+              await run(kind, () => deleteVideoAction({ videoLinkId }, false)),
               kind,
             ).toEqual(DELETE_FAILED);
             const direct = await fixture.actors[kind].client
@@ -792,10 +779,7 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
           ).toEqual(LOGIN_REQUIRED);
           expect(
             await run('anonymous', () =>
-              deleteVideoAction(
-                { scenarioId, videoLinkId: ownVideo.video_link_id },
-                false,
-              ),
+              deleteVideoAction({ videoLinkId: ownVideo.video_link_id }, false),
             ),
           ).toEqual(LOGIN_REQUIRED);
           const { client } = fixture.actors.anonymous;
@@ -814,7 +798,6 @@ describe.sequential('プレイ動画を登録・削除する Action と DB の�
             .eq('video_link_id', ownVideo.video_link_id);
           expect(deleted.error?.code).toBe(INSUFFICIENT_PRIVILEGE);
           expect(await readVideos(scenarioId)).toEqual(before);
-          expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, CREATE, 'authorization');
           completeIntegrationCheck(evidence, DELETE, 'authorization');
         },

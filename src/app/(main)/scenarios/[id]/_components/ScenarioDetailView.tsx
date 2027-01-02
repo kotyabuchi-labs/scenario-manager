@@ -1,33 +1,48 @@
-import { notFound } from 'next/navigation';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { notFound, useRouter } from 'next/navigation';
 import { isNil } from 'ramda';
 
-import {
-  setFavoriteForCurrentUserAction,
-  setPlayedForCurrentUserAction,
-} from '../actions';
+import { scenarioDetailQuery } from '../detailQuery';
 import { getScenarioDetailSections } from '../sections';
-import { getScenarioDetailViewModel } from '../viewModel';
 import { ScenarioDetailPanel } from './ScenarioDetailPanel';
+
+import { api } from '@/lib/api/client';
+import { save } from '@/lib/api/save';
 
 type ScenarioDetailViewProps = {
   id: string;
 };
 
 /** 詳細ペインに渡す表示データと操作を組み立てる。 */
-export const ScenarioDetailView = async ({ id }: ScenarioDetailViewProps) => {
-  const viewModel = await getScenarioDetailViewModel(id);
+export const ScenarioDetailView = ({ id }: ScenarioDetailViewProps) => {
+  const router = useRouter();
+  const { data: viewModel } = useSuspenseQuery(scenarioDetailQuery(id));
   if (isNil(viewModel)) notFound();
 
   const sections = getScenarioDetailSections(viewModel.scenario);
-  const onSetFavorite = setFavoriteForCurrentUserAction.bind(null, id);
-  const onSetPlayed = setPlayedForCurrentUserAction.bind(null, id);
 
   return (
     <ScenarioDetailPanel
       {...viewModel}
       sections={sections}
-      onSetFavorite={onSetFavorite}
-      onSetPlayed={onSetPlayed}
+      onSetFavorite={(isFavorite) =>
+        save(
+          api.scenarios[':scenarioId'].favorite.$put({
+            param: { scenarioId: id },
+            json: { isFavorite },
+          }),
+          { refetch: router },
+        )
+      }
+      onSetPlayed={(isPlayed) =>
+        save(
+          api.scenarios[':scenarioId'].played.$put({
+            param: { scenarioId: id },
+            json: { isPlayed },
+          }),
+          { refetch: router },
+        )
+      }
     />
   );
 };

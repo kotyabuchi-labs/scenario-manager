@@ -5425,6 +5425,16 @@
           "reference": ".claude/requirements/requirements-privacy.md の privacy.decision.withdrawal-by-self"
         }
       ]
+    },
+    {
+      "base": "4b0c9936b404b51028325e49849bf00eb80c1938",
+      "policy": [
+        {
+          "deltaId": "ce16b3df2c497d2ef1529cf1a57fefb15ec4643ce65c1ed25e2c99c3978beac8",
+          "reason": "保存が API の ID の検査を通るよう、見本のシナリオの ID を本物と同じ形にした。リンクの行き先の確かめ方は変えていない",
+          "reference": ".claude/rules/api-rules.md の「テストと Storybook」"
+        }
+      ]
     }
   ]
 }
