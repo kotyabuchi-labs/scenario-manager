@@ -1777,31 +1777,6 @@
         "surface-site:1207c652adf23910801e7de2829d660ad4dd7d6c28290fb949b990a958e4e8f7",
         "surface-site:46fd202b5d51ccc814e571a1cd6908f2646ca9a06ddc4f2745d4809bd3c9fb65",
         "surface-site:3054ad0d422d22c57619ce91041d05efc581117694772399153f2950ed3a09f7",
-        "surface-site:f8de9843b5aa40af037ed235bf7fe003b0d77ae890554be84cd8bfc079b13f1b",
-        "surface-site:773b00605913ff72ab22f8a05f49190e90a30e899132d5ef495ca98ba45e259e",
-        "surface-site:c01d45a0570cc41ae539d4451208668fb71eab79104473cd3e1bca3efab69af3"
-      ],
-      "code": "SURFACE_UNSUPPORTED_EVENT",
-      "anchor": {
-        "ownerId": "function:src/components/elements/avatar/AvatarImage.tsx#AvatarImage",
-        "syntaxHash": "dc7da2cd33ac0507ee2a249873fca2cc946c7153b2b8dfb3a60cd4f767de26e3",
-        "occurrence": 0
-      }
-    },
-    {
-      "category": "render-diagnostic",
-      "entry": {
-        "kind": "product",
-        "id": "layout:src/app/(main)/layout.tsx"
-      },
-      "mountSiteIds": [
-        "surface-site:d011d2cc21f4d95073d55530d219ef5d0cd821be0f931be37f1cf70a87cabd87",
-        "surface-site:53648009ef7b68a70d2c4579a219a48524aa5e6b5380cb6beb30780523771766",
-        "surface-site:04c191bdcd8d69a7bc19a750dc90dad9f2794f717d9de751d828db22971a5753",
-        "surface-site:dd6807c1a142dcda39987f3b9aa604792e05b15efbe632ebcee7f931876b8b1a",
-        "surface-site:1207c652adf23910801e7de2829d660ad4dd7d6c28290fb949b990a958e4e8f7",
-        "surface-site:46fd202b5d51ccc814e571a1cd6908f2646ca9a06ddc4f2745d4809bd3c9fb65",
-        "surface-site:3054ad0d422d22c57619ce91041d05efc581117694772399153f2950ed3a09f7",
         "surface-site:f8de9843b5aa40af037ed235bf7fe003b0d77ae890554be84cd8bfc079b13f1b"
       ],
       "code": "SURFACE_UNRESOLVED_COMPONENT",
