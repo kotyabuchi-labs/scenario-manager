@@ -33,6 +33,8 @@ type CreateChannelsDialogProps = {
   sessionId: string;
   open: boolean;
   onOpenChange: (details: { open: boolean }) => void;
+  /** 閉じ切って、背景がまた読み上げの対象に戻った */
+  onClosed: () => void;
   /** サーバーを選び直した */
   onSelectionChange: () => void;
   /** 入れない人がいないかを確かめて、選んだサーバーにチャンネルを作る */
@@ -49,6 +51,7 @@ type CreateChannelsDialogProps = {
   finalFocus: () => HTMLElement | null;
 };
 
+const CHECKING_TEXT = 'Botの権限を確認中';
 const WAITING_TEXT: Record<WaitingFor, string> = {
   members: '参加者を確認中',
   creation: '作成中',
@@ -71,6 +74,7 @@ export const CreateChannelsDialog = ({
   sessionId,
   open,
   onOpenChange,
+  onClosed,
   onSelectionChange,
   onCreate,
   missing,
@@ -120,6 +124,7 @@ export const CreateChannelsDialog = ({
       onExitComplete={() => {
         setVisit((count) => count + 1);
         reset();
+        onClosed();
       }}
       finalFocus={finalFocus}
       title={title}
@@ -161,7 +166,7 @@ export const CreateChannelsDialog = ({
                 type="button"
                 size="md"
                 loading={!isNil(waitingText) || isChecking}
-                loadingText={waitingText ?? 'Botの権限を確認中'}
+                loadingText={waitingText ?? CHECKING_TEXT}
                 // disabled にするとフォーカスが外れるので、aria-disabled で伝える
                 aria-disabled={isBlocked || undefined}
                 onClick={() => {
@@ -259,7 +264,7 @@ export const CreateChannelsDialog = ({
         <div role="status">
           {view === 'guilds' && (!isNil(waitingText) || isChecking) && (
             <span className={visuallyHidden}>
-              {waitingText ?? 'Botの権限を確認中'}
+              {waitingText ?? CHECKING_TEXT}
             </span>
           )}
           {view === 'guilds' && isRechecked && isComplete && !isChecking && (

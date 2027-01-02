@@ -5338,6 +5338,11 @@
           "deltaId": "b82ce60a5b264d4f3d46742498e12c230ff1fbe6f4c5c4d9552488fed055a788",
           "reason": "チャンネルを作成中かと、Discord で開くチャンネルも返すようになったので、その約束を期待に足した。元の約束は変えていない",
           "reference": "supabase/migrations/20270102110000_return_session_channel_progress.sql"
+        },
+        {
+          "deltaId": "1d68f62a3a667f09c7c0916f17d1932f45417e3564940d6a337f3a3109978020",
+          "reason": "アプリからチャンネルを作れるようになり、削除のあとに作り直し方を書かなくした。約束は done.create-again に置き換え、テストも付け替えた",
+          "reference": ".claude/requirements/requirements-sessions-channel-delete.md"
         }
       ]
     }

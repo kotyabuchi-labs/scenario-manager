@@ -1,5 +1,3 @@
-import { isNil } from 'ramda';
-
 import * as styles from './styles';
 
 import {
@@ -26,12 +24,7 @@ const describeResult = ({
   isCreated,
 }: ChannelResultNoticeProps) => {
   if (isDeleted) {
-    return {
-      state: 'deleted',
-      message: isNil(template)
-        ? 'チャンネルを削除しました。'
-        : 'チャンネルを削除しました。Discord で /channels を実行すると作り直せます。',
-    } as const;
+    return { state: 'deleted', message: 'チャンネルを削除しました。' } as const;
   }
   if (isDeleting) {
     return {

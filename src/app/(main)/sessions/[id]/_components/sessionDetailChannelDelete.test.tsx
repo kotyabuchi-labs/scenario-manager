@@ -7,26 +7,15 @@ import {
   getChannelProgressAction,
   requestChannelDeletionAction,
 } from '../actions';
-import { getSessionChannelTemplate } from '../channelTemplateAdapter';
 import { CHANNELS_NOT_DELETED_MESSAGE } from '../messages';
 
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
-import {
-  createQueryTestWrapper,
-  createTestQueryClient,
-} from '@/__tests__/helpers/queryClient';
-import {
-  CREATOR_ID,
-  createDetail,
-  holdResponse,
-  openSessionDetail,
-  region,
-} from '@/__tests__/helpers/sessionDetail';
+import { openAsCreator as open } from '@/__tests__/helpers/openSessionChannels';
+import { CREATED, mockChannels } from '@/__tests__/helpers/sessionChannels';
+import { holdResponse, region } from '@/__tests__/helpers/sessionDetail';
 import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
-import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { err, ok } from '@/types/result';
 
-import type { PropsWithChildren } from 'react';
 import type { CreatedSessionChannels } from '../../interface';
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
@@ -62,48 +51,9 @@ vi.setConfig({ testTimeout: 15_000 });
 
 const SECTION = 'Discordのチャンネル';
 const DELETED = 'チャンネルを削除しました。';
-const DELETED_AND_RECREATABLE =
-  'チャンネルを削除しました。Discord で /channels を実行すると作り直せます。';
-const CREATED: CreatedSessionChannels = {
-  templateName: 'いつもの卓',
-  channelCount: 9,
-  isDeleting: false,
-  isDeletionFailed: false,
-  openChannel: {
-    guildId: '900000000000000001',
-    channelId: '900000000000000002',
-  },
-};
 const DELETING = { ...CREATED, isDeleting: true };
-
-/** サーバーから届くチャンネルの状態。選んでいる構成は「シンプル」のまま変わらない */
 const channels = (created: CreatedSessionChannels | null) =>
-  vi.mocked(getSessionChannelTemplate).mockResolvedValue(
-    ok({
-      templateId: 'simple',
-      name: 'シンプル',
-      ownerName: null,
-      unlinkedUserIds: [],
-      isCreating: false,
-      created,
-    }),
-  );
-
-const open = (sessionPhase: 'RECRUITING' | 'COMPLETED' = 'RECRUITING') => {
-  const QueryWrapper = createQueryTestWrapper({
-    queryClient: createTestQueryClient(),
-  });
-  const Wrapper = ({ children }: PropsWithChildren) => (
-    <QueryWrapper>
-      <AuthPromptProvider>{children}</AuthPromptProvider>
-    </QueryWrapper>
-  );
-  return openSessionDetail({
-    viewerId: CREATOR_ID,
-    session: createDetail({ sessionPhase }),
-    Wrapper,
-  });
-};
+  mockChannels({ created });
 
 const section = () => region(SECTION);
 const deleteButton = () =>
@@ -307,7 +257,7 @@ describe('チャンネルの削除を頼む', () => {
       await closed();
       // 先に置いてあった領域に文が入るので、読み上げられる
       expect(section().getByRole('status')).toBe(status);
-      expect(status).toHaveTextContent(DELETED_AND_RECREATABLE);
+      expect(status).toHaveTextContent(DELETED);
       expect(
         section().getByRole('combobox', { name: 'チャンネル構成' }),
       ).toHaveTextContent('シンプル');
@@ -343,16 +293,19 @@ describe('削除の終わり', () => {
   };
 
   it(
-    '開いたまま消し終わると、消したことと作り直し方を示し、選んでいた構成のまま選ぶ欄に戻る',
-    { meta: { criteria: ['sessions.channel-delete.done.reselect'] } },
+    '開いたまま消し終わると、消したことだけを示し、選んでいた構成のまま、選ぶ欄と「チャンネルを作成」に戻る',
+    { meta: { criteria: ['sessions.channel-delete.done.create-again'] } },
     async () => {
       await finish('RECRUITING', null);
       expect(section().getByRole('status')).toHaveTextContent(
-        DELETED_AND_RECREATABLE,
+        /^チャンネルを削除しました。$/,
       );
       expect(
         section().getByRole('combobox', { name: 'チャンネル構成' }),
       ).toHaveTextContent('シンプル');
+      expect(
+        section().getByRole('button', { name: 'チャンネルを作成' }),
+      ).toBeVisible();
     },
   );
 

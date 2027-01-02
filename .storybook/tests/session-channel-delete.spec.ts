@@ -89,7 +89,7 @@ test(
       section.getByRole('heading', { name: 'Discordのチャンネル' }),
     ).toBeFocused();
     await expect(section.getByRole('status')).toHaveText(
-      'チャンネルを削除しました。Discord で /channels を実行すると作り直せます。',
+      'チャンネルを削除しました。',
     );
     await expect(
       section.getByRole('combobox', { name: 'チャンネル構成' }),

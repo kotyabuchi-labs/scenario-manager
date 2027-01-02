@@ -54,6 +54,8 @@ export const ChannelTemplateSection = ({
   const deleteRef = useRef<HTMLButtonElement>(null);
   const createRef = useRef<HTMLButtonElement>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  // 閉じ切るまで背景は読み上げの対象から外れているので、結果の文を入れるのを待つ
+  const [isCreateClosed, setIsCreateClosed] = useState(true);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // 閉じるまでの間に記録が消えても、確認の文を変えない
   const [targetCount, setTargetCount] = useState(0);
@@ -164,6 +166,7 @@ export const ChannelTemplateSection = ({
               creation.reset();
               clearOutcome();
               setIsCreateOpen(true);
+              setIsCreateClosed(false);
             }}
           >
             チャンネルを作成
@@ -180,7 +183,7 @@ export const ChannelTemplateSection = ({
           template={template}
           isDeleting={isDeleting}
           isDeleted={isDeleted && !isCreating}
-          isCreated={outcome === 'created'}
+          isCreated={outcome === 'created' && isCreateClosed}
         />
       )}
       {template?.status === 'creating' && (
@@ -196,6 +199,7 @@ export const ChannelTemplateSection = ({
           if (!open) creation.leave();
           setIsCreateOpen(open);
         }}
+        onClosed={() => setIsCreateClosed(true)}
         onSelectionChange={() => creation.reset()}
         onCreate={(guild) => creation.create(guild)}
         missing={creation.missing}

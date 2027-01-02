@@ -208,6 +208,34 @@
   status: accepted
   decision: 参加しているサーバーのうち、権限の無いサーバーは隠さず、選べない形で見せる
   reason: 隠すと、Bot が入っていないのか、自分に権限が無いのかが分からない
+- id: sessions.decision.channel-create-guilds-all-or-nothing
+  status: accepted
+  decision: 参加や権限を確かめられなかったサーバーが1つでもあれば、分かった分だけを出さずに、一覧の取得の失敗として「再試行」を出す
+  reason: 一部だけを出すと、出てこないサーバーが、参加していないのか、確かめられなかったのかが分からない
+- id: sessions.decision.channel-create-lost-answer
+  status: accepted
+  decision: 作成の返事が届かないときは頼み直さず、作成がどこまで進んだかを読んで、作成中・作成済み・失敗のどれかを示す
+  reason: 作成は終わるまで時間がかかり、頼み直しても「作成中」と断られるだけで、結果は分からない
+- id: sessions.decision.channel-create-stuck
+  status: accepted
+  decision: 作成中と見せるのは、始めてから20分まで。過ぎたら構成を選ぶ欄に戻し、作成できなかったことを知らせる
+  reason: 作成の途中で Bot が止まっても、いつまでも「作成中」のままにしない。残った記録は Bot の10分ごとの処理が片付ける
+- id: sessions.decision.channel-create-stopped-by-others
+  status: accepted
+  decision: 作成中と見えていた画面で作成中でなくなり、チャンネルも無いときは、だれが頼んだかによらず作成できなかったと知らせる。Discord の「/channels」で入れない人を確かめただけで作らなかったときも、同じ知らせになりうる
+  reason: 黙って選ぶ欄に戻ると、失敗したことに気づけない。確かめるだけの間は数秒で、その間に画面を取り直したときだけ起きる
+- id: sessions.decision.channel-create-late-access
+  status: accepted
+  decision: 参加者が多く、作るときに一部の人の権限を付けきれなくても、画面では知らせない。残りは10分ごとの処理が付ける
+  reason: 全員がサーバーに参加していることは作る前に確かめてあり、主催者がすることは無い
+- id: sessions.decision.channel-create-no-stored-failure
+  status: accepted
+  decision: 失敗の理由は DB に残さない。作成を頼んだ画面には理由を、作成中だった画面には作成できなかったことだけを知らせる
+  reason: 作れなかったときは作りかけを片付けて元に戻すので、残す記録が無い。理由が要るのは、その場でやり直す人だけ
+- id: sessions.decision.channel-create-required-permissions
+  status: accepted
+  decision: Bot に求める権限は、チャンネルを作るのに使う11個に絞り、管理者は求めない。作ったチャンネルの権限の上書きには「ロールの管理」を入れない
+  reason: 管理者はサーバー全体を任せることになる。「ロールの管理」を上書きに入れられるのは管理者だけで、入れると管理者でない Bot の作成が必ず失敗する
 ```
 
 ## 10. 未決定事項

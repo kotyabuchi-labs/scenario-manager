@@ -18,6 +18,7 @@ const meta = {
     sessionId: '01ARZ3NDEKTSV4RRFFQ69G5FAV',
     open: true,
     onOpenChange: fn(),
+    onClosed: fn(),
     onSelectionChange: fn(),
     onCreate: fn(),
     missing: undefined,

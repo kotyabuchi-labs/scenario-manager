@@ -19,28 +19,16 @@ import {
 } from '../actions';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
 
+import { openAsCreator as open } from '@/__tests__/helpers/openSessionChannels';
 import {
-  createQueryTestWrapper,
-  createTestQueryClient,
-} from '@/__tests__/helpers/queryClient';
-import {
-  CREATOR_ID,
-  createDetail,
-  holdResponse,
-  openSessionDetail,
-  region,
-} from '@/__tests__/helpers/sessionDetail';
+  CREATED,
+  mockChannels as channels,
+} from '@/__tests__/helpers/sessionChannels';
+import { holdResponse, region } from '@/__tests__/helpers/sessionDetail';
 import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
-import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { err, ok } from '@/types/result';
 
-import type { PropsWithChildren } from 'react';
-import type {
-  ChannelGuilds,
-  CreatedSessionChannels,
-  SessionChannelTemplate,
-} from '../../interface';
-import type { SessionPhase } from '../../sessionPhase';
+import type { ChannelGuilds } from '../../interface';
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
 
@@ -76,50 +64,7 @@ vi.setConfig({ testTimeout: 15_000 });
 const SECTION = 'Discordのチャンネル';
 const CHANNEL_URL =
   'https://discord.com/channels/900000000000000001/900000000000000002';
-const CREATED: CreatedSessionChannels = {
-  templateName: 'いつもの卓',
-  channelCount: 9,
-  isDeleting: false,
-  isDeletionFailed: false,
-  openChannel: {
-    guildId: '900000000000000001',
-    channelId: '900000000000000002',
-  },
-};
-
 const INVITE = { applicationId: '200', permissions: '16' };
-
-/** サーバーから届くチャンネルの状態 */
-const channels = (
-  state: Partial<Pick<SessionChannelTemplate, 'isCreating' | 'created'>>,
-) =>
-  vi.mocked(getSessionChannelTemplate).mockResolvedValue(
-    ok({
-      templateId: 'simple',
-      name: 'いつもの卓',
-      ownerName: null,
-      unlinkedUserIds: [],
-      isCreating: false,
-      created: null,
-      ...state,
-    }),
-  );
-
-const open = (sessionPhase: SessionPhase = 'RECRUITING') => {
-  const QueryWrapper = createQueryTestWrapper({
-    queryClient: createTestQueryClient(),
-  });
-  const Wrapper = ({ children }: PropsWithChildren) => (
-    <QueryWrapper>
-      <AuthPromptProvider>{children}</AuthPromptProvider>
-    </QueryWrapper>
-  );
-  return openSessionDetail({
-    viewerId: CREATOR_ID,
-    session: createDetail({ sessionPhase }),
-    Wrapper,
-  });
-};
 
 const section = () => region(SECTION);
 const openLink = () =>
@@ -161,7 +106,7 @@ describe('チャンネルを作っている途中と、作ったあと', () => {
       vi.mocked(getChannelProgressAction).mockResolvedValue(ok('creating'));
       const { refresh: receive } = await open();
       expect(section().getByText('作成中')).toBeVisible();
-      expect(section().getByText('いつもの卓')).toBeVisible();
+      expect(section().getByText('シンプル')).toBeVisible();
       expect(section().queryByRole('combobox')).not.toBeInTheDocument();
       expect(section().queryByRole('button')).not.toBeInTheDocument();
       expect(openLink()).not.toBeInTheDocument();
@@ -1280,6 +1225,9 @@ describe('作成', () => {
       await respond(ok(undefined));
       await receive({});
       await expectClosed();
+      expect(
+        await section().findByText('チャンネルを作成しました'),
+      ).toBeInTheDocument();
       expect(section().getByText('作成済み')).toBeVisible();
       expect(openLink()).toHaveAttribute('href', CHANNEL_URL);
     },

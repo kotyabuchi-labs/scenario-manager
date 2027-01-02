@@ -231,10 +231,30 @@ test(
     await expect(
       dialog.getByRole('button', { name: 'ほかのサーバー' }),
     ).toBeDisabled();
+    // ダイアログの背景は読み上げの対象から外れる。外れている間に文を入れると読まれない
+    await page.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        const notice = Array.from(document.querySelectorAll('output')).find(
+          ({ textContent }) => textContent === 'チャンネルを作成しました',
+        );
+        if (!notice) return;
+        observer.disconnect();
+        document.body.dataset.announced =
+          notice.closest('[aria-hidden="true"]') === null ? 'heard' : 'hidden';
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
     await finishMockActions(page);
 
     await expect(dialog).toHaveCount(0);
     await expect(section.getByText('作成済み')).toBeVisible();
+    await expect(section.getByRole('status')).toHaveText(
+      'チャンネルを作成しました',
+    );
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-announced',
+      'heard',
+    );
     await expect(opener).toHaveCount(0);
     // 開いたボタンは無くなるので、見出しに移る
     await expect(

@@ -312,26 +312,26 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 
 ### Step 10-1. キーボードと読み上げ
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.a11y.dialog`
 - 対象ファイル: `session-channel-create.spec.ts`・`session-channel-create-stories.json`・必要なら部品
 
 ### Step 10-2. 削除したあとの文言の入れ替え
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-delete.done.create-again`（新規）
 - 対象ファイル: `requirements-sessions-channel-delete.md`・`ChannelResultNotice.tsx`・`sessionDetailChannelDelete.test.tsx`・`session-channel-delete.spec.ts`・`criteria-pending/`・`migrations.json`（`CRITERION_DOWNGRADED`）
 
 ### Step 10-3. 文書と移行記録
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: なし（準備）
 - 変更内容: 要件の decisions に、一覧の一部を確かめられないときは全体を失敗にすること・失敗の理由を残さないこと・11個の権限・上書きに「ロールの管理」を入れないことを足す。移行記録を分岐点の1件にまとめる。計画全体の差分で重複を見る。計画書を消す
 
 ### Review Checkpoint: Batch 10（最終・区切り）
 
-- [ ] 32件＋1件の受け入れテストがそろう
-- [ ] 手元の検査・`/review-diff`（必須）・コミット
+- [x] 32件＋1件の受け入れテストがそろう
+- [x] 手元の検査・`/review-diff`（必須）・コミット
 - [ ] push して PR の CI が通過。`/pr-artifact` で構成図を付ける
 
 ---

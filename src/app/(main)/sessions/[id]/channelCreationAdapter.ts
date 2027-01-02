@@ -60,7 +60,8 @@ export const getChannelProgress = async (
 
 /**
  * 確定した参加者と主催者のうち、選んだサーバーのチャンネルにまだ入れない人。
- * もう作られているか作成中なら、作成を頼めば画面がその状態に変わるので、確かめずに誰もいないと返す
+ * もう作られていれば、作成を頼めば画面がその状態に変わるので、確かめずに誰もいないと返す。
+ * 作成中は、止まった記録を Bot が取り直して作ることがあるので確かめる
  */
 export const getMissingMembers = async (
   userId: string,
@@ -72,7 +73,7 @@ export const getMissingMembers = async (
   if (!progress.success) return failed;
   const notInGuild: string[] = [];
   const notLinked: string[] = [];
-  let offset: number | null = progress.data === 'none' ? 0 : null;
+  let offset: number | null = progress.data === 'created' ? null : 0;
   while (!isNil(offset)) {
     const page = await findMissingMembers(
       { sessionId, guildId, templateId: null, appUserId: userId },

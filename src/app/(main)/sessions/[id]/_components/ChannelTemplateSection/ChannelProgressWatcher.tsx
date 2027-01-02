@@ -18,7 +18,7 @@ type ChannelProgressWatcherProps = {
 
 const CHECKS_PER_MINUTE = (60 * 1000) / CHECK_INTERVAL_MS;
 const MAX_CHECKS = {
-  // 作成中と見なすのは、始めてから20分まで
+  // 作成中と見なすのは、始めてから20分まで（DB の get_session_channel_template の条件）
   creating: 20 * CHECKS_PER_MINUTE,
   // Bot は10分であきらめるので、余裕を見る
   deleting: 12 * CHECKS_PER_MINUTE,

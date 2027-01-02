@@ -10,10 +10,8 @@ import {
   CHANNELS_CREATED_MESSAGE,
 } from '../messages';
 
-import {
-  createQueryTestWrapper,
-  createTestQueryClient,
-} from '@/__tests__/helpers/queryClient';
+import { createChannelsWrapper } from '@/__tests__/helpers/openSessionChannels';
+import { CREATED as CREATED_CHANNELS } from '@/__tests__/helpers/sessionChannels';
 import {
   CREATOR_ID,
   createDetail,
@@ -26,12 +24,10 @@ import {
   region,
 } from '@/__tests__/helpers/sessionDetail';
 import { getOwnChannelTemplates } from '@/app/(main)/settings/channel-templates/adapter';
-import { AuthPromptProvider } from '@/components/blocks/AuthPrompt';
 import { TEMPLATE_MISSING_MESSAGE } from '@/lib/channelTemplates/missingTemplate';
 import { CHANNEL_TEMPLATE_PRESETS } from '@/lib/channelTemplates/presets';
 import { err, ok } from '@/types/result';
 
-import type { PropsWithChildren } from 'react';
 import type { SessionChannelTemplate, SessionDetail } from '../../interface';
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
@@ -76,14 +72,9 @@ const STANDARD: SessionChannelTemplate = {
   created: null,
 };
 const CREATED = {
+  ...CREATED_CHANNELS,
   templateName: '標準',
   channelCount: 7,
-  isDeleting: false,
-  isDeletionFailed: false,
-  openChannel: {
-    guildId: '900000000000000001',
-    channelId: '900000000000000002',
-  },
 };
 const OWN = {
   templateId: '01J00000000000000000000001',
@@ -99,14 +90,7 @@ const selecting = (overrides: Partial<SessionChannelTemplate> = {}) =>
     .mocked(getSessionChannelTemplate)
     .mockResolvedValue(ok({ ...STANDARD, ...overrides }));
 
-const QueryWrapper = createQueryTestWrapper({
-  queryClient: createTestQueryClient(),
-});
-const Wrapper = ({ children }: PropsWithChildren) => (
-  <QueryWrapper>
-    <AuthPromptProvider>{children}</AuthPromptProvider>
-  </QueryWrapper>
-);
+const Wrapper = createChannelsWrapper();
 
 const open = (viewerId: string | null = CREATOR_ID) =>
   openSessionDetail({ viewerId, Wrapper });

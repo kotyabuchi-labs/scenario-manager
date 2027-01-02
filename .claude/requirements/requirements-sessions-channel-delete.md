@@ -71,9 +71,13 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
   kind: behavior
   status: active
   statement: 削除が終わる前にセッション詳細を再読み込みしても、「削除中」と表示される
-- id: sessions.channel-delete.done.reselect
+- id: sessions.channel-delete.done.create-again
   kind: behavior
   status: active
+  statement: セッション詳細を開いたまま削除が終わると、再読み込みしなくても、削除したことだけが表示され、前に選んでいた構成のまま、構成を選ぶ欄と「チャンネルを作成」に戻る
+- id: sessions.channel-delete.done.reselect
+  kind: behavior
+  status: retired
   statement: セッション詳細を開いたまま削除が終わると、再読み込みしなくても、削除したことと作り直し方が表示され、前に選んでいた構成のまま、選ぶ欄に戻る
 - id: sessions.channel-delete.done.closed
   kind: behavior
@@ -263,6 +267,10 @@ Discord で手で全部消したときは、1〜3 をせずに `/channels` を�
   reason: 依頼は重ねて送っても最初のまま変わらないので、頼み直せば「始まっているか」を確かめるのと、始まっていなければ始めるのが1回で済む
   rejected:
     - 状態を読んでから決める: 読んだあとに頼み直すことになり、手順が増えるだけで結果は同じ
+- id: sessions.decision.channel-delete-create-again
+  status: accepted
+  decision: 画面では、削除したあとに作り直し方を書かない（done.reselect をやめて done.create-again にした）。Discord の返信は変えない
+  reason: アプリから作れるようになり、同じ場所に「チャンネルを作成」が出るので、説明が要らない。Discord の返信には作るボタンが無いので、「/channels」を案内する
 - id: sessions.decision.channel-delete-schedule
   status: accepted
   decision: 「/channels-delete」の候補と確認に日程を付ける

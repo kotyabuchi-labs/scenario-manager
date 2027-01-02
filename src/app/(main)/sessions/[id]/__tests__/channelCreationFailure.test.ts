@@ -9,6 +9,10 @@ import {
 } from '../actions';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
 
+import {
+  CREATED,
+  mockChannels as state,
+} from '@/__tests__/helpers/sessionChannels';
 import { getCurrentUserId } from '@/lib/currentUser';
 import {
   checkBotPermissions,
@@ -20,7 +24,6 @@ import { createDbClient } from '@/lib/supabase/server';
 import { err, ok } from '@/types/result';
 
 import type { Database } from '@/db/types';
-import type { SessionChannelTemplate } from '../../interface';
 
 // クエリは実SDKで組み立て、すべてのリクエストを各テストのfetchで受ける。
 const { createClient } = await vi.importActual<
@@ -91,21 +94,6 @@ type Operation =
   | typeof members;
 
 /** DB に残っている、チャンネルの作成の状態 */
-const state = (
-  change: Partial<Pick<SessionChannelTemplate, 'isCreating' | 'created'>>,
-) =>
-  vi.mocked(getSessionChannelTemplate).mockResolvedValue(
-    ok({
-      templateId: 'simple',
-      name: 'かんたん',
-      ownerName: null,
-      unlinkedUserIds: [],
-      isCreating: false,
-      created: null,
-      ...change,
-    }),
-  );
-
 const expectViewerReason = async ({ run, bot }: Operation) => {
   for (const reason of [
     'unauthenticated',
@@ -268,10 +256,20 @@ describe('入れない人の確認', () => {
     },
   );
 
-  it('もう作られているか作成中なら、入れない人を確かめずに先へ進める', async () => {
-    state({ isCreating: true });
+  it('もう作られていれば、入れない人を確かめずに先へ進める', async () => {
+    state({ created: CREATED });
     expect(await members.run()).toEqual(ok({ notInGuild: [], notLinked: [] }));
     expect(members.bot).not.toHaveBeenCalled();
+  });
+
+  it('作成中でも、止まった記録のまま作り直されることがあるので、入れない人を確かめる', async () => {
+    state({ isCreating: true });
+    members.bot.mockResolvedValue(
+      ok({ notInGuild: ['ミナト'], notLinked: [], nextOffset: null }),
+    );
+    expect(await members.run()).toEqual(
+      ok({ notInGuild: ['ミナト'], notLinked: [] }),
+    );
   });
 });
 
