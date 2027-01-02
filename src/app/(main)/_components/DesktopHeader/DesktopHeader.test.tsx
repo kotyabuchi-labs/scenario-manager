@@ -1,4 +1,3 @@
-import { Component } from 'react';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,25 +18,12 @@ import { err, ok } from '@/types/result';
 import type { AuthContextType } from '@/context/auth-context';
 
 const mockPathname = vi.fn(() => '/scenarios');
+const router = { push: vi.fn(), refresh: vi.fn() };
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => mockPathname(),
+  useRouter: () => router,
 }));
-
-/** 画面を移す合図を、Next.js の代わりに受け取る。 */
-class SignalBoundary extends Component<
-  React.PropsWithChildren<{ onSignal: (signal: unknown) => void }>,
-  { isCaught: boolean }
-> {
-  override state = { isCaught: false };
-  static getDerivedStateFromError = () => ({ isCaught: true });
-  override componentDidCatch(signal: unknown) {
-    this.props.onSignal(signal);
-  }
-  override render() {
-    return this.state.isCaught ? null : this.props.children;
-  }
-}
 
 const loggedOutAuth: AuthContextType = {
   user: null,
@@ -94,6 +80,8 @@ describe('DesktopHeader', () => {
     mockPathname.mockReturnValue('/scenarios');
     mockUseAuth.mockReturnValue(loggedOutAuth);
     openAuthPrompt.mockClear();
+    router.push.mockClear();
+    router.refresh.mockClear();
     vi.mocked(checkRateLimitAction).mockResolvedValue(
       ok({ isLimited: false, remaining: 10 }),
     );
@@ -388,27 +376,22 @@ describe('DesktopHeader', () => {
       '応答が途切れても、送り直してログアウトできれば、失敗を知らせずにトップへ移る',
       { meta: { criteria: ['settings.account.logout-answer-lost'] } },
       async () => {
-        const signal = Object.assign(new Error('NEXT_REDIRECT'), {
-          digest: 'NEXT_REDIRECT;replace;/;303;',
-        });
         vi.mocked(logout)
           .mockReset()
           .mockRejectedValueOnce(new Error('TypeError: Failed to fetch'))
-          .mockRejectedValueOnce(signal);
-        const onSignal = vi.fn();
+          .mockResolvedValueOnce(ok(undefined));
         const user = userEvent.setup();
         renderHeader(
           <JotaiProvider>
-            <SignalBoundary onSignal={onSignal}>
-              <DesktopHeader />
-            </SignalBoundary>
+            <DesktopHeader />
             <SystemMessage />
           </JotaiProvider>,
         );
         await selectLogout(user);
 
-        // 画面を移す合図は、Next.js が受け取れるように投げ直される
-        await waitFor(() => expect(onSignal).toHaveBeenCalledWith(signal));
+        await waitFor(() => expect(router.push).toHaveBeenCalledWith('/'));
+        // ヘッダーなどに残る、ログインしていたときの内容も取り直す
+        expect(router.refresh).toHaveBeenCalledOnce();
         expect(logout).toHaveBeenCalledTimes(2);
         expect(screen.queryByText(/ログアウトでき/)).toBeNull();
       },
@@ -430,7 +413,7 @@ describe('DesktopHeader', () => {
         expect(
           screen.getByRole('menuitem', { name: 'ログアウト' }),
         ).toHaveAttribute('aria-disabled', 'true');
-        expect(logout).toHaveBeenCalledOnce();
+        await waitFor(() => expect(logout).toHaveBeenCalledOnce());
         response.resolve(ok(undefined));
       },
     );
@@ -454,7 +437,7 @@ describe('DesktopHeader', () => {
       if (!(request instanceof LeaveRequest))
         throw new Error('離れる合図が届いていません');
       act(() => request.leave());
-      expect(logout).toHaveBeenCalledOnce();
+      await waitFor(() => expect(logout).toHaveBeenCalledOnce());
     });
   });
 });

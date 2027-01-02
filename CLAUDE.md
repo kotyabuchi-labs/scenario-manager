@@ -84,6 +84,7 @@ src/
 | `styling-rules.md` | PandaCSS、UIデザインガイドライン |
 | `form-rules.md` | React Hook Form + Zod、nuqs |
 | `error-handling.md` | Result型、isNil |
+| `api-rules.md` | API（Hono）の登録、画面からの保存と読み取り |
 | `logging.md` | LogTape使用方法 |
 | `icons.md` | @phosphor-icons/react 使用規約 |
 | `accessibility.md` | WCAG 2.1 AA準拠 |

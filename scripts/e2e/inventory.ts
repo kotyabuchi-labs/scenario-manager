@@ -3,7 +3,10 @@ import stringify from 'json-stringify-pretty-compact';
 import { extractActions } from './extractors/actions';
 import { extractApis } from './extractors/apis';
 import { extractDependencies } from './extractors/dependencies';
-import { extractHonoApis } from './extractors/honoRoutes';
+import {
+  diagnoseUncheckedApis,
+  extractHonoApis,
+} from './extractors/honoRoutes';
 import { extractRoutes, routeFileName } from './extractors/routes';
 import { inventorySchema } from './inventorySchema';
 import { renameReplacingSync } from './renameRetry';
@@ -116,6 +119,7 @@ export const buildInventory = (
       ...actions.diagnostics,
       ...apis.diagnostics,
       ...honoApis.diagnostics,
+      ...diagnoseUncheckedApis(context, index, dependencies.edges),
       ...dependencies.diagnostics,
     ],
   });

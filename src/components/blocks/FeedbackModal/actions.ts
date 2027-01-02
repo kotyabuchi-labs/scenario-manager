@@ -1,6 +1,3 @@
-'use server';
-
-import { revalidatePath } from 'next/cache';
 import { isNil } from 'ramda';
 
 import { EDIT_FAILED_MESSAGE, POST_FAILED_MESSAGE } from './messages';
@@ -28,17 +25,16 @@ import { err, ok, type Result } from '@/types/result';
 
 import type { DuplicatePost } from '@/app/(main)/feedback/adapter';
 import type { SaveFailure } from '@/lib/saveFailureMessage';
-import type { FeedbackElement, FeedbackFormValues } from './schema';
+import type { FeedbackFormValues, FeedbackPost } from './schema';
 
 const logger = getAppLogger(['app', 'feedback']);
 
 /**
- * フィードバックを作成するServer Action。
+ * フィードバックを作成する。
  * 応答が届かずに送り直しても増えないよう、ID は画面で採番する。
  */
 export const createFeedbackAction = async (
-  formData: FormData,
-  element: FeedbackElement | null,
+  post: FeedbackPost,
   feedbackId: string,
 ): Promise<Result<void, SaveFailure | DuplicatePost>> => {
   if (!isValidUlid(feedbackId)) {
@@ -50,15 +46,10 @@ export const createFeedbackAction = async (
     return err(toViewerFailure(viewer.error, POST_FAILED_MESSAGE));
   }
 
-  // 空のファイルや文字列は添付なしとして扱う
-  const attachment = formData.get('screenshot');
   const parsed = feedbackFormSchema.safeParse({
-    category: formData.get('category'),
-    title: formData.get('title'),
-    description: formData.get('description'),
-    screenshot:
-      attachment instanceof File && attachment.size > 0 ? attachment : null,
-    element,
+    ...post,
+    // 空のファイルは添付なしとして扱う
+    screenshot: post.screenshot?.size ? post.screenshot : null,
   });
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
@@ -81,7 +72,6 @@ export const createFeedbackAction = async (
   if (!isNil(saved.data)) {
     if (!saved.data.isOwn)
       return err(toActionFailure(idTakenError(), POST_FAILED_MESSAGE));
-    revalidatePath('/feedback', 'layout');
     return ok(undefined);
   }
 
@@ -97,22 +87,16 @@ export const createFeedbackAction = async (
     }
   }
 
-  const result = await saveFeedback({
+  return saveFeedback({
     feedbackId,
     userId: viewer.data.userId,
     ...parsed.data,
-    ...feedbackContextSchema.parse({
-      pageUrl: formData.get('pageUrl'),
-      browserInfo: formData.get('browserInfo'),
-      appVersion: formData.get('appVersion'),
-    }),
+    ...feedbackContextSchema.parse(post),
   });
-  if (result.success) revalidatePath('/feedback', 'layout');
-  return result;
 };
 
 /**
- * フィードバックを更新するServer Action。
+ * フィードバックを更新する。
  * 応答が届かずに送り直したとき（isResend）の扱いは updateFeedback を見る。
  */
 export const updateFeedbackAction = async (
@@ -154,8 +138,6 @@ export const updateFeedbackAction = async (
     return err(toActionFailure(result.error, EDIT_FAILED_MESSAGE));
   }
 
-  revalidatePath('/feedback');
-  revalidatePath(`/feedback/${feedbackId}`);
   return ok(undefined);
 };
 
@@ -163,15 +145,18 @@ export const updateFeedbackAction = async (
  * ダイアログを開いたときに、投稿の上限に達しているかを確かめる
  */
 export const checkRateLimitAction = async (): Promise<
-  Result<{ isLimited: boolean; remaining: number }>
+  Result<{ isLimited: boolean; remaining: number }, SaveFailure>
 > => {
   const viewer = await getFeedbackViewer();
-  if (!viewer.success) return err(new Error(viewer.error.message));
+  if (!viewer.success) return viewer;
 
   // MODERATORはレート制限対象外
   if (viewer.data.isModerator) {
     return ok({ isLimited: false, remaining: 999 });
   }
 
-  return checkFeedbackRateLimit(viewer.data.userId);
+  const limit = await checkFeedbackRateLimit(viewer.data.userId);
+  if (limit.success) return limit;
+  logger.error`投稿の件数を確認できませんでした: ${limit.error}`;
+  return err({ message: POST_FAILED_MESSAGE });
 };

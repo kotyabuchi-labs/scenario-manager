@@ -54,13 +54,19 @@ const packages = {
   '@tanstack/react-query':
     /\/node_modules\/@tanstack\/(?:react-query|query-core)\//u,
   'hono/client': /\/node_modules\/hono\//u,
+  '@logtape/logtape': /\/node_modules\/@logtape\/logtape\//u,
   ramda: /\/node_modules\/(?:ramda|@types\/ramda|types-ramda)\//u,
   '@dnd-kit/react/sortable': /\/node_modules\/@dnd-kit\/(?:react|dom)\//u,
   '@supabase/ssr': /\/node_modules\/@supabase\/ssr\//u,
 };
 
-/** Hono の処理が受け取る要求・応答と、hono/client が返す応答の型。 */
-const HONO_REQUEST_TYPES = ['Context', 'HonoRequest', 'ClientResponse'];
+/** Hono の処理が受け取る要求・応答・例外と、hono/client が返す応答の型。 */
+const HONO_REQUEST_TYPES = [
+  'Context',
+  'HonoRequest',
+  'HTTPException',
+  'ClientResponse',
+];
 
 /** 外部の認証の画面へ移る auth-js の関数 */
 const OAUTH_STARTERS = ['signInWithOAuth', 'linkIdentity'];
@@ -71,6 +77,17 @@ const FOCUS_METHODS = ['focus', 'blur'];
 const DOM_ELEMENTS = ['HTMLElement', 'SVGElement'];
 const DOM_FOCUS_OWNERS = [...DOM_ELEMENTS, 'HTMLOrSVGElement'];
 
+/** その場に書いた関数が、値の中にあるか。 */
+const containsFunction = (node: ts.Node): boolean =>
+  ts.isFunctionLike(node) || ts.forEachChild(node, containsFunction) === true;
+
+/** ログの準備と出力。画面の操作の行き先を持たない。 */
+const LOGGER_EXPORTS = [
+  'configure',
+  'getAnsiColorFormatter',
+  'getConsoleSink',
+  'getLogger',
+];
 /** 値を確かめるだけで、操作の到達先を持たない ramda の関数。 */
 const RAMDA_PREDICATES = ['isNil', 'isNotNil', 'isEmpty'];
 /**
@@ -1476,6 +1493,31 @@ export const createTrustedCalls = (
     );
   };
 
+  /** 引数（分割代入を含む）で受け取った値のメソッドか。 */
+  const isParameterValue = (method: ts.Node) => {
+    if (!ts.isPropertyAccessExpression(method)) return false;
+    const declaration = rawDeclaration(method.expression);
+    return (
+      !isNil(declaration) &&
+      (ts.isParameter(declaration) ||
+        (ts.isBindingElement(declaration) &&
+          ts.isParameter(ts.walkUpBindingElementsAndPatterns(declaration))))
+    );
+  };
+  /** 引数で受け取ったルーター（useRouter が返す型のもの）のメソッドか。 */
+  const isRouterMethod = (name: ts.MemberName) => {
+    const found = checker.getSymbolAtLocation(name)?.declarations ?? [];
+    return (
+      isParameterValue(name.parent) &&
+      found.length > 0 &&
+      found.every(
+        (node) =>
+          ts.isInterfaceDeclaration(node.parent) &&
+          packages['next/navigation'].test(node.getSourceFile().fileName),
+      )
+    );
+  };
+
   const isRouterRefresh = (value: ts.Expression) => {
     const binding = bindingInfo(value);
     if (!isNil(binding))
@@ -1495,8 +1537,41 @@ export const createTrustedCalls = (
       ts.isPropertyAccessExpression(value) &&
       !value.questionDotToken &&
       value.name.text === 'refresh' &&
-      callsPackageExport(value.expression, 'next/navigation', 'useRouter') &&
+      (callsPackageExport(value.expression, 'next/navigation', 'useRouter') ||
+        isRouterMethod(value.name)) &&
       !hasPropertyWrite(value.expression, value.name.text)
+    );
+  };
+
+  /** 値を文字や鍵の一覧にするだけの呼出か。JSON に変換の関数を渡す形は含めない。 */
+  const isPureGlobalMethod = (call: ts.CallExpression) => {
+    const declaration = checker.getResolvedSignature(call)?.declaration;
+    if (
+      isNil(declaration) ||
+      !ts.isMethodSignature(declaration) ||
+      !isDefaultLibrary(declaration)
+    )
+      return false;
+    const name = declaration.name.getText();
+    // 失敗を拾うだけの関数は、その場で書いたものに限って中をたどる
+    if (name === 'catch')
+      return (
+        isInterfaceMethod(declaration, ['Promise']) &&
+        call.arguments.every(isInlineOrPlainArgument)
+      );
+    const [first, ...rest] = call.arguments;
+    if (
+      isNil(first) ||
+      !isPlainArgument(first) ||
+      !rest.every(isNonFunctionArgument)
+    )
+      return false;
+    // 選んだ画像の見本の URL を作る・捨てる
+    if (['createObjectURL', 'revokeObjectURL'].includes(name)) return true;
+    return (
+      (['parse', 'stringify'].includes(name) &&
+        isInterfaceMethod(declaration, ['JSON'])) ||
+      (name === 'keys' && isInterfaceMethod(declaration, ['ObjectConstructor']))
     );
   };
 
@@ -1506,6 +1581,14 @@ export const createTrustedCalls = (
    */
   const isPureCall = (call: ts.CallExpression, value: ts.Expression) => {
     if (RAMDA_PREDICATES.some((name) => isPackageExport(value, 'ramda', name)))
+      return true;
+    // 2つの値を比べるだけ。引数で関数を呼ぶ形も害は無いが、今の保留の記録が動くので対象にしない。
+    if (
+      isPackageExport(value, 'ramda', 'equals') &&
+      !call.arguments.some((argument) =>
+        ts.isCallExpression(unwrapExpression(argument)),
+      )
+    )
       return true;
     // つかんだものが並べ替えの項目かを確かめるだけの関数。
     if (isPackageExport(value, '@dnd-kit/react/sortable', 'isSortable'))
@@ -1527,6 +1610,14 @@ export const createTrustedCalls = (
       isNextClassMember(value, ['NextURL'])
     )
       return call.arguments.every(isNonFunctionArgument);
+    if (isPureGlobalMethod(call)) return true;
+    if (
+      LOGGER_EXPORTS.some((name) =>
+        isPackageExport(value, '@logtape/logtape', name),
+      ) &&
+      !call.arguments.some(containsFunction)
+    )
+      return true;
     return isPureLibrarySignature(call) && call.arguments.every(isPureArgument);
   };
   /** any・unknown・制約の無い型パラメーターは関数でありうるので、関数として扱う。 */

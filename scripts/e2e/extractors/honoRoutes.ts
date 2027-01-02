@@ -22,6 +22,8 @@ type HonoRoute = {
   handler: FunctionRecord | ScopedCallback;
   /** 処理の前に通る関数（ログインの確認など）。変えたときに、この登録のテストも選ぶために持つ */
   middlewares: HonoRoute['handler'][];
+  /** middlewares のうち、この登録に直接付けたもの */
+  ownMiddlewares: HonoRoute['handler'][];
   /** 処理が直接呼ぶ actions.ts の関数。無ければ登録そのものを API の入口にする */
   actions: FunctionRecord[];
 };
@@ -47,6 +49,10 @@ const NON_REGISTRATIONS = new Set([
 ]);
 /** 保存の処理を置くファイル（actions.ts・pushActions.ts など） */
 const ACTIONS_FILE = /\/(?:actions|\w+Actions)\.ts$/u;
+/** 登録済みの利用者かを確かめる関数。getCurrentUserId もここを通る */
+const VIEWER_CHECK = 'function:src/lib/currentUser.ts#getCurrentViewer';
+/** 利用者を確かめなくてよい登録の宣言 */
+const GUEST_DECLARATION = 'function:src/server/allowGuest.ts#allowGuest';
 const MAX_ALIAS_DEPTH = 20;
 
 export const isHonoDeclaration = (node: ts.Node) =>
@@ -303,13 +309,13 @@ const readHonoRoutes = (context: SourceContext, index: SourceIndex) => {
       continue;
     }
     const actions = calledActions(handler);
-    const before = [
-      ...appMiddlewares(app.node),
-      ...call.arguments.slice(1, -1).flatMap((argument, position) => {
+    const ownMiddlewares = call.arguments
+      .slice(1, -1)
+      .flatMap((argument, position) => {
         const middleware = toHandler(argument, `${label} ${position}`);
         return isNil(middleware) ? [] : [middleware];
-      }),
-    ];
+      });
+    const before = [...appMiddlewares(app.node), ...ownMiddlewares];
     for (const path of paths) {
       const route = {
         method,
@@ -317,6 +323,7 @@ const readHonoRoutes = (context: SourceContext, index: SourceIndex) => {
         call,
         handler,
         middlewares: before,
+        ownMiddlewares,
         actions,
       };
       const key = honoApiId(route);
@@ -448,4 +455,39 @@ export const extractHonoApis = (context: SourceContext, index: SourceIndex) => {
   }
   return { nodes, edges, diagnostics };
 };
+
+/**
+ * 利用者を確かめない登録を失敗にする。
+ * 確認の書き忘れは、画面を見ても普通のテストでも気づけないので、確かめるか、要らないと宣言するかのどちらかを求める。
+ */
+export const diagnoseUncheckedApis = (
+  context: SourceContext,
+  index: SourceIndex,
+  edges: readonly InventoryEdge[],
+): InventoryDiagnostic[] => {
+  const calls = new Map<string, string[]>();
+  for (const { from, to, kind } of edges)
+    if (kind === 'calls') calls.set(from, [...(calls.get(from) ?? []), to]);
+  const checksViewer = (start: string) => {
+    const found = new Set([start]);
+    // 調べる間に見つけたものも、続けて調べる
+    for (const id of found) for (const to of calls.get(id) ?? []) found.add(to);
+    return found.has(VIEWER_CHECK);
+  };
+  return createHonoRoutes(context, index).routes.flatMap((route) =>
+    route.ownMiddlewares.some(
+      ({ id }) => id === GUEST_DECLARATION || checksViewer(id),
+    ) || checksViewer(route.handler.id)
+      ? []
+      : [
+          {
+            code: 'HONO_UNCHECKED_VIEWER',
+            severity: 'error',
+            message: `${route.method} ${route.path} は、登録済みの利用者かを確かめていません。getCurrentUserId か getCurrentViewer で確かめ、確かめられなければ失敗を返してください。誰が呼んでもよい API なら、登録に allowGuest（src/server/allowGuest.ts）を付けます。`,
+            source: index.location(route.call),
+          } as const,
+        ],
+  );
+};
+
 export type { HonoRoute };

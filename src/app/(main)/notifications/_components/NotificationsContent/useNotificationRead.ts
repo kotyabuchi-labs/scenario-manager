@@ -2,11 +2,6 @@ import { useOptimistic, useState, useTransition } from 'react';
 import { isNil } from 'ramda';
 
 import {
-  markAllNotificationsReadAction,
-  markNotificationReadAction,
-} from '../../actions';
-
-import {
   READ_ERROR_MESSAGE,
   READ_UNCONFIRMED_MESSAGE,
   readOperation,
@@ -16,6 +11,8 @@ import {
   useAuthPrompt,
 } from '@/components/blocks/AuthPrompt';
 import { useSystemMessageActions } from '@/hooks/useSystemMessage';
+import { api } from '@/lib/api/client';
+import { save } from '@/lib/api/save';
 import { confirmRepeatableSave } from '@/lib/confirmSave';
 import {
   isLoginExpired,
@@ -57,13 +54,13 @@ export const useNotificationRead = (notifications: NotificationItem[]) => {
   const markRead = (
     operation: string,
     ids: string[],
-    save: () => Promise<Result<void, SaveFailure>>,
+    send: () => Promise<Result<void, SaveFailure>>,
   ) => {
     if (ids.length === 0) return;
     clearOperation(operation);
     startTransition(async () => {
       markOptimistic(new Set(ids));
-      const result = await confirmRepeatableSave(save);
+      const result = await confirmRepeatableSave(send);
       if (isNil(result)) {
         addMessage('danger', READ_UNCONFIRMED_MESSAGE, operation);
         return;
@@ -93,14 +90,23 @@ export const useNotificationRead = (notifications: NotificationItem[]) => {
       markRead(
         readOperation(notification.notification_id),
         [notification.notification_id],
-        () => markNotificationReadAction(notification.notification_id),
+        () =>
+          save(
+            api.notifications[':notificationId'].read.$put({
+              param: { notificationId: notification.notification_id },
+            }),
+            { refetch: 'none' },
+          ),
       );
     },
     markAllRead: (category: NotificationCategory, unread: NotificationItem[]) =>
       markRead(
         readOperation(category),
         unread.map(({ notification_id }) => notification_id),
-        () => markAllNotificationsReadAction({ category }),
+        () =>
+          save(api.notifications.read.$put({ json: { category } }), {
+            refetch: 'none',
+          }),
       ),
   };
 };

@@ -10,8 +10,10 @@ import { isCountRequest, seedFeedbackDb } from '@/__tests__/helpers/feedbackDb';
 import { mockVisibleClientRects } from '@/__tests__/helpers/mockVisibleClientRects';
 import { FeedbackCategories } from '@/db/enum';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock(
   '@/lib/supabase/server',
   async () => (await import('@/__tests__/helpers/feedbackDb')).supabaseServer,
@@ -25,13 +27,17 @@ const VIEWER = {
 };
 
 /** ダイアログを使わずに投稿する（別のタブで送ったときと同じ） */
-const postElsewhere = (title: string) => {
-  const formData = new FormData();
-  formData.set('category', FeedbackCategories.BUG.value);
-  formData.set('title', title);
-  formData.set('description', '本文');
-  return createFeedbackAction(formData, null, ulid());
-};
+const postElsewhere = (title: string) =>
+  createFeedbackAction(
+    {
+      category: FeedbackCategories.BUG.value,
+      title,
+      description: '本文',
+      pageUrl: 'https://example.com/',
+      browserInfo: 'テストブラウザー',
+    },
+    ulid(),
+  );
 
 const openDialog = async () => {
   render(<FeedbackModal open onOpenChange={vi.fn()} />);

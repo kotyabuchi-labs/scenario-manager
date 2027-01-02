@@ -40,6 +40,8 @@ export const createSurfaceCallbackFixture = (
   extra: Record<string, string> = {},
   /** 足すページ。キーがページのID、値がURL（`/sessions/[id]` の形）。 */
   pages: Record<string, string> = {},
+  /** 足す API の入口。キーが API のID、値がURL。 */
+  apis: Record<`api:${'GET' | 'POST'} ${string}`, string> = {},
 ) => {
   const context = createSourceFixture({
     ...libraries,
@@ -130,6 +132,14 @@ export async function invalid() {}`,
       id,
       source: index.location(file),
       kind: 'page' as const,
+      url,
+      slots: [],
+    })),
+    ...Object.entries(apis).map(([id, url]) => ({
+      id,
+      source: index.location(file),
+      kind: 'api' as const,
+      method: id.startsWith('api:GET ') ? ('GET' as const) : ('POST' as const),
       url,
       slots: [],
     })),

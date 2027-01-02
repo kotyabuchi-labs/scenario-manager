@@ -12,6 +12,7 @@ export const NOTIFICATION_SUMMARY_PATH = '/api/notifications/summary';
 const fetchNotificationSummary = async (
   signal: AbortSignal,
 ): Promise<NotificationSummary> => {
+  // biome-ignore lint/plugin: まだ Hono に移していない API（共通の外枠と一緒に移す）
   const response = await fetch(NOTIFICATION_SUMMARY_PATH, {
     signal,
     cache: 'no-store',

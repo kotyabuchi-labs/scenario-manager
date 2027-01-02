@@ -1,0 +1,24 @@
+language js
+
+// 画面からの API の呼び出しは、失敗の扱いを持つ共通の関数に直接渡す。
+// hono/client は 401 や 500 でも例外を投げないので、応答をそのまま使うと、失敗が画面に出ないまま成功に見える。
+or {
+  `$_.$method($...)` as $call where {
+    $method <: r"^[$](?:post|put|patch|delete)$",
+    not $call <: within `save($_, $_)` ,
+    register_diagnostic(span=$call, message="保存は save(api.….$put(…), { refetch: … }) の形で送ってください（src/lib/api/save.ts）。応答の失敗（ログイン切れ・サーバーの障害など）の確認と、保存のあとに取り直すものの指定が抜けないようにするためです。", severity="error")
+  },
+  `$_.$method($...)` as $call where {
+    $method <: r"^[$]get$",
+    not $call <: within `readResult($_)` ,
+    register_diagnostic(span=$call, message="読み取りは readResult(api.….$get(…)) の形で受け取ってください（src/lib/api/readResult.ts）。応答の失敗を確かめずに使うと、失敗が画面に出ません。", severity="error")
+  },
+  `$fetch($...)` as $call where {
+    $fetch <: or {
+      `fetch`,
+      `window.fetch`,
+      `globalThis.fetch`
+    },
+    register_diagnostic(span=$call, message="アプリの API は fetch で直接呼ばず、src/lib/api/client.ts の api から呼んでください。URL・送る内容・応答の型が登録とずれたときに、型エラーで気づけるようにするためです。アプリの API でない通信なら、biome-ignore にそう書きます。", severity="error")
+  }
+}

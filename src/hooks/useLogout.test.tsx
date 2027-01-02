@@ -8,6 +8,9 @@ import { logout } from '@/app/(auth)/logout/actions';
 import { err, ok } from '@/types/result';
 
 vi.mock('@/app/(auth)/logout/actions', () => ({ logout: vi.fn() }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
 
 let client: ReturnType<typeof mockPushClient> | null = null;
 afterEach(() => client?.restore());

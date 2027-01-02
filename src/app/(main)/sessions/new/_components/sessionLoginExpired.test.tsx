@@ -38,7 +38,7 @@ vi.mock('../../memberSearch/actions');
 vi.mock('@/app/(auth)/logout/actions');
 vi.mock('@/context', () => ({ useAuth }));
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, refresh: vi.fn() }),
   unstable_rethrow: vi.fn(),
 }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));

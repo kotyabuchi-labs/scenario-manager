@@ -40,13 +40,17 @@ const TARGET = {
 const seed = (options: Partial<Parameters<typeof seedFeedbackDb>[0]> = {}) =>
   seedFeedbackDb({ posts: [TARGET], viewer: MEMBER, ...options });
 
-const post = (title: string) => {
-  const formData = new FormData();
-  formData.set('category', FeedbackCategories.BUG.value);
-  formData.set('title', title);
-  formData.set('description', '本文');
-  return createFeedbackAction(formData, null, ulid());
-};
+const post = (title: string) =>
+  createFeedbackAction(
+    {
+      category: FeedbackCategories.BUG.value,
+      title,
+      description: '本文',
+      pageUrl: 'https://example.com/',
+      browserInfo: 'テストブラウザー',
+    },
+    ulid(),
+  );
 const comment = (content: string) =>
   createCommentAction(TARGET.feedbackId, content, ulid());
 

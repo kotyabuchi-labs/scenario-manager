@@ -191,7 +191,8 @@ describe('DiscordDmPrompt', () => {
         await screen.findByRole('button', { name: '受け取らない' }),
       );
       await expectClosed();
-      expect(refresh).not.toHaveBeenCalled();
+      // 保存できた1回だけ、画面を取り直す
+      expect(refresh).toHaveBeenCalledTimes(1);
       expect(answerDiscordDm).toHaveBeenCalledExactlyOnceWith(
         { viewerId: 'user-1', enabled: false },
         false,

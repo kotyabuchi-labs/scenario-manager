@@ -25,16 +25,19 @@ productとStorybookは別のTypeScript Programで解析する。Storyのmockを�
 - `error.tsx`・`global-error.tsx` の `retry`（`reset` はサーバーから取り直さないので扱わない）、その場の配列リテラルの `.map`、`loading` が動的な Button の子。
 - 同じプロジェクトのフックの戻り値（return が1つの object literal で、spread・計算キーが無いもの）、`useCallback`・`useEffectEvent` に渡したその場の関数。
 - 同じファイルの export しない補助関数の引数の呼び出し。参照がすべてそのファイルの直接の呼び出しで、引数が書き換えられないときだけ。UI は呼び出しごとに、その呼び出しが渡したその場の関数だけをたどる（全呼び出し元の和集合にはしない）。core は全呼び出し元がその場の関数を渡すときだけ診断を出さず、引数に渡した関数参照への辺は残す。
-- zod の検証（`safeParse`・`parse` など）は、schema の組み立てをたどれて、`refine`・`superRefine`・`transform` などに渡した callback をたどれるときだけ許し、callback への辺を張る（`zodConstruction.ts`）。`parseAsync`・`safeParseAsync`・`decode` はまだ確かめずに許している。
+- zod の検証（`safeParse`・`parse` など）は、schema の組み立てをたどれて、`refine`・`superRefine`・`transform` などに渡した callback をたどれるときだけ許し、callback への辺を張る（`zodConstruction.ts`）。`parseAsync`・`safeParseAsync`・`decode` はまだ確かめずに許している。画面の操作では、検証の中で自作の関数や、遷移などの外部の関数を呼ぶものは未解決に残す。
 - Supabase のクエリビルダーの鎖（`select`・`eq`・`update` など）は、受け手が `.from`・`.rpc` から始まると証明できるときだけ許す（`databaseBuilderOrigin.ts`）。`.from` の client は、引数で受けた client でも、全呼び出し元が実クライアントを渡すなら解決する。呼び出し元は、export した関数なら program 全体から集める。client の使い方は、メソッドの呼び出し、同じプロジェクトの関数へそのまま渡すこと、auth-js の `client.auth.<メソッド>()` の呼び出しに限る（`databaseParameters.ts`）。
 - react の `cache(fn)` で包んだ const の呼び出しは、包んだ関数への辺にする（`reactCache.ts`）。包んだ関数が単一の return の object literal で client を返し、全呼び出し元が const の分割代入で受けて読むだけなら、受けた client の `.from` も解決する。
 - 文字列の `href` は、`/settings#discord` のようにページの中の位置（#）が付いていても、そのページへの遷移として扱う。
 - 外のサイトへのリンク: 文字列の URL と、`https://ホスト/…` のようにホストまで決まった URL だけを返す関数の呼出は、外部への遷移として扱う。ホストや区切りの前が動的な URL、アプリ内の path と混ざる関数、取得したデータの URL をそのまま渡す href は未解決のまま残す
 - 外部の認証: auth-js の `signInWithOAuth`（受け手が `@supabase/ssr` の `createBrowserClient` だけを返す関数から作った client のとき）と、その結果の `data.url` を開く `window.open` は外部への遷移として扱う。標準 lib の `sessionStorage`・`localStorage` の読み書きと、`onAuthStateChange` の購読の `unsubscribe` も許す。プッシュ通知の登録は、標準 lib の `navigator.serviceWorker` からたどった `getRegistration`・`register`・`getSubscription`・`subscribe`・`unsubscribe`・`toJSON` と、関数を渡さない `Notification.requestPermission()` を許す。Service Worker からの知らせに返事をする、標準 lib の `MessageEvent` の `event.ports[0]?.postMessage(…)`（関数を渡さないもの）も許す。
 - Next.js から移した画面: `page.spa.tsx`・`layout.spa.tsx`・`loading.spa.tsx`・`error.spa.tsx` は、移す前の `page.tsx` などと同じ ID の入口にする。両方があれば失敗にする。外枠の `src/app/(main)/layout.tsx` だけは新旧が並ぶので、Next.js の側で数える。
-- Hono の API（`scripts/e2e/extractors/honoRoutes.ts`）: `.get('/…', 処理)` のような登録を、`.route()`・`.basePath()` で載せた場所まで含めた URL で読む。処理が `actions.ts` の関数を直接呼ぶなら、その関数を `action:` の入口にする（`'use server'` は要らない）。呼ばなければ `api:GET /api/scenarios/:id` の形の入口にする。`hono/client` の呼び出しは、URL とメソッドで登録に結ぶ。登録の無い URL は未解決、URL か処理を読み取れない登録は失敗にする。
+- Hono の API（`scripts/e2e/extractors/honoRoutes.ts`）: `.get('/…', 処理)` のような登録を、`.route()`・`.basePath()` で載せた場所まで含めた URL で読む。処理が `actions.ts` の関数を直接呼ぶなら、その関数を `action:` の入口にする（`'use server'` は要らない）。呼ばなければ `api:GET /api/scenarios/:id` の形の入口にする。`hono/client` の呼び出しは、URL とメソッドで登録に結ぶ。`fetch('/api/upload', { method: 'POST' })` のように URL と方法を文字で書いた呼び出しも、同じ入口に結ぶ。登録の無い URL は未解決、URL か処理を読み取れない登録は失敗にする。
+  - 登録の処理が `getCurrentViewer` を通らず、`allowGuest` も付いていなければ、`HONO_UNCHECKED_VIEWER` で失敗にする。Next.js の側の受け口（`src/app/api/[...path]/route.ts`）は入口に数えない。
+  - `save()`・`confirmSave()`・書きかけの入力の保存など、どの保存も通る共通の処理（`callbacks.ts` の `SHARED_SAVE_FILES`）は、操作をたどる上限（1024）に数えず、別の上限（4096）で数える。画面の処理の長さだけで、追えるかどうかが決まるようにするため。
+  - 引数で受け取ったルーターの `refresh()`・`JSON.parse`/`JSON.stringify`・`Object.keys`・その場に書いた関数を渡す `.catch()`・選んだ画像の見本の URL を作る/捨てる処理・2つの値を比べる `equals()`・ログの準備は、行き先の無い処理として通す（`trustedCalls.ts`）。自作の関数を渡した形は未解決に残す。
 
-まだ扱わない書き方（[#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95)）: props で受けた `onChange` などの core での追跡、import した配列やデータの `.map`、Context の値、href を作る関数、const の object のメソッド、`createStyleContext` の部品。実行時のデータで決まる遷移先や、書き換えられる値（`let` の関数、`ref.current`）は静的には解けないので、未解決のまま残す。
+まだ扱わない書き方（[#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95)）: props で受けた `onChange` などの core での追跡、import した配列やデータの `.map`、Context の値（使う部品が Provider の中に描かれるか、アプリに Provider が1つだけで既定の値が何もしないときを除く）、href を作る関数、const の object のメソッド、`createStyleContext` の部品。実行時のデータで決まる遷移先や、書き換えられる値（`let` の関数、`ref.current`）は静的には解けないので、未解決のまま残す。
 
 ## 抽出とテストの証拠は別
 

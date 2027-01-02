@@ -1,7 +1,3 @@
-'use server';
-
-import { revalidatePath } from 'next/cache';
-
 import { isDiscordDmEnabledAs, saveDiscordDmAnswer } from './adapter';
 import {
   DISCORD_DM_ANSWER_FAILURE_MESSAGES,
@@ -59,6 +55,5 @@ export const answerDiscordDm = async (
     if (!isSettled) return fail(saved.data);
   }
 
-  revalidatePath('/', 'layout');
   return ok(undefined);
 };

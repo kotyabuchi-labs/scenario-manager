@@ -26,6 +26,9 @@ import { FeedbackElementKinds } from '@/lib/feedbackElement';
 import { resizeImageKeepAspect } from '@/lib/image';
 import { err, ok } from '@/types/result';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock('@/context', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('./actions', () => ({
   checkRateLimitAction: vi.fn(),
@@ -299,9 +302,9 @@ describe('FeedbackModal', () => {
       await user.click(dialog.getByRole('button', { name: '送信する' }));
 
       await waitFor(() => expect(createFeedbackAction).toHaveBeenCalledOnce());
-      const formData = vi.mocked(createFeedbackAction).mock.calls[0]?.[0];
-      expect(formData?.get('title')).toBe('検索条件を保存したい');
-      expect(formData?.has('screenshot')).toBe(false);
+      const post = vi.mocked(createFeedbackAction).mock.calls[0]?.[0];
+      expect(post?.title).toBe('検索条件を保存したい');
+      expect(post?.screenshot).toBeUndefined();
     },
   );
 
@@ -334,7 +337,7 @@ describe('FeedbackModal', () => {
           open
           onOpenChange={vi.fn()}
           editTarget={{
-            feedbackId: 'test-feedback',
+            feedbackId: '01KDTB0000000000000000000A',
             category: FeedbackCategories.BUG.value,
             title: '表示が崩れる',
             description: '一覧の表示が崩れます。',
@@ -430,7 +433,7 @@ describe('FeedbackModal', () => {
     vi.mocked(updateFeedbackAction).mockResolvedValue(ok(undefined));
     const user = userEvent.setup();
     const editTarget = {
-      feedbackId: 'test-feedback',
+      feedbackId: '01KDTB0000000000000000000A',
       category: FeedbackCategories.BUG.value,
       title: '検索条件を変更すると表示が崩れる',
       description: '検索条件を選び直すと一覧の表示が崩れます。',
@@ -500,22 +503,19 @@ describe('FeedbackModal', () => {
     );
     expect(dialog.getByRole('link', { name: '投稿を見る' })).toHaveAttribute(
       'href',
-      `/feedback/${vi.mocked(createFeedbackAction).mock.lastCall?.[2]}`,
+      `/feedback/${vi.mocked(createFeedbackAction).mock.lastCall?.[1]}`,
     );
     expect(completion).not.toHaveTextContent('通知');
     expect(onSuccess).toHaveBeenCalledTimes(1);
-    const [formData] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
-    expect(formData).toBeInstanceOf(FormData);
-    expect(formData?.get('category')).toBe(FeedbackCategories.BUG.value);
-    expect(formData?.get('title')).toBe('一覧で表示が崩れる');
-    expect(formData?.get('description')).toBe(
-      '検索条件を変えると表示が崩れます。',
-    );
-    expect(formData?.get('pageUrl')).toBe(window.location.href);
-    expect(formData?.get('browserInfo')).toBe(
+    const [post] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
+    expect(post?.category).toBe(FeedbackCategories.BUG.value);
+    expect(post?.title).toBe('一覧で表示が崩れる');
+    expect(post?.description).toBe('検索条件を変えると表示が崩れます。');
+    expect(post?.pageUrl).toBe(window.location.href);
+    expect(post?.browserInfo).toBe(
       `${navigator.userAgent} | ${window.innerWidth}x${window.innerHeight}`,
     );
-    expect(formData?.has('screenshot')).toBe(false);
+    expect(post?.screenshot).toBeUndefined();
   });
 
   it('送信後の「投稿を見る」を押すと、ダイアログを閉じて投稿の詳細へ移る', async () => {
@@ -538,7 +538,7 @@ describe('FeedbackModal', () => {
     await user.click(await dialog.findByRole('link', { name: '投稿を見る' }));
 
     expect(follow).toHaveBeenCalledWith(
-      `/feedback/${vi.mocked(createFeedbackAction).mock.lastCall?.[2]}`,
+      `/feedback/${vi.mocked(createFeedbackAction).mock.lastCall?.[1]}`,
     );
     expect(onOpenChange).toHaveBeenLastCalledWith({ open: false });
   });
@@ -565,10 +565,9 @@ describe('FeedbackModal', () => {
     await user.click(dialog.getByRole('button', { name: '送信する' }));
 
     await waitFor(() => expect(createFeedbackAction).toHaveBeenCalledTimes(1));
-    const [formData] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
+    const [post] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
     expect(resizeImageKeepAspect).toHaveBeenCalledWith(screenshot);
-    expect(formData).toBeInstanceOf(FormData);
-    expect(formData?.get('screenshot')).toBe(resized);
+    expect(post?.screenshot).toBe(resized);
     expect(dialog.queryByRole('img')).not.toBeInTheDocument();
   });
 
@@ -631,7 +630,8 @@ describe('FeedbackModal', () => {
       await fillText(user, dialog);
       await user.click(dialog.getByRole('button', { name: '送信する' }));
       await waitFor(() => expect(createFeedbackAction).toHaveBeenCalledOnce());
-      const [, element] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
+      const element =
+        vi.mocked(createFeedbackAction).mock.lastCall?.[0].element;
       expect(element).toMatchObject({
         label: '参加を申し込む',
         kind: FeedbackElementKinds.BUTTON.value,
@@ -737,7 +737,8 @@ describe('FeedbackModal', () => {
         await waitFor(() =>
           expect(createFeedbackAction).toHaveBeenCalledOnce(),
         );
-        const [, element] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
+        const element =
+          vi.mocked(createFeedbackAction).mock.lastCall?.[0].element;
         expect(element).toMatchObject({
           label: '参加を申し込む',
           kind: FeedbackElementKinds.BUTTON.value,
@@ -770,7 +771,9 @@ describe('FeedbackModal', () => {
         await waitFor(() =>
           expect(createFeedbackAction).toHaveBeenCalledOnce(),
         );
-        expect(vi.mocked(createFeedbackAction).mock.lastCall?.[1]).toBeNull();
+        expect(
+          vi.mocked(createFeedbackAction).mock.lastCall?.[0].element,
+        ).toBeNull();
       },
     );
 
@@ -847,7 +850,8 @@ describe('FeedbackModal', () => {
         await waitFor(() =>
           expect(createFeedbackAction).toHaveBeenCalledTimes(2),
         );
-        const [, element] = vi.mocked(createFeedbackAction).mock.lastCall ?? [];
+        const element =
+          vi.mocked(createFeedbackAction).mock.lastCall?.[0].element;
         expect(element).toMatchObject({ label: '参加を申し込む' });
         expect(element?.image).toBe(image);
       },

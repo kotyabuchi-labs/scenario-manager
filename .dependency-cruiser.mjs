@@ -55,6 +55,22 @@ export default {
       from: { path: '^src/app/.*page\\.tsx$' },
       to: { path: DATA_ACCESS, ...runtimeOnly },
     },
+    {
+      name: 'server-not-to-next',
+      comment:
+        'src/server は Next.js を外したあとも動く API。next/* と @opennextjs/* を直接使わない。Cookie や Cloudflare の機能は src/lib を通す。',
+      severity: 'error',
+      from: { path: '^src/server/' },
+      to: { path: '(^|node_modules/)(next|@opennextjs/[^/]+)/' },
+    },
+    {
+      name: 'api-client-only-in-lib',
+      comment:
+        'API の呼び出し口は src/lib/api/client.ts の1つだけにする。別に作ると、テストと Storybook の差し替えから外れ、本物の通信をする。',
+      severity: 'error',
+      from: { path: '^src/', pathNot: '^src/lib/api/' },
+      to: { path: 'node_modules/hono/dist/client/', ...runtimeOnly },
+    },
   ],
   options: {
     doNotFollow: { path: ['node_modules', '^styled-system/'] },

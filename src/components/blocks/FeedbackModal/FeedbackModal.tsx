@@ -27,14 +27,10 @@ import {
   PaperPlaneTilt,
 } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { equals, isNil } from 'ramda';
 import { ulid } from 'ulid';
 
-import {
-  checkRateLimitAction,
-  createFeedbackAction,
-  updateFeedbackAction,
-} from './actions';
 import { DuplicatePostAlert } from './DuplicatePostAlert';
 import { ElementField } from './ElementField';
 import { ElementPicker } from './elementPicker/ElementPicker';
@@ -43,7 +39,6 @@ import {
   getFeedbackDraftNote,
   parseFeedbackDraft,
 } from './feedbackDraft';
-import { toFeedbackFormData } from './feedbackFormData';
 import {
   EDIT_FAILED_MESSAGE,
   EDIT_UNCONFIRMED_MESSAGE,
@@ -53,6 +48,7 @@ import {
 import { ScreenshotField } from './ScreenshotField';
 import { type FeedbackFormValues, feedbackFormSchema } from './schema';
 import * as styles from './styles';
+import { toFeedbackPostForm } from './toFeedbackPostForm';
 import { useElementAttachment } from './useElementAttachment';
 
 import { Badge } from '@/components/elements/badge';
@@ -64,6 +60,9 @@ import { Modal, ModalDismissButton } from '@/components/elements/modal';
 import { Textarea } from '@/components/elements/textarea';
 import { FeedbackCategories } from '@/db/enum';
 import { useFormDraft } from '@/hooks/useFormDraft';
+import { api } from '@/lib/api/client';
+import { readResult } from '@/lib/api/readResult';
+import { save } from '@/lib/api/save';
 import { confirmRepeatableSave, confirmSave } from '@/lib/confirmSave';
 import { isLoginExpired } from '@/lib/saveFailureMessage';
 import { sendNewRow } from '@/lib/sendNewRow';
@@ -132,6 +131,7 @@ export const FeedbackModal = ({
   trigger,
   editTarget,
 }: FeedbackModalProps) => {
+  const router = useRouter();
   const isEditMode = !isNil(editTarget);
   const formId = useId();
   const elementStatusId = useId();
@@ -174,7 +174,7 @@ export const FeedbackModal = ({
     let active = true;
     const check = async () => {
       try {
-        const result = await checkRateLimitAction();
+        const result = await readResult(api.feedback.limit.$get());
         if (active) setIsRateLimited(result.success && result.data.isLimited);
       } catch {
         // レート制限チェックが失敗しても、送信時の判定は有効。
@@ -264,10 +264,9 @@ export const FeedbackModal = ({
         : ulid();
     const { id, result } = await sendNewRow(firstId, (feedbackId) =>
       confirmRepeatableSave(() =>
-        createFeedbackAction(
-          toFeedbackFormData(data),
-          data.element ?? null,
-          feedbackId,
+        save(
+          api.feedback.$post({ form: toFeedbackPostForm(data, feedbackId) }),
+          { refetch: router },
         ),
       ),
     );
@@ -287,7 +286,13 @@ export const FeedbackModal = ({
             unconfirmedEdit,
             JSON.stringify([editTarget.feedbackId, data]),
             (isResend) =>
-              updateFeedbackAction(editTarget.feedbackId, data, isResend),
+              save(
+                api.feedback[':feedbackId'].$put({
+                  param: { feedbackId: editTarget.feedbackId },
+                  json: { input: data, isResend },
+                }),
+                { refetch: router },
+              ),
           )
         : await post(data);
 

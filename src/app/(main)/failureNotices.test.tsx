@@ -45,7 +45,7 @@ vi.mock('@/context', () => ({ useAuth: () => ({ isAuthenticated: true }) }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   usePathname: () => '/scenarios',
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 
 const onToggle = vi.fn();
@@ -224,7 +224,10 @@ const targetedOperations = [
       <ReadOne key="1" />,
       <ReadOne
         key="2"
-        notification={{ ...unread, notification_id: 'notification-2' }}
+        notification={{
+          ...unread,
+          notification_id: '0193c8a0-0000-7000-8000-000000000002',
+        }}
       />,
     ],
     name: '操作する',

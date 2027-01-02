@@ -18,7 +18,10 @@ import {
   nodeEndpoint,
   walkLogical,
 } from './callbackTruth';
-import { unwrapExpression } from './dependencyProvenance';
+import {
+  createDependencyProvenance,
+  unwrapExpression,
+} from './dependencyProvenance';
 import { createFactoryReturnMember } from './factoryReturnMember';
 import { createHonoRoutes, honoTargetIds } from './honoRoutes';
 import { createHrefFunctionReader, isExternalUrl } from './hrefFunctions';
@@ -31,6 +34,7 @@ import { inlineReactCallback } from './reactMemoCallbacks';
 import { DYNAMIC_ROUTE_SEGMENT, matchHrefRoutes } from './routes';
 import { createCallFrames, readSuppliedMember } from './surfaceProps';
 import { createTrustedCalls, timerKind } from './trustedCalls';
+import { createZodConstructionReader } from './zodConstruction';
 
 import type { FunctionNode } from '../sourceIndex';
 import type { SurfaceEndpoint, SurfaceFlowStep } from '../surfaceSchema';
@@ -48,6 +52,31 @@ import type {
 
 const MAX_DEPTH = 32;
 const MAX_VISITS = 1_024;
+/**
+ * どの保存も通る共通の処理（送る・確かめる・入力を残してログインを案内する）の置き場所。
+ * 短く、画面ごとに変わらないので、探索の上限に数えない。上限は、その画面の処理の長さだけで決まる。
+ */
+const SHARED_SAVE_FILES = [
+  'src/lib/api/',
+  'src/lib/confirmSave.ts',
+  'src/lib/sendNewRow.ts',
+  'src/lib/saveFailureMessage.ts',
+  'src/lib/formDraft.ts',
+  'src/components/blocks/AuthPrompt/',
+];
+/** 共通の処理だけで使ってよい長さ。枝分かれが増えて終わらなくなるのを防ぐ */
+const MAX_SHARED_VISITS = 4_096;
+const isSharedSave = (owner: SurfaceEndpoint) =>
+  owner.kind === 'node' &&
+  SHARED_SAVE_FILES.some((file) => owner.nodeId.startsWith(`function:${file}`));
+
+/** 何もしない既定の値か（null・undefined・中身の無い関数）。 */
+const isInert = (value: ts.Expression) =>
+  value.kind === ts.SyntaxKind.NullKeyword ||
+  (ts.isIdentifier(value) && value.text === 'undefined') ||
+  (ts.isArrowFunction(value) &&
+    ts.isBlock(value.body) &&
+    value.body.statements.length === 0);
 
 /** 実際のmountから供給された値を保ち、操作ごとの可能なcallback経路を観測する。 */
 export const resolveSurfaceCallbacks = ({
@@ -62,11 +91,83 @@ export const resolveSurfaceCallbacks = ({
   const adapters = createCallbackAdapters(context, index);
   const trusted = createTrustedCalls(context, index, { surface: true });
   const factoryReturns = createFactoryReturnMember(context, index, trusted);
+  const zod = createZodConstructionReader(
+    context,
+    index,
+    createDependencyProvenance(context, index),
+    trusted,
+    { allowExternal: false },
+  );
   // 候補がそれぞれちょうど1つのページに当たるときだけ、すべてを遷移先にする。
   const hrefPaths = createHrefFunctionReader(context, index, {
     allowUnion: true,
   });
   const contexts = createReactContextValues(context, index);
+  /**
+   * 描いた木の中に Provider が無いときに使う、アプリでただ1つの Provider。
+   * 画面の入口は外枠（layout）の外側から描くので、外枠に置いた Provider が木に現れない。
+   */
+  const onlyProvider = (
+    {
+      defaultValue,
+      providers,
+    }: NonNullable<ReturnType<typeof contexts.read>>['context'],
+    frame: Frame,
+  ) => {
+    const [provider, ...others] = providers;
+    // 既定の値が何かをするなら、Provider の外で使われたときの行き先を落としてしまう
+    if (isNil(provider) || others.length > 0 || !isInert(defaultValue))
+      return undefined;
+    const owner = ts.findAncestor(
+      provider.opening,
+      (node) => !isNil(index.getFunction(node)),
+    );
+    const ownerId = isNil(owner) ? undefined : index.getFunction(owner)?.id;
+    return isNil(ownerId)
+      ? undefined
+      : {
+          value: provider.value,
+          frame: { ownerId, mountSiteIds: frame.mountSiteIds },
+        };
+  };
+  const apis = new Map<string, string>(
+    nodes.flatMap(({ kind, method, url, id }) =>
+      kind === 'api' ? [[`${method} ${url}`, id] as const] : [],
+    ),
+  );
+  /** 文字列の URL を書いた fetch が呼ぶ、アプリの API の入口。 */
+  const fetchedApi = (call: ts.CallExpression) => {
+    const [input, init] = call.arguments;
+    const callee = call.expression;
+    const declaration = ts.isIdentifier(callee)
+      ? index.valueSymbol(callee)?.valueDeclaration
+      : undefined;
+    if (
+      isNil(declaration) ||
+      !ts.isFunctionDeclaration(declaration) ||
+      declaration.name?.text !== 'fetch' ||
+      !context.program.isSourceFileDefaultLibrary(
+        declaration.getSourceFile(),
+      ) ||
+      isNil(input) ||
+      !ts.isStringLiteralLike(input)
+    )
+      return undefined;
+    if (isNil(init)) return apis.get(`GET ${input.text}`);
+    if (
+      !ts.isObjectLiteralExpression(init) ||
+      init.properties.some(({ name }) => isNil(trusted.staticName(name)))
+    )
+      return undefined;
+    const method = init.properties.find(
+      ({ name }) => trusted.staticName(name) === 'method',
+    );
+    if (isNil(method)) return apis.get(`GET ${input.text}`);
+    return ts.isPropertyAssignment(method) &&
+      ts.isStringLiteralLike(method.initializer)
+      ? apis.get(`${method.initializer.text} ${input.text}`)
+      : undefined;
+  };
   const localParameterCallers = createLocalParameterCallers(context);
   const hono = createHonoRoutes(context, index);
   const callFrames = createCallFrames(context, index);
@@ -175,6 +276,7 @@ export const resolveSurfaceCallbacks = ({
       omitted: false,
       external: false,
       visits: 0,
+      sharedVisits: 0,
     };
     const from: SurfaceEndpoint = { kind: 'site', siteId: site.id };
     const anonymous: SurfaceEndpoint = { kind: 'handler', siteId: site.id };
@@ -284,9 +386,9 @@ export const resolveSurfaceCallbacks = ({
         }
         const reading = contexts.read(expression);
         if (!isNil(reading)) {
-          const provider = frame.contextValues?.get(
-            reading.context.declaration,
-          );
+          const provider =
+            frame.contextValues?.get(reading.context.declaration) ??
+            onlyProvider(reading.context, frame);
           const value = isNil(provider)
             ? reading.context.providers.length === 0
               ? reading.context.defaultValue
@@ -772,6 +874,14 @@ export const resolveSurfaceCallbacks = ({
           }
         return;
       }
+      const apiId = fetchedApi(call);
+      if (!isNil(apiId)) {
+        trace.targets.add(apiId);
+        flow(trace, 'invoke-handler', owner, nodeEndpoint(apiId), call);
+        return;
+      }
+      // 自作の関数を通らない検証だけを通す。自作の関数を通る検証は、下で未解決にする。
+      if (zod.read(call)?.length === 0) return;
       if (trusted === 'pure' || trusted === 'query-cache') {
         // 配列の some・sort や setQueriesData の updater などに渡したその場の関数は、
         // その場で呼ばれるので中身もたどる。
@@ -842,8 +952,11 @@ export const resolveSurfaceCallbacks = ({
       frame: Frame,
       owner: SurfaceEndpoint,
     ): boolean {
-      if (++trace.visits > MAX_VISITS) {
-        if (trace.visits === MAX_VISITS + 1)
+      const isShared = isSharedSave(owner);
+      const visits = isShared ? ++trace.sharedVisits : ++trace.visits;
+      const limit = isShared ? MAX_SHARED_VISITS : MAX_VISITS;
+      if (visits > limit) {
+        if (visits === limit + 1)
           issue(trace, node, 'SURFACE_CALLBACK_TRUNCATED');
         return true;
       }

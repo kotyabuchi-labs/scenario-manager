@@ -1,0 +1,56 @@
+# API（Hono）
+
+画面から呼ぶ保存と読み取りは、Hono の API で作る。今ある Server Action は、画面を移すときに置き換える（`docs/plans/vite-hono-migration.md`）。新しい Server Action は足さない。
+
+| ファイル | 置くもの |
+|---------|---------|
+| `src/server/routes/<機能>.ts` | 登録（URL・送られてくる内容の検査・呼ぶ処理）。処理の中身は書かない |
+| `src/server/api.ts` | 登録の一覧。機能を足したら `.route()` を1行足す |
+| 機能の `actions.ts` / `viewModel.ts` | 処理の中身。保存は `actions.ts`、読み取りは `viewModel.ts`（`'use server'` は付けない） |
+| `src/lib/api/` | 画面の側の共通の形（`api`・`save`・`readResult`） |
+
+## 保存
+
+```typescript
+// src/server/routes/notifications.ts
+.put(
+  '/:notificationId/read',
+  input('param', z.object({ notificationId: notificationIdSchema })),
+  async (c) =>
+    sendResult(
+      c,
+      await markNotificationReadAction(c.req.valid('param').notificationId),
+    ),
+)
+
+// 画面
+save(
+  api.notifications[':notificationId'].read.$put({ param: { notificationId } }),
+  { refetch: 'none' },
+)
+```
+
+- `refetch` には、保存できたあとに取り直す相手を必ず書く。表示を呼ぶ側で書き換えるときや、画面を移るときは `'none'` にする。
+- 応答が届かないときの送り直しは、これまでどおり `confirmSave`・`confirmRepeatableSave` に渡す。`save` は、結果の形でない応答（回数の制限・サーバーの障害）を例外にするので、届かなかったときと同じに扱われる。
+
+## 読み取り
+
+`readResult(api.….$get(…))` で受け取る。1つの画面を開くときの読み取りは、できるだけ1本にまとめる。
+
+## 書き忘れたときに止めるもの
+
+| 書き忘れ | 止めるもの |
+|---------|-----------|
+| 応答の失敗の確認（`save`・`readResult` を通さない呼び出し、画面からの `fetch`） | Biome（`no-bare-api-call`） |
+| 保存のあとの取り直し | 型（`refetch` は省けない） |
+| 送られてきた内容の検査 | Biome（`no-raw-request-input`） |
+| 登録済みの利用者かの確認 | 台帳の検査（`HONO_UNCHECKED_VIEWER`）。誰が呼んでもよい登録だけ `allowGuest` を付ける |
+| 失敗を `Error` のまま返す（応答にすると文言が消える） | 型（`sendResult`） |
+| `next/*` への依存、別の呼び出し口 | `pnpm check:deps` |
+
+処理の中で投げられた例外の記録と 500 の応答・送れる大きさの上限・別のサイトからの保存を断る確認は、`src/server/app.ts` が全部の登録にかける。登録ごとに書かない。
+
+## テストと Storybook
+
+- `src/lib/api/client.ts` は、単体・部品のテストと Storybook で自動的に、本物の登録をその場で呼ぶものに替わる。URL と内容の検査は本物のまま通るので、ID などの見本も本物の形にする。
+- 差し替えるのは、これまでどおり `actions.ts` の関数（`vi.mock`・`sb.mock`）。通信や `api` のモックは書かない。

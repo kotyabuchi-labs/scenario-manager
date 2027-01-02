@@ -2,7 +2,6 @@ import {
   AuthRetryableFetchError,
   AuthSessionMissingError,
 } from '@supabase/supabase-js';
-import { isNil } from 'ramda';
 import { ulid } from 'ulid';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,7 +10,11 @@ import {
   createFeedbackAction,
   updateFeedbackAction,
 } from '../actions';
-import { feedbackContextSchema, feedbackFormSchema } from '../schema';
+import {
+  type FeedbackPost,
+  feedbackContextSchema,
+  feedbackFormSchema,
+} from '../schema';
 
 import {
   checkFeedbackRateLimit,
@@ -32,7 +35,6 @@ const { getUser, maybeSingle } = vi.hoisted(() => ({
   maybeSingle: vi.fn(),
 }));
 
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/app/(main)/feedback/adapter', () => ({
   checkFeedbackRateLimit: vi.fn(),
   createFeedback: vi.fn(),
@@ -256,16 +258,14 @@ describe('createFeedbackAction', () => {
     image: null,
   };
 
-  const createFormData = (attachment?: File | string) => {
-    const formData = new FormData();
-    formData.set('category', FeedbackCategories.BUG.value);
-    formData.set('title', '表示の不具合');
-    formData.set('description', '画面を開くと一覧が表示されません。');
-    if (!isNil(attachment)) {
-      formData.set('screenshot', attachment);
-    }
-    return formData;
-  };
+  const createPost = (override: Partial<FeedbackPost> = {}): FeedbackPost => ({
+    category: FeedbackCategories.BUG.value,
+    title: '表示の不具合',
+    description: '画面を開くと一覧が表示されません。',
+    pageUrl: 'https://example.com/scenarios',
+    browserInfo: 'テストブラウザー',
+    ...override,
+  });
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -284,12 +284,8 @@ describe('createFeedbackAction', () => {
   });
 
   it('有効な入力でフィードバックが作成される', async () => {
-    const formData = createFormData();
-    formData.set('pageUrl', 'https://example.com/scenarios');
-    formData.set('browserInfo', 'テストブラウザー');
-
     const feedbackId = ulid();
-    const result = await createFeedbackAction(formData, null, feedbackId);
+    const result = await createFeedbackAction(createPost(), feedbackId);
 
     expect(result).toEqual(ok(undefined));
     expect(createFeedback).toHaveBeenCalledWith({
@@ -307,10 +303,9 @@ describe('createFeedbackAction', () => {
       data: { user: null },
       error: new AuthSessionMissingError(),
     });
-    const formData = createFormData(screenshot);
-    formData.delete('title');
-
-    await expect(createFeedbackAction(formData, null, ulid())).resolves.toEqual(
+    await expect(
+      createFeedbackAction(createPost({ screenshot, title: '' }), ulid()),
+    ).resolves.toEqual(
       err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
     );
     expect(createFeedback).not.toHaveBeenCalled();
@@ -321,7 +316,7 @@ describe('createFeedbackAction', () => {
     maybeSingle.mockResolvedValueOnce({ data: null });
 
     await expect(
-      createFeedbackAction(createFormData(screenshot), null, ulid()),
+      createFeedbackAction(createPost({ screenshot }), ulid()),
     ).resolves.toEqual(
       err({
         reason: 'unregistered',
@@ -336,8 +331,7 @@ describe('createFeedbackAction', () => {
 
   it('画像を保存してから、そのキーをフィードバックに記録する', async () => {
     const result = await createFeedbackAction(
-      createFormData(screenshot),
-      null,
+      createPost({ screenshot }),
       ulid(),
     );
 
@@ -356,7 +350,7 @@ describe('createFeedbackAction', () => {
     );
 
     await expect(
-      createFeedbackAction(createFormData(screenshot), null, ulid()),
+      createFeedbackAction(createPost({ screenshot }), ulid()),
     ).resolves.toEqual(
       err({ message: 'スクリーンショットを保存できませんでした' }),
     );
@@ -373,7 +367,7 @@ describe('createFeedbackAction', () => {
       vi.mocked(createFeedback).mockResolvedValueOnce(err(cause));
 
       await expect(
-        createFeedbackAction(createFormData(screenshot), null, ulid()),
+        createFeedbackAction(createPost({ screenshot }), ulid()),
       ).resolves.toEqual(err({ message: POST_FAILED }));
       expect(logError).toHaveBeenCalledExactlyOnceWith(
         expect.anything(),
@@ -396,7 +390,7 @@ describe('createFeedbackAction', () => {
       .mockResolvedValueOnce(ok(SAVED));
 
     await expect(
-      createFeedbackAction(createFormData(screenshot), null, ulid()),
+      createFeedbackAction(createPost({ screenshot }), ulid()),
     ).resolves.toMatchObject({ success: true });
     expect(deleteFeedbackImages).not.toHaveBeenCalled();
   });
@@ -413,8 +407,10 @@ describe('createFeedbackAction', () => {
 
     expect(
       await createFeedbackAction(
-        createFormData(screenshot),
-        { ...element, image: elementImage },
+        createPost({
+          screenshot,
+          element: { ...element, image: elementImage },
+        }),
         ulid(),
       ),
     ).toEqual(ok(undefined));
@@ -427,7 +423,7 @@ describe('createFeedbackAction', () => {
     vi.mocked(getSavedFeedback).mockResolvedValueOnce(ok(SAVED));
 
     expect(
-      await createFeedbackAction(createFormData(screenshot), null, ulid()),
+      await createFeedbackAction(createPost({ screenshot }), ulid()),
     ).toEqual(ok(undefined));
     expect(checkFeedbackRateLimit).not.toHaveBeenCalled();
     expect(putScreenshot).not.toHaveBeenCalled();
@@ -441,8 +437,7 @@ describe('createFeedbackAction', () => {
 
     expect(
       await createFeedbackAction(
-        createFormData(),
-        { ...element, image: elementImage },
+        createPost({ element: { ...element, image: elementImage } }),
         ulid(),
       ),
     ).toEqual(err({ message: POST_FAILED, isIdTaken: true }));
@@ -456,7 +451,7 @@ describe('createFeedbackAction', () => {
     );
 
     expect(
-      await createFeedbackAction(createFormData(screenshot), null, ulid()),
+      await createFeedbackAction(createPost({ screenshot }), ulid()),
     ).toEqual(err({ message: POST_FAILED }));
     expect(putScreenshot).not.toHaveBeenCalled();
   });
@@ -470,7 +465,7 @@ describe('createFeedbackAction', () => {
       .mockResolvedValueOnce(err(new Error('fetch failed')));
 
     await expect(
-      createFeedbackAction(createFormData(screenshot), null, ulid()),
+      createFeedbackAction(createPost({ screenshot }), ulid()),
     ).resolves.toEqual(err({ message: POST_FAILED }));
     expect(deleteFeedbackImages).not.toHaveBeenCalled();
   });
@@ -478,11 +473,12 @@ describe('createFeedbackAction', () => {
   it('要素と、その画像を保存する', async () => {
     const feedbackId = ulid();
     const result = await createFeedbackAction(
-      createFormData(),
-      {
-        ...element,
-        image: elementImage,
-      },
+      createPost({
+        element: {
+          ...element,
+          image: elementImage,
+        },
+      }),
       feedbackId,
     );
 
@@ -506,11 +502,12 @@ describe('createFeedbackAction', () => {
 
   it('画像の無い要素も保存する', async () => {
     const result = await createFeedbackAction(
-      createFormData(),
-      {
-        ...element,
-        label: null,
-      },
+      createPost({
+        element: {
+          ...element,
+          label: null,
+        },
+      }),
       ulid(),
     );
 
@@ -529,11 +526,13 @@ describe('createFeedbackAction', () => {
     );
     await expect(
       createFeedbackAction(
-        createFormData(screenshot),
-        {
-          ...element,
-          image: elementImage,
-        },
+        createPost({
+          screenshot,
+          element: {
+            ...element,
+            image: elementImage,
+          },
+        }),
         ulid(),
       ),
     ).resolves.toEqual(
@@ -552,11 +551,13 @@ describe('createFeedbackAction', () => {
   ])('要素の情報が正しくない（%s）なら、投稿ごと受け付けない', async (_, override) => {
     await expect(
       createFeedbackAction(
-        createFormData(screenshot),
-        {
-          ...element,
-          ...override,
-        },
+        createPost({
+          screenshot,
+          element: {
+            ...element,
+            ...override,
+          },
+        }),
         ulid(),
       ),
     ).resolves.toEqual(err({ message: '選んだ要素の情報を送れません' }));
@@ -570,7 +571,7 @@ describe('createFeedbackAction', () => {
     );
 
     await expect(
-      createFeedbackAction(createFormData(screenshot), null, ulid()),
+      createFeedbackAction(createPost({ screenshot }), ulid()),
     ).resolves.toEqual(
       err({
         message:
@@ -587,11 +588,9 @@ describe('createFeedbackAction', () => {
       label: '空のファイル',
       attachment: new File([], 'empty.png', { type: 'image/png' }),
     },
-    { label: '文字列', attachment: screenshotKey },
   ])('添付が$labelの場合はR2を操作しない', async ({ attachment }) => {
     const result = await createFeedbackAction(
-      createFormData(attachment),
-      null,
+      createPost({ screenshot: attachment }),
       ulid(),
     );
 
@@ -693,12 +692,15 @@ describe('障害で利用者を確認できないとき', () => {
     ['利用者の取得の失敗', () => maybeSingle.mockResolvedValue(lookupError)],
   ])('%sでは、ログインを求めず、失敗の文言を返して何も保存しない', async (_, breakDown) => {
     breakDown();
-    const formData = new FormData();
-    formData.set('category', FeedbackCategories.BUG.value);
-    formData.set('title', '題名');
-    formData.set('description', '本文');
+    const post = {
+      category: FeedbackCategories.BUG.value,
+      title: '題名',
+      description: '本文',
+      pageUrl: 'https://example.com/',
+      browserInfo: 'テストブラウザー',
+    };
 
-    expect(await createFeedbackAction(formData, null, ulid())).toEqual(
+    expect(await createFeedbackAction(post, ulid())).toEqual(
       err({ reason: 'unavailable', message: POST_FAILED }),
     );
     expect(
@@ -718,7 +720,10 @@ describe('障害で利用者を確認できないとき', () => {
       }),
     );
     expect(await checkRateLimitAction()).toEqual(
-      err(new Error('利用者を確認できませんでした')),
+      err({
+        reason: 'unavailable',
+        message: '利用者を確認できませんでした',
+      }),
     );
     expect(createFeedback).not.toHaveBeenCalled();
     expect(updateFeedback).not.toHaveBeenCalled();

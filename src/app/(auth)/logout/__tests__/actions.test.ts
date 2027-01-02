@@ -8,11 +8,10 @@ import { err, ok } from '@/types/result';
 
 const PUSH_COOKIE = 'push-subscription';
 
-const { signOut, deleteCookie, redirect, cookieJar } = vi.hoisted(() => ({
+const { signOut, deleteCookie, cookieJar } = vi.hoisted(() => ({
   cookieJar: new Map<string, string>(),
   signOut: vi.fn(),
   deleteCookie: vi.fn(),
-  redirect: vi.fn(),
 }));
 
 vi.mock('next/headers', () => ({
@@ -22,7 +21,6 @@ vi.mock('next/headers', () => ({
     set: (name: string, value: string) => cookieJar.set(name, value),
   }),
 }));
-vi.mock('next/navigation', () => ({ redirect }));
 vi.mock('@/app/(main)/settings/pushAdapter', () => ({
   deletePushSubscription: vi.fn(),
 }));
@@ -38,32 +36,26 @@ describe('logout', () => {
     vi.mocked(getCurrentUserId).mockResolvedValue(ok('user'));
     vi.mocked(deletePushSubscription).mockResolvedValue(ok(undefined));
     signOut.mockResolvedValue({ error: null });
-    // 実物の redirect は例外を投げるので、そのあとの処理は動かない
-    redirect.mockImplementation(() => {
-      throw new Error('NEXT_REDIRECT');
-    });
   });
 
   it('共用の端末に本人の ID を残さないよう、Discord でログインした目印も消す', async () => {
-    await expect(logout()).rejects.toThrow('NEXT_REDIRECT');
+    await expect(logout()).resolves.toEqual(ok(undefined));
 
     expect(signOut).toHaveBeenCalledOnce();
     expect(deleteCookie).toHaveBeenCalledExactlyOnceWith('discord-login');
-    expect(redirect).toHaveBeenCalledExactlyOnceWith('/');
   });
 
-  it('画面の描画中で Cookie を書き換えられないとき（/logout を直接開いたとき）も、ログアウトして移る', async () => {
+  it('画面の描画中で Cookie を書き換えられないとき（/logout を直接開いたとき）も、ログアウトする', async () => {
     deleteCookie.mockImplementation(() => {
       throw new Error('Cookies can only be modified in a Server Action');
     });
 
-    await expect(logout()).rejects.toThrow('NEXT_REDIRECT');
+    await expect(logout()).resolves.toEqual(ok(undefined));
 
     expect(signOut).toHaveBeenCalledOnce();
-    expect(redirect).toHaveBeenCalledExactlyOnceWith('/');
   });
 
-  it('ログアウトに失敗したら、目印を残したまま失敗を返し、移らない', async () => {
+  it('ログアウトに失敗したら、目印を残したまま失敗を返す', async () => {
     signOut.mockResolvedValue({ error: new Error('接続できません') });
 
     await expect(logout()).resolves.toEqual({
@@ -72,14 +64,13 @@ describe('logout', () => {
     });
 
     expect(deleteCookie).not.toHaveBeenCalled();
-    expect(redirect).not.toHaveBeenCalled();
   });
 
   it(
     'ほかの端末はログインしたままにする',
     { meta: { criteria: ['settings.account.logout-this-browser'] } },
     async () => {
-      await expect(logout()).rejects.toThrow('NEXT_REDIRECT');
+      await expect(logout()).resolves.toEqual(ok(undefined));
 
       expect(signOut).toHaveBeenCalledExactlyOnceWith({ scope: 'local' });
       expect(deletePushSubscription).not.toHaveBeenCalled();
@@ -92,7 +83,7 @@ describe('logout', () => {
     async () => {
       cookieJar.set(PUSH_COOKIE, 'subscription');
 
-      await expect(logout()).rejects.toThrow('NEXT_REDIRECT');
+      await expect(logout()).resolves.toEqual(ok(undefined));
 
       expect(deletePushSubscription).toHaveBeenCalledExactlyOnceWith(
         'subscription',
@@ -128,7 +119,7 @@ describe('logout', () => {
       err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
     );
 
-    await expect(logout()).rejects.toThrow('NEXT_REDIRECT');
+    await expect(logout()).resolves.toEqual(ok(undefined));
 
     expect(deletePushSubscription).not.toHaveBeenCalled();
     expect(signOut).toHaveBeenCalledOnce();

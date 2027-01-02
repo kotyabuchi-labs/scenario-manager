@@ -56,6 +56,7 @@ const embedFontFile = async (rule: CSSFontFaceRule): Promise<string> => {
   const url = URL_PATTERN.exec(rule.style.getPropertyValue('src'))?.[1];
   if (isNil(url)) return '';
   try {
+    // biome-ignore lint/plugin: アプリの API ではなく、画面が読み込んでいるフォントの CSS を読む
     const response = await fetch(
       new URL(url, rule.parentStyleSheet?.href ?? document.baseURI),
       { signal: AbortSignal.timeout(FONT_TIMEOUT) },

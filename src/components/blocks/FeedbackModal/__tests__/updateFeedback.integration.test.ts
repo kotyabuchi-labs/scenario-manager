@@ -1,5 +1,4 @@
-import { revalidatePath } from 'next/cache';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 import { updateFeedbackAction } from '../actions';
 
@@ -96,10 +95,6 @@ describe.sequential('フィードバックの編集Actionの利用者JWT境界',
             },
           ]);
           expect(after.history.map(({ status }) => status)).toEqual(['NEW']);
-          expect(vi.mocked(revalidatePath).mock.calls).toEqual([
-            ['/feedback'],
-            [`/feedback/${feedbackId}`],
-          ]);
           completeIntegrationCheck(evidence, TARGET, 'persist');
           completeIntegrationCheck(evidence, TARGET, 'authorization');
         },
@@ -131,7 +126,6 @@ describe.sequential('フィードバックの編集Actionの利用者JWT境界',
             });
 
             expect(await readFeedbackRows(feedbackId)).toEqual(before);
-            expect(revalidatePath).not.toHaveBeenCalled();
             completeIntegrationCheck(evidence, TARGET, 'authorization');
           },
           { feedback: { status } },
@@ -173,7 +167,6 @@ describe.sequential('フィードバックの編集Actionの利用者JWT境界',
           }
 
           expect(await readFeedbackRows(feedbackId)).toEqual(before);
-          expect(revalidatePath).not.toHaveBeenCalled();
           completeIntegrationCheck(evidence, TARGET, 'validation');
         },
         { feedback: { status: 'NEW' } },

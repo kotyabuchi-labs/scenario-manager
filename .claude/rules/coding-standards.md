@@ -209,7 +209,7 @@ src/app/(main)/scenarios/
 | `interface.ts` | 型定義（Supabase生成型から導出） |
 | `adapter.ts` | DB操作（Supabase Client） |
 | `_components/` | ページ固有のUIコンポーネント |
-| `actions.ts` | Server Actions（必要な場合） |
+| `actions.ts` | 保存の処理（必要な場合。画面からは API を通して呼ぶ。`api-rules.md`） |
 
 ---
 

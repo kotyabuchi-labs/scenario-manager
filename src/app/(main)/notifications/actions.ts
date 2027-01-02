@@ -1,5 +1,3 @@
-'use server';
-
 import { markAllNotificationsRead, markNotificationRead } from './adapter';
 import { READ_ERROR_MESSAGE } from './messages';
 import { notificationCategorySchema, notificationIdSchema } from './schema';

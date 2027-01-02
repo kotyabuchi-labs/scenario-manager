@@ -2,7 +2,6 @@ import {
   AuthRetryableFetchError,
   AuthSessionMissingError,
 } from '@supabase/supabase-js';
-import { revalidatePath } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { answerDiscordDm } from '../actions';
@@ -14,7 +13,6 @@ const { getUser, logError, logWarn, lookup, save } = vi.hoisted(() => ({
   lookup: vi.fn(),
   save: vi.fn(),
 }));
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/logger', () => ({
   getAppLogger: () => ({ error: logError, warn: logWarn }),
 }));
@@ -35,10 +33,9 @@ vi.mock('@/lib/supabase/server', () => {
 const ANSWER = { viewerId: 'user-1', enabled: true };
 const DB_ERROR = { message: 'internal-host.example: timeout', code: '57014' };
 
-/** 失敗のたびに、保存も画面の取り直しもしていないことを確かめる。 */
+/** 失敗のたびに、保存していないことを確かめる。 */
 const expectNotSaved = () => {
   expect(save).not.toHaveBeenCalled();
-  expect(revalidatePath).not.toHaveBeenCalled();
 };
 
 describe('answerDiscordDm', () => {
@@ -52,7 +49,7 @@ describe('answerDiscordDm', () => {
     save.mockResolvedValue({ data: true, error: null });
   });
 
-  it('保存できたら、共通レイアウトから下を取り直す', async () => {
+  it('選んだ回答を保存する', async () => {
     for (const enabled of [true, false]) {
       expect(await answerDiscordDm({ ...ANSWER, enabled }, false)).toEqual({
         success: true,
@@ -62,7 +59,6 @@ describe('answerDiscordDm', () => {
         p_enabled: enabled,
       });
     }
-    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout');
   });
 
   it(
@@ -79,7 +75,6 @@ describe('answerDiscordDm', () => {
             '別の画面ですでに回答済みのため、保存しませんでした。いまの設定は、アプリ設定の「Discord連携」で確認・変更できます',
         },
       });
-      expect(revalidatePath).not.toHaveBeenCalled();
     },
   );
 
@@ -144,7 +139,6 @@ describe('answerDiscordDm', () => {
       });
     }
     expect(logWarn).toHaveBeenCalledTimes(2);
-    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it(
@@ -199,7 +193,6 @@ describe('answerDiscordDm', () => {
       expect(await answerDiscordDm(ANSWER, false)).toEqual(failure);
       save.mockRejectedValue(new TypeError('fetch failed'));
       expect(await answerDiscordDm(ANSWER, false)).toEqual(failure);
-      expect(revalidatePath).not.toHaveBeenCalled();
     },
   );
 

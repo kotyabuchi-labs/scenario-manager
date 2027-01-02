@@ -346,7 +346,7 @@ export const PickElementMobile: Story = {
 
 const editArgs = {
   editTarget: {
-    feedbackId: 'sample-feedback',
+    feedbackId: '01KDTB0000000000000000000A',
     category: FeedbackCategories.BUG.value,
     title: '検索条件を変更すると表示が崩れる',
     description: 'シナリオ一覧で検索条件を変更した直後に表示が崩れます。',
