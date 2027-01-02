@@ -1,3 +1,5 @@
+import { isNil } from 'ramda';
+
 import { createHash } from 'node:crypto';
 
 import type {
@@ -25,6 +27,11 @@ export const projectSurfaceGraph = (inventory: Inventory) => {
   const sites = new Map(
     inventory.surfaceAnalysis.sites.map((site) => [site.id, site]),
   );
+  const modules = new Map(
+    inventory.nodes.flatMap(({ id, kind, source }) =>
+      kind === 'module' ? [[source.file, id] as const] : [],
+    ),
+  );
   const nodes: InventoryNode[] = [];
   const edges: InventoryEdge[] = [];
   for (const binding of inventory.surfaceAnalysis.bindings) {
@@ -47,8 +54,8 @@ export const projectSurfaceGraph = (inventory: Inventory) => {
       const mount = sites.get(mountId);
       if (!mount) throw new Error('surfaceのmountがありません');
       // entryからmount内の変更にも到達できるよう、既存moduleへ接続する。
-      const moduleId = `module:${mount.source.file}`;
-      if (inventory.nodes.some(({ id }) => id === moduleId))
+      const moduleId = modules.get(mount.source.file);
+      if (!isNil(moduleId))
         edges.push({
           from: binding.id,
           to: moduleId,

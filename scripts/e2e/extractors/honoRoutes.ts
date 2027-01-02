@@ -20,6 +20,8 @@ type HonoRoute = {
   call: ts.CallExpression;
   /** 登録した処理。名前のある関数か、その場に書いた関数 */
   handler: FunctionRecord | ScopedCallback;
+  /** 処理の前に通る関数（ログインの確認など）。変えたときに、この登録のテストも選ぶために持つ */
+  middlewares: HonoRoute['handler'][];
   /** 処理が直接呼ぶ actions.ts の関数。無ければ登録そのものを API の入口にする */
   actions: FunctionRecord[];
 };
@@ -33,8 +35,18 @@ const REGISTRATIONS = new Map<string, Method>([
   ['patch', 'PATCH'],
   ['delete', 'DELETE'],
 ]);
-/** 1つの登録が複数のメソッドにまたがり、API の入口を1つに決められないもの */
-const UNSUPPORTED_REGISTRATIONS = new Set(['all', 'on', 'options', 'query']);
+/** URL を登録しないメソッド。ここに無いもの（all・on・mount など）は、API の入口を1つに決められない */
+const NON_REGISTRATIONS = new Set([
+  'basePath',
+  'fetch',
+  'notFound',
+  'onError',
+  'request',
+  'route',
+  'use',
+]);
+/** 保存の処理を置くファイル（actions.ts・pushActions.ts など） */
+const ACTIONS_FILE = /\/(?:actions|\w+Actions)\.ts$/u;
 const MAX_ALIAS_DEPTH = 20;
 
 export const isHonoDeclaration = (node: ts.Node) =>
@@ -61,7 +73,7 @@ const readHonoRoutes = (context: SourceContext, index: SourceIndex) => {
   const { checker } = context;
   const routes: HonoRoute[] = [];
   const diagnostics: InventoryDiagnostic[] = [];
-  const registrations = new Map<ts.CallExpression, HonoRoute | undefined>();
+  const appCalls = new Set<ts.CallExpression>();
   const mounts = new Map<ts.NewExpression, App[]>();
   const diagnose = (node: ts.Node, code: string, message: string) => {
     diagnostics.push({
@@ -136,15 +148,15 @@ const readHonoRoutes = (context: SourceContext, index: SourceIndex) => {
     if (ts.isCallExpression(node)) {
       const member = appMember(node);
       if (!isNil(member)) {
-        registrations.set(node, undefined);
+        appCalls.add(node);
         const isRoute = REGISTRATIONS.has(member.name);
-        if (UNSUPPORTED_REGISTRATIONS.has(member.name))
+        if (!isRoute && !NON_REGISTRATIONS.has(member.name))
           diagnose(
             node,
             'HONO_UNSUPPORTED_REGISTRATION',
             `Hono の .${member.name}() は、API の入口を1つに決められません。.get()・.put() などで1つずつ登録してください。`,
           );
-        else if (isRoute || member.name === 'route') {
+        else if (isRoute || ['route', 'use'].includes(member.name)) {
           const app = readApp(member.receiver);
           if (isNil(app))
             diagnose(
@@ -206,27 +218,49 @@ const readHonoRoutes = (context: SourceContext, index: SourceIndex) => {
         'どこにも載せていない Hono のアプリが複数あります。一番外側のアプリに .route() で載せてください。',
       );
 
-  const readHandler = (
-    call: ts.CallExpression,
+  const toHandler = (
+    input: ts.Expression | undefined,
     label: string,
   ): HonoRoute['handler'] | undefined => {
-    const argument = call.arguments.at(-1);
-    if (isNil(argument) || call.arguments.length < 2) return undefined;
-    const value = unwrapExpression(argument);
+    if (isNil(input)) return undefined;
+    const value = unwrapExpression(input);
     if (!ts.isArrowFunction(value) && !ts.isFunctionExpression(value))
       return index.resolveFunction(value);
     const registered = index.getFunction(value);
     if (!isNil(registered)) return registered;
-    const ownerId = index.moduleId(call);
+    const ownerId = index.moduleId(value);
     if (isNil(ownerId)) return undefined;
     const name = `callback:hono:${label}`;
     return {
-      id: `function:${index.filePath(call)}#${encodeURIComponent(name)}`,
+      id: `function:${index.idPath(value)}#${encodeURIComponent(name)}`,
       name,
       ownerId,
       body: value satisfies InlineHandler,
     };
   };
+
+  const middlewares = new Map<ts.NewExpression, HonoRoute['handler'][]>();
+  for (const [order, { call, name, app }] of calls.entries()) {
+    if (name !== 'use') continue;
+    const found = call.arguments.flatMap((argument, position) => {
+      const handler = toHandler(argument, `use ${order} ${position}`);
+      return isNil(handler) ? [] : [handler];
+    });
+    middlewares.set(app.node, [...(middlewares.get(app.node) ?? []), ...found]);
+  }
+  /** そのアプリと、載せている外側のアプリの .use() で通す関数。 */
+  const appMiddlewares = (
+    node: ts.NewExpression,
+    seen: ReadonlySet<ts.Node> = new Set(),
+  ): HonoRoute['handler'][] =>
+    seen.has(node)
+      ? []
+      : [
+          ...(middlewares.get(node) ?? []),
+          ...(mounts.get(node) ?? []).flatMap((parent) =>
+            appMiddlewares(parent.node, new Set([...seen, node])),
+          ),
+        ];
 
   /** 処理が直接呼ぶ、actions.ts のいちばん外側の関数。 */
   const calledActions = (handler: HonoRoute['handler']) => {
@@ -237,7 +271,7 @@ const readHonoRoutes = (context: SourceContext, index: SourceIndex) => {
         : undefined;
       if (
         !isNil(target) &&
-        /\/actions\.ts$/u.test(target.source.file) &&
+        ACTIONS_FILE.test(target.source.file) &&
         target.id === `function:${target.source.file}#${target.name}`
       )
         found.set(target.id, target);
@@ -252,7 +286,14 @@ const readHonoRoutes = (context: SourceContext, index: SourceIndex) => {
     const method = REGISTRATIONS.get(name);
     if (isNil(method)) continue;
     const local = textOf(call.arguments[0]);
-    const handler = readHandler(call, `${method} ${local}`);
+    const paths = mountedAt(app.node).map((base) =>
+      joinPath(base, app.prefix, local ?? ''),
+    );
+    const label = `${method} ${paths[0]}`;
+    const handler =
+      call.arguments.length < 2
+        ? undefined
+        : toHandler(call.arguments.at(-1), label);
     if (isNil(local) || isNil(handler)) {
       diagnose(
         call,
@@ -262,12 +303,20 @@ const readHonoRoutes = (context: SourceContext, index: SourceIndex) => {
       continue;
     }
     const actions = calledActions(handler);
-    for (const base of mountedAt(app.node)) {
+    const before = [
+      ...appMiddlewares(app.node),
+      ...call.arguments.slice(1, -1).flatMap((argument, position) => {
+        const middleware = toHandler(argument, `${label} ${position}`);
+        return isNil(middleware) ? [] : [middleware];
+      }),
+    ];
+    for (const path of paths) {
       const route = {
         method,
-        path: joinPath(base, app.prefix, local),
+        path,
         call,
         handler,
+        middlewares: before,
         actions,
       };
       const key = honoApiId(route);
@@ -281,7 +330,6 @@ const readHonoRoutes = (context: SourceContext, index: SourceIndex) => {
       }
       byKey.set(key, route);
       routes.push(route);
-      registrations.set(call, route);
     }
   }
 
@@ -351,9 +399,8 @@ const readHonoRoutes = (context: SourceContext, index: SourceIndex) => {
     routes,
     diagnostics,
     readClientCall,
-    /** アプリのメソッドの呼び出しか。URL の登録なら、その中身も返す。 */
-    readAppCall: (call: ts.CallExpression) =>
-      registrations.has(call) ? { route: registrations.get(call) } : undefined,
+    /** アプリのメソッドの呼び出しか。 */
+    isAppCall: (call: ts.CallExpression) => appCalls.has(call),
   };
 };
 
@@ -396,7 +443,8 @@ export const extractHonoApis = (context: SourceContext, index: SourceIndex) => {
         slots: [],
       });
     for (const from of honoTargetIds(route))
-      edges.push({ from, to: route.handler.id, kind: 'uses', source });
+      for (const { id } of [...route.middlewares, route.handler])
+        edges.push({ from, to: id, kind: 'uses', source });
   }
   return { nodes, edges, diagnostics };
 };

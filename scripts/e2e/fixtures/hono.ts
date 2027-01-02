@@ -17,9 +17,11 @@ export declare class Hono {
   use: (...handlers: (string | Handler)[]) => Hono;
   route(path: string, app: Hono): Hono;
   basePath(path: string): Hono;
+  mount(path: string, handler: unknown): Hono;
 }`,
   'node_modules/hono/client/index.d.ts': `
 export interface ClientResponse { ok: boolean; json(): Promise<unknown> }
+export declare function parseResponse(response: Promise<ClientResponse>): Promise<unknown>;
 type Call = (args?: unknown) => Promise<ClientResponse>;
 export interface Client { [key: string]: Client & Call }
 export declare const hc: <T>(base: string) => Client;`,

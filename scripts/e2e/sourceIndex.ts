@@ -262,8 +262,13 @@ export const createSourceIndex = (context: SourceContext) => {
   );
   const files = new Set(paths.values());
   const filePath = (node: ts.Node) => paths.get(node.getSourceFile());
-  const moduleId = (node: ts.Node) => {
+  /** ID に使うファイル名。移した画面（`page.spa.tsx` など）は、移す前の名前にする。 */
+  const idPath = (node: ts.Node) => {
     const file = filePath(node);
+    return file === undefined ? undefined : routeFileName(file, files);
+  };
+  const moduleId = (node: ts.Node) => {
+    const file = idPath(node);
     return file === undefined ? undefined : `module:${file}`;
   };
   const location = (node: ts.Node): SourceLocation => {
@@ -283,7 +288,7 @@ export const createSourceIndex = (context: SourceContext) => {
       const name = annotation ? `annotation:${annotation}` : localName(node);
       if ((annotation || names) && name !== undefined) {
         const source = location(node);
-        const id = `function:${routeFileName(source.file, files)}#${annotation ? `annotation:${annotation}` : names?.map(encodeURIComponent).join('/')}`;
+        const id = `function:${idPath(node)}#${annotation ? `annotation:${annotation}` : names?.map(encodeURIComponent).join('/')}`;
         const record = { id, name, node, source };
         candidates.set(id, [...(candidates.get(id) ?? []), record]);
       }
@@ -428,6 +433,7 @@ export const createSourceIndex = (context: SourceContext) => {
     functions,
     location,
     filePath,
+    idPath,
     moduleId,
     getFunction,
     enclosingFunction,

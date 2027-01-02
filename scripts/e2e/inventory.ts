@@ -4,7 +4,7 @@ import { extractActions } from './extractors/actions';
 import { extractApis } from './extractors/apis';
 import { extractDependencies } from './extractors/dependencies';
 import { extractHonoApis } from './extractors/honoRoutes';
-import { extractRoutes } from './extractors/routes';
+import { extractRoutes, routeFileName } from './extractors/routes';
 import { inventorySchema } from './inventorySchema';
 import { renameReplacingSync } from './renameRetry';
 import { loadProductAndStorySources } from './source';
@@ -65,9 +65,10 @@ export const buildInventory = (
   const apis = extractApis(context, index);
   const honoApis = extractHonoApis(context, index);
   const dependencies = extractDependencies(context, index);
+  const paths = new Set(context.files.map(({ path }) => path));
   const routeModules = routes.nodes.map((node) => ({
     from: node.id,
-    to: `module:${node.source.file}`,
+    to: `module:${routeFileName(node.source.file, paths)}`,
     kind: 'uses' as const,
     source: node.source,
   }));

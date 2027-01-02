@@ -739,9 +739,9 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     expect(
       await move(`'use server'; export async function save() { return true; }`),
     ).toEqual([]);
-    expect(await move('export async function save() { return true; }')).toEqual(
-      [expect.objectContaining({ subject: 'action:src/app/actions.ts#save' })],
-    );
+    expect(await move('export const other = 1;')).toEqual([
+      expect.objectContaining({ subject: 'action:src/app/actions.ts#save' }),
+    ]);
   });
 
   it('profile を問わず、tag の無い test を止める', async () => {

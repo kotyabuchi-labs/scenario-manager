@@ -389,7 +389,7 @@ export const extractDependencies = (
       const name = `${entry.declaration.name.getText()}:${position === 0 ? 'default' : `provider:${position}`}${isNil(member) ? '' : `:${member}`}`;
       const enclosing = index.enclosingFunction(body.parent);
       const prefix = isNil(enclosing)
-        ? `function:${index.filePath(body)}#`
+        ? `function:${index.idPath(body)}#`
         : `${enclosing.id}/`;
       const callback = {
         id: `${prefix}callback:context:${encodeURIComponent(entry.id)}:${encodeURIComponent(name)}`,
@@ -424,7 +424,7 @@ export const extractDependencies = (
     const name = `callback:${kind}:${identity.syntaxHash}:${identity.occurrence}`;
     const enclosing = index.enclosingFunction(body.parent);
     const prefix = isNil(enclosing)
-      ? `function:${index.filePath(body)}#`
+      ? `function:${index.idPath(body)}#`
       : `${enclosing.id}/`;
     return { id: `${prefix}${name}`, name, body, ownerId: identity.ownerId };
   };
@@ -620,24 +620,10 @@ export const extractDependencies = (
     return true;
   };
 
-  /** Hono の登録は処理への辺、`hono/client` の呼び出しは登録した入口への辺にする。 */
+  /** `hono/client` の呼び出しを、登録した入口への辺にする。 */
   const recordHonoCall = (call: ts.CallExpression) => {
-    const registration = hono.readAppCall(call);
-    if (!isNil(registration)) {
-      const { route } = registration;
-      if (!isNil(route)) {
-        if ('body' in route.handler)
-          invokedFunctions.set(route.handler.id, route.handler);
-        addEdge(owner(call), route.handler.id, 'calls', call);
-      }
-      // 前に挟む処理（.use など）も、名前で渡した関数は登録した側から呼ばれる。
-      for (const argument of call.arguments) {
-        const target = index.resolveFunction(argument);
-        if (!isNil(target) && target.id !== route?.handler.id)
-          addEdge(owner(call), target.id, 'calls', call);
-      }
-      return true;
-    }
+    // 登録した処理への辺は、下で登録ごとにまとめて張る。
+    if (hono.isAppCall(call)) return true;
     const client = hono.readClientCall(call);
     if (isNil(client)) return false;
     if (isNil(client.route))
@@ -920,6 +906,11 @@ export const extractDependencies = (
     };
     visit(file.sourceFile);
   }
+  for (const { call, handler, middlewares } of hono.routes)
+    for (const fn of [...middlewares, handler]) {
+      if ('body' in fn) invokedFunctions.set(fn.id, fn);
+      addEdge(owner(call), fn.id, 'calls', call);
+    }
   for (const callback of invokedFunctions.values()) {
     nodes.set(callback.id, {
       id: callback.id,

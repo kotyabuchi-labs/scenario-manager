@@ -53,6 +53,7 @@ const packages = {
   '@opennextjs/cloudflare': /\/node_modules\/@opennextjs\/cloudflare\//u,
   '@tanstack/react-query':
     /\/node_modules\/@tanstack\/(?:react-query|query-core)\//u,
+  'hono/client': /\/node_modules\/hono\//u,
   ramda: /\/node_modules\/(?:ramda|@types\/ramda|types-ramda)\//u,
   '@dnd-kit/react/sortable': /\/node_modules\/@dnd-kit\/(?:react|dom)\//u,
   '@supabase/ssr': /\/node_modules\/@supabase\/ssr\//u,
@@ -1575,8 +1576,9 @@ export const createTrustedCalls = (
       return undefined;
     return DOM_FOCUS_METHODS.includes(name) ? 'focus' : 'pure';
   };
-  /** Hono の要求・応答のメソッド（c.json・c.req.param など）と、次の処理へ渡す next()。 */
+  /** Hono の要求・応答のメソッド（c.json・c.req.param など）、応答の中身を読む parseResponse()、次の処理へ渡す next()。 */
   const isHonoMemberCall = (value: ts.Expression) => {
+    if (isPackageExport(value, 'hono/client', 'parseResponse')) return true;
     if (ts.isIdentifier(value)) {
       const { aliasSymbol } = checker.getTypeAtLocation(value);
       return (
