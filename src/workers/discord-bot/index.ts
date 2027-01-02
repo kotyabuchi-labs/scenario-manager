@@ -1,14 +1,12 @@
 import { isNil } from 'ramda';
 
+import { checkBotPermissions, listGuildChoices } from './channels/guildChoices';
 import { runChannelMaintenance } from './channels/maintenance';
 import {
   runRequestedDeletions,
   startRequestedDeletion,
 } from './channels/requestedDeletion';
-import {
-  createSessionChannels,
-  listManageableGuilds,
-} from './channels/service';
+import { createSessionChannels, findMissingMembers } from './channels/service';
 import { syncCommands } from './commands/registration';
 import { reportUnusedFeedbackImages } from './feedbackImages/run';
 import { routeInteraction } from './interactions';
@@ -29,10 +27,12 @@ import { getAppLogger, setupLogger } from '@/lib/logger';
 import type { APIInteraction } from 'discord-api-types/v10';
 import type { Result } from '@/types/result';
 import type {
+  BotPermissionCheck,
   ChannelError,
   CreatedSessionChannels,
   CreateSessionChannelsInput,
-  ManageableGuild,
+  GuildChoicesPage,
+  MissingMembers,
 } from './channels/types';
 import type { DiscordBotEnv } from './env';
 
@@ -190,20 +190,48 @@ export class FeedbackImageCleaner extends WorkerEntrypoint<DiscordBotEnv> {
  * 名前付きエントリポイントは公開 URL からは呼べないため、共有シークレットなしで内部 API にできる。
  */
 export class SessionChannelsService extends WorkerEntrypoint<DiscordBotEnv> {
-  /** チャンネルを作れるサーバーの一覧 */
-  async listManageableGuilds(
+  /** 頼んだ人が参加しているサーバーを、1ページ分返す */
+  async listGuildChoices(
     appUserId: string,
-  ): Promise<Result<ManageableGuild[], ChannelError>> {
+    cursor: string | null,
+  ): Promise<Result<GuildChoicesPage, ChannelError>> {
     await setupLogger();
-    return listManageableGuilds(this.env, appUserId);
+    return listGuildChoices(this.env, appUserId, cursor);
   }
 
-  /** セッション用のカテゴリとチャンネルを作成する */
+  /** 選んだサーバーで、作成に必要な Bot の権限が足りているかを確かめる */
+  async checkBotPermissions(
+    appUserId: string,
+    guildId: string,
+  ): Promise<Result<BotPermissionCheck, ChannelError>> {
+    await setupLogger();
+    return checkBotPermissions(this.env, appUserId, guildId);
+  }
+
+  /** 作る前に、まだチャンネルに入れない人を確かめる */
+  async findMissingMembers(
+    input: CreateSessionChannelsInput,
+    offset: number,
+  ): Promise<Result<MissingMembers, ChannelError>> {
+    await setupLogger();
+    return findMissingMembers(this.env, input, offset);
+  }
+
+  /**
+   * セッション用のカテゴリとチャンネルを作成する。
+   * 呼び出し元が切れるとこの実行も打ち切られるので、終わるまで続けるよう頼んでおく
+   */
   async createSessionChannels(
     input: CreateSessionChannelsInput,
   ): Promise<Result<CreatedSessionChannels, ChannelError>> {
     await setupLogger();
-    return createSessionChannels(this.env, input);
+    const creation = createSessionChannels(this.env, input);
+    waitUntil(
+      creation.catch((e: unknown) => {
+        logger.error`チャンネル作成で例外: ${input.sessionId} ${e}`;
+      }),
+    );
+    return creation;
   }
 
   /**

@@ -32,7 +32,7 @@
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/sessions/[id]/actions.ts#isDeletingChannelsAction",
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#getChannelProgressAction",
             "aspect": "response",
             "layer": "integration"
           }
@@ -101,7 +101,7 @@
             "layer": "integration"
           },
           {
-            "target": "action:src/app/(main)/sessions/[id]/actions.ts#isDeletingChannelsAction",
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#getChannelProgressAction",
             "aspect": "authorization",
             "layer": "integration"
           }

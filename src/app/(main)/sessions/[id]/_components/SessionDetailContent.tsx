@@ -103,6 +103,10 @@ export const SessionDetailContent = ({
   ) {
     setIsDeletionRequested(true);
   }
+  // 消したあとにほかの画面で作り始めたら、作成が止まっても「削除しました」に戻さない
+  if (channelTemplate?.status === 'creating' && isDeletionRequested) {
+    setIsDeletionRequested(false);
+  }
   const isDeleted =
     isManager && isDeletionRequested && isDeletionFinished(channelTemplate);
   const hasChannels = !isNil(channelTemplate) || isDeleted;
@@ -248,6 +252,7 @@ export const SessionDetailContent = ({
             template={channelTemplate}
             isDeleted={isDeleted}
             onDeletionRequested={() => setIsDeletionRequested(true)}
+            onCreationStarted={() => setIsDeletionRequested(false)}
           />
         </div>
       )}

@@ -31,16 +31,22 @@ import {
   updateSessionPhase,
   upsertSessionLink,
 } from './adapter';
-import { requestChannelDeletion } from './channelDeletionAdapter';
 import {
-  getSessionChannelTemplate,
-  updateSessionChannelTemplate,
-} from './channelTemplateAdapter';
+  createChannels,
+  getChannelGuilds,
+  getChannelProgress,
+  getMissingMembers,
+} from './channelCreationAdapter';
+import { requestChannelDeletion } from './channelDeletionAdapter';
+import { updateSessionChannelTemplate } from './channelTemplateAdapter';
 import {
   ADD_PARTICIPANT_FAILED_MESSAGE,
   APPLICATION_FAILED_MESSAGE,
   BASIC_INFO_FAILED_MESSAGE,
+  BOT_PERMISSIONS_FAILED_MESSAGE,
+  CHANNEL_GUILDS_FAILED_MESSAGE,
   CHANNEL_TEMPLATE_FAILED_MESSAGE,
+  CHANNELS_NOT_CREATED_MESSAGE,
   CHANNELS_NOT_DELETED_MESSAGE,
   CHARACTER_SHEET_FAILED_MESSAGE,
   INVALID_SESSION_ID_MESSAGE,
@@ -75,7 +81,7 @@ import {
 } from '@/lib/actionFailure';
 import { channelTemplateIdSchema } from '@/lib/channelTemplates/presets';
 import { getCurrentUserId } from '@/lib/currentUser';
-import { startChannelDeletion } from '@/lib/discordBot';
+import { checkBotPermissions, startChannelDeletion } from '@/lib/discordBot';
 import { getAppLogger } from '@/lib/logger';
 import { type SaveFailure, saveFailureMessage } from '@/lib/saveFailureMessage';
 import { createDbClient } from '@/lib/supabase/server';
@@ -83,7 +89,14 @@ import { isValidUlid } from '@/lib/validateUlid';
 import { err, ok, type Result } from '@/types/result';
 
 import type { Database } from '@/db/types';
+import type { BotPermissionCheck } from '@/workers/discord-bot/channels/types';
 import type { SessionRecapValues } from '../history/[id]/schema';
+import type {
+  ChannelCreationFailure,
+  ChannelGuilds,
+  ChannelProgress,
+  MissingMemberNames,
+} from '../interface';
 import type {
   AddParticipantValues,
   CancelApplicationValues,
@@ -761,17 +774,114 @@ export const requestChannelDeletionAction = async (
 };
 
 /**
- * チャンネルを削除している途中か。主催者でなくなっていたら false を返し、画面に取り直させる
+ * チャンネルの作成・削除が、いまどこまで進んでいるか。
+ * 主催者でなくなっていたら none を返し、画面に取り直させる
  */
-export const isDeletingChannelsAction = async (
+export const getChannelProgressAction = async (
   sessionId: string,
-): Promise<Result<boolean>> => {
+): Promise<Result<ChannelProgress>> => {
   if (!isValidUlid(sessionId)) {
     return err(new Error(INVALID_SESSION_ID_MESSAGE));
   }
-  const template = await getSessionChannelTemplate(sessionId);
-  if (!template.success) return err(template.error);
-  return ok(template.data?.created?.isDeleting ?? false);
+  return getChannelProgress(sessionId);
+};
+
+/**
+ * チャンネルの作成を頼める人（ログインしている主催者）の ID。
+ * Bot は主催者かを確かめずに答えるものがあるので、Bot を呼ぶ前に必ず通す
+ */
+const findChannelCreator = async (
+  sessionId: string,
+): Promise<Result<string, SaveFailure>> => {
+  if (!isValidUlid(sessionId)) {
+    return err({ message: INVALID_SESSION_ID_MESSAGE });
+  }
+  const viewer = await getCurrentUserId();
+  if (!viewer.success) return err(viewer.error);
+  return (await isSessionManager(sessionId, viewer.data))
+    ? ok(viewer.data)
+    : err({ message: PARTICIPANT_ERROR_MESSAGES.NO_PERMISSION });
+};
+
+/**
+ * チャンネルの作成先の候補（主催者のみ）。本人が参加しているサーバーだけを返す
+ */
+export const listChannelGuildsAction = async (
+  sessionId: string,
+): Promise<Result<ChannelGuilds, SaveFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await getChannelGuilds(creator.data);
+    return result.success
+      ? ok(result.data)
+      : err(toActionFailure(result.error, CHANNEL_GUILDS_FAILED_MESSAGE));
+  } catch (e) {
+    logger.error`作成先のサーバーの取得エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: CHANNEL_GUILDS_FAILED_MESSAGE });
+  }
+};
+
+/**
+ * 選んだサーバーで、チャンネルの作成に必要な Bot の権限が足りているか（主催者のみ）。
+ * 本人がそのサーバーに作れるかは Bot が確かめ、作れなければサーバーの様子を返さない
+ */
+export const checkBotPermissionsAction = async (
+  sessionId: string,
+  guildId: string,
+): Promise<Result<BotPermissionCheck, SaveFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await checkBotPermissions(creator.data, guildId);
+    return result.success
+      ? ok(result.data)
+      : err({ message: BOT_PERMISSIONS_FAILED_MESSAGE });
+  } catch (e) {
+    logger.error`Bot の権限の確認エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: BOT_PERMISSIONS_FAILED_MESSAGE });
+  }
+};
+
+/**
+ * 選んだサーバーのチャンネルに、まだ入れない参加者と主催者の名前（主催者のみ）。
+ * 本人がそのサーバーに作れるかは Bot が確かめ、作れなければ誰が参加しているかを返さない
+ */
+export const findMissingMembersAction = async (
+  sessionId: string,
+  guildId: string,
+): Promise<Result<MissingMemberNames, SaveFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await getMissingMembers(creator.data, sessionId, guildId);
+    return result.success
+      ? ok(result.data)
+      : err(toActionFailure(result.error, CHANNELS_NOT_CREATED_MESSAGE));
+  } catch (e) {
+    logger.error`入れない人の確認エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: CHANNELS_NOT_CREATED_MESSAGE });
+  }
+};
+
+/**
+ * セッションに選ばれている構成で Discord のチャンネルを作り、作り終わるまで待つ（主催者のみ）。
+ * 本人がそのサーバーに作れるかは Bot が確かめる
+ */
+export const createSessionChannelsAction = async (
+  sessionId: string,
+  guildId: string,
+): Promise<Result<void, ChannelCreationFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await createChannels(creator.data, sessionId, guildId);
+    if (result.success) revalidateSession(sessionId);
+    return result;
+  } catch (e) {
+    logger.error`チャンネルの作成エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: CHANNELS_NOT_CREATED_MESSAGE });
+  }
 };
 
 /**

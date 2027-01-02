@@ -1,0 +1,470 @@
+[
+  {
+    "target": "surface:e4ef7dcb05f0c6a975ff6c99916f9e5d1c9f18c0bc5976e2d400a00730dee1b9",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作成済みのStoryで、「Discordで開く」にTabで届き、リンク先が最初のテキストチャンネルの Discord の URL で、新しいタブで開く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:fdb69fb27484ebcc0a2c1e9d18d3f9b0a729e6111c153cd7d3e933ae7514cf29",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの「Discordのチャンネル」のStoryで、「チャンネルを作成」にTabで届き、Enterで作成先のダイアログが開く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:4db72109c04012e42451674cc991f1d11b42f36e93e0b3ea6d835fcbabe54643",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "作成先のダイアログをEscapeで閉じると、開いた「チャンネルを作成」にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:069ebe021704bb921d1340398c9e15b0a95b5dd5bd1eb8946f95e0531b695720",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "サーバーを選んで閉じ、開き直すと、選び直しから始まる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:54373222856149d42d69ad3b6ce3e1e7161d3868b783709356e1e0875a01ece5",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "「キャンセル」にTabで届き、Enterで閉じて「チャンネルを作成」にフォーカスが戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a6620ebc97562fef8b2b9452d0c32cc575eddcfb795a096ff9eb30050507e8d6",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "サーバーをSpaceと矢印キーで選べ、「チャンネルの管理」の権限が無いサーバーは選べずに飛ばされる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/GuildChoices.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e7a6883c0937eae362d3015675137aaaea0d4e171a31d5d22ac67d587c22c210",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "「ほかのサーバー」をEnterで開くと、開いたことが伝わり、次のTabで手順の最初の操作に届く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/GuildChoices.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:67383ced14ee7461b0b51f6d215227adcee9f8b519d11005f4c4c9b50877a43c",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "「ほかのサーバー」の「再読み込み」を押すと、待っている間は重ねて押せず、終わると選んだサーバーを残して並び直る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:0c7960c118b20247e282f1348af224f8fe8536f5bef165c9b46b2497aa7e4bb8",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "「ほかのサーバー」の「Botをサーバーに追加」にTabで届き、リンク先がDiscordの認可の画面で、新しいタブで開く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c42bab0c19d0215e0ad729fc2d3fe675cbc2e24361197ddd781aefeb96bd5acf",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの作成先が無いStoryで、「再読み込み」にTabで届き、押すとサーバーが並ぶ。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:cab74497fdd8120abd6ceb5dcbc26e9900b760015c82f6e6a7407aa0df9f5569",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの作成先が無いStoryで、「Botをサーバーに追加」にTabで届き、リンク先がDiscordの認可の画面で、新しいタブで開く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotSetupSteps.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:a6dcf8e48a7199de9932845fc3d0401fb1c7245d7e1f906fc6c9b11a3933d4c1",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの取得できないStoryで、失敗の文が読み上げの領域に出て、「再試行」を押すとサーバーが並ぶ。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:31c268cff12c14f403716d98d6d39ee066cf7e1a29c8eb5bc0edf1f8c46ebe46",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの未連携のStoryで、「アプリ設定で連携」にTabで届き、リンク先がアプリ設定のDiscord連携。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:e4e137329bf0025ac4d7e9a22e88d11fb8a794c4cb12488515513ab178223a45",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "作成先を選ぶまで「作成」は押せず、選ぶとTabで届き、Enterで「参加者を確認中」、続けて「作成中」になって選び直せなくなり、終わると閉じて「作成済み」に変わり、見出しにフォーカスが移る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:310976f45e4f4bfb03b53f790ab4f02e809c69e199d525d6c9fca0267629b95a",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの入れない人がいるStoryで、「戻る」にTabで届き、Enterで作らずに、選んだサーバーのまま作成先の選択に戻る。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ababb56aae2faa1583a15a9c87da359d97291a9bc7ea236f50d4f7435426e3f0",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxの入れない人がいるStoryで、「このまま作成」にTabで届き、Enterで作成中になり、終わると閉じて「作成済み」に変わる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:ed32313e4dc516feb699693cbb7cc85eb7d384236da5b860135630fb0dd6f864",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "1920pxの作成がBotの権限で失敗するStoryで、作成中に閉じて失敗したあと、節の中の「Botの権限を追加」にTabで届き、リンク先が選んだサーバーのDiscordの認可の画面で、新しいタブで開く。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/ChannelTemplateSection.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotPermissionNotice.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "manager-1920",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "surface:c709e2230aae157d1e824bd20640aff778fad14cb88cd82fa5a15a76de932442",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "render",
+        "layers": ["storybook"],
+        "expectation": "390pxのBotの権限が足りないStoryで、「Botの権限を追加」にTabで届き、リンク先が選んだサーバーのDiscordの認可の画面で、新しいタブで開き、戻ると残りの権限だけになる。",
+        "basis": [
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/CreateChannelsDialog.stories.tsx",
+          ".storybook/tests/session-channel-create.spec.ts",
+          "src/app/(main)/sessions/[id]/_components/ChannelTemplateSection/BotPermissionNotice.tsx"
+        ],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  }
+]

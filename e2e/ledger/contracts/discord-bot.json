@@ -6,10 +6,12 @@
       {
         "aspect": "atomicity",
         "layers": ["integration"],
-        "expectation": "専用DBと偽のDiscordで、チャンネルの作成を途中で失敗させる（中のチャンネルを作れない・カテゴリの応答が届かない・カテゴリを記録できない・完了の記録の応答が届かない）。その場でチャンネルと記録がすべて消えるか、作成途中の記録が残って定期処理がチャンネルと記録をすべて消し、同じセッションで作り直せる。",
+        "expectation": "専用DBと偽のDiscordで、チャンネルの作成を途中で失敗させる（中のチャンネルを作れない・カテゴリの応答が届かない・カテゴリを記録できない・完了の記録の応答が届かない）。その場でチャンネルと記録がすべて消えるか、作成途中の記録が残って定期処理がチャンネルと記録をすべて消し、同じセッションで作り直せる。作成を頼んだ側が返事を待たずに切れても、チャンネルと記録がそろうまで作る。カテゴリを作ったところで処理が打ち切られると、作成途中の記録から定期処理がカテゴリも記録も消す。",
         "basis": [
           ".claude/requirements/requirements-discord.md",
-          "src/workers/discord-bot/channels/__tests__/channelRecovery.integration.test.ts"
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/workers/discord-bot/channels/__tests__/channelRecovery.integration.test.ts",
+          "src/workers/discord-bot/channels/__tests__/createSurvives.integration.test.ts"
         ],
         "executions": [
           {
@@ -307,6 +309,96 @@
               {
                 "role": "operator",
                 "actor": "creator-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/listGuildChoices",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、頼んだGMが参加しているサーバーだけを、「チャンネルの管理」を持つかと合わせて返す。参加していないサーバーの名前とIDは返さない。参加を確かめられないサーバーが1つでもあるときと、利用者のDiscordのアカウントを読めないときは、サーバーを1つも返さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/workers/discord-bot/channels/__tests__/guildChoices.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/checkBotPermissions",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、GMが「チャンネルの管理」を持つサーバーではBotに足りない権限の名前を返す。参加していないサーバーと、「チャンネルの管理」を持たないサーバーでは、断ったことだけを返し、参加を確かめられないときはBotの権限を問い合わせずに失敗を返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/workers/discord-bot/channels/__tests__/guildChoices.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
+  },
+  {
+    "target": "function:src/workers/discord-bot/index.ts#SessionChannelsService/findMissingMembers",
+    "classification": "support",
+    "requirements": [
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "専用DBと偽のDiscordで、GMが「チャンネルの管理」を持つサーバーでは、まだ入れない参加者の名前を返し、作成中の記録を残さない。主催者でない人・参加していないサーバー・「チャンネルの管理」を持たないサーバーでは、参加者の名前を返さずに断る。GMの参加を確かめられないときは、ほかの参加者を問い合わせずに失敗を返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/workers/discord-bot/channels/__tests__/guildChoices.integration.test.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
               }
             ]
           }
