@@ -1,5 +1,5 @@
+import { getAllSystems } from '../scenarios/adapter';
 import { SessionPagePanel } from '../sessions/_components/SessionPagePanel';
-import { getAllSystems } from '../sessions/adapter';
 import { RecruitmentBrowse } from './_components/RecruitmentBrowse';
 import { RECRUITMENT_PAGE_HEADING } from './_components/RecruitmentBrowse/recruitmentPageHeading';
 

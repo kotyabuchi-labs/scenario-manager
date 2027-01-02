@@ -13,6 +13,7 @@ import { calcTotalTimeBlockMinutes } from '@/lib/availability/timeBlockUtils';
 import { getAppLogger } from '@/lib/logger';
 import { getReviewRole } from '@/lib/reviewRole';
 import { quoteFilterValue } from '@/lib/supabase/filterValue';
+import { readAllRows } from '@/lib/supabase/readAllRows';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { userNickname } from '@/lib/withdrawnUser';
@@ -25,8 +26,6 @@ import type { CompletedPlay, PlayRecord, User, UserReview } from './interface';
 const logger = getAppLogger(['app', 'users']);
 const CONFIRMED = ParticipantStatuses.CONFIRMED.value;
 const HOSTED_RECRUITMENT_PAGE_SIZE = 100;
-const COMPLETED_PLAY_PAGE_SIZE = 1000;
-const REVIEW_PAGE_SIZE = 1000;
 const PLAY_RECORD_PHASES = [
   SessionPhases.COMPLETED.value,
   SessionPhases.CANCELLED.value,
@@ -192,9 +191,8 @@ export const getCompletedPlays = async (
 ): Promise<Result<CompletedPlay[]>> => {
   try {
     const supabase = await createDbClient();
-    const plays: CompletedPlay[] = [];
-    for (let offset = 0; ; offset += COMPLETED_PLAY_PAGE_SIZE) {
-      const { data, error } = await supabase
+    const plays = await readAllRows((from, to) =>
+      supabase
         .from('game_sessions')
         .select(`
           keeper_id,
@@ -206,20 +204,18 @@ export const getCompletedPlays = async (
         .or(playedByFilter(userId))
         .eq('session_phase', SessionPhases.COMPLETED.value)
         .order('game_session_id', { ascending: true })
-        .range(offset, offset + COMPLETED_PLAY_PAGE_SIZE - 1);
-      if (!isNil(error)) throw error;
-      if (isNil(data)) return ok(plays);
-      for (const { keeper_id, scenario, profile_participant } of data) {
-        plays.push({
-          role: getPlayRole(
-            keeper_id === userId,
-            profile_participant[0]?.participant_type,
-          ),
-          systemName: scenario?.system?.name ?? null,
-        });
-      }
-      if (data.length < COMPLETED_PLAY_PAGE_SIZE) return ok(plays);
-    }
+        .range(from, to),
+    );
+    if (!plays.success) throw plays.error;
+    return ok(
+      plays.data.map(({ keeper_id, scenario, profile_participant }) => ({
+        role: getPlayRole(
+          keeper_id === userId,
+          profile_participant[0]?.participant_type,
+        ),
+        systemName: scenario?.system?.name ?? null,
+      })),
+    );
   } catch (error) {
     logger.error`完了したセッションの取得に失敗しました（userId: ${userId}）: ${error}`;
     return err(new Error('完了したセッションを取得できませんでした'));
@@ -258,9 +254,8 @@ export const getUserReviews = async (
 ): Promise<Result<UserReview[]>> => {
   try {
     const supabase = await createDbClient();
-    const reviews: UserReview[] = [];
-    for (let offset = 0; ; offset += REVIEW_PAGE_SIZE) {
-      const { data, error } = await supabase
+    const reviews = await readAllRows((from, to) =>
+      supabase
         .from('user_reviews')
         .select(`
           *,
@@ -270,24 +265,22 @@ export const getUserReviews = async (
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .order('user_review_id', { ascending: true })
-        .range(offset, offset + REVIEW_PAGE_SIZE - 1);
-      if (!isNil(error)) throw error;
-      if (isNil(data)) return ok(reviews);
-      for (const { scenario, session, ...review } of data) {
-        reviews.push({
-          ...camelCaseKeys(review),
-          scenario: isNil(scenario) ? null : camelCaseKeys(scenario),
-          session: isNil(session)
-            ? null
-            : {
-                keeperId: session.keeper_id,
-                startsAt: getSessionStart(session),
-              },
-          role: getReviewRole(review.user_id, session),
-        });
-      }
-      if (data.length < REVIEW_PAGE_SIZE) return ok(reviews);
-    }
+        .range(from, to),
+    );
+    if (!reviews.success) throw reviews.error;
+    return ok(
+      reviews.data.map(({ scenario, session, ...review }) => ({
+        ...camelCaseKeys(review),
+        scenario: isNil(scenario) ? null : camelCaseKeys(scenario),
+        session: isNil(session)
+          ? null
+          : {
+              keeperId: session.keeper_id,
+              startsAt: getSessionStart(session),
+            },
+        role: getReviewRole(review.user_id, session),
+      })),
+    );
   } catch (error) {
     logger.error`レビューの取得に失敗しました（userId: ${userId}）: ${error}`;
     return err(new Error('レビューを取得できませんでした'));
