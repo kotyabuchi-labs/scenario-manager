@@ -318,5 +318,579 @@
       "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
       "reference": "src/components/blocks/PolicyNote/PolicyNote.tsx"
     }
+  },
+  {
+    "target": "surface:07b86ed5d9965ebab487b85820304edee0cd72122f03bf5736223ad6a063db75",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:17c7d0e852d149c7f39ffca594b73e489a2aee7496a1b05838b00e283efe8fb9",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/NotificationBell/NotificationBellLink.tsx"
+    }
+  },
+  {
+    "target": "surface:1862a7a27e17aaa2900966524885222c92bb5e3e6c40c287d9626dc2486b4780",
+    "exempt": {
+      "reason": "ページを読み直すだけで、読み直したあとの取得の失敗は共通レイアウトとページが扱う",
+      "reference": "src/components/blocks/ViewerUnavailable/ViewerUnavailable.tsx"
+    }
+  },
+  {
+    "target": "surface:19c5d4b4ff8e69ea092f68e88e4675ed9ea8ad96d6e0d9245f7e0b604f32ef53",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:1f961bbe7fdeec7783dce9b2c999c29a0dd9639c0f6d990ef16a78f751c8ea34",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx"
+    }
+  },
+  {
+    "target": "surface:2a0e65d1069a04f15d079d158e70fcf95d541fd774d42556478eb00e25527a6e",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/BottomNav/BottomNav.tsx"
+    }
+  },
+  {
+    "target": "surface:324252b700fa9902bf909a94e2c394e40d420d55f401d9082787087822256035",
+    "exempt": {
+      "reason": "今のページのURLを端末の共有かクリップボードに渡すだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:358bc225b3f77244080b7d69e80e667a16a2a462511e4590079973a1d033b9e5",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:379c05ec621fb389235bad66b18eed167d76ac3648bda969ceac9ed0db76e046",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/GlobalHeader/index.tsx"
+    }
+  },
+  {
+    "target": "surface:3cb4524b9fcf4b4a15df00a540877507b79a007aa8da8e713015c356055191d9",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/GlobalHeader/index.tsx"
+    }
+  },
+  {
+    "target": "surface:44510241075301d0473991368b1e618b34cde68ab23790f1233cf1ffcf80604d",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/GlobalHeader/index.tsx"
+    }
+  },
+  {
+    "target": "surface:56200b142abf316a3204629c38c9df01f16403ac5eb28b29309a5d3c11d31c7c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/GlobalHeader/index.tsx"
+    }
+  },
+  {
+    "target": "surface:6afbb2b1872865eb973528ed1a7975f7c0721c2e2bf9389507861738cabc82db",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:6bf4802c521157f1e2bccb384817f68543b2ef189dec3d16ed349d994d5c7a8a",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:722079d6b18acdc18f00eb202b2e7257f5b7434a5ac15307941bc064b2967d32",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SideMenu/SideMenu.tsx"
+    }
+  },
+  {
+    "target": "surface:7f9a8afaaa58990958b26d1d49d8594257ef19838c17406f9c0f0b3fe7703e04",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "「受け取らない」の保存に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "ボタンを押すだけで、入力する内容が無い",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で回答を保存できないと、ログインの案内ではなく理由が出て、もう一度答えられる",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存できたと分かるまで確認を閉じず、先に表示を変えない",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答を待つ間は、どちらの回答を押しても重ねて送らない",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、回答を保存できなかったことを出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          },
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、保存できたか確認できなかったことを出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答が途切れると保存中の表示のまま裏で送り直し、それでも届かなければ、保存できたか確認できなかったことが出て、もう一度答えられる",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "viewer-changed",
+            "expectation": "開いている間に利用者の登録が無くなっていたら、保存しなかったことを知らせ、閉じるとページを読み直す",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:854d04038da3042ce378c5e7a2fb6182496e68b96a1f17439df0922c10078d7b",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:8d84f1973a27590f6c2b3a53dfecb491385903ba321b13e82fd506c25707c83c",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:8f2f96f1d8e3ab7239a394a627585b9533f209ed7abb3fbcb516e2c1f27e50a9",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialFAB.tsx"
+    }
+  },
+  {
+    "target": "surface:9406da0e3f97b02daf5ab9468d6e0a7c3cfd63463866b79125bda77b6fadc2bf",
+    "criteria": [
+      {
+        "id": "common.error.announce",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "「受け取る」の保存に失敗すると、失敗の文が role=\"alert\" で出る",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.input-preserve",
+        "notApplicable": {
+          "reason": "ボタンを押すだけで、入力する内容が無い",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx"
+        }
+      },
+      {
+        "id": "common.error.login-prompt",
+        "conditions": [
+          {
+            "id": "auth-unavailable",
+            "expectation": "利用者を確認できない障害で回答を保存できないと、ログインの案内ではなく理由が出て、もう一度答えられる",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.optimistic-rollback",
+        "notApplicable": {
+          "reason": "保存できたと分かるまで確認を閉じず、先に表示を変えない",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx"
+        }
+      },
+      {
+        "id": "common.error.pending-submit",
+        "conditions": [
+          {
+            "id": "pending",
+            "expectation": "応答を待つ間は、どちらの回答を押しても重ねて送らない",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-empty-distinction",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx"
+        }
+      },
+      {
+        "id": "common.error.read-retry",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx"
+        }
+      },
+      {
+        "id": "common.error.refresh-preserve",
+        "notApplicable": {
+          "reason": "送信の操作は保存の結果だけを扱い、一覧や件数の取得をしない",
+          "reference": "src/app/(main)/_components/DiscordDmPrompt/DiscordDmPrompt.tsx"
+        }
+      },
+      {
+        "id": "common.error.failure-message",
+        "conditions": [
+          {
+            "id": "failed",
+            "expectation": "保存に失敗すると、回答を保存できなかったことを出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          },
+          {
+            "id": "response-lost",
+            "expectation": "応答を受け取れないとき、生のエラー文を出さず、保存できたか確認できなかったことを出す",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.answer-lost-ui",
+        "conditions": [
+          {
+            "id": "response-lost",
+            "expectation": "応答が途切れると保存中の表示のまま裏で送り直し、それでも届かなければ、保存できたか確認できなかったことが出て、もう一度答えられる",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.unregistered-prompt",
+        "conditions": [
+          {
+            "id": "viewer-changed",
+            "expectation": "開いている間に利用者の登録が無くなっていたら、保存しなかったことを知らせ、閉じるとページを読み直す",
+            "evidence": [
+              {
+                "case": "storybook-shell-discord-dm-failures",
+                "variants": ["desktop"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "target": "surface:a5be082283d5faec467cf292664a22ffe767e114b8c5ccd3eeafd9b2e2a4e35d",
+    "exempt": {
+      "reason": "今のページのURLを端末の共有かクリップボードに渡すだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:a5fbf7c1f46ba146bd90ecbb80185b2a074d753f07cd4eaba56e28f25a6db410",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:ab3093babdb37e489ee87c2a05ca7246797c287ec7b1279b07e8f01ad0b63d43",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx"
+    }
+  },
+  {
+    "target": "surface:ab6d4d14d5ccc628967b85e89ee63a2111b2750f408edf343c2643330b550a30",
+    "exempt": {
+      "reason": "閉じたあとにページを取り直すだけで、取り直しの失敗は共通レイアウトとページが扱う",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:ac6dfa3e548b549aa6c1b5549caa3480f77e9c4c9a0b37e6d02b6f9e18e5f2cd",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:ac860d1441f459ab30ff18d9da398004692b9c7d5920f295a80480d3a7766c95",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/BottomNav/BottomNav.tsx"
+    }
+  },
+  {
+    "target": "surface:b3799c530e892ca7ff6dccba1942a2c46193d7f169cd2018fde55c8e53d8bb7c",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx"
+    }
+  },
+  {
+    "target": "surface:b3e481f193272cafe0bec11f94b98e607d6d4435b222b8ba2d1417d64959f7fb",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:bd5842faff88cc05ef42d0203fc7956b10f11acfbfc0f7e2117ab06269134268",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:bf0d106368080744effcde974aa7ddf0e24a3fd43148b312299ddb8503ef8871",
+    "exempt": {
+      "reason": "今のページのURLを端末の共有かクリップボードに渡すだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:bf690f43fd16a2d8724595f585549939311a3a4aed66dc7aac10cd64feeb9805",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/app/(main)/_components/DesktopHeader/DesktopHeader.tsx"
+    }
+  },
+  {
+    "target": "surface:bfae87f95d89bca8c2a29b27e25ae309f6dfe64709bddb3eb6d0ed96c6f5fadf",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:c2d3107c12914fa54073d9b58df288405b1cab275f095943a6d9784411b559b3",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/GlobalHeader/index.tsx"
+    }
+  },
+  {
+    "target": "surface:cb0623184cbd523cad122f8ecca82508d221d3d2ecf86be8f7b842573d02beaa",
+    "exempt": {
+      "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
+      "reference": "src/components/elements/modal/modal.tsx"
+    }
+  },
+  {
+    "target": "surface:cc5648a766d1d1bb11c02d3c90d0ee14f5b707e23ca04f70688d41744af7bf1b",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SideMenu/SideMenu.tsx"
+    }
+  },
+  {
+    "target": "surface:ccebf6736ab479f344f9915d1c81e0a20f46e43a1d67c938fa35841ad88a3453",
+    "exempt": {
+      "reason": "閉じたあとにページを取り直すだけで、取り直しの失敗は共通レイアウトとページが扱う",
+      "reference": "src/components/elements/modal/ModalDismissButton.tsx"
+    }
+  },
+  {
+    "target": "surface:d7450585251dd66cd3b7da1664e62627d7bbd85cdf9ded4432617b2bab84274c",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/GlobalHeader/index.tsx"
+    }
+  },
+  {
+    "target": "surface:da54e9a1ea4c6cc84ce2650a5cdb8e23d099ec30351a8955e62439c3cee40fb4",
+    "exempt": {
+      "reason": "今のページのURLを端末の共有かクリップボードに渡すだけで、アプリのデータの取得や更新をしない",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:dcd1d3e93921edb9afd8d6aec441ee06c4bd7576620e264b7be59130e0df473a",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:df27a1c14cb0ca05a1c09489cc66bcda60b584c172192973a314db101b989f30",
+    "exempt": {
+      "reason": "ページを読み直すだけで、読み直したあとの取得の失敗は共通レイアウトとページが扱う",
+      "reference": "src/components/blocks/ViewerUnavailable/ViewerUnavailable.tsx"
+    }
+  },
+  {
+    "target": "surface:e48a53fe04cdc554fe0f921bfa7878e127f51d529076693274fd799e0e842581",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:e687ec3e07e79a4860ccbf533428f3ce6c02a4a58faa6045b9bf076746ba1b18",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:ef8548f4a3811538a5cb30170da0abf7d0685762a8e0181b800a5a4080f8a0e8",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
+  },
+  {
+    "target": "surface:ff452ebd07934322e9ebf4a8c79ae905e0113b62f7f1c6b4e6e9f7b2625631b4",
+    "exempt": {
+      "reason": "画面を移るだけで、取得の失敗は移った先の画面が扱う",
+      "reference": "src/components/blocks/SpeedDialFAB/SpeedDialPanel.tsx"
+    }
   }
 ]

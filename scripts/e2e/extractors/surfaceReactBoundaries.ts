@@ -145,14 +145,17 @@ export const createReactContextProviderVerifier = (
   };
 
   return ({ tagName, attributes }: Opening) => {
+    // React 19 の <Context value> は <Context.Provider value> と同じ描画なので、同じIDにする。
+    const contextName =
+      ts.isPropertyAccessExpression(tagName) && tagName.name.text === 'Provider'
+        ? tagName.expression
+        : tagName;
     if (
-      !ts.isPropertyAccessExpression(tagName) ||
-      tagName.name.text !== 'Provider' ||
-      !ts.isIdentifier(tagName.expression) ||
+      !ts.isIdentifier(contextName) ||
       attributes.properties.some(ts.isJsxSpreadAttribute)
     )
       return undefined;
-    const symbol = runtimeSymbolAt(tagName.expression);
+    const symbol = runtimeSymbolAt(contextName);
     if (!symbol) return undefined;
     const cached = verified.get(symbol);
     if (cached !== undefined) return cached ?? undefined;
