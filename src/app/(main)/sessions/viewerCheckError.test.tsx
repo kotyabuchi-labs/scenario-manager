@@ -21,16 +21,16 @@ import { SessionVisibilities } from '@/db/enum';
 import { ok } from '@/types/result';
 
 import type * as AuthPrompt from '@/components/blocks/AuthPrompt';
+import type * as ScenariosAdapter from '../scenarios/adapter';
 import type * as SessionDetailAdapter from './[id]/adapter';
-import type * as SessionsAdapter from './adapter';
 
 const { getSessionDetail } = vi.hoisted(() => ({ getSessionDetail: vi.fn() }));
 vi.mock(
   '@/lib/currentUser',
   () => import('@/__tests__/helpers/unavailableViewer'),
 );
-vi.mock('./adapter', async (importOriginal) => ({
-  ...(await importOriginal<typeof SessionsAdapter>()),
+vi.mock('../scenarios/adapter', async (importOriginal) => ({
+  ...(await importOriginal<typeof ScenariosAdapter>()),
   getAllSystems: async () => ok([]),
 }));
 vi.mock('./[id]/adapter', async (importOriginal) => ({

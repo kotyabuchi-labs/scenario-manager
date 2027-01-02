@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getAllSystems } from '../../adapter';
+import { getAllSystems } from '../../../scenarios/adapter';
 import { mockSession } from '../__mocks__/detailMocks';
 import { getSessionDetail } from '../adapter';
 import { hasUserAvailabilitySubmission } from '../schedule/availability/adapter';
@@ -11,7 +11,7 @@ import { ok } from '@/types/result';
 
 import type { SessionDetail } from '../../interface';
 
-vi.mock('../../adapter', () => ({
+vi.mock('../../../scenarios/adapter', () => ({
   getAllSystems: vi.fn(),
 }));
 vi.mock('@/lib/pageViewerId', () => ({ getPageViewerId: vi.fn() }));

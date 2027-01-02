@@ -11,14 +11,14 @@ import { createPublicSession } from '@/app/(main)/sessions/__mocks__/sessionMock
 import { ok } from '@/types/result';
 
 import type * as Navigation from 'next/navigation';
-import type * as SessionsAdapter from '../sessions/adapter';
+import type * as ScenariosAdapter from '../scenarios/adapter';
 
 vi.mock(
   '@/lib/currentUser',
   () => import('@/__tests__/helpers/unavailableViewer'),
 );
-vi.mock('../sessions/adapter', async (importOriginal) => ({
-  ...(await importOriginal<typeof SessionsAdapter>()),
+vi.mock('../scenarios/adapter', async (importOriginal) => ({
+  ...(await importOriginal<typeof ScenariosAdapter>()),
   getAllSystems: async () => ok([]),
 }));
 vi.mock('next/navigation', async (importOriginal) => ({

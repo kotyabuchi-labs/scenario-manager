@@ -39,8 +39,8 @@ vi.mock('../adapter', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../adapter')>()),
   getSessionDetail: vi.fn(),
 }));
-vi.mock('../../adapter', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../adapter')>()),
+vi.mock('../../../scenarios/adapter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../scenarios/adapter')>()),
   getAllSystems: vi.fn(),
 }));
 vi.mock('../channelTemplateViewModel', () => ({

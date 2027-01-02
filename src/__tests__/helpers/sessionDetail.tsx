@@ -5,11 +5,11 @@ import { onTestFinished, vi } from 'vitest';
 
 import { renderRoute } from './renderRoute';
 
+import { getAllSystems } from '@/app/(main)/scenarios/adapter';
 import { mockSession } from '@/app/(main)/sessions/[id]/__mocks__/detailMocks';
 import { SessionDetailRoute } from '@/app/(main)/sessions/[id]/_components/SessionDetailRoute';
 import { getSessionDetail } from '@/app/(main)/sessions/[id]/adapter';
 import { hasUserAvailabilitySubmission } from '@/app/(main)/sessions/[id]/schedule/availability/adapter';
-import { getAllSystems } from '@/app/(main)/sessions/adapter';
 import SessionsErrorPage from '@/app/(main)/sessions/error';
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';

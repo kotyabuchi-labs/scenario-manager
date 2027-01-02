@@ -1,4 +1,4 @@
-import { getAllSystems } from '../adapter';
+import { getAllSystems } from '../../scenarios/adapter';
 import { buildSessionTimeline, getSessionDetail } from './adapter';
 import { loadChannelTemplateView } from './channelTemplateViewModel';
 import { hasUserAvailabilitySubmission } from './schedule/availability/adapter';

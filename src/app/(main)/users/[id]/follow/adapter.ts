@@ -1,6 +1,7 @@
 import { isNil } from 'ramda';
 
 import { getAppLogger } from '@/lib/logger';
+import { readAllRows } from '@/lib/supabase/readAllRows';
 import { createDbClient } from '@/lib/supabase/server';
 import { camelCaseKeys } from '@/lib/supabase/transform';
 import { err, ok, type Result } from '@/types/result';
@@ -9,7 +10,6 @@ import type { User } from '../interface';
 
 const logger = getAppLogger(['app', 'users']);
 
-const PEOPLE_PAGE_SIZE = 1000;
 const UNIQUE_VIOLATION = '23505';
 
 type FollowPerson = Pick<User, 'userId' | 'userName' | 'nickname' | 'image'>;
@@ -40,20 +40,17 @@ const readPeople = async (
 ): Promise<FollowPerson[]> => {
   const supabase = await createDbClient();
   const { ownColumn, otherColumn, select } = PEOPLE[kind];
-  const people: FollowPerson[] = [];
-  for (let offset = 0; ; offset += PEOPLE_PAGE_SIZE) {
-    const { data, error } = await supabase
+  const rows = await readAllRows((from, to) =>
+    supabase
       .from('user_follows')
       .select(select)
       .eq(ownColumn, userId)
       .order('created_at', { ascending: false })
       .order(otherColumn, { ascending: true })
-      .range(offset, offset + PEOPLE_PAGE_SIZE - 1);
-    if (!isNil(error)) throw error;
-    if (isNil(data)) return people;
-    people.push(...data.map(({ person }) => camelCaseKeys(person)));
-    if (data.length < PEOPLE_PAGE_SIZE) return people;
-  }
+      .range(from, to),
+  );
+  if (!rows.success) throw rows.error;
+  return rows.data.map(({ person }) => camelCaseKeys(person));
 };
 
 /** 本人のフォロー中を、新しい順に読む。 */
