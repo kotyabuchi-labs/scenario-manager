@@ -22,7 +22,8 @@ import { getQueryClient } from '@/lib/queryClient';
 
 import type { Route } from 'next';
 import type { PropsWithChildren } from 'react';
-import type { ScreenFolder, ScreenInput } from './screens';
+import type { ScreenInput } from '@/types/screenInput';
+import type { ScreenFolder } from './screens';
 
 // 画面のビルド（vite.config.ts）と同じ差し替え
 vi.mock('next/link', () => import('./next/link'));
@@ -220,6 +221,18 @@ describe('画面を移るときの表示', () => {
     read.mockResolvedValue('A');
     await userEvent.click(retry);
     expect(await screen.findByText('内容 A')).toBeInTheDocument();
+  });
+
+  it('一覧の API は、URL を直接開いたときだけ先に読み始める', async () => {
+    const preload = (url: string) =>
+      document.querySelector(`link[rel="preload"][href="${url}"]`);
+    open('/items?q=3');
+    await screen.findByText('条件 3');
+    expect(preload('/api/items?q=3')).toBeInTheDocument();
+
+    await follow('絞り込む');
+    await screen.findByText('条件 1.0、2');
+    expect(preload('/api/items?q=1.0&q=2')).toBeNull();
   });
 
   it('絞り込みの条件は書かれたまま持ち、条件だけのリンクは今の画面に付ける', async () => {

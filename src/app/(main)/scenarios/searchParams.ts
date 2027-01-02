@@ -1,6 +1,5 @@
 import {
   createLoader,
-  createSearchParamsCache,
   createSerializer,
   type inferParserType,
   parseAsArrayOf,
@@ -78,14 +77,12 @@ export const DEFAULT_FILTER: FilterParams = {
   notIs: [],
 };
 
-// Server Component 用パーサー（filterParsers + sort）
+// 絞り込みと並び順のパーサー
 export const searchParamsParsers = {
   ...filterParsers,
   sort: parseAsStringLiteral(sortOptions).withDefault('newest'),
 };
 
-// サーバーコンポーネント用のキャッシュ
-export const searchParamsCache = createSearchParamsCache(searchParamsParsers);
 export const loadSearchParams = createLoader(searchParamsParsers);
 export const serializeSearchParams = createSerializer(searchParamsParsers);
 

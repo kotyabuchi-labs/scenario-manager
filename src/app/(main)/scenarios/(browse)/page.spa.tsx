@@ -1,7 +1,7 @@
 import { buildScenarioSearchUrl } from '../listQuery';
 import { loadSearchParams } from '../searchParams';
 
-import type { ScreenInput } from '@/spa/screens';
+import type { ScreenInput } from '@/types/screenInput';
 
 export const Metadata = () => (
   <>

@@ -2092,5 +2092,150 @@
       "reason": "入力中の値・ダイアログの開閉・表示の切り替えだけを行い、通信しない",
       "reference": "src/app/(main)/scenarios/_components/ScenarioListPanel/SearchSyntaxHelp.tsx"
     }
+  },
+  {
+    "target": "api:GET /api/scenarios/masters",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/(main)/scenarios/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "誰にも同じシステムとタグの一覧を返し、利用者を確かめない。断る相手がいない",
+          "reference": "src/app/(main)/scenarios/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": [
+          {
+            "id": "exception",
+            "expectation": "処理の中で例外が投げられたとき500を返す",
+            "evidence": [
+              {
+                "unit": "scenario-masters-api-exception"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "notApplicable": {
+          "reason": "リクエスト入力による検索条件や対象指定がない",
+          "reference": "src/server/routes/scenarios.ts"
+        }
+      },
+      {
+        "id": "common.error.api-not-found",
+        "notApplicable": {
+          "reason": "検索や対象の指定が無く、見つからない結果が無い",
+          "reference": "src/app/(main)/scenarios/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "notApplicable": {
+          "reason": "回数の上限を設けていない",
+          "reference": "src/server/routes/scenarios.ts"
+        }
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "notApplicable": {
+          "reason": "誰にも同じシステムとタグの一覧を返し、利用者を確かめない。断る相手がいない",
+          "reference": "src/app/(main)/scenarios/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": [
+          {
+            "id": "read-failure",
+            "expectation": "システムかタグを読めないとき、読めないことを返す。画面が一覧の代わりに再試行を出す",
+            "evidence": [
+              {
+                "unit": "scenario-masters-api-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "notApplicable": {
+          "reason": "誰にも同じシステムとタグの一覧を返し、利用者を確かめない。断る相手がいない",
+          "reference": "src/app/(main)/scenarios/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "notApplicable": {
+          "reason": "誰にも同じシステムとタグの一覧を返し、利用者を確かめない。断る相手がいない",
+          "reference": "src/app/(main)/scenarios/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "notApplicable": {
+          "reason": "誰にも同じシステムとタグの一覧を返し、利用者を確かめない。断る相手がいない",
+          "reference": "src/app/(main)/scenarios/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failure",
+            "expectation": "システムかタグを読めない原因をログに残す",
+            "evidence": [
+              {
+                "unit": "scenario-masters-api-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failure",
+            "expectation": "読めないことを、0件と分けて返す",
+            "evidence": [
+              {
+                "unit": "scenario-masters-api-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failure",
+            "expectation": "応答に、元のエラーの文面を含めない",
+            "evidence": [
+              {
+                "unit": "scenario-masters-api-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "notApplicable": {
+          "reason": "閲覧権限で分ける内容が無い",
+          "reference": "src/app/(main)/scenarios/viewModel.ts"
+        }
+      }
+    ]
   }
 ]

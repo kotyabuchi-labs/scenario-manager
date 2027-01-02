@@ -1,7 +1,7 @@
 import { ScenarioDetailView } from '../../[id]/_components/ScenarioDetailView';
 import { scenarioDetailQuery } from '../../[id]/detailQuery';
 
-import type { ScreenInput } from '@/spa/screens';
+import type { ScreenInput } from '@/types/screenInput';
 
 export const Metadata = () => (
   <>

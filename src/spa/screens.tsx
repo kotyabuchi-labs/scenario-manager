@@ -4,12 +4,8 @@ import { PageFrame } from './PageFrame';
 
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import type { ScreenQuery } from '@/lib/api/screenQuery';
+import type { ScreenInput } from '@/types/screenInput';
 
-/** URL の動的な部分と、絞り込みの条件。`[id]` の画面は `ScreenInput<'id'>` と書く */
-type ScreenInput<Name extends string = string> = {
-  params: Readonly<Record<Name, string>>;
-  searchParams: URLSearchParams;
-};
 type Preparation = {
   /** 画面を出す前に始める読み取り。中で useSuspenseQuery に渡すものを、ここにも並べる */
   queries?: (input: ScreenInput) => readonly ScreenQuery[];
@@ -103,4 +99,4 @@ export const readScreenFolders = (): ReadonlyMap<string, ScreenFolder> => {
   return folders;
 };
 
-export type { PageModule, PreparedPart, ScreenFolder, ScreenInput, ScreenPart };
+export type { PageModule, PreparedPart, ScreenFolder, ScreenPart };

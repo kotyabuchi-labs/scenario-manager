@@ -223,23 +223,6 @@
   {
     "type": "dependency",
     "from": "src/components/blocks/ReviewEditor/useOwnReview.ts",
-    "to": "src/app/(main)/scenarios/[id]/actions.ts",
-    "unresolvedTo": "@/app/(main)/scenarios/[id]/actions",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "components-not-to-app"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/components/blocks/ReviewEditor/useOwnReview.ts",
     "to": "src/app/(main)/scenarios/[id]/messages.ts",
     "unresolvedTo": "@/app/(main)/scenarios/[id]/messages",
     "dependencyTypes": [

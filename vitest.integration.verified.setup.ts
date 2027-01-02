@@ -15,6 +15,8 @@ vi.mock('next/headers', async () => {
   );
   return { cookies: async () => integrationCookies() };
 });
+// 画面からの API の呼び出しを、本物の登録にその場でつなぐ（src/lib/api/__mocks__/client.ts）
+vi.mock('@/lib/api/client');
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@opennextjs/cloudflare', async () => {
   const { integrationBucket } = await import(

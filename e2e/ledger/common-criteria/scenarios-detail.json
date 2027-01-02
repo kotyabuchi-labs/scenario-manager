@@ -3084,5 +3084,193 @@
         }
       }
     ]
+  },
+  {
+    "target": "api:GET /api/scenarios/:scenarioId",
+    "criteria": [
+      {
+        "id": "common.error.api-conflict",
+        "notApplicable": {
+          "reason": "読み取り専用APIに要求された変更の競合はない",
+          "reference": "src/app/(main)/scenarios/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.api-forbidden",
+        "notApplicable": {
+          "reason": "ログインしていない人と未登録の人も読める公開の内容で、断る相手がいない",
+          "reference": "src/app/(main)/scenarios/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.api-internal",
+        "conditions": [
+          {
+            "id": "read-failure",
+            "expectation": "シナリオを読めないとき500を返す",
+            "evidence": [
+              {
+                "unit": "scenario-detail-api-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-invalid-input",
+        "notApplicable": {
+          "reason": "送られてくるのは開くシナリオの ID だけで、形の違う ID は見つからないシナリオとして扱う（api-not-found で確かめる）",
+          "reference": "src/server/routes/scenarios.ts"
+        }
+      },
+      {
+        "id": "common.error.api-not-found",
+        "conditions": [
+          {
+            "id": "missing",
+            "expectation": "見つからないシナリオを、失敗と分けて「無い」と返す。画面が見つからない画面に替える",
+            "evidence": [
+              {
+                "unit": "scenario-detail-api-missing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-rate-limit",
+        "notApplicable": {
+          "reason": "回数の上限を設けていない",
+          "reference": "src/server/routes/scenarios.ts"
+        }
+      },
+      {
+        "id": "common.error.api-unauthenticated",
+        "notApplicable": {
+          "reason": "ログインしていない人と未登録の人も読める公開の内容で、断る相手がいない",
+          "reference": "src/app/(main)/scenarios/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.api-unavailable",
+        "conditions": [
+          {
+            "id": "viewer",
+            "expectation": "利用者を確かめられないとき、内容を返さずに失敗にする",
+            "evidence": [
+              {
+                "unit": "scenario-detail-api-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.api-unregistered",
+        "notApplicable": {
+          "reason": "ログインしていない人と未登録の人も読める公開の内容で、断る相手がいない",
+          "reference": "src/app/(main)/scenarios/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.auth-distinction",
+        "conditions": [
+          {
+            "id": "unavailable",
+            "expectation": "利用者を確かめられないことを、未ログインとして返さない",
+            "evidence": [
+              {
+                "unit": "scenario-detail-api-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.authorization-unknown",
+        "notApplicable": {
+          "reason": "読み取りだけで、権限を必要とする操作は無い。本人の記録は本人の分だけを返し、利用者を確かめられないときに何も返さないことは api-unavailable で確かめる",
+          "reference": "src/app/(main)/scenarios/[id]/viewModel.ts"
+        }
+      },
+      {
+        "id": "common.error.diagnostic-log",
+        "conditions": [
+          {
+            "id": "read-failure",
+            "expectation": "シナリオを読めない原因をログに残す",
+            "evidence": [
+              {
+                "unit": "scenario-detail-api-read-failure"
+              }
+            ]
+          },
+          {
+            "id": "viewer",
+            "expectation": "利用者を確かめられなかったことをログに残す",
+            "evidence": [
+              {
+                "unit": "scenario-detail-api-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.read-result",
+        "conditions": [
+          {
+            "id": "read-failure",
+            "expectation": "シナリオを読めないことを、見つからないことと分けて返す",
+            "evidence": [
+              {
+                "unit": "scenario-detail-api-read-failure"
+              }
+            ]
+          },
+          {
+            "id": "missing",
+            "expectation": "見つからないことを、読めないことと分けて返す",
+            "evidence": [
+              {
+                "unit": "scenario-detail-api-missing"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.safe-response",
+        "conditions": [
+          {
+            "id": "read-failure",
+            "expectation": "応答に、元のエラーの文面を含めない",
+            "evidence": [
+              {
+                "unit": "scenario-detail-api-read-failure"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common.error.visibility-unknown",
+        "conditions": [
+          {
+            "id": "viewer",
+            "expectation": "誰が見ているかを確かめられない人には、限定のセッションを返さない。確かめている途中で失敗したときは、何も返さない",
+            "evidence": [
+              {
+                "case": "scenario-detail-sessions",
+                "variants": ["anonymous", "creator-only", "outsider"]
+              },
+              {
+                "unit": "scenario-detail-api-viewer-unavailable"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

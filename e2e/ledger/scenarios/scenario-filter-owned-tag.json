@@ -72,6 +72,11 @@
             "target": "api:src/app/api/scenarios/search/route.ts#GET",
             "aspect": "response",
             "layer": "browser"
+          },
+          {
+            "target": "api:GET /api/scenarios/masters",
+            "aspect": "response",
+            "layer": "browser"
           }
         ],
         "executions": [

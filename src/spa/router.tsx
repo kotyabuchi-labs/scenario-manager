@@ -22,7 +22,6 @@ import {
   type PreparedPart,
   readScreenFolders,
   type ScreenFolder,
-  type ScreenInput,
 } from './screens';
 import { type RawSearch, rawSearch } from './shownLocation';
 
@@ -31,6 +30,8 @@ import { InteractionModalityTracker } from '@/app/_components/InteractionModalit
 import { SystemMessage } from '@/components/blocks/SystemMessage';
 import { JotaiProvider } from '@/components/providers/JotaiProvider';
 import { QueryProvider } from '@/components/providers/QueryProvider';
+
+import type { ScreenInput } from '@/types/screenInput';
 
 /** フォルダーの layout・error・loading を、Next.js と同じ順番（layout が外、loading が内）で重ねる。 */
 const createFolderView = ({ layout, ErrorPage, Loading }: ScreenFolder) => {

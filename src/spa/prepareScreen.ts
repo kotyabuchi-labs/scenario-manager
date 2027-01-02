@@ -8,7 +8,8 @@ import type {
   AnyRouter,
   ParsedLocation,
 } from '@tanstack/react-router';
-import type { PreparedPart, ScreenInput } from './screens';
+import type { ScreenInput } from '@/types/screenInput';
+import type { PreparedPart } from './screens';
 import type { RawSearch } from './shownLocation';
 
 const isSameView = (left: AnyRouteMatch, right: AnyRouteMatch) =>

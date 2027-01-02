@@ -259,5 +259,48 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "api:GET /api/scenarios/masters",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["browser"],
+        "expectation": "シナリオの一覧を開くと、左の絞り込みに登録済みのタグが並び、押して検索の条件に使える。",
+        "basis": [
+          "e2e/scenarios/filter.spec.ts",
+          "src/server/routes/scenarios.ts",
+          "src/app/(main)/scenarios/viewModel.ts"
+        ],
+        "executions": [
+          {
+            "profile": "app",
+            "project": "chromium",
+            "runtime": "next-production",
+            "variant": "ui-exclusion",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "app",
+            "project": "mobile-chrome",
+            "runtime": "next-production",
+            "variant": "ui-exclusion",
+            "actorBindings": [
+              {
+                "role": "visitor",
+                "actor": "anonymous"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]
