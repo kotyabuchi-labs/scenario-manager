@@ -1,9 +1,11 @@
-// develop の全件テスト（test.yml を workflow_dispatch で起動した run）の一覧を読む
+// ブランチごとの全件テスト（test.yml を workflow_dispatch で起動した run）の一覧を読む
 //
 // 全件は workflow_dispatch だけで流すので、run の成否がそのまま「その SHA で全件が通ったか」になる。
 
 const WORKFLOW = 'test.yml';
-const BRANCH = 'develop';
+
+/** この workflow が動いているブランチ。cron は既定のブランチ（develop）で動く。 */
+const currentBranch = (context) => context.ref.replace(/^refs\/heads\//, '');
 
 /** 新しい順の run。1ページ（100件）で、6時間おきなら25日分ある。 */
 const listFullTestRuns = async ({ github, context }) => {
@@ -11,7 +13,7 @@ const listFullTestRuns = async ({ github, context }) => {
     ...context.repo,
     workflow_id: WORKFLOW,
     event: 'workflow_dispatch',
-    branch: BRANCH,
+    branch: currentBranch(context),
     per_page: 100,
   });
   return data.workflow_runs.map((run) => ({
@@ -28,4 +30,4 @@ const listFullTestRuns = async ({ github, context }) => {
 const isFinished = (run) =>
   run.status === 'completed' && run.conclusion !== 'cancelled';
 
-module.exports = { BRANCH, WORKFLOW, isFinished, listFullTestRuns };
+module.exports = { WORKFLOW, currentBranch, isFinished, listFullTestRuns };

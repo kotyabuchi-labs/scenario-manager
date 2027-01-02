@@ -24,7 +24,7 @@
 
 ## 比較元（移行記録の `base`）
 
-移行記録（`migrations.json` の `base`）に書く「比較元」は、**PR の分岐点**（`git merge-base origin/develop HEAD`。main に向ける hotfix だけは `git merge-base origin/main HEAD`）。PR の CI も分岐点と比べるので、develop を取り込んでいなくても develop 側の変更が PR の差分に混ざらない。
+移行記録（`migrations.json` の `base`）に書く「比較元」は、**PR の分岐点**（`git merge-base origin/develop HEAD`。main に向ける hotfix は `git merge-base origin/main HEAD`、`vite-hono` に向ける移行の PR は `git merge-base origin/vite-hono HEAD`）。PR の CI も分岐点と比べるので、develop を取り込んでいなくても develop 側の変更が PR の差分に混ざらない。
 
 - develop を取り込むと分岐点が変わる。記録を書いたあとに取り込んだら、`base` を新しい分岐点に書き直す。
 - マージキューは、PR を develop の先端（キューの組の親）にマージしたコミットを検査する。そのときも記録は PR の分岐点で引く（`scripts/e2e/migrationBase.ts`）ので、キューに入れる前に書き直す必要は無い。
@@ -439,6 +439,7 @@ it(
 | `UI_SURFACE_DEFICIENCY_UPDATE_REQUIRES_REBASELINE` | update で行が変わっていない契約不足を追加しようとした | 契約・テストを足すか、手順4で rebaseline し、その承認依頼を管理者に渡す |
 | `LEDGER_REBASELINE_APPROVAL_MISMATCH` | 比較元より増えた保留があり、承認が無い・形が不正・一致しない（`reason`） | 証跡の `approvalRequest.entry` を管理者に変数の配列へ足してもらう（手順4） |
 | `MISSING_TARGET` | 契約の対象がコードから消えた | 新しい ID に付け替える（縮める場合は手順3） |
+| `MOVED_SCREEN_LOST_TARGET` | 画面を Next.js から移す変更（`*.spa.tsx` を足した変更）で、契約待ちだった操作か保存の処理が台帳から消えた | 画面の JSX の入れ子を移す前と同じにし、保存は Hono の登録から `actions.ts` の関数を直接呼ぶ。操作を減らす変更は別の PR にする |
 | `INVALID_CLASSIFICATION` | `support` を付けられない入口 | `read` / `write` にする |
 | `ALL_DEFAULT_ASPECTS_EXEMPT` | 最低限の観点を全部対象外にした | 1つ以上を実際に確かめる |
 | `INVALID_REQUIREMENT_LAYER` | profile と `layers` が合わない | `layers` に profile の layer を入れる |

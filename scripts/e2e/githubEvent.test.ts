@@ -69,6 +69,15 @@ describe('GitHubイベントのJSON契約', () => {
     });
   });
 
+  it('移行の大元のブランチ（vite-hono）向けのPRも、イベントのbaseを比較元にする', () => {
+    const { base, head } = events.pull_request.payload.pull_request;
+    expect(pullRequest(base.sha, head.sha, 'vite-hono')).toMatchObject({
+      event: 'pull_request',
+      base: base.sha,
+      head: head.sha,
+    });
+  });
+
   it.each(['main', 'feature/other'])('%s向けのPRを拒否する', (baseRef) => {
     const { base, head } = events.pull_request.payload.pull_request;
     expect(() => pullRequest(base.sha, head.sha, baseRef)).toThrow();

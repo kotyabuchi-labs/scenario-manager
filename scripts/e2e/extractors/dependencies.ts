@@ -11,6 +11,7 @@ import {
   unwrapExpression,
 } from './dependencyProvenance';
 import { createFactoryReturnMember } from './factoryReturnMember';
+import { createHonoRoutes, honoTargetIds } from './honoRoutes';
 import { createHrefFunctionReader } from './hrefFunctions';
 import {
   createLocalParameterCallers,
@@ -95,6 +96,7 @@ export const extractDependencies = (
   });
   const pages = extractRoutes(context.files.map(({ path }) => path)).nodes;
   const contexts = createReactContextValues(context, index);
+  const hono = createHonoRoutes(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
   const programParameterCallers = createProgramParameterCallers(context, index);
   const componentPropSuppliers = createComponentPropSuppliers(
@@ -387,7 +389,7 @@ export const extractDependencies = (
       const name = `${entry.declaration.name.getText()}:${position === 0 ? 'default' : `provider:${position}`}${isNil(member) ? '' : `:${member}`}`;
       const enclosing = index.enclosingFunction(body.parent);
       const prefix = isNil(enclosing)
-        ? `function:${index.filePath(body)}#`
+        ? `function:${index.idPath(body)}#`
         : `${enclosing.id}/`;
       const callback = {
         id: `${prefix}callback:context:${encodeURIComponent(entry.id)}:${encodeURIComponent(name)}`,
@@ -422,7 +424,7 @@ export const extractDependencies = (
     const name = `callback:${kind}:${identity.syntaxHash}:${identity.occurrence}`;
     const enclosing = index.enclosingFunction(body.parent);
     const prefix = isNil(enclosing)
-      ? `function:${index.filePath(body)}#`
+      ? `function:${index.idPath(body)}#`
       : `${enclosing.id}/`;
     return { id: `${prefix}${name}`, name, body, ownerId: identity.ownerId };
   };
@@ -618,6 +620,24 @@ export const extractDependencies = (
     return true;
   };
 
+  /** `hono/client` の呼び出しを、登録した入口への辺にする。 */
+  const recordHonoCall = (call: ts.CallExpression) => {
+    // 登録した処理への辺は、下で登録ごとにまとめて張る。
+    if (hono.isAppCall(call)) return true;
+    const client = hono.readClientCall(call);
+    if (isNil(client)) return false;
+    if (isNil(client.route))
+      unresolved(
+        call,
+        'UNRESOLVED_CALL',
+        'hono/client の呼び出しに当たる登録がありません。',
+      );
+    else
+      for (const target of honoTargetIds(client.route))
+        addEdge(owner(call), target, 'uses', call);
+    return true;
+  };
+
   const inspectCall = (call: Call) => {
     if (call.expression.kind === ts.SyntaxKind.ImportKeyword) {
       const specifier = call.arguments?.[0];
@@ -632,6 +652,7 @@ export const extractDependencies = (
       }
       return;
     }
+    if (ts.isCallExpression(call) && recordHonoCall(call)) return;
     const declarationAtCall =
       ts.isCallExpression(call) && ts.isIdentifier(call.expression)
         ? trustedCalls.rawDeclaration(call.expression)
@@ -885,6 +906,11 @@ export const extractDependencies = (
     };
     visit(file.sourceFile);
   }
+  for (const { call, handler, middlewares } of hono.routes)
+    for (const fn of [...middlewares, handler]) {
+      if ('body' in fn) invokedFunctions.set(fn.id, fn);
+      addEdge(owner(call), fn.id, 'calls', call);
+    }
   for (const callback of invokedFunctions.values()) {
     nodes.set(callback.id, {
       id: callback.id,

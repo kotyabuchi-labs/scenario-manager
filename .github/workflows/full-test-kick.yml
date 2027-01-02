@@ -1,12 +1,13 @@
 # develop の全件テストを、変更があるときだけ6時間に1回流す
 #
 # cron は遅れたり抜けたりするので、develop への push のたびと1時間おきに「流す時期か」だけを判定する。
+# vite-hono（移行の大元のブランチ）は cron が動かないので、push のたびに必ず流す。
 # 全件そのものは test.yml を workflow_dispatch で起動する。
 name: Full Test Kick
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, vite-hono]
   schedule:
     - cron: '23 * * * *'
 
@@ -15,7 +16,7 @@ permissions:
 
 # 判定が重なって二重に起動しないよう、1つずつ動かす
 concurrency:
-  group: full-test-kick
+  group: full-test-kick-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

@@ -711,6 +711,39 @@ describe('M1静的品質ゲートの接続', { timeout: STATIC_GATE_TIMEOUT_MS }
     );
   });
 
+  it('画面を移す変更で、契約の無い保存の処理が台帳から消えたら止める', async () => {
+    const { root, check } = await createFixture();
+    await write(
+      root,
+      'src/app/terms/page.tsx',
+      'export default function Terms() { return null; }',
+    );
+    await write(
+      root,
+      'src/app/actions.ts',
+      `'use server'; export async function save() { return true; }`,
+    );
+    save(root, await collectStaticState(root));
+    const base = commit(root);
+    const move = async (actions: string) => {
+      await rm(join(root, 'src/app/terms/page.tsx'), { force: true });
+      await write(
+        root,
+        'src/app/terms/page.spa.tsx',
+        'export default function Terms() { return null; }',
+      );
+      await write(root, 'src/app/actions.ts', actions);
+      const { issues } = await check(await collectStaticState(root), base);
+      return issues.filter(({ code }) => code === 'MOVED_SCREEN_LOST_TARGET');
+    };
+    expect(
+      await move(`'use server'; export async function save() { return true; }`),
+    ).toEqual([]);
+    expect(await move('export const other = 1;')).toEqual([
+      expect.objectContaining({ subject: 'action:src/app/actions.ts#save' }),
+    ]);
+  });
+
   it('profile を問わず、tag の無い test を止める', async () => {
     const { root, check } = await createFixture();
     await write(

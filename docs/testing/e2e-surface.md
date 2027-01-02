@@ -31,6 +31,8 @@ productとStorybookは別のTypeScript Programで解析する。Storyのmockを�
 - 文字列の `href` は、`/settings#discord` のようにページの中の位置（#）が付いていても、そのページへの遷移として扱う。
 - 外のサイトへのリンク: 文字列の URL と、`https://ホスト/…` のようにホストまで決まった URL だけを返す関数の呼出は、外部への遷移として扱う。ホストや区切りの前が動的な URL、アプリ内の path と混ざる関数、取得したデータの URL をそのまま渡す href は未解決のまま残す
 - 外部の認証: auth-js の `signInWithOAuth`（受け手が `@supabase/ssr` の `createBrowserClient` だけを返す関数から作った client のとき）と、その結果の `data.url` を開く `window.open` は外部への遷移として扱う。標準 lib の `sessionStorage`・`localStorage` の読み書きと、`onAuthStateChange` の購読の `unsubscribe` も許す。プッシュ通知の登録は、標準 lib の `navigator.serviceWorker` からたどった `getRegistration`・`register`・`getSubscription`・`subscribe`・`unsubscribe`・`toJSON` と、関数を渡さない `Notification.requestPermission()` を許す。Service Worker からの知らせに返事をする、標準 lib の `MessageEvent` の `event.ports[0]?.postMessage(…)`（関数を渡さないもの）も許す。
+- Next.js から移した画面: `page.spa.tsx`・`layout.spa.tsx`・`loading.spa.tsx`・`error.spa.tsx` は、移す前の `page.tsx` などと同じ ID の入口にする。両方があれば失敗にする。外枠の `src/app/(main)/layout.tsx` だけは新旧が並ぶので、Next.js の側で数える。
+- Hono の API（`scripts/e2e/extractors/honoRoutes.ts`）: `.get('/…', 処理)` のような登録を、`.route()`・`.basePath()` で載せた場所まで含めた URL で読む。処理が `actions.ts` の関数を直接呼ぶなら、その関数を `action:` の入口にする（`'use server'` は要らない）。呼ばなければ `api:GET /api/scenarios/:id` の形の入口にする。`hono/client` の呼び出しは、URL とメソッドで登録に結ぶ。登録の無い URL は未解決、URL か処理を読み取れない登録は失敗にする。
 
 まだ扱わない書き方（[#95](https://github.com/kotyabuchi-labs/scenario-manager/issues/95)）: props で受けた `onChange` などの core での追跡、import した配列やデータの `.map`、Context の値、href を作る関数、const の object のメソッド、`createStyleContext` の部品。実行時のデータで決まる遷移先や、書き換えられる値（`let` の関数、`ref.current`）は静的には解けないので、未解決のまま残す。
 

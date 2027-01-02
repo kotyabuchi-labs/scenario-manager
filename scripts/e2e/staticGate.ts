@@ -37,12 +37,13 @@ import {
   IMPACT_RULES_PATH,
 } from './loadImpactRules';
 import { resolveMigrationBase } from './migrationBase';
+import { checkMovedScreens } from './movedScreens';
 import { comparePolicy, validatePolicyMigrations } from './policy';
 import { validateLedger } from './requirements';
 import { SKIPPING_ANNOTATIONS } from './sharedSeedResults';
 import { loadProductAndStorySources } from './source';
 import { StaticCoreIssuesError } from './staticLedgerFailure';
-import { checkSurfaceState } from './surfaceGate';
+import { checkSurfaceState, readSurfaceStateAtRevision } from './surfaceGate';
 import { createFixedSurfaceLineChanges } from './surfaceLineChanges';
 import { surfacePendingKey } from './surfaceMigration';
 import { buildSurfacePending } from './surfacePending';
@@ -270,9 +271,12 @@ export const checkStaticState = async ({
     throw new Error(
       `比較元（${revisions.base}）に台帳の保存物がありません: ${missingBase.join(', ')}。比較元には台帳を含むコミット（例: origin/develop との merge-base）を指定してください`,
     );
+  const baseline = baselineSchema.parse(
+    parseArtifact(baseText, ARTIFACTS.baseline),
+  );
   issues.push(
     ...checkBaseline({
-      base: baselineSchema.parse(parseArtifact(baseText, ARTIFACTS.baseline)),
+      base: baseline,
       head,
       current: state.baseline.items,
     }),
@@ -284,6 +288,18 @@ export const checkStaticState = async ({
     // UI側の例外で、先に見つけたcore側の不一致を記録から落とさない。
     throw issues.length ? new StaticCoreIssuesError(issues, error) : error;
   }
+
+  issues.push(
+    ...checkMovedScreens({
+      inventory: state.inventory,
+      isInBase: (file) => !isNil(readRevisionFile(root, revisions.base, file)),
+      basePending: [
+        ...baseline.items,
+        ...(readSurfaceStateAtRevision(root, revisions.base)?.pending.items ??
+          []),
+      ],
+    }),
+  );
 
   const previousMigrations = isNil(baseMigrationText)
     ? { schemaVersion: 1 as const, entries: [] }

@@ -22,6 +22,23 @@ const INTERCEPTION_MARKERS = [
   { prefix: '(...)', levels: null },
 ];
 
+const MOVED_SCREEN =
+  /^(src\/app\/(?:.+\/)?(?:page|layout|loading|error))\.spa\.tsx$/u;
+/**
+ * 移行の間だけ新旧の両方に置く外枠。操作は Next.js の側で1回だけ数える。
+ * ほかの画面は、移した PR で Next.js の側を消す。
+ */
+const SHARED_SHELL = 'src/app/(main)/layout.tsx';
+
+/**
+ * Next.js から移した画面（`page.spa.tsx` など）を、移す前のファイル名で呼ぶ。ID を変えないため。
+ * 移す前のファイルが残っている間は、同じ ID が2つできないよう、実際の名前のままにする。
+ */
+export const routeFileName = (file: string, files: ReadonlySet<string>) => {
+  const original = file.replace(MOVED_SCREEN, '$1.tsx');
+  return files.has(original) ? file : original;
+};
+
 type RouteExtraction = {
   nodes: InventoryNode[];
   diagnostics: InventoryDiagnostic[];
@@ -32,15 +49,28 @@ export const extractRoutes = (files: readonly string[]): RouteExtraction => {
   const nodes: InventoryNode[] = [];
   const diagnostics: InventoryDiagnostic[] = [];
 
-  for (const file of [...new Set(files)].sort()) {
+  const inputs = new Set(files);
+  for (const actual of [...inputs].sort()) {
+    const file = routeFileName(actual, inputs);
     if (!file.startsWith(APP_PREFIX)) continue;
+    if (MOVED_SCREEN.test(file)) {
+      const original = file.replace(MOVED_SCREEN, '$1.tsx');
+      if (original !== SHARED_SHELL)
+        diagnostics.push({
+          code: 'route.duplicate-screen',
+          message: `移した画面は、同じ変更で ${original} を消してください。`,
+          severity: 'error',
+          source: { file: actual, line: 1, column: 1 },
+        });
+      continue;
+    }
     const parts = file.slice(APP_PREFIX.length).split('/');
     const filename = parts.pop() ?? '';
     const extensionIndex = filename.lastIndexOf('.');
     const kind = ROUTE_KINDS.get(filename.slice(0, extensionIndex));
     if (!kind || parts.some((part) => part.startsWith('_'))) continue;
 
-    const source = { file, line: 1, column: 1 };
+    const source = { file: actual, line: 1, column: 1 };
     const slots: string[] = [];
     const segments: string[] = [];
     let isIntercepted = false;

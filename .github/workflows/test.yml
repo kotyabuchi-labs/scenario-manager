@@ -3,11 +3,12 @@ name: Test
 on:
   pull_request:
     # main 向けの PR（release/・hotfix/）は、同じ SHA で流した全件を release-gate.yml が照合する。
-    branches: [develop]
+    # vite-hono は、Vite + Hono への移行の PR を集める大元のブランチ（docs/plans/vite-hono-migration.md）。
+    branches: [develop, vite-hono]
   # マージキュー。組の親と PR をマージしたコミットで、台帳の静的検査・lint・型・道具のテストだけを確かめる。
   merge_group:
     types: [checks_requested]
-  # develop の全件（full-test-kick.yml が6時間ごとに起動する）と、hotfix の全件。
+  # develop と vite-hono の全件（full-test-kick.yml が起動する）と、hotfix の全件。
   # 全件をここだけにすると、run の成功がそのまま「その SHA で全件が通った」証拠になる（release-gate.yml が使う）。
   workflow_dispatch:
 
@@ -612,12 +613,12 @@ jobs:
           retention-days: 7
       - *rerun-guidance
 
-  # develop の全件が落ちたら Issue にまとめ、通ったら閉じる。
+  # develop と vite-hono の全件が落ちたら、ブランチごとに Issue にまとめ、通ったら閉じる。
   # workflow_run で別の workflow にはしない。GITHUB_TOKEN で起動した全件が終わっても、workflow_run は動かないため。
   full-test-report:
     name: Full test report
     needs: e2e-aggregate
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop' }}
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/vite-hono') }}
     # 知らせる処理の失敗で、全件が通った証拠（run の成功）を失わないようにする。
     continue-on-error: true
     concurrency:

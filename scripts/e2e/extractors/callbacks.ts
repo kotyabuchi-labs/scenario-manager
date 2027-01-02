@@ -20,6 +20,7 @@ import {
 } from './callbackTruth';
 import { unwrapExpression } from './dependencyProvenance';
 import { createFactoryReturnMember } from './factoryReturnMember';
+import { createHonoRoutes, honoTargetIds } from './honoRoutes';
 import { createHrefFunctionReader, isExternalUrl } from './hrefFunctions';
 import {
   createLocalParameterCallers,
@@ -67,6 +68,7 @@ export const resolveSurfaceCallbacks = ({
   });
   const contexts = createReactContextValues(context, index);
   const localParameterCallers = createLocalParameterCallers(context);
+  const hono = createHonoRoutes(context, index);
   const callFrames = createCallFrames(context, index);
   const readProp: ReadProp = (frame, expression) =>
     readMountProp(callFrames.mountFrame(frame), expression);
@@ -758,6 +760,16 @@ export const resolveSurfaceCallbacks = ({
             interpret(trace, resolved, call);
           else issue(trace, call, 'SURFACE_CALLBACK_UNKNOWN');
         }
+        return;
+      }
+      const client = hono.readClientCall(call);
+      if (!isNil(client)) {
+        if (isNil(client.route)) issue(trace, call, 'SURFACE_CALLBACK_UNKNOWN');
+        else
+          for (const target of honoTargetIds(client.route)) {
+            trace.targets.add(target);
+            flow(trace, 'invoke-handler', owner, nodeEndpoint(target), call);
+          }
         return;
       }
       if (trusted === 'pure' || trusted === 'query-cache') {

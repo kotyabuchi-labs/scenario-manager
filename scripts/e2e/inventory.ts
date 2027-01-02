@@ -3,7 +3,8 @@ import stringify from 'json-stringify-pretty-compact';
 import { extractActions } from './extractors/actions';
 import { extractApis } from './extractors/apis';
 import { extractDependencies } from './extractors/dependencies';
-import { extractRoutes } from './extractors/routes';
+import { extractHonoApis } from './extractors/honoRoutes';
+import { extractRoutes, routeFileName } from './extractors/routes';
 import { inventorySchema } from './inventorySchema';
 import { renameReplacingSync } from './renameRetry';
 import { loadProductAndStorySources } from './source';
@@ -62,10 +63,12 @@ export const buildInventory = (
   const routes = extractRoutes(context.files.map((file) => file.path));
   const actions = extractActions(context, index);
   const apis = extractApis(context, index);
+  const honoApis = extractHonoApis(context, index);
   const dependencies = extractDependencies(context, index);
+  const paths = new Set(context.files.map(({ path }) => path));
   const routeModules = routes.nodes.map((node) => ({
     from: node.id,
-    to: `module:${node.source.file}`,
+    to: `module:${routeFileName(node.source.file, paths)}`,
     kind: 'uses' as const,
     source: node.source,
   }));
@@ -80,12 +83,14 @@ export const buildInventory = (
         ...routes.nodes,
         ...actions.nodes,
         ...apis.nodes,
+        ...honoApis.nodes,
         ...dependencies.nodes,
       ],
       edges: [
         ...routeModules,
         ...actions.edges,
         ...apis.edges,
+        ...honoApis.edges,
         ...dependencies.edges,
       ],
       ...(storyContext ? { storyContext } : {}),
@@ -95,12 +100,14 @@ export const buildInventory = (
       ...routes.nodes,
       ...actions.nodes,
       ...apis.nodes,
+      ...honoApis.nodes,
       ...dependencies.nodes,
     ],
     edges: [
       ...routeModules,
       ...actions.edges,
       ...apis.edges,
+      ...honoApis.edges,
       ...dependencies.edges,
     ],
     diagnostics: [
@@ -108,6 +115,7 @@ export const buildInventory = (
       ...routes.diagnostics,
       ...actions.diagnostics,
       ...apis.diagnostics,
+      ...honoApis.diagnostics,
       ...dependencies.diagnostics,
     ],
   });

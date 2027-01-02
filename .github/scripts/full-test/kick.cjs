@@ -1,10 +1,11 @@
-// develop の全件テストを流す時期かを判定し、時期なら test.yml を起動する
+// 全件テストを流す時期かを判定し、時期なら test.yml を起動する
 //
 // cron は遅れたり抜けたりするので、develop への push のたびと1時間おきの両方から呼ぶ。
+// cron は develop でしか動かない。ほかのブランチは、見送ると次に判定する機会が無いので、push のたびに必ず流す。
 
 const {
-  BRANCH,
   WORKFLOW,
+  currentBranch,
   isFinished,
   listFullTestRuns,
 } = require('./runs.cjs');
@@ -16,7 +17,9 @@ const APPEAR_ATTEMPTS = 12;
 const APPEAR_WAIT_MS = 5000;
 
 /** runs は新しい順。 */
-const decideKick = ({ head, runs, now }) => {
+const decideKick = ({ branch, head, runs, now }) => {
+  if (branch !== 'develop')
+    return { isDue: true, reason: `${branch} は push のたびに流す` };
   if (runs.some((run) => run.status !== 'completed'))
     return { isDue: false, reason: '全件テストが実行中' };
   const previous = runs.find(isFinished);
@@ -36,13 +39,15 @@ const kick = async ({
   core,
   wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 }) => {
-  const { data: branch } = await github.rest.repos.getBranch({
+  const branch = currentBranch(context);
+  const { data } = await github.rest.repos.getBranch({
     ...context.repo,
-    branch: BRANCH,
+    branch,
   });
   const runs = await listFullTestRuns({ github, context });
   const { isDue, reason } = decideKick({
-    head: branch.commit.sha,
+    branch,
+    head: data.commit.sha,
     runs,
     now: Date.now(),
   });
@@ -52,7 +57,7 @@ const kick = async ({
   await github.rest.actions.createWorkflowDispatch({
     ...context.repo,
     workflow_id: WORKFLOW,
-    ref: BRANCH,
+    ref: branch,
   });
   // 一覧に出る前に次の判定が走ると二重に起動するので、出るまでこの job（concurrency）を空けない。
   const known = new Set(runs.map(({ id }) => id));

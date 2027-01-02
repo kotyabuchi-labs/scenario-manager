@@ -7,8 +7,9 @@ import { existsSync, readFileSync, rmSync } from 'node:fs';
 
 const ZERO_SHA = /^0+$/;
 const BRANCH_PREFIX = 'refs/heads/';
-// main・develop 自体と、main に向けるブランチ（全件テストと Release Gate が確かめる）は対象にしない
-const SKIPPED_REF = /^refs\/heads\/(?:main$|develop$|release\/|hotfix\/)/;
+// main・develop・vite-hono 自体と、main に向けるブランチ（全件テストと Release Gate が確かめる）は対象にしない
+const SKIPPED_REF =
+  /^refs\/heads\/(?:main$|develop$|vite-hono$|release\/|hotfix\/)/;
 // 台帳の抽出対象。ここに変更が無いブランチは台帳の検査を飛ばす
 const LEDGER_INPUTS = ['src/', 'e2e/', 'scripts/e2e/', 'supabase/'];
 const REPORT_PATH = 'test-results/quality/static-gate.json';
@@ -40,19 +41,31 @@ const targets = readFileSync(0, 'utf8')
   );
 if (targets.length === 0) process.exit(0);
 
-// 比較元（PR の分岐点）を決めるため、最新の origin/develop を取得する
+// 比較元（PR の分岐点）を決めるため、取り込み先になるブランチの最新を取得する
 try {
-  execFileSync('git', ['fetch', '--quiet', 'origin', 'develop'], {
+  execFileSync('git', ['fetch', '--quiet', 'origin', 'develop', 'vite-hono'], {
     stdio: ['ignore', 'ignore', 'inherit'],
   });
 } catch {
   stop(
-    'origin/develop を取得できなかったため push を止めました。ネットワークを確かめてから push し直してください。\n',
+    'origin の develop と vite-hono を取得できなかったため push を止めました。ネットワークを確かめてから push し直してください。\n',
   );
 }
 
+/**
+ * PR の分岐点。vite-hono（移行の大元のブランチ）から切ったブランチなら vite-hono との、それ以外は develop との分岐点。
+ * vite-hono は develop を取り込むので、vite-hono との分岐点が develop との分岐点より古ければ、develop から切ったものとみなす。
+ */
+const findForkPoint = (sha) => {
+  const develop = git(['merge-base', 'origin/develop', sha]);
+  const viteHono = git(['merge-base', 'origin/vite-hono', sha]);
+  return git(['merge-base', develop, viteHono]) === viteHono
+    ? develop
+    : viteHono;
+};
+
 const touchesLedger = targets.some(({ localSha }) =>
-  git(['diff', '--name-only', `origin/develop...${localSha}`])
+  git(['diff', '--name-only', findForkPoint(localSha), localSha])
     .split('\n')
     .some((path) => LEDGER_INPUTS.some((prefix) => path.startsWith(prefix))),
 );
@@ -70,7 +83,7 @@ if (targets.some(({ localSha }) => localSha !== head)) {
 process.stderr.write('台帳の静的検査を流しています（1〜2分）…\n');
 rmSync(REPORT_PATH, { force: true });
 // CI の PR と同じく、分岐点（merge-base）と比べる
-const forkPoint = git(['merge-base', 'origin/develop', head]);
+const forkPoint = findForkPoint(head);
 const result = spawnSync(
   'pnpm',
   ['-s', 'e2e:ledger:check', '--base', forkPoint],

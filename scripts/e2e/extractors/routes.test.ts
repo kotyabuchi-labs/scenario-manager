@@ -42,6 +42,47 @@ describe('extractRoutes', () => {
     });
   });
 
+  it('移した画面の入口を、移す前のファイル名のIDで見つける', () => {
+    const file = 'src/app/(main)/scenarios/(browse)/[id]/page.spa.tsx';
+    const { nodes, diagnostics } = extractRoutes([file]);
+    expect(diagnostics).toEqual([]);
+    expect(nodes).toEqual([
+      expect.objectContaining({
+        id: 'page:src/app/(main)/scenarios/(browse)/[id]/page.tsx',
+        kind: 'page',
+        source: { file, line: 1, column: 1 },
+        url: '/scenarios/[id]',
+      }),
+    ]);
+  });
+
+  it('移す前の画面が残っていれば失敗にする', () => {
+    const { nodes, diagnostics } = extractRoutes([
+      'src/app/terms/page.tsx',
+      'src/app/terms/page.spa.tsx',
+    ]);
+    expect(nodes.map(({ source }) => source.file)).toEqual([
+      'src/app/terms/page.tsx',
+    ]);
+    expect(diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'route.duplicate-screen',
+        severity: 'error',
+      }),
+    ]);
+  });
+
+  it('新旧が並ぶ外枠は、Next.jsの側だけを入口にする', () => {
+    const { nodes, diagnostics } = extractRoutes([
+      'src/app/(main)/layout.tsx',
+      'src/app/(main)/layout.spa.tsx',
+    ]);
+    expect(diagnostics).toEqual([]);
+    expect(nodes.map(({ source }) => source.file)).toEqual([
+      'src/app/(main)/layout.tsx',
+    ]);
+  });
+
   it('dotを含むgroupとcatch-allの後のgroupはURL segmentとして数えない', () => {
     const { nodes, diagnostics } = extractRoutes([
       'src/app/(.archive)/docs/[...slug]/(group)/page.tsx',

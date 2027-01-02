@@ -20,6 +20,7 @@ const run = (value: Record<string, unknown> = {}) => ({
 });
 const decide = (value: Record<string, unknown> = {}) =>
   decideKick({
+    branch: 'develop',
     head: 'new',
     runs: [run()],
     now,
@@ -57,6 +58,11 @@ describe('全件テストを流す時期の判定', () => {
     expect(decide({ runs: [cancelled, run()] })).toBe(true);
     expect(decide({ runs: [cancelled, run({ headSha: 'new' })] })).toBe(false);
   });
+
+  it('cronの動かないブランチは、前の全件が実行中でも直後でも流す', () => {
+    const runs = [run({ status: 'in_progress', conclusion: null }), run()];
+    expect(decide({ branch: 'vite-hono', runs, now: now - 1 })).toBe(true);
+  });
 });
 
 describe('全件テストの起動', () => {
@@ -68,7 +74,10 @@ describe('全件テストの起動', () => {
     created_at: '2020-01-01T00:00:00Z',
     html_url: 'https://example.com',
   });
-  const setup = (lists: ReturnType<typeof api>[][]) => {
+  const setup = (
+    lists: ReturnType<typeof api>[][],
+    ref = 'refs/heads/develop',
+  ) => {
     const listWorkflowRuns = vi.fn();
     for (const list of lists)
       listWorkflowRuns.mockResolvedValueOnce({ data: { workflow_runs: list } });
@@ -88,7 +97,7 @@ describe('全件テストの起動', () => {
     const start = () =>
       kick({
         github,
-        context: { repo: { owner: 'owner', repo: 'repo' } },
+        context: { ref, repo: { owner: 'owner', repo: 'repo' } },
         core,
         wait: async () => {},
       });
@@ -111,6 +120,20 @@ describe('全件テストの起動', () => {
     });
     expect(listWorkflowRuns).toHaveBeenCalledTimes(3);
     expect(core.setFailed).not.toHaveBeenCalled();
+  });
+
+  it('動いているブランチの全件だけを見て、そのブランチで起動する', async () => {
+    const { start, createWorkflowDispatch, listWorkflowRuns } = setup(
+      [[], [api(1, 'new')]],
+      'refs/heads/vite-hono',
+    );
+    await start();
+    expect(listWorkflowRuns).toHaveBeenCalledWith(
+      expect.objectContaining({ branch: 'vite-hono' }),
+    );
+    expect(createWorkflowDispatch).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ ref: 'vite-hono' }),
+    );
   });
 
   it('起動した全件が一覧に出なければ失敗にする', async () => {
@@ -181,6 +204,7 @@ describe('全件テストの結果の知らせ方', () => {
     });
     expect(pulls).toEqual([12, 13]);
     const body = describeFailure({
+      branch: 'develop',
       latest: failed,
       lastSuccess: success,
       pulls,
@@ -195,16 +219,18 @@ describe('全件テストの結果の知らせ方', () => {
     conclusion,
     issues,
     labelError,
+    ref = 'refs/heads/develop',
   }: {
     conclusion: string;
     issues: { number: number }[];
     labelError?: Error & { status: number };
+    ref?: string;
   }) => {
     const api = {
       createLabel: vi.fn(async () => {
         if (labelError !== undefined) throw labelError;
       }),
-      listForRepo: async () => ({ data: issues }),
+      listForRepo: vi.fn(async () => ({ data: issues })),
       create: vi.fn(),
       createComment: vi.fn(),
       update: vi.fn(),
@@ -227,6 +253,7 @@ describe('全件テストの結果の知らせ方', () => {
     await report({
       github: { rest: { issues: api, actions: { listWorkflowRuns } } },
       context: {
+        ref,
         repo: { owner: 'owner', repo: 'repo' },
         serverUrl: 'https://github.com',
         runId: 3,
@@ -249,6 +276,24 @@ describe('全件テストの結果の知らせ方', () => {
       expect.objectContaining({
         labels: ['全件テスト失敗'],
         body: expect.stringContaining('https://example.com/runs/3'),
+      }),
+    );
+  });
+
+  it('vite-honoの失敗は、developと別のラベルのIssueにまとめる', async () => {
+    const api = await send({
+      conclusion: 'failure',
+      issues: [],
+      ref: 'refs/heads/vite-hono',
+    });
+    const labels = '全件テスト失敗（vite-hono）';
+    expect(api.listForRepo).toHaveBeenCalledWith(
+      expect.objectContaining({ labels }),
+    );
+    expect(api.create).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        title: 'vite-hono の全件テストが落ちている',
+        labels: [labels],
       }),
     );
   });
