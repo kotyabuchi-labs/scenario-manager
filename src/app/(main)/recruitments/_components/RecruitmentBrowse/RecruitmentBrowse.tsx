@@ -20,6 +20,10 @@ import { RECRUITMENT_PAGE_HEADING } from './recruitmentPageHeading';
 import * as styles from './styles';
 import { useRecruitmentBrowse } from './useRecruitmentBrowse';
 
+import {
+  browseLayout,
+  browseSideColumn,
+} from '@/components/blocks/BrowsePanel';
 import { RecruitmentSessionCard } from '@/components/blocks/RecruitmentSessionCard';
 import { SearchQueryLengthAlert } from '@/components/blocks/SearchQueryLengthAlert';
 import { Button } from '@/components/elements/button/button';
@@ -124,9 +128,9 @@ export const RecruitmentBrowse = ({
   const isSettled = !isFetching && !hasError && !isInvalidSearch;
 
   return (
-    <div className={styles.browse_layout}>
+    <div className={browseLayout}>
       {isWide !== false && (
-        <div className={styles.browse_filterColumn}>
+        <div className={browseSideColumn}>
           <RecruitmentFilters {...filters} />
         </div>
       )}

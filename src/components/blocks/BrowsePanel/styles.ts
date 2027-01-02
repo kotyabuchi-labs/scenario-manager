@@ -109,6 +109,27 @@ export const flatColumnsOnPhone = css({
   },
 });
 
+/** 一覧の画面の格子。広いときは、左に絞り込みなどの列、右に一覧を並べる */
+export const browseLayout = css({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  alignItems: 'start',
+  gap: '5',
+  '@container two-pane-shell (min-width: 1072px)': {
+    gridTemplateColumns: 'token(sizes.sidePanelWidth) minmax(0, 1fr)',
+  },
+});
+
+/** browseLayout の左の列。並べられる幅のときだけ出す */
+export const browseSideColumn = css({
+  display: 'none',
+  '@container two-pane-shell (min-width: 1072px)': {
+    display: 'flex',
+    flexDirection: 'column',
+    maxH: 'desktopContentHeight',
+  },
+});
+
 export const fixedHeader = cva({
   base: { px: '5.5', pt: '4.5', pb: '3.5' },
   variants: { layout: { compact: { px: '5', pt: '6', pb: '4' } } },
@@ -299,6 +320,24 @@ export const browseCompactRow = css({
   _hover: { bg: 'bg.hover' },
   _currentPage: { bg: 'bg.card' },
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
+});
+
+export const browseCompactRows = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '1',
+  listStyle: 'none',
+});
+
+/** 縮めた一覧の、行の代わりに出す知らせ（失敗・0件） */
+export const browseCompactNotice = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '3',
+  p: '3',
+  fontSize: 'sm',
+  color: 'text.secondary',
 });
 
 export const compactRow_leading = css({ flexShrink: '0', display: 'flex' });

@@ -3,7 +3,11 @@
 import * as summaryStyles from '../HistoryYearSummary/styles';
 import * as styles from './styles';
 
-import { BrowsePanel } from '@/components/blocks/BrowsePanel';
+import {
+  BrowsePanel,
+  browseLayout,
+  browseSideColumn,
+} from '@/components/blocks/BrowsePanel';
 import { headingRow } from '@/components/blocks/BrowsePanel/styles';
 import {
   PlayHistoryList,
@@ -28,10 +32,10 @@ export const HistoryBrowseSkeleton = () => {
   return (
     <SkeletonStatus
       label="過去のセッションを読み込み中"
-      className={styles.historyBrowseSkeleton_layout}
+      className={browseLayout}
     >
       {isWide !== false ? (
-        <div className={styles.historyBrowseSkeleton_sideColumn}>
+        <div className={browseSideColumn}>
           <BrowsePanel layout="filter">
             <div className={styles.historyBrowseSkeleton_stack}>
               <div className={styles.historyBrowseSkeleton_navigation}>

@@ -16,6 +16,7 @@ import {
   BrowsePanel,
   BrowsePanelHeader,
   browseCompactBackLink,
+  browseCompactRows,
 } from '@/components/blocks/BrowsePanel';
 import { FilterSheet } from '@/components/blocks/FilterSheet';
 import { Badge } from '@/components/elements/badge';
@@ -113,7 +114,10 @@ export const FeedbackCompactList = ({
       {isInitialLoading ? (
         <FeedbackListSkeleton compact />
       ) : feedbacks.length > 0 || isLoading ? (
-        <ul className={styles.rows} aria-busy={isLoading && !isLoadingMore}>
+        <ul
+          className={browseCompactRows}
+          aria-busy={isLoading && !isLoadingMore}
+        >
           {feedbacks.map((feedback) => {
             const isSelected = feedback.feedbackId === selectedFeedbackId;
             return (

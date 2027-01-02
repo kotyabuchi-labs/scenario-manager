@@ -5,13 +5,14 @@ import { useId } from 'react';
 import { SessionCompactRowsSkeleton } from './SessionCompactList';
 import { SessionListSkeleton } from './SessionList';
 import { SessionPagePanel } from './SessionPagePanel';
-import * as browseStyles from './SessionsBrowse/styles';
 import * as sideStyles from './SessionsSidePanel/styles';
 
 import {
   BrowsePanel,
   BrowsePanelHeader,
   browseCompactBackLink,
+  browseLayout,
+  browseSideColumn,
 } from '@/components/blocks/BrowsePanel';
 import { useTwoPaneState } from '@/components/blocks/TwoPaneLayout';
 import { Skeleton } from '@/components/elements/skeleton';
@@ -59,13 +60,9 @@ export const SessionBrowseSkeleton = () => {
   }
 
   return (
-    <div className={browseStyles.browse_layout}>
+    <div className={browseLayout}>
       {isWide !== false ? (
-        <div
-          className={browseStyles.browse_sideColumn}
-          aria-hidden="true"
-          inert
-        >
+        <div className={browseSideColumn} aria-hidden="true" inert>
           <BrowsePanel layout="filter">
             <div className={sideStyles.stack}>
               <div className={sideStyles.section}>

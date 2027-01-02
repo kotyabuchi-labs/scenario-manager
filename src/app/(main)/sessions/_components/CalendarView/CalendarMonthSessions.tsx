@@ -9,6 +9,10 @@ import { SessionCompactRowsSkeleton } from '../SessionCompactList/SessionCompact
 import * as compactStyles from '../SessionCompactList/styles';
 import * as styles from './styles';
 
+import {
+  browseCompactNotice,
+  browseCompactRows,
+} from '@/components/blocks/BrowsePanel';
 import { RetryButton } from '@/components/elements/retry-button';
 
 import type { ComponentProps } from 'react';
@@ -66,7 +70,7 @@ export const CalendarMonthSessions = ({
           />
           {visibleScheduled.isLoading ? <SessionCompactRowsSkeleton /> : null}
           {visibleScheduled.rows.length > 0 ? (
-            <ul className={compactStyles.compactList_rows}>
+            <ul className={browseCompactRows}>
               {visibleScheduled.rows.map(({ session, date }) => (
                 <li key={session.gameSessionId}>
                   <SessionCompactRow
@@ -79,7 +83,7 @@ export const CalendarMonthSessions = ({
             </ul>
           ) : null}
           {visibleScheduled.isError ? (
-            <div className={compactStyles.compactList_notice}>
+            <div className={browseCompactNotice}>
               <p>この月のセッションを取得できませんでした。</p>
               <RetryButton
                 onClick={visibleScheduled.onRetry}
@@ -88,7 +92,7 @@ export const CalendarMonthSessions = ({
             </div>
           ) : null}
           {visibleScheduled.isEmpty ? (
-            <p className={compactStyles.compactList_notice}>
+            <p className={browseCompactNotice}>
               この月に日程が決まったセッションはありません
             </p>
           ) : null}

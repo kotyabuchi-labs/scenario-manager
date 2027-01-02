@@ -3,9 +3,11 @@ import {
   browse_resultHeader,
   browse_results,
 } from './RecruitmentBrowse/styles';
-import { RecruitmentCompactRowSkeleton } from './RecruitmentCompactList/RecruitmentCompactRowSkeleton';
-import { compactList_rows } from './RecruitmentCompactList/styles';
 
+import {
+  BrowseCompactRowSkeleton,
+  browseCompactRows,
+} from '@/components/blocks/BrowsePanel';
 import { SessionCardSkeleton } from '@/components/blocks/SessionCard';
 import { Skeleton, SkeletonStatus } from '@/components/elements/skeleton';
 
@@ -22,10 +24,10 @@ export const RecruitmentListSkeleton = ({
     className={compact ? undefined : browse_results}
   >
     {compact ? (
-      <ul className={compactList_rows}>
+      <ul className={browseCompactRows}>
         {Array.from({ length: ROW_COUNT }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: 固定件数のプレースホルダー
-          <RecruitmentCompactRowSkeleton key={index} />
+          <BrowseCompactRowSkeleton key={index} />
         ))}
       </ul>
     ) : (
