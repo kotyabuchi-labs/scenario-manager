@@ -35,6 +35,7 @@ import {
   createChannels,
   getChannelGuilds,
   getChannelProgress,
+  getMissingMembers,
 } from './channelCreationAdapter';
 import { requestChannelDeletion } from './channelDeletionAdapter';
 import { updateSessionChannelTemplate } from './channelTemplateAdapter';
@@ -94,6 +95,7 @@ import type {
   ChannelCreationFailure,
   ChannelGuilds,
   ChannelProgress,
+  MissingMemberNames,
 } from '../interface';
 import type {
   AddParticipantValues,
@@ -838,6 +840,27 @@ export const checkBotPermissionsAction = async (
   } catch (e) {
     logger.error`Bot の権限の確認エラー（sessionId: ${sessionId}）: ${e}`;
     return err({ message: BOT_PERMISSIONS_FAILED_MESSAGE });
+  }
+};
+
+/**
+ * 選んだサーバーのチャンネルに、まだ入れない参加者と主催者の名前（主催者のみ）。
+ * 本人がそのサーバーに作れるかは Bot が確かめ、作れなければ誰が参加しているかを返さない
+ */
+export const findMissingMembersAction = async (
+  sessionId: string,
+  guildId: string,
+): Promise<Result<MissingMemberNames, SaveFailure>> => {
+  try {
+    const creator = await findChannelCreator(sessionId);
+    if (!creator.success) return err(creator.error);
+    const result = await getMissingMembers(creator.data, sessionId, guildId);
+    return result.success
+      ? ok(result.data)
+      : err(toActionFailure(result.error, CHANNELS_NOT_CREATED_MESSAGE));
+  } catch (e) {
+    logger.error`入れない人の確認エラー（sessionId: ${sessionId}）: ${e}`;
+    return err({ message: CHANNELS_NOT_CREATED_MESSAGE });
   }
 };
 

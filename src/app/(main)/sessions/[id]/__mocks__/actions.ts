@@ -85,6 +85,14 @@ export const checkBotPermissionsAction = fn<
   return ok({ missing: [], botInvite: mockChannelGuilds.botInvite });
 });
 
+/** 全員が入れる */
+export const findMissingMembersAction = fn<
+  typeof Actions.findMissingMembersAction
+>(async () => {
+  await waitForMockAction();
+  return ok({ notInGuild: [], notLinked: [] });
+});
+
 export const createSessionChannelsAction = fn<
   typeof Actions.createSessionChannelsAction
 >(async () => {

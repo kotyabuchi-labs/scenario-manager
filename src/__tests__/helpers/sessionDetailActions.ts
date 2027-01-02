@@ -10,6 +10,7 @@ export const deleteLinkAction = vi.fn();
 export const getChannelProgressAction = vi.fn();
 export const listChannelGuildsAction = vi.fn();
 export const checkBotPermissionsAction = vi.fn();
+export const findMissingMembersAction = vi.fn();
 export const createSessionChannelsAction = vi.fn();
 export const removeParticipantAction = vi.fn();
 export const requestChannelDeletionAction = vi.fn();

@@ -139,7 +139,10 @@ export const ChannelTemplateSection = ({
             type="button"
             size="md"
             className={styles.templateCard_action}
-            onClick={() => setIsCreateOpen(true)}
+            onClick={() => {
+              creation.reset();
+              setIsCreateOpen(true);
+            }}
           >
             チャンネルを作成
           </Button>
@@ -162,12 +165,15 @@ export const ChannelTemplateSection = ({
         sessionId={sessionId}
         open={isCreateOpen}
         onOpenChange={({ open }) => {
-          if (!open) creation.clearError();
+          if (!open) creation.cancelCheck();
           setIsCreateOpen(open);
         }}
-        onSelectionChange={() => creation.clearError()}
-        onCreate={(guildId) => creation.create(guildId)}
-        isCreating={creation.isCreating}
+        onSelectionChange={() => creation.reset()}
+        onCreate={(guild) => creation.create(guild)}
+        missing={creation.missing}
+        onBack={() => creation.reset()}
+        onProceed={(guildId) => creation.proceed(guildId)}
+        waitingFor={creation.waitingFor}
         creationError={creation.errorMessage}
         finalFocus={() => createRef.current ?? titleRef.current}
       />

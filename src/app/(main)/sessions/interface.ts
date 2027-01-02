@@ -18,6 +18,7 @@ import type { SaveFailure } from '@/lib/saveFailureMessage';
 import type {
   BotPermissionCheck,
   GuildChoicesPage,
+  MissingMembers,
 } from '@/workers/discord-bot/channels/types';
 import type { PublicSearchPhase } from './publicSearchPhases';
 
@@ -328,6 +329,9 @@ type ChannelGuilds =
   | { status: 'unlinked' }
   | ({ status: 'linked' } & Pick<GuildChoicesPage, 'guilds' | 'botInvite'>);
 
+/** 確かめ終えた、まだチャンネルに入れない人の名前 */
+type MissingMemberNames = Omit<MissingMembers, 'nextOffset'>;
+
 /** チャンネルを作れなかった理由 */
 type ChannelCreationFailure = SaveFailure & {
   /** 権限が足りなかったときに、確かめ直した足りない権限 */
@@ -385,6 +389,7 @@ export type {
   ChannelProgress,
   ChannelCreationFailure,
   ChannelGuilds,
+  MissingMemberNames,
   SessionChannelTemplate,
   SessionChannelTemplateView,
   UnlinkedParticipant,

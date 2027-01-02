@@ -319,5 +319,120 @@
       }
     ],
     "notApplicable": []
+  },
+  {
+    "target": "action:src/app/(main)/sessions/[id]/actions.ts#findMissingMembersAction",
+    "classification": "read",
+    "requirements": [
+      {
+        "aspect": "response",
+        "layers": ["integration"],
+        "expectation": "GM が選んだサーバーについて、確定した参加者と主催者のうち、参加していない人と Discord を連携していない人の名前を分けて返す。全員が入れるなら空の一覧を返す。確かめただけでは、作成の記録を残さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelCreate.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "authorization",
+        "layers": ["integration"],
+        "expectation": "匿名はログイン要求、参加者と部外者は権限なしで拒否し、Bot に問い合わせない。主催者でも、参加していないサーバーと「チャンネルの管理」を持たないサーバーに誰が参加しているかは返さない。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelCreate.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "anonymous",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "anonymous"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "confirmed-player",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "confirmed-player"
+              }
+            ]
+          },
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "outsider",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "outsider"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "aspect": "validation",
+        "layers": ["integration"],
+        "expectation": "サーバーの ID でない値は断る。先に作り終えていたセッションでは、確かめずに空の一覧を返す。",
+        "basis": [
+          ".claude/requirements/requirements-sessions-channel-create.md",
+          "src/app/(main)/sessions/[id]/__tests__/sessionChannelCreate.integration.test.ts",
+          "src/app/(main)/sessions/[id]/actions.ts"
+        ],
+        "executions": [
+          {
+            "profile": "integration",
+            "project": "integration",
+            "runtime": "vitest-node",
+            "variant": "keeper-only",
+            "actorBindings": [
+              {
+                "role": "operator",
+                "actor": "keeper-only"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "notApplicable": []
   }
 ]

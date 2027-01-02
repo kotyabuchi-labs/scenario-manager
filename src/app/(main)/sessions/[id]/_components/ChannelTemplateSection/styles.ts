@@ -79,14 +79,14 @@ export const unlinked_label = css({
 
 export const unlinked_icon = css({ flexShrink: '0' });
 
-export const unlinked_list = css({
+export const personList = css({
   display: 'flex',
   flexWrap: 'wrap',
   gap: '1.5',
   minW: '0',
 });
 
-export const unlinked_person = css({
+export const personList_person = css({
   display: 'inline-flex',
   alignItems: 'center',
   gap: '1.5',
@@ -103,7 +103,7 @@ export const unlinked_person = css({
 });
 
 /** 長い名前は省略する */
-export const unlinked_name = css({ truncate: true, minW: '0' });
+export const personList_name = css({ truncate: true, minW: '0' });
 
 export const spinner = css({ animation: 'spin' });
 
@@ -197,6 +197,55 @@ export const guild_other = css({
   _focusVisible: { outline: 'focusRing', outlineOffset: '0.5' },
   _disabled: { opacity: 'disabled', cursor: 'not-allowed', bg: 'transparent' },
 });
+
+/**
+ * 画像を持たない、名前の頭文字。Avatar の xs と同じ見た目。
+ * Avatar は画像の読み込みの処理を持ち、使う所を増やすと台帳の抽出器が追えない操作になるので使わない
+ */
+export const initial = cva({
+  base: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: '0',
+    boxSize: '6',
+    bg: 'bg.muted',
+    fontSize: 'labelSmall',
+    fontWeight: 'bold',
+    lineHeight: 'none',
+    color: 'text.title',
+  },
+  variants: {
+    shape: { circle: { borderRadius: 'full' }, square: { borderRadius: 'lg' } },
+  },
+});
+
+/** 入れない人 */
+export const missing = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4',
+});
+
+export const missing_group = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2',
+});
+
+export const missing_label = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1.5',
+  fontSize: 'sm',
+  fontWeight: 'semibold',
+  color: 'text.body',
+});
+
+/** 空白の無い長いサーバー名も折り返す */
+export const missing_labelText = css({ minW: '0', overflowWrap: 'anywhere' });
+
+export const missing_note = css({ fontSize: 'sm', color: 'text.body' });
 
 /** 一覧とボタンの間に出す知らせ。無い間は場所を取らない */
 export const createDialog_notice = css({ pt: '4' });

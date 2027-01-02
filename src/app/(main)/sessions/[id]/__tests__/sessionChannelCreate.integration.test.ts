@@ -6,6 +6,7 @@ import { describe, expect, test, vi } from 'vitest';
 import {
   checkBotPermissionsAction,
   createSessionChannelsAction,
+  findMissingMembersAction,
   listChannelGuildsAction,
 } from '../actions';
 
@@ -247,7 +248,7 @@ describe.sequential('セッション詳細からの、Discord のチャンネル
   );
 
   test(
-    '選んだサーバーの Bot の権限を確かめ、セッションの構成でチャンネルを作る',
+    '選んだサーバーの Bot の権限と入れない人を確かめ、セッションの構成でチャンネルを作る',
     {
       meta: {
         ledger: {
@@ -288,10 +289,37 @@ describe.sequential('セッション詳細からの、Discord のチャンネル
               'response',
             );
 
+            const findMissing = (guildId: string) =>
+              as('keeper-only', () =>
+                findMissingMembersAction(sessionId, guildId),
+              );
+            const everyoneCanJoin = {
+              success: true,
+              data: { notInGuild: [], notLinked: [] },
+            };
+            expect(await findMissing(LAST_GUILD)).toEqual({
+              success: true,
+              data: {
+                notInGuild: ['E2E confirmed-player', 'E2E creator-only'],
+                notLinked: [],
+              },
+            });
+            expect(await findMissing(OWN_GUILD)).toEqual(everyoneCanJoin);
+            // 確かめただけでは、作成中にも作成済みにもならない
+            expect(await records()).toEqual([]);
+            completeIntegrationCheck(
+              evidence,
+              DETAIL_ACTIONS.missingMembers,
+              'response',
+            );
+
             const create = () =>
               as('keeper-only', () =>
                 createSessionChannelsAction(sessionId, OWN_GUILD),
               );
+            expect(await findMissing(`../guilds/${OWN_GUILD}`)).toMatchObject({
+              success: false,
+            });
             expect(
               await as('keeper-only', () =>
                 createSessionChannelsAction(
@@ -333,6 +361,13 @@ describe.sequential('セッション詳細からの、Discord のチャンネル
             expect(await create()).toEqual({ success: true });
             expect(network.channels()).toEqual(made);
             expect(await records()).toEqual(ready);
+            // 作り終えていれば、ほかのサーバーを選んでも確かめ直さない
+            expect(await findMissing(LAST_GUILD)).toEqual(everyoneCanJoin);
+            completeIntegrationCheck(
+              evidence,
+              DETAIL_ACTIONS.missingMembers,
+              'validation',
+            );
             for (const aspect of ['persist', 'validation'] as const) {
               completeIntegrationCheck(
                 evidence,
@@ -347,7 +382,7 @@ describe.sequential('セッション詳細からの、Discord のチャンネル
   );
 
   test(
-    '自分が作れないサーバーは、権限の確認も作成も断り、サーバーの様子を返さない',
+    '自分が作れないサーバーは、権限と入れない人の確認も作成も断り、サーバーの様子を返さない',
     {
       meta: {
         ledger: {
@@ -374,19 +409,25 @@ describe.sequential('セッション詳細からの、Discord のチャンネル
                 success: false,
                 error: { message: 'Botの権限を確認できませんでした' },
               });
-              expect(
-                await as('keeper-only', () =>
-                  createSessionChannelsAction(sessionId, guildId),
-                ),
-              ).toEqual({
-                success: false,
-                error: { message: 'チャンネルを作成できませんでした' },
-              });
+              for (const run of [
+                findMissingMembersAction,
+                createSessionChannelsAction,
+              ]) {
+                expect(
+                  await as<unknown>('keeper-only', () =>
+                    run(sessionId, guildId),
+                  ),
+                ).toEqual({
+                  success: false,
+                  error: { message: 'チャンネルを作成できませんでした' },
+                });
+              }
             }
             expect(network.channels()).toEqual([]);
             expect(await records()).toEqual([]);
             for (const target of [
               DETAIL_ACTIONS.botPermissions,
+              DETAIL_ACTIONS.missingMembers,
               DETAIL_ACTIONS.channelCreation,
             ]) {
               completeIntegrationCheck(evidence, target, 'authorization');
@@ -452,7 +493,7 @@ describe.sequential('セッション詳細からの、Discord のチャンネル
 
   for (const variant of ['anonymous', 'confirmed-player', 'outsider'] as const)
     test(
-      `主催者でない人の、作成先と権限の確認と作成は、Bot に頼まずに断る（${variant}）`,
+      `主催者でない人の、作成先と権限と入れない人の確認と作成は、Bot に頼まずに断る（${variant}）`,
       {
         meta: {
           ledger: {
@@ -478,6 +519,10 @@ describe.sequential('セッション詳細からの、Discord のチャンネル
                 [
                   DETAIL_ACTIONS.botPermissions,
                   () => checkBotPermissionsAction(sessionId, OWN_GUILD),
+                ],
+                [
+                  DETAIL_ACTIONS.missingMembers,
+                  () => findMissingMembersAction(sessionId, OWN_GUILD),
                 ],
                 [
                   DETAIL_ACTIONS.channelCreation,

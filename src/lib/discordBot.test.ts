@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   checkBotPermissions,
   createSessionChannels,
+  findMissingMembers,
   listGuildChoices,
   startChannelDeletion,
 } from './discordBot';
@@ -133,6 +134,7 @@ describe('権限の確認と作成を Bot に頼む', () => {
     const bot = {
       checkBotPermissions: vi.fn(async () => answer),
       createSessionChannels: vi.fn(async () => answer),
+      findMissingMembers: vi.fn(async () => answer),
     };
     getCloudflareContext.mockReturnValue({ env: { DISCORD_BOT: bot } });
     expect(await checkBotPermissions(USER_ID, '900')).toBe(answer);
@@ -142,6 +144,8 @@ describe('権限の確認と作成を Bot に頼む', () => {
     );
     expect(await createSessionChannels(input)).toBe(answer);
     expect(bot.createSessionChannels).toHaveBeenCalledExactlyOnceWith(input);
+    expect(await findMissingMembers(input, 36)).toBe(answer);
+    expect(bot.findMissingMembers).toHaveBeenCalledExactlyOnceWith(input, 36);
   });
 
   const expectUnreachable = async (
@@ -153,7 +157,11 @@ describe('権限の確認と作成を Bot に頼む', () => {
     };
     getCloudflareContext.mockReturnValue({
       env: {
-        DISCORD_BOT: { checkBotPermissions: fail, createSessionChannels: fail },
+        DISCORD_BOT: {
+          checkBotPermissions: fail,
+          createSessionChannels: fail,
+          findMissingMembers: fail,
+        },
       },
     });
     expect(await run()).toMatchObject({
@@ -173,6 +181,12 @@ describe('権限の確認と作成を Bot に頼む', () => {
         () => checkBotPermissions(USER_ID, '900'),
         'UNAVAILABLE',
       ),
+  );
+
+  it(
+    '入れない人の確認を呼び出せないと、原因を記録して失敗を返す',
+    { meta: { commonEvidence: ['session-channel-members-bot-call'] } },
+    () => expectUnreachable(() => findMissingMembers(input, 0), 'UNAVAILABLE'),
   );
 
   it(

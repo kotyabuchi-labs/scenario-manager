@@ -41,7 +41,7 @@
       },
       {
         "caseId": "session-channel-create-denied",
-        "title": "主催者でない人の、作成先と権限の確認と作成は、Bot に頼まずに断る",
+        "title": "主催者でない人の、作成先と権限と入れない人の確認と作成は、Bot に頼まずに断る",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -54,6 +54,11 @@
           },
           {
             "target": "action:src/app/(main)/sessions/[id]/actions.ts#checkBotPermissionsAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#findMissingMembersAction",
             "aspect": "authorization",
             "layer": "integration"
           },
@@ -106,7 +111,7 @@
       },
       {
         "caseId": "session-channel-create-created",
-        "title": "選んだサーバーの Bot の権限を確かめ、セッションの構成でチャンネルを作る",
+        "title": "選んだサーバーの Bot の権限と入れない人を確かめ、セッションの構成でチャンネルを作る",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -115,6 +120,16 @@
           {
             "target": "action:src/app/(main)/sessions/[id]/actions.ts#checkBotPermissionsAction",
             "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#findMissingMembersAction",
+            "aspect": "response",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#findMissingMembersAction",
+            "aspect": "validation",
             "layer": "integration"
           },
           {
@@ -147,7 +162,7 @@
       },
       {
         "caseId": "session-channel-create-guild-denied",
-        "title": "自分が作れないサーバーは、権限の確認も作成も断り、サーバーの様子を返さない",
+        "title": "自分が作れないサーバーは、権限と入れない人の確認も作成も断り、サーバーの様子を返さない",
         "status": "implemented",
         "layer": "integration",
         "fixture": "notification",
@@ -155,6 +170,11 @@
         "checks": [
           {
             "target": "action:src/app/(main)/sessions/[id]/actions.ts#checkBotPermissionsAction",
+            "aspect": "authorization",
+            "layer": "integration"
+          },
+          {
+            "target": "action:src/app/(main)/sessions/[id]/actions.ts#findMissingMembersAction",
             "aspect": "authorization",
             "layer": "integration"
           },

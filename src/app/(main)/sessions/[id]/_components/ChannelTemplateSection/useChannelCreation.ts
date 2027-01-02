@@ -6,10 +6,11 @@ import {
   useTransition,
 } from 'react';
 import { useRouter } from 'next/navigation';
-import { isNil } from 'ramda';
+import { isEmpty, isNil } from 'ramda';
 
 import {
   createSessionChannelsAction,
+  findMissingMembersAction,
   getChannelProgressAction,
 } from '../../actions';
 import {
@@ -26,6 +27,14 @@ import {
 } from '@/lib/saveFailureMessage';
 
 import type { RefObject } from 'react';
+import type { SaveFailure } from '@/lib/saveFailureMessage';
+import type { GuildChoice } from '@/workers/discord-bot/channels/types';
+import type { MissingMemberNames } from '../../../interface';
+
+type Destination = Pick<GuildChoice, 'guildId' | 'guildName'>;
+
+/** 作成先に選んだサーバーと、そこにまだ入れない人 */
+type MissingAt = MissingMemberNames & { guild: Destination };
 
 const MAX_CHECKS = 3;
 
@@ -52,16 +61,26 @@ const readOutcome = async (
   return null;
 };
 
-/** チャンネルの作成。作り終わると、画面の更新と同時に onFinished を呼ぶ */
+/** 入れない人の確認か、作成 */
+type WaitingFor = 'members' | 'creation';
+
+/**
+ * チャンネルの作成。入れない人がいないかを確かめ、いれば作る前に知らせる。
+ * 作り終わると、画面の更新と同時に onFinished を呼ぶ
+ */
 export const useChannelCreation = (
   sessionId: string,
   onFinished: () => void,
 ) => {
   const [, startTransition] = useTransition();
   const [isCreating, showCreating] = useOptimistic(false);
+  const [isChecking, setIsChecking] = useState(false);
+  const [missing, setMissing] = useState<MissingAt>();
   const [errorMessage, setErrorMessage] = useState<string>();
   const router = useRouter();
   const isMounted = useRef(false);
+  /** いまの確認の番号。確かめている途中でやめたら、届いた結果を使わない */
+  const checkId = useRef(0);
   const { showLoginExpired } = useLoginExpiredPrompt();
 
   useEffect(() => {
@@ -71,8 +90,20 @@ export const useChannelCreation = (
     };
   }, []);
 
-  const create = (guildId: string) => {
-    setErrorMessage(undefined);
+  const showFailure = (failure: SaveFailure) => {
+    if (isLoginExpired(failure)) {
+      onFinished();
+      showLoginExpired(CHANNELS_NOT_CREATED_MESSAGE);
+    } else {
+      setErrorMessage(
+        'reason' in failure
+          ? saveFailureMessage(CHANNELS_NOT_CREATED_MESSAGE, failure)
+          : failure.message,
+      );
+    }
+  };
+
+  const startCreation = (guildId: string) =>
     startTransition(async () => {
       showCreating(true);
       const result = await settleSave(
@@ -95,24 +126,66 @@ export const useChannelCreation = (
           }
         } else if (result.success) {
           onFinished();
-        } else if (isLoginExpired(result.error)) {
-          onFinished();
-          showLoginExpired(CHANNELS_NOT_CREATED_MESSAGE);
         } else {
-          setErrorMessage(
-            'reason' in result.error
-              ? saveFailureMessage(CHANNELS_NOT_CREATED_MESSAGE, result.error)
-              : result.error.message,
-          );
+          showFailure(result.error);
         }
       });
     });
+
+  const create = async (guild: Destination) => {
+    setErrorMessage(undefined);
+    setIsChecking(true);
+    checkId.current += 1;
+    const id = checkId.current;
+    const result = await settleSave(
+      findMissingMembersAction(sessionId, guild.guildId),
+    );
+    if (!isMounted.current || checkId.current !== id) return;
+    setIsChecking(false);
+    if (isNil(result)) {
+      setErrorMessage(CHANNELS_NOT_CREATED_MESSAGE);
+    } else if (!result.success) {
+      showFailure(result.error);
+    } else if (
+      isEmpty(result.data.notInGuild) &&
+      isEmpty(result.data.notLinked)
+    ) {
+      startCreation(guild.guildId);
+    } else {
+      setMissing({ ...result.data, guild });
+    }
+  };
+
+  const waitingFor: WaitingFor | undefined = isCreating
+    ? 'creation'
+    : isChecking
+      ? 'members'
+      : undefined;
+
+  /** 前の失敗と、入れない人の確認を消す */
+  const reset = () => {
+    setErrorMessage(undefined);
+    setMissing(undefined);
   };
 
   return {
-    isCreating,
+    /** いま待っていること */
+    waitingFor,
+    missing,
     errorMessage,
     create,
-    clearError: () => setErrorMessage(undefined),
+    /** 入れない人がいるまま作る */
+    proceed: (guildId: string) => {
+      reset();
+      startCreation(guildId);
+    },
+    /** 入れない人がいないかの確認をやめる。始まった作成は続く */
+    cancelCheck: () => {
+      checkId.current += 1;
+      setIsChecking(false);
+    },
+    reset,
   };
 };
+
+export type { Destination, MissingAt, WaitingFor };

@@ -62,7 +62,7 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:ab071004ff70de3235f60e36a1a37b0f2093b2c513f37d7492210f01baa56768",
+            "target": "surface:54373222856149d42d69ad3b6ce3e1e7161d3868b783709356e1e0875a01ece5",
             "aspect": "render",
             "layer": "storybook"
           },
@@ -122,7 +122,7 @@
             "layer": "storybook"
           },
           {
-            "target": "surface:0d5d92afe2bd078fe045a34cab8239957ec764c9d4bd2e7c479eefd5263c5b47",
+            "target": "surface:31c268cff12c14f403716d98d6d39ee066cf7e1a29c8eb5bc0edf1f8c46ebe46",
             "aspect": "render",
             "layer": "storybook"
           }
@@ -147,7 +147,37 @@
         ],
         "checks": [
           {
-            "target": "surface:2ab44571b0216c19facf90bf4f75418523fef886d1d3a3091ed9c412da76b374",
+            "target": "surface:e4e137329bf0025ac4d7e9a22e88d11fb8a794c4cb12488515513ab178223a45",
+            "aspect": "render",
+            "layer": "storybook"
+          }
+        ]
+      },
+      {
+        "caseId": "storybook-session-channel-missing",
+        "title": "入れない人がいると作る前に名前を出し、キーボードで戻ることも、そのまま作成することもできる",
+        "status": "implemented",
+        "layer": "storybook",
+        "fixture": "session-channel-template-stories",
+        "roles": [],
+        "testBindings": ["main"],
+        "executions": [
+          {
+            "profile": "storybook",
+            "project": "",
+            "runtime": "storybook",
+            "variant": "mobile",
+            "actorBindings": []
+          }
+        ],
+        "checks": [
+          {
+            "target": "surface:310976f45e4f4bfb03b53f790ab4f02e809c69e199d525d6c9fca0267629b95a",
+            "aspect": "render",
+            "layer": "storybook"
+          },
+          {
+            "target": "surface:ababb56aae2faa1583a15a9c87da359d97291a9bc7ea236f50d4f7435426e3f0",
             "aspect": "render",
             "layer": "storybook"
           }

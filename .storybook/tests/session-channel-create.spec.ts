@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { MOCK_ACTION_DELAY_MS } from '../mocks/actionDelay';
 import { finishMockActions, pauseMockActions } from './pauseMockActions';
 
 const openStory = (name: string, component = 'channeltemplatesection') =>
@@ -216,6 +217,12 @@ test(
     await expect(create).toBeFocused();
     await pauseMockActions(page);
     await page.keyboard.press('Enter');
+    // 先に、入れない人がいないかを確かめる
+    await expect(
+      dialog.getByRole('button', { name: '参加者を確認中' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    await expect(guilds.nth(1)).toBeDisabled();
+    await page.clock.runFor(MOCK_ACTION_DELAY_MS);
     await expect(
       dialog.getByRole('button', { name: '作成中' }),
     ).toHaveAttribute('aria-disabled', 'true');
@@ -233,6 +240,69 @@ test(
     await expect(
       section.getByRole('heading', { name: 'Discordのチャンネル' }),
     ).toBeFocused();
+  },
+);
+
+test(
+  '入れない人がいると作る前に名前を出し、キーボードで戻ることも、そのまま作成することもできる',
+  {
+    tag: [
+      '@case:storybook-session-channel-missing',
+      '@variant:mobile',
+      '@binding:main',
+    ],
+  },
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const section = page.getByRole('region', { name: 'Discordのチャンネル' });
+    const choosing = page.getByRole('dialog', { name: 'チャンネルの作成先' });
+    const asking = page.getByRole('dialog', {
+      name: 'まだ入れない人が3人います',
+    });
+    const guild = choosing.getByRole('radio').first();
+    const create = choosing.getByRole('button', { name: '作成', exact: true });
+
+    await page.goto(openStory('creation-flow-with-missing'));
+    const opener = section.getByRole('button', { name: 'チャンネルを作成' });
+    await expect(opener).toBeVisible({ timeout: 30_000 });
+    await opener.press('Enter');
+    await guild.press('Space');
+    await expect(create).not.toHaveAttribute('aria-disabled', 'true');
+    await create.press('Enter');
+
+    await expect(
+      asking
+        .getByRole('list', { name: '週末TRPG部に未参加' })
+        .getByRole('listitem'),
+    ).toContainText(['ミナト', 'しおり']);
+    await expect(
+      asking.getByRole('list', { name: 'Discord未連携' }).getByRole('listitem'),
+    ).toContainText(['灯台守']);
+    const back = asking.getByRole('button', { name: '戻る' });
+    await page.keyboard.press('Tab');
+    await expect(back).toBeFocused();
+    await page.keyboard.press('Enter');
+    // 作らずに、選んだサーバーのまま戻る
+    await expect(guild).toBeChecked();
+    await expect(guild).toBeFocused();
+    await expect(section.getByText('作成済み')).toHaveCount(0);
+
+    await create.press('Enter');
+    await expect(asking).toBeVisible();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(
+      asking.getByRole('button', { name: 'このまま作成' }),
+    ).toBeFocused();
+    await pauseMockActions(page);
+    await page.keyboard.press('Enter');
+    await expect(
+      choosing.getByRole('button', { name: '作成中' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    await finishMockActions(page);
+    await expect(choosing).toHaveCount(0);
+    await expect(section.getByText('作成済み')).toBeVisible();
   },
 );
 

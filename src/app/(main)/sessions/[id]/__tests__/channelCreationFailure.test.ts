@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   checkBotPermissionsAction,
   createSessionChannelsAction,
+  findMissingMembersAction,
   listChannelGuildsAction,
 } from '../actions';
 import { getSessionChannelTemplate } from '../channelTemplateAdapter';
@@ -12,6 +13,7 @@ import { getCurrentUserId } from '@/lib/currentUser';
 import {
   checkBotPermissions,
   createSessionChannels,
+  findMissingMembers,
   listGuildChoices,
 } from '@/lib/discordBot';
 import { createDbClient } from '@/lib/supabase/server';
@@ -32,6 +34,7 @@ vi.mock('@/lib/currentUser', () => ({ getCurrentUserId: vi.fn() }));
 vi.mock('@/lib/discordBot', () => ({
   checkBotPermissions: vi.fn(),
   createSessionChannels: vi.fn(),
+  findMissingMembers: vi.fn(),
   listGuildChoices: vi.fn(),
 }));
 vi.mock('../channelTemplateAdapter', () => ({
@@ -75,7 +78,33 @@ const creation = {
   bot: vi.mocked(createSessionChannels),
   failed: err({ message: 'チャンネルを作成できませんでした' }),
 };
-type Operation = typeof guilds | typeof permissions | typeof creation;
+const members = {
+  run: (sessionId = SESSION_ID) =>
+    findMissingMembersAction(sessionId, GUILD_ID),
+  bot: vi.mocked(findMissingMembers),
+  failed: err({ message: 'チャンネルを作成できませんでした' }),
+};
+type Operation =
+  | typeof guilds
+  | typeof permissions
+  | typeof creation
+  | typeof members;
+
+/** DB に残っている、チャンネルの作成の状態 */
+const state = (
+  change: Partial<Pick<SessionChannelTemplate, 'isCreating' | 'created'>>,
+) =>
+  vi.mocked(getSessionChannelTemplate).mockResolvedValue(
+    ok({
+      templateId: 'simple',
+      name: 'かんたん',
+      ownerName: null,
+      unlinkedUserIds: [],
+      isCreating: false,
+      created: null,
+      ...change,
+    }),
+  );
 
 const expectViewerReason = async ({ run, bot }: Operation) => {
   for (const reason of [
@@ -104,6 +133,7 @@ beforeEach(() => {
   vi.mocked(listGuildChoices).mockReset();
   vi.mocked(checkBotPermissions).mockReset();
   vi.mocked(createSessionChannels).mockReset();
+  vi.mocked(findMissingMembers).mockReset();
   vi.mocked(getSessionChannelTemplate).mockReset();
   vi.mocked(getCurrentUserId).mockResolvedValue(ok(MANAGER_ID));
   connect(() => Response.json([{ manager_ids: [MANAGER_ID] }]));
@@ -186,22 +216,66 @@ describe('Bot の権限を確認できないとき', () => {
   );
 });
 
-describe('チャンネルを作れないとき', () => {
-  const state = (
-    change: Partial<Pick<SessionChannelTemplate, 'isCreating' | 'created'>>,
-  ) =>
-    vi.mocked(getSessionChannelTemplate).mockResolvedValue(
-      ok({
-        templateId: 'simple',
-        name: 'かんたん',
-        ownerName: null,
-        unlinkedUserIds: [],
-        isCreating: false,
-        created: null,
-        ...change,
-      }),
-    );
+describe('入れない人の確認', () => {
+  beforeEach(() => state({}));
 
+  it(
+    '利用者を確認できない理由をそのまま返し、Bot を呼ばない',
+    { meta: { commonEvidence: ['session-channel-members-viewer'] } },
+    () => expectViewerReason(members),
+  );
+
+  it(
+    '主催者かどうかを確認できなければ、Bot を呼ばずに失敗を返し、原因を記録する',
+    { meta: { commonEvidence: ['session-channel-members-manager-check'] } },
+    () => expectManagerCheck(members),
+  );
+
+  it('1回で確かめきれなければ続きを確かめ、入れない人をまとめて返す', async () => {
+    members.bot
+      .mockResolvedValueOnce(
+        ok({ notInGuild: ['ミナト'], notLinked: ['灯台守'], nextOffset: 36 }),
+      )
+      .mockResolvedValueOnce(
+        ok({ notInGuild: ['しおり'], notLinked: [], nextOffset: null }),
+      );
+    expect(await members.run()).toEqual(
+      ok({ notInGuild: ['ミナト', 'しおり'], notLinked: ['灯台守'] }),
+    );
+    const input = {
+      sessionId: SESSION_ID,
+      guildId: GUILD_ID,
+      templateId: null,
+      appUserId: MANAGER_ID,
+    };
+    expect(members.bot.mock.calls).toEqual([
+      [input, 0],
+      [input, 36],
+    ]);
+  });
+
+  it(
+    '途中で確かめられなくなると、分かった人だけを返さず、Bot の文も出さずに失敗にする',
+    { meta: { commonEvidence: ['session-channel-members-bot-failure'] } },
+    async () => {
+      members.bot
+        .mockResolvedValueOnce(
+          ok({ notInGuild: ['ミナト'], notLinked: [], nextOffset: 36 }),
+        )
+        .mockResolvedValueOnce(err({ code: 'UNAVAILABLE', message: CAUSE }));
+      expect(await members.run()).toEqual(members.failed);
+      expect(members.bot).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('もう作られているか作成中なら、入れない人を確かめずに先へ進める', async () => {
+    state({ isCreating: true });
+    expect(await members.run()).toEqual(ok({ notInGuild: [], notLinked: [] }));
+    expect(members.bot).not.toHaveBeenCalled();
+  });
+});
+
+describe('チャンネルを作れないとき', () => {
   it(
     '利用者を確認できない理由をそのまま返し、Bot を呼ばない',
     { meta: { commonEvidence: ['session-channel-creation-viewer'] } },

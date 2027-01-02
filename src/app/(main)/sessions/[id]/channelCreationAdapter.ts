@@ -10,6 +10,7 @@ import {
 import {
   checkBotPermissions,
   createSessionChannels,
+  findMissingMembers,
   listGuildChoices,
 } from '@/lib/discordBot';
 import { err, ok, type Result } from '@/types/result';
@@ -19,6 +20,7 @@ import type {
   ChannelCreationFailure,
   ChannelGuilds,
   ChannelProgress,
+  MissingMemberNames,
 } from '../interface';
 
 /**
@@ -54,6 +56,34 @@ export const getChannelProgress = async (
   const { created, isCreating } = template.data;
   if (!isNil(created)) return ok(created.isDeleting ? 'deleting' : 'created');
   return ok(isCreating ? 'creating' : 'none');
+};
+
+/**
+ * 確定した参加者と主催者のうち、選んだサーバーのチャンネルにまだ入れない人。
+ * もう作られているか作成中なら、作成を頼めば画面がその状態に変わるので、確かめずに誰もいないと返す
+ */
+export const getMissingMembers = async (
+  userId: string,
+  sessionId: string,
+  guildId: string,
+): Promise<Result<MissingMemberNames>> => {
+  const failed = err(new Error(CHANNELS_NOT_CREATED_MESSAGE));
+  const progress = await getChannelProgress(sessionId);
+  if (!progress.success) return failed;
+  const notInGuild: string[] = [];
+  const notLinked: string[] = [];
+  let offset: number | null = progress.data === 'none' ? 0 : null;
+  while (!isNil(offset)) {
+    const page = await findMissingMembers(
+      { sessionId, guildId, templateId: null, appUserId: userId },
+      offset,
+    );
+    if (!page.success) return failed;
+    notInGuild.push(...page.data.notInGuild);
+    notLinked.push(...page.data.notLinked);
+    offset = page.data.nextOffset;
+  }
+  return ok({ notInGuild, notLinked });
 };
 
 /**

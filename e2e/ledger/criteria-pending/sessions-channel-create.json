@@ -2,9 +2,5 @@
   "sessions.channel-create.a11y.dialog",
   "sessions.channel-create.error.bot-permissions",
   "sessions.channel-create.error.failed-after-close",
-  "sessions.channel-create.progress.close",
-  "sessions.channel-create.progress.shown",
-  "sessions.channel-create.submit.back",
-  "sessions.channel-create.submit.missing",
-  "sessions.channel-create.submit.proceed"
+  "sessions.channel-create.progress.close"
 ]

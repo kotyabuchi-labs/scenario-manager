@@ -11,6 +11,7 @@ import type {
   CreatedSessionChannels,
   CreateSessionChannelsInput,
   GuildChoicesPage,
+  MissingMembers,
 } from '@/workers/discord-bot/channels/types';
 
 const logger = getAppLogger(['app', 'discord']);
@@ -75,6 +76,20 @@ export const checkBotPermissions = async (
     return await bot.checkBotPermissions(appUserId, guildId);
   } catch (e) {
     logger.error`Bot の権限を Bot に聞けなかった（guildId: ${guildId}）: ${e}`;
+    return err(BOT_UNREACHABLE);
+  }
+};
+
+/** 選んだサーバーのチャンネルにまだ入れない人を、offset の続きから1回分 Bot に聞く */
+export const findMissingMembers = async (
+  input: CreateSessionChannelsInput,
+  offset: number,
+): Promise<Result<MissingMembers, ChannelError>> => {
+  try {
+    const bot = findBot();
+    return await bot.findMissingMembers(input, offset);
+  } catch (e) {
+    logger.error`入れない人を Bot に聞けなかった（sessionId: ${input.sessionId}）: ${e}`;
     return err(BOT_UNREACHABLE);
   }
 };

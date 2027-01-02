@@ -13,6 +13,7 @@ import { mockSession } from '../__mocks__/detailMocks';
 import {
   checkBotPermissionsAction,
   createSessionChannelsAction,
+  findMissingMembersAction,
   getChannelProgressAction,
   listChannelGuildsAction,
 } from '../actions';
@@ -132,6 +133,9 @@ beforeEach(() => {
   vi.mocked(getChannelProgressAction).mockReset();
   vi.mocked(listChannelGuildsAction).mockReset();
   vi.mocked(createSessionChannelsAction).mockReset();
+  vi.mocked(findMissingMembersAction)
+    .mockReset()
+    .mockResolvedValue(ok({ notInGuild: [], notLinked: [] }));
   vi.mocked(checkBotPermissionsAction)
     .mockReset()
     .mockResolvedValue(ok({ missing: [], botInvite: INVITE }));
@@ -745,6 +749,244 @@ const openReady = async () => {
   return { user, dialog, button, receive };
 };
 
+describe('入れない人の確認', () => {
+  const peopleIn = (name: string) =>
+    screen
+      .getAllByRole('list', { name })
+      .flatMap((list) => within(list).getAllByRole('listitem'))
+      .map((person) => within(person).getByText(/..+/).textContent);
+  const askToProceed = async () => {
+    vi.mocked(findMissingMembersAction).mockResolvedValue(
+      ok({ notInGuild: ['ミナト', 'しおり'], notLinked: ['灯台守'] }),
+    );
+    const ready = await openReady();
+    await ready.user.click(ready.button);
+    await screen.findByRole('dialog', { name: 'まだ入れない人が3人います' });
+    return ready;
+  };
+
+  it(
+    '入れない人がいると、「作成」を押しても作らず、サーバーに未参加の人とDiscord未連携の人に分けて名前を出す',
+    { meta: { criteria: ['sessions.channel-create.submit.missing'] } },
+    async () => {
+      const { dialog } = await askToProceed();
+      expect(findMissingMembersAction).toHaveBeenCalledExactlyOnceWith(
+        mockSession.gameSessionId,
+        OWN.guildId,
+      );
+      expect(peopleIn('夜霧卓に未参加')).toEqual(['ミナト', 'しおり']);
+      expect(peopleIn('Discord未連携')).toEqual(['灯台守']);
+      expect(dialog.queryByRole('radio')).not.toBeInTheDocument();
+      expect(createSessionChannelsAction).not.toHaveBeenCalled();
+    },
+  );
+
+  it('片方だけなら、いない方の見出しは出さない', async () => {
+    vi.mocked(findMissingMembersAction).mockResolvedValue(
+      ok({ notInGuild: [], notLinked: ['灯台守'] }),
+    );
+    const { user, button } = await openReady();
+    await user.click(button);
+    await screen.findByRole('dialog', { name: 'まだ入れない人が1人います' });
+    expect(peopleIn('Discord未連携')).toEqual(['灯台守']);
+    expect(screen.queryByText(/に未参加$/)).not.toBeInTheDocument();
+  });
+
+  it(
+    '「このまま作成」を押すと、確かめ直さずに選んだサーバーに作る',
+    {
+      meta: {
+        criteria: ['sessions.channel-create.submit.proceed'],
+        commonEvidence: ['session-channel-proceed-pending'],
+      },
+    },
+    async () => {
+      const { user, dialog } = await askToProceed();
+      const { respond } = holdResponse(createSessionChannelsAction);
+      await user.click(dialog.getByRole('button', { name: 'このまま作成' }));
+      expect(createSessionChannelsAction).toHaveBeenCalledExactlyOnceWith(
+        mockSession.gameSessionId,
+        OWN.guildId,
+      );
+      expect(findMissingMembersAction).toHaveBeenCalledOnce();
+      await user.click(dialog.getByRole('button', { name: /作成中/ }));
+      expect(createSessionChannelsAction).toHaveBeenCalledOnce();
+      expect(await guildRadio(dialog, '夜霧卓')).toBeChecked();
+      await respond(ok(undefined));
+      await expectClosed();
+    },
+  );
+
+  it(
+    '「このまま作成」が失敗すると、選んだサーバーを残して作成先の選択で知らせ、もう一度頼める',
+    { meta: { commonEvidence: ['session-channel-proceed-failed'] } },
+    async () => {
+      vi.mocked(createSessionChannelsAction).mockResolvedValue(
+        err({ message: 'チャンネルを作成できませんでした' }),
+      );
+      const { user, dialog } = await askToProceed();
+      await user.click(dialog.getByRole('button', { name: 'このまま作成' }));
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^チャンネルを作成できませんでした$/,
+      );
+      expect(await guildRadio(dialog, '夜霧卓')).toBeChecked();
+      expect(await createButton(dialog)).not.toHaveAttribute('aria-disabled');
+    },
+  );
+
+  it(
+    '「このまま作成」の返事が届かないと、作成中のまま裏で結果を読んでから失敗を知らせる',
+    { meta: { commonEvidence: ['session-channel-proceed-answer-lost'] } },
+    async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.mocked(createSessionChannelsAction).mockRejectedValue(
+        new Error('通信断'),
+      );
+      vi.mocked(getChannelProgressAction).mockResolvedValue(ok('none'));
+      const { dialog } = await askToProceed();
+      fireEvent.click(dialog.getByRole('button', { name: 'このまま作成' }));
+      await act(() => vi.advanceTimersByTimeAsync(4_000));
+      expect(dialog.getByRole('button', { name: /作成中/ })).toBeVisible();
+      await act(() => vi.advanceTimersByTimeAsync(1_000));
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        /^チャンネルを作成できませんでした$/,
+      );
+      expect(await createButton(dialog)).not.toHaveAttribute('aria-disabled');
+    },
+  );
+
+  it(
+    '「このまま作成」でログインが切れていたら案内を開き、未登録ならその理由を出す',
+    { meta: { commonEvidence: ['session-channel-proceed-login'] } },
+    async () => {
+      vi.mocked(createSessionChannelsAction)
+        .mockResolvedValueOnce(
+          err({ reason: 'unregistered', message: '登録が必要です' }),
+        )
+        .mockResolvedValueOnce(
+          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+        );
+      const { user, dialog } = await askToProceed();
+      await user.click(dialog.getByRole('button', { name: 'このまま作成' }));
+      expect(await dialog.findByRole('alert')).toHaveTextContent(
+        'チャンネルを作成できませんでした。登録が必要です',
+      );
+      await user.click(await createButton(dialog));
+      await user.click(
+        await dialog.findByRole('button', { name: 'このまま作成' }),
+      );
+      expect(
+        await screen.findByRole('dialog', { name: /ログイン/ }),
+      ).toHaveTextContent('チャンネルを作成できませんでした');
+    },
+  );
+
+  it(
+    '「戻る」を押すと、作らずに、選んだサーバーのまま作成先の選択に戻る',
+    { meta: { criteria: ['sessions.channel-create.submit.back'] } },
+    async () => {
+      const { user, dialog } = await askToProceed();
+      await user.click(dialog.getByRole('button', { name: '戻る' }));
+      await screen.findByRole('dialog', { name: 'チャンネルの作成先' });
+      const selected = await guildRadio(dialog, '夜霧卓');
+      expect(selected).toBeChecked();
+      // 押したボタンが無くなっても、フォーカスはダイアログの中に残る
+      expect(selected).toHaveFocus();
+      expect(createSessionChannelsAction).not.toHaveBeenCalled();
+
+      // もう一度押すと、確かめ直す
+      await user.click(await createButton(dialog));
+      expect(findMissingMembersAction).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it(
+    '確かめる間は「参加者を確認中」、作る間は「作成中」と出し、もう一度押しても重ねて頼まない',
+    { meta: { criteria: ['sessions.channel-create.progress.shown'] } },
+    async () => {
+      const { user, dialog, button } = await openReady();
+      const check = holdResponse(findMissingMembersAction);
+      const creation = holdResponse(createSessionChannelsAction);
+      await user.click(button);
+      expect(button).toHaveAccessibleName(/参加者を確認中/);
+      expect(
+        dialog.getByRole('button', { name: 'ほかのサーバー' }),
+      ).toBeDisabled();
+      await user.click(button);
+      expect(findMissingMembersAction).toHaveBeenCalledOnce();
+      expect(createSessionChannelsAction).not.toHaveBeenCalled();
+
+      await check.respond(ok({ notInGuild: [], notLinked: [] }));
+      await waitFor(() => expect(button).toHaveAccessibleName(/作成中/));
+      await user.click(button);
+      expect(createSessionChannelsAction).toHaveBeenCalledOnce();
+      await creation.respond(ok(undefined));
+      await expectClosed();
+    },
+  );
+
+  it('確かめている途中で「キャンセル」を押すと、全員が入れると分かっても作らない', async () => {
+    const { user, dialog, button } = await openReady();
+    const { respond } = holdResponse(findMissingMembersAction);
+    await user.click(button);
+    await user.click(dialog.getByRole('button', { name: 'キャンセル' }));
+    await expectClosed();
+    await respond(ok({ notInGuild: [], notLinked: [] }));
+    expect(createSessionChannelsAction).not.toHaveBeenCalled();
+
+    await user.click(
+      section().getByRole('button', { name: 'チャンネルを作成' }),
+    );
+    expect(
+      await screen.findByRole('dialog', { name: 'チャンネルの作成先' }),
+    ).toBeVisible();
+    expect(
+      await screen.findByRole('button', { name: '作成' }),
+    ).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('入れない人を見て閉じ、開き直すと、作成先の選択から始まる', async () => {
+    const { user } = await askToProceed();
+    await user.keyboard('{Escape}');
+    await expectClosed();
+    await user.click(
+      section().getByRole('button', { name: 'チャンネルを作成' }),
+    );
+    expect(
+      await screen.findByRole('dialog', { name: 'チャンネルの作成先' }),
+    ).toBeVisible();
+  });
+
+  it(
+    '確かめられなければ作らずに失敗を知らせ、もう一度「作成」を押せる',
+    { meta: { commonEvidence: ['session-channel-members-screen'] } },
+    async () => {
+      vi.mocked(findMissingMembersAction)
+        .mockResolvedValueOnce(
+          err({ message: 'チャンネルを作成できませんでした' }),
+        )
+        .mockRejectedValueOnce(new Error('通信断'))
+        .mockResolvedValueOnce(
+          err({ reason: 'unauthenticated', message: 'ログインが必要です' }),
+        );
+      const { user, dialog, button } = await openReady();
+      for (let count = 0; count < 2; count += 1) {
+        await user.click(button);
+        expect(await dialog.findByRole('alert')).toHaveTextContent(
+          /^チャンネルを作成できませんでした$/,
+        );
+        expect(button).toHaveAccessibleName('作成');
+        expect(await guildRadio(dialog, '夜霧卓')).toBeChecked();
+      }
+      await user.click(button);
+      expect(
+        await screen.findByRole('dialog', { name: /ログイン/ }),
+      ).toHaveTextContent('チャンネルを作成できませんでした');
+      expect(createSessionChannelsAction).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe('作成', () => {
   it(
     '「作成」を押すと選んだサーバーに作り、ダイアログが閉じて「作成済み」と「Discordで開く」に変わる',
@@ -929,7 +1171,9 @@ describe('作成', () => {
       await act(() => vi.advanceTimersByTimeAsync(10_000));
       expect(getChannelProgressAction).toHaveBeenCalledTimes(3);
       fireEvent.click(button);
-      expect(createSessionChannelsAction).toHaveBeenCalledTimes(2);
+      await waitFor(() =>
+        expect(createSessionChannelsAction).toHaveBeenCalledTimes(2),
+      );
     },
   );
 

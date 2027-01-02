@@ -8,6 +8,7 @@ import { visuallyHidden } from '../../styles';
 import { BotPermissionNotice } from './BotPermissionNotice';
 import { BotSetupSteps } from './BotSetupSteps';
 import { GuildChoices } from './GuildChoices';
+import { MissingMembers } from './MissingMembers';
 import * as styles from './styles';
 import { useBotPermissions } from './useBotPermissions';
 import { useChannelGuilds } from './useChannelGuilds';
@@ -21,6 +22,7 @@ import { RetryButton } from '@/components/elements/retry-button';
 import { Skeleton } from '@/components/elements/skeleton';
 
 import type { ChannelGuilds } from '../../../interface';
+import type { Destination, MissingAt, WaitingFor } from './useChannelCreation';
 
 type CreateChannelsDialogProps = {
   sessionId: string;
@@ -28,20 +30,33 @@ type CreateChannelsDialogProps = {
   onOpenChange: (details: { open: boolean }) => void;
   /** サーバーを選び直した */
   onSelectionChange: () => void;
-  /** 選んだサーバーにチャンネルを作る */
-  onCreate: (guildId: string) => void;
-  /** 作り終わるのを待っている途中か */
-  isCreating: boolean;
+  /** 入れない人がいないかを確かめて、選んだサーバーにチャンネルを作る */
+  onCreate: (guild: Destination) => void;
+  /** 作る前に知らせる、まだ入れない人 */
+  missing: MissingAt | undefined;
+  /** 作らずに、作成先の選択に戻る */
+  onBack: () => void;
+  /** 入れない人がいるまま作る */
+  onProceed: (guildId: string) => void;
+  /** 「作成」を押したあと、いま待っていること */
+  waitingFor: WaitingFor | undefined;
   /** 作れなかったときの文 */
   creationError: string | undefined;
   finalFocus: () => HTMLElement | null;
+};
+
+const WAITING_TEXT: Record<WaitingFor, string> = {
+  members: '参加者を確認中',
+  creation: '作成中',
 };
 
 /** ダイアログの中に、いま出すもの */
 const viewOf = (
   channelGuilds: ChannelGuilds | undefined,
   errorMessage: string | undefined,
+  missing: MissingAt | undefined,
 ) => {
+  if (!isNil(missing)) return 'missing';
   if (isNil(channelGuilds)) return isNil(errorMessage) ? 'loading' : 'failed';
   if (channelGuilds.status === 'unlinked') return 'unlinked';
   return channelGuilds.guilds.length === 0 ? 'empty' : 'guilds';
@@ -54,7 +69,10 @@ export const CreateChannelsDialog = ({
   onOpenChange,
   onSelectionChange,
   onCreate,
-  isCreating,
+  missing,
+  onBack,
+  onProceed,
+  waitingFor,
   creationError,
   finalFocus,
 }: CreateChannelsDialogProps) => {
@@ -69,8 +87,14 @@ export const CreateChannelsDialog = ({
     open ? selected?.guildId : undefined,
   );
   const isBlocked = isNil(selected) || !isNil(shortage);
-  const view = viewOf(channelGuilds, errorMessage);
-  const bodyRef = useFocusOnReplaced(isNil(shortage) ? view : 'shortage');
+  const view = viewOf(channelGuilds, errorMessage, missing);
+  const waitingText = isNil(waitingFor) ? undefined : WAITING_TEXT[waitingFor];
+  const title = isNil(missing)
+    ? 'チャンネルの作成先'
+    : `まだ入れない人が${missing.notInGuild.length + missing.notLinked.length}人います`;
+  const bodyRef = useFocusOnReplaced(
+    view === 'guilds' && !isNil(shortage) ? 'shortage' : view,
+  );
 
   return (
     <Modal
@@ -81,18 +105,33 @@ export const CreateChannelsDialog = ({
         reset();
       }}
       finalFocus={finalFocus}
-      title="チャンネルの作成先"
+      title={title}
       alert={
-        view === 'failed'
+        view === 'failed' || view === 'missing'
           ? undefined
           : (creationError ?? (isFetching ? undefined : errorMessage))
       }
       mobileSheet
       footer={
-        view === 'empty' || view === 'failed' ? null : (
+        view === 'empty' || view === 'failed' ? null : !isNil(missing) ? (
+          // 続けて押して確認を飛ばさないように、「作成」とは別のボタンにする
+          <>
+            <ModalDismissButton key="back" onClick={() => onBack()}>
+              戻る
+            </ModalDismissButton>
+            <Button
+              key="proceed"
+              type="button"
+              size="md"
+              onClick={() => onProceed(missing.guild.guildId)}
+            >
+              このまま作成
+            </Button>
+          </>
+        ) : (
           <>
             <ModalDismissButton onClick={() => onOpenChange({ open: false })}>
-              {isCreating ? '閉じる' : 'キャンセル'}
+              {waitingFor === 'creation' ? '閉じる' : 'キャンセル'}
             </ModalDismissButton>
             {view === 'unlinked' && (
               <LinkButton href="/settings#discord" size="md">
@@ -103,13 +142,12 @@ export const CreateChannelsDialog = ({
               <Button
                 type="button"
                 size="md"
-                loading={isCreating || isChecking}
-                loadingText={isCreating ? '作成中' : 'Botの権限を確認中'}
+                loading={!isNil(waitingText) || isChecking}
+                loadingText={waitingText ?? 'Botの権限を確認中'}
                 // disabled にするとフォーカスが外れるので、aria-disabled で伝える
                 aria-disabled={isBlocked || undefined}
                 onClick={() => {
-                  if (!isNil(selected) && !isBlocked)
-                    onCreate(selected.guildId);
+                  if (!isNil(selected) && !isBlocked) onCreate(selected);
                 }}
               >
                 作成
@@ -120,8 +158,18 @@ export const CreateChannelsDialog = ({
       }
     >
       <div ref={bodyRef} tabIndex={-1} className={styles.createDialog_body}>
-        {/* biome-ignore lint/a11y/useSemanticElements: 中に段落を置くので output は使えない */}
+        {/* biome-ignore lint/a11y/useSemanticElements: 中に段落と一覧を置くので output は使えない */}
         <div role="status">
+          {!isNil(missing) && (
+            <>
+              <span className={visuallyHidden}>{title}</span>
+              <MissingMembers
+                guildName={missing.guild.guildName}
+                notInGuild={missing.notInGuild}
+                notLinked={missing.notLinked}
+              />
+            </>
+          )}
           {view === 'loading' && (
             <span className={visuallyHidden}>サーバーを読み込んでいます</span>
           )}
@@ -183,7 +231,7 @@ export const CreateChannelsDialog = ({
                 onSelectionChange();
                 select(guildId);
               }}
-              isLocked={isCreating}
+              isLocked={!isNil(waitingFor)}
               isReloading={isFetching}
               onReload={() => reload()}
             />
@@ -191,8 +239,10 @@ export const CreateChannelsDialog = ({
         )}
         {/* biome-ignore lint/a11y/useSemanticElements: 中に一覧とリンクを置くので output は使えない */}
         <div role="status">
-          {view === 'guilds' && isChecking && (
-            <span className={visuallyHidden}>Botの権限を確認中</span>
+          {view === 'guilds' && (!isNil(waitingText) || isChecking) && (
+            <span className={visuallyHidden}>
+              {waitingText ?? 'Botの権限を確認中'}
+            </span>
           )}
           {view === 'guilds' && isRechecked && isComplete && !isChecking && (
             <span className={visuallyHidden}>Botの権限がそろいました</span>

@@ -11,6 +11,7 @@ import {
   mockUnlinkedParticipants,
 } from '../../__mocks__/channelTemplateMocks';
 import {
+  findMissingMembersAction,
   getChannelProgressAction,
   requestChannelDeletionAction,
   updateSessionChannelTemplateAction,
@@ -121,6 +122,18 @@ export const CreatingMobile: Story = {
 export const CreationFlow: Story = {
   name: '作成の流れ',
   render: (args) => <CreationFlowPreview {...args} />,
+};
+
+/** サーバーに参加していない人と、Discord を連携していない人がいる。 */
+export const CreationFlowWithMissing: Story = {
+  ...CreationFlow,
+  name: '作成の流れ（入れない人がいる）',
+  beforeEach: () => {
+    mocked(findMissingMembersAction).mockImplementation(async () => {
+      await waitForMockAction();
+      return ok({ notInGuild: ['ミナト', 'しおり'], notLinked: ['灯台守'] });
+    });
+  },
 };
 
 export const Created: Story = {

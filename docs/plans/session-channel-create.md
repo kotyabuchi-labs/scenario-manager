@@ -68,7 +68,7 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 - `useChannelCreation` は `ChannelTemplateSection` で呼ぶ（ダイアログを閉じても結果を受け取るため）。
 - 一覧と権限は TanStack Query（`gcTime: 0`・`retry: false`・`refetchOnWindowFocus: 'always'`）。権限のキーはサーバーごとにし、選び直したサーバーの結果だけを使う。確かめ直して失敗したら「作成」を押せる。
 - サーバーの選択は今の `RadioGroup` を使い、頭文字の四角は共通部品の側に足す。
-- `startTransition` の中の `await` のあとの状態の更新も `startTransition` で包む。途中の段階（確認中・作成中）は `useOptimistic` で出す。
+- `startTransition` の中の `await` のあとの状態の更新も `startTransition` で包む。作成中は `useOptimistic` で出す。入れない人の確認中は、途中でやめたらすぐ戻せるように通常の state で持ち、あとから届いた結果は番号で見分けて捨てる。
 
 ### `sessions.channel-delete.done.reselect` の入れ替え
 
@@ -264,25 +264,25 @@ createSessionChannels(input) // 引数と戻り値は今のまま。waitUntil �
 ### Review Checkpoint: Batch 7（区切り）
 
 - [x] 受け入れテスト・手元の検査・`/review-diff`・コミット
-- [ ] push して PR の CI が通過
+- [x] push して PR の CI が通過
 
 ## Batch 8: 入れない人の確認
 
 ### Step 8-1. 参加者を確かめる Action
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: なし（準備）
 - 対象ファイル: `discordBot.ts`・`channelCreationAdapter.ts`・`actions.ts`・モック3か所・統合テスト（`-denied`・`-guild-denied` に足す）・台帳
 
 ### Step 8-2. 確認と、そのまま作成
 
-- [ ] 完了
+- [x] 完了
 - 満たす criteria: `sessions.channel-create.submit.missing`, `sessions.channel-create.submit.proceed`, `sessions.channel-create.submit.back`, `sessions.channel-create.progress.shown`
 - 対象ファイル: `MissingMembers.tsx`・`useChannelCreation.ts`・`CreateChannelsDialog.tsx`・Story・受け入れテスト・spec・台帳
 
 ### Review Checkpoint: Batch 8
 
-- [ ] Batch 5 と同じ。区切りでまとめる（区切り: Batch 10）
+- [x] Batch 5 と同じ。区切りでまとめる（区切り: Batch 10）
 
 ## Batch 9: 閉じたあと・失敗・返事が届かないとき
 

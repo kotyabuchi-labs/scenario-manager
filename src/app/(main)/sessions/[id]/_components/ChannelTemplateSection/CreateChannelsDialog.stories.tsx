@@ -20,7 +20,10 @@ const meta = {
     onOpenChange: fn(),
     onSelectionChange: fn(),
     onCreate: fn(),
-    isCreating: false,
+    missing: undefined,
+    onBack: fn(),
+    onProceed: fn(),
+    waitingFor: undefined,
     creationError: undefined,
     finalFocus: () => null,
   },
@@ -78,7 +81,30 @@ export const MissingPermissionsMobile: Story = {
 export const Creating: Story = {
   ...OnlyOneGuild,
   name: '作成中',
-  args: { isCreating: true },
+  args: { waitingFor: 'creation' },
+};
+
+export const CheckingMembers: Story = {
+  ...OnlyOneGuild,
+  name: '参加者を確認中',
+  args: { waitingFor: 'members' },
+};
+
+export const Missing: Story = {
+  name: '入れない人がいる',
+  args: {
+    missing: {
+      guild: { guildId: '900', guildName: '週末TRPG部' },
+      notInGuild: ['ミナト', 'しおり'],
+      notLinked: ['灯台守'],
+    },
+  },
+};
+
+export const MissingMobile: Story = {
+  ...Missing,
+  name: '入れない人がいる（スマホ）',
+  globals: smartphone,
 };
 
 export const CreationFailed: Story = {
