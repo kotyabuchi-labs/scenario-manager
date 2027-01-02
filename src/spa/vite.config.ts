@@ -1,5 +1,4 @@
 import react from '@vitejs/plugin-react';
-import { imageConfigDefault } from 'next/dist/shared/lib/image-config';
 import { isNil } from 'ramda';
 import { defineConfig, loadEnv, type Plugin, runnerImport } from 'vite';
 
@@ -41,7 +40,7 @@ const documentHead = (): Plugin => ({
  * 手元と E2E では Next.js が窓口なので、静的なファイルを public に置き、next.config.ts の rewrites で向ける。
  * ルートに置くと Storybook と vite preview が自動で読むので、ここに置いて --config で指す。
  */
-export default defineConfig(({ mode, command }) => {
+export default defineConfig(({ mode }) => {
   const env = {
     // E2E には、専用の環境の値だけを渡す
     ...(process.env.SCENARIO_E2E_BUILD === '1'
@@ -75,19 +74,11 @@ export default defineConfig(({ mode, command }) => {
           'page.tsx',
         ).join(' '),
       ),
-      // 開発中の next/image は、許した配信元の一覧が無いと外の画像で止まる（本番は Next.js の側で確かめる）
-      ...(command === 'serve'
-        ? {
-            'process.env.__NEXT_IMAGE_OPTS': JSON.stringify({
-              ...imageConfigDefault,
-              remotePatterns: [{ protocol: 'https', hostname: '**' }],
-            }),
-          }
-        : {}),
     },
     resolve: {
       tsconfigPaths: true,
       alias: {
+        'next/image': resolve(import.meta.dirname, 'next/image.tsx'),
         'next/link': resolve(import.meta.dirname, 'next/link.tsx'),
         'next/navigation': resolve(import.meta.dirname, 'next/navigation.ts'),
       },
@@ -100,7 +91,7 @@ export default defineConfig(({ mode, command }) => {
       // Next.js の既定と同じ範囲のブラウザーに合わせ、-webkit-backdrop-filter などを補う
       target: ['chrome111', 'edge111', 'firefox111', 'safari16.4'],
       assetsInlineLimit: 0,
-      // next/image が持つ Next.js 向けの指定は、ここでは意味を持たない
+      // 'use client' は、ここでは意味を持たない
       rolldownOptions: { checks: { moduleLevelDirective: false } },
     },
   };

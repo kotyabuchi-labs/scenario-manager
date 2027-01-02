@@ -7,6 +7,7 @@ import {
 import { isMovedScreen } from '../movedScreens';
 import { refreshScreen } from '../refreshScreen';
 import { toPathname, toSearchString } from '../shownLocation';
+import { NotFoundSignal, RedirectSignal } from '../signals';
 
 type NavigateOptions = { scroll?: boolean };
 
@@ -51,4 +52,14 @@ export const usePathname = () => useMatches({ select: toPathname });
 export const useSearchParams = () => {
   const search = useMatches({ select: toSearchString });
   return useMemo(() => new URLSearchParams(search), [search]);
+};
+
+/** 描いている途中で呼ぶと、画面を「見つからない」画面に替える。 */
+export const notFound = (): never => {
+  throw new NotFoundSignal();
+};
+
+/** 描いている途中で呼ぶと、履歴に残さず別の画面へ移る。 */
+export const redirect = (href: string): never => {
+  throw new RedirectSignal(href);
 };

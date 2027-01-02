@@ -12,7 +12,9 @@ import {
 } from '@tanstack/react-router';
 import { isNil } from 'ramda';
 
+import { NotFoundBoundary } from './NotFoundBoundary';
 import { prepareScreen } from './prepareScreen';
+import { QueryStateAdapter } from './QueryStateAdapter';
 import { RouteAnnouncer } from './RouteAnnouncer';
 import { ScreenErrorBoundary } from './ScreenErrorBoundary';
 import { toUrlSegment } from './screenPath';
@@ -142,9 +144,13 @@ export const createScreenRouter = (folders: Folders = readScreenFolders()) => {
       <>
         <JotaiProvider>
           <QueryProvider>
-            <SystemMessage />
-            <RootView />
-            <RouteAnnouncer />
+            <QueryStateAdapter>
+              <SystemMessage />
+              <NotFoundBoundary>
+                <RootView />
+              </NotFoundBoundary>
+              <RouteAnnouncer />
+            </QueryStateAdapter>
           </QueryProvider>
         </JotaiProvider>
         <InteractionModalityTracker />

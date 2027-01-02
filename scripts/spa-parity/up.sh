@@ -82,10 +82,13 @@ before)
   git -C "${ROOT}" fetch -q origin vite-hono
   base="$(git -C "${ROOT}" merge-base origin/vite-hono HEAD)"
   if [[ -d "${BEFORE}" ]]; then
+    git -C "${BEFORE}" checkout -q -- next.config.ts
     git -C "${BEFORE}" checkout -q --detach "${base}"
   else
     git -C "${ROOT}" worktree add -q --detach "${BEFORE}" "${base}"
   fi
+  # 手元の Next.js は画像を縮めるが、本番は元の画像をそのまま出すので、本番にそろえて比べる
+  sed -i 's/^  images: {$/  images: {\n    unoptimized: true,/' "${BEFORE}/next.config.ts"
   (cd "${BEFORE}" && pnpm install --frozen-lockfile --prefer-offline >"${WORK}/install.log" 2>&1)
   start_app before "${BEFORE}" 3100
   ;;

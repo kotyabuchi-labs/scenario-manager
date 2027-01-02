@@ -191,7 +191,7 @@
     {
       "includes": [
         "src/spa/**/*.tsx",
-        "!src/spa/next/link.tsx",
+        "!src/spa/next/{image,link}.tsx",
         "!**/*.test.tsx"
       ],
       "plugins": ["./biome-plugins/no-operation-in-spa.grit"]
